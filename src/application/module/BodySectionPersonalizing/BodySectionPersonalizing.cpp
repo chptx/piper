@@ -458,6 +458,7 @@ namespace piper {
             connect(this, &BodySectionPersonalizing::targetHeightChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
 
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
+            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
 		}
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
@@ -656,7 +657,7 @@ namespace piper {
 
                                 drawnContourTarget[cur] = drawer.polyLine(vtkcontour->GetPoints());
                                 //drawnContourTarget[cur]->GetProperty()->SetDiffuseColor(0, 204, 255);
-                                Context::instance().display().AddActor(drawnContourTarget[cur], cur, false, DISPLAY_MODE::ENTITIES); // maybe need a different display mode for contours
+                                Context::instance().display().AddActor(drawnContourTarget[cur], cur, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
                                 Context::instance().display().SetObjectColor(cur, 0.0, 204.0 / 255.0, 255.0 / 255.0);
                             }
                         }
@@ -671,7 +672,7 @@ namespace piper {
                             for (auto const& curpoint : points) {
                                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
                                 drawnControlPointsTarget[cur].push_back(pointActor);
-                                Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
+                                Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                                 Context::instance().display().SetObjectColor(pointActor->GetName(), 0.0, 204.0 / 255.0, 255.0 / 255.0);
                             }
                         }
@@ -687,7 +688,7 @@ namespace piper {
                             vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
                             pointActor->SetName("ControlPointsHeightSource_" + std::to_string(count));
                             drawnControlPointsHeightSource[pointActor->GetName()] = pointActor;
-                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, false, false);
+                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                             Context::instance().display().SetObjectColor(pointActor->GetName(), 255.0 / 255.0, 102 / 255.0, 0.0 / 255.0);
                             count++;
                         }
@@ -698,7 +699,7 @@ namespace piper {
                             vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
                             pointActor->SetName("ControlPointsHeightTarget_ " + std::to_string(count));
                             drawnControlPointsHeightTarget[pointActor->GetName()] = pointActor;
-                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, false, false);
+                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                             Context::instance().display().SetObjectColor(pointActor->GetName(), 255.0 / 255.0, 204 / 255.0, 51.0 / 255.0);
                             count++;
                         }
@@ -767,7 +768,7 @@ namespace piper {
                         for (auto const& cur : points){
                             vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], SPHERE_SIZE);
                             drawnControlPoints.push_back(pointActor);
-                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
+                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                         }
                     }
                     // display prox/Dist landmarks
@@ -780,7 +781,7 @@ namespace piper {
                             vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
                             pointActor->SetName(cur);
                             drawnProxLand[cur] = pointActor;
-                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
+                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                         }
                     }
                     if (distL.size() > 0) {
@@ -789,7 +790,7 @@ namespace piper {
                             vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
                             pointActor->SetName(cur);
                             drawnDistLand[cur] = pointActor;
-                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
+                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                         }
                     }
                 }
