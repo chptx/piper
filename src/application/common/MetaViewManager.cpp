@@ -167,9 +167,25 @@ namespace piper {
             Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, visualizeAsPoints);
             Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, !visualizeAsPoints);
 
-            for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) 
-            {
-                if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
+            // activate on specific landmark
+            if (name != "all" && m_meta.hasLandmark(name.toStdString())) {
+                if (visualizeAsPoints)
+                {
+                    if (visible)
+                        m_fem.getFEModelVTK()->activateLandmarkPoints(name.toStdString());
+                    else
+                        m_fem.getFEModelVTK()->deactivateLandmarkPoints(name.toStdString());
+                }
+                else
+                {
+                    if (visible)
+                        m_fem.getFEModelVTK()->activateLandmarkPositions(name.toStdString());
+                    else
+                        m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(name.toStdString());
+                }
+            }
+            else { // activate all
+                for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
                 {
                     if (visualizeAsPoints)
                     {
@@ -185,11 +201,9 @@ namespace piper {
                         else
                             m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
                     }
-                    Context::instance().display().Render();
-                    if (name != "all")
-                        return;
                 }
             }
+            Context::instance().display().Render();
         }
 	}
 
