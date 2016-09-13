@@ -22,6 +22,8 @@ Dialog {
         sourcetargetTable.selection.clear()
     }
 
+    Component.onCompleted: width= 850
+
     Component {
         id: editableDelegate
         Item {
@@ -72,7 +74,6 @@ Dialog {
     title: "Personalization Target"
     standardButtons: StandardButton.Close
 
-    Component.onCompleted: {width=500;}
 
     Layout.fillWidth : true
     Layout.fillHeight : true

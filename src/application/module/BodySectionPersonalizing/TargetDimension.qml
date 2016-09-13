@@ -119,6 +119,7 @@ ModuleToolWindow
         onTriggered: {
             _persoSourceTargetDialog.showtarget=true
             _persoSourceTargetDialog.open()
+            _persoSourceTargetDialog.width= 850
         }
     }
     Action {
