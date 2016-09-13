@@ -190,7 +190,6 @@ ModuleLayout
                 target: context
                 onVisDataLoaded:
                 {
-                    console.log("onVisDataLoaded")
                     myBodySectionPersonalizing.optionVisualizationOn = true;
                 }
             }
@@ -198,7 +197,6 @@ ModuleLayout
                 target: context
                 onModelChanged: // usefull when model is empty
                 {
-                    console.log("onModelChanged")
                     myBodySectionPersonalizing.InitModuleDisplayWithEmptyModel()
                 }
             }
