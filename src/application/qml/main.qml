@@ -36,7 +36,7 @@ ApplicationWindow {
         applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
     }
 
-    property var sofaScene: SofaScene { }
+    property var sofaScene: SofaScene { asynchronous: true }
     Connections {
         target: sofaScene
         onStatusChanged: {
