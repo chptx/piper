@@ -62,7 +62,7 @@ ModuleLayout
             {
                 kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
                 kriging.InitModuleData()
-                moduletoolssetUpModule()
+                moduletools.setUpModule()
             }
         }
 
