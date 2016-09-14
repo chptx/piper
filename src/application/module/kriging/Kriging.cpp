@@ -249,8 +249,9 @@ namespace piper {
         }
 
         void Kriging::InitModuleDisplayWithEmptyModel() {
+            //std::cout << "InitModuleDisplayWithEmptyModel" << std::endl;
             if (!Context::instance().hasModel() && visualizationOn) {
-                deleteModuleActors(); 
+                deleteModuleActors();
                 //Context::instance().display().RemoveNonpersistentActors();
                 Context::instance().display().Refresh();
                 doInitModuleData();
@@ -258,11 +259,12 @@ namespace piper {
         }
 
         void Kriging::InitModuleData() {
-            Context::instance().setOperationSignals(false, false, false);
-            setOperationSignals(true);
-            void(*initModuleDataWrapper)(piper::kriging::Kriging*, void (Kriging::*)())
-                = &Context::wrapClassMethodCall<Kriging, void (Kriging::*)()>;
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(initModuleDataWrapper, this, &Kriging::doInitModuleData));
+            //Context::instance().setOperationSignals(false, false, false);
+            //setOperationSignals(true);
+            //void(*initModuleDataWrapper)(piper::kriging::Kriging*, void (Kriging::*)())
+            //    = &Context::wrapClassMethodCall<Kriging, void (Kriging::*)()>;
+            //Context::instance().operationWatcher().setFuture(QtConcurrent::run(initModuleDataWrapper, this, &Kriging::doInitModuleData));
+            doInitModuleData();
         }
         
         void Kriging::doInitModuleData() {
@@ -521,6 +523,7 @@ namespace piper {
             pInfo() << START << "Save model in history ";
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(historyName);
+            deleteModuleActors();
             // copy new nodes coordinates in the current model in history
             if (m_nodes.size() > 0) {
                 for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
@@ -647,7 +650,7 @@ namespace piper {
 
         void Kriging::removeTargetPoints(QString const& name) {
             m_targetPoints.erase(name.toStdString());
-            if (m_assoSourceTargetPoints.find(name.toStdString()) == m_assoSourceTargetPoints.end())
+            if (m_assoSourceTargetPoints.find(name.toStdString()) != m_assoSourceTargetPoints.end())
                 m_assoSourceTargetPoints.erase(name.toStdString());
             //std::list<hbm::ControlPoint>& listtarget = Context::instance().project().target().controlPoint;
             //std::list<hbm::ControlPoint>::iterator iter;
@@ -670,6 +673,7 @@ namespace piper {
                 drawnControlPointsSource.clear();
             }
             if (drawnTargetPoints.size() > 0) {
+                //std::cout << "removing target drawn " << std::endl;
                 for (auto const& cur : drawnTargetPoints) {
                     for (auto const& curcur : cur.second)
                         Context::instance().display().RemoveActor(curcur->GetName());
@@ -752,6 +756,7 @@ namespace piper {
                 if (target.controlPoint.size() > 0) {
                     for (auto const& curset : target.controlPoint)  {
                         if (m_targetPoints.find(curset.name()) != m_targetPoints.end()) {
+                            //std::cout << "draw target points " << curset.name() << std::endl;
                             std::vector<Coord> const& curvcoord = curset.value();
                             //
                             if (curvcoord.size() > 0) {
@@ -970,14 +975,16 @@ namespace piper {
                     targetcoord.push_back(curvcoord_target[n]);
                 }
             }
+            std::cout << m_assoSourceTargetPoints.size() << " -" << sourcecoord.size() << " -" << targetcoord.size() << " -" << std::endl;
         }
 
 
         void Kriging::krige() {
-            Context::instance().setOperationSignals(false, false, false);
-            void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
-                = &Context::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
+            //Context::instance().setOperationSignals(false, false, false);
+            //void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
+            //    = &Context::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
+            //Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
+            doKrige();
         }
 
 
