@@ -237,16 +237,7 @@ namespace piper {
             deleteModuleActors();
         }
 
-        void Kriging::InitModule() {
-            InitModuleData();
-            InitModuleDisplay();
-        }
 
-        void Kriging::InitModuleDisplay() {
-            if (Context::instance().hasModel() && visualizationOn) {
-                updateDisplay();
-            }
-        }
 
         void Kriging::InitModuleDisplayWithEmptyModel() {
             //std::cout << "InitModuleDisplayWithEmptyModel" << std::endl;
@@ -265,7 +256,6 @@ namespace piper {
             //    = &Context::wrapClassMethodCall<Kriging, void (Kriging::*)()>;
             //Context::instance().operationWatcher().setFuture(QtConcurrent::run(initModuleDataWrapper, this, &Kriging::doInitModuleData));
             doInitModuleData();
-            emit this->updateDisplay();
         }
         
         void Kriging::doInitModuleData() {
@@ -274,7 +264,10 @@ namespace piper {
             checkTargetPoints();
             m_currentControlPointSource = "";
             m_currentTargetPoints = "";
-            InitModuleDisplay();
+            initModuleGUI();
+            if (Context::instance().hasModel() && visualizationOn) {
+                updateDisplay();
+            }
         }
 
         void Kriging::updateTargets() {
