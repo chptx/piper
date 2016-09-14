@@ -78,7 +78,6 @@ ModuleLayout
                 checkable: true
             }
 
-
             ModuleToolWindowButton
             {
                 id: targetPointsButton
@@ -116,7 +115,13 @@ ModuleLayout
         }
 
     }
-
+    DisplayGroupBox
+    {
+        anchors.top: deformationtools.bottom
+        Layout.fillWidth: true
+        anchors.left: parent.left
+        anchors.right: parent.right
+    }
     Action {
         id: applyKrigingAction
         text: "Apply"
