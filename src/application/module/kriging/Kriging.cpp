@@ -265,6 +265,7 @@ namespace piper {
             //    = &Context::wrapClassMethodCall<Kriging, void (Kriging::*)()>;
             //Context::instance().operationWatcher().setFuture(QtConcurrent::run(initModuleDataWrapper, this, &Kriging::doInitModuleData));
             doInitModuleData();
+            emit this->updateDisplay();
         }
         
         void Kriging::doInitModuleData() {
@@ -401,6 +402,7 @@ namespace piper {
         void Kriging::loadCtrlPtSrc(QUrl filename, QString const& name){
             if (filename.toLocalFile().toStdString().size() > 0) {
                 Context::instance().setOperationSignals(false, false, false);
+                setOperationSignals(true);
                 void(*loadCtrlPtSrcWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
                     = &Context::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
 
@@ -460,6 +462,7 @@ namespace piper {
         void  Kriging::loadTargetPoint(QUrl filename, QString const& name){
             if (filename.toLocalFile().toStdString().size() > 0) {
                 Context::instance().setOperationSignals(false, false, false);
+                setOperationSignals(true);
                 void(*loadTargetPointWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
                     = &Context::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
 
@@ -665,26 +668,27 @@ namespace piper {
         }
 
         void Kriging::deleteModuleActors() {
+            Context::instance().display().RemoveNonpersistentActors();
             if (drawnControlPointsSource.size() > 0) {
-                for (auto const& cur : drawnControlPointsSource) {
-                    for (auto const& curcur : cur.second)
-                        Context::instance().display().RemoveActor(curcur->GetName());
-                }
+                //for (auto const& cur : drawnControlPointsSource) {
+                //    for (auto const& curcur : cur.second)
+                //        Context::instance().display().RemoveActor(curcur->GetName());
+                //}
                 drawnControlPointsSource.clear();
             }
             if (drawnTargetPoints.size() > 0) {
                 //std::cout << "removing target drawn " << std::endl;
-                for (auto const& cur : drawnTargetPoints) {
-                    for (auto const& curcur : cur.second)
-                        Context::instance().display().RemoveActor(curcur->GetName());
-                }
+                //for (auto const& cur : drawnTargetPoints) {
+                //    for (auto const& curcur : cur.second)
+                //        Context::instance().display().RemoveActor(curcur->GetName());
+                //}
                 drawnTargetPoints.clear();
             }
             if (drawnAssoSourceTarget.size() > 0) {
-                for (auto const& cur : drawnAssoSourceTarget) {
-                    for (auto const& curcur : cur.second)
-                        Context::instance().display().RemoveActor(curcur->GetName());
-                }
+                //for (auto const& cur : drawnAssoSourceTarget) {
+                //    for (auto const& curcur : cur.second)
+                //        Context::instance().display().RemoveActor(curcur->GetName());
+                //}
                 drawnAssoSourceTarget.clear();
             }
         }
@@ -863,6 +867,7 @@ namespace piper {
 
         void Kriging::generatePreview() {
             Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(false);
             void(*generatePreviewWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &Context::wrapClassMethodCall <piper::kriging::Kriging, void (piper::kriging::Kriging::*)()>;
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview));
@@ -975,16 +980,15 @@ namespace piper {
                     targetcoord.push_back(curvcoord_target[n]);
                 }
             }
-            std::cout << m_assoSourceTargetPoints.size() << " -" << sourcecoord.size() << " -" << targetcoord.size() << " -" << std::endl;
         }
 
 
         void Kriging::krige() {
-            //Context::instance().setOperationSignals(false, false, false);
-            //void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
-            //    = &Context::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
-            //Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
-            doKrige();
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(true);
+            void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
+                = &Context::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
         }
 
 
