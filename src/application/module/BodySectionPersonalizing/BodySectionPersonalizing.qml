@@ -56,14 +56,16 @@ ModuleLayout
                 }
                 ModuleToolWindowButton {
                     id: sectionButton
-                    text:"\&Body Dimensions"
+                    text:"Body \&Dimensions"
+                    shortcutChar: 'D'
                     toolWindow: bodySection
                     checkable: true
                     exclusiveGroup: moduletoolsGroup
                 }
                 ModuleToolWindowButton {
                     id: dimensionButton
-                    text:"\&Body Sections"
+                    text:"Body \&Sections"
+                    shortcutChar: 'S'
                     toolWindow: bodyDimension
                     checkable: true
                     exclusiveGroup: moduletoolsGroup
@@ -71,12 +73,14 @@ ModuleLayout
                 ModuleToolWindowButton {
                     id: targetDimensionButton
                     text:"\&Target Dimensions"
+                    shortcutChar: 'T'
                     toolWindow: targetDimension
                     checkable: true
                 }
                 ModuleToolWindowButton {
                     id: krigingdeformationButton
                     text:"\&Kriging Deformation"
+                    shortcutChar: 'K'
                     toolWindow: krigingdeformation
                     checkable: true
                 }
