@@ -528,7 +528,7 @@ namespace piper {
             }
             femodel.updateVTKRepresentation();
             std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
-            pInfo() << DONE <<  "Model after Kriging deformation is saved in histoy as " << curmodel;
+            pInfo() << DONE <<  "Model after Kriging deformation is saved in history as " << curmodel;
             emit this->modelChanged();
         }
 
