@@ -15,6 +15,25 @@ namespace piper {
 
 		
 
+		ContourCLj* ContourCL::findparentJoint(std::string name){
+			ContourCLbr* temp = root;
+			std::queue<ContourCLbr*> local;
+
+			while (local.size() != 0){
+				ContourCLbr* temp1 = local.front();
+				std::cout << endl << temp1->name;
+				if (temp1->name == name){
+					std:cout << "  " << temp1->name;
+				}
+				local.pop();
+
+				for (int i = 0; i < temp1->childrenjts.size(); i++){
+					std::cout << temp1->childrenjts.size() << endl;
+					std::cout << endl << temp1->childrenjts.at(i)->name << endl;
+					local.push(temp1->childrenjts.at(i)->childbodyregion);
+				}
+			}
+		}
 
 		void ContourCL::printSkele(){
 
@@ -106,6 +125,7 @@ namespace piper {
 
 		
 		}
+
 
 
 	}

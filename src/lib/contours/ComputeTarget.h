@@ -28,6 +28,10 @@ namespace piper {
 			ComputeTarget();
 			~ComputeTarget();
 
+			std::map<std::string, std::string>;
+
+
+
 		};
 
 

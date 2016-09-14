@@ -1727,6 +1727,7 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
+						m_meta.ctrl_line.findparentJoint("Thighl");
 						break;
 					}
 					}
