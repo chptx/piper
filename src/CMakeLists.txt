@@ -173,7 +173,7 @@ if(DOXYGEN_FOUND)
                               WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
                               COMMENT "Generating documentation appendix from anatomyDB")
         endif()
-        add_dependencies(doc-appendix-anatomyDB anatomyDB)
+        add_dependencies(doc-appendix-anatomyDB _anatomyDB) # doc generation requires anatomyDB python module
         add_dependencies(doc doc-appendix-anatomyDB)
         add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
