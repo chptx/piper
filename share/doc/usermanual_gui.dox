@@ -71,9 +71,9 @@ Some modules have parameters which can be set in the <em>Module Parameters</em> 
 
 The interactive navigation is performed using the mouse :
 - \b rotate (yaw+pitch) : right click "press&hold"
+- \b rotate (roll) : right click "press&hold" while "holding" the "Ctrl" key
 - \b pan : middle click "press&hold"
 - \b zoom : the scroll wheel
-- \b rotate (roll) : left click "press&hold" while "holding" the "Ctrl" key
 - <b>center view</b> : double left click on a displayed object
 - <b>align view on closest axis</b> : double right click any where on the view
 
