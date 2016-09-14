@@ -61,7 +61,7 @@ ModuleLayout
                 id: highlightText
                 Layout.fillWidth: true
                 placeholderText: "search"
-                onTextChanged: {myCheck.highlightWord=text;}
+                onTextChanged: myCheck.highlight(text)
             }
             CheckBox {
                 id: anatomicalFrameOption
