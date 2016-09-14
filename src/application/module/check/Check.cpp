@@ -72,6 +72,25 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
 
         // units
         out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
+        out << INFO << "Units: weight: " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
+        out << INFO << "Units: age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+
+        // hbm anthropo
+        if (model.metadata().anthropometry().age.isDefined())
+            out << INFO << "Age : " << model.metadata().anthropometry().age.value() << " " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+        else
+            out << INFO << "Hbm Age is not defined." << endl;
+        if (model.metadata().anthropometry().weight.isDefined())
+            out << INFO << "Hbm Weight : " << model.metadata().anthropometry().weight.value() << " " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
+        else
+            out << INFO << "Hbm Weight is not defined." << endl;
+        if (model.metadata().anthropometry().height.isDefined())
+            out << INFO << "Hbm Height : " << model.metadata().anthropometry().height.value() << " " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
+        else
+            out << INFO << "Hbm Height is not defined." << endl;
+
+
+
 
         // build a set of entities ids to ease subsequent checks
         std::set<unsigned int> entitiesId;
@@ -305,7 +324,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
 
         Metadata::InteractionControlPointCont & ctrlPts = model.metadata().interactionControlPoints();
         for(auto it = ctrlPts.begin() ; it != ctrlPts.end() ; ++it) {
-            out << "[id : "<<*it->second.getContrPtId().begin() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getControlPt3dCont().size()<<" points, "<<it->second.getGroupNodeId().size()<<" nodeIds, "<<it->second.getWeight().size()<<" weights], ";
+            out << "[name : " << QString::fromStdString(it->second.name()) << ", " << QString(it->second.getControlPointRoleStr().c_str()) << ", " << it->second.getControlPt3dCont().size() << " points, " << it->second.getGroupNodeId().size() << " nodeIds, " << it->second.getWeight().size() << " weights], ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
         out << endl;
@@ -350,7 +369,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(units::lengthToStr.at(environment.getEnvironmentModel(*it).lengthUnit()))
+                    << " | Unit length: " << QString::fromStdString(environment.getEnvironmentModel(*it).lengthUnit().getUnitStr())
                     << " )" << endl;
             }
         }
@@ -362,22 +381,56 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
 
     // Target
     if (!Context::instance().project().target().empty()) {
-        out << INFO << "Targets :" << endl;
+        out << INFO << "Targets : [";
         TargetList const& targetList = Context::instance().project().target();
+        //
+        out << "anthropometricLength (" << targetList.anthropometricLength.size() << ") ";
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        out << "] [";
+        //
+        out << "anthropometricBodySection (" << targetList.anthropometricBodySection.size() << ") ";
         for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << " - " << QString::fromStdString(target.posture()) << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        out << "] [";
+        //
+        out << "fixedBone (" << targetList.anthropometricBodySection.size() << ") ";
         for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
-            out << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << ")";
+        out << "] [";
+        //
+        out << "landmark (" << targetList.landmark.size() << ") ";
         for (hbm::LandmarkTarget const& target : targetList.landmark)
-            out << QString::fromStdString(target.name()) << ", ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "joint (" << targetList.joint.size() << ") ";
         for (hbm::JointTarget const& target : targetList.joint)
-            out << QString::fromStdString(target.name()) << ", ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "frameToFrame (" << targetList.frameToFrame.size() << ") ";
         for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
-            out << QString::fromStdString(target.name()) << ", ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "scalingparameter (" << targetList.scalingparameter.size() << ") ";
         for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        out << "] [";
+        //
+        out << "controlPoint (" << targetList.controlPoint.size() << ") ";
+        for (hbm::ControlPoint const& target : targetList.controlPoint)
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size() << ")";
+        out << "]";
+        //
+        if (targetList.age.isDefined())
+            out << " [Age - " << QString::fromStdString(targetList.age.name()) << "(" << targetList.age.value() << ")]";
+        if (targetList.weight.isDefined())
+            out << " [Weight - " << QString::fromStdString(targetList.weight.name()) << "(" << targetList.weight.value() << ")]";
+        if (targetList.height.isDefined())
+            out << " [Height - " << QString::fromStdString(targetList.height.name()) << "(" << targetList.height.value() << ")]";
+
         out << endl;
     }
     else

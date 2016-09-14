@@ -118,7 +118,7 @@ namespace piper {
                 target.setName((*itDim).first);
                 try{
                     target.setValue((*itDim).second);
-                    target.lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
+                    target.setUnit(units::LengthUnit::getUnit(_bodyDb->_conv.outputLengthUnit));
                 }
                 catch (std::exception e) {
                     pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what() ;

@@ -2,7 +2,18 @@
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
 
-	
+    <anthropometry name="age">
+        <units age="year"/>
+        <value>28</value>
+    </anthropometry>
+    <anthropometry name="height">
+        <units length="mm"/>
+        <value>1749</value>
+    </anthropometry>
+    <anthropometry name="weight">
+        <units mass="kg"/>
+        <value>77</value>
+    </anthropometry>	
 
 	<!-- GENERICMETADATA -->
 	<genericmetadata name="Gen_1">
@@ -73,6 +84,17 @@
 			<id>7020597</id>
 		</keyword>
 	</landmarks>
+ 	<!-- CONTROL POINT -->   
+    <controlPoint name="CP_0" role="source">
+        <keyword kw="*NODE">
+            <id>7020597</id>
+        </keyword>
+    </controlPoint>
+    <controlPoint name="CP_1" role="source">
+        <keyword kw="*SET_NODE_LIST_TITLE">
+            <id>1</id>
+        </keyword>
+    </controlPoint>    
 	<!-- JOINT -->
 	<joint name="Joint_1"> 
 		<entity_master name="Entity_1">

@@ -183,7 +183,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
     {
         setOperationSignals(true, false, false);
-        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
+        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::getUnit(lengthUnit.toStdString())));
     }
 
     void Context::openProject(const QUrl& projectFile) {
@@ -340,7 +340,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
     {
         setOperationSignals(false, false, true);
-        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
+        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::getUnit(lengthUnit.toStdString())));
     }
 
     void Context::clearTarget()
@@ -411,7 +411,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             createGenericMetadataActorsFromHBM();
 
         m_display.Refresh();
-
         emit visDataLoaded();
     }
 

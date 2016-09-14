@@ -43,7 +43,7 @@ IF(WIN32)
       foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
 	    set (NEWPATH $ENV{PATH})
 	    STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
-        set (NEWPATH "${piper-common_BINARY_DIR}/${CONFIGURATION}/\;${SOFA_ROOT}/bin/\;${PYTHON_DIR}\;${PYTHON_DIR}/DLLs/\;${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIR}\;${QT_LIBRARY_DIRS}\;${QT_LIBRARY_DIR}\;${QT_BINARY_DIR}\;${_qt5Core_install_prefix}/bin\;${VTK_INSTALL_PREFIX}/bin/\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+        set (NEWPATH "${piper-common_BINARY_DIR}/${CONFIGURATION}/\;${SOFA_ROOT}/bin/\;${PYTHON_DIR}\;${PYTHON_DIR}/DLLs/\;${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIR}\;${QT_LIBRARY_DIRS}\;${QT_LIBRARY_DIR}\;${QT_BINARY_DIR}\;${_qt5Core_install_prefix}/bin\;${VTK_INSTALL_PREFIX}/bin/\;${XMLLINT_DIR}\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
 		set_tests_properties(test_common_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
       endforeach()
 ENDIF(WIN32)

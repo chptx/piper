@@ -4,7 +4,7 @@ set(SOURCE_FILES
 )
 
 add_executable(test_units ${SOURCE_FILES})
-target_link_libraries(test_units gtest_main)
+target_link_libraries(test_units units gtest_main)
 
 add_test(NAME test_units COMMAND test_units --gtest_output=${GTEST_OUTPUT})
 

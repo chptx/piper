@@ -83,6 +83,7 @@ set(QML_FILES
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/DisplayToolWindow.qml
     qml/Piper/EntityTreeBrowser.qml
+    qml/Piper/LandmarksTreeBrowser.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
@@ -126,6 +127,11 @@ set(QML_FILES
     module/BodySectionPersonalizing/ComboTableComponent.qml
     module/BodySectionPersonalizing/SpinSliderComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
+    module/BodySectionPersonalizing/ControlPointsNameDialog.qml
+    module/BodySectionPersonalizing/TargetDimension.qml
+    module/BodySectionPersonalizing/Krigingdeformation.qml
+    module/BodySectionPersonalizing/BodyDimension.qml
+    module/BodySectionPersonalizing/BodySection.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizeTab.qml
 	module/contourDeformation/ReposTab.qml
