@@ -17,6 +17,9 @@ public slots:
     QList<QVariant> getDataBaseMemberList(int index);
     void checkSelection(QList<QString> liste);
     QList<QString> getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray);
+    void generateCsvInputFileFromUserInput(QList<QVariant> userInputArray);
+
+
     
     
 

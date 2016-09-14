@@ -90,7 +90,7 @@ using namespace std;
         QList<QString> AnthropometryModule::getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray)
         {
             QList<QString> result;
-            std::cout << "taille ARRAY" << selectedElementsArray.size() << std::endl;
+            //std::cout << "taille ARRAY" << selectedElementsArray.size() << std::endl;
             for (int j = 0; j < selectedElementsArray.size(); j++)
             {   
                 //std::cout << "n°" << j << " itemARRAY : " << selectedElementsArray.at(j).toString().toStdString() << std::endl;
@@ -99,8 +99,16 @@ using namespace std;
                     result.append(selectedElementsArray.at(j).toString());
                 }
             }
-            std::cout << "taille LISTE" << result.size() <<  std::endl;
             return result;
         }
+
+        void AnthropometryModule::generateCsvInputFileFromUserInput(QList<QVariant> userInputArray)
+        {
+            for (int j = 0; j < userInputArray.size(); j++)
+            {
+                std::cout << "n°" << j << " itemARRAY : " << userInputArray.at(j).toString().toStdString() << std::endl;
+            }
+        }
+
     
 }

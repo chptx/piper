@@ -182,7 +182,7 @@ Item
                         }
                         Label 
                         {
-                            id: raceLabel
+                            id: raceLabel 
                             Layout.column: 2
                             text: "Race :"
                             //anchors.top: paramBox.top
@@ -332,7 +332,7 @@ Item
                             anchors.leftMargin: 10
                             anchors.left: regressionMatFileText.right
                             iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectMeanOnlyFile.open()
+                            onClicked: selectRegressionMatFile.open()
                         }  
                     }
                 }
@@ -359,24 +359,25 @@ Item
                         rows: selectedItems.length;  
                         columns: 1;
                         spacing: 10;
+
                         Repeater 
                         { 
-                            id: ze
+                            id: fixedRepeat
                             model: selectedItemsList.length
                             Rectangle
                             { 
                                 width: 450; height: 25
                                 Label
                                 {
-                                    id: lab
+                                    id: labRepeat
                                     text: selectedItemsList[index]
                                     anchors.leftMargin: 10
                                     visible: true
                                 }
                                 TextField 
                                 {
-                                    id: txtfild
-                                    anchors.left: lab.right
+                                    id: txtfildRepeat
+                                    anchors.left: labRepeat.right
                                     anchors.leftMargin: 10
                                     placeholderText: qsTr("Sample input value")
                                     readOnly: false
@@ -827,10 +828,10 @@ Item
                 id: generateData
                 tooltip: qsTr("Generate")
                 iconSource: "qrc:///icon/arrow-right.png"
-                //onClicked:             
+                onClicked: sendInputDataToCpp()             
         }
     }
-    
+
     FileDialog 
     {
         id: selectResultDir
@@ -904,6 +905,135 @@ Item
         {
             sampleInRefPopMatFileText.text = selectSampleInRefPopMatFile.fileUrl
         }
+    }
+
+}
+property variant userInputArray: [[]]
+
+    //Return an array to c++ with all the input setled in the GUI by the user
+    function sendInputDataToCpp() 
+    {    
+        var nbRanges = 0;
+
+        
+            
+
+        
+        //Count how many ranges determined by the user and send the data to c++
+        if(resultDirText.text != "")
+        {
+            userInputArray[nbRanges] = resultDirText.text;
+            nbRanges++
+        }
+         
+        if(sampleDirText.text != "")
+        {
+            userInputArray[nbRanges] = sampleDirText.text;
+            nbRanges++
+        }
+
+        if(regressDirText.text != "")
+        {
+            userInputArray[nbRanges] = regressDirText.text;
+            nbRanges++
+        }
+
+        if(genderCombo.currentIndex !=-1 )
+        {            
+            if(genderCombo.currentIndex == "0")
+                userInputArray[nbRanges] = "M"
+            if(genderCombo.currentIndex == "1")
+                userInputArray[nbRanges] = "F"
+            
+            nbRanges++
+        }
+
+        if(raceCombo.currentIndex != -10)
+        {
+            if(raceCombo.currentIndex == 0)
+                userInputArray[nbRanges] = "H"
+            if(raceCombo.currentIndex == 1)
+                userInputArray[nbRanges] = "B"
+            if(raceCombo.currentIndex == 2)
+                userInputArray[nbRanges] = "W"
+            if(raceCombo.currentIndex == 3)
+                userInputArray[nbRanges] = "O"
+            nbRanges++
+        }
+        if(ageRangeCombo.currentIndex != -10)
+        {
+            userInputArray[nbRanges] = ageRangeCombo.currentText
+            nbRanges++
+        }
+
+        if(anthroDataCombo.currentIndex != -10)
+        {
+            userInputArray[nbRanges] = anthroDataCombo.currentText
+            nbRanges++
+        }
+
+        if(regressionMatFileText.text != "")
+        {
+            userInputArray[nbRanges] = regressionMatFileText.text
+            nbRanges++
+        }
+        
+        if(sampleTypeCombo.currentIndex != -10)
+        {
+            if(sampleTypeCombo.currentIndex == 0)
+                userInputArray[nbRanges] = meanOnlyFileText.text
+            if(sampleTypeCombo.currentIndex == 1)
+                userInputArray[nbRanges] = sampledOutputFileText.text
+            if(sampleTypeCombo.currentIndex == 2)
+                userInputArray[nbRanges] = [meanOnlyFileText.text, sampledOutputFileText.text]
+            nbRanges++
+        }
+        //userInputArray[nbRanges] = sampleInputTypeCombo.currentIndex
+        //    nbRanges++
+        
+if(sampleInputTypeCombo.currentIndex != -10)
+        {         
+            if(sampleInputTypeCombo.currentIndex == 0)
+            {
+                for(var i=0; i<fixedRepeat.count; ++i)
+                {
+                    if(fixedRepeat.itemAt(i).children != null)
+                    {
+                        userInputArray[nbRanges] = fixedRepeat.itemAt(i).children[0].text //res.x//nbRanges//fixedRepeat.itemAt(0).txtfildRepeat.text//fixedRepeat.itemAt(i).//fixedRepeat.itemAt(i).labRepeat.text//, fixedRepeat.itemAt(i).txtfildRepeat.text] 
+                                                nbRanges++
+                        userInputArray[nbRanges] = fixedRepeat.itemAt(i).children[1].text
+                                                nbRanges++
+                    }
+                        
+                    
+
+                }
+                
+                if(sampleTypeCombo.currentIndex == 1)
+                {
+                        userInputArray[nbRanges] = ["nbSamples Fixed:" ,nbSamplesFixedValueText.text] 
+                        nbRanges++
+                }
+            }
+            if(sampleInputTypeCombo.currentIndex == 1)
+            {
+                userInputArray[nbRanges] = ["nbSamples Sampled:" ,sliderlabelOut.text] 
+                nbRanges++
+                userInputArray[nbRanges] = sampleInputCombo.currentText
+                nbRanges++
+                userInputArray[nbRanges] = sampleInRefPopMatFileText.text
+                nbRanges++
+            }
+        
+        if(sampleOutputCombo.currentIndex !=-10)
+        {
+            userInputArray[nbRanges] = sampleOutputCombo.currentText 
+            nbRanges++
+        }
+        
+        myAnthropometryModule.generateCsvInputFileFromUserInput(userInputArray);
+
+       //ctfParamsArray[nbRanges] = [nbRanges, range3colorA.currentText, range3colorB.currentText, range3Lbx.value, range3Ubx.value];
     }
 }
 }

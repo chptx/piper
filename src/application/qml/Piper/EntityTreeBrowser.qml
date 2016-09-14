@@ -66,20 +66,22 @@ ColumnLayout
         
      
     }
-    SearchTree {
-                id: searchTree
+    SearchTree 
+    {
+        id: searchTree
 
-                Layout.fillWidth: true
+        Layout.fillWidth: true
 
-                height: 30
-                radius: 5
+        height: 30
+        radius: 5
 
-                treeModel: entityTreeModel
-                treeView: treeView
+        treeModel: entityTreeModel
+        treeView: treeView
 
-                Component.onCompleted: this.forceActiveFocus()
-            }
-    TreeView {
+        Component.onCompleted: this.forceActiveFocus()
+    }
+    TreeView 
+    {
         id: treeView
 
         Layout.fillWidth: true
@@ -87,9 +89,6 @@ ColumnLayout
 
         model: entityTreeModel.model
 
-
-
-       
 
         selectionMode: selectMode
         selection: ItemSelectionModel
