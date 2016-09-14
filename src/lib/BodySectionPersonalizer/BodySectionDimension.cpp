@@ -148,7 +148,7 @@ namespace piper {
         , m_axeDepth(getAxisName("X"))
         , m_axisNormal(getAxisName("Z"))
         , m_skinregion(std::vector<std::string>())
-        , m_nameframe("")
+        , m_nameframe("global")
         , m_cutter(vtkSmartPointer<vtkCutter>::New())
         , m_skinregionVTK(vtkSmartPointer<vtkUnstructuredGrid>::New())
     {}
@@ -165,7 +165,7 @@ namespace piper {
         , m_axeDepth(getAxisName("X"))
         , m_axisNormal(getAxisName("Z"))
         , m_skinregion(std::vector<std::string>())
-        , m_nameframe("")
+        , m_nameframe("global")
         , m_cutter(vtkSmartPointer<vtkCutter>::New())
         , m_skinregionVTK(vtkSmartPointer<vtkUnstructuredGrid>::New())
     {
@@ -205,10 +205,10 @@ namespace piper {
             xmlseg->InsertEndChild(xmlsegpos);
             xmlSection->InsertEndChild(xmlseg);
         }
-        //frame
-        tinyxml2::XMLElement* xmlFrame = parentElement->GetDocument()->NewElement("frame");
-        xmlFrame->SetAttribute("name", m_nameframe.c_str());
-        xmlSection->InsertEndChild(xmlFrame);
+        ////frame
+        //tinyxml2::XMLElement* xmlFrame = parentElement->GetDocument()->NewElement("frame");
+        //xmlFrame->SetAttribute("name", m_nameframe.c_str());
+        //xmlSection->InsertEndChild(xmlFrame);
         // skinregion
         tinyxml2::XMLElement* xmlSkin = parentElement->GetDocument()->NewElement("skinRegion");
         hbm::serializeValueCont(xmlSkin, m_skinregion);
@@ -233,14 +233,14 @@ namespace piper {
     void BodySection::parseXml(tinyxml2::XMLElement* element)
     {
         m_name = element->Attribute("name");
-        if (element->FirstChildElement("frame") != nullptr) {
-            m_nameframe = element->FirstChildElement("frame")->Attribute("name");
-            //m_axeWidth = getAxisName("Y");
-            //m_axeDepth = getAxisName("X");
-            //m_axisNormal = getAxisName("Z");
-        }
-        else
-            m_nameframe = "global";
+        //if (element->FirstChildElement("frame") != nullptr) {
+        //    m_nameframe = element->FirstChildElement("frame")->Attribute("name");
+        //    //m_axeWidth = getAxisName("Y");
+        //    //m_axeDepth = getAxisName("X");
+        //    //m_axisNormal = getAxisName("Z");
+        //}
+        //else
+        //    m_nameframe = "global";
         if (element->FirstChildElement("segment") != nullptr) {
             hbm::parseValueCont(m_prox_axis, element->FirstChildElement("segment")->FirstChildElement("proximalLandmark"));
             hbm::parseValueCont(m_dist_axis, element->FirstChildElement("segment")->FirstChildElement("distalLandmark"));
@@ -477,21 +477,21 @@ namespace piper {
                 }
             }
         }
-        // frame entity
-        anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-        std::vector<std::string> listframeentity;
-        listframeentity.push_back(m_nameframe);
-        for (auto const& cur : listframeentity) {
-            if (cur != "global") {
-                if (!ff.isFrameRegistered(cur)) {
-                    std::stringstream str;
-                    str << "[FAILED] Definition of Body section: " << std::endl;
-                    str << "For Body section " << m_name << ": Entity frame " << cur << " is not defined." << endl;
-                    throw std::runtime_error(str.str().c_str());
-                    return;
-                }
-            }
-        }
+        //// frame entity
+        //anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
+        //std::vector<std::string> listframeentity;
+        //listframeentity.push_back(m_nameframe);
+        //for (auto const& cur : listframeentity) {
+        //    if (cur != "global") {
+        //        if (!ff.isFrameRegistered(cur)) {
+        //            std::stringstream str;
+        //            str << "[FAILED] Definition of Body section: " << std::endl;
+        //            str << "For Body section " << m_name << ": Entity frame " << cur << " is not defined." << endl;
+        //            throw std::runtime_error(str.str().c_str());
+        //            return;
+        //        }
+        //    }
+        //}
     }
 
     double BodySection::getValue(BodyDimensionType const& type) const {
@@ -551,13 +551,13 @@ namespace piper {
     void BodySection::defineBodySection(piper::hbm::HumanBodyModel* model) {
         //anatomydb::Frame sectionFrame;
         m_sectionentity.setIdentity();
-        if (m_nameframe.size() == 0 || m_skinregion.size() == 0)
+        if (/*m_nameframe.size() == 0 ||*/ m_skinregion.size() == 0)
             return;
-        if (m_nameframe != "global") {
-            //compute section frame
-            anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-            ff.computeFrameNoThrow(m_nameframe, m_sectionentity);
-        }
+        //if (m_nameframe != "global") {
+        //    //compute section frame
+        //    anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
+        //    ff.computeFrameNoThrow(m_nameframe, m_sectionentity);
+        //}
         //
         ComputeFrameSection(model);
         // position of center and axis of the section
@@ -763,12 +763,12 @@ namespace piper {
         m_dist_axis.erase(std::remove(m_dist_axis.begin(), m_dist_axis.end(), name), m_dist_axis.end());
     }
 
-    std::string BodySection::getRefFrameName() const {
-        return m_nameframe;
-    }
-    void BodySection::setRefFrameName(std::string const& value) {
-        m_nameframe = value;
-    }
+    //std::string BodySection::getRefFrameName() const {
+    //    return m_nameframe;
+    //}
+    //void BodySection::setRefFrameName(std::string const& value) {
+    //    m_nameframe = value;
+    //}
 
 
     void BodySectionTarget::init() {

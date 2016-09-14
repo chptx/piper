@@ -288,10 +288,10 @@ void BodySectionPersonalizer::BodySection_setSkinRegion(std::string const& secti
     computeBodySection(sectionname);
 }
 
-void BodySectionPersonalizer::BodySection_setRefFrame(std::string const& sectionname, std::string const& framename) {
-    m_bodysection.at(sectionname).setRefFrameName(framename);
-    computeBodySection(sectionname);
-}
+//void BodySectionPersonalizer::BodySection_setRefFrame(std::string const& sectionname, std::string const& framename) {
+//    m_bodysection.at(sectionname).setRefFrameName(framename);
+//    computeBodySection(sectionname);
+//}
 
 void BodySectionPersonalizer::BodySection_setProxLandmark(std::string const& sectionname, std::string const& landname) {
     m_bodysection.at(sectionname).addProxLandmarks(landname);

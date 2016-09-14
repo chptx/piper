@@ -442,7 +442,7 @@ namespace piper {
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionMinMaxDepthChanged);
 			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionAngularPositionChanged);
 			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::skinRegionChanged);
-			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::refFrameChanged);
+			//connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::refFrameChanged);
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::anglerotationaxeChanged);
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::angletiltChanged);
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::lislandmarkproxChanged);
@@ -1132,21 +1132,21 @@ namespace piper {
 			}
 		}
 
-		QString BodySectionPersonalizing::refFrame() const  {
-			if (m_currentBodysection.size() > 0) {
-				return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getRefFrameName());
-			}
-            else return "";
-		}
+		//QString BodySectionPersonalizing::refFrame() const  {
+		//	if (m_currentBodysection.size() > 0) {
+		//		return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getRefFrameName());
+		//	}
+  //          else return "";
+		//}
 
-		void BodySectionPersonalizing::setRefFrame(const QString &value) {
-			if (value == refFrame())
-				return;
-            if (m_currentBodysection.size() > 0) {
-                myBodySectionpersonalizer.BodySection_setRefFrame(m_currentBodysection, value.toStdString());
-                emit this->currentBodysectionChanged();
-            }
-		}
+		//void BodySectionPersonalizing::setRefFrame(const QString &value) {
+		//	if (value == refFrame())
+		//		return;
+  //          if (m_currentBodysection.size() > 0) {
+  //              myBodySectionpersonalizer.BodySection_setRefFrame(m_currentBodysection, value.toStdString());
+  //              emit this->currentBodysectionChanged();
+  //          }
+		//}
 		
 		double BodySectionPersonalizing::anglerotationaxe() const  {
             if (m_currentBodysection.size() > 0) {

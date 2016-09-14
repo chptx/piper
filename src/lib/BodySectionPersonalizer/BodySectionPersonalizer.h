@@ -45,7 +45,7 @@ namespace piper {
         void BodySection_setOptionMinMaxDepth(std::string const& sectionname, bool truefalse);
         void BodySection_setOptionMinMaxWidth(std::string const& sectionname, bool truefalse);
         void BodySection_setPosition(std::string const& sectionname, const double &value);
-        void BodySection_setRefFrame(std::string const& sectionname, std::string const& framename);
+        //void BodySection_setRefFrame(std::string const& sectionname, std::string const& framename);
         void BodySection_setSkinRegion(std::string const& sectionname, std::string const& regionname);
         void BodySection_setProxLandmark(std::string const& sectionname, std::string const& landname);
         void BodySection_setDistLandmark(std::string const& sectionname, std::string const& landname);

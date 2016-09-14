@@ -163,31 +163,31 @@ ModuleToolWindow
                         }
                     }
                 }
-                RowLayout {
-                    id: rowFrame
-                    Label {
-                        id: reframeText
-                        Layout.fillHeight : true
-                        width: parent.width*0.4
-                        text: "Reference Frame"
-                        horizontalAlignment: TextInput.AlignHCenter
-                    }
-                    ComboBox {
-                        id: refframeCombo
-                        Layout.fillWidth : true
-                        Layout.fillHeight : true
-                        width: parent.width*0.6
-                        model: _myBodySectionPersonalizing.hbmframeentities
-                        Connections {
-                            target: _myBodySectionPersonalizing
-                            onRefFrameChanged: refframeCombo.currentIndex = refframeCombo.find(_myBodySectionPersonalizing.refFrame)
-                        }
-                        onCurrentIndexChanged: {
-                            if (refframeCombo.currentIndex>-1)
-                                _myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
-                        }
-                    }
-                }
+//                RowLayout {
+//                    id: rowFrame
+//                    Label {
+//                        id: reframeText
+//                        Layout.fillHeight : true
+//                        width: parent.width*0.4
+//                        text: "Reference Frame"
+//                        horizontalAlignment: TextInput.AlignHCenter
+//                    }
+//                    ComboBox {
+//                        id: refframeCombo
+//                        Layout.fillWidth : true
+//                        Layout.fillHeight : true
+//                        width: parent.width*0.6
+//                        model: _myBodySectionPersonalizing.hbmframeentities
+//                        Connections {
+//                            target: _myBodySectionPersonalizing
+//                            onRefFrameChanged: refframeCombo.currentIndex = refframeCombo.find(_myBodySectionPersonalizing.refFrame)
+//                        }
+//                        onCurrentIndexChanged: {
+//                            if (refframeCombo.currentIndex>-1)
+//                                _myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
+//                        }
+//                    }
+//                }
                 Label {
                     id: bodysegmentText
                     Layout.fillWidth : true
