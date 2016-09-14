@@ -985,6 +985,10 @@ std::cout << __LINE__ << std::endl;
         double number_of_contours = DEFAULT_CONTOUR_COUNT;
 
 		std::cout << current_br->name << " " << current_br->cplandmarks.size() << std::endl;
+        if(current_br->childrenjts.size() == 0)
+            std::cout << "==================== Its the leaf bodyregion =======================" << std::endl;
+
+
 		if (current_br->cplandmarks.size() > 0)
 		{
             //Contours for linear BR
@@ -1951,13 +1955,10 @@ std::cout << __LINE__ << std::endl;
 
                 //Init the Bezier Curve
                 ComputeBezierCurve(spline_matrix);
-				std::cout << __LINE__ << std::endl;
 
                 ComputeContourForJoint(current_br,i);
-				std::cout << __LINE__ << std::endl;
 
                 local.push(current_br->childrenjts.at(i)->childbodyregion);
-				std::cout << __LINE__ << std::endl;
 
 			}
         }
