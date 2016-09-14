@@ -149,9 +149,10 @@ ModuleLayout
 
     ModelHistoryNameDialog {
         id: myModelValidator
-        text: context.getValidHistoryName("Model_Kriging")
+//        text: context.getValidHistoryName("Model_Kriging")
 //        onAccepted: warningDialog.open()
-        onAccepted: kriging.setResultinHistory(qsTr("*"+text))
+        onAccepted: kriging.setResultinHistory(text)
+        Component.onCompleted: text = context.getValidHistoryName("Model_Kriging")
     }
 
     TargetPoints
