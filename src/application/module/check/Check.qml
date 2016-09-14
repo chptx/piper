@@ -21,7 +21,6 @@ ModuleLayout
     Component.onCompleted: 
     {
         visible = true;
-//        refreshAction.trigger();
     }
     Component 
     {
@@ -76,6 +75,11 @@ ModuleLayout
             Button {
                 Layout.fillWidth: true
                 action: refreshAction
+            }
+
+            Component.onCompleted:
+            {
+                refreshAction.trigger();
             }
         }
     }

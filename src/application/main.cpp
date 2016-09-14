@@ -227,8 +227,6 @@ int main(int argc, char *argv[])
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
-        else
-            Context::instance().operationFinished(); // "opening" empty project is finished
 
         return app.exec();
 
