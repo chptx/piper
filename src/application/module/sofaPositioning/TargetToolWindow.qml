@@ -83,12 +83,6 @@ ModuleToolWindow {
                     checked: false
                     exclusiveGroup: targetTypeSelection
                 }
-                RadioButton {
-                    id: targetAllLandmarks
-                    text: "Landmarks position"
-                    checked: false
-                    exclusiveGroup: targetTypeSelection
-                }
 
                 //                                RadioButton {
                 //                                    id: targetJointsAll
