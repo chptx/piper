@@ -102,26 +102,13 @@ namespace piper {
     void ContourGen::ComputeSkeleton()
 	{
 
-        
-//		bool MAPPING_REPOSITIONING = true;
-
-//		main_repo.Delaunay_neck_Repositioning(m_fem, m_meta, MAPPING_REPOSITIONING);
-
-
         //Parse the control
         if(m_meta.ctrl_line.root == nullptr)
         {
             bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
             cout << "Parsing status "  << status;
         }
-        m_meta.ctrl_line.printSkele();
 
-		std::ofstream skeletest("skeletest.txt");
-		skeletest << m_meta.ctrl_line.root->name;
-
-		skeletest << m_meta.ctrl_line.root->childrenjts.at(0)->name;
-		m_meta.yahoo = "aditya";
-		skeletest << std::endl << m_meta.yahoo;
         //parser.parseHbmSkeleton(m_fem, m_meta);
         
         //Populate the VTK DS from the intitalized hierarchy
