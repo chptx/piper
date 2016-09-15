@@ -299,7 +299,11 @@ namespace piper {
 				std::string strdirection;
 				vb[0]->get(strdirection, 0);
                 strdirection.erase(std::remove_if(strdirection.begin(), strdirection.end(), ::isspace), strdirection.end());
-                femodel->get<T>(id)->setFirstDirection(strdirection);
+                try {
+                    femodel->get<T>(id)->setFirstDirection(strToAxisName.at(strdirection));
+                } catch (std::out_of_range) {
+                    throw std::runtime_error("hbm::ParserContext: Invalid direction name: "+strdirection);
+                }
 			}
 
 
@@ -308,7 +312,11 @@ namespace piper {
 				std::string strdirection;
 				vb[0]->get(strdirection, 0);
                 strdirection.erase(std::remove_if(strdirection.begin(), strdirection.end(), ::isspace), strdirection.end());
-                femodel->get<T>(id)->setSecondDirection(strdirection);
+                try {
+                    femodel->get<T>(id)->setSecondDirection(strToAxisName.at(strdirection));
+                } catch (std::out_of_range) {
+                    throw std::runtime_error("hbm::ParserContext: Invalid direction name: "+strdirection);
+                }
 			}
 
 
