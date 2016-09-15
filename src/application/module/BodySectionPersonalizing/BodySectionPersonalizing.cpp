@@ -626,7 +626,7 @@ namespace piper {
                     for (auto const& cur : listBodysections) {
                         vtkSmartPointer<vtkCutter>& cutter = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
                         if (myBodySectionpersonalizer.getBodySection(cur).getContourCoord().cols() > 0) {
-                            Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur, false);
+                            Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur, false, DISPLAY_MODE::ALL, false, false);
                             drawnContour["contour" + cur] = (*(Context::instance().display().GetDisplayActors()))["contour" + cur]; // store the pointer to the contour
                         }
                     }
