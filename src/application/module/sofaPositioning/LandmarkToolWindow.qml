@@ -197,7 +197,7 @@ ModuleToolWindow {
         if (typeof _initialValue === 'undefined')
             _initialValue = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getCurrentPosition", controllerName);
 
-        var myController = dofControllerComponent.createObject(frameControllerParent, {
+        var myController = dofControllerComponent.createObject(landmarkControllerParent, {
                                                                    "controllerName": controllerName,
                                                                    "sofaPythonInteractorName": "landmarkControllerInteractor",
                                                                    "mask": mask,
@@ -290,7 +290,7 @@ ModuleToolWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             ColumnLayout {
-                id: frameControllerParent
+                id: landmarkControllerParent
                 width: root.width
             }
         }
