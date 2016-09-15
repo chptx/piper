@@ -10,7 +10,7 @@
 <!ATTLIST sectiondimension name CDATA #REQUIRED>
 
 
-<!ELEMENT section (segment?,frame,skinRegion,controlPoint,orient?,rotaxis?)>
+<!ELEMENT section (segment?,frame?,skinRegion,controlPoint,orient?,rotaxis?)>
 <!ATTLIST section name CDATA #REQUIRED>
 
 <!ELEMENT segment (proximalLandmark,distalLandmark,position)>
