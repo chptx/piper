@@ -29,7 +29,7 @@ namespace piper {
 			~ComputeTarget();
 
 			std::map<std::string, std::string> targetlandmark_map;
-
+			std::map<hbm::LandmarkTarget, std::string> targetlandmarkconatiner_map;
 
 
 		};
