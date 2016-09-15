@@ -102,26 +102,13 @@ namespace piper {
     void ContourGen::ComputeSkeleton()
 	{
 
-        
-//		bool MAPPING_REPOSITIONING = true;
-
-//		main_repo.Delaunay_neck_Repositioning(m_fem, m_meta, MAPPING_REPOSITIONING);
-
-
         //Parse the control
         if(m_meta.ctrl_line.root == nullptr)
         {
             bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
             cout << "Parsing status "  << status;
         }
-        m_meta.ctrl_line.printSkele();
 
-		std::ofstream skeletest("skeletest.txt");
-		skeletest << m_meta.ctrl_line.root->name;
-
-		skeletest << m_meta.ctrl_line.root->childrenjts.at(0)->name;
-		m_meta.yahoo = "aditya";
-		skeletest << std::endl << m_meta.yahoo;
         //parser.parseHbmSkeleton(m_fem, m_meta);
         
         //Populate the VTK DS from the intitalized hierarchy
@@ -885,22 +872,11 @@ std::cout << __LINE__ << std::endl;
             std::cout << current_br->childrenjts.at(index)->name <<std::endl;
             //Get the Model Actor
             std::string BodyRegion;
-            if((current_br->name == "thighl" && current_br->childrenjts.at(index)->name != "hipl")
-                    || current_br->name =="ankletocalfl" || current_br->name =="footl")
-                BodyRegion = "Skin_left_leg";
-            else if((current_br->name == "thighr" && current_br->childrenjts.at(index)->name != "hipr")
-                    || current_br->name == "ankletocalfr"|| current_br->name =="footr")
-                BodyRegion = "Skin_right_leg";
-            else if (current_br->name == "upperarml" || current_br->name == "forearml"
-                     || current_br->name == "handl")
-                BodyRegion = "Skin_left_arm";
-            else if (current_br->name == "upperarmr" || current_br->name == "forearmr"
-                     || current_br->name == "handr")
-                BodyRegion = "Skin_right_arm";
-            else
-                BodyRegion = "NA";
 
-            if(BodyRegion != "NA")
+            std::cout << "skingenericmetadata : " << current_br->skingenericmetadata << std::endl;
+            BodyRegion = current_br->skingenericmetadata;
+
+            if(!BodyRegion.empty())
             {
 
                 m_actors = Context::instance().display().GetDisplayActors();
@@ -1009,6 +985,10 @@ std::cout << __LINE__ << std::endl;
         double number_of_contours = DEFAULT_CONTOUR_COUNT;
 
 		std::cout << current_br->name << " " << current_br->cplandmarks.size() << std::endl;
+        if(current_br->childrenjts.size() == 0)
+            std::cout << "==================== Its the leaf bodyregion =======================" << std::endl;
+
+
 		if (current_br->cplandmarks.size() > 0)
 		{
             //Contours for linear BR
@@ -1051,23 +1031,7 @@ std::cout << __LINE__ << std::endl;
 
 					//Get the Model Actor
 					std::string BodyRegion;
-					if (current_br->name == "thighl")
-						BodyRegion = "thighlskin";
-					else if (current_br->name == "thighr")
-						BodyRegion = "thighrskin";
-					else if (current_br->name == "ankletocalfl" || current_br->name == "footl")
-						BodyRegion = "Skin_left_leg";
-					else if (current_br->name == "ankletocalfr" || current_br->name == "footr")
-						BodyRegion = "Skin_right_leg";
-                    else if (current_br->name == "upperarml" || current_br->name == "forearml"
-                             || current_br->name == "handl")
-                        BodyRegion = "Skin_left_arm";
-                    else if (current_br->name == "upperarmr" || current_br->name == "forearmr"
-                             || current_br->name == "handr")
-                        BodyRegion = "Skin_right_arm";
-					else //Not found, intersect with full model
-						BodyRegion = "NA";
-
+                    BodyRegion = current_br->skingenericmetadata;
 					std::cout << BodyRegion << std::endl;
 
 
@@ -1080,7 +1044,7 @@ std::cout << __LINE__ << std::endl;
                     else
                         number_of_contours = DEFAULT_CONTOUR_COUNT;
 
-					if (BodyRegion != "NA")
+                    if (!BodyRegion.empty())
 					{
 						std::cout << __LINE__ << std::endl;
 
@@ -1465,96 +1429,83 @@ std::cout << __LINE__ << std::endl;
 std::cout << __LINE__ << std::endl;
             //Get the Model Actor
             std::string BodyRegion;
-            if(current_br->name == "thighl" || current_br->name =="ankletocalfl" || current_br->name =="footl")
-                BodyRegion = "Skin_left_leg";
-            else if(current_br->name == "thighr" || current_br->name == "ankletocalfr" || current_br->name == "footr")
-                BodyRegion = "Skin_right_leg";
-            else if(current_br->name == "forearml" || current_br->name == "handl" || current_br->name == "upperarml")
-                BodyRegion = "Skin_left_arm";
-            else if(current_br->name == "forearmr" || current_br->name == "handr" || current_br->name == "upperarmr")
-                BodyRegion = "Skin_right_arm";
-            else if(current_br->name == "neck")
-                BodyRegion = "Skin_neck";
-            else if(current_br->name == "pelvis")
-                BodyRegion = "Skin_pelvis";
-            else if(current_br->name == "upperarml" || current_br->name == "upperarmr") //Does upperarm corresponds to shoulder ?
-                BodyRegion = "Skin_shoulder";
-            else if(current_br->name == "torso")
-                BodyRegion = "Skin_thorax";
-            else //Not found, intersect with full model
-                BodyRegion = "Skin";
-
-
+            BodyRegion = current_br->skingenericmetadata;
             std::cout << BodyRegion << std::endl;
-            m_actors = Context::instance().display().GetDisplayActors();
 
-            vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
+            if(!BodyRegion.empty())
+            {
+                m_actors = Context::instance().display().GetDisplayActors();
 
-#ifdef DUMP_GRID
-            if(current_br->name == "thighr"){
+                vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
-                vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
-                    vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
-                  writer->SetFileName("current_br->name.vtu");
-                  writer->SetInputData(inputPolyData);
+    #ifdef DUMP_GRID
+                if(current_br->name == "thighr"){
 
-                  writer->Write();
+                    vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
+                        vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+                      writer->SetFileName("current_br->name.vtu");
+                      writer->SetInputData(inputPolyData);
+
+                      writer->Write();
+                }
+    #endif
+
+                std::cout << __LINE__ << std::endl;
+
+                //Get Data Bounds Here
+                double minBound[3];
+                minBound[0] = inputPolyData->GetBounds()[0];
+                minBound[1] = inputPolyData->GetBounds()[2];
+                minBound[2] = inputPolyData->GetBounds()[4];
+
+                double maxBound[3];
+                maxBound[0] = inputPolyData->GetBounds()[1];
+                maxBound[1] = inputPolyData->GetBounds()[3];
+                maxBound[2] = inputPolyData->GetBounds()[5];
+
+                double center[3];
+                center[0] = inputPolyData->GetCenter()[0];
+                center[1] = inputPolyData->GetCenter()[1];
+                center[2] = inputPolyData->GetCenter()[2];
+
+                double distanceMin = sqrt(vtkMath::Distance2BetweenPoints(minBound, center));
+                double distanceMax = sqrt(vtkMath::Distance2BetweenPoints(maxBound, center));
+
+                double range[2];
+                range[0] = - distanceMin ;
+                range[1] = distanceMax ;
+
+                vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData,Origin,Normal,number_of_contours ,range);
+
+
+                // Lets get the cutter points
+                vtkSmartPointer<vtkPoints> cutter_points =
+                        vtkSmartPointer<vtkPoints>::New();
+                cutter_points = cutteroutput->GetPoints();
+
+
+                //Scale circumference elements
+                double scaling_factor = ScalingValue;
+                vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+                   scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,Origin);
+
+                 //Update the cutter points
+                 cutteroutput->SetPoints(scaled_cutter_points);
+
+
+
+                //concatenate _circumelem to the bodyregion
+                std::stringstream name;
+                name << current_br->name << "_circumelem";
+                Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
+                Context::instance().display().SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
+                Context::instance().display().SetObjectWidth(name.str(),4);
+                CircumActors.push_back(name.str());
+                name.str( std::string() );
+                name.clear();
+
             }
-#endif
 
-            std::cout << __LINE__ << std::endl;
-
-            //Get Data Bounds Here
-            double minBound[3];
-            minBound[0] = inputPolyData->GetBounds()[0];
-            minBound[1] = inputPolyData->GetBounds()[2];
-            minBound[2] = inputPolyData->GetBounds()[4];
-
-            double maxBound[3];
-            maxBound[0] = inputPolyData->GetBounds()[1];
-            maxBound[1] = inputPolyData->GetBounds()[3];
-            maxBound[2] = inputPolyData->GetBounds()[5];
-
-            double center[3];
-            center[0] = inputPolyData->GetCenter()[0];
-            center[1] = inputPolyData->GetCenter()[1];
-            center[2] = inputPolyData->GetCenter()[2];
-
-            double distanceMin = sqrt(vtkMath::Distance2BetweenPoints(minBound, center));
-            double distanceMax = sqrt(vtkMath::Distance2BetweenPoints(maxBound, center));
-
-            double range[2];
-            range[0] = - distanceMin ;
-            range[1] = distanceMax ;
-
-            vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData,Origin,Normal,number_of_contours ,range);
-
-
-            // Lets get the cutter points
-            vtkSmartPointer<vtkPoints> cutter_points =
-                    vtkSmartPointer<vtkPoints>::New();
-            cutter_points = cutteroutput->GetPoints();
-
-
-            //Scale circumference elements
-            double scaling_factor = ScalingValue;
-            vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
-               scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,Origin);
-
-             //Update the cutter points
-             cutteroutput->SetPoints(scaled_cutter_points);
-
-
-
-            //concatenate _circumelem to the bodyregion
-            std::stringstream name;
-            name << current_br->name << "_circumelem";
-            Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
-            Context::instance().display().SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
-            Context::instance().display().SetObjectWidth(name.str(),4);
-            CircumActors.push_back(name.str());
-            name.str( std::string() );
-            name.clear();
 
         }
     }
@@ -1621,12 +1572,9 @@ std::cout << __LINE__ << std::endl;
 
         //Get the Model Actor
         std::string BodyRegion;
-        if (current_br->name == "neck" || current_br->name == "head")
-            BodyRegion = "Skin_neck";
-        else
-            BodyRegion = "NA";
+        BodyRegion = current_br->skingenericmetadata;
 
-        if (BodyRegion != "NA")
+        if (!BodyRegion.empty())
         {
             m_actors = Context::instance().display().GetDisplayActors();
             vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
@@ -2007,13 +1955,10 @@ std::cout << __LINE__ << std::endl;
 
                 //Init the Bezier Curve
                 ComputeBezierCurve(spline_matrix);
-				std::cout << __LINE__ << std::endl;
 
                 ComputeContourForJoint(current_br,i);
-				std::cout << __LINE__ << std::endl;
 
                 local.push(current_br->childrenjts.at(i)->childbodyregion);
-				std::cout << __LINE__ << std::endl;
 
 			}
         }

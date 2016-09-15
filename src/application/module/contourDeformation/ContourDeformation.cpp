@@ -753,7 +753,7 @@ namespace piper {
 			fem1.updateVTKRepresentation();
             std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			
-			pskeleton->ForceContourGen();
+//			pskeleton->ForceContourGen();
 
 			Context::instance().display().Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
@@ -1727,6 +1727,15 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
+						ContourCLj* foundjoint;
+						foundjoint = m_meta.ctrl_line.findparentJoint("shoulderr");
+						if (foundjoint == nullptr){
+							std::cout << "no joint corresponds to this information" << std::endl;
+						}
+						else{
+							std::cout << foundjoint->name;
+						}
+
 						break;
 					}
 					}
@@ -2109,10 +2118,10 @@ namespace piper {
 
 
 			//Display the repositioned skeleton
-			pskeleton = ContourGen::getInstance();
+/*			pskeleton = ContourGen::getInstance();
 			pskeleton->RemoveSkeletonActors();
 			pskeleton->ComputeSkeleton();
-
+			*/
 		}
 
 
