@@ -73,6 +73,22 @@ ModuleToolWindow {
                 setMouseMovedMapping(null);
             });
         }
+
+    }
+
+    function removeManipulator(name) {
+        console.log(name, "currentLandmarkCtrlpName", root.currentLandmarkCtrlpName, "name", root.currentLandmarkCtrlpName);
+        if (null !== sofaScene.selectedManipulator && name === sofaScene.selectedManipulator.objectName) {
+            // kind of impossible case, just in case
+            sofaScene.selectedManipulator = null;
+        }
+        if (name === root.currentLandmarkCtrlpName) {
+            sofaScene.selectedComponent = null;
+            root.currentLandmarkCtrlpName = "";
+        }
+        var manip = sofaScene.getManipulatorByName(name);
+        sofaScene.removeManipulator(manip);
+//        manip.destroy(); // TODO the manipulator is destroyed only when the module is left, and destroy() make the app crashes
     }
 
     Component {
@@ -136,8 +152,8 @@ ModuleToolWindow {
             onVisibleChanged: {
                 if (visible) getPosition();
             }
-
         }
+
     }
 
     function updateEnabled() {
@@ -203,10 +219,11 @@ ModuleToolWindow {
                                                                    "mask": mask,
                                                                    "initialValue": _initialValue
                                                                } );
-        var myManipulator = manipulatorComponent.createObject(root, {objectName:"landmarkCtrlp_"+landmark, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, dofController:myController, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})})
+        var myManipulator = manipulatorComponent.createObject(root, {objectName:controllerName, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, dofController:myController, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})})
         myController.valueChangedByUser.connect(myManipulator.updatePosition); // to update manipulator position
         sofaScene.onStepEnd.connect(myManipulator.updatePosition); // [TL] TODO sub optimal solution, send too many events
         sofaScene.addManipulator(myManipulator);
+        myController.removed.connect(root.removeManipulator);
 
         return true;
     }
