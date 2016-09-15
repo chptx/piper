@@ -26,6 +26,8 @@ ColumnLayout {
 
     height: parent.height
 
+
+
     ComboBox {
         id: myCombo
         Layout.fillWidth : true
@@ -86,6 +88,7 @@ ColumnLayout {
                 }//MouseArea
             }//Rectangle
         }//rowDelegate
+        onModelChanged: resizeColumnsToContents()
     }
     Action {
         id: removeAction

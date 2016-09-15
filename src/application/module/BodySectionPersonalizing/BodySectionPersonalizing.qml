@@ -56,7 +56,7 @@ ModuleLayout
                 }
                 ModuleToolWindowButton {
                     id: sectionButton
-                    text:"Body \&Dimensions"
+                    text:"Body \&Sections"
                     shortcutChar: 'D'
                     toolWindow: bodySection
                     checkable: true
@@ -64,7 +64,7 @@ ModuleLayout
                 }
                 ModuleToolWindowButton {
                     id: dimensionButton
-                    text:"Body \&Sections"
+                    text:"Body \&Dimensions"
                     shortcutChar: 'S'
                     toolWindow: bodyDimension
                     checkable: true

@@ -50,16 +50,20 @@ ModuleToolWindow
 
 
             TableViewColumn {
+                id: col_name
                 role: "NameRole"
                 title: "Name"
                 movable: false
                 resizable: true
+                width: 200
             }
             TableViewColumn {
+                id: col_type
                 role:"TypeRole"
                 title: "Type"
-                resizable: true
+                resizable: false
                 movable: false
+                width: 80
                 delegate: Item {
                     ComboBox {
                         id: typeCombo
@@ -70,16 +74,13 @@ ModuleToolWindow
                             currentIndex= find(bodydimTableView.model.getType(styleData.row))
                         }
                         onActivated: {
-                            console.log("onActivated : " + bodydimTableView.currentRow)
                             if (bodydimTableView.currentRow > -1) {
                                 _myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
-                                //                                                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
                             }
                         }
                         Connections {
                             target: bodydimTableView
                             onCurrentRowChanged: {
-                                console.log("target bodydimTableView : " + bodydimTableView.currentRow + " - " + styleData.row)
                                 if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
                                     typeCombo.enabled=true
                                 else
@@ -125,16 +126,16 @@ ModuleToolWindow
             }//rowDelegate
             onCurrentRowChanged: {
                 if (currentRow > -1) {
-                    console.log("onCurrentRowChanged")
                     _myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
                     bodydimsectionTableView.clear()
                     bodydimsectionass.enabled=true
                 }
                 else {
-                    console.log("onCurrentRowChanged2")
                     deselectAllBodydim()
                 }
             }
+//            onModelChanged: resizeColumnsToContents()
+
         }
         GroupBox {
             id:bodydimsectionass
@@ -307,7 +308,7 @@ ModuleToolWindow
         standardButtons: StandardButton.Ok
     }
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent(20, 100)
         setCurrentWindowSizeFixed()
     }
 }

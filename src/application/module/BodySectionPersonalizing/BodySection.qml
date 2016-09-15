@@ -129,10 +129,11 @@ ModuleToolWindow
             property double value_position: 0;
             title: "Current Body Section"
             Layout.fillWidth : true
+            anchors.margins: itemMargin
             ColumnLayout {
                 id: columnSection
                 anchors.fill: parent
-                spacing: 0
+                anchors.margins: itemMargin
                 RowLayout {
                     id: rowSkin
                     Layout.fillWidth : true
