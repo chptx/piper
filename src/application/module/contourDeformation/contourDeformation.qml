@@ -53,6 +53,12 @@ ModuleLayout
             toolWindow: personalizationWindow
             shortcutChar: "Q"
         }
+        ModuleToolWindowButton
+        {
+            text:"\&Edit Landmark Targets"
+            toolWindow: editLandmarkTargetWindow
+            shortcutChar: "T"
+        }
 
         PickersOptionWindow
         {
@@ -68,6 +74,9 @@ ModuleLayout
         }
         ContourCLWindow{
             id:contourCLWindow
+        }
+        EditLandmarkTargetWindow{
+            id:editLandmarkTargetWindow
         }
     }
 }

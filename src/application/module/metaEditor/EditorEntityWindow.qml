@@ -45,32 +45,27 @@ ModuleToolWindow
 
 
                 GroupBox{
-                title:"Create a new entity"
-                width: parent.width
-                ColumnLayout{
-                width: parent.width
+                    title:"Create a new entity"
+                    width: parent.width
+                    ColumnLayout{
+                        width: parent.width
 
 
                             EntityTreeBrowser
                             {
-
-                                width: parent.width
                                 id: entityBrowser
                                 visualizeSelected : true
+                                width: 300
                                 treeView.visible : true
                                 treeView.enabled : true
                                 selectMode : SelectionMode.NoSelection
                                 selectionButtons.visible : false
                                 anatomyDB : true
-
-
                             }
 
-
-
-                    RowLayout{
-                        visible: false
-                       ExclusiveGroup { id: radio }
+                        RowLayout{
+                            visible: false
+                            ExclusiveGroup { id: radio }
                                RadioButton {
                                    text: "Assign a custom name : "
                                    checked: true
@@ -142,7 +137,7 @@ ModuleToolWindow
                       ExclusiveGroup { id: radio2 }
                               RadioButton {
                                   text: "Select elements interactively"
-                                  checked: true
+                                  checked: false
                                   exclusiveGroup: radio2
                                   onClicked: {
                                       entitySelectionArea.visible = false
@@ -222,16 +217,86 @@ ModuleToolWindow
                               }
 
                    }
-                   RowLayout
+                   ColumnLayout
                    {
                        id:pickers
+                       visible: false
                        width: parent.width
-                       ModuleToolWindowButton
+//                       ModuleToolWindowButton
+//                       {
+//                           id: pickButton
+//                           text:"\&Select Elements Using Pickers"
+//                           toolWindow: pickingWindow
+//                           shortcutChar: "P"
+//                       }
+                       Row{
+                       Label{
+                           text:"Single Element Picker : "
+                       }
+
+                       Button
                        {
-                           id: pickButton
-                           text:"\&Select Elements Using Pickers"
-                           toolWindow: pickingWindow
-                           shortcutChar: "P"
+
+                           tooltip: "Element Picker"
+                           checkable: true
+                           iconSource: "qrc:///module/metaEditor/icon/picker-element.png"
+                           onClicked:
+                           {
+                               if (checked)
+                               {
+                                   pickerButtons.uncheckPickerButtons();
+                                   checked = true;
+                                   hintLabel.text = contextVtkDisplay.SetPickingType(2);
+                               }
+                               else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                           }
+                       }
+                       }
+                       Row{
+                       Label{
+                           text:"Rubberband Element Picker : "
+                       }
+                       Button
+                       {
+
+                           tooltip: "Rubberband Element Picker"
+                           checkable: true
+                           iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                           onClicked:
+                           {
+                               if (checked)
+                               {
+                                   pickerButtons.uncheckPickerButtons();
+                                   checked = true;
+                                   hintLabel.text = contextVtkDisplay.SetPickingType(5);
+                               }
+                               else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                           }
+                       }
+                       }
+                       Row{
+                       Label{
+                           text:"Box Element Picker : "
+                       }
+                       Button
+                       {
+
+
+                           tooltip: "Box Element Picker"
+                           checkable: true
+                           iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                           onClicked:
+                           {
+                               if (checked)
+                               {
+                                   pickerButtons.uncheckPickerButtons();
+                                   checked = true;
+                                   hintLabel.text = contextVtkDisplay.SetPickingType(8);
+                                   boxesManagement.enabled = true
+                               }
+                               else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                           }
+                       }
                        }
                    }
                    Label{

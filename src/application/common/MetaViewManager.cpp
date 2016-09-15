@@ -122,6 +122,70 @@ namespace piper {
 		return dataList;
 	}
 
+
+	/// <summary>
+	/// Fill GenericMetadata QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Target Names</returns>
+	QList<QString> MetaViewManager::getTargetList(){
+		QList<QString> dataList;
+		// Target
+		if (!Context::instance().project().target().empty()) {
+			cout << INFO << "Targets :" << endl;
+			TargetList const& targetList = Context::instance().project().target();
+			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
+				dataList.append(QString::fromStdString(target.name()));
+			for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+				dataList.append(QString::fromStdString(target.name()) );
+			for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
+				dataList.append(QString::fromStdString(target.name()) );
+			for (hbm::LandmarkTarget const& target : targetList.landmark)
+				dataList.append(QString::fromStdString(target.name()) );
+			for (hbm::JointTarget const& target : targetList.joint)
+				dataList.append(QString::fromStdString(target.name()));
+			for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
+				dataList.append(QString::fromStdString(target.name()) );
+			for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
+				dataList.append(QString::fromStdString(target.name())) ;
+			 
+		}
+		else
+			cout << INFO << "No target" << endl;
+		return dataList;
+	}
+	
+
+	/// <summary>
+	/// Fill GenericMetadata QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Target Names</returns>
+	QList<QString> MetaViewManager::getTargetTypeList(){
+		QList<QString> dataList;
+		// Target
+		if (!Context::instance().project().target().empty()) {
+			cout << INFO << "Targets :" << endl;
+			TargetList const& targetList = Context::instance().project().target();
+			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
+				dataList.append(QString::fromStdString(target.type()));
+			for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+				dataList.append(QString::fromStdString(target.type()));
+			for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
+				dataList.append(QString::fromStdString(target.type()));
+			for (hbm::LandmarkTarget const& target : targetList.landmark)
+				dataList.append(QString::fromStdString(target.type()));
+			for (hbm::JointTarget const& target : targetList.joint)
+				dataList.append(QString::fromStdString(target.type()));
+			for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
+				dataList.append(QString::fromStdString(target.type()));
+			for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
+				dataList.append(QString::fromStdString(target.type()));
+
+		}
+		else
+			cout << INFO << "No target" << endl;
+		return dataList;
+	}
+
 	/// <summary>
 	/// Fill GenericMetadata QML List
 	/// </summary>

@@ -38,6 +38,8 @@ namespace piper {
 			QList<QString> getLandmarkList();
 			QList<int> getFrameList();
             QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
+			QList<QString>  getTargetList();
+			QList<QString>  getTargetTypeList();
 			QList<QString> getGenericMetadataList();
 
 			QList<QString> getAnatomyDBEntityList();
