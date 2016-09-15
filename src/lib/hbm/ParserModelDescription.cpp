@@ -669,7 +669,7 @@ namespace piper {
 				}
 				newJoint.setDof( arraydof);
                 if (!constrainedDofType.empty())
-                    newJoint.setConstrainedDofType( EntityJoint::strToConstrainedDofType[constrainedDofType]);
+                    newJoint.setConstrainedDofType( EntityJoint::strToConstrainedDofType.at(constrainedDofType));
 				//
 				metadata.addJoint( newJoint);
 			}
