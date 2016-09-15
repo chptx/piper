@@ -188,7 +188,8 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def onLoaded(self,node):
-        self.landmarkCtrlp = dict() # landmark ctrlp as mechanicalObjects which are used for picking
+        self.landmarkCtrlp = dict() # landmark ctrlp as tuple (ComputeMaskedPosition, MechanicalObjects) which are used for picking
+        self.showCtrlp = False
 
     def getLandmarkNames(self):
         return sorted(sceneCommon.controllableLandmarks.keys())
