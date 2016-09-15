@@ -298,15 +298,12 @@ namespace piper {
 			void ParserContext::apply_setFirstDirection<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
 				std::string strdirection;
 				vb[0]->get(strdirection, 0);
-				std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
-				AxisName direction;
-				if (strdirection == "x")
-					direction = AxisName::X;
-				else if (strdirection == "y")
-					direction = AxisName::Y;
-				else if (strdirection == "z")
-					direction = AxisName::Z;
-				femodel->get<T>(id)->setFirstDirection(direction);
+                strdirection.erase(std::remove_if(strdirection.begin(), strdirection.end(), ::isspace), strdirection.end());
+                try {
+                    femodel->get<T>(id)->setFirstDirection(strToAxisName.at(strdirection));
+                } catch (std::out_of_range) {
+                    throw std::runtime_error("hbm::ParserContext: Invalid direction name: "+strdirection);
+                }
 			}
 
 
@@ -314,15 +311,12 @@ namespace piper {
 			void ParserContext::apply_setSecondDirection<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
 				std::string strdirection;
 				vb[0]->get(strdirection, 0);
-				std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
-				AxisName direction;
-				if (strdirection == "x")
-					direction = AxisName::X;
-				else if (strdirection == "y")
-					direction = AxisName::Y;
-				else if (strdirection == "z")
-					direction = AxisName::Z;
-				femodel->get<T>(id)->setSecondDirection(direction);
+                strdirection.erase(std::remove_if(strdirection.begin(), strdirection.end(), ::isspace), strdirection.end());
+                try {
+                    femodel->get<T>(id)->setSecondDirection(strToAxisName.at(strdirection));
+                } catch (std::out_of_range) {
+                    throw std::runtime_error("hbm::ParserContext: Invalid direction name: "+strdirection);
+                }
 			}
 
 

@@ -72,10 +72,10 @@
 <!ELEMENT Id (#PCDATA)>
 <!ELEMENT Content (#PCDATA)>
 <!ELEMENT PartFlag (#PCDATA)>
-<!ELEMENT GroupElements3D (name,Id,PartFlag,Content+)>
-<!ELEMENT GroupElements2D (name,Id,PartFlag,Content+)>
-<!ELEMENT GroupElements1D (name,Id,PartFlag,Content+)>
-<!ELEMENT GroupGroups (name,Id,PartFlag,Content+)>
+<!ELEMENT GroupElements3D (name,Id,PartFlag,Content*)>
+<!ELEMENT GroupElements2D (name,Id,PartFlag,Content*)>
+<!ELEMENT GroupElements1D (name,Id,PartFlag,Content*)>
+<!ELEMENT GroupGroups (name,Id,PartFlag,Content*)>
 
 <!ELEMENT Frames (Id,OriginId?,(FirstDirectionId,FirstDirectionNorm,FirstDirectionAxis)?,(PlaneId,SecondDirectionNorm,PlaneAxis)?)>
 <!ELEMENT OriginId (#PCDATA)>

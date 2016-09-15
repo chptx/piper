@@ -6,11 +6,15 @@ import QtQuick.Window 2.2
 import Qt.labs.settings 1.0
 import QtQuick 2.5
 
+import Piper 1.0
 
-Window {
+ModuleToolWindow
+{
+    width : childrenRect.width + 20
+    height : childrenRect.height + 20
     id: root
     visible: false
-    color: "lightgray"
+    color: "white"
     title: "Dimensions Target"
     modality: Qt.WindowModal
 
@@ -23,8 +27,6 @@ Window {
     onTablemodelChanged: {
         sourcetargetTable.selection.clear()
     }
-
-    Component.onCompleted: width= 850
 
     Component {
         id: editableDelegate
@@ -81,6 +83,8 @@ Window {
         TableView {
             id: sourcetargetTable
             Layout.fillWidth: true
+            anchors.top: parent.top
+            anchors.bottom: closeButton.top
             model: root.tablemodel
             headerVisible: true
             selectionMode: SelectionMode.SingleSelection
@@ -125,6 +129,10 @@ Window {
             text: "Close"
             onClicked: root.close()
         }
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent(20, 850)
     }
 
 }

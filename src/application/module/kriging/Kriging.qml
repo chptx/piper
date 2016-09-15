@@ -62,7 +62,7 @@ ModuleLayout
             {
                 kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
                 kriging.InitModuleData()
-                moduletoolssetUpModule()
+                moduletools.setUpModule()
             }
         }
 
@@ -77,7 +77,6 @@ ModuleLayout
                 shortcutChar: "C"
                 checkable: true
             }
-
 
             ModuleToolWindowButton
             {
@@ -116,7 +115,13 @@ ModuleLayout
         }
 
     }
-
+    DisplayGroupBox
+    {
+        anchors.top: deformationtools.bottom
+        Layout.fillWidth: true
+        anchors.left: parent.left
+        anchors.right: parent.right
+    }
     Action {
         id: applyKrigingAction
         text: "Apply"
@@ -149,9 +154,10 @@ ModuleLayout
 
     ModelHistoryNameDialog {
         id: myModelValidator
-        text: context.getValidHistoryName("Model_Kriging")
+//        text: context.getValidHistoryName("Model_Kriging")
 //        onAccepted: warningDialog.open()
-        onAccepted: kriging.setResultinHistory(qsTr("*"+text))
+        onAccepted: kriging.setResultinHistory(text)
+        Component.onCompleted: text = context.getValidHistoryName("Model_Kriging")
     }
 
     TargetPoints

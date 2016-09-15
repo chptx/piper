@@ -4,6 +4,7 @@
 #include <sstream>
 #include <string>
 #include <algorithm>
+#include <iostream>
 
 namespace piper {
 	namespace hbm {
@@ -45,16 +46,13 @@ namespace piper {
 			m_firstdirection=dir;
 		}
 
-		void Frame::setFirstDirection( const std::string& dir) {
-			m_hasfirstdirection=true;
-			std::string dirlower( dir);
-			std::transform(dirlower.begin(), dirlower.end(), dirlower.begin(), ::tolower);
-			if(!dirlower.compare("x"))
-				m_firstdirection=AxisName::X;
-			else if(!dirlower.compare("y"))
-				m_firstdirection=AxisName::Y;
-			else if(!dirlower.compare("z"))
-				m_firstdirection=AxisName::Z;
+        void Frame::setFirstDirection(const std::string& dir) {
+            try {
+                m_firstdirection=strToAxisName.at(dir);
+            } catch (std::out_of_range) {
+                throw std::runtime_error("hbm::Frame: Invalid direction name: "+dir);
+            }
+            m_hasfirstdirection=true;
 		}
 
 		void Frame::setSecondDirection( const Id& id, AxisName dir) {
@@ -78,13 +76,19 @@ namespace piper {
 			m_hasplane=true;
 			std::string dirlower( dir);
 			std::transform(dirlower.begin(), dirlower.end(), dirlower.begin(), ::tolower);
-			if(!dirlower.compare("x"))
-				m_plane=AxisName::X;
-			else if(!dirlower.compare("y"))
-				m_plane=AxisName::Y;
-			else if(!dirlower.compare("z"))
-				m_plane=AxisName::Z;
-		}
+            if (dirlower == "x")
+                m_plane = AxisName::X;
+            else if (dirlower == "y")
+                m_plane = AxisName::Y;
+            else if (dirlower == "z")
+                m_plane = AxisName::Z;
+            else {
+                std::stringstream str;
+                str << "Frame : " << std::endl;
+                str << "Undefined axis name in setFirstDirection method: " << dirlower << std::endl;
+                throw std::runtime_error(str.str().c_str());
+            }
+        }
 
 		bool Frame::isCompletelyDefined() const {
 			return (m_hasorigin && m_hasfirstd && m_hasplanedef && m_hasfirstdirection && m_hasplane);
@@ -187,7 +191,7 @@ namespace piper {
 			if (m_hasfirstdirection) {
 				tinyxml2::XMLElement* xml;
 				xml = element->GetDocument()->NewElement("FirstDirectionAxis");
-				std::string axisstr  =  AxisName_str[(unsigned int) m_firstdirection] ;
+                std::string axisstr  =  AxisNameToStr.at((unsigned int) m_firstdirection);
 				xml->SetText( axisstr.c_str());
 				element->InsertEndChild(xml);
 			}
@@ -205,7 +209,7 @@ namespace piper {
 			if (m_hasplane) {
 				tinyxml2::XMLElement* xml;
 				xml = element->GetDocument()->NewElement("PlaneAxis");
-				std::string axisstr  =  AxisName_str[(unsigned int) m_plane] ;
+                std::string axisstr  =  AxisNameToStr.at((unsigned int) m_plane) ;
 				xml->SetText( axisstr.c_str());
 				element->InsertEndChild(xml);
 			}
@@ -249,7 +253,7 @@ namespace piper {
 					m_normSeconddirection = val[0];
 				}
 				else
-					m_normalizedFirstdirection=false;
+                    m_normalizedSeconddirection = false;
 			}
 
 			if (element->FirstChildElement("PlaneAxis")) {

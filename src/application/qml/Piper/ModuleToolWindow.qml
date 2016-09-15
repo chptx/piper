@@ -17,7 +17,7 @@ Window {
     Settings {
         id: settings
         property int x: applicationWindow.x+0.5*applicationWindow.width-root.width
-        property int y: applicationWindow.y+0.5*applicationWindow.height-root.height
+        property int y: applicationWindow.y+0.8*applicationWindow.height-root.height
         Component.onCompleted: {
             category = applicationWindow.currentModuleName + "_" + root.title.replace(" ","_");
         }
@@ -51,7 +51,7 @@ Window {
     onVisibleChanged: {
         // break the above binding to remember window user position when it is shown/hidden again
         if (settings.y < 0)
-            settings.y = applicationWindow.y+0.5*applicationWindow.height-root.height
+            settings.y = applicationWindow.y+0.8*applicationWindow.height-root.height
         else
             settings.y=settings.y;
         if (settings.x < 0)

@@ -219,7 +219,7 @@ namespace piper {
 				Q_PROPERTY(ModelTable* lislandmarkprox READ lislandmarkprox NOTIFY lislandmarkproxChanged)
                 Q_PROPERTY(ModelTable* lislandmarkdist READ lislandmarkdist NOTIFY lislandmarkdistChanged)
                 Q_PROPERTY(ModelTable* skinRegion READ skinRegion NOTIFY skinRegionChanged)
-				Q_PROPERTY(QString refFrame READ refFrame WRITE setRefFrame NOTIFY refFrameChanged)
+				//Q_PROPERTY(QString refFrame READ refFrame WRITE setRefFrame NOTIFY refFrameChanged)
                 Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY anglerotationaxeChanged)
                 Q_PROPERTY(double angletilt READ angletilt WRITE setAngletilt NOTIFY angletiltChanged)
 
@@ -282,7 +282,7 @@ namespace piper {
 			Q_INVOKABLE void setOptionCenter(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
-			Q_INVOKABLE void setRefFrame(const QString &value);
+			//Q_INVOKABLE void setRefFrame(const QString &value);
 			Q_INVOKABLE void setAnglerotationaxe(const double &value);
 			Q_INVOKABLE void setAngletilt(const double &value);
 			Q_INVOKABLE void setPosition(const double &value);
@@ -354,7 +354,7 @@ namespace piper {
             bool optionMinMaxDepth() const;
             QString optionAngularPosition() const;
 			double position() const;
-            QString refFrame() const;
+            //QString refFrame() const;
             double anglerotationaxe() const;
             double angletilt() const;
             bool optionShowTargetControlPoint() const;
@@ -387,7 +387,7 @@ namespace piper {
             void optionMinMaxDepthChanged();
             void positionChanged();
 			void skinRegionChanged();
-			void refFrameChanged();
+			//void refFrameChanged();
             void anglerotationaxeChanged();
             void angletiltChanged();
             void lislandmarkproxChanged();

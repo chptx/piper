@@ -151,7 +151,6 @@ namespace kriging {
 
         Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
         Q_INVOKABLE void InitModuleData();
-        void InitModuleDisplay();
         void updateDisplay();
 
         void setOptionVisualizationOn(const QVariant &value);
@@ -211,7 +210,6 @@ namespace kriging {
         boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnTargetPoints;
         boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnAssoSourceTarget;
 
-        void InitModule();
         void deleteModuleActors();
 
         void checkControlsourcePoints();
