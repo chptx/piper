@@ -231,14 +231,14 @@ ModuleToolWindow {
                     ComboBox {
                         id: landmarkCombo
                         Layout.fillWidth: true
-                        //                tooltip: "Select frame2"
+                        //                tooltip: "Select landmark"
                         model: landmarkListModel
                         onCurrentIndexChanged : root.updateEnabled()
                     }
                     Button {
                         id: addControllerButton
                         iconSource: "qrc:///icon/list-add.png"
-                        tooltip:"Add controller \"frame1 to frame2\""
+                        tooltip:"Add landmark controller"
                         enabled: false
                         onClicked: {
                             var mask = [];
