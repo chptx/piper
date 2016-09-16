@@ -125,7 +125,9 @@ using namespace std;
             }
 
             ofstream myfile; ///../bin/share/octave/anthropoPerso/result/
-            myfile.open("anthropoPersoUserInput.csv");
+            //QString motherScriptFileName = QString::fromStdString(piper::tempDirectoryPath() + "/motherScript.m");
+            myfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv");
+            //myfile.open("anthropoPersoUserInput.csv");
 
             //Go through the user input array
             for (int j = 0; j < userInputArray.size(); j++)
