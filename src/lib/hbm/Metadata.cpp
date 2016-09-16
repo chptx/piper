@@ -331,8 +331,8 @@ void Metadata::read(std::string file)
     element = xmlPiper->FirstChildElement("units");
     if (element->Attribute("length"))
         setLengthUnit(element->Attribute("length"));
-    if (element->Attribute("masss"))
-        setMassUnit(element->Attribute("weight"));
+    if (element->Attribute("mass"))
+        setMassUnit(element->Attribute("mass"));
     if (element->Attribute("age"))
         setAgeUnit(element->Attribute("age"));
 
