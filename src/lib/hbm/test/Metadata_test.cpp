@@ -34,6 +34,12 @@ protected:
         EXPECT_EQ(piper::units::Age::year, metadata.ageUnit().getUnit());
     }
 
+    void checkGravity() {
+        EXPECT_TRUE(metadata.isGravityDefined());
+        Coord g; g << 0., 0., 9.81;
+        EXPECT_TRUE(metadata.gravity().isApprox(g));
+    }
+
     void checkGenmetadata() {
         EXPECT_EQ(3, metadata.genericmetadatas().size());
         EXPECT_TRUE(metadata.hasGenericmetadata("Gen_1"));
@@ -201,6 +207,10 @@ TEST_F(Metadata_test, units) {
     checkUnits();
 }
 
+TEST_F(Metadata_test, gravity) {
+    checkGravity();
+}
+
 TEST_F(Metadata_test, entity) {
     checkEntity();
     Entity newEntity("Test_entity_123");
@@ -288,6 +298,7 @@ TEST_F(Metadata_test, write) {
     metadata.read(tmp.string());
     checkSource();
     checkUnits();
+    checkGravity();
     checkEntity();
 	checkLandmark();
 	checkJoint();

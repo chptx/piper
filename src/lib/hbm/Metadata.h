@@ -111,6 +111,11 @@ public:
     std::string ageUnitStr() const;
     units::AgeUnit const& ageUnit() const { return m_ageUnit; }
 
+    /// \return gravity vector
+    Coord const& gravity() const {return m_gravity;}
+    bool isGravityDefined() const {return !m_gravity.isApprox(Coord::Zero());}
+    void setGravity(Coord const& g = Coord::Zero()) {m_gravity = g;}
+
     GenericMetadataCont const& genericmetadatas() const;
     GenericMetadata& genericmetadata(std::string const& name);
     bool hasGenericmetadata(const std::string& name) const;
@@ -191,6 +196,7 @@ private:
 	std::string m_rules;
     std::string m_sourceFormat;
 	std::string m_nameFormat;
+    Coord m_gravity;
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;
