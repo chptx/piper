@@ -389,12 +389,12 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
             out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size() << ")";
         out << "]";
         //
-        if (targetList.age.isDefined())
-            out << " [Age - " << QString::fromStdString(targetList.age.name()) << "(" << targetList.age.value() << ")]";
-        if (targetList.weight.isDefined())
-            out << " [Weight - " << QString::fromStdString(targetList.weight.name()) << "(" << targetList.weight.value() << ")]";
-        if (targetList.height.isDefined())
-            out << " [Height - " << QString::fromStdString(targetList.height.name()) << "(" << targetList.height.value() << ")]";
+        if (!targetList.age.empty())
+            out << " [Age - " << QString::fromStdString(targetList.age.front().name()) << "(" << targetList.age.front().value() << ")]";
+        if (!targetList.weight.empty())
+            out << " [Weight - " << QString::fromStdString(targetList.weight.front().name()) << "(" << targetList.weight.front().value() << ")]";
+        if (!targetList.height.empty())
+            out << " [Height - " << QString::fromStdString(targetList.height.front().name()) << "(" << targetList.height.front().value() << ")]";
 
         out << endl;
     }

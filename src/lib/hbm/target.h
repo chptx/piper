@@ -270,7 +270,7 @@ protected:
 */
 class HBM_EXPORT AgeTarget : public AbstractTarget, public TargetUnit<units::Age> {
 public:
-    AgeTarget() : AbstractTarget(), TargetUnit(), isdefined(false) {}
+    AgeTarget() : AbstractTarget(), TargetUnit() {}
 
     /// @return a string representation of the target type
     static std::string type() { return "Age"; }
@@ -281,11 +281,8 @@ public:
     void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
-    bool isDefined() const { return isdefined; }
-
 protected:
     double m_value;
-    bool isdefined;
     virtual void doConvertToUnit(units::Age targetUnit);
 };
 
@@ -293,7 +290,7 @@ protected:
 */
 class HBM_EXPORT WeightTarget : public AbstractTarget, public TargetUnit<units::Mass> {
 public:
-    WeightTarget() : AbstractTarget(), TargetUnit(), isdefined(false) {}
+    WeightTarget() : AbstractTarget(), TargetUnit() {}
 
     /// @return a string representation of the target type
     static std::string type() { return "Weight"; }
@@ -304,11 +301,8 @@ public:
     void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
-    bool isDefined() const { return isdefined; }
-
 protected:
     double m_value;
-    bool isdefined;
     virtual void doConvertToUnit(units::Mass targetUnit);
 };
 
@@ -316,7 +310,7 @@ protected:
 */
 class HBM_EXPORT HeightTarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
-    HeightTarget() : AbstractTarget(), TargetUnit(), isdefined(false) {}
+    HeightTarget() : AbstractTarget(), TargetUnit() {}
 
     /// @return a string representation of the target type
     static std::string type() { return "Height"; }
@@ -327,11 +321,8 @@ public:
     void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
-    bool isDefined() const { return isdefined; }
-
 protected:
     double m_value;
-    bool isdefined;
     virtual void doConvertToUnit(units::Length targetUnit);
 };
 
@@ -395,10 +386,12 @@ public:
 	std::list<ScalingParameterTarget> scalingparameter;
     /// the list of controlpoint targets
     std::list<ControlPoint> controlPoint;
-    //
-    AgeTarget age;
-    WeightTarget weight;
-    HeightTarget height;
+    /// age target, empty or one element
+    std::list<AgeTarget> age;
+    /// weight target, empty or one element
+    std::list<WeightTarget> weight;
+    /// height target, empty or one element
+    std::list<HeightTarget> height;
 
     /// Parse targetList from \a xmlElement
     void parseXml(const tinyxml2::XMLElement* parentElement);
