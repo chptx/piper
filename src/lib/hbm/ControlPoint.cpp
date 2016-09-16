@@ -16,7 +16,7 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
 {
     doParseXml(element);
 
-    parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
+    parseVecCoord(this->point3dCont, element->FirstChildElement("point3d"));
     parseValueCont(this->groupNodeId, element->FirstChildElement("nodeId"));
     m_name = element->FirstChildElement("name")->GetText();
 }
@@ -38,7 +38,7 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     if(point3dCont.size()){
         tinyxml2::XMLElement* xmlPoint3d;
         xmlPoint3d = element->GetDocument()->NewElement("point3d");
-        serializePoint3d(xmlPoint3d, point3dCont);
+        serializeVecCoord(xmlPoint3d, point3dCont);
         element->InsertEndChild(xmlPoint3d);
     }
 

@@ -519,7 +519,7 @@ void ControlPoint::parseXml(const tinyxml2::XMLElement* element)
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
 
-    parsePoint3d(this->m_value, element->FirstChildElement("value"));
+    parseVecCoord(this->m_value, element->FirstChildElement("value"));
 }
 
 void ControlPoint::serializeXml(tinyxml2::XMLElement* element) const
@@ -529,7 +529,7 @@ void ControlPoint::serializeXml(tinyxml2::XMLElement* element) const
 
     tinyxml2::XMLElement* xmlPoint3d;
     xmlPoint3d = element->GetDocument()->NewElement("value");
-    serializePoint3d(xmlPoint3d, this->m_value);
+    serializeVecCoord(xmlPoint3d, this->m_value);
     element->InsertEndChild(xmlPoint3d);
 }
 
