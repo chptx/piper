@@ -116,9 +116,9 @@ ModuleLayout {
                 MouseInteractorToolButton {
                     action: landmarkToolWindow.interactor
                 }
-                MouseInteractorToolButton {
-                    action: frameToolWindow.interactor
-                }
+//                MouseInteractorToolButton {
+//                    action: frameToolWindow.interactor
+//                }
                 MouseInteractorToolButton {
                     action: spineToolWindow.interactor
                 }
