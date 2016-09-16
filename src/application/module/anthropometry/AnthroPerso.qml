@@ -10,11 +10,19 @@ Item
 {
     id: root
     Layout.fillWidth: true
-    
-    property var selectedItems: [] 
-    property var selectedItemsList
+    property var rootPath: ""
 
-    AnthropometryModule {
+    //Selected items in predictor list
+    property var selectedPredictorItemsArray: [] 
+    property var selectedPredictorItemsList
+
+    //Selected items in measureOfInterest list
+    property var selectedMoiItemsArray: [] 
+    property var selectedMoiItemsList
+
+
+    AnthropometryModule 
+    {
         id:myAnthropometryModule
     }
 
@@ -22,6 +30,10 @@ Item
     {
         rows: 4
         columns: 2
+        Component.onCompleted:
+        {
+            rootPath = "file:///"+context.applicationDirPath
+        }
         RowLayout 
         { 
             Layout.row: 0
@@ -59,11 +71,16 @@ Item
                             width: 600
                             placeholderText: qsTr("Select result folder")
                             readOnly: true
+                            Component.onCompleted: 
+                            {
+                               selectResultDir.folder = rootPath+"/../share/octave/anthropoPerso/result"
+                               resultDirText.text = selectResultDir.folder
+                            }
                         }
                         Button 
                         {
                             Layout.column: 2
-                            tooltip: qsTr("Select model file")
+                            tooltip: qsTr("Select sample folder")
                             anchors.top: root.botom
                             anchors.topMargin: 10
                             anchors.leftMargin: 10
@@ -95,6 +112,11 @@ Item
                             width: 600
                             placeholderText: qsTr("Select sample folder")
                             readOnly: true
+                            Component.onCompleted: 
+                            {
+                               selectSampleDir.folder = rootPath+"/../share/octave/anthropoPerso/result/sample"
+                               sampleDirText.text = selectSampleDir.folder
+                            }
                         }
                         Button 
                         {
@@ -126,10 +148,14 @@ Item
                             id: regressDirText
                             anchors.top: sampleDirText.botom
                             anchors.topMargin: 10
-                            //Layout.fillWidth: true
                             width: 600
                             placeholderText: qsTr("Select regression folder")
                             readOnly: true
+                            Component.onCompleted: 
+                            {
+                               selectRegressDir.folder = rootPath+"/../share/octave/anthropoPerso/result/regression"
+                               regressDirText.text = selectRegressDir.folder
+                            }
                         }
                         Button 
                         {
@@ -167,14 +193,12 @@ Item
                             id: genderLabel
                             Layout.column: 0
                             text: "Gender :"
-                            //anchors.top: paramBox.top
                             anchors.topMargin: 10
                         }
                         ComboBox 
                         {
                             id: genderCombo
                             Layout.column: 1
-                            // anchors.top: paramBox.top
                             anchors.topMargin: 10
                             currentIndex: -10
                             width: 200
@@ -185,14 +209,12 @@ Item
                             id: raceLabel 
                             Layout.column: 2
                             text: "Race :"
-                            //anchors.top: paramBox.top
                             anchors.topMargin: 10
                         }
                         ComboBox 
                         {
                             id: raceCombo
                             Layout.column: 3
-                            // anchors.top: paramBox.top
                             anchors.topMargin: 10
                             currentIndex: -10
                             width: 200
@@ -203,14 +225,12 @@ Item
                             id: ageLabel
                             Layout.column: 4
                             text: "Age range :"
-                            //anchors.top: paramBox.top
                             anchors.topMargin: 10
                         }
                         ComboBox 
                         {
                             id: ageRangeCombo
                             Layout.column: 5
-                            // anchors.top: paramBox.top
                             anchors.topMargin: 10
                             currentIndex: -10
                             width: 200
@@ -339,38 +359,34 @@ Item
             }
             GroupBox
             {
-                id: zdzdzdz
-                title: "REpeTEAR"
+                id: repeaterGroupBox
+                title: "Repeater"
                 Layout.column: 1
-                anchors.top: root.top
-                anchors.topMargin: 30
-                anchors.left: sampleDirText.right
-                anchors.leftMargin: 30
-                //var liste: predictorList.getSelectedItems();
                 visible: false
                 
                 Rectangle 
                 {
                     id: rectDefineDBMembers
-                    width: 500; height: 25* selectedItems.length+1;
+                    width: 500; height: 25* selectedPredictorItemsArray.length;
                     Grid 
                     {
-                        x:  selectedItems.length; y: 5
-                        rows: selectedItems.length;  
+                        x:  selectedPredictorItemsArray.length; y: 5
+                        rows: selectedPredictorItemsArray.length;  
                         columns: 1;
                         spacing: 10;
 
                         Repeater 
                         { 
                             id: fixedRepeat
-                            model: selectedItemsList.length
+                            model: selectedPredictorItemsList.length
+                            visible: false
                             Rectangle
                             { 
                                 width: 450; height: 25
                                 Label
                                 {
                                     id: labRepeat
-                                    text: selectedItemsList[index]
+                                    text: selectedPredictorItemsList[index]
                                     anchors.leftMargin: 10
                                     visible: true
                                 }
@@ -391,31 +407,31 @@ Item
             }
             Label
             {
-                id: nbSamplesLab
+                id: nbSamplesFixedValueLabel
                 text: "Number of samples :"
                 anchors.bottom: rectDefineDBMembers.botom
                 anchors.bottomMargin: 10
                 visible: false
-                }
-                Slider 
-                {
-                    id: slideSampleOut
-                    width: 50;
-                    maximumValue: 1000
-                    anchors.leftMargin: 10
-                    stepSize: 2.0
-                    anchors.left: nbSamplesLab.right
-                    value: 100
-                    visible: false
-                }
-                Label 
-                {
-                    id: sliderlabelOut
-                    anchors.left: slideSampleOut.right
-                    anchors.leftMargin: 10
-                    text: slideSampleOut.value
-                    visible: false
-                }
+            }
+            Slider 
+            {
+                id: nbSamplesFixedValueSlider
+                width: 50;
+                maximumValue: 1000
+                anchors.leftMargin: 10
+                stepSize: 2.0
+                anchors.left: nbSamplesFixedValueLabel.right
+                value: 100
+                visible: false
+            }
+            Label 
+            {
+                id: nbSamplesFixedValueText
+                anchors.left: nbSamplesFixedValueSlider.right
+                anchors.leftMargin: 10
+                text: nbSamplesFixedValueSlider.value
+                visible: false
+            }
         }
         RowLayout
         {
@@ -428,7 +444,7 @@ Item
                 anchors.topMargin: 10
                 GridLayout
                 {
-                    rows: 7
+                    rows: 8
                     columns: 2
                     RowLayout 
                     { 
@@ -453,6 +469,7 @@ Item
                             model: [ "MeanOnly", "SampledOutput", "MeanOnly & SampledOutput" ]
                             onCurrentIndexChanged:
                             {
+                                //MeanOnly
                                 if( currentIndex == 0)
                                 {
                                     meanOnlyFileLabel.visible = true
@@ -463,16 +480,10 @@ Item
                                     sampledOutputFileLabel.visible = false
                                     sampledOutputFileText.visible = false
                                     sampledOutputFileButton.visible = false
-
-                                    nbSamplesFixedLabel.visible = false
-                                    nbSamplesfixedValueSlider.visible = false
-                                    nbSamplesFixedValueText.visible = false
                                     
-                                    nbSamplesLab.visible= false
-                                    slideSampleOut.visible= false
-                                    sliderlabelOut.visible= false
-
-                                    
+                                    nbSamplesFixedValueLabel.visible= false
+                                    nbSamplesFixedValueSlider.visible= false
+                                    nbSamplesFixedValueText.visible= false
                                 }
                                 if( currentIndex == 1)
                                 {
@@ -484,9 +495,6 @@ Item
                                     meanOnlyFileLabel.visible = false
                                     meanOnlyFileText.visible = false
                                     meanOnlyFileButton.visible= false
-                                    
-                                       
-                                    
                                 }
                                 if( currentIndex == 2)
                                 {
@@ -498,14 +506,9 @@ Item
                                     sampledOutputFileText.visible = true
                                     sampledOutputFileButton.visible = true
 
-                                    nbSamplesFixedLabel.visible = false
-                                    nbSamplesfixedValueSlider.visible = false
-                                    nbSamplesFixedValueText.visible = false
-                                
-                                    nbSamplesLab.visible= false
-                                    slideSampleOut.visible= false
-                                    sliderlabelOut.visible= false
-
+                                    nbSamplesFixedValueLabel.visible= false
+                                    nbSamplesFixedValueSlider.visible= false
+                                    nbSamplesFixedValueText.visible= false
                                 }
                             }
                         }
@@ -605,41 +608,51 @@ Item
                             anchors.top: sampledOutputFileLabel.botom
                             anchors.topMargin: 10
                             currentIndex: -10
-                            model: [ "Fixed predictor", "Sample Predictor" ]
+                            model: [ "Fixed Predictor", "Sampled Predictor" ]
                             onCurrentIndexChanged:
                             {
 
                                 if( currentIndex == 0) //fixedpred
                                 {
-                                   selectedItems = predictorList.getSelectedItems()
-                                   selectedItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedItems)
-                                   zdzdzdz.visible = true
+                                   selectedPredictorItemsArray = predictorList.getSelectedItems()
+                                   selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
+                                                                    
+                                   repeaterGroupBox.visible = true
+                                   
+                                   nbSamplesFixedValueLabel.visible = false
+                                   nbSamplesFixedValueSlider.visible = false
+                                   nbSamplesFixedValueText.visible = false
 
-                                    nbSamplesLabel.visible = false
-                                    nbSamplesValueSlider.visible = false
-                                    nbSamplesValueText.visible = false
+                                   nbSamplesSampledLabel.visible = false
+                                   nbSamplesSampledValueSlider.visible = false
+                                   nbSamplesSampledValueText.visible = false
 
-                                    sampleInputLabel.visible = false
-                                    sampleInputCombo.visible = false
+                                   sampleInputLabel.visible = false
+                                   sampleInputCombo.visible = false
 
-                                    sampleInRefPopMatFileLabel.visible = false
-                                    sampleInRefPopMatFileText.visible = false
-                                    sampleInRefPopMatFileButton.visible = false
+                                   sampleInRefPopMatFileLabel.visible = false
+                                   sampleInRefPopMatFileText.visible = false
+                                   sampleInRefPopMatFileButton.visible = false
 
-                                    if(sampleTypeCombo.currentIndex == 1) //SampledOutput
-                                    {
-                                        nbSamplesLab.visible= true
-                                        slideSampleOut.visible= true
-                                        sliderlabelOut.visible= true
-                                    }
+                                   if(sampleTypeCombo.currentIndex == 1) //SampledOutput
+                                   {
+                                       nbSamplesFixedValueLabel.visible= true
+                                       nbSamplesFixedValueSlider.visible= true
+                                       nbSamplesFixedValueText.visible= true
+                                   }
                                 }
                                 if( currentIndex == 1) //samplePred
                                 {
-                                    zdzdzdz.visible = false
+                                    repeaterGroupBox.visible = false
 
-                                    nbSamplesLabel.visible = true
-                                    nbSamplesValueSlider.visible = true
-                                    nbSamplesValueText.visible = true
+                                    selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
+                                    selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
+
+                                    //myAnthropometryModule.generateCsvInputFileFromUserInput(selectedMoiItemsList);
+
+                                    nbSamplesFixedValueLabel.visible = true
+                                    nbSamplesFixedValueSlider.visible = true
+                                    nbSamplesFixedValueText.visible = true
 
                                     sampleInputLabel.visible = true
                                     sampleInputCombo.visible = true
@@ -648,13 +661,13 @@ Item
                                     sampleInRefPopMatFileText.visible = true
                                     sampleInRefPopMatFileButton.visible = true
 
-                                    nbSamplesFixedLabel.visible = false
-                                    nbSamplesfixedValueSlider.visible = false
-                                    nbSamplesFixedValueText.visible = false
+                                    nbSamplesSampledLabel.visible = true
+                                    nbSamplesSampledValueSlider.visible = true
+                                    nbSamplesSampledValueText.visible = true
 
-                                    nbSamplesLab.visible= false
-                                    slideSampleOut.visible= false
-                                    sliderlabelOut.visible= false
+                                    nbSamplesFixedValueLabel.visible= false
+                                    nbSamplesFixedValueSlider.visible= false
+                                    nbSamplesFixedValueText.visible= false
                                 }
                             }
                         }
@@ -681,34 +694,6 @@ Item
                             readOnly: false
                             visible: false
                         }
-                        Label
-                        {
-                            id: nbSamplesLabel
-                            Layout.column: 0 
-                            anchors.top: sampleInputTypeLabel.botom
-                            anchors.topMargin: 10
-                            text: "Number of samples :"
-                            visible: false
-                        }
-                        Slider 
-                        {
-                            id: nbSamplesValueSlider
-                            Layout.column: 1
-                            maximumValue: 1000
-                            stepSize: 2.0
-                            visible: false
-                            value: 100
-                            updateValueWhileDragging : true
-                        }
-                        Label 
-                        {
-                            id: nbSamplesValueText
-                            Layout.column: 2
-                            anchors.top: sampleInputTypeLabel.botom
-                            anchors.topMargin: 10
-                            visible: false
-                            text: nbSamplesValueSlider.value
-                        }
                     }
                     RowLayout
                     {
@@ -733,20 +718,22 @@ Item
                             visible: false
                            
                         }
-
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 6
                         Label
                         {
-                            id: nbSamplesFixedLabel 
+                            id: nbSamplesSampledLabel 
                             Layout.column: 0 
-                            anchors.top: sampleInputTypeLabel.botom
-                            anchors.topMargin: 10
+                            //anchors.top: sampleInputTypeLabel.botom
+                            //anchors.topMargin: 10
                             text: "Number of samples :"
                             visible: false
                         }
-
                         Slider 
                         {
-                            id: nbSamplesfixedValueSlider 
+                            id: nbSamplesSampledValueSlider  
                             Layout.column: 1
                             maximumValue: 1000
                             stepSize: 2.0
@@ -754,20 +741,18 @@ Item
                             value: 100
                             updateValueWhileDragging : true
                         }
-                        
                         Label 
                         {
-                            id: nbSamplesFixedValueText
-                            Layout.column: 2
-                            anchors.top: sampleInputTypeLabel.botom
-                            anchors.topMargin: 10
+                            id: nbSamplesSampledValueText
+                            anchors.left: nbSamplesSampledValueSlider.right
+                            anchors.leftMargin: 10
+                            text: nbSamplesSampledValueSlider.value
                             visible: false
-                            text: nbSamplesfixedValueSlider.value
                         }
                     }
                     RowLayout
                     {
-                        Layout.row: 6
+                        Layout.row: 7
                         Label 
                         {
                             id: sampleInRefPopMatFileLabel
@@ -802,7 +787,7 @@ Item
                     }
                     RowLayout
                     {
-                        Layout.row: 7
+                        Layout.row: 8
                         Label 
                         {
                             id: sampleOutputLabel
@@ -824,216 +809,274 @@ Item
                     }
                 }   
             }
-            Button{
+            Button
+            {
                 id: generateData
                 tooltip: qsTr("Generate")
                 iconSource: "qrc:///icon/arrow-right.png"
                 onClicked: sendInputDataToCpp()             
+            }
         }
+        FileDialog 
+        {
+            id: selectResultDir
+            title: qsTr("Set result directory...")
+            selectFolder: true
+            onAccepted: 
+            {
+                resultDirText.text = selectResultDir.fileUrl
+            }
+        }
+       
+        FileDialog 
+        {
+            id: selectSampleDir
+            title: qsTr("Set sample directory...")
+            selectFolder: true
+            onAccepted: 
+            {
+                sampleDirText.text = selectSampleDir.fileUrl
+            }
+        }
+        FileDialog 
+        {
+            id: selectRegressDir
+            title: qsTr("Set regression directory...")
+            selectFolder: true
+            onAccepted: 
+            {
+                regressDirText.text = selectRegressDir.fileUrl
+            }
+        }  
+        FileDialog 
+        {
+            id: selectMeanOnlyFile
+            title: qsTr("Select meanOnly file...")
+            onAccepted: 
+            {
+                meanOnlyFileText.text = selectMeanOnlyFile.fileUrl
+            }
+        }  
+       
+        FileDialog 
+        {
+            id: selectSampledOutputFile
+            title: qsTr("Select sampledOutput file...")
+            onAccepted: 
+            {
+                sampledOutputFileText.text = selectSampledOutputFile.fileUrl
+            }
+        } 
+        FileDialog 
+        {
+            id: selectRegressionMatFile
+            title: qsTr("Select regression mat file...")
+            onAccepted: 
+            {
+                regressionMatFileText.text = selectRegressionMatFile.fileUrl
+            }
+        }
+        FileDialog 
+        {
+            id: selectSampleInRefPopMatFile
+            title: qsTr("Select sample input reference population mat file...")
+            onAccepted: 
+            {
+                sampleInRefPopMatFileText.text = selectSampleInRefPopMatFile.fileUrl
+            }
+        }
+
     }
-
-    FileDialog 
-    {
-        id: selectResultDir
-        title: qsTr("Set result directory...")
-        //nameFilters: ["m (*.m)"]
-        selectFolder: true
-        onAccepted: 
-        {
-            resultDirText.text = selectResultDir.fileUrl
-        }
-    }
-
-    FileDialog 
-    {
-        id: selectSampleDir
-        title: qsTr("Set result directory...")
-        //nameFilters: ["m (*.m)"]
-        selectFolder: true
-        onAccepted: 
-        {
-            sampleDirText.text = selectSampleDir.fileUrl
-        }
-    }
-
-    FileDialog 
-    {
-        id: selectRegressDir
-        title: qsTr("Set regression directory file...")
-        selectFolder: true
-        onAccepted: 
-        {
-            regressDirText.text = selectRegressDir.fileUrl
-        }
-    }  
-    
-    FileDialog 
-    {
-        id: selectMeanOnlyFile
-        title: qsTr("Select meanOnly file...")
-        onAccepted: 
-        {
-            meanOnlyFileText.text = selectMeanOnlyFile.fileUrl
-        }
-    }  
-
-    FileDialog 
-    {
-        id: selectSampledOutputFile
-        title: qsTr("Select sampledOutput file...")
-        onAccepted: 
-        {
-            sampledOutputFileText.text = selectSampledOutputFile.fileUrl
-        }
-    } 
-
-    FileDialog 
-    {
-        id: selectRegressionMatFile
-        title: qsTr("Select regression mat file...")
-        onAccepted: 
-        {
-            regressionMatFileText.text = selectRegressionMatFile.fileUrl
-        }
-    }
-
-    FileDialog 
-    {
-        id: selectSampleInRefPopMatFile
-        title: qsTr("Select sample input reference population mat file...")
-        onAccepted: 
-        {
-            sampleInRefPopMatFileText.text = selectSampleInRefPopMatFile.fileUrl
-        }
-    }
-
-}
-property variant userInputArray: [[]]
+    property variant userInputArray: [[]]
 
     //Return an array to c++ with all the input setled in the GUI by the user
+    //With the proper format to be easy to port to octave script
     function sendInputDataToCpp() 
     {    
         var nbRanges = 0;
+        //tells us how many criterias are defined by user
+        var nbCriterias =0;
+        //help us construct the criterias line
+        var subString = ""
 
-        
-            
 
-        
-        //Count how many ranges determined by the user and send the data to c++
+        //If the input are defined in the GUI, stock them in the array
         if(resultDirText.text != "")
         {
-            userInputArray[nbRanges] = resultDirText.text;
+           // QUrl url(resultDirText.text);
+            //QFile resultDir = new QFile(resultDirText.text)
+            userInputArray[nbRanges] = "Parameter,CodeDir,"+resultDirText.text;
             nbRanges++
         }
-         
+
         if(sampleDirText.text != "")
         {
-            userInputArray[nbRanges] = sampleDirText.text;
+            userInputArray[nbRanges] = "Parameter,RegressionDir,"+sampleDirText.text;
             nbRanges++
         }
 
         if(regressDirText.text != "")
         {
-            userInputArray[nbRanges] = regressDirText.text;
-            nbRanges++
-        }
-
-        if(genderCombo.currentIndex !=-1 )
-        {            
-            if(genderCombo.currentIndex == "0")
-                userInputArray[nbRanges] = "M"
-            if(genderCombo.currentIndex == "1")
-                userInputArray[nbRanges] = "F"
-            
-            nbRanges++
-        }
-
-        if(raceCombo.currentIndex != -10)
-        {
-            if(raceCombo.currentIndex == 0)
-                userInputArray[nbRanges] = "H"
-            if(raceCombo.currentIndex == 1)
-                userInputArray[nbRanges] = "B"
-            if(raceCombo.currentIndex == 2)
-                userInputArray[nbRanges] = "W"
-            if(raceCombo.currentIndex == 3)
-                userInputArray[nbRanges] = "O"
-            nbRanges++
-        }
-        if(ageRangeCombo.currentIndex != -10)
-        {
-            userInputArray[nbRanges] = ageRangeCombo.currentText
+            userInputArray[nbRanges] = "Parameter,SampleDir,"+regressDirText.text;
             nbRanges++
         }
 
         if(anthroDataCombo.currentIndex != -10)
         {
-            userInputArray[nbRanges] = anthroDataCombo.currentText
+            userInputArray[nbRanges] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText
             nbRanges++
         }
 
         if(regressionMatFileText.text != "")
         {
-            userInputArray[nbRanges] = regressionMatFileText.text
+            userInputArray[nbRanges] = "RegressionInformation,RegressionMatFilename,"+regressionMatFileText.text
+            nbRanges++
+        }
+        //Dealing with the criterias in one line
+        if(genderCombo.currentIndex !=-10 || raceCombo.currentIndex != -10 || ageRangeCombo.currentIndex != -10 )
+        {
+            var subStrinng = ""
+            userInputArray[nbRanges] = "RegressionInformation,PopulationDescriptor,NumberOfBins,1,,,,,,"
+            nbRanges++
+           
+            if(genderCombo.currentIndex !=-10)
+            {
+                if(genderCombo.currentIndex == "0")
+                {
+                    subString += "Gender,1,"
+                }
+                else if(genderCombo.currentIndex == "1")
+                {
+                    subString = "Gender,2,"
+                }
+                nbCriterias++
+            }
+
+            if(raceCombo.currentIndex != -10)
+            {
+                if(raceCombo.currentIndex == 0)
+                {
+                    subString += "Race,H,"
+                }  
+                else if(raceCombo.currentIndex == 1)
+                {
+                    subString += "Race,B,"
+                }
+                else if(raceCombo.currentIndex == 2)
+                {
+                    subString += "Race,W,"
+                }
+                else if(raceCombo.currentIndex == 3)
+                {
+                    subString += "Race,O,"
+                }
+                nbCriterias++
+            }
+
+            if(ageRangeCombo.currentIndex != -10)
+            {
+                 subString += "Age,"+ageRangeCombo.currentText+","
+                 nbCriterias++
+            }
+                
+            userInputArray[nbRanges] = "RegressionInformation,PopulationDescriptor,Bin,1,percentage,100,NCriteria,"+nbCriterias+","+subString
             nbRanges++
         }
         
         if(sampleTypeCombo.currentIndex != -10)
         {
+            
             if(sampleTypeCombo.currentIndex == 0)
-                userInputArray[nbRanges] = meanOnlyFileText.text
+            {
+                userInputArray[nbRanges] = "SampleInformation,SampleOutputType,"+'"'+"MeanOnly"+'"'
+                nbRanges++
+                userInputArray[nbRanges] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text
+            }
             if(sampleTypeCombo.currentIndex == 1)
-                userInputArray[nbRanges] = sampledOutputFileText.text
+            {                                                                       
+                userInputArray[nbRanges] = "SampleInformation,SampleOutputType,"+'"'+"SampledOutput"+'"'
+                nbRanges++
+                userInputArray[nbRanges] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text
+            }
             if(sampleTypeCombo.currentIndex == 2)
-                userInputArray[nbRanges] = [meanOnlyFileText.text, sampledOutputFileText.text]
+            {                                                                  
+                userInputArray[nbRanges] = "SampleInformation,SampleOutputType,"+'"'+"MeanOnly,SampledOutput"+'"'
+                nbRanges++
+                userInputArray[nbRanges] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text
+                nbRanges++
+                userInputArray[nbRanges] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text
+            }
             nbRanges++
         }
-        //userInputArray[nbRanges] = sampleInputTypeCombo.currentIndex
-        //    nbRanges++
         
-if(sampleInputTypeCombo.currentIndex != -10)
+        if(sampleInputTypeCombo.currentIndex != -10)
         {         
+            //Fixed Predictors
             if(sampleInputTypeCombo.currentIndex == 0)
             {
+                userInputArray[nbRanges] = "SampleInformation,SampleInputType,FixedPredictor"
+                nbRanges++
+
                 for(var i=0; i<fixedRepeat.count; ++i)
                 {
                     if(fixedRepeat.itemAt(i).children != null)
                     {
-                        userInputArray[nbRanges] = fixedRepeat.itemAt(i).children[0].text //res.x//nbRanges//fixedRepeat.itemAt(0).txtfildRepeat.text//fixedRepeat.itemAt(i).//fixedRepeat.itemAt(i).labRepeat.text//, fixedRepeat.itemAt(i).txtfildRepeat.text] 
-                                                nbRanges++
-                        userInputArray[nbRanges] = fixedRepeat.itemAt(i).children[1].text
-                                                nbRanges++
+                        userInputArray[nbRanges] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+","
+                        nbRanges++
                     }
-                        
-                    
-
                 }
-                
+
+
+                userInputArray[nbRanges] ="SampleInformation,SampleInputValues,"
+                for(var i=0; i<fixedRepeat.count; ++i)
+                {
+                    if(fixedRepeat.itemAt(i).children != null)
+                    {
+                        userInputArray[nbRanges] += fixedRepeat.itemAt(i).children[0].text+","+ fixedRepeat.itemAt(i).children[1].text+","
+                    }
+                }
+                                
                 if(sampleTypeCombo.currentIndex == 1)
                 {
-                        userInputArray[nbRanges] = ["nbSamples Fixed:" ,nbSamplesFixedValueText.text] 
-                        nbRanges++
+                    userInputArray[nbRanges] += "nbSamples,"+nbSamplesFixedValueText.text 
                 }
+                
+                nbRanges++
             }
+            //Sampled Predictors
             if(sampleInputTypeCombo.currentIndex == 1)
             {
-                userInputArray[nbRanges] = ["nbSamples Sampled:" ,sliderlabelOut.text] 
+                userInputArray[nbRanges] = "SampleInformation,SampleInputType,SampledPredictor"
                 nbRanges++
-                userInputArray[nbRanges] = sampleInputCombo.currentText
+
+                for(var i=0; i<selectedMoiItemsList.length; ++i)
+                {
+                    userInputArray[nbRanges] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+","
+                    nbRanges++
+                }
+
+                userInputArray[nbRanges] = "nbSamples,"+nbSamplesSampledValueSlider.value 
                 nbRanges++
-                userInputArray[nbRanges] = sampleInRefPopMatFileText.text
-                nbRanges++
+
+                if(sampleInputCombo.currentIndex !=-10)
+                {       
+                    userInputArray[nbRanges] = "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText
+                    nbRanges++
+                }
+                if(sampleInRefPopMatFileText.text !="")
+                {
+                    userInputArray[nbRanges] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+sampleInRefPopMatFileText.text
+                    nbRanges++
+                }
             }
-        
+        }
         if(sampleOutputCombo.currentIndex !=-10)
         {
-            userInputArray[nbRanges] = sampleOutputCombo.currentText 
+            userInputArray[nbRanges] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText 
             nbRanges++
         }
-        
+        //Send the full array to C++
         myAnthropometryModule.generateCsvInputFileFromUserInput(userInputArray);
 
-       //ctfParamsArray[nbRanges] = [nbRanges, range3colorA.currentText, range3colorB.currentText, range3Lbx.value, range3Ubx.value];
     }
-}
 }

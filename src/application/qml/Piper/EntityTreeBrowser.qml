@@ -139,12 +139,9 @@ ColumnLayout
                     itemSelected[nbSelected] = model.data(selected[i].topLeft);
                     nbSelected++;
                 }
-                //itemSelected = model.data(selected);
                 //DESELECTION
                 for (var i=0; i<deselected.length; ++i) 
                 {
-                    //itemSelected[nbSelected] = "";
-                    //itemSelected2.removeAt(i);
                     if (visualizeSelected)
                         contextMetaManager.entityDisplay(0, model.data(deselected[i].topLeft));
                     var childrenIndexes = model.getChildrenIndexes(deselected[i].topLeft, false);
@@ -193,8 +190,6 @@ ColumnLayout
 
     function getSelectedItems()
     {
-        
-
         return itemSelected;
     }
    
