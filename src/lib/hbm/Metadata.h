@@ -101,17 +101,14 @@ public:
 
     void setLengthUnit(std::string const& unit);
     std::string lengthUnitStr() const;
-    //units::Length lengthUnit() const {return m_lengthUnit;}
     units::LengthUnit const& lengthUnit() const { return m_lengthUnit; }
 
     void setMassUnit(std::string const& unit);
     std::string massUnitStr() const;
-    //units::Mass massUnit() const { return m_massUnit; }
     units::MassUnit const& massUnit() const { return m_massUnit; }
 
     void setAgeUnit(std::string const& unit);
     std::string ageUnitStr() const;
-    //units::Age ageUnit() const { return m_ageUnit; }
     units::AgeUnit const& ageUnit() const { return m_ageUnit; }
 
     GenericMetadataCont const& genericmetadatas() const;
