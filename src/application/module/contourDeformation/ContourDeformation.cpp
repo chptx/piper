@@ -1734,6 +1734,8 @@ namespace piper {
 						}
 						else{
 							std::cout << foundjoint->name;
+							std::cout << std::endl << foundjoint->flexionaxeslandmarks.at(0);
+							std::cout << std::endl << foundjoint->flexionaxeslandmarks.at(1);
 						}
 
 						break;

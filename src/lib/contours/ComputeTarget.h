@@ -31,6 +31,7 @@ namespace piper {
 			std::map<std::string, std::string> targetlandmark_map;
 			std::map<hbm::LandmarkTarget, std::string> targetlandmarkconatiner_map;
 
+			hbm::Coord computeJoinntCenter(std::vector<std::string>);
 
 		};
 
