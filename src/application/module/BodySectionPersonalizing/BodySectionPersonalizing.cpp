@@ -113,11 +113,18 @@ namespace piper {
 		}
 
  
-        ModelcomboItem::ModelcomboItem(QString name, BodyDimensionType type)
+        ModelcomboItem::ModelcomboItem(QString const& name, BodyDimensionType const& type, QString const& ref)
             : m_name(name)
             , m_type(QString::fromStdString(BodyDimensionType_str[(unsigned int)type]))
+            , m_ref(ref)
         {}
-        
+ 
+        ModelcomboItem::ModelcomboItem(QString const& name, BodyDimensionType const& type)
+            : m_name(name)
+            , m_type(QString::fromStdString(BodyDimensionType_str[(unsigned int)type]))
+            , m_ref("Select")
+        {}
+
         int ModelTableCombo::columnCount(const QModelIndex &parent) const {
             Q_UNUSED(parent);
             return noOfColumns;
@@ -162,11 +169,21 @@ namespace piper {
             return true;
         }
 
-        void ModelTableCombo::construct(const std::vector<std::pair<std::string, BodyDimensionType>>& listnames) {
+        void ModelTableCombo::construct(const std::vector<std::string>& bodydimname, const std::vector<BodyDimensionType>& bodydimtype,
+            const std::vector<std::string>& bodydimref) {
             items.clear();
             //this->beginResetModel();
-            for (auto it = listnames.begin(); it != listnames.end(); ++it) {
-                items.append(new ModelcomboItem(QString::fromStdString(it->first), it->second));
+            std::vector<std::string>::const_iterator itdimname;
+            std::vector<std::string>::const_iterator itref = bodydimref.begin();
+            std::vector<BodyDimensionType>::const_iterator ittype = bodydimtype.begin();
+
+            for (itdimname = bodydimname.begin(); itdimname != bodydimname.end(); ++itdimname) {
+                if (itref->size() > 0)
+                    items.append(new ModelcomboItem(QString::fromStdString(*itdimname), *ittype, QString::fromStdString(*itref)));
+                else
+                    items.append(new ModelcomboItem(QString::fromStdString(*itdimname), *ittype));
+                ++itref;
+                ++ittype;
             }
             this->beginResetModel();
             this->endResetModel();
@@ -601,14 +618,22 @@ namespace piper {
 
 		void BodySectionPersonalizing::updateModelBodydim() {
             m_modelBodydim->clear();
-            m_modelBodydim->construct(myBodySectionpersonalizer.getListBodySectionDimension());
+            std::vector<std::pair<std::string, BodyDimensionType>> list = myBodySectionpersonalizer.getListBodySectionDimension();
+            std::vector<std::string> dimname, dimref;
+            std::vector<BodyDimensionType> dim;
+            for (auto const& cur : list) {
+                dimname.push_back(cur.first);
+                dimref.push_back(myBodySectionpersonalizer.getBodyDimension(cur.first).getReferenceBodysection());
+                dim.push_back(cur.second);
+            }
+            m_modelBodydim->construct(dimname, dim, dimref);
             emit this->modelBodydimChanged();
 		}
 
         void BodySectionPersonalizing::updateListBodysection() {
             m_listBodysection->clear();
             std::vector<std::string> vlist;
-            vlist.push_back("Add");
+            vlist.push_back("Select");
             std::vector<std::string> vbodysection = myBodySectionpersonalizer.getListBodySection();
             vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
             m_listBodysection->init(vlist);
@@ -1001,6 +1026,20 @@ namespace piper {
             updateModelBodydim();
             myBodySectionpersonalizer.updateTargets();
             emit this->currentBodydimChanged();
+        }
+
+        void BodySectionPersonalizing::setBodydimRef(QString const& dimname, QString const& dimref) {
+            myBodySectionpersonalizer.setBodySectionRef(dimname.toStdString(), dimref.toStdString());
+            updateModelBodydim();
+            addBodySectiondim(dimname, dimref);
+            myBodySectionpersonalizer.updateTargets();
+            emit this->currentBodydimChanged();
+        }
+
+        void BodySectionPersonalizing::removeBodydimRef(QString const& dimname) {
+            myBodySectionpersonalizer.removeBodySectionRef(dimname.toStdString());
+
+            updateModelBodydim();
         }
 
 

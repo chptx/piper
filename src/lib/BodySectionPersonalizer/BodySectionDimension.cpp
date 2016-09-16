@@ -14,8 +14,7 @@ namespace piper {
         : m_name("undefined")
         , m_type(BodyDimensionType::CIRC)
         , m_targetvalue(-1.0)
-        , m_refsection("undefined")
-        , m_scale(-1.0)
+        , m_refsection("")
     {}
     BodySectionDimension::~BodySectionDimension() {}
 
@@ -24,13 +23,13 @@ namespace piper {
         : m_name(name)
         , m_type(type)
         , m_targetvalue(-1.0)
-        , m_refsection("undefined")
+        , m_refsection("")
     {}
 
     BodySectionDimension::BodySectionDimension(std::string const& name, std::string const& type)
         : m_name(name)
         , m_targetvalue(-1.0)
-        , m_refsection("undefined")
+        , m_refsection("")
     {
         setType(type.c_str());
     }
@@ -103,6 +102,15 @@ namespace piper {
     void BodySectionDimension::setReferenceBodysection(std::string const& nameBodysection) {
         //m_sections.insert({ nameBodysection, scale });
         m_refsection = nameBodysection;
+    }
+
+    void BodySectionDimension::removeReferenceBodysection() {
+        m_refsection = "";
+        m_sections.clear();
+    }
+
+    bool BodySectionDimension::isBodySectionRefDefined() const {
+        return m_refsection.size() > 0;
     }
 
     std::string const& BodySectionDimension::getReferenceBodysection() const {
@@ -292,7 +300,9 @@ namespace piper {
     }
 
     void BodySection::removeBodyDimension(std::string const& nameBodydim) {
-        m_dimensions.erase(m_dimensions.find(nameBodydim));
+        std::map<std::string, double>::iterator it = m_dimensions.find(nameBodydim);
+        if (it != m_dimensions.end())
+            m_dimensions.erase(it);
     }
 
     double BodySection::angulardistance(double const& v1, double const& v2) {

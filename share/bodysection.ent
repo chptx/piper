@@ -6,7 +6,7 @@
 <!ATTLIST dimension name CDATA #REQUIRED>
 <!ATTLIST dimension type (circ|width|depth) #REQUIRED>
 
-<!ELEMENT sectionreference name EMPTY>
+<!ELEMENT sectionreference EMPTY>
 <!ATTLIST sectionreference name CDATA #REQUIRED>
 
 <!ELEMENT sectiondimension (#PCDATA)>

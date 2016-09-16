@@ -463,14 +463,23 @@ void BodySectionPersonalizer::addTarget(std::string const& name, double const& t
 
 void BodySectionPersonalizer::updateTargets(std::string const& bodysection) {
     m_bodysectiontarget[bodysection].reset();
-    bool spy = false;
+    // compute scale factors associate with each body dim
+    std::map<std::string, double> scalingfactors;
+    for (auto const& cur : m_bodydimension) {
+        if (cur.second.isTargetValueDefined() && cur.second.isBodySectionRefDefined()) {
+            double targetvalue = cur.second.getValue();
+            double currentvalue = m_bodysection.at(cur.second.getReferenceBodysection()).getValue(cur.second.getType());
+            if (targetvalue != -1.0) //a target value is really defined
+                scalingfactors[cur.first] = targetvalue / currentvalue;
+        }
+    }
     std::map<std::string, double> const& bodydimmass = m_bodysection.at(bodysection).getBodyDimensions();
     if (bodydimmass.size() > 0) {
         std::vector<double> scalefactors;
         std::vector<BodyDimensionType> types;
         double weight, currentvalue;
         for (auto const& curdim : bodydimmass) {
-            if (m_bodydimension.at(curdim.first).getValue() != -1.0) {
+            if (m_bodydimension.at(curdim.first).isTargetValueDefined() && m_bodydimension.at(curdim.first).isBodySectionRefDefined()) {
                 // get type
                 types.push_back(m_bodydimension.at(curdim.first).getType());
                 // get weight
@@ -478,7 +487,10 @@ void BodySectionPersonalizer::updateTargets(std::string const& bodysection) {
                 // get current value
                 currentvalue = m_bodysection.at(bodysection).getValue(m_bodydimension.at(curdim.first).getType());
                 // determine scale factors
-                scalefactors.push_back(m_bodydimension.at(curdim.first).getValue() / currentvalue * weight);
+                if (weight == 1.0)
+                    scalefactors.push_back(m_bodydimension.at(curdim.first).getValue() / currentvalue);
+                else
+                    scalefactors.push_back(scalingfactors.at(curdim.first) * weight);
             }
         }
         // update target definition
@@ -525,6 +537,22 @@ void BodySectionPersonalizer::initTargets() {
     computeControlPoints();
     updateTargets();
 
+}
+
+void BodySectionPersonalizer::setBodySectionRef(std::string const& nameBodydim, std::string const& nameBodysection) {
+    getBodyDimension(nameBodydim).setReferenceBodysection(nameBodydim);
+    addBodySectiondim(nameBodydim, nameBodysection);
+}
+
+void BodySectionPersonalizer::removeBodySectionRef(std::string const& nameBodydim) {
+    getBodyDimension(nameBodydim).removeReferenceBodysection();
+    // remove all body sections
+    if (m_bodysection.size() > 0) {
+        for (auto & cur : m_bodysection) {
+            cur.second.removeBodyDimension(nameBodydim);
+        }
+    }
+    updateTargets();
 }
 
 void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight) {

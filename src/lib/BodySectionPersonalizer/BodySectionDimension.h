@@ -182,7 +182,8 @@ namespace piper {
 
         void setReferenceBodysection(std::string const& nameBodysection);
         std::string const& getReferenceBodysection() const;
-            
+        void removeReferenceBodysection();
+        bool isBodySectionRefDefined() const;
         /*!
         *  \brief set target value of the body section
         *

@@ -91,6 +91,43 @@ ModuleToolWindow
                 }
             }
 
+            TableViewColumn {
+                id: col_ref
+                role:"RefRole"
+                title: "Ref Body Section"
+                resizable: false
+                movable: false
+                width: 120
+                delegate: Item {
+                    ComboBox {
+                        id: typeComboRef
+                        enabled: false
+                        anchors.fill:parent
+                        model: _myBodySectionPersonalizing.listBodysection
+                        Component.onCompleted: {
+                            currentIndex= find(bodydimTableView.model.getRef(styleData.row))
+                        }
+                        onActivated: {
+                            if (bodydimTableView.currentRow > -1 && index > 0) {
+                                _myBodySectionPersonalizing.setBodydimRef(bodydimTableView.model.getRef(bodydimTableView.currentRow),  typeComboRef.textAt(index))
+                            }
+                            else if (bodydimTableView.currentRow > -1 && index == 0) {
+                                _myBodySectionPersonalizing.removeBodydimRef(bodydimTableView.model.getRef(bodydimTableView.currentRow),  typeComboRef.textAt(index))
+                            }
+                        }
+                        Connections {
+                            target: bodydimTableView
+                            onCurrentRowChanged: {
+                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
+                                    typeComboRef.enabled=true
+                                else
+                                    typeComboRef.enabled=false
+                            }
+                        }
+                    }
+                }
+            }
+
             Menu { id: contextMenuBodyDim
                 MenuItem {
                     action: renameBodydimAction
