@@ -1728,7 +1728,7 @@ namespace piper {
 					case 1:{
 						pInfo() << "Right " << endl;
 						ContourCLj* foundjoint;
-						foundjoint = m_meta.ctrl_line.findparentJoint("shoulderr");
+						foundjoint = m_meta.ctrl_line.findparentJoint("thighl");
 						if (foundjoint == nullptr){
 							std::cout << "no joint corresponds to this information" << std::endl;
 						}

@@ -28,11 +28,15 @@ namespace piper {
 					joint = temp1->childrenjts.at(i);
 					if (joint->name == name){
 						std::cout << std::endl << "found the name: " << joint->name;
+						std::cout << std::endl << joint->flexionaxeslandmarks.at(0);
+						std::cout << std::endl << joint->flexionaxeslandmarks.at(1);
 						return joint;
 					}
 					if (temp1->childrenjts.at(i)->childbodyregion->name == name){
 						joint = temp1->childrenjts.at(i);
 						std::cout << std::endl << "found the name: " << joint->name;
+						std::cout << std::endl << joint->flexionaxeslandmarks.at(0);
+						std::cout << std::endl << joint->flexionaxeslandmarks.at(1);
 						return joint;
 					}
 					local.push(temp1->childrenjts.at(i)->childbodyregion);
