@@ -177,9 +177,12 @@ namespace piper {
         void setType(BodyDimensionType const& type);
         BodyDimensionType const& getType() const { return m_type; }
 
-		void setBodysection(std::string const& nameBodysection, double const& scale=1.0);
+		void setBodysection(std::string const& nameBodysection, double const& weight=1.0);
 		void removeBodysection(std::string const& nameBodysection);
 
+        void setReferenceBodysection(std::string const& nameBodysection);
+        std::string const& getReferenceBodysection() const;
+            
         /*!
         *  \brief set target value of the body section
         *
@@ -194,6 +197,7 @@ namespace piper {
 		std::string m_name;
 		BodyDimensionType m_type;
 		std::map<std::string, double> m_sections;
+        std::string m_refsection;
         double m_targetvalue;
 
 

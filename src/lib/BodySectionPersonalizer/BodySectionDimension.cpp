@@ -14,6 +14,8 @@ namespace piper {
         : m_name("undefined")
         , m_type(BodyDimensionType::CIRC)
         , m_targetvalue(-1.0)
+        , m_refsection("undefined")
+        , m_scale(-1.0)
     {}
     BodySectionDimension::~BodySectionDimension() {}
 
@@ -22,11 +24,13 @@ namespace piper {
         : m_name(name)
         , m_type(type)
         , m_targetvalue(-1.0)
+        , m_refsection("undefined")
     {}
 
     BodySectionDimension::BodySectionDimension(std::string const& name, std::string const& type)
         : m_name(name)
         , m_targetvalue(-1.0)
+        , m_refsection("undefined")
     {
         setType(type.c_str());
     }
@@ -78,6 +82,7 @@ namespace piper {
     {
         m_name = element->Attribute("name");
         setType(element->Attribute("type"));
+        m_refsection = element->FirstChildElement("referencesection")->Attribute("name");
         element = element->FirstChildElement("sectiondimension");
         while (element != nullptr) {
             std::string name = element->Attribute("name");
@@ -90,9 +95,18 @@ namespace piper {
     }
 
 
-    void BodySectionDimension::setBodysection(std::string const& nameBodysection, double const& scale) {
+    void BodySectionDimension::setBodysection(std::string const& nameBodysection, double const& weight) {
         //m_sections.insert({ nameBodysection, scale });
-        m_sections[nameBodysection] = scale;
+        m_sections[nameBodysection] = weight;
+    }
+
+    void BodySectionDimension::setReferenceBodysection(std::string const& nameBodysection) {
+        //m_sections.insert({ nameBodysection, scale });
+        m_refsection = nameBodysection;
+    }
+
+    std::string const& BodySectionDimension::getReferenceBodysection() const {
+        return m_refsection;
     }
 
     void BodySectionDimension::removeBodysection(std::string const& nameBodysection) {
@@ -105,6 +119,9 @@ namespace piper {
         std::string lowertype(BodyDimensionType_str[(unsigned int)m_type]);
         std::transform(lowertype.begin(), lowertype.end(), lowertype.begin(), ::tolower);
         xmlDimension->SetAttribute("type", lowertype.c_str());
+        tinyxml2::XMLElement* xmlRefSection = parentElement->GetDocument()->NewElement("referencesection");
+        xmlRefSection->SetAttribute("name", m_refsection.c_str());
+        xmlDimension->InsertEndChild(xmlRefSection);
         for (auto const& cur : m_sections) {
             tinyxml2::XMLElement* xmlsection = parentElement->GetDocument()->NewElement("sectiondimension");
             xmlsection->SetAttribute("name", cur.first.c_str());
