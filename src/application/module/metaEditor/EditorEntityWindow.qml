@@ -297,7 +297,7 @@ ModuleToolWindow
                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                            }
                        }
-                       }
+                      }
                    }
                    Label{
                        id:groupOfEntitiesLabel

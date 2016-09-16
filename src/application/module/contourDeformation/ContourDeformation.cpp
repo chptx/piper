@@ -689,6 +689,32 @@ namespace piper {
 			return list;
 		}
 
+		void ContourDeformation::ui_addbrToTargetLandmark(QString landmarkName, QString brSelected){
+			string landmark = landmarkName.toStdString();
+			string bodyregion = brSelected.toStdString();
+			if (!Context::instance().project().target().empty()) {
+				cout << INFO << "Targets :" << endl;
+				TargetList const& targetList = Context::instance().project().target();
+				for (hbm::LandmarkTarget const& target : targetList.landmark)
+					if (landmark == target.name()){
+						std::cout << landmark <<"\t"<< bodyregion;
+						pInfo() << "ui_addbrToTargetLandmark called with " << landmark << "\t" << bodyregion << endl;
+
+						ContourCLj* foundjoint;
+						foundjoint = m_meta.ctrl_line.findparentJoint(bodyregion);
+						if (foundjoint == nullptr){
+							std::cout << "no joint corresponds to this information" << std::endl;
+						}
+						else{
+							std::cout << foundjoint->name;
+						}
+					}
+			}
+			else
+				cout << INFO << "No target" << endl;
+
+		}
+
 			
 		QString ContourDeformation::ui_getBRDescription(QString name){
 			ContourCLbr* br = getBodyRegion(name.toStdString());

@@ -52,6 +52,7 @@ ModuleToolWindow
                     invertSelection()
                 }
             }
+
         }
         ListModel
         {
@@ -82,7 +83,7 @@ ModuleToolWindow
                 var types = contextMetaManager.getTargetTypeList();
                 for(var i =0; i<vals.length; i++)
                 {
-                    listModel.append({target: vals[i]/*, type: types[i]*/});
+                    listModel.append({target: vals[i] , joint:"Select a body region"/*, type: types[i]*/});
                     nb++;
                 }
                 tableView.selection.clear();
@@ -104,12 +105,7 @@ ModuleToolWindow
                 title: "Landmark Targets"
                 width:200
             }
-//            TableViewColumn
-//            {
-//                role: "type"
-//                title: "Types"
-//                width:100
-//            }
+
             TableViewColumn
             {
                 id:bRColumn
@@ -118,16 +114,45 @@ ModuleToolWindow
                 width:100
                 property var bodyRegions : [ "pelvis", "thorax", "neck", "upperarml", "forearml", "handl", "upperarmr", "forearmr", "handr", "tighl", "ankletocalfl", "footl", "tighr", "ankletocalfr", "footr" ]
                 property var joints : ["pelvic_joint", "cervical_joint", "head", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", ,"kneel", "anklel", "hipr", ,"kneer", "ankler"]
-                delegate: ComboBox
+                delegate:  ComboBox
                 {
-
+                    id:brChoices
                     model: [ "pelvis", "thorax", "neck", "upperarml", "forearml", "handl", "upperarmr", "forearmr", "handr", "tighl", "ankletocalfl", "footl", "tighr", "ankletocalfr", "footr", "pelvic_joint", "cervical_joint", "head", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" ]
+                    currentIndex: -1
+
+                    onCurrentIndexChanged:{
+                        if(tableView.currentRow != -1 ){
+                            console.log(listModel.get(tableView.currentRow).target+"\t"+currentText)
+                            myContourDeformation.ui_addbrToTargetLandmark(listModel.get(tableView.currentRow).target,currentText)
+                            tableView.selection.clear()
+                            tableView.currentRow = -1
+                        }
+                        else{
+                            messageDialog.visible = true
+                        }
+                    }
 
                 }
             }
-            onClicked:{
+        MessageDialog {
+            id: messageDialog
+            title: "Alert"
+            text: "Please first select a landmark listed in the table"
+            onAccepted: {
+            }
+            Component.onCompleted: visible = false
+        }
 
-            }//toggleDisplay(row);
+            TableViewColumn
+            {
+                role: "joint"
+                title: "Parent joint"
+                width:200
+            }
+            onClicked:{
+                //brChoices.enabled = true
+
+            }
 
             Component.onCompleted:
             {

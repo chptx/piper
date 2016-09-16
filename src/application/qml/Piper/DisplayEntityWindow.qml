@@ -20,6 +20,7 @@ ModuleToolWindow
             anchors.fill: parent
             id: entityBrowser
             visualizeSelected : true
+            anatomyDB:false
         } 
         RowLayout {
             CheckBox 
