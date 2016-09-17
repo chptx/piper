@@ -14,6 +14,8 @@
 #include "hbm/target.h"
 #include "ContoursHbmInterface.h"
 #include "processing_func.h"
+#include "SpaceTransform.h"
+
 namespace piper {
 	namespace contours {
 
@@ -32,10 +34,13 @@ namespace piper {
 
 			ContoursHbmInterface conthbm;
 			ProcessingFunc repo;
+			SpaceTransform sptrans;
 			std::map<std::string, std::string> targetlandmark_map;
 			std::map<hbm::LandmarkTarget, std::string> targetlandmarkconatiner_map;
 
 			hbm::Coord computeJoinntCenter(hbm::Metadata, hbm::FEModel, std::vector<std::string>);
+			
+			
 
 		};
 

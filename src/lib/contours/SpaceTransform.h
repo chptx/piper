@@ -1,4 +1,4 @@
-#ifndef PIPER_CONTOURS_SPACETRANSFORM_H
+﻿#ifndef PIPER_CONTOURS_SPACETRANSFORM_H
 #define PIPER_CONTOURS_SPACETRANSFORM_H
 
 #ifdef WIN32
@@ -79,14 +79,14 @@ namespace piper {
 
 			///<summary>
 			/// find the projection of a point onto a plane
-			/// To find t such that(x + ta, y + tb, z + tc)(x + ta, y + tb, z + tc), (x, y, z)(x, y, z), and(d, e, f)(d, e, f) form a right angled triangle,
+			/// To find t such that(x + ta, y + tb, z + tc), (x, y, z), and(d, e, f) form a right angled triangle,
 			/// with the first of these(the point you are looking for) being the right angle.You can do this with dot products, and this will give you
-			///	t = ad?ax + be?by + cf?cza2 + b2 + c2.
-			///	t = ad?ax + be?by + cf?cza2 + b2 + c2.
+			///	t = ad−ax + be−by + cf−cza2 + b2 + c2.
+			///	t = ad−ax + be−by + cf−cza2 + b2 + c2.
 			///	Substitute this into(x + ta, y + tb, z + tc)(x + ta, y + tb, z + tc) and you have your result.
 
-			hbm::Coord pointProjectionOnPlane(Eigen::MatrixXd normal, Eigen::MatrixXd point);
-
+			hbm::Coord pointProjectionOnPlane(std::vector<double> normal, std::vector<double> point, std::vector<double> pointonplane);
+				
 		};
 	}
 }
