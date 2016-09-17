@@ -72,7 +72,19 @@ namespace piper {
 
 		vector<hbm::Coord> ComputeTarget::projPointsOnPlane(Coord jointcenter, vector<string> flexionaxes, hbm::Metadata c_meta, FEModel c_fem){
 			std::vector<double> normal;
+			std::vector<double> pointonplane;
+			std::vector<Coord> projpointsonplane;
+			pointonplane.push_back(jointcenter[0]);
+			pointonplane.push_back(jointcenter[1]);
+			pointonplane.push_back(jointcenter[2]);
+			Coord proja, projb;
 			normal = computeNormalFromLandmarks(c_meta, c_fem, flexionaxes);
+			proja = conthbm.landmarkProjectionOnPlane(flexionaxes.at(0), c_fem, c_meta, normal, pointonplane);
+			projb = conthbm.landmarkProjectionOnPlane(flexionaxes.at(1), c_fem, c_meta, normal, pointonplane);
+			projpointsonplane.push_back(jointcenter);
+			projpointsonplane.push_back(proja);
+			projpointsonplane.push_back(projb);
+			return projpointsonplane;
 		}
 
 

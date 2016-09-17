@@ -243,7 +243,7 @@ namespace piper {
 			return piku;
 		}
 
-		hbm::Coord ContoursHbmInterface::landmarkProjectionOnPlane(std::string landmarkname, FEModel fem, hbm::Metadata c_meta, std::vector<double> normal, std::vector<double> pointonplane){
+		hbm::Coord ContoursHbmInterface::landmarkProjectionOnPlane(string landmarkname, FEModel fem, hbm::Metadata c_meta, std::vector<double> normal, std::vector<double> pointonplane){
 			
 			SId nid_content;
 			Coord projcoord;
