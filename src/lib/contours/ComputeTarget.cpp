@@ -87,7 +87,7 @@ namespace piper {
 			return planepoints;
 		}
 
-		double ComputeTarget::AngleTargetLandmark(vector<Coord> planepoints){
+		double ComputeTarget::angleTargetLandmark(vector<Coord> planepoints){
 			Coord a1, a2, a3;
 			a1 = planepoints.at(0);
 			a2 = planepoints.at(1);
@@ -115,6 +115,12 @@ namespace piper {
 			return angle;
 		}
 
+		double ComputeTarget::computeTargetAngle(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<std::string> landmarkvec){
+			Coord jointcenter = computeJoinntCenter(c_meta, c_fem, landmarkvec);
+			std::vector<Coord> planepoints = projPointsOnPlane(jointcenter, landmarkvec, c_meta, c_fem);
+			double angle = angleTargetLandmark(planepoints);
+			return angle;
+		}
 
 	}
 }

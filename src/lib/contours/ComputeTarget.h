@@ -44,7 +44,9 @@ namespace piper {
 
 			std::vector<hbm::Coord> projPointsOnPlane(hbm::Coord jointcenter, std::vector<std::string> flexionaxes, hbm::Metadata, hbm::FEModel);
 
-			double AngleTargetLandmark(std::vector<hbm::Coord>);
+			double angleTargetLandmark(std::vector<hbm::Coord>);
+
+			double computeTargetAngle(hbm::Metadata, hbm::FEModel, std::vector<std::string> landmarkvec);
 
 		};
 
