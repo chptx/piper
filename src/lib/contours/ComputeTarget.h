@@ -40,7 +40,11 @@ namespace piper {
 
 			hbm::Coord computeJoinntCenter(hbm::Metadata, hbm::FEModel, std::vector<std::string>);
 			
+			std::vector<double> computeNormalFromLandmarks(hbm::Metadata, hbm::FEModel, std::vector<std::string>);
+
 			std::vector<hbm::Coord> projPointsOnPlane(hbm::Coord jointcenter, std::vector<std::string> flexionaxes, hbm::Metadata, hbm::FEModel);
+
+
 
 		};
 
