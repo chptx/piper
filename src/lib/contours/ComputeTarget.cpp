@@ -70,17 +70,19 @@ namespace piper {
 			return normal;
 		}
 
-		vector<hbm::Coord> ComputeTarget::projPointsOnPlane(Coord jointcenter, vector<string> flexionaxes, hbm::Metadata c_meta, FEModel c_fem){
+		vector<hbm::Coord> ComputeTarget::projPointsOnPlane(Coord jointcenter, vector<string> flexionaxes, LandmarkTarget targetlmk, string lmkname, hbm::Metadata c_meta, FEModel c_fem){
 			std::vector<double> normal;
 			std::vector<double> pointonplane;
 			std::vector<Coord> planepoints;
 			pointonplane.push_back(jointcenter[0]);
 			pointonplane.push_back(jointcenter[1]);
 			pointonplane.push_back(jointcenter[2]);
+			
 			Coord proja, projb;
 			normal = computeNormalFromLandmarks(c_meta, c_fem, flexionaxes);
-			proja = conthbm.landmarkProjectionOnPlane(flexionaxes.at(0), c_fem, c_meta, normal, pointonplane);
-			projb = conthbm.landmarkProjectionOnPlane(flexionaxes.at(1), c_fem, c_meta, normal, pointonplane);
+			proja = conthbm.landmarkProjectionOnPlane(lmkname, c_fem, c_meta, normal, pointonplane);
+			projb = targetlmk.getCoord();
+
 			planepoints.push_back(jointcenter);
 			planepoints.push_back(proja);
 			planepoints.push_back(projb);
@@ -115,9 +117,9 @@ namespace piper {
 			return angle;
 		}
 
-		double ComputeTarget::computeTargetAngle(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<std::string> landmarkvec){
+		double ComputeTarget::computeTargetAngle(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<std::string> landmarkvec, LandmarkTarget targetlmk, string lmkname){
 			Coord jointcenter = computeJoinntCenter(c_meta, c_fem, landmarkvec);
-			std::vector<Coord> planepoints = projPointsOnPlane(jointcenter, landmarkvec, c_meta, c_fem);
+			std::vector<Coord> planepoints = projPointsOnPlane(jointcenter, landmarkvec, targetlmk, lmkname, c_meta, c_fem);
 			double angle = angleTargetLandmark(planepoints);
 			return angle;
 		}

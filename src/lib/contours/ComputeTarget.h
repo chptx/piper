@@ -42,11 +42,11 @@ namespace piper {
 			
 			std::vector<double> computeNormalFromLandmarks(hbm::Metadata, hbm::FEModel, std::vector<std::string>);
 
-			std::vector<hbm::Coord> projPointsOnPlane(hbm::Coord jointcenter, std::vector<std::string> flexionaxes, hbm::Metadata, hbm::FEModel);
+			std::vector<hbm::Coord> projPointsOnPlane(hbm::Coord jointcenter, std::vector<std::string> flexionaxes, hbm::LandmarkTarget targetlmk, std::string lmkname, hbm::Metadata, hbm::FEModel);
 
 			double angleTargetLandmark(std::vector<hbm::Coord>);
 
-			double computeTargetAngle(hbm::Metadata, hbm::FEModel, std::vector<std::string> landmarkvec);
+			double computeTargetAngle(hbm::Metadata, hbm::FEModel, std::vector<std::string> landmarkvec, hbm::LandmarkTarget targetlmk, std::string lmkname);
 
 		};
 
