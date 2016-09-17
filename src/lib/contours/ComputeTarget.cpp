@@ -73,7 +73,7 @@ namespace piper {
 		vector<hbm::Coord> ComputeTarget::projPointsOnPlane(Coord jointcenter, vector<string> flexionaxes, hbm::Metadata c_meta, FEModel c_fem){
 			std::vector<double> normal;
 			std::vector<double> pointonplane;
-			std::vector<Coord> projpointsonplane;
+			std::vector<Coord> planepoints;
 			pointonplane.push_back(jointcenter[0]);
 			pointonplane.push_back(jointcenter[1]);
 			pointonplane.push_back(jointcenter[2]);
@@ -81,10 +81,27 @@ namespace piper {
 			normal = computeNormalFromLandmarks(c_meta, c_fem, flexionaxes);
 			proja = conthbm.landmarkProjectionOnPlane(flexionaxes.at(0), c_fem, c_meta, normal, pointonplane);
 			projb = conthbm.landmarkProjectionOnPlane(flexionaxes.at(1), c_fem, c_meta, normal, pointonplane);
-			projpointsonplane.push_back(jointcenter);
-			projpointsonplane.push_back(proja);
-			projpointsonplane.push_back(projb);
-			return projpointsonplane;
+			planepoints.push_back(jointcenter);
+			planepoints.push_back(proja);
+			planepoints.push_back(projb);
+			return planepoints;
+		}
+
+		double ComputeTarget::AngleTargetLandmark(std::vector<hbm::Coord> planepoints){
+			vectors a1(planepoints.at[1][0] - planepoints.at[0][0], planepoints.at[1][1] - planepoints.at[0][1], planepoints.at[1][2] - planepoints.at[0][2]);
+			vectors a2(planepoints.at[2][0] - planepoints.at[0][0], planepoints.at[2][1] - planepoints.at[0][1], planepoints.at[2][2] - planepoints.at[0][2]);
+			double angle;
+/*			angle = a1.dot(a2);
+			double d1 = sqrt(a1.a[0] * a1.a[0] + a1.a[1] * a1.a[1] + a1.a[2] * a1.a[2]);
+			double d2 = sqrt(a2.a[0] * a2.a[0] + a2.a[1] * a2.a[1] + a2.a[2] * a2.a[2]);
+			angle = angle / (d1*d2);
+			if (angle > 1 || angle < -1){
+				return 1000;
+			}
+			angle = acos(angle);
+	*/		
+			angle = a1.angle(a2);
+
 		}
 
 
