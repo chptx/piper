@@ -12,6 +12,8 @@
 #endif
 #include "hbm/HumanBodyModel.h"
 #include "hbm/target.h"
+#include "ContoursHbmInterface.h"
+#include "processing_func.h"
 namespace piper {
 	namespace contours {
 
@@ -28,10 +30,12 @@ namespace piper {
 			ComputeTarget();
 			~ComputeTarget();
 
+			ContoursHbmInterface conthbm;
+			ProcessingFunc repo;
 			std::map<std::string, std::string> targetlandmark_map;
 			std::map<hbm::LandmarkTarget, std::string> targetlandmarkconatiner_map;
 
-			hbm::Coord computeJoinntCenter(std::vector<std::string>);
+			hbm::Coord computeJoinntCenter(hbm::Metadata, hbm::FEModel, std::vector<std::string>);
 
 		};
 
