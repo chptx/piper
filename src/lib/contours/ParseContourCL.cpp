@@ -298,6 +298,7 @@ namespace piper {
 					flexionaxes.push_back(flex);
 					element2 = element2->NextSiblingElement("flexionaxis");
 				}
+
 				tempj->flexionaxeslandmarks = flexionaxes;
 				std::cout << "flexion axis landmarks size" << tempj->flexionaxeslandmarks.size() << std::endl;
 

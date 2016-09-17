@@ -1738,6 +1738,7 @@ namespace piper {
 							std::cout << std::endl << foundjoint->flexionaxeslandmarks.at(1);
 						}
 
+						comptargets.computeJoinntCenter(m_meta, fem1, foundjoint->flexionaxeslandmarks);
 
 						break;
 					}
