@@ -127,6 +127,7 @@ public:
 
     Coord const& value() const {return m_value;}
     void setValue(Coord const& value) {m_value=value;}
+	Coord getCoord() { return m_value; }
 
     void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
