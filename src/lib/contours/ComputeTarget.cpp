@@ -87,9 +87,20 @@ namespace piper {
 			return planepoints;
 		}
 
-		double ComputeTarget::AngleTargetLandmark(std::vector<hbm::Coord> planepoints){
-			vectors a1(planepoints.at[1][0] - planepoints.at[0][0], planepoints.at[1][1] - planepoints.at[0][1], planepoints.at[1][2] - planepoints.at[0][2]);
-			vectors a2(planepoints.at[2][0] - planepoints.at[0][0], planepoints.at[2][1] - planepoints.at[0][1], planepoints.at[2][2] - planepoints.at[0][2]);
+		double ComputeTarget::AngleTargetLandmark(vector<Coord> planepoints){
+			Coord a1, a2, a3;
+			a1 = planepoints.at(0);
+			a2 = planepoints.at(1);
+			a3 = planepoints.at(2);
+			a2[0] = a2[0] - a1[0];
+			a2[1] = a2[1] - a1[1];
+			a2[2] = a2[2] - a1[2];
+			a3[0] = a3[0] - a1[0];
+			a3[1] = a3[1] - a1[1];
+			a3[2] = a3[2] - a1[2];
+
+			vectors vec1(a2[0], a2[1], a2[2]);
+			vectors vec2(a3[0], a3[1], a3[2]);
 			double angle;
 /*			angle = a1.dot(a2);
 			double d1 = sqrt(a1.a[0] * a1.a[0] + a1.a[1] * a1.a[1] + a1.a[2] * a1.a[2]);
@@ -100,8 +111,8 @@ namespace piper {
 			}
 			angle = acos(angle);
 	*/		
-			angle = a1.angle(a2);
-
+			angle = vec1.angle(vec2);
+			return angle;
 		}
 
 
