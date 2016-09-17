@@ -1,4 +1,4 @@
-#ifndef PIPER_CONTOURS_SPACETRANSFORM_H
+﻿#ifndef PIPER_CONTOURS_SPACETRANSFORM_H
 #define PIPER_CONTOURS_SPACETRANSFORM_H
 
 #ifdef WIN32
@@ -77,6 +77,16 @@ namespace piper {
 			hbm::Node perform_rotation(hbm::Node p, double theta, vectors A, vectors B);
 			hbm::Node perform_translation(hbm::Node p, double amt, vectors n);
 
+			///<summary>
+			/// find the projection of a point onto a plane
+			/// To find t such that(x + ta, y + tb, z + tc), (x, y, z), and(d, e, f) form a right angled triangle,
+			/// with the first of these(the point you are looking for) being the right angle.You can do this with dot products, and this will give you
+			///	t = ad−ax + be−by + cf−cza2 + b2 + c2.
+			///	t = ad−ax + be−by + cf−cza2 + b2 + c2.
+			///	Substitute this into(x + ta, y + tb, z + tc)(x + ta, y + tb, z + tc) and you have your result.
+
+			hbm::Coord pointProjectionOnPlane(std::vector<double> normal, std::vector<double> point, std::vector<double> pointonplane);
+				
 		};
 	}
 }

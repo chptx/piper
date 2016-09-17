@@ -192,6 +192,7 @@ namespace piper {
 			vector<string> circumferences_info;
 			vector<string> j_circumferences;
 			vector<string> j_circumferences_info;
+			vector<string> flexionaxes;
 
 			bname = element->Attribute("name");
 			tempbr->name = bname;
@@ -288,6 +289,19 @@ namespace piper {
 
 					element2 = element2->NextSiblingElement("circumference");
 				}
+
+				
+				element2 = element1->FirstChildElement("flexionaxis");
+				while (element2 != nullptr){
+					cout << element2->GetText() << endl;
+					string flex = element2->GetText();
+					flexionaxes.push_back(flex);
+					element2 = element2->NextSiblingElement("flexionaxis");
+				}
+
+				tempj->flexionaxeslandmarks = flexionaxes;
+				std::cout << "flexion axis landmarks size" << tempj->flexionaxeslandmarks.size() << std::endl;
+
 				tempj->joint_circum_vec = j_circumferences;
 				tempj->joint_circum_vec_info = j_circumferences_info;
 

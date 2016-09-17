@@ -34,6 +34,13 @@ PIPERCOMMON_EXPORT void definesTargetScalingParameter(piper::hbm::TargetList& ta
 */
 PIPERCOMMON_EXPORT void applyTargetScalingParameter(piper::Project & model, piper::hbm::TargetList const& target);
 
+
+/**
+* This function defines reads the contourCL.xml file and populates the contourCL datastructs
+*/
+PIPERCOMMON_EXPORT void readContourCL(piper::hbm::FEModel& c_fem, piper::hbm::Metadata& c_meta);
+
+
 /// \}
 
 }

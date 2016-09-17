@@ -12,6 +12,10 @@
 #endif
 #include "hbm/HumanBodyModel.h"
 #include "hbm/target.h"
+#include "ContoursHbmInterface.h"
+#include "processing_func.h"
+#include "SpaceTransform.h"
+
 namespace piper {
 	namespace contours {
 
@@ -28,9 +32,21 @@ namespace piper {
 			ComputeTarget();
 			~ComputeTarget();
 
+			ContoursHbmInterface conthbm;
+			ProcessingFunc repo;
+			SpaceTransform sptrans;
 			std::map<std::string, std::string> targetlandmark_map;
+			std::map<hbm::LandmarkTarget, std::string> targetlandmarkconatiner_map;
 
+			hbm::Coord computeJoinntCenter(hbm::Metadata, hbm::FEModel, std::vector<std::string>);
+			
+			std::vector<double> computeNormalFromLandmarks(hbm::Metadata, hbm::FEModel, std::vector<std::string>);
 
+			std::vector<hbm::Coord> projPointsOnPlane(hbm::Coord jointcenter, std::vector<std::string> flexionaxes, hbm::Metadata, hbm::FEModel);
+
+			double angleTargetLandmark(std::vector<hbm::Coord>);
+
+			double computeTargetAngle(hbm::Metadata, hbm::FEModel, std::vector<std::string> landmarkvec);
 
 		};
 

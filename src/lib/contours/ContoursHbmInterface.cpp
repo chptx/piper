@@ -243,6 +243,20 @@ namespace piper {
 			return piku;
 		}
 
+		hbm::Coord ContoursHbmInterface::landmarkProjectionOnPlane(string landmarkname, FEModel fem, hbm::Metadata c_meta, std::vector<double> normal, std::vector<double> pointonplane){
+			
+			SId nid_content;
+			Coord projcoord;
+			nid_content = getLandmarkNodeids(fem, c_meta, landmarkname);
+			projcoord = fem.get<Node>(*nid_content.begin())->get();
+			std::vector<double> testpoint;
+			testpoint.push_back(projcoord[0]);
+			testpoint.push_back(projcoord[1]);
+			testpoint.push_back(projcoord[2]);
+			projcoord = sptrans.pointProjectionOnPlane(normal,testpoint,pointonplane);
+			std::cout << std::endl << "proj coord " << projcoord[0] << " " << projcoord[1] << " " << projcoord[2];
+			return projcoord;
 
+		}
 	}
 }

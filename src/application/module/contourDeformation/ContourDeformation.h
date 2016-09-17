@@ -8,6 +8,7 @@
 #include "contours/ContoursHbmInterface.h"
 #include "contours/ParserContourFile.h"
 #include "contours/SpinePredictor.h"
+#include "contours/ComputeTarget.h"
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
 #include "ContourGen.h"
@@ -148,6 +149,7 @@ namespace piper {
 				double reposAngle = 30.00;	
 
 				piper::contours::ProcessingFunc repo;
+				piper::contours::ComputeTarget comptargets;
 				piper::hbm::HBM_contours m_hbm_contours;
 				piper::hbm::contour_detail cont_det;
 				piper::hbm::Plane* m_plane;

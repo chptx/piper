@@ -1754,13 +1754,17 @@ namespace piper {
 					case 1:{
 						pInfo() << "Right " << endl;
 						ContourCLj* foundjoint;
-						foundjoint = m_meta.ctrl_line.findparentJoint("shoulderr");
+						foundjoint = m_meta.ctrl_line.findparentJoint("thighl");
 						if (foundjoint == nullptr){
 							std::cout << "no joint corresponds to this information" << std::endl;
 						}
 						else{
 							std::cout << foundjoint->name;
+							std::cout << std::endl << foundjoint->flexionaxeslandmarks.at(0);
+							std::cout << std::endl << foundjoint->flexionaxeslandmarks.at(1);
 						}
+
+						comptargets.computeJoinntCenter(m_meta, fem1, foundjoint->flexionaxeslandmarks);
 
 						break;
 					}

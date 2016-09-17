@@ -254,6 +254,27 @@ namespace piper {
 			return newp;
 		}
 
+		Coord SpaceTransform::pointProjectionOnPlane(std::vector<double> normal, std::vector<double> testpoint, std::vector<double> pointonplane){
+			double a, b, c, d, e, f, x, y, z, t;
+			a = normal.at(0);
+			b = normal.at(1);
+			c = normal.at(2);
+			d = pointonplane.at(0);
+			e = pointonplane.at(1);
+			f = pointonplane.at(2);
+			x = testpoint.at(0);
+			y = testpoint.at(1);
+			z = testpoint.at(2);
+
+			t = (a*d - a*x + b*e - b*y + c*f - c*z)/(a*a + b*b + c*c);
+			Coord result;
+			result[0] = x + t*a;
+			result[1] = y + t*b;
+			result[2] = z + t*c;
+
+			return result;
+
+		}
 
 	}
 }
