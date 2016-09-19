@@ -19,8 +19,6 @@
 #include <vtkPolyLine.h>
 #include <vtkFloatArray.h>
 
-#include <vtkOBBTree.h>
-
 #include <vtkObjectFactory.h>
 
 namespace piper {
@@ -33,11 +31,6 @@ namespace piper {
 
     VtkDisplayHighlighters::~VtkDisplayHighlighters()
     {
-        for (auto it = selectionBoxes.begin(); it != selectionBoxes.end(); it++)
-        {
-            if (it->second)
-                delete it->second;
-        }
         selectionBoxes.clear();
     }
 
@@ -268,7 +261,7 @@ namespace piper {
 
 
 
-    boost::container::map<int, vtkOBBNode *> *VtkDisplayHighlighters::GetSelectionBoxes()
+    boost::container::map<int, vtkOBBNodePtr> *VtkDisplayHighlighters::GetSelectionBoxes()
     {
         return &selectionBoxes;
     }
@@ -293,7 +286,7 @@ namespace piper {
         std::stringstream boxName;
         boxName << SELECTION_BOX_ACTOR << boxID;
         // store the box so that it is later avaiable to be edited etc.
-        vtkOBBNode *obb = new vtkOBBNode();
+        vtkOBBNodePtr obb = std::make_shared<vtkOBBNode>();
         for (int i = 0; i < 3; i++)
         {
             obb->Axes[i][0] = boxAxes[i][0];
@@ -356,8 +349,6 @@ namespace piper {
             auto box = selectionBoxes.find(selectedBoxID);
             if (box != selectionBoxes.end())
             {
-                if (box->second)
-                    delete box->second;
                 selectionBoxes.erase(box);
                 selectedBoxID = -1;
             }

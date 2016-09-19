@@ -6,6 +6,7 @@
 #include "hbm/Metadata.h"
 #include "hbm/FEModel.h"
 #include "TestHelper.h"
+#include "units/units.h"
 
 #include "gtest/gtest.h"
 #include "TestHelper.h"
@@ -28,7 +29,15 @@ protected:
     }
 
     void checkUnits() {
-        EXPECT_EQ(piper::units::Length::cm, metadata.lengthUnit());
+        EXPECT_EQ(piper::units::Length::cm, metadata.lengthUnit().getUnit());
+        EXPECT_EQ(piper::units::Mass::kg, metadata.massUnit().getUnit());
+        EXPECT_EQ(piper::units::Age::year, metadata.ageUnit().getUnit());
+    }
+
+    void checkGravity() {
+        EXPECT_TRUE(metadata.isGravityDefined());
+        Coord g; g << 0., 0., 9.81;
+        EXPECT_TRUE(metadata.gravity().isApprox(g));
     }
 
     void checkGenmetadata() {
@@ -166,6 +175,18 @@ protected:
 
 	}
 	
+    void checkAnthropometry() {
+        EXPECT_TRUE(metadata.anthropometry().age.isDefined());
+        EXPECT_TRUE(metadata.anthropometry().age.value()==45.5);
+        EXPECT_TRUE(metadata.anthropometry().age.unit() == metadata.ageUnit());
+        EXPECT_TRUE(metadata.anthropometry().weight.isDefined());
+        EXPECT_TRUE(metadata.anthropometry().weight.value() == 75);
+        EXPECT_TRUE(metadata.anthropometry().weight.unit() == metadata.massUnit());
+        EXPECT_TRUE(metadata.anthropometry().height.isDefined());
+        EXPECT_TRUE(metadata.anthropometry().height.value() == 165.0);
+        EXPECT_TRUE(metadata.anthropometry().height.unit() == metadata.lengthUnit());
+    }
+
     Metadata metadata;
 
 };
@@ -184,6 +205,10 @@ TEST_F(Metadata_test, source) {
 
 TEST_F(Metadata_test, units) {
     checkUnits();
+}
+
+TEST_F(Metadata_test, gravity) {
+    checkGravity();
 }
 
 TEST_F(Metadata_test, entity) {
@@ -258,6 +283,10 @@ TEST_F(Metadata_test, parameters) {
 	checkHbmParameters();
 }
 
+TEST_F(Metadata_test, anthropometry) {
+    checkAnthropometry();
+} 
+
 TEST_F(Metadata_test, write) {
     // write current model to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -269,10 +298,12 @@ TEST_F(Metadata_test, write) {
     metadata.read(tmp.string());
     checkSource();
     checkUnits();
+    checkGravity();
     checkEntity();
 	checkLandmark();
 	checkJoint();
     checkAnatomicalJoint();
 	checkContacts();
     checkGenmetadata();
+    checkAnthropometry();
 }

@@ -3,7 +3,7 @@ import os.path
 import shutil
 import piper.anatomyDB
 
-piper.anatomyDB.init("anatomyDB.sqlite")
+piper.anatomyDB.init(".")
 
 genDocDir = "../generatedDoc"
 shutil.rmtree(genDocDir, ignore_errors=True)
@@ -26,7 +26,7 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
         entityClasses.remove("Anatomical_entity") # do not print "Anatomical_entity" for each entity
         file.write("| {0} | {1} | {2} | {3} |\n".format(
             entity, 
-            ", ".join(piper.anatomyDB.getSynonymList(entity)),
+            ", ".join(piper.anatomyDB.getSynonymList(entity, True)),
             ", ".join(entityClasses),
             ", ".join(piper.anatomyDB.getPartOfList(entity,"Bone")) ))
 
@@ -38,12 +38,33 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_landmark.md"), 'w') as file
     file.write("Appendix: List of landmarks     {#pageAppendixLandmark}\n")
     file.write("==========\n")
     
-    file.write("| Landmark name | Description | PartOf | Bibliography |\n")
-    file.write("|---------------|-------------|--------|--------------|\n")
+    file.write("| Landmark name | Synonyms |Description | PartOf | Bibliography |\n")
+    file.write("|---------------|----------|------------|--------|--------------|\n")
     for landmark in landmarkList:
-        file.write("| {0} | {1} | {2} | {3} |\n".format(
+        file.write("| {0} | {1} | {2} | {3} | {4} |\n".format(
             landmark,
+            ", ".join(piper.anatomyDB.getSynonymList(landmark, True)),
             piper.anatomyDB.getEntityDescription(landmark),
             ", ".join(piper.anatomyDB.getPartOfList(landmark,"Bone")),
             ", ".join(piper.anatomyDB.getEntityBibliographyList(landmark)) ))
-        
+
+# appendix_anatomyDB_frame.md
+frameList = [entity for entity in piper.anatomyDB.getSubClassOfList("Frame")]
+frameList.sort()
+
+with open(os.path.join(genDocDir,"appendix_anatomyDB_frame.md"), 'w') as file:
+    file.write("Appendix: List of frames     {#pageAppendixFrame}\n")
+    file.write("==========\n")
+    
+    file.write("| Frame name | Synonyms |Description | PartOf | Bibliography |\n")
+    file.write("|------------|----------|------------|--------|--------------|\n")
+    for frame in frameList:
+        file.write("| {0} | {1} | {2} | {3} | {4} |\n".format(
+            frame,
+            ", ".join(piper.anatomyDB.getSynonymList(frame, True)),
+            piper.anatomyDB.getEntityDescription(frame),
+            ", ".join(piper.anatomyDB.getPartOfList(frame,"Bone")),
+            ", ".join(piper.anatomyDB.getEntityBibliographyList(frame)) ))
+
+
+

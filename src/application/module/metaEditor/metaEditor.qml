@@ -24,17 +24,7 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        DisplayGroupBox
-        {
-            Layout.fillWidth: true
-        }
-        ModuleToolWindowButton
-        {
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
-            shortcutChar: "P"
-        }
+        anchors.fill: parent
         GroupBox
         {
             Layout.fillWidth: true
@@ -43,6 +33,7 @@ ModuleLayout
             {
                 anchors.centerIn: parent
                 ModuleToolWindowButton
+
                 {
                     Layout.row: 0
                     Layout.column : 0
@@ -78,14 +69,28 @@ ModuleLayout
                 {
                     Layout.row: 1
                     Layout.column : 1
+
                     iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
                     tooltip: "Contour Editor"
                     toolWindow: editorContourWindow
                 }
             }
         }
+        DisplayGroupBox
+        {
+            Layout.fillWidth: true
+        }
         ModuleToolWindowButton
         {
+            Layout.fillWidth: true
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
+        }
+        ModuleToolWindowButton
+        {
+            Layout.fillWidth: true
             text:"\&Compute Quality"
             toolWindow: qualityColorationWindow
             shortcutChar: "Q"
@@ -118,5 +123,6 @@ ModuleLayout
         {
             id: editorContourWindow
         }
+
     }
 }

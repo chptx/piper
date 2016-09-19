@@ -50,7 +50,7 @@
 <!-- ************************************* -->
 <!ELEMENT controlPoint			(keyword*)>
 <!ATTLIST controlPoint
-		  id					CDATA			#REQUIRED
+		  name					CDATA			#REQUIRED
 		  role					(source|target)	#REQUIRED
 >
 <!-- ************************************* -->

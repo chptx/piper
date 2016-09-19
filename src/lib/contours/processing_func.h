@@ -31,11 +31,11 @@ namespace piper {
 		{
 		public:
 			// Hip Repositioning 
-			hbm::Node* tpointOnCubicBezier(std::vector<hbm::Node*> spline_nodess, float t, int f);
+			hbm::NodePtr tpointOnCubicBezier(std::vector<hbm::NodePtr> spline_nodess, float t, int f);
 
-			hbm::Node* diff_PointOnCubicBezier(std::vector<hbm::Node*> spline_nodess, float t, int k);
+			hbm::NodePtr diff_PointOnCubicBezier(std::vector<hbm::NodePtr> spline_nodess, float t, int k);
 
-			hbm::Node* perform_rotation(hbm::Node* p, double theta, vectors A, vectors B);
+			hbm::NodePtr perform_rotation(hbm::NodePtr p, double theta, vectors A, vectors B);
 
 			std::set<hbm::Id> getnodesbypart(const hbm::Entity& entity, std::set<hbm::Id> sidnodes, hbm::FEModel const& fem);
 	
@@ -49,7 +49,7 @@ namespace piper {
 
 			void translate2(hbm::Node& c, hbm::Node a, hbm::Node b, double translate_distance);
 
-			void translate1(hbm::Node* c, hbm::Node a, hbm::Node b, double translate_distance);
+			void translate1(hbm::NodePtr c, hbm::Node a, hbm::Node b, double translate_distance);
 
 			void translate_contour(std::map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, hbm::Node a, hbm::Node b);
 
@@ -59,19 +59,19 @@ namespace piper {
 
 			double lagrangeInterpolatingPolynomial(double pos[], double val[], int degree, double desiredPos);
 
-			void rotate_points1(std::vector<hbm::Node*>* selectedPoints, double theta, vectors A, vectors B);
+			void rotate_points1(std::vector<hbm::NodePtr>* selectedPoints, double theta, vectors A, vectors B);
 
-			std::vector<hbm::Node*> rotate_points(std::vector<hbm::Node*> selectedPoints, double theta, vectors A, vectors B);
+			std::vector<hbm::NodePtr> rotate_points(std::vector<hbm::NodePtr> selectedPoints, double theta, vectors A, vectors B);
 
 			vectors circumcentre(vectors A, vectors B);
 
-			std::vector<hbm::Node*> rotate_this_contour(std::vector<hbm::Node*>* v, double theta, vectors A, vectors B);
+			std::vector<hbm::NodePtr> rotate_this_contour(std::vector<hbm::NodePtr>* v, double theta, vectors A, vectors B);
 
-			std::vector<hbm::Node*> translateContour(std::vector<hbm::Node*>* v, double amt, vectors A);
+			std::vector<hbm::NodePtr> translateContour(std::vector<hbm::NodePtr>* v, double amt, vectors A);
 
-			void rotate_contours(std::vector<std::vector<hbm::Node*>>::iterator FIRST, std::vector<std::vector<hbm::Node*>>::iterator LAST, double theta, vectors A, vectors B);
+			void rotate_contours(std::vector<std::vector<hbm::NodePtr>>::iterator FIRST, std::vector<std::vector<hbm::NodePtr>>::iterator LAST, double theta, vectors A, vectors B);
 
-			vectors line_plane_intersect(std::vector<hbm::Node*> PLANE, vectors A, vectors B);
+			vectors line_plane_intersect(std::vector<hbm::NodePtr> PLANE, vectors A, vectors B);
 
 			void write_delaunay_input_file(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours);
 
@@ -88,16 +88,16 @@ namespace piper {
 			* @return void
 			*/
 			void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
-			void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
+			void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::NodePtr> all_bones);
 
 			void write_delaunay_input_file_contourCL(std::string filename, bool k_file, bool modify, std::vector<hbm::Contour*>, std::vector<hbm::Node> all_bones);
 
 
 			void delaunayTetGen(std::string fileName);
 
-			void readTetNodeListFile(std::string node_fileName, std::map<hbm::Id, int>* hash_tet_node, std::vector<hbm::Node*>* tet_node_list);
+			void readTetNodeListFile(std::string node_fileName, std::map<hbm::Id, int>* hash_tet_node, std::vector<hbm::NodePtr>* tet_node_list);
 
-			void readTetListFile(std::string fileName, std::vector<tet_element>* tet_list, std::map<hbm::Id, int>* hash_tet, std::vector<hbm::Node*>* tet_node_list, std::map<hbm::Id, int>* hash_tet_node, int calc_volume = 0);
+			void readTetListFile(std::string fileName, std::vector<tet_element>* tet_list, std::map<hbm::Id, int>* hash_tet, std::vector<hbm::NodePtr>* tet_node_list, std::map<hbm::Id, int>* hash_tet_node, int calc_volume = 0);
 
 			/**
 			* Get the set of nodeids from the name of lanmark.
@@ -114,11 +114,11 @@ namespace piper {
 
 			int orientation(hbm::Node p, hbm::Node q, hbm::Node r);
 
-			std::vector<double> generate_abcd(hbm::Node* p1, hbm::Node* p2, hbm::Node* p3);
+			std::vector<double> generate_abcd(hbm::NodePtr p1, hbm::NodePtr p2, hbm::NodePtr p3);
 
-			Eigen::MatrixXd Control_pts_bezier(std::vector<hbm::Node*> bezier_vector_pts);
+			Eigen::MatrixXd Control_pts_bezier(std::vector<hbm::NodePtr> bezier_vector_pts);
 
-			Eigen::MatrixXd Control_pts_bezier1(std::vector<hbm::Node*> bezier_vector_pts);
+			Eigen::MatrixXd Control_pts_bezier1(std::vector<hbm::NodePtr> bezier_vector_pts);
 
 			std::vector<double> getAbcdOfContourPlane(hbm::Contour);
 
@@ -147,10 +147,10 @@ namespace piper {
 			double uOfContour(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
 
 
-			hbm::Node* perform_translation(hbm::Node* p, double amt, vectors n);
+			hbm::NodePtr perform_translation(hbm::NodePtr p, double amt, vectors n);
 
 			//part translation
-			std::vector<hbm::Node*> translate_points(std::vector<hbm::Node*> v, vectors direction, double dist);
+			std::vector<hbm::NodePtr> translate_points(std::vector<hbm::NodePtr> v, vectors direction, double dist);
 
 		};
 	}

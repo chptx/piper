@@ -79,9 +79,11 @@ void Project::read(std::string const& projectFile)
     // todo: take care of format_rules delivered with piper app
     std::vector<std::vector<std::string>> v_env = m_env.read(projectFile);
     for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it) {
-        addEnvironment((*it)[0], (*it)[1], (*it)[2], units::strToLength.at((*it)[3]));
+        units::LengthUnit env_lengthunit;
+        env_lengthunit.setUnit((*it)[3]);
+        addEnvironment((*it)[0], (*it)[1], (*it)[2], env_lengthunit.getUnit());
     }
-    m_env.scaleEnvModels(model().metadata().lengthUnit());
+    m_env.scaleEnvModels(model().metadata().lengthUnit().getUnit());
 
     //BodyDimDB
     element = project.RootElement()->FirstChildElement("BodyDimDB");
@@ -95,7 +97,9 @@ void Project::read(std::string const& projectFile)
 
     // target
     m_target.parseXml(project.RootElement());
-    m_target.convertToUnit(model().metadata().lengthUnit());
+    m_target.convertToUnit(model().metadata().lengthUnit().getUnit());
+    m_target.convertToUnit(model().metadata().massUnit().getUnit());
+    m_target.convertToUnit(model().metadata().ageUnit().getUnit());
 
     // BodySectionDimension
     m_bodysectionpersonalizer.clear();
@@ -254,7 +258,9 @@ void Project::loadTarget(std::string const& targetFile)
     pInfo() << START << "Load target: " << targetFile ;
     validateXml(targetFile, "target.dtd");
     m_target.read(targetFile);
-    m_target.convertToUnit(m_model.metadata().lengthUnit());
+    m_target.convertToUnit(m_model.metadata().lengthUnit().getUnit());
+    m_target.convertToUnit(m_model.metadata().massUnit().getUnit());
+    m_target.convertToUnit(m_model.metadata().ageUnit().getUnit());
     pInfo() << DONE;
 }
 
@@ -268,7 +274,7 @@ void Project::saveTarget(std::string const& targetFile) const
 void Project::addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, units::Length lengthUnit) {
     pInfo() << START << "Add environment model: " << envModelFile;
     validateXml(formatRulesFile, "FormatRules.dtd");
-    environment().addModel(name, envModelFile, formatRulesFile, lengthUnit, model().metadata().lengthUnit());
+    environment().addModel(name, envModelFile, formatRulesFile, lengthUnit, model().metadata().lengthUnit().getUnit());
     pInfo() << DONE;
 }
 

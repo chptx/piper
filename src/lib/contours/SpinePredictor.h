@@ -52,7 +52,7 @@ namespace piper {
 						* @param fracAngle. Fraction of the angles for re
 						* @return void
 						*/
-						std::pair<std::vector<hbm::Node*>, std::vector<double>> cervicalLateralFlexion(std::vector<hbm::Node* > centroids, double angle, hbm::Id frameId, std::vector<double>[3], hbm::FEModel& c_fem);
+						std::pair<std::vector<hbm::NodePtr>, std::vector<double>> cervicalLateralFlexion(std::vector<hbm::NodePtr > centroids, double angle, hbm::Id frameId, std::vector<double>[3], hbm::FEModel& c_fem);
 
 						std::pair<std::vector<Eigen::MatrixXd>, std::vector<double>> cervicalLateralFlexionBasic(std::vector<Eigen::MatrixXd> centroids, double angle, std::vector<double>[3], Eigen::MatrixXd axis);
 

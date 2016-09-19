@@ -113,7 +113,7 @@ namespace piper {
 			}
 		}
 		else{
-			for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contourNo)->contour_points.begin(); itt != bodyRegion.at(contourNo)->contour_points.end(); ++itt){
+			for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(contourNo)->contour_points.begin(); itt != bodyRegion.at(contourNo)->contour_points.end(); ++itt){
 				int contNo = i;
 				dataList.append(contNo);
 				i++;
@@ -240,9 +240,25 @@ namespace piper {
             Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, visualizeAsPoints);
             Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, !visualizeAsPoints);
 
-            for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) 
-            {
-                if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
+            // activate on specific landmark
+            if (name != "all" && m_meta.hasLandmark(name.toStdString())) {
+                if (visualizeAsPoints)
+                {
+                    if (visible)
+                        m_fem.getFEModelVTK()->activateLandmarkPoints(name.toStdString());
+                    else
+                        m_fem.getFEModelVTK()->deactivateLandmarkPoints(name.toStdString());
+                }
+                else
+                {
+                    if (visible)
+                        m_fem.getFEModelVTK()->activateLandmarkPositions(name.toStdString());
+                    else
+                        m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(name.toStdString());
+                }
+            }
+            else { // activate all
+                for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
                 {
                     if (visualizeAsPoints)
                     {
@@ -258,11 +274,9 @@ namespace piper {
                         else
                             m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
                     }
-                    Context::instance().display().Render();
-                    if (name != "all")
-                        return;
                 }
             }
+            Context::instance().display().Render();
         }
 	}
 
@@ -292,7 +306,7 @@ namespace piper {
 						}
 						else{
 							// Create Frame if it does not exist
-							const Frame* pFrame = coordframes.curDef(it);
+							const FramePtr pFrame = coordframes.curDef(it);
 
 							//Get Origin
 							const Id& originId = pFrame->getOriginId();
@@ -431,7 +445,7 @@ namespace piper {
 						// Create a vtkPoints object and store the points in it
 						vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
-						for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+						for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
 							double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
 							points->InsertNextPoint(pt);
 							j++;

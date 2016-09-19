@@ -27,6 +27,7 @@
 #include "Project.h"
 #include "VtkDisplay.h"
 #include "MetaViewManager.h"
+#include "OctaveProcess.h"
 
 #define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
 #define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
@@ -44,7 +45,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY busyChanged)
     Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
     Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
-    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit)
+    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit NOTIFY modelChanged)
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY modelChanged)
@@ -101,6 +102,8 @@ public:
 		QFileInfo userDocHtmlFile(Context::applicationDirPath() + "/../share/doc/piper/html/index.html");
 		return userDocHtmlFile.exists();
 	}
+
+    OctaveProcess & octaveProcess() {return m_octaveProcess;}
 	
 //    QString bodyDimDBFileName();
 
@@ -135,7 +138,9 @@ public:
     Q_INVOKABLE QStringList getHistoryList();
     Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
     Q_INVOKABLE void addNewHistory(QString const& historyName);
-	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
+    Q_INVOKABLE void renameCurrentModel(QString const& proposal);
+    // updates the VTK representation of the current project's FE model
+    Q_INVOKABLE void updateModelVTKRepresentation();
 
     /// <summary>
     /// Loads data from the current hbm into the context's VtkDisplay.
@@ -151,6 +156,7 @@ public:
     /// Both are added in the LANDMARK display mode.</param>
     /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
     Q_INVOKABLE void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
+
     
 public slots:
 
@@ -188,7 +194,7 @@ public slots:
     void logFailed(QString const& message);
     
 signals:
-    void busyChanged();
+    void busyChanged(bool isBusy);
     void projectFileChanged();
     void modelChanged();
     void targetChanged();
@@ -239,6 +245,7 @@ private:
     unsigned int m_memoryUsage; ///< current memory usage (in byte)
 
     QString m_logMessage;
+    OctaveProcess m_octaveProcess;
 
     void setProjectFile(QUrl const& projectFile);
 

@@ -5,6 +5,12 @@
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
         <file>module/kriging/Kriging.qml</file>
+        <file>module/kriging/ImportControlPointsDialog.qml</file>
+        <file>module/kriging/ImportTargetPointsDialog.qml</file>
+        <file>module/kriging/TargetPoints.qml</file>
+        <file>module/kriging/ControlPoints.qml</file>
+        <file>module/kriging/ComboTableComponent.qml</file>
+        <file>module/kriging/ComboTableTargetComponent.qml</file>
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaPositioning/sofaPositioning.qml</file>
         <file>module/sofaDisplay/DisplayOptionsTab.qml</file>
@@ -95,9 +101,15 @@
 		<file>module/metaEditor/EditorFrameWindow.qml</file>
 		<file>module/metaEditor/EditorContourWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
+        <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
         <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
         <file>module/BodySectionPersonalizing/Listmodeldimensiontype.qml</file>
+        <file>module/BodySectionPersonalizing/ControlPointsNameDialog.qml</file>
+        <file>module/BodySectionPersonalizing/TargetDimension.qml</file>
+        <file>module/BodySectionPersonalizing/Krigingdeformation.qml</file>
+        <file>module/BodySectionPersonalizing/BodyDimension.qml</file>
+        <file>module/BodySectionPersonalizing/BodySection.qml</file>
         <file>icon/module_bodysection.png</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>
@@ -125,9 +137,10 @@
         <file>qml/Piper/DisplayFrameWindow.qml</file>
         <file>qml/Piper/DisplayContourWindow.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
-		<file>qml/Piper/DisplayConfigurationsWindow.qml</file>
-		<file>qml/Piper/ColorPicker.qml</file>
+    		<file>qml/Piper/DisplayConfigurationsWindow.qml</file>
+    		<file>qml/Piper/ColorPicker.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
+        <file>module/anthropometry/Anthropometry.qml</file>
     </qresource>
 </RCC>

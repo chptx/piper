@@ -340,7 +340,7 @@ namespace piper {
 					b1 = (b1 + b2) / 2;
 					c1 = (c1 + c2) / 2;
 
-					Node* flexnode = new Node();
+					NodePtr flexnode = new Node();
 					coord1[0] = a1;
 					coord1[1] = b1;
 					coord1[2] = c1;
@@ -349,7 +349,7 @@ namespace piper {
 					Id flexid = flexnode->getId();
 					p->setOrigin(flexid);
 
-					Node* flexnode2 = new Node();
+					NodePtr flexnode2 = new Node();
 					flexnode2->setCoord(coord[0], coord[1], coord[2]);
 					c_fem.set<Node>(flexnode2);
 					flexid = flexnode2->getId();
@@ -359,11 +359,11 @@ namespace piper {
 
 					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_proximal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
-					Node* thighlp = new Node();
+					NodePtr thighlp = new Node();
 					thighlp->setCoord(coord[0], coord[1], coord[2]);
 					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_distal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
-					Node* thighld = new Node();
+					NodePtr thighld = new Node();
 					thighld->setCoord(coord[0], coord[1], coord[2]);
 					double x1, y1, z1;
 
@@ -374,7 +374,7 @@ namespace piper {
 					y1 = y1 + flexnode->getCoordY();
 					z1 = z1 + flexnode->getCoordZ();
 
-					Node* dir3 = new Node();
+					NodePtr dir3 = new Node();
 					coord[0] = x1;
 					coord[1] = y1;
 					coord[2] = z1;
@@ -389,13 +389,13 @@ namespace piper {
 					
 					Frame* x = new Frame();
 					x = c_fem.get<Frame>(ij);
-					Node* kl = new Node();
+					NodePtr kl = new Node();
 					kl = c_fem.get<Node>(x->getOriginId());
 
-					Node* kl1 = new Node();
+					NodePtr kl1 = new Node();
 					kl1 = c_fem.get<Node>(x->getFirstDirectionId());
 
-					Node* kl2 = new Node();
+					NodePtr kl2 = new Node();
 					kl2 = c_fem.get<Node>(x->getPlaneId());
 					
 					Frame* q = new Frame();
@@ -415,7 +415,7 @@ namespace piper {
 					b1 = (b1 + b2) / 2;
 					c1 = (c1 + c2) / 2;
 
-					Node* originnode = new Node();
+					NodePtr originnode = new Node();
 					c_fem.set<Node>(originnode, "originnode");
 					coord1[0] = a1;
 					coord1[1] = b1;
@@ -424,7 +424,7 @@ namespace piper {
 					flexid = originnode->getId();
 					q->setOrigin(flexid);
 
-					Node* flexnode22b = new Node();
+					NodePtr flexnode22b = new Node();
 					c_fem.set<Node>(flexnode22b,"firstdir");
 					flexnode22b->setCoord(coord[0], coord[1], coord[2]);
 					flexid = flexnode22b->getId();
@@ -432,12 +432,12 @@ namespace piper {
 
 					flexa = process_func.getLandmarks(c_fem, c_meta, "lowerleg_distal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
-					Node* thighlp2b = new Node();
+					NodePtr thighlp2b = new Node();
 
 					thighlp2b->setCoord(coord[0], coord[1], coord[2]);
 					flexa = process_func.getLandmarks(c_fem, c_meta, "lowerleg_proximal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
-					Node* thighld2b = new Node();
+					NodePtr thighld2b = new Node();
 					thighld2b->setCoord(coord[0], coord[1], coord[2]);
 					x1, y1, z1;
 					x1 = thighlp2b->getCoordX() - thighld2b->getCoordX();
@@ -447,7 +447,7 @@ namespace piper {
 					y1 = y1 + originnode->getCoordY();
 					z1 = z1 + originnode->getCoordZ();
 
-					Node* dir32b = new Node();
+					NodePtr dir32b = new Node();
 					c_fem.set<Node>(dir32b,"seconddir");
 					
 					coord[0] = x1;

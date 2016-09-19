@@ -115,6 +115,7 @@ ModuleLayout
             {
                 id: columnLayout1
                 anchors.fill: parent
+                width: parent.width
                 
                 ExclusiveGroup 
                 { 
@@ -142,7 +143,7 @@ ModuleLayout
                 {
                     id: button3dView
                     Layout.fillWidth: true
-                    text: qsTr("3D view")
+                    text: qsTr("3D View")
                     checkable: true
                     exclusiveGroup: displayModeGroup
                     onCheckedChanged: 
@@ -166,23 +167,23 @@ ModuleLayout
         Item {
             Layout.fillHeight: true
         }
-        GroupBox 
-        {
-            anchors.bottom: exportLandmarksGroupBox.top
-            anchors.margins: itemMargin
-            Layout.fillWidth: true
-            title: qsTr("Execute")
-            ColumnLayout 
-            {                
-                ModuleToolWindowButton 
-                {
-                    text:"\&Execute Octave Script"
-                    toolWindow: setOctaveFilesWindow
-                    shortcutChar: "E"
-                }
+//        GroupBox
+//        {
+//            anchors.bottom: exportLandmarksGroupBox.top
+//            anchors.margins: itemMargin
+//            Layout.fillWidth: true
+//            title: qsTr("Execute")
+//            ColumnLayout
+//            {
+//                ModuleToolWindowButton
+//                {
+//                    text:"\&Execute Octave Script"
+//                    toolWindow: setOctaveFilesWindow
+//                    shortcutChar: "E"
+//                }
                 
-            }
-        }
+//            }
+//        }
             
         GroupBox 
         {
@@ -193,10 +194,12 @@ ModuleLayout
             id: exportLandmarksGroupBox
             ColumnLayout 
             {
+                width: parent.width
                 Button 
                 {
+                    Layout.fillWidth: true
                     text: "Landmarks..."
-                    //onClicked: exportLandmarks.open()
+                    onClicked: exportLandmarks.open()
                 }
             }
         }

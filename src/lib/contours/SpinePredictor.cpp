@@ -42,7 +42,7 @@ namespace piper {
 
 				}
 
-				std::pair<std::vector<Node*>, std::vector<double>> SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, double angle, Id FrameId, std::vector<double> fracAngle[3], hbm::FEModel& c_fem){
+				std::pair<std::vector<NodePtr>, std::vector<double>> SpinePredictor::cervicalLateralFlexion(std::vector<hbm::NodePtr> cstore, double angle, Id FrameId, std::vector<double> fracAngle[3], hbm::FEModel& c_fem){
 					
 					std::ofstream predictSpine("predictSpine.txt");
 					
@@ -50,14 +50,14 @@ namespace piper {
 					Frame* axis = new Frame();
 
 					predictSpine << "frameid: " << FrameId << std::endl;
-					axis = c_fem.get<Frame>(FrameId);
+//					axis = c_fem.get<Frame*>(FrameId);
 					predictSpine << "frame fetched from fem" << std::endl;
 					
 					predictSpine << "origin id :  " << axis->getOriginId() << std::endl;
 					predictSpine << "1std id :  " << axis->getFirstDirectionId() << std::endl;
 					predictSpine << "2ndd id :  " << axis->getPlaneId() << std::endl;
 
-					Node* a = c_fem.get<Node>(axis->getOriginId());
+					NodePtr a = c_fem.get<Node>(axis->getOriginId());
 					predictSpine << "x: " << a->getCoordX();
 
 					Coord axisa = c_fem.get<Node>(axis->getOriginId())->get();
@@ -136,7 +136,7 @@ namespace piper {
 					std::vector<double> twistAngle;
 					twistAngle = cervicalTwist(fracAngle[2], angle);
 
-					std::pair<std::vector<Node*>, std::vector<double>> spineop;
+					std::pair<std::vector<NodePtr>, std::vector<double>> spineop;
 					spineop = make_pair(cstore, twistAngle);
 
 					return spineop;

@@ -368,7 +368,7 @@ private:
 
     // collection of boxes to be used by methods that use boxes for optimizing
     // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection
-    boost::container::vector<vtkOBBNode *> curSelectionBoxes;
+    boost::container::vector<vtkOBBNodePtr> curSelectionBoxes;
     // names of actors of boxes that were added to the display so that we know what to remove when we are removing boxes
     boost::container::vector<std::string> boxesAddedToContextDisplay;
 };

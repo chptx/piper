@@ -1291,7 +1291,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 		{
 			const Id& id = elements1D.curId(it);
 
-			const Element1D* pElement1D = elements1D.curDef(it);
+			const Element1DPtr pElement1D = elements1D.curDef(it);
 			
 			const ElemDef& elemDef = pElement1D->get();
 
@@ -1306,7 +1306,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 				
 					if (iter != nullptr)
 					{
-						const Node* pNode = iter;
+						const NodePtr pNode = iter;
 
 						pushElement(pNode->getId(),ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
 
@@ -1341,7 +1341,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 		{
 			const Id& id = elements2D.curId(it);
 
-			const Element2D* pElement2D = elements2D.curDef(it);
+			const Element2DPtr pElement2D = elements2D.curDef(it);
 			
 			const ElemDef& elemDef = pElement2D->get();
 
@@ -1355,7 +1355,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 				
 				if (iter != nullptr)
 				{
-					const Node* pNode = iter;
+					const NodePtr pNode = iter;
 					vecid = pNode->getId();
 					vbElem[3*i + 0] = pNode->getCoordX();
 					vbElem[3*i + 1] = pNode->getCoordY();
@@ -1412,7 +1412,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 		{
 			const Id& id = elements3D.curId(it);
 
-			const Element3D* pElement3D = elements3D.curDef(it);
+			const Element3DPtr pElement3D = elements3D.curDef(it);
 			
 			const ElemDef& elemDef = pElement3D->get();
 
@@ -1427,7 +1427,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 				
 				if (iter != nullptr)
 				{
-					const Node* pNode = iter;
+					const NodePtr pNode = iter;
 
 					vecid = pNode->getId();
 
@@ -1561,7 +1561,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(const QString& elemType, c
 			{
 				const Id& id = elements1D.curId(it);
 
-				const Element1D* pElement1D = elements1D.curDef(it);
+				const Element1DPtr pElement1D = elements1D.curDef(it);
 			
 				const ElemDef& elemDef = pElement1D->get();
 
@@ -1577,7 +1577,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(const QString& elemType, c
 
 						if (iter != nullptr)
 						{
-							const Node* pNode = iter;
+							const NodePtr pNode = iter;
 							pushElement(pNode->getId(), ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
 						}
 						++i;
@@ -1608,7 +1608,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(const QString& elemType, c
 			{
 				const Id& id = elements2D.curId(it);
 
-				const Element2D* pElement2D = elements2D.curDef(it);
+				const Element2DPtr pElement2D = elements2D.curDef(it);
 			
 				const ElemDef& elemDef = pElement2D->get();
 
@@ -1623,7 +1623,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(const QString& elemType, c
 				
 					if (iter != nullptr)
 					{
-						const Node* pNode = iter;
+						const NodePtr pNode = iter;
 						vecid = pNode->getId();
 						vbElem[3*i + 0] = pNode->getCoordX();
 						vbElem[3*i + 1] = pNode->getCoordY();
@@ -1699,7 +1699,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 			{
 				const Id& id = elements3D.curId(it);
 
-				const Element3D* pElement3D = elements3D.curDef(it);
+				const Element3DPtr pElement3D = elements3D.curDef(it);
 			
 				const ElemDef& elemDef = pElement3D->get();
 
@@ -1713,7 +1713,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 				
 					if (iter != nullptr)
 					{
-						const Node* pNode = iter;
+						const NodePtr pNode = iter;
 						vecid = pNode->getId();
 						vertices[3*i + 0] = pNode->getCoordX();
 						vertices[3*i + 1] = pNode->getCoordY();
@@ -1849,7 +1849,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal , double o
 	for (Elements1D::const_iterator it = elements1D.begin(); it != elements1D.end(); ++it)
 	{
 		const Id& id = elements1D.curId(it);
-		const Element1D* pElement1D = elements1D.curDef(it);
+		const Element1DPtr pElement1D = elements1D.curDef(it);
 		const ElemDef& elemDef = pElement1D->get();
 
 		if (pElement1D->getType() == ElementType::ELT_BAR)
@@ -1863,7 +1863,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal , double o
 				
 				if (iter != nullptr)
 				{
-					const Node* pNode = iter;
+					const NodePtr pNode = iter;
 					double p[] = { pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ() };
 					double d = plane_equation(normal, origin, p);
 					if (clipSide == 1){
@@ -1898,7 +1898,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal , double o
 	{
 		const Id& id = elements2D.curId(it);
 
-		const Element2D* pElement2D = elements2D.curDef(it);
+		const Element2DPtr pElement2D = elements2D.curDef(it);
 			
 		const ElemDef& elemDef = pElement2D->get();
 		Id vecid;
@@ -1911,7 +1911,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal , double o
 				
 			if (iter != nullptr)
 			{
-				const Node* pNode = iter;
+				const NodePtr pNode = iter;
 				vecid = pNode->getId();
 				vbElem[3*i + 0] = pNode->getCoordX();
 				vbElem[3*i + 1] = pNode->getCoordY();
@@ -1995,7 +1995,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 		{
 			const Id& id = elements3D.curId(it);
 
-			const Element3D* pElement3D = elements3D.curDef(it);
+			const Element3DPtr pElement3D = elements3D.curDef(it);
 			
 			const ElemDef& elemDef = pElement3D->get();
 			Id vecid;
@@ -2008,7 +2008,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 				
 				if (iter != nullptr)
 				{
-					const Node* pNode = iter;
+					const NodePtr pNode = iter;
 					vecid = pNode->getId();
 					vertices[3*i + 0] = pNode->getCoordX();
 					vertices[3*i + 1] = pNode->getCoordY();
@@ -2210,7 +2210,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal, double di
 	{
 		const Id& id = elements1D.curId(it);
 
-		const Element1D* pElement1D = elements1D.curDef(it);
+		const Element1DPtr pElement1D = elements1D.curDef(it);
 
 		const ElemDef& elemDef = pElement1D->get();
 
@@ -2226,7 +2226,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal, double di
 
 				if (iter != nullptr)
 				{
-					const Node* pNode = iter;
+					const NodePtr pNode = iter;
 					double p[] = { pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ() };
 					double d = plane_parallel(normal, distance, origin, p, 1);
 					double d2 = plane_parallel(normal, distance, origin, p, 0);
@@ -2263,7 +2263,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 	{
 		const Id& id = elements2D.curId(it);
 
-		const Element2D* pElement2D = elements2D.curDef(it);
+		const Element2DPtr pElement2D = elements2D.curDef(it);
 
 		const ElemDef& elemDef = pElement2D->get();
 		Id vecid;
@@ -2276,7 +2276,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 
 			if (iter != nullptr)
 			{
-				const Node* pNode = iter;
+				const NodePtr pNode = iter;
 				vecid = pNode->getId();
 				vbElem[3 * i + 0] = pNode->getCoordX();
 				vbElem[3 * i + 1] = pNode->getCoordY();
@@ -2372,7 +2372,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 	{
 		const Id& id = elements3D.curId(it);
 
-		const Element3D* pElement3D = elements3D.curDef(it);
+		const Element3DPtr pElement3D = elements3D.curDef(it);
 
 		const ElemDef& elemDef = pElement3D->get();
 		Id vecid;
@@ -2385,7 +2385,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 
 			if (iter != nullptr)
 			{
-				const Node* pNode = iter;
+				const NodePtr pNode = iter;
 				vecid = pNode->getId();
 				vertices[3 * i + 0] = pNode->getCoordX();
 				vertices[3 * i + 1] = pNode->getCoordY();
@@ -2816,7 +2816,7 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 
                 if(frame_state == true)
 				{
-					const Frame* pFrame = coordframes.curDef(it);
+					const FramePtr pFrame = coordframes.curDef(it);
    
 					//Get Origin
 					const Id& originId = pFrame->getOriginId();
@@ -3243,7 +3243,7 @@ void ModelDisplayGLWidget::repositioning(){
 			hip_test.insert(tempselector.begin(), tempselector.end());
 			hip_test.insert(sidnodes.begin(), sidnodes.end());
 			/* backup_concept*/
-			std::vector<Node*> hip_node_set;
+			std::vector<NodePtr> hip_node_set;
 			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 			{
 				hip_node_set.push_back(fem1.get<Node>(*it));
@@ -3324,7 +3324,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
-		hbm::Frame* as = new Frame();
+		hbm::FramePtr as = make_shared<Frame>();
 		as = fem1.get<Frame>(tu);
 		std::cout << "getId : " << as->getId();
 //		std::cout << "1:  " <<  as->getFirstDirectionId();
@@ -3439,7 +3439,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 		pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle << endl;
-//@@	std::vector<hbm::Node*> input_spline_points;
+//@@	std::vector<hbm::NodePtr> input_spline_points;
 //@@	main_repo.generic_repos_hinge_joint(flexion_angle, fem1, m_meta, input_spline_points);
 
 		
@@ -3653,7 +3653,7 @@ void ModelDisplayGLWidget::repositioning(){
 			std::set<Id> hip_test;
 			hip_test.insert(tempselector.begin(), tempselector.end());
 			hip_test.insert(sidnodes.begin(), sidnodes.end());
-			std::vector<Node*> hip_node_set;
+			std::vector<NodePtr> hip_node_set;
 			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 			{
 				hip_node_set.push_back(fem1.get<Node>(*it));
@@ -3754,23 +3754,23 @@ void ModelDisplayGLWidget::repositioning(){
 		logger << "head new" << head.size() << std::endl;
 
 
-		vector<Node*> octn;
-		vector<Node*> c1n;
-		vector<Node*> c2n;
-		vector<Node*> c3n;
-		vector<Node*> c4n;
-		vector<Node*> c5n;
-		vector<Node*> c6n;
-		vector<Node*> c7n;
-		vector<Node*> t1n;
+		vector<NodePtr> octn;
+		vector<NodePtr> c1n;
+		vector<NodePtr> c2n;
+		vector<NodePtr> c3n;
+		vector<NodePtr> c4n;
+		vector<NodePtr> c5n;
+		vector<NodePtr> c6n;
+		vector<NodePtr> c7n;
+		vector<NodePtr> t1n;
 
 
-		vector<Node* > cstore;
+		vector<NodePtr > cstore;
 		// contains centroids of vertebrae
-		vector<Node* > neck_flesh;
-		vector<vector<Node*> > all_nodes;
+		vector<NodePtr > neck_flesh;
+		vector<vector<NodePtr> > all_nodes;
 		// all vertebrae nodes
-		vector<Node* > cubicPart;
+		vector<NodePtr > cubicPart;
 
 		for (auto it = c1.begin(); it != c1.end(); it++)
 		{
@@ -3788,7 +3788,7 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		all_nodes.push_back(c2n);
 /*		SId c2_cent = conthbmint.getLandmarkNodeids(fem1,m_meta,"c2_cent");
-		Node* c2node = new Node();
+		NodePtr c2node;
 		for (auto it = c2_cent.begin(); it != c2_cent.end(); it++)
 		{
 			c2node = fem1.get<Node>(*it);
@@ -3804,7 +3804,7 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		all_nodes.push_back(c3n);
 /*		SId c3_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c3_cent");
-		Node* c3node = new Node();
+		NodePtr c3node;
 		for (auto it = c3_cent.begin(); it != c3_cent.end(); it++)
 		{
 			c3node = fem1.get<Node>(*it);
@@ -3820,7 +3820,7 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		all_nodes.push_back(c4n);
 /*		SId c4_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c4_cent");
-		Node* c4node = new Node();
+		NodePtr c4node;
 		for (auto it = c4_cent.begin(); it != c4_cent.end(); it++)
 		{
 			c4node = fem1.get<Node>(*it);
@@ -3834,7 +3834,7 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		all_nodes.push_back(c5n);
 /*		SId c5_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c5_cent");
-		Node* c5node = new Node();
+		NodePtr c5node;
 		for (auto it = c5_cent.begin(); it != c5_cent.end(); it++)
 		{
 			c5node = fem1.get<Node>(*it);
@@ -3848,7 +3848,7 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		all_nodes.push_back(c6n);
 /*		SId c6_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c6_cent");
-		Node* c6node = new Node();
+		NodePtr c6node;
 		for (auto it = c6_cent.begin(); it != c6_cent.end(); it++)
 		{
 			c6node = fem1.get<Node>(*it);
@@ -3862,7 +3862,7 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		all_nodes.push_back(c7n);
 /*		SId c7_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c7_cent");
-		Node* c7node = new Node();
+		NodePtr c7node;
 		for (auto it = c7_cent.begin(); it != c7_cent.end(); it++)
 		{
 			c7node = fem1.get<Node>(*it);
@@ -3876,7 +3876,7 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		all_nodes.push_back(t1n);
 /*		SId t1_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "t1_cent");
-		Node* t1node = new Node();
+		NodePtr t1node;
 		for (auto it = t1_cent.begin(); it != t1_cent.end(); it++)
 		{
 			t1node = fem1.get<Node>(*it);
@@ -4051,7 +4051,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 				for (auto it = nx.begin(); it != nx.end(); it++)
 				{
-					Node* ns = new Node;
+					NodePtr ns;
 					ns = fem1.get<Node>(*it);
 					abc << temp1->cplandmarks.at(i) << " :  " << ns->getId() << "  : " << ns->getCoordX() << "  :  " << ns->getCoordY() << std::endl;
 
@@ -4126,7 +4126,7 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 
 		
-		Frame* p = new Frame();
+		FramePtr p;
 		std::cout << fem1.getNbFrames() << std::endl;
 //		p->setId(c_point.at(5).getId());
 //		p->setOrigin(0.00);
@@ -4134,7 +4134,7 @@ void ModelDisplayGLWidget::repositioning(){
 		SId flexa;
 		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_a");
 		Coord coord = fem1.get<Node>(*flexa.begin())->get();
-		Node* flexnode = new Node();
+		NodePtr flexnode;
 		std::cout << std::endl << "2";
 		flexnode->setCoord(coord[0], coord[1], coord[2]);
 //		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
@@ -4144,7 +4144,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_b");
 		coord = fem1.get<Node>(*flexa.begin())->get();
-		Node* flexnode2 = new Node();
+		NodePtr flexnode2;
 		flexnode2->setCoord(coord[0], coord[1], coord[2]);
 		std::cout << std::endl << "4";
 		//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
@@ -4155,12 +4155,12 @@ void ModelDisplayGLWidget::repositioning(){
 		flexa = repo.getLandmarks(fem1, m_meta, "thighl_proximal");
 		coord = fem1.get<Node>(*flexa.begin())->get();
 		std::cout << std::endl << "5";
-		Node* thighlp = new Node();
+		NodePtr thighlp;
 		thighlp->setCoord(coord[0], coord[1], coord[2]);
 
 		flexa = repo.getLandmarks(fem1, m_meta, "thighl_distal");
 		coord = fem1.get<Node>(*flexa.begin())->get();
-		Node* thighld = new Node();
+		NodePtr thighld;
 		thighld->setCoord(coord[0], coord[1], coord[2]);
 		std::cout << std::endl << "6";
 
@@ -4170,14 +4170,14 @@ void ModelDisplayGLWidget::repositioning(){
 		y1 = thighlp->getCoordY() - thighld->getCoordY();
 		z1 = thighlp->getCoordZ() - thighld->getCoordZ();
 //		Id orgid = p->getOriginId();
-//		Node* asd = fem1.get<Node>(orgid);
+//		NodePtr asd = fem1.get<Node>(orgid);
 		std::cout << std::endl << "7";
 		x1 = x1 + flexnode->getCoordX();
 		y1 = y1 + flexnode->getCoordY();
 		z1 = z1 + flexnode->getCoordZ();
 
 		std::cout << std::endl << "8";
-		Node* dir3 = new Node();
+		NodePtr dir3;
 		coord[0] = x1;
 		coord[1] = y1;
 		coord[2] = z1;
@@ -4194,7 +4194,7 @@ void ModelDisplayGLWidget::repositioning(){
 //		frames_vec.push_back(axis_id);
 //		parser.xmlparser();
 		Id ij = p->getId();
-		Frame* x = new Frame();
+		FramePtr x;
 		x = fem1.get<Frame>(ij);
 		std::cout << std::endl << "origin :" << x->getOriginId() << "  first dir " << x->getFirstDirectionId() << "  second dir" << p->getPlaneId();
 
@@ -4258,7 +4258,7 @@ void ModelDisplayGLWidget::applyState(){
 
 		if (!MODIFIED_STATE){
 
-			Node* newnodem = new Node();
+			NodePtr newnodem = make_shared<Node>();
 			Id idm = newnodem->getId(); //piper id attributed to the new node
 			newnodem->setCoord(u1, u2, u3);
 
@@ -4401,7 +4401,7 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int* contour_no){
 					int contouroriginstr = bodyRegion.at(i)->contid;
 					if (bodyRegion.at(i)->contour_points.size()){
 						int flag = 0; 
-						for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+						for (vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
 							x = bodyRegion.at(i)->contour_points.at(j)->getCoordX();
 							y = bodyRegion.at(i)->contour_points.at(j)->getCoordY();
 							z = bodyRegion.at(i)->contour_points.at(j)->getCoordZ();
@@ -4452,7 +4452,7 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int* contour_no){
 				if (bodyRegion.at(*contour_no)->contour_points.size()){
 					int flag = 0;
 					int j = 0;
-					for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(*contour_no)->contour_points.begin(); itt != bodyRegion.at(*contour_no)->contour_points.end(); ++itt){
+					for (vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(*contour_no)->contour_points.begin(); itt != bodyRegion.at(*contour_no)->contour_points.end(); ++itt){
 						x = bodyRegion.at(*contour_no)->contour_points.at(j)->getCoordX();
 						y = bodyRegion.at(*contour_no)->contour_points.at(j)->getCoordY();
 						z = bodyRegion.at(*contour_no)->contour_points.at(j)->getCoordZ();
@@ -5016,7 +5016,7 @@ void ModelDisplayGLWidget::writeXML(string const& contourFile){
 					//contour_points
 					if (bodyRegion.at(contour_no)->contour_points.size()){
 						int j = 0;
-						for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
+						for (vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
 							nodeId = bodyRegion.at(contour_no)->contour_points.at(j)->getId();
 							x = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordX();
 							y = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordY();
@@ -5040,7 +5040,7 @@ void ModelDisplayGLWidget::writeXML(string const& contourFile){
 					//spline_points
 					if (bodyRegion.at(contour_no)->spline_points.size()){
 						int j = 0;
-						for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->spline_points.begin(); itt != bodyRegion.at(contour_no)->spline_points.end(); ++itt){
+						for (vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(contour_no)->spline_points.begin(); itt != bodyRegion.at(contour_no)->spline_points.end(); ++itt){
 							nodeId = bodyRegion.at(contour_no)->spline_points.at(j)->getId();
 							tinyxml2::XMLElement* nodeR = model.NewElement("node");
 							ostringstream node_id;
@@ -5147,7 +5147,7 @@ void ModelDisplayGLWidget::addContourPoint(){
 					int i = 0;
 					for (auto it = bodyRegion.at(selectedContourNo)->contour_points.begin(); it != bodyRegion.at(selectedContourNo)->contour_points.end();it++){
 						if (i == selectedContourPtNo){
-                            piper::hbm::Node* newnode = new Node();
+                            piper::hbm::NodePtr newnode = make_shared<Node>();
                             newnode->setCoord(plottedPoint[0], plottedPoint[1], plottedPoint[2]);
 							bodyRegion.at(selectedContourNo)->contour_points.insert(it, newnode);
 							contourDisplay(selectedBodyRegionNo, &selectedContourNo);
@@ -5488,7 +5488,7 @@ void ModelDisplayGLWidget::plotPlane(double o1[3], double o1_far[3], double o2[3
 	}
 }
 
-void ModelDisplayGLWidget::plotPlane(std::vector <piper::hbm::Node*> contour, piper::hbm::Node centroid){
+void ModelDisplayGLWidget::plotPlane(std::vector <piper::hbm::NodePtr> contour, piper::hbm::Node centroid){
 	vpointsm.clear();
 	cpointsm.clear();
 
@@ -6015,7 +6015,7 @@ void ModelDisplayGLWidget::plotContourRotationAxis(){
 
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
 
-		vector<piper::hbm::Node*> contour;
+		vector<piper::hbm::NodePtr> contour;
 
 		if (bodyRegion.size()){
 			contour = bodyRegion.at(selectedContourNo)->contour_points;

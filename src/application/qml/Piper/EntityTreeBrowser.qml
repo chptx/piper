@@ -136,17 +136,17 @@ ColumnLayout
             }
         }
             
-        Connections
-        {
-            target: context
-            onModelChanged : {
-                entityTreeModel.updateEntityList();
-                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
-                    treeView.selection.selectAll();
-                else if (selectMode == SelectionMode.SingleSelection)
-                    treeView.selection.selectSingleEntity(defaultEntity);
-            }
-        }
+//        Connections
+//        {
+//            target: context
+//            onModelChanged : {
+//                entityTreeModel.updateEntityList();
+//                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
+//                    treeView.selection.selectAll();
+//                else if (selectMode == SelectionMode.SingleSelection)
+//                    treeView.selection.selectSingleEntity(defaultEntity);
+//            }
+//        }
 
         itemDelegate: Label {
             font.bold: searchTree.matchIndex(styleData.index)

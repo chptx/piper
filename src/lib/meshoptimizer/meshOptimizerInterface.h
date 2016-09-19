@@ -96,7 +96,7 @@ namespace piper {
             /// </summary>
             /// <param name="mergeOverlapping">If set to <c>true</c>, overlapping boxes will be merged.</param>
             /// <returns>A collection of boxes. Receiver of this return value is responsible for deleting the objects!</returns>
-            boost::container::vector<vtkOBBNode *> generateSelectionBoxes(bool mergeOverlapping);
+            boost::container::vector<vtkOBBNodePtr> generateSelectionBoxes(bool mergeOverlapping);
 
             void computeMeshQuality();		
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
@@ -131,7 +131,7 @@ namespace piper {
             /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
             void doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
                 hbm::VId &controlNodesCandidates, boost::container::vector<double> &ctrlPtWeight,
-                boost::container::vector<vtkOBBNode *> &OBBNodes, hbm::VId &fixedNodes,
+                boost::container::vector<vtkOBBNodePtr> &OBBNodes, hbm::VId &fixedNodes,
                 bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap);
 
             /// <summary>
@@ -146,7 +146,7 @@ namespace piper {
             /// <param name="referencePoints">Points of a baseline model to use for smoothing techniques that require it. Keep at default (NULL) for techniques that don't.</param>
             /// <returns><c>True</c> in case of success, <c>false</c> in case smoothing was not performed (usually because the needed parameters are not set).</returns>
             bool smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
-                std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNode *> &selectionBoxes,
+                std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNodePtr> &selectionBoxes,
                 vtkSmartPointer<vtkPoints> referencePoints = NULL);
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);

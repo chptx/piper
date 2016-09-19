@@ -126,12 +126,12 @@ private:
             void AddLinearSkeletonElement(double* p0,double* p1, std::string name);
 			
 			//@Aditya
-			void AddCLbrElement(std::vector<hbm::Node*>, std::string name);
+			void AddCLbrElement(std::vector<hbm::NodePtr>, std::string name);
 
 			void AddEndPointSphere(double* p,std::string lin_endname );
 			
 			//@Aditya
-			void AddLctrlptSphere(hbm::Node* p, std::string lin_endname);
+			void AddLctrlptSphere(hbm::NodePtr p, std::string lin_endname);
 			
 			void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta);

@@ -5,7 +5,6 @@
 #include <vtkCellData.h>
 #include <vtkMath.h>
 #include <vtkPolygon.h>
-#include <vtkOBBTree.h>
 #include <vtkThreshold.h>
 #include <vtkInformation.h>
 #include <vtkInformationVector.h>
@@ -210,15 +209,15 @@ namespace piper {
             output->InsertNextCell(VTK_QUAD, 4, ptIds);
         }
 
-        vector<vtkOBBNode *> vtkSelectionTools::GenerateOBBs(vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
+        vector<vtkOBBNodePtr> vtkSelectionTools::GenerateOBBs(vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
             bool mergeOverlapping)
         {
             int k = 0;
             double size[3];
-            vector<vtkOBBNode *> OBBNodes;
+            vector<vtkOBBNodePtr> OBBNodes;
             for (auto it = meshes.begin(); it != meshes.end(); it++, k++)
             {
-                vtkOBBNode *node = new vtkOBBNode();
+                vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
                 vtkOBBTree::ComputeOBB((*it)->GetPoints(), node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
 
                 OBBNodes.push_back(node); // pointer to the thirst item = pointer to the beggining of the array
@@ -228,7 +227,7 @@ namespace piper {
             return OBBNodes;
         }
 
-        void vtkSelectionTools::MergeOverlappingBoxes(vector<vtkOBBNode *> &OBBNodes)
+        void vtkSelectionTools::MergeOverlappingBoxes(vector<vtkOBBNodePtr> &OBBNodes)
         {
             vector<vtkSmartPointer<vtkPolyData>> OBBs;
             // first create a polydata representation for the boxes
@@ -243,15 +242,15 @@ namespace piper {
                 OBBs.push_back(OBB);
             }
             // merge overlapping bounding boxes					
-            vtkOBBTree *tree = vtkOBBTree::New();
+            vtkSmartPointer<vtkOBBTree> tree = vtkSmartPointer<vtkOBBTree>::New();
             double size[3]; // not used
             for (int i = 0; i < OBBNodes.size(); i++) // for each OBB
             {
-                vtkOBBNode *node1 = OBBNodes[i];
+                vtkOBBNode *node1 = OBBNodes[i].get();
 
                 for (int k = i + 1; k < OBBNodes.size(); k++) // test against each other OBB for intersection
                 {
-                    vtkOBBNode *node2 = OBBNodes[k];
+                    vtkOBBNode *node2 = OBBNodes[k].get();
                     if (!tree->DisjointOBBNodes(node1, node2, 0)) // if they are not disjoint (returns 0 if they are overlapping)
                     {
                         // insert all points of the second OBB to the first polydata 
@@ -259,7 +258,6 @@ namespace piper {
                             OBBs[k]->GetPoints()->GetNumberOfPoints(), 0, OBBs[k]->GetPoints());
                         // recompute the OBB and erase the second one
                         vtkOBBTree::ComputeOBB(OBBs[i]->GetPoints(), node1->Corner, node1->Axes[0], node1->Axes[1], node1->Axes[2], size);
-                        delete OBBNodes[k];
                         OBBNodes.erase(OBBNodes.begin() + k);
                         OBBs.erase(OBBs.begin() + k);
                         // reset the loops - a bit inefficient but should be ok
@@ -270,23 +268,10 @@ namespace piper {
             }
         }
 
-        /// <summary>
-        /// Splits the specified OBB recursively until none of the newly created OBBs have more than the specified amount of points inside of it.
-        /// </summary>
-        /// <param name="OBB">The initial OBB to split.</param>
-        /// <param name="data">The data containing the points this OBB is build upon.</param>
-        /// <param name="pointIndicesAndLimits">Indices into the data's points array of points that are inside this OBB together
-        /// with a number of maximum points from this set of points to allow inside a box. There can be multiple such sets, hence
-        /// the usage of vector, but in general, most often there will be only one entry in the vector.</param>
-        /// <param name="overlap">A percentage (0-0.5) by which the boxes should overlap after splitting. E.g. setting it to 0.25
-        /// will make the split in the middle, but then add 25% of edge length beyond the splitplane to each of the two newly created boxes,
-        /// making them share 50% of the total size of the original box (and remaining 25% of each end of the box goes to one of the new boxes).
-        /// So for 0.5, it will add half of the length to each box, effectively making each of the splitting boxes just as big as the original one.</param>
-        /// <returns>A list of new OBBs together with the list of indices of points that are inside that OBB for each of the sets defined in pointIndicesAndLimits.</returns>
-        boost::container::vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> vtkSelectionTools::SplitOBBRecursivelyByPoints
-            (vtkOBBNode *OBB, vtkSmartPointer<vtkPoints> data, vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap)
+        boost::container::vector<std::pair<vtkOBBNodePtr, vector<vtkSmartPointer<vtkIntArray>>>> vtkSelectionTools::SplitOBBRecursivelyByPoints
+            (vtkOBBNodePtr OBB, vtkSmartPointer<vtkPoints> data, vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap)
         {
-            vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> ret;
+            vector<std::pair<vtkOBBNodePtr, vector<vtkSmartPointer<vtkIntArray>>>> ret;
             vector<vtkSmartPointer<vtkIntArray>> limitIntArrays;
             for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
             {
@@ -295,15 +280,15 @@ namespace piper {
             }
             if (limitIntArrays.size() == pointIndicesAndLimits.size()) // if all criteria has been satisfied, return
             {
-                ret.push_back(std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>(OBB, limitIntArrays));
+                ret.push_back(std::pair<vtkOBBNodePtr, vector<vtkSmartPointer<vtkIntArray>>>(OBB, limitIntArrays));
                 return ret;
             }
             // the inverse normal for the splitting plane - for culling on the other direction
             double normalReversed[3];
             double secondHalfEnpoint[3];
             // split the longest side - it is the one on index zero, create the two bounding boxes
-            vtkOBBNode *firstHalf = new vtkOBBNode();
-            vtkOBBNode *secondHalf = new vtkOBBNode();
+            vtkOBBNodePtr firstHalf = std::make_shared<vtkOBBNode>();
+            vtkOBBNodePtr secondHalf = std::make_shared<vtkOBBNode>();
             for (int i = 0; i < 3; i++)
             {
                 normalReversed[i] = -OBB->Axes[0][i];

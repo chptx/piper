@@ -53,12 +53,13 @@ typedef Eigen::Vector3d Coord;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
-%template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
+%template(InteractionControlPointCont) std::map<std::string, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
 
 // target
 %template(RigidTransformationTargetValueCont) std::map<unsigned int, double>;
 %template(FixedBoneTargetCont) std::list<piper::hbm::FixedBoneTarget>;
+%template(LandmarkTargetCont) std::list<piper::hbm::LandmarkTarget>;
 %template(JointTargetCont) std::list<piper::hbm::JointTarget>;
 %template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
 
@@ -201,8 +202,6 @@ public:
 class InteractionControlPoint {
 public: 
 
- bool hasId();
- piper::hbm::Id id();
  int getControlPointRole();
 };
 
@@ -224,9 +223,9 @@ typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
-typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
+typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 
-piper::units::Length lengthUnit() const;
+piper::units::LengthUnit lengthUnit() const;
 std::string lengthUnitStr() const;
 
 EntityCont const& entities() const;
@@ -257,10 +256,13 @@ public:
 
 %nodefaultctor TargetUnit;
 %nodefaultdtor TargetUnit;
+template<typename T>
 class TargetUnit {
 public:
-    piper::units::Length lengthUnit;
+    T const&  unit();
 };
+typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
+%template(TargetLengthUnit) TargetUnit<piper::units::Length>;
 
 class FixedBoneTarget : public AbstractTarget {
 public:
@@ -269,7 +271,7 @@ public:
     std::string bone;
 };
 
-class AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit {
+class AbstractRigidTransformationTarget : public AbstractTarget, public TargetLengthUnit {
 public:
     typedef std::map<unsigned int, double> ValueType;
     ValueType const& value() const;
@@ -288,12 +290,23 @@ public:
     std::string frameSource, frameTarget;
 };
 
+class LandmarkTarget : public AbstractTarget, public TargetLengthUnit {
+public:
+    typedef std::map<unsigned int, double> ValueType;
+
+    std::string landmark;
+
+    ValueType const& value() const;
+    void setValue(ValueType const& value);
+};
+
 class TargetList {
 public:
     TargetList();
     void clear();
-    size_t size();
+    std::size_t size();
     void add(FixedBoneTarget const& t);
+    void add(LandmarkTarget const& t);
     void add(JointTarget const& t);
     void add(FrameToFrameTarget const& t);
 
@@ -301,8 +314,10 @@ public:
     void write(std::string const& filename) const;
 
     std::list<FixedBoneTarget> fixedBone;
+    std::list<LandmarkTarget> landmark;
     std::list<JointTarget> joint;
     std::list<FrameToFrameTarget> frameToFrame;
+
 };
 
 }

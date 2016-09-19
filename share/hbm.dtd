@@ -1,5 +1,5 @@
 <!ELEMENT piper (
-    source,mesh,model_rules,format_rules,units,model_name,anthropometry*,
+    source,mesh,model_rules,format_rules,gravity*,units,model_name,anthropometry*,
     entity*,joint*, anatomicalJoint*,contact*,landmark*,controlPoint*,hbmParameter*,genericmetadata*,
     GroupNode*,GroupElements3D*,GroupElements2D*,
     GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,
@@ -21,6 +21,8 @@
 <!ATTLIST units mass   (kg|dg|cg|mg)   #IMPLIED>
 <!ATTLIST units age    (year|month)    #IMPLIED>
 
+<!ELEMENT gravity (#PCDATA)>
+
 <!ELEMENT model_name (#PCDATA)>
 
 <!ELEMENT anthropometry (name,value)>
@@ -39,9 +41,8 @@
 <!ELEMENT landmark (name,node?,groupNode?)>
 <!ATTLIST landmark type (point|sphere|barycenter|iitd_workaround_groupnode) #IMPLIED>
 
-<!ELEMENT controlPoint (weight*,((nodeId+)|(point3d+)))>
+<!ELEMENT controlPoint (name,weight*,((nodeId+)|(point3d+)))>
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
-<!ATTLIST controlPoint id CDATA #REQUIRED>
 <!ELEMENT weight (#PCDATA)>
 
 <!ELEMENT joint (name,Dof,jointEntity,jointEntity)>
@@ -73,10 +74,10 @@
 <!ELEMENT Id (#PCDATA)>
 <!ELEMENT Content (#PCDATA)>
 <!ELEMENT PartFlag (#PCDATA)>
-<!ELEMENT GroupElements3D (name,Id,PartFlag,Content+)>
-<!ELEMENT GroupElements2D (name,Id,PartFlag,Content+)>
-<!ELEMENT GroupElements1D (name,Id,PartFlag,Content+)>
-<!ELEMENT GroupGroups (name,Id,PartFlag,Content+)>
+<!ELEMENT GroupElements3D (name,Id,PartFlag,Content*)>
+<!ELEMENT GroupElements2D (name,Id,PartFlag,Content*)>
+<!ELEMENT GroupElements1D (name,Id,PartFlag,Content*)>
+<!ELEMENT GroupGroups (name,Id,PartFlag,Content*)>
 
 <!ELEMENT Frames (Id,OriginId?,(FirstDirectionId,FirstDirectionNorm,FirstDirectionAxis)?,(PlaneId,SecondDirectionNorm,PlaneAxis)?)>
 <!ELEMENT OriginId (#PCDATA)>

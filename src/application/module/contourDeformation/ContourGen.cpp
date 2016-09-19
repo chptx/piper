@@ -229,7 +229,7 @@ namespace piper {
         Context::instance().display().AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
     }
 
-    void ContourGen::AddLctrlptSphere(Node* p, std::string lin_endname)
+    void ContourGen::AddLctrlptSphere(NodePtr p, std::string lin_endname)
 	{
 		double ptcord[3];
 		ptcord[0] = p->getCoordX();
@@ -262,7 +262,7 @@ namespace piper {
     }
 
 
-    void ContourGen::AddCLbrElement(vector<Node*> lctrlpts, std::string name)
+    void ContourGen::AddCLbrElement(vector<NodePtr> lctrlpts, std::string name)
 	{
 
 		// Create a vtkPoints object and store the points in it
@@ -271,13 +271,12 @@ namespace piper {
 			if (lctrlpts.size() > 2){
 				for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
 					double p[3];
-					Node* newnode = new Node();
+					NodePtr newnode;
 					newnode = *it;
 					p[0] = newnode->getCoordX();
 					p[1] = newnode->getCoordY();
 					p[2] = newnode->getCoordZ();
 					points->InsertNextPoint(p);
-					delete newnode;
 				}
 
 				vtkSmartPointer<vtkParametricSpline> spline =
@@ -307,13 +306,12 @@ namespace piper {
 				}
 				for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
 					double p[3];
-					Node* newnode = new Node();
+					NodePtr newnode;
 					newnode = *it;
 					p[0] = newnode->getCoordX();
 					p[1] = newnode->getCoordY();
 					p[2] = newnode->getCoordZ();
 					points->InsertNextPoint(p);
-					delete newnode;
 				}
 				if (name == "neck"){
 					std::cout << "pushed the coordinates into points" << std::endl;
@@ -359,7 +357,7 @@ namespace piper {
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
 			int x = *it;
-			Node* iter = m_fem.get<Node>(*it);
+			NodePtr iter = m_fem.get<Node>(*it);
 			p0 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -371,7 +369,7 @@ namespace piper {
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
 			int x = *it;
-			Node* iter = m_fem.get<Node>(*it);
+			NodePtr iter = m_fem.get<Node>(*it);
 			p1 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -382,7 +380,7 @@ namespace piper {
         for (it = gnode.begin(); it != gnode.end(); ++it)
         {
 			int x = *it;
-			Node* iter = m_fem.get<Node>(*it);
+			NodePtr iter = m_fem.get<Node>(*it);
 			z1 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -394,7 +392,7 @@ namespace piper {
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
 			int x = *it;
-		    Node* iter = m_fem.get<Node>(*it);
+		    NodePtr iter = m_fem.get<Node>(*it);
 			z2 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -543,7 +541,7 @@ std::cout << __LINE__ << std::endl;
                 flog << std::endl << "frame2 2nd dir  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
 
 
-                Node* okm1 = m_fem.get<Node>(entityFrame->getOriginId());
+                NodePtr okm1 = m_fem.get<Node>(entityFrame->getOriginId());
 
 				m_fem.set<Node>(okm1);
                 Coord node_origin = m_fem.get<Node>(entityFrame->getOriginId())->get();
@@ -613,7 +611,7 @@ std::cout << __LINE__ << std::endl;
 
 				framein << a1 << "  as " << b1 << "  as  " << "  as  " << c1 << std::endl;
 
-				Node* originnode = new Node();
+				NodePtr originnode;
 				coord1[0] = a1;
 				coord1[1] = b1;
 				coord1[2] = c1;
@@ -627,7 +625,7 @@ std::cout << __LINE__ << std::endl;
 
 
 				//firstdir
-				Node* flexnode22b = new Node();
+				NodePtr flexnode22b = new Node();
 				flexnode22b->setCoord(coord[0], coord[1], coord[2]);
 				flexid = flexnode22b->getId();
 				m_fem.set<Node>(flexnode22b);
@@ -639,12 +637,12 @@ std::cout << __LINE__ << std::endl;
 				//seconddir
 				flexa = process_func.getLandmarks(m_fem, m_meta, "lowerleg_distal");
 				coord = m_fem.get<Node>(*flexa.begin())->get();
-				Node* thighlp2b = new Node();
+				NodePtr thighlp2b = new Node();
 
 				thighlp2b->setCoord(coord[0], coord[1], coord[2]);
 				flexa = process_func.getLandmarks(m_fem, m_meta, "lowerleg_proximal");
 				coord = m_fem.get<Node>(*flexa.begin())->get();
-				Node* thighld2b = new Node();
+				NodePtr thighld2b = new Node();
 				thighld2b->setCoord(coord[0], coord[1], coord[2]);
 				double x1, y1, z1;
 				x1 = thighlp2b->getCoordX() - thighld2b->getCoordX();
@@ -654,7 +652,7 @@ std::cout << __LINE__ << std::endl;
 				y1 = y1 - originnode->getCoordY();
 				z1 = z1 - originnode->getCoordZ();
 
-				Node* dir32b = new Node();
+				NodePtr dir32b = new Node();
 				coord[0] = x1;
 				coord[1] = y1;
 				coord[2] = z1;
@@ -1001,7 +999,7 @@ std::cout << __LINE__ << std::endl;
 					for (it = newnode.begin(); it != newnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = m_fem.get<Node>(*it);
+						NodePtr iter = m_fem.get<Node>(*it);
 						Proximal[0] = iter->getCoordX();
 						Proximal[1] = iter->getCoordY();
 						Proximal[2] = iter->getCoordZ();
@@ -1013,7 +1011,7 @@ std::cout << __LINE__ << std::endl;
 					for (it = newnode.begin(); it != newnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = m_fem.get<Node>(*it);
+						NodePtr iter = m_fem.get<Node>(*it);
 
 						Distal[0] = iter->getCoordX();
 						Distal[1] = iter->getCoordY();
@@ -1326,7 +1324,7 @@ std::cout << __LINE__ << std::endl;
 
         for(int i = 0 ; i < NumPts; i++)
         {
-			Node* node = new Node;
+			NodePtr node;
 			cutter_points->GetPoint(i, p);
             node->setCoord(p[0],p[1],p[2]);
             contour->mcontour[name].push_back(node);
@@ -1359,7 +1357,7 @@ std::cout << __LINE__ << std::endl;
 
         for(int i = 0 ; i < NumPts; i++)
         {
-            Node* node = new Node;
+            NodePtr node;
             cutter_points->GetPoint(i,p);
             node->setCoord(p[0],p[1],p[2]);
             contour->mcontour[name].push_back(node);
@@ -1397,7 +1395,7 @@ std::cout << __LINE__ << std::endl;
         {
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
-                Node* iter = m_fem.get<Node>(*it);
+                NodePtr iter = m_fem.get<Node>(*it);
                 Origin[0] = iter->getCoordX();
                 Origin[1] = iter->getCoordY();
                 Origin[2] = iter->getCoordZ();
@@ -1410,7 +1408,7 @@ std::cout << "Size of cp landmark "<< current_br->cplandmarks.size() << std::end
             std::set<Id>::iterator it;
             for (it = newnode.begin(); it != newnode.end(); ++it)
             {
-                Node* iter = m_fem.get<Node>(*it);
+                NodePtr iter = m_fem.get<Node>(*it);
                 Normal[0] = iter->getCoordX();
                 Normal[1] = iter->getCoordY();
                 Normal[2] = iter->getCoordZ();
@@ -1420,7 +1418,7 @@ std::cout << __LINE__ << std::endl;
             newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
             for (it = newnode.begin(); it != newnode.end(); ++it)
             {
-                Node* iter = m_fem.get<Node>(*it);
+                NodePtr iter = m_fem.get<Node>(*it);
 
                 Normal[0] = Normal[0] - iter->getCoordX();
                 Normal[1] = Normal[1] - iter->getCoordY();
@@ -1515,7 +1513,7 @@ std::cout << __LINE__ << std::endl;
 
     void ContourGen::CreateContourForSplineBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
-        std::vector<Node*> lctrlpts;
+        std::vector<NodePtr> lctrlpts;
         // Create a vtkPoints object and store the points in it
 		std::cout << current_br->name << std::endl;
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
@@ -1545,7 +1543,7 @@ std::cout << __LINE__ << std::endl;
 #ifdef OLLDD
 			for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
             double p[3];
-			Node* newnode = *it;
+			NodePtr newnode = *it;
             p[0] = newnode->getCoordX();
             p[1] = newnode->getCoordY();
             p[2] = newnode->getCoordZ();
@@ -1750,7 +1748,7 @@ std::cout << __LINE__ << std::endl;
 
    void ContourGen::CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
-        std::vector<Node*> lctrlpts;
+        std::vector<NodePtr> lctrlpts;
         // Create a vtkPoints object and store the points in it
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
@@ -1766,13 +1764,12 @@ std::cout << __LINE__ << std::endl;
 
         for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
             double p[3];
-            Node* newnode = new Node();
+            NodePtr newnode;
             newnode = *it;
             p[0] = newnode->getCoordX();
             p[1] = newnode->getCoordY();
             p[2] = newnode->getCoordZ();
             points->InsertNextPoint(p);
-            delete newnode;
         }
 
         vtkSmartPointer<vtkParametricSpline> spline =
@@ -1808,7 +1805,7 @@ std::cout << __LINE__ << std::endl;
         std::set<Id>::iterator it;
         for (it = newnode.begin(); it != newnode.end(); ++it)
         {
-            Node* iter = m_fem.get<Node>(*it);
+            NodePtr iter = m_fem.get<Node>(*it);
             landmark[0] = iter->getCoordX();
             landmark[1] = iter->getCoordY();
             landmark[2] = iter->getCoordZ();
@@ -1836,7 +1833,7 @@ std::cout << __LINE__ << std::endl;
            std::set<Id>::iterator it;
            for (it = newnode.begin(); it != newnode.end(); ++it)
            {
-               Node* iter = m_fem.get<Node>(*it);
+               NodePtr iter = m_fem.get<Node>(*it);
                proximal[0] = iter->getCoordX();
                proximal[1] = iter->getCoordY();
                proximal[2] = iter->getCoordZ();
@@ -1847,7 +1844,7 @@ std::cout << __LINE__ << std::endl;
            newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
            for (it = newnode.begin(); it != newnode.end(); ++it)
            {
-               Node* iter = m_fem.get<Node>(*it);
+               NodePtr iter = m_fem.get<Node>(*it);
                distal[0] = iter->getCoordX();
                distal[1] = iter->getCoordY();
                distal[2] = iter->getCoordZ();
@@ -1874,7 +1871,7 @@ std::cout << __LINE__ << std::endl;
 		double proximal[3], distal[3];
 		std::cout << "Size of cp landmark " << current_br->cplandmarks.size() << std::endl;
 
-		std::vector<Node*> lctrlpts;
+		std::vector<NodePtr> lctrlpts;
 
 		for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){
 			SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, *it);
@@ -1886,7 +1883,7 @@ std::cout << __LINE__ << std::endl;
 			lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
 		}
 		for (auto it = lctrlpts.begin(); it != lctrlpts.end(); ++it){
-			Node* newnode = new Node();
+			NodePtr newnode;
 			newnode = *it;
 			std::cout << "l1 " << newnode->getCoordX() << std::endl;
 		}
@@ -2066,7 +2063,7 @@ std::cout << __LINE__ << std::endl;
                 for(auto it2 = contour->mcontour.begin(); it2 !=  contour->mcontour.end(); ++it2)
                 {
                     //Get the node
-                    std::vector<Node*> vnode = contour->mcontour[it2->first];
+                    std::vector<NodePtr> vnode = contour->mcontour[it2->first];
                     vtkSmartPointer<vtkPoints> updated_point = vtkSmartPointer<vtkPoints>::New();
                     for(int j = 0; j < vnode.size() ; j++)
                     {
@@ -2097,7 +2094,7 @@ std::cout << __LINE__ << std::endl;
                      for(auto it2 = contour->mcontour.begin(); it2 !=  contour->mcontour.end(); ++it2)
                      {
                          //Get the node
-                         std::vector<Node*> vnode = contour->mcontour[it2->first];
+                         std::vector<NodePtr> vnode = contour->mcontour[it2->first];
                          vtkSmartPointer<vtkPoints> updated_point = vtkSmartPointer<vtkPoints>::New();
                          for(int j = 0; j < vnode.size() ; j++)
                          {

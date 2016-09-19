@@ -80,7 +80,7 @@ namespace piper {
 
 			std::vector<piper::hbm::Node*> vec_node;
 			std::vector<piper::hbm::Node*> vec_node_new;
-			std::vector<piper::hbm::Node*> vec_spline_new;
+			std::vector<piper::hbm::NodePtr> vec_spline_new;
 			std::map<int, piper::hbm::Plane*> contour_plane;
 			std::map<int, piper::hbm::Plane*> contour_plane_new;
 			std::map<int, piper::hbm::Contour*> contour_map;

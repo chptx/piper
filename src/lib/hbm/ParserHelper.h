@@ -256,9 +256,9 @@ namespace piper {
             
 
 			template< typename T>
-			T* searchId(FEModel* fem, const std::set<std::string>& key, const IdKey& id) {
+			std::shared_ptr<T> searchId(FEModel* fem, const std::set<std::string>& key, const IdKey& id) {
 				for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
-					T* cur = fem->get<T>(*it, id);
+					std::shared_ptr<T> cur = fem->get<T>(*it, id);
 					if (cur != nullptr)
 						return cur;
 				}

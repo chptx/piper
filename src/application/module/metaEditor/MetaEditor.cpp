@@ -204,9 +204,12 @@ namespace piper {
 					}
 				}
 			}
-			m_fem.set(&m_meta.group_elements_1d);
-			m_fem.set(&m_meta.group_elements_2d);
-			m_fem.set(&m_meta.group_elements_3d);
+			GroupElements1DPtr grp1d(&m_meta.group_elements_1d);
+			GroupElements2DPtr grp2d(&m_meta.group_elements_2d);
+			GroupElements3DPtr grp3d(&m_meta.group_elements_3d);
+			m_fem.set(grp1d);
+			m_fem.set(grp2d);
+			m_fem.set(grp3d);
 			cout << m_meta.group_elements_1d.getId() << std::endl;
 			cout << m_meta.group_elements_2d.getId() << std::endl;
 			cout << m_meta.group_elements_3d.getId() << std::endl;

@@ -78,6 +78,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
+        connect(&m_octaveProcess, SIGNAL(started()),  this, SLOT(setBusy()));
+        connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         setOperationSignals(true, true, true);
         // regular update of memory usage
         QTimer *timer = new QTimer(this);
@@ -114,14 +116,14 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (m_isBusy)
             return;
         m_isBusy = true;
-        emit busyChanged();
+        emit busyChanged(m_isBusy);
     }
     void Context::setNotBusy()
     {
         if (!m_isBusy)
             return;
         m_isBusy = false;
-        emit busyChanged();
+        emit busyChanged(m_isBusy);
     }
 
     QString Context::modelLengthUnit()  {
@@ -178,7 +180,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
     {
         setOperationSignals(true, false, false);
-        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
+        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::getUnit(lengthUnit.toStdString())));
     }
 
     void Context::openProject(const QUrl& projectFile) {
@@ -213,6 +215,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
 	    operationWatcher().setFuture(QtConcurrent::run(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh));
     }
+
 
 
     QStringList const Context::getHistory() {
@@ -253,6 +256,13 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		    return;
 	    }
 	    emit modelChanged();
+    }
+
+
+    void Context::updateModelVTKRepresentation()
+    {
+        if (!project().model().empty())
+            project().model().fem().updateVTKRepresentation();
     }
 
     void Context::saveProject(const QUrl& projectFile)
@@ -327,7 +337,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
     {
         setOperationSignals(false, false, true);
-        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
+        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::getUnit(lengthUnit.toStdString())));
     }
 
     void Context::clearTarget()
@@ -397,7 +407,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             createGenericMetadataActorsFromHBM();
 
         m_display.Refresh();
-
         emit visDataLoaded();
     }
 
@@ -431,7 +440,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // for each entity, create its actor
         for (auto it = map->begin(); it != map->end(); it++)
         {
-            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES); // if at least one adding fails, stop the process
+            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES);
             m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
         }
         entitiesLoadedInDisplay = true;

@@ -75,6 +75,7 @@ namespace piper {
 //			DisplaySkeleton();
 			std::cout << __FUNCTION__  << "  " << __LINE__ << std::endl;
 			
+
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
@@ -90,6 +91,7 @@ namespace piper {
 
 				//Draw All Contours		
 			
+
 			}
 		}
 
@@ -211,7 +213,7 @@ namespace piper {
 							// Create a vtkPoints object and store the points in it
 							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
-							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+							for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
 								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
 								points->InsertNextPoint(pt);
 								j++;
@@ -858,10 +860,10 @@ namespace piper {
 					head.insert(neck_fleshID.begin(), neck_fleshID.end());
 					logger << "head new" << head.size() << std::endl;
 
-					vector<Node* > cstore;
+					vector<NodePtr > cstore;
 					// contains centroids of vertebrae
 				
-					vector<vector<Node*> > all_nodes;
+					vector<vector<NodePtr> > all_nodes;
 
 				//	main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
 					main_repo.NeckLateralContourCL(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem1, m_meta, cstore, all_nodes);
@@ -932,7 +934,7 @@ namespace piper {
 					hip_test.insert(tempselector.begin(), tempselector.end());
 					hip_test.insert(sidnodes.begin(), sidnodes.end());
 					/* backup_concept*/
-					std::vector<Node*> hip_node_set;
+					std::vector<NodePtr> hip_node_set;
 					for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 					{
 						hip_node_set.push_back(fem1.get<Node>(*it));
@@ -1142,7 +1144,7 @@ namespace piper {
 
 					std::string flexion_axis_1;
 					std::string flexion_axis_2;
-					std::vector<hbm::Node*> vec_spline_new;
+					std::vector<hbm::NodePtr> vec_spline_new;
 					main_repo.Right_arm_flex(vec_spline_new, flexion_axis_1, flexion_axis_2, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 				}
 				else{
@@ -1275,7 +1277,7 @@ namespace piper {
 				std::set<Id> hip_test;
 				hip_test.insert(tempselector.begin(), tempselector.end());
 				hip_test.insert(sidnodes.begin(), sidnodes.end());
-				std::vector<Node*> hip_node_set;
+				std::vector<NodePtr> hip_node_set;
 				for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 				{
 				hip_node_set.push_back(fem1.get<Node>(*it));
@@ -1697,7 +1699,7 @@ namespace piper {
 							hip_test.insert(tempselector.begin(), tempselector.end());
 							hip_test.insert(sidnodes.begin(), sidnodes.end());
 							/* backup_concept*/
-							std::vector<Node*> hip_node_set;   // contains all pointer to the nodes of hip and leg region
+							std::vector<NodePtr> hip_node_set;   // contains all pointer to the nodes of hip and leg region
 							for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 							{
 								hip_node_set.push_back(fem1.get<Node>(*it));
@@ -1792,7 +1794,7 @@ namespace piper {
 						hip_test.insert(tempselector.begin(), tempselector.end());
 						hip_test.insert(sidnodes.begin(), sidnodes.end());
 						/* backup_concept*/
-						std::vector<Node*> hip_node_set;
+						std::vector<NodePtr> hip_node_set;
 						for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 						{
 							hip_node_set.push_back(fem1.get<Node>(*it));
@@ -1857,7 +1859,7 @@ namespace piper {
 						hip_test.insert(tempselector.begin(), tempselector.end());
 						hip_test.insert(sidnodes.begin(), sidnodes.end());
 						/* backup_concept*/
-						std::vector<Node*> hip_node_set;
+						std::vector<NodePtr> hip_node_set;
 						for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 						{
 							hip_node_set.push_back(fem1.get<Node>(*it));
@@ -1914,8 +1916,8 @@ namespace piper {
 				case 0:{
 					pInfo() << "Flexion";
 //					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
-					vector<vector<Node*> > all_nodes; ///all vertebrae nodes
-					vector<Node* > cstore;  /// contains centroids of vertebrae
+					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+					vector<NodePtr > cstore;  /// contains centroids of vertebrae
 					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 					main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
 					std::cout << "deformation statrts";
@@ -1933,8 +1935,8 @@ namespace piper {
 					   //Lateral Rotation(twisting)
 				case 2:{
 					pInfo() << " Lateral Rotation ";
-					vector<vector<Node*> > all_nodes; ///all vertebrae nodes
-					vector<Node* > cstore;  /// contains centroids of vertebrae
+					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+					vector<NodePtr > cstore;  /// contains centroids of vertebrae
 					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
 					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
@@ -1951,8 +1953,8 @@ namespace piper {
 
 					if (m_meta.hasEntity("Atlas") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
 
-						vector<vector<Node*> > all_nodes; ///all vertebrae nodes
-						vector<Node* > cstore;  /// contains centroids of vertebrae
+						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes,fem1, fem, m_meta);
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
@@ -2557,7 +2559,7 @@ namespace piper {
 
 				if (!MODIFIED_STATE){
 
-					Node* newnodem = new Node();
+					NodePtr newnodem;;
 					Id idm = newnodem->getId(); //piper id attributed to the new node
 					newnodem->setCoord(u1, u2, u3);
 

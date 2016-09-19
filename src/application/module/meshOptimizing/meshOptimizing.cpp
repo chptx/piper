@@ -17,7 +17,6 @@
 #include <vtkPolyData.h>
 #include "lib/hbm/VtkSelectionTools.h"
 #include <vtkFloatArray.h>
-#include <vtkOBBTree.h>
 #include <vtkCellArray.h>
 #include <vtkColorTransferFunction.h>
 #include <vtkBitArray.h>
@@ -243,11 +242,7 @@ namespace piper {
 
         MeshOptimizing::~MeshOptimizing() 
         {
-            for (int i = 0; i < curSelectionBoxes.size(); i++)
-            {
-                if (curSelectionBoxes[i])
-                    delete curSelectionBoxes[i];
-            }
+            curSelectionBoxes.clear();
         }
 
 
@@ -415,11 +410,6 @@ namespace piper {
                 myoptimizer->computeMeshQuality();
                 if (generateBoxesAndSelect)
                 {
-                    for (int i = 0; i < curSelectionBoxes.size(); i++)
-                    {
-                        if (curSelectionBoxes[i])
-                            delete curSelectionBoxes[i];
-                    }
                     for (int i = 0; i < boxesAddedToContextDisplay.size(); i++)
                         Context::instance().display().RemoveActor(boxesAddedToContextDisplay[i]);
                     boxesAddedToContextDisplay.clear();
@@ -527,47 +517,52 @@ namespace piper {
             {
                 // load the reference points either from hbm_orig (loaded from file) or from history of current model
                 vtkSmartPointer<vtkPoints> referencePoints;
-
-                if (baselineModelFromHistory)
+                if (hbm->metadata().hasEntity("Skin"))
                 {
-                    if (hbm->fem().isHistory(originalModelName.toStdString()))
+                    myoptimizer->setEntityToProcess("Skin");
+                    if (baselineModelFromHistory)
                     {
-                        referencePoints = vtkSmartPointer<vtkPoints>::New();
-                        std::string currHistory = hbm->fem().getcurrentModelId();
-                        hbm->fem().setCurrentModel(originalModelName.toStdString());
-                        referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
-                        hbm->fem().setCurrentModel(currHistory);
-                        success = true;
+                        if (hbm->fem().isHistory(originalModelName.toStdString()))
+                        {
+                            referencePoints = vtkSmartPointer<vtkPoints>::New();
+                            std::string currHistory = hbm->fem().getcurrentModelId();
+                            hbm->fem().setCurrentModel(originalModelName.toStdString());
+                            referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+                            hbm->fem().setCurrentModel(currHistory);
+                            success = true;
+                        }
+                        else
+                            pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
                     }
                     else
-                        pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
+                    {
+                        referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
+                        success = true;
+                    }
+
+                    if (success)
+                    {
+                        pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
+                        historyName << "Smooth by kriging-in-box";
+                        // create a new history node
+                        hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+                        // concatenate the boxes created by the optmizer and those created in the context display by picking
+                        vector<vtkOBBNodePtr> concat;
+                        map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                        for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
+                            concat.push_back(it->second);
+                        // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
+                        // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
+                        if (!boxesUpToDate)
+                            concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+
+
+                        success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
+                            m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, referencePoints);
+                    }
                 }
                 else
-                {
-                    referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
-                    success = true;
-                }
-
-                if (success)
-                {
-                    pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
-                    historyName << "Smooth by kriging-in-box";
-                    // create a new history node
-                    hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
-                    // concatenate the boxes created by the optmizer and those created in the context display by picking
-                    vector<vtkOBBNode *> concat;
-                    map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
-                    for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
-                        concat.push_back(it->second);
-                    // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
-                    // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
-                    if (!boxesUpToDate)
-                        concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
-
-
-                    success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
-                        m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, referencePoints);
-                }
+                    pInfo() << WARNING << "No entity \"Skin\" detected, kriging not performed.";
 			}
 			else if (optionElementInvertedKriging()) 
             {
@@ -601,8 +596,8 @@ namespace piper {
                     hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
 
                     // concatenate the boxes created by the optmizer and those created in the context display by picking
-                    vector<vtkOBBNode *> concat;
-                    map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                    vector<vtkOBBNodePtr> concat;
+                    map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
                     for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
                         concat.push_back(it->second);
                     // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
@@ -647,6 +642,7 @@ namespace piper {
                     {
                         if (!myoptimizer->isQualityComputed()) return;
 
+                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                         vtkSmartPointer<vtkUnstructuredGrid> contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
                         meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
                         vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
@@ -715,6 +711,7 @@ namespace piper {
                             Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES);
                             Context::instance().display().SetActorVisible(fullModelName, false);
                             Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);
+                            Context::instance().display().HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
                         }
                         else
                         {
@@ -723,11 +720,8 @@ namespace piper {
                             Context::instance().display().UpdateActor(fullModelName);
                             Context::instance().display().SetActorVisible(fullModelName, true);
                             Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
-                        }
-                        if (generateBoxesAndSelect)
-                        {
+
                             Context::instance().display().HighlightSelectedPoints(fullModelName, 0.5);
-                            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                         }
                     }
 
@@ -848,11 +842,6 @@ namespace piper {
             {
                 if (generateBoxesAndSelect)
                 {
-                    for (int i = 0; i < curSelectionBoxes.size(); i++)
-                    {
-                        if (curSelectionBoxes[i])
-                            delete curSelectionBoxes[i];
-                    }
                     for (int i = 0; i < boxesAddedToContextDisplay.size(); i++)
                     {
                         Context::instance().display().SelectSelectionBox(boxesAddedToContextDisplay[i]);

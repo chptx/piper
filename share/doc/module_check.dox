@@ -1,21 +1,35 @@
-/*! \page modulecheck Check Module 
+/*! \page modulecheck Check Module
 
-This module checks several elements of the model and outputs a diagnostic.
+\section secCheckOverview Overview
 
-It displays in the output module panel:
-\li a list of the entities defined in the PIPER model.
-\li a list of the landmarks defined in the PIPER model.
-\li a list of the joints defined in the PIPER model.
-\li a list of the contacts defined in the PIPER model.
-\li the number of control points (for kriging module) defined in the PIPER model.
-\li a list of defined parameters.
-\li the number of nodes, elements, groups and frames defined in the PIPER model.
-\li environment elements
-\li current targets
+This module checks several elements of the model and outputs a diagnostic, it also offer to explore the model in a 3D view.
 
-\image html check01.png "Example of output of the check module" 
-\image latex check01.png "Example of output of the check module" width=0.8\textwidth
+- \b Parameters: None
+- \b Metadata: 
+  - Required: None
+  - Optionnal: None
+- \b Inputs: None
+- \b Outputs:
+  - a flat \c .txt file which contains landmarks name and coordinates in a simple format
 
-<b>Refresh button:</b> click to run the check again and update output information.
+\section secCheckDiagnostic Diagnostic Mode
+  
+In this mode various information on the model and its metadata are displayed.
+
+\image html check01.png "Diagnostic in the check module" 
+\image latex check01.png "Diagnostic in the check module" width=0.8\textwidth
+
+- <b>search:</b> highlight a word in the diagnostic text
+- <b>Anatomical frame:</b> check for anatomical frames avalability (these frames are defined in \ref pageAppendixFrame)
+- <b>Verbose:</b> print even more information
+- <b>Refresh button:</b> click to run the check again and update output information.
+- <b>Landmarks:</b> export the coordinates of the landmarks defined on the model in a simple text file
+
+\section secCheck3dView 3D View Mode
+
+In this mode the user can explore the model and its metadata in a 3D.
+
+TODO
+
 
 */

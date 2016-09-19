@@ -15,6 +15,7 @@ ModuleToolWindow
 
     ColumnLayout
     {
+        anchors.fill: parent
         EntityTreeBrowser
         {
             anchors.fill: parent
@@ -106,6 +107,7 @@ ModuleToolWindow
         onVisDataLoaded: {
             entityBrowser.treeModel.updateEntityList();
             entityBrowser.treeView.selection.selectAll();
+            isInited = true
         }
     }
 }
