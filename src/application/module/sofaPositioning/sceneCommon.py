@@ -84,19 +84,25 @@ def addVisualStyle():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
 
 def addLandmarks():
+    # TODO take care of landmark attached to non rigid entities
     for (name,landmark) in piper.sofa.project().model().metadata().landmarks().iteritems():
-        if not piper.anatomyDB.exists(name) or not piper.anatomyDB.isLandmark(name):
-            piper.app.logWarning("Unknown landmark: {0} - ignored".format(name))
-            continue
-        rigid = findLandmarkRigid(name)
-        if rigid is None:
-            piper.app.logWarning("No anatomical entity found to attach landmark {0} - ignored".format(name))
-            continue
-        mappedPoint = rigid.addAbsoluteMappedPoint(name, np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3))
+        entity = None
+        if piper.anatomyDB.exists(name) and piper.anatomyDB.isLandmark(name):
+            entity = findLandmarkRigid(name)
+
+        mappedPoint=None
+        if entity is None:
+            # default is to attach the landmark to the flesh
+            piper.app.logWarning("No anatomical entity found to attach landmark {0} - attached to the flesh".format(name))
+            mappedPoint = scene.addMappedPoint(name,
+                                 np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3),
+                                 map(lambda s: s.id, model.getSolidsByTags({"skin"})) )
+        else :
+            # attach the landmark to a bone, simple RigidMapping under the bone rigid
+            mappedPoint = entity.addAbsoluteMappedPoint(name, np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3))
         mappedPoint.dofs.drawMode = 1 # to draw a sphere
         mappedPoint.dofs.showColor = SofaPython.Tools.listToStr(scene.param.showLandmarkColor)
         mappedPoint.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showLandmarkScale)
-
         controllableLandmarks[name] = mappedPoint
 
 def addControllableFrameBones():
