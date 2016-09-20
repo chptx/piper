@@ -7,7 +7,7 @@ namespace piper {
 ModuleParameter::ModuleParameter()
 {
     // Physics Positioning common parameter
-    init("PhysPosi","boneCollision", true);
+    init("PhysPosi","boneCollision", false);
     init("PhysPosi","autoStopNbIterationMax", (unsigned int)50);
     init("PhysPosi","autoStopVelocity", (double)1e-6);
 
