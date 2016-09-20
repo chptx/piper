@@ -52,6 +52,8 @@ class Model(SofaPython.sml.Model):
             elif "Skin" in entity.name() or "skin" in entity.name() :
                 solid.tags.add("skin")
 #                solid.meshAttributes[mesh.id].collision = False # TODO optimization
+            else:
+                piper.app.logWarning("Unknownn entity: "+entity.name()+" - ignored")
             self.solids[solid.id] = solid
 
         # create joints from piper entities joints
