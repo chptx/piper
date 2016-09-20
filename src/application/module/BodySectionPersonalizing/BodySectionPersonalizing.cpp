@@ -943,18 +943,9 @@ namespace piper {
 		}
 
         ModelAssBodySection* BodySectionPersonalizing::modelBodysectiondim() const {
-            std::cout << "sart " << m_currentBodydim << std::endl;
             m_modelBodysectiondim->clear();
-            if (m_currentBodydim.size() > 0) {
-                std::cout << "here 0 " << std::endl;
-                std::map<std::string, double> tmp = myBodySectionpersonalizer.getAssociatedBodySection(m_currentBodydim);
-                std::cout << "here 1 " << std::endl;
-
-                for (auto const& cur : tmp)
-                    std::cout << cur.first << " " << cur.second << std::endl;
+            if (m_currentBodydim.size() > 0)
                 m_modelBodysectiondim->construct(myBodySectionpersonalizer.getAssociatedBodySection(m_currentBodydim));
-            }
-            std::cout << "end " << std::endl;
             return m_modelBodysectiondim;
         }
 
@@ -1052,25 +1043,25 @@ namespace piper {
 
 
 		void BodySectionPersonalizing::setCurrentBodysectiondim(QString const& dimname) {
-            m_currentBodySectiondim = dimname.toStdString();
-            emit this->currentBodySectiondimChanged();
-			updateCurrentBodydimDisplay();
-            if (visualizationOn) {
-                if (drawnContour.find("contour" + dimname.toStdString()) != drawnContour.end())
-                    drawnContour["contour" + dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
-                if (drawnContourTarget.find(dimname.toStdString()) != drawnContourTarget.end())
-                    drawnContourTarget[dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
+            if (m_currentBodySectiondim != dimname.toStdString()) {
+                m_currentBodySectiondim = dimname.toStdString();
+                updateCurrentBodydimDisplay();
+                if (visualizationOn) {
+                    if (drawnContour.find("contour" + dimname.toStdString()) != drawnContour.end())
+                        drawnContour["contour" + dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
+                    if (drawnContourTarget.find(dimname.toStdString()) != drawnContourTarget.end())
+                        drawnContourTarget[dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
+                }
+                emit this->currentBodySectiondimChanged();
             }
 		}
 
         void BodySectionPersonalizing::setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight) {
             std::map<std::string, double> const& bodydimmass = myBodySectionpersonalizer.getBodySection(sectionname.toStdString()).getBodyDimensions();
             if (bodydimmass.at(dimname.toStdString()) != weight.toDouble()) {
-                std::cout << dimname.toStdString() << " " << sectionname.toStdString() << " " << weight.toDouble() << std::endl;
                 myBodySectionpersonalizer.setBodysectiondimWeight(dimname.toStdString(), sectionname.toStdString(), weight.toDouble());
-                //emit this->modelBodydimChanged();
-                emit currentBodydimChanged();
-
+                emit this->modelBodydimChanged();
+                //emit modelBodysectiondimChanged();
             }
         }
 
@@ -1261,13 +1252,13 @@ namespace piper {
 
         void BodySectionPersonalizing::addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection, const QVariant &weight) {
             myBodySectionpersonalizer.addBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString(), weight.toDouble());
-			emit currentBodydimChanged();
+            emit modelBodysectiondimChanged();
 		}
 
 		void BodySectionPersonalizing::removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
             myBodySectionpersonalizer.removeBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString());
-            m_currentBodySectiondim = "";
-			emit currentBodydimChanged();
+            setCurrentBodysectiondim("");
+            emit modelBodysectiondimChanged();
 		}
 
 		void BodySectionPersonalizing::setProxLandmark(QString const& nameBodysection, QString const& nameLand) {
@@ -1549,6 +1540,9 @@ namespace piper {
             return QString::fromStdString(m_currentBodySectiondim);
         }
 
+        QString BodySectionPersonalizing::getCurrentBodyDim() const {
+            return QString::fromStdString(m_currentBodydim);
+        }
 
     }
 

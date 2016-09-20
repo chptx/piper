@@ -26,7 +26,6 @@ ModuleToolWindow
 
 
     function deselectAllBodydim() {
-        _myBodySectionPersonalizing.setCurrentBodydim("")
         bodydimTableView.currentRow=-1
         bodydimTableView.selection.clear()
     }
@@ -48,21 +47,31 @@ ModuleToolWindow
             headerVisible: true
             selectionMode: SelectionMode.SingleSelection
 
-            onModelChanged: {
-                if (currentRow > -1) {
-                    //_myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
-                    bodydimsectionTableView.clear()
-                    bodydimTableView.selection.select(currentRow, currentRow)
-                    if (bodydimTableView.model.getRef(currentRow) !== "Select")
-                        bodydimsectionass.enabled=true
-                    else
+
+            Connections {
+                target: _myBodySectionPersonalizing
+                onCurrentBodydimChanged: {
+                    bodydimTableView.currentRow = bodydimTableView.model.get(_myBodySectionPersonalizing.getCurrentBodyDim())
+                    bodydimTableView.selection.clear()
+                    if (bodydimTableView.currentRow > -1) {
+                        bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+                        if (bodydimTableView.model.getRef(bodydimTableView.currentRow) !== "Select")
+                            bodydimsectionass.enabled=true
+                        else
+                            bodydimsectionass.enabled=false
+                    }
+                    else {
+                        deselectAllBodydim()
                         bodydimsectionass.enabled=false
-                }
-                else {
-                    deselectAllBodydim()
-                    bodydimsectionass.enabled=false
+                    }
                 }
             }
+
+            onModelChanged : {
+                if (currentRow >-1)
+                    bodydimTableView.selection.select(currentRow, currentRow)
+            }
+
 
             TableViewColumn {
                 id: col_name
@@ -149,15 +158,6 @@ ModuleToolWindow
                                     typeComboRef.enabled=false
                             }
                         }
-                        Connections {
-                            target: bodydimTableView
-                            onModelChanged: {
-                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
-                                    typeComboRef.enabled=true
-                                else
-                                    typeComboRef.enabled=false
-                            }
-                        }
                     }
                 }
             }
@@ -196,20 +196,9 @@ ModuleToolWindow
                 }//Rectangle
             }//rowDelegate
             onCurrentRowChanged: {
-                if (currentRow > -1) {
-                    _myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
-                    bodydimsectionTableView.clear()
-                    bodydimTableView.selection.select(currentRow, currentRow)
-
-                    if (bodydimTableView.model.getRef(currentRow) !== "Select")
-                        bodydimsectionass.enabled=true
-                    else
-                        bodydimsectionass.enabled=false
-                }
-                else {
-                    deselectAllBodydim()
-                    bodydimsectionass.enabled=false
-                }
+                bodydimsectionTableView.clear()
+                if (currentRow > -1)
+                    _myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(bodydimTableView.currentRow))
             }
         }
         GroupBox {
@@ -251,10 +240,10 @@ ModuleToolWindow
                     onSetWeight: {
                         _myBodySectionPersonalizing.setBodysectiondimWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
                     }
-//                    Connections {
-//                        target: _myBodySectionPersonalizing
-//                        onCurrentBodySectiondimChanged: bodydimsectionTableView.setCurrent( _myBodySectionPersonalizing.getCurrentBodySectionDim())
-//                    }
+                    Connections {
+                        target: _myBodySectionPersonalizing
+                        onCurrentBodySectiondimChanged: bodydimsectionTableView.setCurrent( _myBodySectionPersonalizing.getCurrentBodySectionDim())
+                    }
                 }
             }
         }
@@ -309,13 +298,10 @@ ModuleToolWindow
         onAccepted: {
             if (newname.text.length > 0) {
                 spy = _myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
-                if (!(spy))
+                if (!spy)
                     _warningDialog.open()
                 else {
-                    //_myBodySectionPersonalizing.setCurrentBodydim(newname.text)
-                    bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
-//                    bodydimTableView.selection.clear()
-//                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+                    _myBodySectionPersonalizing.setCurrentBodydim(newname.text)
                     newname.text=""
                     newtypeCombo.currentIndex=0
                 }

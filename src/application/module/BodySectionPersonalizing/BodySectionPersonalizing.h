@@ -320,6 +320,8 @@ namespace piper {
             Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE QString getCurrentBodySectionDim() const;
+            Q_INVOKABLE QString getCurrentBodyDim() const;
+            
 
 			Q_INVOKABLE void initPersoSourceTarget();
 			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
