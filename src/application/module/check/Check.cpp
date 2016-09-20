@@ -57,9 +57,10 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // units
-        out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
-        out << INFO << "Units: weight: " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
-        out << INFO << "Units: age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+        out << INFO << "Units -"
+            << " length: " << QString::fromStdString(model.metadata().lengthUnitStr())
+            << " weight: " << QString::fromStdString(model.metadata().massUnitStr())
+            << " age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
 
         // hbm anthropo
         if (model.metadata().anthropometry().age.isDefined())
