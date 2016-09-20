@@ -62,6 +62,13 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
             << " weight: " << QString::fromStdString(model.metadata().massUnitStr())
             << " age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
 
+        if (model.metadata().isGravityDefined()) {
+            Coord const& g = model.metadata().gravity();
+            out << INFO << "Gravity: [" << g(0) << "," << g(1) << "," << g(2) << "]" << endl; // TODO [TL] find a way to send Eigen::Matrix to the log, add the proper operator in logging.h
+        }
+        else
+            out << INFO << "Gravity: undefined " << endl; // [TL] TODO shouldn't it be a warning ?
+
         // hbm anthropo
         if (model.metadata().anthropometry().age.isDefined())
             out << INFO << "Age : " << model.metadata().anthropometry().age.value() << " " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
