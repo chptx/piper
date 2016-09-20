@@ -85,12 +85,13 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
                 v2d.push_back( femodel.getElement2D(*it2).get());
             }
         }
-		//spy = Element2D::checkFreeEdge(v2d);
+		spy = Element2D::checkFreeEdge(v2d); // false if 2D generate a closed surface
     }
+
 
     //std::cout << "v2d.size() : " << v2d.size() << std::endl;
 
-    if (groupElement3D.size() > 0) {
+    if (spy && groupElement3D.size() > 0){ //no 2D ou 2D not generate a close surface
         std::vector<ElemDef> v3d, v2dadd;
         for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
             const VId& sid = femodel.getGroupElements3D(*it).get();
@@ -110,13 +111,15 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
             m_envelopElements.insert(m_envelopElements.end(), v2d.begin(), v2d.end());
             //std::cout << "env.size() : " << env.size() << std::endl;
         }
-        else
+        else {
             m_envelopElements = v2dadd;
+            // check that at this end the surface is closed
+        }
+        spy = Element2D::checkFreeEdge(m_envelopElements);
     }
-    else {
+    else { // only 2D
         m_envelopElements = v2d;
     }
-    //std::cout << "env.size() : " << env.size() << std::endl;
 
     // get the uniques nodes
     std::set<Id> envelopNodesUnique;
