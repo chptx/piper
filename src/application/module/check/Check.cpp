@@ -76,11 +76,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
         else
             out << INFO << "Hbm Height is not defined." << endl;
 
-
-
-
         // entities
-        out << INFO << "Entities (" << model.metadata().entities().size() << ")" << endl;
         std::list<std::string> boneList;
         std::list<std::string> otherEntityList;
         std::list<std::string> unknownEntityList;
@@ -93,19 +89,19 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
                 otherEntityList.push_back(name_entity.first);
         }
         if (!boneList.empty()) {
-            out << INFO << "Bones (" << boneList.size() << "): ";
+            out << INFO << "Entities - Bones (" << boneList.size() << "): ";
             for (std::string const& name: boneList)
                 out << QString::fromStdString(name) << ", ";
             out << endl;
         }
         if (!otherEntityList.empty()) {
-            out << INFO << "Others (" << otherEntityList.size() << "): ";
+            out << INFO << "Entities - Others (" << otherEntityList.size() << "): ";
             for (std::string const& name: otherEntityList)
                 out << QString::fromStdString(name) << ", ";
             out << endl;
         }
         if (!unknownEntityList.empty()) {
-            out << WARNING << "Unknown anatomical entities: ";
+            out << WARNING << "Entities - Unknown (" << unknownEntityList.size() << "): ";
             for (std::string entity : unknownEntityList )
                 out << QString::fromStdString(entity) << ", ";
             out << endl;
