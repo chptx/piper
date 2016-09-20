@@ -1,5 +1,7 @@
 #include "EntityContact.h"
 
+#include <iostream>
+
 #include "xmlTools.h"
 
 namespace piper {
@@ -13,10 +15,20 @@ EntityContact::EntityContact()
     , m_group2(hbm::ID_UNDEFINED)
 {}
 
-EntityContact::EntityContact(std::string const& name) : BaseMetadata(name), m_keepThickness(false), m_type(Type::NOTYPE)
+EntityContact::EntityContact(std::string const& name)
+    : BaseMetadata(name)
+    , m_keepThickness(false)
+    , m_type(Type::NOTYPE)
+    , m_group1(hbm::ID_UNDEFINED)
+    , m_group2(hbm::ID_UNDEFINED)
 {}
 
 EntityContact::EntityContact(tinyxml2::XMLElement* element)
+    : BaseMetadata()
+    , m_keepThickness(false)
+    , m_type(Type::NOTYPE)
+    , m_group1(hbm::ID_UNDEFINED)
+    , m_group2(hbm::ID_UNDEFINED)
 {
 parseXml(element);
 }
@@ -86,13 +98,15 @@ void EntityContact::parseXml(tinyxml2::XMLElement* element)
     setType( element->FirstChildElement("type")->GetText());
 	m_entity1 = element->FirstChildElement("entity1")->GetText();
 	m_entity2 = element->FirstChildElement("entity2")->GetText();
-	element->FirstChildElement("groupId1")->QueryUnsignedText(&m_group1);
-	element->FirstChildElement("groupId2")->QueryUnsignedText(&m_group2);
+    if (element->FirstChildElement("groupId1"))
+        element->FirstChildElement("groupId1")->QueryUnsignedText(&m_group1);
+    if (element->FirstChildElement("groupId2"))
+        element->FirstChildElement("groupId2")->QueryUnsignedText(&m_group2);
 
 	if (element->FirstChildElement("thickness"))
 		element->FirstChildElement("thickness")->QueryDoubleText(&m_thickness);
-
-	element->FirstChildElement("keepThickness")->QueryBoolText(&m_keepThickness);
+    if (element->FirstChildElement("keepThickness"))
+        element->FirstChildElement("keepThickness")->QueryBoolText(&m_keepThickness);
 }
 
 }

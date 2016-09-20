@@ -52,7 +52,7 @@
 <!ATTLIST Dof constrainedDofType (hard|soft) #IMPLIED>
 <!ELEMENT FrameId (#PCDATA)>
 
-<!ELEMENT contact (name,type,entity1,entity2,groupId1,groupId2,keepThickness,thickness?)> <!-- TODO ! -->
+<!ELEMENT contact (name,type,entity1,entity2,groupId1?,groupId2?,keepThickness?,thickness?)> <!-- TODO ! -->
 <!ELEMENT type (#PCDATA)>
 <!ELEMENT entity1 (#PCDATA)>
 <!ELEMENT entity2 (#PCDATA)>

@@ -113,7 +113,7 @@ protected:
     }
 
 	void checkContacts() {
-		EXPECT_EQ(2, metadata.contacts().size());
+        EXPECT_EQ(3, metadata.contacts().size());
 		EXPECT_TRUE( metadata.hasContact( "contact_1"));
 		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_1").type()]);
 		EXPECT_EQ("Entity_1", metadata.contact( "contact_1").entity1());
@@ -129,6 +129,12 @@ protected:
 		EXPECT_EQ(7, metadata.contact( "contact_2").group2());
 		EXPECT_FALSE( metadata.contact( "contact_2").keepThickness());
 		EXPECT_FLOAT_EQ(0.5, metadata.contact("contact_2").thickness());
+        EXPECT_TRUE( metadata.hasContact( "contact_3"));
+        EXPECT_EQ("ATTACHED", EntityContactType_str[(unsigned int) metadata.contact( "contact_3").type()]);
+        EXPECT_EQ("Entity_1", metadata.contact( "contact_3").entity1());
+        EXPECT_EQ("Entity_5_Auto", metadata.contact( "contact_3").entity2());
+        EXPECT_EQ(piper::hbm::ID_UNDEFINED, metadata.contact( "contact_3").group1());
+        EXPECT_EQ(piper::hbm::ID_UNDEFINED, metadata.contact( "contact_3").group2());
 	}
 
 	void checkHbmParameters() {

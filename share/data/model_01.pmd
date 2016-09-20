@@ -96,6 +96,12 @@
         <keepThickness>0</keepThickness>
         <thickness>0.5</thickness>
     </contact>
+    <contact>
+        <name>contact_3</name>
+        <type>ATTACHED</type>
+        <entity1>Entity_1</entity1>
+        <entity2>Entity_5_Auto</entity2>
+    </contact>
     <landmark type="point">
         <name>LandMark_11_point</name>
         <groupNode>9 </groupNode>
