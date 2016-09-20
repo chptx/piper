@@ -71,9 +71,17 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // units
-        out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
-        out << INFO << "Units: weight: " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
-        out << INFO << "Units: age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+        out << INFO << "Units -"
+            << " length: " << QString::fromStdString(model.metadata().lengthUnitStr())
+            << " weight: " << QString::fromStdString(model.metadata().massUnitStr())
+            << " age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+
+        if (model.metadata().isGravityDefined()) {
+            Coord const& g = model.metadata().gravity();
+            out << INFO << "Gravity: [" << g(0) << "," << g(1) << "," << g(2) << "]" << endl; // TODO [TL] find a way to send Eigen::Matrix to the log, add the proper operator in logging.h
+        }
+        else
+            out << INFO << "Gravity: undefined " << endl; // [TL] TODO shouldn't it be a warning ?
 
         // hbm anthropo
         if (model.metadata().anthropometry().age.isDefined())
@@ -89,14 +97,10 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         else
             out << INFO << "Hbm Height is not defined." << endl;
 
-
-
-
         // build a set of entities ids to ease subsequent checks
         std::set<unsigned int> entitiesId;
 
         // entities
-        out << INFO << "Entities (" << model.metadata().entities().size() << ")" << endl;
         std::list<std::string> boneList;
         std::list<std::string> otherEntityList;
         std::list<std::string> unknownEntityList;
@@ -112,19 +116,19 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             }
         }
         if (!boneList.empty()) {
-            out << INFO << "Bones (" << boneList.size() << "): ";
+            out << INFO << "Entities - Bones (" << boneList.size() << "): ";
             for (std::string const& name: boneList)
                 out << QString::fromStdString(name) << ", ";
             out << endl;
         }
         if (!otherEntityList.empty()) {
-            out << INFO << "Others (" << otherEntityList.size() << "): ";
+            out << INFO << "Entities - Others (" << otherEntityList.size() << "): ";
             for (std::string const& name: otherEntityList)
                 out << QString::fromStdString(name) << ", ";
             out << endl;
         }
         if (!unknownEntityList.empty()) {
-            out << WARNING << "Unknown anatomical entities: ";
+            out << WARNING << "Entities - Unknown (" << unknownEntityList.size() << "): ";
             for (std::string entity : unknownEntityList )
                 out << QString::fromStdString(entity) << ", ";
             out << endl;
@@ -208,7 +212,10 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 if (warningOccured)
                     out << endl;
                 warningOccured = false;
-                out << QString::fromStdString( id_joint.second.name()) << ", ";
+                out << QString::fromStdString( id_joint.second.name());
+                if (hbm::BaseJointMetadata::ConstrainedDofType::SOFT == id_joint.second.getConstrainedDofType())
+                    out << " (SOFT)";
+                out << ", ";
                 if (model.metadata().entities().find(id_joint.second.getEntity1()) == model.metadata().entities().end()) {
                     out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity1()) << " does not exist";
                     warningOccured=true;
@@ -428,12 +435,12 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size() << ")";
         out << "]";
         //
-        if (targetList.age.isDefined())
-            out << " [Age - " << QString::fromStdString(targetList.age.name()) << "(" << targetList.age.value() << ")]";
-        if (targetList.weight.isDefined())
-            out << " [Weight - " << QString::fromStdString(targetList.weight.name()) << "(" << targetList.weight.value() << ")]";
-        if (targetList.height.isDefined())
-            out << " [Height - " << QString::fromStdString(targetList.height.name()) << "(" << targetList.height.value() << ")]";
+        if (!targetList.age.empty())
+            out << " [Age - " << QString::fromStdString(targetList.age.front().name()) << "(" << targetList.age.front().value() << ")]";
+        if (!targetList.weight.empty())
+            out << " [Weight - " << QString::fromStdString(targetList.weight.front().name()) << "(" << targetList.weight.front().value() << ")]";
+        if (!targetList.height.empty())
+            out << " [Height - " << QString::fromStdString(targetList.height.front().name()) << "(" << targetList.height.front().value() << ")]";
 
         out << endl;
     }

@@ -266,7 +266,7 @@ class TargetUnit {
 public:
     T const&  unit();
 };
-typedef TargetUnit<piper::units::Length> TargetLengthUnit;
+typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
 %template(TargetLengthUnit) TargetUnit<piper::units::Length>;
 
 class FixedBoneTarget : public AbstractTarget {

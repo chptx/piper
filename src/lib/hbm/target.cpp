@@ -399,7 +399,6 @@ void AgeTarget::setValue(double value)
     if (value < 0)
         throw std::runtime_error("AgeTarget::setValue: negative value");
     m_value = value;
-    isdefined = true;
 }
 
 void AgeTarget::parseXml(const tinyxml2::XMLElement* element)
@@ -439,7 +438,6 @@ void WeightTarget::setValue(double value)
     if (value < 0)
         throw std::runtime_error("WeightTarget::setValue: negative value");
     m_value = value;
-    isdefined = true;
 }
 
 void WeightTarget::parseXml(const tinyxml2::XMLElement* element)
@@ -479,7 +477,6 @@ void HeightTarget::setValue(double value)
     if (value < 0)
         throw std::runtime_error("HeightTarget::setValue: negative value");
     m_value = value;
-    isdefined = true;
 }
 
 void HeightTarget::parseXml(const tinyxml2::XMLElement* element)
@@ -522,7 +519,7 @@ void ControlPoint::parseXml(const tinyxml2::XMLElement* element)
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
 
-    parsePoint3d(this->m_value, element->FirstChildElement("value"));
+    parseVecCoord(this->m_value, element->FirstChildElement("value"));
 }
 
 void ControlPoint::serializeXml(tinyxml2::XMLElement* element) const
@@ -532,7 +529,7 @@ void ControlPoint::serializeXml(tinyxml2::XMLElement* element) const
 
     tinyxml2::XMLElement* xmlPoint3d;
     xmlPoint3d = element->GetDocument()->NewElement("value");
-    serializePoint3d(xmlPoint3d, this->m_value);
+    serializeVecCoord(xmlPoint3d, this->m_value);
     element->InsertEndChild(xmlPoint3d);
 }
 
@@ -555,9 +552,9 @@ bool TargetList::empty() const
         && frameToFrame.empty()
         && scalingparameter.empty()
         && anthropometricBodySection.empty()
-        && !age.isDefined()
-        && !weight.isDefined()
-        && !height.isDefined()
+        && age.empty()
+        && weight.empty()
+        && height.empty()
         && controlPoint.empty();
 }
 
@@ -570,9 +567,9 @@ void TargetList::clear()
     joint.clear();
     frameToFrame.clear();
     scalingparameter.clear();
-    age = AgeTarget();
-    weight = WeightTarget();
-    height = HeightTarget();
+    age.clear();
+    weight.clear();
+    height.clear();
     controlPoint.clear();
 }
 
@@ -586,9 +583,9 @@ size_t TargetList::size() const
             frameToFrame.size() +
             scalingparameter.size() +
             anthropometricBodySection.size() +
-            age.isDefined() + 
-            weight.isDefined() +
-            height.isDefined() + 
+            age.size() +
+            weight.size() +
+            height.size() +
             controlPoint.size();
 
 }
@@ -624,16 +621,16 @@ AbstractTarget& TargetList::addTarget(std::string type)
         return anthropometricBodySection.back();
     }
     else if (0 == type.compare(AgeTarget::type())) {
-        age = AgeTarget();
-        return age;
+        age.push_back(AgeTarget());
+        return age.back();
     }
     else if (0 == type.compare(HeightTarget::type())) {
-        height = HeightTarget();
-        return height;
+        height.push_back(HeightTarget());
+        return height.back();
     }
     else if (0 == type.compare(WeightTarget::type())) {
-        weight = WeightTarget();
-        return weight;
+        weight.push_back(WeightTarget());
+        return weight.back();
     }
     else if (0 == type.compare(ControlPoint::type())) {
         controlPoint.push_back(ControlPoint());
@@ -699,15 +696,14 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
     // AnthropometricBodySection
     for (AnthropometricBodySectiontarget const& target : anthropometricBodySection)
         targetSerializeXml(target, xmlTargetList);
-    // age
-    if (age.isDefined())
-        targetSerializeXml(age, xmlTargetList);
+    for (AgeTarget const& target : age)
+        targetSerializeXml(target, xmlTargetList);
     // weight
-    if (weight.isDefined())
-        targetSerializeXml(weight, xmlTargetList);
+    for (WeightTarget const& target : weight)
+        targetSerializeXml(target, xmlTargetList);
     // height
-    if (height.isDefined())
-        targetSerializeXml(height, xmlTargetList);
+    for (HeightTarget const& target : height)
+        targetSerializeXml(target, xmlTargetList);
     // AnthropometricBodySection
     for (ControlPoint const& target : controlPoint)
         targetSerializeXml(target, xmlTargetList);
@@ -762,20 +758,20 @@ void TargetList::convertToUnit(units::Length targetLengthUnit)
         target.convertToUnit(targetLengthUnit);
     for (ControlPoint & target : controlPoint)
         target.convertToUnit(targetLengthUnit);
-    //
-    height.convertToUnit(targetLengthUnit);
+    for (HeightTarget & target : height)
+        target.convertToUnit(targetLengthUnit);
 }
 
 void TargetList::convertToUnit(units::Mass targetMassUnit)
 {
-    //
-    weight.convertToUnit(targetMassUnit);
+    for (WeightTarget & target : weight)
+        target.convertToUnit(targetMassUnit);
 }
 
 void TargetList::convertToUnit(units::Age targetAgeUnit)
 {
-    //
-    age.convertToUnit(targetAgeUnit);
+    for (AgeTarget & target : age)
+        target.convertToUnit(targetAgeUnit);
 }
 
 } // namespace hbm

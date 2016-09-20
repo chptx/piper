@@ -5,8 +5,9 @@
     <mesh>model_01.vtu</mesh>
     <model_rules>model_01_description_LSDyna.pmr</model_rules>
     <format_rules format="LSDyna">../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
+    <gravity>0. 0. 9.81</gravity>
     <units length="cm" mass="kg" age="year" />
-	<model_name>import model</model_name>
+    <model_name>import model</model_name>
     <anthropometry>
         <name>height</name>
         <value>165</value>

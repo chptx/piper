@@ -16,6 +16,8 @@
 #define PI 3.1415926535897932384626433832795
 #include "Helper.h"
 
+#include "xmlTools.h"
+
 using namespace std;
 
 namespace piper {
@@ -36,6 +38,7 @@ void Metadata::clear()
     m_ageUnit.setDefaultunit();
     m_sourceFormat.clear();
     m_nameFormat.clear();
+    m_gravity = Coord::Zero();
     m_landmarks.clear();
     m_controlPoints.clear();
     m_entities.clear();
@@ -331,11 +334,15 @@ void Metadata::read(std::string file)
     element = xmlPiper->FirstChildElement("units");
     if (element->Attribute("length"))
         setLengthUnit(element->Attribute("length"));
-    if (element->Attribute("masss"))
-        setMassUnit(element->Attribute("weight"));
+    if (element->Attribute("mass"))
+        setMassUnit(element->Attribute("mass"));
     if (element->Attribute("age"))
         setAgeUnit(element->Attribute("age"));
 
+    element = xmlPiper->FirstChildElement("gravity");
+    if (nullptr != element) {
+        parseCoord(m_gravity, element);
+    }
 
 
     // GenericMetadata
@@ -443,6 +450,12 @@ void Metadata::write(const std::string &file)
 	element->SetText(m_sourceFormat.c_str());
 	element->SetAttribute("format",m_nameFormat.c_str());
     xmlPiper->InsertEndChild(element);
+
+    if (isGravityDefined()) {
+        element = model.NewElement("gravity");
+        serializeCoord(element, m_gravity);
+        xmlPiper->InsertEndChild(element);
+    }
 
     // units
     element = model.NewElement("units");

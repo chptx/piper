@@ -46,11 +46,21 @@ namespace piper {
 			m_firstdirection=dir;
 		}
 
-        void Frame::setFirstDirection(const std::string& dir) {
-            try {
-                m_firstdirection=strToAxisName.at(dir);
-            } catch (std::out_of_range) {
-                throw std::runtime_error("hbm::Frame: Invalid direction name: "+dir);
+		void Frame::setFirstDirection( const std::string& dir) {
+			m_hasfirstdirection=true;
+			std::string dirlower( dir);
+			std::transform(dirlower.begin(), dirlower.end(), dirlower.begin(), ::tolower);
+            if (dirlower == "x")
+                m_firstdirection = AxisName::X;
+            else if (dirlower == "y")
+                m_firstdirection = AxisName::Y;
+            else if (dirlower == "z")
+                m_firstdirection = AxisName::Z;
+            else {
+                std::stringstream str;
+                str << "Frame : " << std::endl;
+                str << "Undefined axis name in setFirstDirection method: " << dirlower << std::endl;
+                throw std::runtime_error(str.str().c_str());
             }
             m_hasfirstdirection=true;
 		}

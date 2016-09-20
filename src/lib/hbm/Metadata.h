@@ -101,18 +101,20 @@ public:
 
     void setLengthUnit(std::string const& unit);
     std::string lengthUnitStr() const;
-    //units::Length lengthUnit() const {return m_lengthUnit;}
     units::LengthUnit const& lengthUnit() const { return m_lengthUnit; }
 
     void setMassUnit(std::string const& unit);
     std::string massUnitStr() const;
-    //units::Mass massUnit() const { return m_massUnit; }
     units::MassUnit const& massUnit() const { return m_massUnit; }
 
     void setAgeUnit(std::string const& unit);
     std::string ageUnitStr() const;
-    //units::Age ageUnit() const { return m_ageUnit; }
     units::AgeUnit const& ageUnit() const { return m_ageUnit; }
+
+    /// \return gravity vector
+    Coord const& gravity() const {return m_gravity;}
+    bool isGravityDefined() const {return !m_gravity.isApprox(Coord::Zero());}
+    void setGravity(Coord const& g = Coord::Zero()) {m_gravity = g;}
 
     GenericMetadataCont const& genericmetadatas() const;
     GenericMetadata& genericmetadata(std::string const& name);
@@ -194,6 +196,7 @@ private:
 	std::string m_rules;
     std::string m_sourceFormat;
 	std::string m_nameFormat;
+    Coord m_gravity;
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;

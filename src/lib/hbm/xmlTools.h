@@ -18,7 +18,9 @@ namespace piper {
  */
 namespace hbm {
 
-void parsePoint3d(std::vector<Coord>& point3dCont, const tinyxml2::XMLElement* element);
+
+void parseCoord(Coord& point3d, const tinyxml2::XMLElement* element);
+void parseVecCoord(std::vector<Coord>& point3dCont, const tinyxml2::XMLElement* element);
 
 template<class ContainerType>
 void parseValueCont(ContainerType& valueCont, const tinyxml2::XMLElement* element)
@@ -32,7 +34,8 @@ void parseValueCont(ContainerType& valueCont, const tinyxml2::XMLElement* elemen
     }
 }
 
-void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont);
+void serializeCoord(tinyxml2::XMLElement* element, Coord const& point3d);
+void serializeVecCoord(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont);
 
 template<class ContainerType>
 void serializeValueCont(tinyxml2::XMLElement* element, ContainerType const& valueCont)

@@ -118,15 +118,15 @@ protected:
 
     void checkAgeWeightHeighttarget()
     {
-        EXPECT_TRUE(targetList.age.isDefined());
-        EXPECT_TRUE(targetList.weight.isDefined());
-        EXPECT_TRUE(targetList.height.isDefined());
-        EXPECT_EQ(targetList.age.value(), 48);
-        EXPECT_EQ(targetList.weight.value(), 50.4);
-        EXPECT_EQ(targetList.height.value(), 188.6);
-        EXPECT_EQ(targetList.age.unit() , units::Age::year);
-        EXPECT_EQ(targetList.weight.unit() , units::Mass::kg);
-        EXPECT_EQ(targetList.height.unit() , units::Length::cm);
+        EXPECT_EQ(1, targetList.age.size());
+        EXPECT_EQ(1, targetList.weight.size());
+        EXPECT_EQ(1, targetList.height.size());
+        EXPECT_EQ(targetList.age.front().value(), 48);
+        EXPECT_EQ(targetList.weight.front().value(), 50.4);
+        EXPECT_EQ(targetList.height.front().value(), 188.6);
+        EXPECT_EQ(targetList.age.front().unit(), units::Age::year);
+        EXPECT_EQ(targetList.weight.front().unit(), units::Mass::kg);
+        EXPECT_EQ(targetList.height.front().unit(), units::Length::cm);
     }
 
     void checkControlPointTarget() {
@@ -266,15 +266,15 @@ TEST_F(target_test, convertToUnit) {
     }
 
     {
-        EXPECT_TRUE(targetList.age.isDefined());
-        EXPECT_TRUE(targetList.weight.isDefined());
-        EXPECT_TRUE(targetList.height.isDefined());
-        EXPECT_EQ(targetList.age.unit(), units::Age::month);
-        EXPECT_EQ(targetList.weight.unit(), units::Mass::cg);
-        EXPECT_EQ(targetList.height.unit(), units::Length::mm);
-        EXPECT_EQ(targetList.age.value(), 48*12);
-        EXPECT_EQ(targetList.weight.value(), 5040);
-        EXPECT_EQ(targetList.height.value(), 1886);
+        EXPECT_EQ(1, targetList.age.size());
+        EXPECT_EQ(1, targetList.weight.size());
+        EXPECT_EQ(1, targetList.height.size());
+        EXPECT_EQ(targetList.age.front().unit(), units::Age::month);
+        EXPECT_EQ(targetList.weight.front().unit(), units::Mass::cg);
+        EXPECT_EQ(targetList.height.front().unit(), units::Length::mm);
+        EXPECT_EQ(targetList.age.front().value(), 48*12);
+        EXPECT_EQ(targetList.weight.front().value(), 5040);
+        EXPECT_EQ(targetList.height.front().value(), 1886);
     }
 
 }
