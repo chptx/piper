@@ -43,11 +43,26 @@ ModuleToolWindow
         TableView {
             id: bodydimTableView
             Layout.fillWidth : true
-            height: 150
+            height: 240
             model: _myBodySectionPersonalizing.modelBodydim
             headerVisible: true
             selectionMode: SelectionMode.SingleSelection
 
+            onModelChanged: {
+                if (currentRow > -1) {
+                    //_myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
+                    bodydimsectionTableView.clear()
+                    bodydimTableView.selection.select(currentRow, currentRow)
+                    if (bodydimTableView.model.getRef(currentRow) !== "Select")
+                        bodydimsectionass.enabled=true
+                    else
+                        bodydimsectionass.enabled=false
+                }
+                else {
+                    deselectAllBodydim()
+                    bodydimsectionass.enabled=false
+                }
+            }
 
             TableViewColumn {
                 id: col_name
@@ -87,6 +102,15 @@ ModuleToolWindow
                                     typeCombo.enabled=false
                             }
                         }
+                        Connections {
+                            target: bodydimTableView
+                            onModelChanged: {
+                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
+                                    typeCombo.enabled=true
+                                else
+                                    typeCombo.enabled=false
+                            }
+                        }
                     }
                 }
             }
@@ -109,15 +133,25 @@ ModuleToolWindow
                         }
                         onActivated: {
                             if (bodydimTableView.currentRow > -1 && index > 0) {
-                                _myBodySectionPersonalizing.setBodydimRef(bodydimTableView.model.getRef(bodydimTableView.currentRow),  typeComboRef.textAt(index))
+                                _myBodySectionPersonalizing.setBodydimRef(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeComboRef.textAt(index))
+                                _myBodySectionPersonalizing.setCurrentBodysectiondim( typeComboRef.textAt(index))
                             }
                             else if (bodydimTableView.currentRow > -1 && index == 0) {
-                                _myBodySectionPersonalizing.removeBodydimRef(bodydimTableView.model.getRef(bodydimTableView.currentRow),  typeComboRef.textAt(index))
+                                _myBodySectionPersonalizing.removeBodydimRef(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeComboRef.textAt(index))
                             }
                         }
                         Connections {
                             target: bodydimTableView
                             onCurrentRowChanged: {
+                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
+                                    typeComboRef.enabled=true
+                                else
+                                    typeComboRef.enabled=false
+                            }
+                        }
+                        Connections {
+                            target: bodydimTableView
+                            onModelChanged: {
                                 if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
                                     typeComboRef.enabled=true
                                 else
@@ -165,14 +199,18 @@ ModuleToolWindow
                 if (currentRow > -1) {
                     _myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
                     bodydimsectionTableView.clear()
-                    bodydimsectionass.enabled=true
+                    bodydimTableView.selection.select(currentRow, currentRow)
+
+                    if (bodydimTableView.model.getRef(currentRow) !== "Select")
+                        bodydimsectionass.enabled=true
+                    else
+                        bodydimsectionass.enabled=false
                 }
                 else {
                     deselectAllBodydim()
+                    bodydimsectionass.enabled=false
                 }
             }
-//            onModelChanged: resizeColumnsToContents()
-
         }
         GroupBox {
             id:bodydimsectionass
@@ -197,8 +235,10 @@ ModuleToolWindow
                     internalComboList: _myBodySectionPersonalizing.listBodysection
                     internalTableModel: _myBodySectionPersonalizing.modelBodysectiondim
                     onAddInTable: {
-                        if (bodydimTableView.currentRow > -1)
+                        if (bodydimTableView.currentRow > -1) {
                             _myBodySectionPersonalizing.addBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
+                            _myBodySectionPersonalizing.setCurrentBodysectiondim( comboItem)
+                        }
                     }
                     onSetCurrentItem: {
                         if (bodydimTableView.currentRow > -1)
@@ -211,6 +251,10 @@ ModuleToolWindow
                     onSetWeight: {
                         _myBodySectionPersonalizing.setBodysectiondimWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
                     }
+//                    Connections {
+//                        target: _myBodySectionPersonalizing
+//                        onCurrentBodySectiondimChanged: bodydimsectionTableView.setCurrent( _myBodySectionPersonalizing.getCurrentBodySectionDim())
+//                    }
                 }
             }
         }
@@ -263,15 +307,18 @@ ModuleToolWindow
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
         onAccepted: {
-            spy = myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
-            if (!(spy))
-                _warningDialog.open()
-            else {
-                //myBodySectionPersonalizing.setCurrentBodydim(newname.text)
-                bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
-                bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-                newname.text=""
-                newtypeCombo.currentIndex=0
+            if (newname.text.length > 0) {
+                spy = _myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
+                if (!(spy))
+                    _warningDialog.open()
+                else {
+                    //_myBodySectionPersonalizing.setCurrentBodydim(newname.text)
+                    bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
+//                    bodydimTableView.selection.clear()
+//                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+                    newname.text=""
+                    newtypeCombo.currentIndex=0
+                }
             }
         }
         RowLayout {
@@ -345,7 +392,7 @@ ModuleToolWindow
         standardButtons: StandardButton.Ok
     }
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 100)
+        adjustWindowSizeToContent(20, 220)
         setCurrentWindowSizeFixed()
     }
 }

@@ -399,14 +399,16 @@ ModuleToolWindow
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
         onAccepted: {
-            spy = _myBodySectionPersonalizing.newBodysection(modelname.text)
-            if (!(spy))
-                _warningDialog.open()
-            else {
-                //_myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
-                bodysectionTableView.currentRow = bodysectionTableView.model.get(modelname.text)
-                bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
-                modelname.text=""
+            if (modelname.length > 0) {
+                spy = _myBodySectionPersonalizing.newBodysection(modelname.text)
+                if (!(spy))
+                    _warningDialog.open()
+                else {
+                    //_myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
+                    bodysectionTableView.currentRow = bodysectionTableView.model.get(modelname.text)
+                    bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
+                    modelname.text=""
+                }
             }
         }
         TextField {
@@ -422,47 +424,6 @@ ModuleToolWindow
             modelname.text=""
         }
 
-    }
-    Dialog {
-        id: nameDimensionDialog
-        title: qsTr("Name of the new Dimension")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        onAccepted: {
-            spy = _myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
-            if (!(spy))
-                _warningDialog.open()
-            else {
-                //_myBodySectionPersonalizing.setCurrentBodydim(newname.text)
-                bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
-                bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-                newname.text=""
-                newtypeCombo.currentIndex=0
-            }
-        }
-        RowLayout {
-            width: parent.width
-            TextField {
-                id: newname
-                width: parent.width / 2
-                Layout.fillWidth: true
-                anchors.left: parent.left
-                anchors.right: parent.right
-                focus: true
-                text: ""
-            }
-            ComboBox {
-                id: newtypeCombo
-                width: parent.width / 2
-                model: mylistetype
-            }
-
-        }
-        Component.onCompleted: {
-            width=500;
-            newname.text=""
-            newtypeCombo.currentIndex=0
-        }
     }
     Dialog {
         id: renameDialog

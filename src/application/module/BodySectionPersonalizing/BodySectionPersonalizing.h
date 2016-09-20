@@ -319,6 +319,7 @@ namespace piper {
 			Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE QString getCurrentBodySectionDim() const;
 
 			Q_INVOKABLE void initPersoSourceTarget();
 			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
@@ -386,7 +387,8 @@ namespace piper {
 
 
 			void modelBodydimChanged();
-			void currentBodydimChanged();
+            void currentBodydimChanged();
+            void currentBodySectiondimChanged();
 			void modelBodysectiondimChanged();
 
 			void optionCenterChanged();
@@ -434,6 +436,7 @@ private:
 
             // current body dim
             std::string m_currentBodydim;
+            std::string m_currentBodySectiondim;
 
             piper::hbm::Nodes hbm_nodes;
 

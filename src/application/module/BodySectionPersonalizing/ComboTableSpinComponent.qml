@@ -24,6 +24,12 @@ ColumnLayout {
         //setCurrentItem("")
     }
 
+    function setCurrent( name) {
+        myTable.selection.clear()
+        myTable.currentRow = internalTableModel.get( name)
+        if (myTable.currentRow > -1)
+            myTable.selection.select(myTable.currentRow, myTable.currentRow)
+    }
 
     height: parent.height
 
@@ -87,6 +93,16 @@ ColumnLayout {
                             weightspin.enabled=false
                     }
                 }
+//                Connections {
+//                    target: myTable
+//                    onModelChanged: {
+//                        value = myTable.model.getWeight(styleData.row)
+//                        if (myTable.currentRow > -1 && myTable.currentRow === styleData.row)
+//                            weightspin.enabled=true
+//                        else
+//                            weightspin.enabled=false
+//                    }
+//                }
             }
         }
 

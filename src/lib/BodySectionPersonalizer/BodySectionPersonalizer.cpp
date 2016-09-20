@@ -540,8 +540,9 @@ void BodySectionPersonalizer::initTargets() {
 }
 
 void BodySectionPersonalizer::setBodySectionRef(std::string const& nameBodydim, std::string const& nameBodysection) {
-    getBodyDimension(nameBodydim).setReferenceBodysection(nameBodydim);
+    getBodyDimension(nameBodydim).setReferenceBodysection(nameBodysection);
     addBodySectiondim(nameBodydim, nameBodysection);
+    updateTargets();
 }
 
 void BodySectionPersonalizer::removeBodySectionRef(std::string const& nameBodydim) {
@@ -556,9 +557,11 @@ void BodySectionPersonalizer::removeBodySectionRef(std::string const& nameBodydi
 }
 
 void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight) {
-    getBodyDimension(nameBodydim).setBodysection(nameBodysection, weight);
-    getBodySection(nameBodysection).setBodyDimension(nameBodydim, weight);
-    updateTargets(nameBodysection);
+    if (getBodyDimension(nameBodydim).getSections().find(nameBodysection) == getBodyDimension(nameBodydim).getSections().end()) {
+        getBodyDimension(nameBodydim).setBodysection(nameBodysection, weight);
+        getBodySection(nameBodysection).setBodyDimension(nameBodydim, weight);
+        updateTargets(nameBodysection);
+    }
 }
 
 void BodySectionPersonalizer::setBodysectiondimWeight(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight) {
