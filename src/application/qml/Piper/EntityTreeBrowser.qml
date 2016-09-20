@@ -59,7 +59,7 @@ ColumnLayout
             qdataList = regions.concat(entities);
         } 
 
-        function  updateListWithCustomList(dataList) 
+        function  updateTreeWithCustomList(dataList) 
         {
             qdataList = dataList;
         } 
@@ -124,8 +124,6 @@ ColumnLayout
             
             onSelectionChanged: 
             {
-                
-                //property list<string> items;
                 //SELECTION
                 for (var i=0; i<selected.length; ++i) 
                 {
@@ -148,7 +146,8 @@ ColumnLayout
                     for (var j=0; j<childrenIndexes.length; ++j)
                         select(childrenIndexes[j], ItemSelectionModel.Deselect);
 
-                    for(var u =0; u<nbSelected; ++u){
+                    for(var u =0; u<nbSelected; ++u)
+                    {
                         if(model.data(deselected[i].topLeft) == itemSelected[u])
                                 itemSelected[u] = "";
                     }
@@ -185,7 +184,10 @@ ColumnLayout
 
     function setDataList(dataList)
     {
-        entityTreeModel.updateListWithCustomList(dataList);
+        //var regions = ["Most used","Other"]
+        //var selection = dataList;
+        //qdataList = regions.concat(selection);
+        entityTreeModel.updateTreeWithCustomList(dataList);
     }
 
     function getSelectedItems()

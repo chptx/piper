@@ -1,10 +1,15 @@
 import QtQuick 2.5
-import QtQuick.Controls 1.2
-import QtQuick.Layouts 1.2
+
 import QtQuick.Dialogs 1.2
+import QtQuick.Controls 1.4
+import QtQuick.Layouts 1.2
+
+import QtQml.Models 2.2
+
+import VtkQuick 1.0
+import Piper 1.0
 
 import piper.AnthropometryModule 1.0
-import Piper 1.0
 
 Item 
 {
@@ -32,7 +37,7 @@ Item
         columns: 2
         Component.onCompleted:
         {
-            rootPath = "file:///"+context.applicationDirPath
+            rootPath = "file:/"+context.applicationDirPath
         }
         RowLayout 
         { 
@@ -271,7 +276,7 @@ Item
                             anchors.topMargin: 10
                             currentIndex: -10
                             width: 200
-                            model: [ "ANSUR" ]
+                            model: ["ANSUR"]
                             onCurrentIndexChanged:
                             {
                                 if(currentIndex ==0)
@@ -293,6 +298,7 @@ Item
                             anchors.top: anthroDataCombo.botom
                             anchors.topMargin: 10
 
+                            //AnthropometryTreeBrowser
                             EntityTreeBrowser
                             {
                                 anchors.top: predictorBox.botom
@@ -310,6 +316,7 @@ Item
                             title: "Measure of Interest"   
                             Layout.column: 1
 
+                            //AnthropometryTreeBrowser
                             EntityTreeBrowser
                             {
                                 anchors.top: predictorBox.botom
@@ -408,7 +415,7 @@ Item
             Label
             {
                 id: nbSamplesFixedValueLabel
-                text: "Number of samples :"
+                text: "Size of samples :"
                 anchors.bottom: rectDefineDBMembers.botom
                 anchors.bottomMargin: 10
                 visible: false
@@ -466,7 +473,7 @@ Item
                             anchors.topMargin: 10
                             currentIndex: -10
                             width: 200
-                            model: [ "MeanOnly", "SampledOutput", "MeanOnly & SampledOutput" ]
+                            model: [ "MeanOnly", "SampledOutput", "MeanOnly/SampledOutput" ]
                             onCurrentIndexChanged:
                             {
                                 //MeanOnly
@@ -728,7 +735,7 @@ Item
                             Layout.column: 0 
                             //anchors.top: sampleInputTypeLabel.botom
                             //anchors.topMargin: 10
-                            text: "Number of samples :"
+                            text: "Size of samples :"
                             visible: false
                         }
                         Slider 
@@ -893,83 +900,68 @@ Item
     //With the proper format to be easy to port to octave script
     function sendInputDataToCpp() 
     {    
-        var nbRanges = 0;
+        var nbLines = 0;
         //tells us how many criterias are defined by user
         var nbCriterias =0;
-        //help us construct the criterias line
-        var subString = ""
-
 
         //If the input are defined in the GUI, stock them in the array
         if(resultDirText.text != "")
         {
-           // QUrl url(resultDirText.text);
-            //QFile resultDir = new QFile(resultDirText.text)
-            userInputArray[nbRanges] = "Parameter,CodeDir,"+resultDirText.text;
-            nbRanges++
+            userInputArray[nbLines] = "Parameter,CodeDir,"+resultDirText.text;
+            nbLines++
         }
 
         if(sampleDirText.text != "")
         {
-            userInputArray[nbRanges] = "Parameter,RegressionDir,"+sampleDirText.text;
-            nbRanges++
+            userInputArray[nbLines] = "Parameter,SampleDir,"+sampleDirText.text;
+            nbLines++
         }
 
         if(regressDirText.text != "")
         {
-            userInputArray[nbRanges] = "Parameter,SampleDir,"+regressDirText.text;
-            nbRanges++
+            userInputArray[nbLines] = "Parameter,RegressionDir,"+regressDirText.text;
+            nbLines++
         }
 
         if(anthroDataCombo.currentIndex != -10)
         {
-            userInputArray[nbRanges] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText
-            nbRanges++
+            userInputArray[nbLines] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText
+            nbLines++
         }
 
         if(regressionMatFileText.text != "")
         {
-            userInputArray[nbRanges] = "RegressionInformation,RegressionMatFilename,"+regressionMatFileText.text
-            nbRanges++
+            userInputArray[nbLines] = "RegressionInformation,RegressionMatFilename,"+regressionMatFileText.text
+            nbLines++
         }
         //Dealing with the criterias in one line
         if(genderCombo.currentIndex !=-10 || raceCombo.currentIndex != -10 || ageRangeCombo.currentIndex != -10 )
         {
-            var subStrinng = ""
-            userInputArray[nbRanges] = "RegressionInformation,PopulationDescriptor,NumberOfBins,1,,,,,,"
-            nbRanges++
+            var subString = ""
+            userInputArray[nbLines] = "RegressionInformation,PopulationDescriptor,NumberOfBins,1,,,,,,"
+            nbLines++
            
             if(genderCombo.currentIndex !=-10)
             {
-                if(genderCombo.currentIndex == "0")
-                {
-                    subString += "Gender,1,"
-                }
-                else if(genderCombo.currentIndex == "1")
-                {
-                    subString = "Gender,2,"
-                }
+                //If index = 0, return 1 for male, if index =1, return 2 for female, so currentIndex +1
+                subString = "Gender,"+(genderCombo.currentIndex+1)+","
                 nbCriterias++
             }
 
             if(raceCombo.currentIndex != -10)
             {
-                if(raceCombo.currentIndex == 0)
-                {
+                if(raceCombo.currentText == "Hispanic")
                     subString += "Race,H,"
-                }  
-                else if(raceCombo.currentIndex == 1)
-                {
+                  
+                else if(raceCombo.currentText == "Black")
                     subString += "Race,B,"
-                }
-                else if(raceCombo.currentIndex == 2)
-                {
+                
+                else if(raceCombo.currentText == "White")
                     subString += "Race,W,"
-                }
-                else if(raceCombo.currentIndex == 3)
-                {
+                
+                else if(raceCombo.currentText == "Other")
                     subString += "Race,O,"
-                }
+                
                 nbCriterias++
             }
 
@@ -979,34 +971,31 @@ Item
                  nbCriterias++
             }
                 
-            userInputArray[nbRanges] = "RegressionInformation,PopulationDescriptor,Bin,1,percentage,100,NCriteria,"+nbCriterias+","+subString
-            nbRanges++
+            userInputArray[nbLines] = "RegressionInformation,PopulationDescriptor,Bin,1,percentage,100,NCriteria,"+nbCriterias+","+subString
+            nbLines++
         }
         
         if(sampleTypeCombo.currentIndex != -10)
         {
-            
-            if(sampleTypeCombo.currentIndex == 0)
+            userInputArray[nbLines] = "SampleInformation,SampleOutputType,,"+'"'+"sampleTypeCombo.currentText"+'"'
+            nbLines++
+            if(sampleTypeCombo.currentIndex == 0 && meanOnlyFileText.text!="")
             {
-                userInputArray[nbRanges] = "SampleInformation,SampleOutputType,"+'"'+"MeanOnly"+'"'
-                nbRanges++
-                userInputArray[nbRanges] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text
+                "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text
             }
-            if(sampleTypeCombo.currentIndex == 1)
+            if(sampleTypeCombo.currentIndex == 1 && sampledOutputFileText.text)
             {                                                                       
-                userInputArray[nbRanges] = "SampleInformation,SampleOutputType,"+'"'+"SampledOutput"+'"'
-                nbRanges++
-                userInputArray[nbRanges] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text
+                userInputArray[nbLines] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text
             }
             if(sampleTypeCombo.currentIndex == 2)
             {                                                                  
-                userInputArray[nbRanges] = "SampleInformation,SampleOutputType,"+'"'+"MeanOnly,SampledOutput"+'"'
-                nbRanges++
-                userInputArray[nbRanges] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text
-                nbRanges++
-                userInputArray[nbRanges] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text
+                userInputArray[nbLines] = "SampleInformation,SampleOutputType,"+'"'+"MeanOnly,SampledOutput"+'"'
+                nbLines++
+                userInputArray[nbLines] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text
+                nbLines++
+                userInputArray[nbLines] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text
             }
-            nbRanges++
+            nbLines++
         }
         
         if(sampleInputTypeCombo.currentIndex != -10)
@@ -1014,66 +1003,64 @@ Item
             //Fixed Predictors
             if(sampleInputTypeCombo.currentIndex == 0)
             {
-                userInputArray[nbRanges] = "SampleInformation,SampleInputType,FixedPredictor"
-                nbRanges++
+                userInputArray[nbLines] = "SampleInformation,SampleInputType,FixedPredictor"
+                nbLines++
 
                 for(var i=0; i<fixedRepeat.count; ++i)
                 {
                     if(fixedRepeat.itemAt(i).children != null)
                     {
-                        userInputArray[nbRanges] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+","
-                        nbRanges++
+                        userInputArray[nbLines] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+","
+                        nbLines++
                     }
                 }
 
-
-                userInputArray[nbRanges] ="SampleInformation,SampleInputValues,"
+                userInputArray[nbLines] ="SampleInformation,SampleInputValues,"
                 for(var i=0; i<fixedRepeat.count; ++i)
                 {
                     if(fixedRepeat.itemAt(i).children != null)
                     {
-                        userInputArray[nbRanges] += fixedRepeat.itemAt(i).children[0].text+","+ fixedRepeat.itemAt(i).children[1].text+","
+                        userInputArray[nbLines] += fixedRepeat.itemAt(i).children[0].text+","+ fixedRepeat.itemAt(i).children[1].text+","
                     }
                 }
                                 
                 if(sampleTypeCombo.currentIndex == 1)
                 {
-                    userInputArray[nbRanges] += "nbSamples,"+nbSamplesFixedValueText.text 
+                    userInputArray[nbLines] += "nbSamples,"+nbSamplesFixedValueText.text 
                 }
-                
-                nbRanges++
+                nbLines++
             }
             //Sampled Predictors
             if(sampleInputTypeCombo.currentIndex == 1)
             {
-                userInputArray[nbRanges] = "SampleInformation,SampleInputType,SampledPredictor"
-                nbRanges++
+                userInputArray[nbLines] = "SampleInformation,SampleInputType,SampledPredictor"
+                nbLines++
 
                 for(var i=0; i<selectedMoiItemsList.length; ++i)
                 {
-                    userInputArray[nbRanges] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+","
-                    nbRanges++
+                    userInputArray[nbLines] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+","
+                    nbLines++
                 }
 
-                userInputArray[nbRanges] = "nbSamples,"+nbSamplesSampledValueSlider.value 
-                nbRanges++
+                userInputArray[nbLines] = "nbSamples,"+nbSamplesSampledValueSlider.value 
+                nbLines++
 
                 if(sampleInputCombo.currentIndex !=-10)
                 {       
-                    userInputArray[nbRanges] = "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText
-                    nbRanges++
+                    userInputArray[nbLines] = "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText
+                    nbLines++
                 }
                 if(sampleInRefPopMatFileText.text !="")
                 {
-                    userInputArray[nbRanges] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+sampleInRefPopMatFileText.text
-                    nbRanges++
+                    userInputArray[nbLines] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+sampleInRefPopMatFileText.text
+                    nbLines++
                 }
             }
         }
         if(sampleOutputCombo.currentIndex !=-10)
         {
-            userInputArray[nbRanges] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText 
-            nbRanges++
+            userInputArray[nbLines] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText 
+            nbLines++
         }
         //Send the full array to C++
         myAnthropometryModule.generateCsvInputFileFromUserInput(userInputArray);

@@ -74,21 +74,6 @@ using namespace std;
             }
         }
 
-        void AnthropometryModule::checkSelection(QList<QString> liste){
-
-            std::cout << "list.size : " << liste.size() << std::endl;
-            
-            for (int i = 0; i < liste.length(); i++)
-            {
-                if (liste.at(i) != NULL)
-                    std::cout << "n°"<< i << " item : " << liste.at(i).toStdString() << std::endl;
-            }
-
-            //std::cout << "DAns foncution: " << tailleListe.size() << std::endl;
-
-        }
-
-
         QList<QString> AnthropometryModule::getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray)
         {
             QList<QString> result;
@@ -105,83 +90,35 @@ using namespace std;
         //Read all data sent from qml user interface, and write it into a csv file as an input for anthropo personalization script
         void AnthropometryModule::generateCsvInputFileFromUserInput(QStringList userInputArray)
         {
-
-
-            //3 1st lines of inputArray are paths, and we want to get rid of the "file:///" at the begining of these paths            
-            QStringList firstLines;
-            //For 3 first lines of userInputArray
-            for (int i = 0; i <= 2; i++)
-            {
-                //split the line regarding commas
-                firstLines = userInputArray.at(i).split(",");
-                //Create a QUrl with the path (located after last comma on current line)
-                QUrl url(firstLines.last());
-                //Remove unwanted old path from custom list
-                firstLines.removeLast();
-                //Add the new wanted path in the place of the old one
-                firstLines+=url.toLocalFile();
-                //Replace the old current line with a line containing the new path 
-                userInputArray[i] = firstLines.join(",");
-            }
-
-            ofstream myfile; ///../bin/share/octave/anthropoPerso/result/
-            //QString motherScriptFileName = QString::fromStdString(piper::tempDirectoryPath() + "/motherScript.m");
+            //nes of inputArray are paths, and we want to get rid of the "" at the begining of these paths            
+            QStringList currentLine;
+            //Stream declaration to write in a csv file
+            ofstream myfile;
+            //create the csv input file in the piper temp folder
             myfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv");
-            //myfile.open("anthropoPersoUserInput.csv");
 
-            //Go through the user input array
+            //Go through the array containing user input
             for (int j = 0; j < userInputArray.size(); j++)
             {  
+                //split the line regarding commas
+                currentLine = userInputArray.at(j).split(",");
+
+                //If the current line contains a Path, we need to get rid of the "file:///" at the begining of the string paths
+                if (currentLine.contains("Parameter") || currentLine.contains("RegressionMatFilename") || 
+                    currentLine.contains("SampleMeanOnlyXMLFilename") || currentLine.contains("SampleSampledOutputXMLFilename"))
+                {
+                    //Create a QUrl with the path (located after last comma on current line)
+                    QUrl url(currentLine.last());
+                    //Remove unwanted old path from custom list
+                    currentLine.removeLast();
+                    //Add the new wanted path in the place of the old one
+                    currentLine += url.toLocalFile();
+                    //Replace the entire old current line with a line containing the new path 
+                    userInputArray[j] = currentLine.join(",");
+                }
+                //write current line into the csv input file
                 myfile << userInputArray.at(j).toStdString() + '\n';
             }
-
-
-             //   std::cout << "lastPart: " << firstLines.last().toStdString() << std::endl;
-              //  firstLines.removeLast();
-               // firstLines+=url.toLocalFile();
-            
-                //userInputArray.at(i).split(",").removeLast();
-                //userInputArray.at(i).append(resultFolderPath.t)
-                //QUrl urk().
-               // QUrl * url = new QUrl();
-               // url->fromLocalFile(userInputArray.at(0).split(",").last());
-               // userInputArray.at(i).split(",").removeLast();
-              //  for (int j = 0; j < firstLines.size(); j++)
-              //  {
-                // QString ko = firstLines.join(",");
-                //const char* c = firstLines.join(",").toStdString().c_str();
-                
-                
-                
-                //userInputArray.at(i).append("kjzhadoazjlpkajdalzkjdn");
-                
-                // = firstLines.join(",");
-                //firstLines.join(",");
-                
-                //std::cout << "path" << /*resultFolderPath.toStdString() firstLines.join(",").toStdString().at(j).toStdString() << std::endl;
-               // }
-                  
-                
-                //const QString poop = url.fromLocaltoLocalFile();
-                //userInputArray.at(i).append(poop);
-                
-                    //QUrl pathUrl(userInputArray.at(0).split(",").last());
-                    //userInputArray.at(i).append(firstLines.join(",").toStdString());
-
-
-               // userInputArray.removeAt(i);
-                //userInputArray.append(firstLines.join(","));
-            //}
-            
-           
-            //std::cout << "resultFolderPath " << /*resultFolderPath.toStdString()*/ url.toLocalFile().toStdString() << std::endl;
-            //ist.last()
-            
-            for (int j = 0; j < userInputArray.size(); j++)
-            {
-                std::cout << "Bn°" << j << " itemARRAY : " << userInputArray.at(j).toStdString()<< std::endl;
-            }
-            
         }
  
     
