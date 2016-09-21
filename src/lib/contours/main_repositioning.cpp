@@ -15014,7 +15014,8 @@ namespace piper {
 
 						std::istringstream iss_line3(line);
 						iss_line3 >> cid >> s_no >> region >> centre >> plane_id >> lcs_id >> R1 >> R2;
-						NodePtr a = hash_point[centre];
+						NodePtr a(new Node);
+						a = hash_point[centre];
 						int n = 50;
 						Contour* circle_cont = new Contour(cid, s_no, region, a, plane_id, R1, R2, n);
 						poly_cont[cid] = circle_cont;
@@ -15051,7 +15052,8 @@ namespace piper {
 									iss_line5 >> p1;
 									if ((p1 != 0) & (p1 <= 99999999))
 									{
-										NodePtr a = hash_point[p1];
+										NodePtr a(new Node);
+										a = hash_point[p1];
 										p_vec.push_back(a);
 									}
 								}
@@ -15195,10 +15197,10 @@ namespace piper {
 			for (int l = 0; l < circle_contour.size(); l++){
 
 				double  A1, B1, C1, x1, y1, z1, magN, magU;
-				NodePtr centroid;
-				NodePtr  n1;
-				NodePtr  n2;
-				NodePtr  n3;
+				NodePtr centroid(new Node);
+				NodePtr  n1(new Node);
+				NodePtr  n2(new Node);
+				NodePtr  n3(new Node);
 				centroid = circle_contour.at(l)->centre;
 
 				int pid = circle_contour.at(l)->planeid;
@@ -15240,7 +15242,7 @@ namespace piper {
 					x = B1*z1 - C1*y1;
 					y = C1*x1 - A1*z1;
 					z = A1*y1 - B1*x1;
-					NodePtr n;
+					NodePtr n(new Node);
 					double nx, ny, nz;
 
 					nx = (R1*cos(i*PI / 180)*x1) + (R2*sin(i*PI / 180)*x) + centroid->getCoordX();
@@ -15683,7 +15685,7 @@ namespace piper {
 
 			double t = 0;
 			while (t <= 1){
-				NodePtr n1;
+				NodePtr n1(new Node);
 
 				Eigen::MatrixXd xt(1, 1), yt(1, 1), zt(1, 1);
 				Eigen::MatrixXd Ut(1, 4);
@@ -15791,11 +15793,11 @@ namespace piper {
 			t1y = 0.07022 * 100;
 			t1z = 0.7189 * 100 ;
 
-			NodePtr tangent1;
+			NodePtr tangent1(new Node);
 			tangent1->setCoord(t1x, t1y, t1z);
 			std::cout << "hey2" << endl;
 
-			NodePtr tangent2;
+			NodePtr tangent2(new Node);
 			tangent2->setCoord(t2x, t2y, t2z);
 
 			std::vector<NodePtr> bezier_vector_pts;
@@ -16008,7 +16010,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors ankletocalfr_distal_vec(coord[0], coord[1], coord[2]);
 
-			NodePtr ankletocalfr_distal_node;
+			NodePtr ankletocalfr_distal_node(new Node);
 			id = ankletocalfr_distal_node->getId(); //piper id attributed to the new node
 			ankletocalfr_distal_node->setCoord(ankletocalfr_distal_vec.a[0], ankletocalfr_distal_vec.a[1], ankletocalfr_distal_vec.a[2]);
 
@@ -16023,7 +16025,7 @@ namespace piper {
 			diffx = ankletocalfr_distal_vec.a[2] - ankletocalfr_proximal_vec.a[2];
 
 
-			NodePtr tangent1_node;
+			NodePtr tangent1_node(new Node);
 			id = tangent1_node->getId(); //piper id attributed to the new node
 			tangent1_node->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << tangent1_node->getCoordX() << std::endl;
@@ -16048,11 +16050,11 @@ namespace piper {
 			diffx = footr_distal_vec.a[2] - footr_proximal_vec.a[2];
 
 
-			NodePtr footr_proximal_node;
+			NodePtr footr_proximal_node(new Node);
 			id = footr_proximal_node->getId(); //piper id attributed to the new node
 			footr_proximal_node->setCoord(footr_proximal_vec.a[0], footr_proximal_vec.a[1], footr_proximal_vec.a[2]);
 
-			NodePtr tangent2_node;
+			NodePtr tangent2_node(new Node);
 			id = tangent2_node->getId(); //piper id attributed to the new node
 			tangent2_node->setCoord(diffx, diffy, diffz);
 
@@ -16316,7 +16318,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors ankletocalfr_distal_vec(coord[0], coord[1], coord[2]);
 
-			NodePtr ankletocalfr_distal_node;
+			NodePtr ankletocalfr_distal_node(new Node);
 			id = ankletocalfr_distal_node->getId(); //piper id attributed to the new node
 			ankletocalfr_distal_node->setCoord(ankletocalfr_distal_vec.a[0], ankletocalfr_distal_vec.a[1], ankletocalfr_distal_vec.a[2]);
 
@@ -16331,7 +16333,7 @@ namespace piper {
 			diffx = ankletocalfr_distal_vec.a[2] - ankletocalfr_proximal_vec.a[2];
 
 
-			NodePtr tangent1_node;
+			NodePtr tangent1_node(new Node);
 			id = tangent1_node->getId(); //piper id attributed to the new node
 			tangent1_node->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << tangent1_node->getCoordX() << std::endl;
@@ -16356,11 +16358,11 @@ namespace piper {
 			diffx = footr_distal_vec.a[2] - footr_proximal_vec.a[2];
 
 
-			NodePtr footr_proximal_node;
+			NodePtr footr_proximal_node(new Node);
 			id = footr_proximal_node->getId(); //piper id attributed to the new node
 			footr_proximal_node->setCoord(footr_proximal_vec.a[0], footr_proximal_vec.a[1], footr_proximal_vec.a[2]);
 
-			NodePtr tangent2_node;
+			NodePtr tangent2_node(new Node);
 			id = tangent2_node->getId(); //piper id attributed to the new node
 			tangent2_node->setCoord(diffx, diffy, diffz);
 
@@ -16633,7 +16635,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors ankletocalfr_distal_vec(coord[0], coord[1], coord[2]);
 
-			NodePtr ankletocalfr_distal_node;
+			NodePtr ankletocalfr_distal_node(new Node);
 			id = ankletocalfr_distal_node->getId(); //piper id attributed to the new node
 			ankletocalfr_distal_node->setCoord(ankletocalfr_distal_vec.a[0], ankletocalfr_distal_vec.a[1], ankletocalfr_distal_vec.a[2]);
 
@@ -16648,7 +16650,7 @@ namespace piper {
 			diffx = ankletocalfr_distal_vec.a[2] - ankletocalfr_proximal_vec.a[2];
 
 
-			NodePtr tangent1_node;
+			NodePtr tangent1_node(new Node);
 			id = tangent1_node->getId(); //piper id attributed to the new node
 			tangent1_node->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << tangent1_node->getCoordX() << std::endl;
@@ -16673,11 +16675,11 @@ namespace piper {
 			diffx = footr_distal_vec.a[2] - footr_proximal_vec.a[2];
 
 
-			NodePtr footr_proximal_node;
+			NodePtr footr_proximal_node(new Node);
 			id = footr_proximal_node->getId(); //piper id attributed to the new node
 			footr_proximal_node->setCoord(footr_proximal_vec.a[0], footr_proximal_vec.a[1], footr_proximal_vec.a[2]);
 
-			NodePtr tangent2_node;
+			NodePtr tangent2_node(new Node);
 			id = tangent2_node->getId(); //piper id attributed to the new node
 			tangent2_node->setCoord(diffx, diffy, diffz);
 
@@ -17034,7 +17036,7 @@ namespace piper {
 			std::cout << u3 << "u^3+" << u2 << "u^2+" << u1 << "u+" << u0 << endl;
 			double t = 0;
 			while (t <= 1){
-				NodePtr n1;
+				NodePtr n1(new Node);
 
 				Eigen::MatrixXd xt(1, 1), yt(1, 1), zt(1, 1);
 				Eigen::MatrixXd Ut(1, 4);
