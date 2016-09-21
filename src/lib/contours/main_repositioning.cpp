@@ -1761,7 +1761,7 @@ namespace piper {
 			z = z / a.size();
 			std::cout << "x " << x << "  y " << y << "  z " << std::endl;
 
-			NodePtr ret;
+			NodePtr ret(new Node);
 			ret->setCoord(x, y, z);
 			return ret;
 		};
@@ -21968,7 +21968,8 @@ namespace piper {
 
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr m = hipn.at(i);
+				NodePtr m(new Node);
+				m = hipn.at(i);
 				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
@@ -22149,7 +22150,7 @@ namespace piper {
 
 
 				std::cout << i << std::endl;
-				NodePtr a;
+				NodePtr a(new Node);
 
 				a = hipn.at(i);
 
@@ -22181,7 +22182,7 @@ namespace piper {
 
 			for (int i = 0; i < rigid.size(); i++)
 			{
-				NodePtr a;
+				NodePtr a(new Node);
 				a = rigid.at(i);
 
 				if (rigid.at(i)->getCoordY()>0){
