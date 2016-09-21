@@ -1315,6 +1315,7 @@ std::cout << __LINE__ << std::endl;
     /// Push the points got from thr VTK cutter to the contour data structures.
     void ContourGen::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points, ContourCLbr* current_br, double contourcnt, std::string name)
     {
+
         double p[3];
         Contour* contour = new Contour();
 
@@ -1324,7 +1325,7 @@ std::cout << __LINE__ << std::endl;
 
         for(int i = 0 ; i < NumPts; i++)
         {
-			NodePtr node;
+            NodePtr node(new Node);
 			cutter_points->GetPoint(i, p);
             node->setCoord(p[0],p[1],p[2]);
             contour->mcontour[name].push_back(node);
@@ -1350,6 +1351,7 @@ std::cout << __LINE__ << std::endl;
     /// Push the points got from thr VTK cutter to the joint contour data structures.
     void ContourGen::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index,std::string name)
     {
+
         double p[3];
         Contour* contour = new Contour();
 
@@ -1357,7 +1359,7 @@ std::cout << __LINE__ << std::endl;
 
         for(int i = 0 ; i < NumPts; i++)
         {
-            NodePtr node;
+            NodePtr node(new Node);
             cutter_points->GetPoint(i,p);
             node->setCoord(p[0],p[1],p[2]);
             contour->mcontour[name].push_back(node);
@@ -1378,6 +1380,7 @@ std::cout << __LINE__ << std::endl;
 			}
 			finallyj << std::endl << "*END";
 		}
+
     }
 
 
