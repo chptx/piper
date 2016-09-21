@@ -14969,7 +14969,7 @@ namespace piper {
 						x = -x;
 						z = -z;
 
-						NodePtr newnode;
+						NodePtr newnode(new Node);
 						newnode->setCoord(x, y, z);
 						node_vec.push_back(newnode);
 						hash_point.insert(std::pair<int, NodePtr>(point_id, newnode));
@@ -14983,7 +14983,7 @@ namespace piper {
 						double x, y, z;
 						std::istringstream iss_line(line);
 						iss_line >> point_id >> x >> y >> z;
-						NodePtr newnode;
+						NodePtr newnode(new Node);
 						newnode->setCoord(x, y, z);
 						spline_vec.push_back(newnode);
 						break;
@@ -14994,9 +14994,12 @@ namespace piper {
 
 						std::istringstream iss_line(line);
 						iss_line >> pid >> p1 >> p2 >> p3;
-						NodePtr a = hash_point[p1];
-						NodePtr b = hash_point[p2];
-						NodePtr c = hash_point[p3];
+						NodePtr a(new Node);
+						a = hash_point[p1];
+						NodePtr b(new Node);
+						b = hash_point[p2];
+						NodePtr c(new Node);
+						c = hash_point[p3];
 
 						Plane* newplane = new Plane(pid, a, b, c);
 
