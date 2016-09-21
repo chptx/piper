@@ -31,10 +31,11 @@ namespace piper {
 			z1 = (az * tCubed) + (bz * tSquared) + (cz * t) + spline_nodess.at(0)->getCoordZ();
 			y1 = 0;
 
-			NodePtr newnode;
+			NodePtr newnode(new Node);
 			Id id = newnode->getId(); //piper id attributed to the new node
 			newnode->setCoord(x1, y1, z1);
-			NodePtr result = newnode;
+			NodePtr result(new Node);
+			result = newnode;
 
 
 
