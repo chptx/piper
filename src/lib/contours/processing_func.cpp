@@ -922,7 +922,8 @@ namespace piper {
 				data1 << c_point.size();
 				for (int i = 0; i<c_point.size(); i++)
 				{
-					NodePtr a = c_point.at(i);
+					NodePtr a(new Node);
+					a = c_point.at(i);
 					data1 << endl << num++ << " " << a->getCoordX() << " " << a->getCoordY() << " " << a->getCoordZ();
 				}
 				data1.close();
@@ -969,7 +970,7 @@ namespace piper {
 
 				iss_line >> nodeid >> x >> y >> z;
 				//data << node_id << "\t" << x << "\t" << y << "\t" << z << endl;
-				NodePtr newnode;
+				NodePtr newnode(new Node);
 				newnode->setCoord(x, y, z);
 				//newid = Node::getIdfromIdFormat(IdFormat("delaunay_mapping", nodeid));
 				//NodePtr newnode = new Node(newid, x, y, z);
