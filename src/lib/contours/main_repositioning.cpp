@@ -3096,20 +3096,20 @@ namespace piper {
 			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_distal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors thighl_distal(coord[0], coord[1], coord[2]);
-			NodePtr thighl_distal_node;
+			NodePtr thighl_distal_node(new Node);
 			thighl_distal_node->setCoord(coord[0], coord[1], coord[2]);
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "lowerleg_proximal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors tibial_prximal(coord[0], coord[1], coord[2]);
-			NodePtr tibial_prximal_node;
+			NodePtr tibial_prximal_node(new Node);
 			tibial_prximal_node->setCoord(coord[0], coord[1], coord[2]);
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_proximal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors thighl_proximal(coord[0], coord[1], coord[2]);
 			double diffx, diffy, diffz;
-			NodePtr tangent1;
+			NodePtr tangent1(new Node);
 			diffx = thighl_distal.a[0] - thighl_proximal.a[0];
 			diffy = thighl_distal.a[1] - thighl_proximal.a[1];
 			diffz = thighl_distal.a[2] - thighl_proximal.a[2];
@@ -3118,7 +3118,7 @@ namespace piper {
 			nid_content = repo.getLandmarks(fem, meta_ent, "lowerleg_distal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors tibial_distal(coord[0], coord[1], coord[2]);
-			NodePtr tangent2;
+			NodePtr tangent2(new Node);
 			diffx = tibial_distal.a[0] - tibial_prximal.a[0];
 			diffy = tibial_distal.a[0] - tibial_prximal.a[0];
 			diffz = tibial_distal.a[0] - tibial_prximal.a[0];
@@ -3812,7 +3812,8 @@ namespace piper {
 			vectors a5 = meta_ent.m_hbm_contours.Left_Knee_lower[4]->centroid;	/*!< Centroid of Fifth knee contour from femur side */
 
 			/// Parallelization of First knee contour from femur side
-			NodePtr Knee_C1_axis_a1_transformed = repo.perform_rotation(a1, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+			NodePtr Knee_C1_axis_a1_transformed(new Node);
+			Knee_C1_axis_a1_transformed = repo.perform_rotation(a1, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 			contours_parallel_axis_a = Knee_C1_axis_a1_transformed;
 			contours_parallel_axis_b = contours_parallel_axis_a + femur_flexion_axis_b - femur_flexion_axis_a;
 			angle = -(flexion_angle + 2) / 2.0*(1.0 - 4.0 / num_femur_cont_parallel);
@@ -3821,7 +3822,8 @@ namespace piper {
 			meta_ent.m_hbm_contours.Left_Knee_lower[0]->contour_points = rotated_contour;
 
 			/// Parallelization of Second knee contour from femur side
-			NodePtr Knee_C2_axis_a1_transformed = repo.perform_rotation(a2, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+			NodePtr Knee_C2_axis_a1_transformed(new Node);
+			Knee_C2_axis_a1_transformed = repo.perform_rotation(a2, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 			contours_parallel_axis_a = Knee_C2_axis_a1_transformed;
 			contours_parallel_axis_b = contours_parallel_axis_a + femur_flexion_axis_b - femur_flexion_axis_a;
 			angle = -(flexion_angle - 8) / 2.0;
@@ -3976,7 +3978,7 @@ namespace piper {
 			* New Femur Anatomical axis defined here
 			*/
 			double s, f, h;
-			NodePtr tempp;
+			NodePtr tempp(new Node);
 			/// Node a
 			s = femur_anatomical_axis_a.a[0];
 			f = femur_anatomical_axis_a.a[1];
@@ -4127,7 +4129,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
-			NodePtr femur_anatomical_axis_b_left;
+			NodePtr femur_anatomical_axis_b_left(new Node);
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
@@ -4142,7 +4144,7 @@ namespace piper {
 			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
 
 
-			NodePtr femur_anatomical_axis_a_left;
+			NodePtr femur_anatomical_axis_a_left(new Node);
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
@@ -4170,11 +4172,11 @@ namespace piper {
 			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
 			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
 
-			NodePtr tibia_anatomical_axis_b_left;
+			NodePtr tibia_anatomical_axis_b_left(new Node);
 			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
 
-			NodePtr tibia_anatomical_axis_a_left;
+			NodePtr tibia_anatomical_axis_a_left(new Node);
 			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 
