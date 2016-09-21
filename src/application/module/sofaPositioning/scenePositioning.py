@@ -173,7 +173,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         for controllerName,controller in sceneCommon.landmarkControllers.iteritems():
             print "landmark",controllerName
             target = piper.hbm.LandmarkTarget()
-            target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(controllerName)
             target.landmark = controller.landmarkName
             dofValue = dict()
@@ -191,7 +191,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         for jointName,controller in sceneCommon.jointControllers.iteritems():
             print "joint",jointName
             target = piper.hbm.JointTarget()
-            target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(jointName)
             target.joint=jointName
             dofValue = dict()
@@ -208,7 +208,8 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
             print "frameToFrame", frameToFrameName
             target = piper.hbm.FrameToFrameTarget()
-            target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
+            print "DEBUG", piper.sofa.project().model().metadata().lengthUnit()
             target.setName(frameToFrameName)
             target.frameSource = controller.frame1Name
             target.frameTarget = controller.frame2Name
@@ -229,7 +230,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         nbSavedTargets = 0
         for name, bone in sceneCommon.scene.rigids.iteritems():
             target = piper.hbm.FrameToFrameTarget()
-            target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName("W_Origin_to_B_"+name)
             target.frameSource = "W_Origin"
             target.frameTarget = "B_"+name
@@ -248,7 +249,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         nbSavedTargets = 0
         for name, joint in sceneCommon.scene.joints.iteritems():
             target = piper.hbm.JointTarget()
-            target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(name)
             target.joint=name
             dofValue = dict()
@@ -265,7 +266,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         nbSavedTargets = 0
         for landmarkName, landmark in sceneCommon.controllableLandmarks.iteritems():
             target = piper.hbm.LandmarkTarget()
-            target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(landmarkName)
             target.landmark = landmarkName
             dofValue = dict()
