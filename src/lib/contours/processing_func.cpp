@@ -244,7 +244,8 @@ namespace piper {
 			std::cout << "12" << std::endl;
 
 			for (int i = 0; i < total_points; i++){
-				NodePtr t = cmap[cont_id]->contour_points.at(i);
+				NodePtr t(new Node);
+				t = cmap[cont_id]->contour_points.at(i);
 				std::cout << t->getCoordX() << std::endl;
 				translate1(t, a, b, distance);
 			}
