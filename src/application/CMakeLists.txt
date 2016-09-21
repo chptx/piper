@@ -21,7 +21,6 @@ add_subdirectory(test)
 set(HEADER_FILES
     module/check/Check.h
     module/anthropometry/AnthropometryModule.h
-    module/anthropometry/AnthroPerso.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -44,7 +43,6 @@ set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
     module/anthropometry/AnthropometryModule.cpp
-    module/anthropometry/AnthroPerso.cpp
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp

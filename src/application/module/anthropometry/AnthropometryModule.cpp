@@ -54,7 +54,7 @@ using namespace std;
             if (index == 0)
             {
                 //Open the corresponding database file
-                QFile file(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/dataBase/Reference_ansur_withBMI.csv");
+                QFile file(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/dataBase/ANSUR/Reference_ansur_withBMI.csv");
 
                 if (!file.open(QIODevice::ReadOnly)) {
                     pInfo() << file.errorString();
@@ -103,9 +103,8 @@ using namespace std;
                 //split the line regarding commas
                 currentLine = userInputArray.at(j).split(",");
 
-                //If the current line contains a Path, we need to get rid of the "file:///" at the begining of the string paths
-                if (currentLine.contains("Parameter") || currentLine.contains("RegressionMatFilename") || 
-                    currentLine.contains("SampleMeanOnlyXMLFilename") || currentLine.contains("SampleSampledOutputXMLFilename"))
+                //If the last part of the current line contains a Path, we need to get rid of the "file:///" at the begining of the string paths
+                if (currentLine.last().contains("file:///"))
                 {
                     //Create a QUrl with the path (located after last comma on current line)
                     QUrl url(currentLine.last());
