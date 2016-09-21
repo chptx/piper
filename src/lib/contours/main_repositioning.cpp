@@ -20133,8 +20133,9 @@ namespace piper {
 
 			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
-				NodePtr vtemp;
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
+				NodePtr vtemp(new Node);
 				double loc_x = tin->getCoordX() - (init_coeff[0] * pow(tin->getCoordZ(), 3) + init_coeff[1] * pow(tin->getCoordZ(), 2) + init_coeff[2] * pow(tin->getCoordZ(), 1) + init_coeff[3]);
 				double loc_z = 0;
 				vtemp->setCoord(loc_x, tin->getCoordY(), loc_z);
@@ -20344,7 +20345,7 @@ namespace piper {
 
 			spineResult << "making t1 center as tha oeigin of frame" << std::endl;
 			FramePtr p;
-			NodePtr nodeorigin;
+			NodePtr nodeorigin(new Node);
 			double orgx = cstore.at(7)->getCoordX();
 			double orgy = cstore.at(7)->getCoordY();
 			double orgz = cstore.at(7)->getCoordZ();
@@ -20359,7 +20360,7 @@ namespace piper {
 			spineResult << "piper id of origin :  " << fem.get<Node>(orgid)->getCoordX() << std::endl;
 
 			double orgx1, orgy1, orgz1;
-			NodePtr frstdnode;
+			NodePtr frstdnode(new Node);
 			orgx1 = (orgx + a3.a[0]);
 			orgy1 = (orgy+a3.a[1]);
 			orgz1 = (orgz+a3.a[2]);
@@ -20380,7 +20381,7 @@ namespace piper {
 			spineResult << "setting second dir as angle bisector of a1 and a2" << std::endl;
 
 
-			NodePtr dir3;
+			NodePtr dir3(new Node);
  double orgx2, orgy2, orgz2;
 			orgx2 = orgx+a5.a[0];
 			orgy2 = orgy+a5.a[1];
@@ -20446,8 +20447,8 @@ namespace piper {
 
 			std::ofstream hip_result("hip_result.txt");
 			float ratio = 0;
-			NodePtr mid;              // point on spline 
-			NodePtr diff_mid;         // tangent on that spline
+			NodePtr mid(new Node);              // point on spline 
+			NodePtr diff_mid(new Node);         // tangent on that spline
 			std::vector<NodePtr> lselector, rselector;
 
 
