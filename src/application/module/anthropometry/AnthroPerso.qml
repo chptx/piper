@@ -1,4 +1,4 @@
-import QtQuick 2.5
+﻿import QtQuick 2.5
 
 import QtQuick.Dialogs 1.2
 import QtQuick.Controls 1.4
@@ -54,7 +54,6 @@ Item
                     RowLayout 
                     { 
                         Layout.row: 0
-
                         Label 
                         {
                             id: resultDirLabel
@@ -95,7 +94,6 @@ Item
                     RowLayout 
                     { 
                         Layout.row: 1
-
                         Label 
                         {
                             id: sampleDirLabel
@@ -136,7 +134,6 @@ Item
                     RowLayout 
                     {
                         Layout.row: 2
-
                         Label 
                         {
                             Layout.column: 0
@@ -546,6 +543,8 @@ Item
                     visible: false
                 } 
             }
+
+
         }
         RowLayout
         {
@@ -818,37 +817,39 @@ Item
                     {
                         Layout.row: 5
                         
-                    RowLayout
-                    {
-                        Layout.row: 8
-                        Label 
+                        RowLayout
                         {
-                            id: sampleOutputLabel
-                            Layout.column: 0
-                            text: "Sample Output type :"
-                            anchors.top: sampleInputLabel.botom
-                            anchors.topMargin: 10
-                        }
-                        ComboBox
-                        {
-                            id: sampleOutputCombo
-                            Layout.column: 1
-                            anchors.top: sampleInputLabel.botom
-                            anchors.topMargin: 10
-                            currentIndex: -10
-                            model: [ "Normal" ]
+                            Layout.row: 8
+                            Label 
+                            {
+                                id: sampleOutputLabel
+                                Layout.column: 0
+                                text: "Sample Output type :"
+                                anchors.top: sampleInputLabel.botom
+                                anchors.topMargin: 10
+                            }
+                            ComboBox
+                            {
+                                id: sampleOutputCombo
+                                Layout.column: 1
+                                anchors.top: sampleInputLabel.botom
+                                anchors.topMargin: 10
+                                currentIndex: -10
+                                model: [ "Normal" ]
+                            }
                         }
                     }
                 }   
             }
+            Button
+            {
+                id: generateData
+                tooltip: qsTr("Generate")
+                iconSource: "qrc:///icon/arrow-right.png"
+                onClicked: sendInputDataToCpp()             
+            }
         }
-        Button
-        {
-            id: generateData
-            tooltip: qsTr("Generate")
-            iconSource: "qrc:///icon/arrow-right.png"
-            onClicked: sendInputDataToCpp()             
-        }
+
         FileDialog 
         {
             id: selectResultDir
@@ -1059,5 +1060,4 @@ Item
         //Send the full array to C++
         myAnthropometryModule.generateCsvInputFileFromUserInput(userInputArray);
     }
-}
 }
