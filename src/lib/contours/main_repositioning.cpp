@@ -18204,7 +18204,8 @@ namespace piper {
 			}
 			for (auto it = radiusID.begin(); it != radiusID.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = (repo.perform_rotation(tin, angle, rd_ax2, new_rd_ax1));
 			}
 
@@ -18218,10 +18219,10 @@ namespace piper {
 
 		
 			
-			NodePtr ul_ax1;
-			NodePtr ul_ax2;
-			NodePtr rd_ax1;
-			NodePtr rd_ax2;
+			NodePtr ul_ax1(new Node);
+			NodePtr ul_ax2(new Node);
+			NodePtr rd_ax1(new Node);
+			NodePtr rd_ax2(new Node);
 			SId nid_content;
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_a);
@@ -18244,7 +18245,8 @@ namespace piper {
 				int idx1, idx2;
 				double dis1 = 1e6, dis2 = 1e6;
 				int mcount = 0;
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
 				{
 					if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
@@ -18284,7 +18286,8 @@ namespace piper {
 				int idx1;
 				double dis1 = 1e6, dis2 = 1e6;
 				int mcount = 0;
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
 				{
 					if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
@@ -18322,7 +18325,8 @@ namespace piper {
 			}
 			for (auto it = hand.begin(); it != hand.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				int flag = 0;
 				for (auto itj = skin.begin(); itj != skin.end(); itj++)
 					if (fem1.get<Node>(*itj)->getId() == tin->getId())
@@ -18333,13 +18337,15 @@ namespace piper {
 				if (flag==0)
 					tin = repo.perform_rotation(tin, angle, ul_ax2, ul_ax1);
 			}
-			NodePtr rdcopy;
+			NodePtr rdcopy(new Node);
 			Id id = rdcopy->getId(); //piper id attributed to the new node
 			rdcopy->setCoord(rd_ax1->getCoordX(), rd_ax1->getCoordY(), rd_ax1->getCoordZ());
-			NodePtr new_rd_ax1 = repo.perform_rotation(rdcopy, angle, ul_ax2, ul_ax1);
+			NodePtr new_rd_ax1(new Node);
+			new_rd_ax1 = repo.perform_rotation(rdcopy, angle, ul_ax2, ul_ax1);
 			for (auto it = radius.begin(); it != radius.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle*((vectors(tin).operator-(rd_ax2)).dot((vectors(rd_ax1).operator-(rd_ax2)).unit()) / (vectors(rd_ax1).operator-(rd_ax2)).mod()), ul_ax2, ul_ax1);
 			}
 			for (auto it = radius.begin(); it != radius.end(); it++)
@@ -18352,16 +18358,16 @@ namespace piper {
 
 		void MainRepositioning::Right_arm_flex(std::vector<hbm::NodePtr> vec_spline_new, std::string flexion_axis_1, std::string flexion_axis_2, double angle, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
 		{
-			NodePtr ax1;
-			NodePtr ax2;
+			NodePtr ax1(new Node);
+			NodePtr ax2(new Node);
 			SId nid_content;
 
 			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_1);
 			//ax1 = fem1.get<Node>(*nid_content.begin());
 			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_2);
 			//ax2 = fem1.get<Node>(*nid_content.begin());
-			ax1;
-			ax2;
+//			ax1;
+//			ax2;
 			Id id = ax1->getId(); //piper id attributed to the new node
 			double axx, axy, axz;
 			axx = 19.895;
