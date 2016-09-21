@@ -77,18 +77,21 @@ ModuleLayout {
         anchors.left: parent.left
         ModuleToolWindowButton {
             text: "\&Control"
-            sequence: "Ctrl+C"
+            shortcutChar: "C"
             toolWindow: controlToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Display"
-            sequence: "Ctrl+D"
+            shortcutChar: "D"
             toolWindow: visualizationToolWindow
         }
         TargetLoad {
             Layout.fillWidth: true
             targetLoader: sofaDeformationTargetLoader
             //TODO: remove all current targets
+        }
+        Item {
+            Layout.fillHeight: true
         }
     }
     ControlToolWindow {
