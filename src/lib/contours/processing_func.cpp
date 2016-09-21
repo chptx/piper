@@ -54,10 +54,14 @@ namespace piper {
 
 
 
-			NodePtr n0 = spline_nodess.at(0);
-			NodePtr n1 = spline_nodess.at(1);
-			NodePtr n2 = spline_nodess.at(2);
-			NodePtr n3 = spline_nodess.at(3);
+			NodePtr n0(new Node);
+			n0 = spline_nodess.at(0);
+			NodePtr n1(new Node);
+			n1 = spline_nodess.at(1);
+			NodePtr n2(new Node);
+			n2 = spline_nodess.at(2);
+			NodePtr n3(new Node);
+			n3 = spline_nodess.at(3);
 
 
 			cx = 3.0 * (spline_nodess.at(1)->getCoordX() - spline_nodess.at(0)->getCoordX());
@@ -80,10 +84,11 @@ namespace piper {
 
 
 
-			NodePtr newnode;
+			NodePtr newnode(new Node);
 			Id id = newnode->getId(); //piper id attributed to the new node
 			newnode->setCoord(x1, y1, z1);
-			NodePtr result = newnode;
+			NodePtr result(new Node);
+			result = newnode;
 
 			return result;
 
