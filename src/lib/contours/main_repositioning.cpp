@@ -19833,7 +19833,7 @@ namespace piper {
 
 			FramePtr p;
 			SId flexa;
-			NodePtr orgnode;
+			NodePtr orgnode(new Node);
 			double orgx = 0.0;
 			double orgy = 0.0;
 			double orgz = 0.0;
@@ -19841,7 +19841,7 @@ namespace piper {
 			fem1.set<Node>(orgnode);
 			Id orgid = orgnode->getId();
 
-			NodePtr frstdnode;
+			NodePtr frstdnode(new Node);
 			orgx = 0.0;
 			orgy = 1.0;
 			orgz = 0.0;
@@ -19850,7 +19850,7 @@ namespace piper {
 			orgid = frstdnode->getId();
 			p->setFirstDirection(orgid);
 
-			NodePtr dir3;
+			NodePtr dir3(new Node);
 			orgx = 0.0;
 			orgy = 0.0;
 			orgz = 1.0;
