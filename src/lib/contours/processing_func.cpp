@@ -1620,7 +1620,7 @@ namespace piper {
 
 		NodePtr ProcessingFunc::perform_translation(NodePtr p, double amt, vectors n)
 		{
-			NodePtr newp;
+			NodePtr newp(new Node);
 			double x, y, z;
 			x = p->getCoordX() + amt*n.a[0];
 			y = p->getCoordY() + amt*n.a[1];
