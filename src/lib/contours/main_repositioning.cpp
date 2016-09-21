@@ -18378,7 +18378,7 @@ namespace piper {
 			ax2->setCoord(axx,axy,axz);
 
 
-			NodePtr temp1;
+			NodePtr temp1(new Node);
 			axx = -30.693;
 			axy = 0;
 			axz = -208.732;
