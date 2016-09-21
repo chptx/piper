@@ -18738,8 +18738,9 @@ namespace piper {
 
 			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
-				NodePtr vtemp;
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
+				NodePtr vtemp(new Node);
 				double loc_x = tin->getCoordX() - (init_coeff[0] * pow(tin->getCoordZ(), 3) + init_coeff[1] * pow(tin->getCoordZ(), 2) + init_coeff[2] * pow(tin->getCoordZ(), 1) + init_coeff[3]);
 				double loc_z = 0;
 				vtemp->setCoord(loc_x, tin->getCoordY(), loc_z);
@@ -18886,9 +18887,10 @@ namespace piper {
 			double low_dis = 0;
 			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				double dis = 1e6;
-				NodePtr mini;
+				NodePtr mini(new Node);
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<head.size(); i++)
 				{
