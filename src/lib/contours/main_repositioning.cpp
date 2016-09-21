@@ -2203,7 +2203,8 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2216,7 +2217,8 @@ namespace piper {
 
 			tibia << "*NODE";
 			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a = *it;
+				NodePtr a(new Node);
+				a = *it;
 				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
 			}
 			tibia << std::endl << "*END";
@@ -2305,7 +2307,8 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2318,7 +2321,8 @@ namespace piper {
 
 			tibia << "*NODE";
 			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a = *it;
+				NodePtr a(new Node);
+				a = *it;
 				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
 			}
 			tibia << std::endl << "*END";
