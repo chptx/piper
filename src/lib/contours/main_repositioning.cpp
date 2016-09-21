@@ -4460,29 +4460,38 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
+			std::cout << std::endl << "femur flex calculation";
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			double cdx = fem.get<Node>(*nid_content.begin())->getCoordX();
+			std::cout << std::endl << "getCoordX working" << std::endl;
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
+			std::cout << "1" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
+			std::cout << "2" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_a(coord[0], coord[1], coord[2]);
+			std::cout << "3" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
+			std::cout << "4" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
+			std::cout << "5" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
+			std::cout << "6" << std::endl;
 
 
 			double diffx, diffy, diffz;
@@ -4496,25 +4505,37 @@ namespace piper {
 			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_distal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
+			std::cout << "7" << std::endl;
 
-			NodePtr femur_anatomical_axis_b_left;
+			Node* femur_anatomical_axis_b_leftptr = new Node;
+			NodePtr femur_anatomical_axis_b_left(femur_anatomical_axis_b_leftptr);	//		NodePtr femur_anatomical_axis_b_left;
+			std::cout << "A" << std::endl;
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
+			std::cout << "b" << std::endl;
+			std::cout << femur_anatomical_axis_b.a[0] << "   " << femur_anatomical_axis_b.a[1] << "  "  << femur_anatomical_axis_b.a[2] << std::endl;
+			
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
+			std::cout << "8" << std::endl;
 
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_proximal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
+			std::cout << "9" << std::endl;
 
 
 			diffx = femur_anatomical_axis_b.a[0] - femur_anatomical_axis_a.a[0];
 			diffx = femur_anatomical_axis_b.a[1] - femur_anatomical_axis_a.a[1];
 			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
 
+			Node* femur_anatomical_axis_a_leftptr = new Node;
+			NodePtr femur_anatomical_axis_a_left(femur_anatomical_axis_a_leftptr);
+			std::cout << "10" << std::endl;
 
-			NodePtr femur_anatomical_axis_a_left;
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
+			std::cout << "11" << std::endl;
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
+			std::cout << "12" << std::endl;
 			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
 
 
@@ -4536,12 +4557,13 @@ namespace piper {
 			diffx = tibia_anatomical_axis_a.a[1] - tibia_anatomical_axis_b.a[1];
 			diffx = tibia_anatomical_axis_a.a[2] - tibia_anatomical_axis_b.a[2];
 
-
-			NodePtr tibia_anatomical_axis_b_left;
+			Node* tibia_anatomical_axis_b_leftptr = new Node();
+			NodePtr tibia_anatomical_axis_b_left(tibia_anatomical_axis_b_leftptr);
 			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
 
-			NodePtr tibia_anatomical_axis_a_left;
+			Node* tibia_anatomical_axis_a_leftptr = new Node();
+			NodePtr tibia_anatomical_axis_a_left(tibia_anatomical_axis_a_leftptr);
 			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 
