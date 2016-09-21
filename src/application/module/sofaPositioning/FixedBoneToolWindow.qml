@@ -4,6 +4,10 @@ import QtQml.Models 2.2
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.0
 
+import SofaScene 1.0
+import SofaApplication 1.0
+import SofaInteractors 1.0
+
 import Piper 1.0
 import AnatomicTreeModel 1.0
 import AnatomyDB 1.0
@@ -12,18 +16,65 @@ ModuleToolWindow {
     id: root
     title: "Fixed bones"
 
+    property Action interactor: Action {
+        checkable: true
+        checked: false
+        iconSource: "qrc:/icon/cursor.png"
+        text: "B"
+        tooltip: "Fixed bone interactor"
+        exclusiveGroup: interactorExclusiveGroup
+        onToggled: {
+            if (checked)
+                SofaApplication.interactorComponent = selectFixBone;
+        }
+    }
+
+    property Component selectFixBone: UserInteractor_MoveCamera {
+        hoverEnabled: true
+
+        function init() {
+            moveCamera_init();
+
+            addMousePressedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
+                var selectable = sofaViewer.pickObjectWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["bone"]);
+                if(selectable && selectable.sofaComponent) {
+                    var pathNameSplit = selectable.sofaComponent.getPathName().split("/");
+                    root.toggleBoneFixed(pathNameSplit[2]);
+                }
+            });
+
+        }
+
+    }
+
     function init() {
         entityTreeModel.updateEntityList();
     }
 
-    function setBoneFixed(boneName) {
-        var index = fixedBonesView.fixedBonesArray.indexOf(boneName)
-        if (index===-1) {
-            context.logWarning("Fixed bone target ignored: "+boneName);
+
+    function _setBoneFixed(boneName, toggle) { // [TL] looks like qml javascript does not support default argument value
+        var index = entityTreeModel.model.findIndex(boneName);
+        if (0 === index.length) {
+            context.logWarning("Fixed bone controller: unknown bone: "+boneName+" - ignored");
             return false;
         }
-        fixedBonesView.selection.select(index);
+        if (1 < index.length) {
+            context.logWarning("Fixed bone controller: several bones with name: "+boneName+" - ignored");
+            return false;
+        }
+        if (toggle)
+            fixedBonesView.selection.select(index[0], ItemSelectionModel.Toggle);
+        else
+            fixedBonesView.selection.select(index[0]);
         return true;
+    }
+
+    function setBoneFixed(boneName) {
+        return _setBoneFixed(boneName, false);
+    }
+
+    function toggleBoneFixed(boneName) {
+        return _setBoneFixed(boneName, true);
     }
 
     Component.onCompleted: setCurrentWindowSizeMinimum()

@@ -114,6 +114,9 @@ ModuleLayout {
                     action: cameraInteractor
                 }
                 MouseInteractorToolButton {
+                    action: fixedBoneToolWindow.interactor
+                }
+                MouseInteractorToolButton {
                     action: landmarkToolWindow.interactor
                 }
 //                MouseInteractorToolButton {

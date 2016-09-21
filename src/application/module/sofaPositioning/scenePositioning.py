@@ -129,6 +129,7 @@ def createSceneAndController(rootNode):
             boneNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     sceneCommon.addVisualStyle()
+    sceneCommon.setBoneVisualTag()
     sceneCommon.addAnatomicalFrames()
     sceneCommon.addLandmarks()
     sceneCommon.addControllableFrameBones()

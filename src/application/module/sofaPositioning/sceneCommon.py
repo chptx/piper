@@ -84,12 +84,10 @@ def addVisualStyle():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
 
 def addLandmarks():
-    # TODO take care of landmark attached to non rigid entities
     for (name,landmark) in piper.sofa.project().model().metadata().landmarks().iteritems():
         entity = None
         if piper.anatomyDB.exists(name) and piper.anatomyDB.isLandmark(name):
             entity = findLandmarkRigid(name)
-
         mappedPoint=None
         if entity is None:
             # default is to attach the landmark to the flesh
@@ -105,6 +103,11 @@ def addLandmarks():
         mappedPoint.dofs.showColor = SofaPython.Tools.listToStr(scene.param.showLandmarkColor)
         mappedPoint.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showLandmarkScale)
         controllableLandmarks[name] = mappedPoint
+
+def setBoneVisualTag():
+    for boneSolid in scene.model.getSolidsByTags({"bone"}):
+        for visual in scene.rigids[boneSolid.id].visuals.itervalues():
+            visual.model.tags = "bone"
 
 def addControllableFrameBones():
     """ add bones inertia frame as controllableFrames """
