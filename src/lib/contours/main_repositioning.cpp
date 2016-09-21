@@ -19490,15 +19490,17 @@ namespace piper {
 
 			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				smaxz = max(tin->getCoordZ(), smaxz);
 				sminz = min(tin->getCoordZ(), sminz);
 			}
 			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				double dis = 1e6;
-				NodePtr mini;
+				NodePtr mini(new Node);
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<smaller.size(); i++)
 				{
