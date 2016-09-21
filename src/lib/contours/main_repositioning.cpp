@@ -19054,7 +19054,7 @@ namespace piper {
 				NodePtr tin(new Node);
 				tin = fem1.get<Node>(*(skin.begin()));
 				double dis = 1e6;
-				NodePtr mini;
+				NodePtr mini(new Node);
 				mini->setCoord(dis, dis, dis);
 				if (abs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
 				{
@@ -19067,7 +19067,8 @@ namespace piper {
 			}
 			for (int i = 0; i < head.size(); i++)
 			{
-				NodePtr tin = fem1.get<Node>(*(skin.begin()));
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*(skin.begin()));
 				if (abs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<low_dis / 13)
 				{
 					smaller.push_back(head[i]);
@@ -19077,9 +19078,10 @@ namespace piper {
 
 			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				double dis = 1e6;
-				NodePtr mini;
+				NodePtr mini(new Node);
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<smaller.size(); i++)
 				{
