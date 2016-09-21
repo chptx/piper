@@ -20610,7 +20610,8 @@ namespace piper {
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
 			{
-				NodePtr a = fem1.get<Node>(*iter);
+				NodePtr a(new Node);
+				a = fem1.get<Node>(*iter);
 				int leftcount = 0;
 				int rightcount = 0;
 				for (int m = 0; m<rselectro_org.size(); m++)
@@ -20621,7 +20622,7 @@ namespace piper {
 						if (rselectro_org[m]->getId() == a->getId())
 						{
 							rightcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pright.push_back(*newnode);
@@ -20637,7 +20638,7 @@ namespace piper {
 						if (lselector_org[m]->getId() == a->getId())
 						{
 							leftcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pleft.push_back(*newnode);
@@ -20710,7 +20711,8 @@ namespace piper {
 
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr it = hipn.at(i);
+				NodePtr it(new Node);
+				it = hipn.at(i);
 				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
@@ -20726,7 +20728,8 @@ namespace piper {
 			hip_result << "plane_disr" << plane_disr << std::endl;
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr it = hipn.at(i);
+				NodePtr it(new Node);
+				it = hipn.at(i);
 				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
@@ -20747,7 +20750,8 @@ namespace piper {
 			//tempnode4 for right leg
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr m = hipn.at(i);
+				NodePtr m(new Node);
+				m = hipn.at(i);
 				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
@@ -20774,7 +20778,8 @@ namespace piper {
 
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr m = hipn.at(i);
+				NodePtr m(new Node);
+				m = hipn.at(i);
 				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
@@ -20951,7 +20956,8 @@ namespace piper {
 
 
 
-				NodePtr a = hipn.at(i);
+				NodePtr a(new Node);
+				a = hipn.at(i);
 
 				if (hipn.at(i)->getCoordY()>0){
 					a = repo.perform_rotation(a, (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
@@ -21020,8 +21026,8 @@ namespace piper {
 
 			std::ofstream hip_result("hip_result.txt");
 			float ratio = 0;
-			NodePtr mid;              // point on spline 
-			NodePtr diff_mid;         // tangent on that spline
+			NodePtr mid(new Node);              // point on spline 
+			NodePtr diff_mid(new Node);         // tangent on that spline
 			std::vector<NodePtr> lselector, rselector;
 
 
