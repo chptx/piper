@@ -18385,34 +18385,35 @@ namespace piper {
 			temp1->setCoord(axx, axy, axz);
 			vec_spline_new.push_back(temp1);
 
-			NodePtr temp2;
+			NodePtr temp2(new Node);
 			axx = 4.4854;
 			axy = 0;
 			axz = -180.923;
 			temp2->setCoord(axx, axy, axz);
 			vec_spline_new.push_back(temp2);
 
-			NodePtr temp3;
+			NodePtr temp3(new Node);
 			axx = 28.108;
 			axy = 0;
 			axz = -180.492;
 			temp3->setCoord(axx, axy, axz);
 			vec_spline_new.push_back(temp3);
 
-			NodePtr temp4;
+			NodePtr temp4(new Node);
 			axx = 73.919;
 			axy = 0;
 			axz = -202.80;
 			temp4->setCoord(axx, axy, axz);
 			vec_spline_new.push_back(temp4);
 			double ratio = 0;
-			NodePtr mid;
-			NodePtr diff_mid;
+			NodePtr mid(new Node);
+			NodePtr diff_mid(new Node);
 			//mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
 			//diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new, ratio, k);
 			for (auto it = radius.begin(); it != radius.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				int flag = 0;
 				for (auto itj = skin.begin(); itj != skin.end(); itj++)
 					if (fem1.get<Node>(*itj)->getId() == tin->getId())
@@ -18425,7 +18426,8 @@ namespace piper {
 			}
 			for (auto it = hand.begin(); it != hand.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				int flag = 0;
 				for (auto itj = skin.begin(); itj != skin.end(); itj++)
 					if (fem1.get<Node>(*itj)->getId() == tin->getId())
@@ -18438,7 +18440,8 @@ namespace piper {
 			}
 			for (auto it = ulna.begin(); it != ulna.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				int flag = 0;
 				for (auto itj = skin.begin(); itj != skin.end(); itj++)
 					if (fem1.get<Node>(*itj)->getId() == tin->getId())
@@ -18456,7 +18459,8 @@ namespace piper {
 				if (count % 300 == 0)
 					std::cout << count << endl;
 				count++;
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				double zstore = tin->getCoordY();
 				double pz = 0;
 				tin->setCoord(tin->getCoordX(), pz, tin->getCoordZ());
@@ -18481,7 +18485,8 @@ namespace piper {
 			cout << "LEaving Skin\n";
 			for (auto it = humerus.begin(); it != humerus.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				double zstore = tin->getCoordY();
 				double pz = 0;
 				tin->setCoord(tin->getCoordX(), pz, tin->getCoordZ());
