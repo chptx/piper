@@ -272,6 +272,33 @@ QList<QVariant> TreeModel::getLeafIndexes(const QModelIndex &parent) const
     return indexes;
 }
 
+void TreeModel::_findIndex(const QModelIndex &parentItemIndex, TreeItem* parentItem, QVariant data, int role, QList<QVariant>& indexes)
+{
+    int count = parentItem->childCount();
+    for (int i = 0; i < count; ++i) {
+        QModelIndex childIndex = index(i, 0, parentItemIndex);
+        TreeItem* childItem = parentItem->child(i);
+        if (parentItem->child(i)->data(role) == data)
+            indexes.append(childIndex);
+        int childCount = childItem->childCount();
+        for (int j = 0; j < childCount; ++j)
+            _findIndex(childIndex, childItem, data, role, indexes);
+    }
+}
+
+QList<QVariant> TreeModel::findIndex(QVariant data, int role, const QModelIndex &parent)
+{
+    QList<QVariant> indexes;
+    TreeItem* rootItem;
+    if (!parent.isValid())
+        rootItem = this->rootItem;
+    else
+        rootItem = static_cast<TreeItem*>(parent.internalPointer());
+
+    _findIndex(parent, rootItem, data, role, indexes);
+    return indexes;
+}
+
 QList<QVariant> TreeModel::getAllIndexes() const
 {
     return getChildrenIndexes();
