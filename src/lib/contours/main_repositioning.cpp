@@ -17154,7 +17154,7 @@ namespace piper {
 					dist_op << j << "   " << i << "   " << distance << endl;
 					if (abs(distance) > -10 && distance <= 0){
 						dist_op << "selected   :" << distance << endl;
-						NodePtr newnode;
+						NodePtr newnode(new Node);
 						double projx, projy, projz;
 						projx = leg_skin_nodes.at(i)->getCoordX() - distance*abs(wunit(0, 0));
 						projy = leg_skin_nodes.at(i)->getCoordY() - distance*abs(wunit(1, 0));
@@ -17222,10 +17222,10 @@ namespace piper {
 
 
 			double  A1, B1, C1, x1, y1, z1, magN, magU;
-			NodePtr centroid;
-			NodePtr  n1;
-			NodePtr  n2;
-			NodePtr  n3;
+			NodePtr centroid(new Node);
+			NodePtr  n1(new Node);
+			NodePtr  n2(new Node);
+			NodePtr  n3(new Node);
 
 			A1 = xuderv;
 			B1 = yuderv;
@@ -17331,10 +17331,10 @@ namespace piper {
 			/*	for (int l = 0; l < circle_contour.size(); l++){
 
 			double  A1, B1, C1, x1, y1, z1, magN, magU;
-			NodePtr centroid;
-			NodePtr  n1;
-			NodePtr  n2;
-			NodePtr  n3;
+			NodePtr centroid(new Node);
+			NodePtr  n1(new Node);
+			NodePtr  n2(new Node);
+			NodePtr  n3(new Node);
 			centroid = circle_contour.at(l)->centre;
 
 			int pid = circle_contour.at(l)->planeid;
@@ -17376,7 +17376,7 @@ namespace piper {
 			x = B1*z1 - C1*y1;
 			y = C1*x1 - A1*z1;
 			z = A1*y1 - B1*x1;
-			NodePtr n;
+			NodePtr n(new Node);
 			double nx, ny, nz;
 
 			nx = (R1*cos(i*PI / 180)*x1) + (R2*sin(i*PI / 180)*x) + centroid->getCoordX();
@@ -17917,10 +17917,10 @@ namespace piper {
 
 
 
-			NodePtr ul_ax1;
-			NodePtr ul_ax2;
-			NodePtr rd_ax1;
-			NodePtr rd_ax2;
+			NodePtr ul_ax1(new Node);
+			NodePtr ul_ax2(new Node);
+			NodePtr rd_ax1(new Node);
+			NodePtr rd_ax2(new Node);
 			SId nid_content;
 
 			std::string radius_axis_a = "radius_axis_a_right";
@@ -17957,7 +17957,8 @@ namespace piper {
 			int idx1, idx2;
 			double dis1 = 1e6, dis2 = 1e6;
 			int mcount = 0;
-			NodePtr tin = fem1.get<Node>(*it);
+			NodePtr tin(new Node);
+			tin = fem1.get<Node>(*it);
 			for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
 			{
 			if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
@@ -17996,7 +17997,8 @@ namespace piper {
 				int idx1;
 				double dis1 = 1e6, dis2 = 1e6;
 				int mcount = 0;
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
 				{
 					if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
@@ -18033,22 +18035,26 @@ namespace piper {
 			}
 			for (auto it = handID.begin(); it != handID.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle, ul_ax2, ul_ax1);
 			}
 			
-			NodePtr rdcopy;
+			NodePtr rdcopy(new Node);
 			Id id = rdcopy->getId(); //piper id attributed to the new node
 			rdcopy->setCoord(rd_ax1->getCoordX(), rd_ax1->getCoordY(), rd_ax1->getCoordZ());
-			NodePtr new_rd_ax1 = repo.perform_rotation(rdcopy, angle, ul_ax2, ul_ax1);
+			NodePtr new_rd_ax1(new Node);
+			new_rd_ax1	= repo.perform_rotation(rdcopy, angle, ul_ax2, ul_ax1);
 			for (auto it = radiusID.begin(); it != radiusID.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle*((vectors(tin).operator-(rd_ax2)).dot((vectors(rd_ax1).operator-(rd_ax2)).unit()) / (vectors(rd_ax1).operator-(rd_ax2)).mod()), ul_ax2, ul_ax1);
 			}
 			for (auto it = radiusID.begin(); it != radiusID.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = (repo.perform_rotation(tin, angle, rd_ax2, new_rd_ax1));
 			}
 
