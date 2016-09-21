@@ -4926,7 +4926,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
-			NodePtr femur_anatomical_axis_b_left;
+			NodePtr femur_anatomical_axis_b_left(new Node);
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
@@ -4941,7 +4941,7 @@ namespace piper {
 			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
 
 
-			NodePtr femur_anatomical_axis_a_left;
+			NodePtr femur_anatomical_axis_a_left(new Node);
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
@@ -4966,11 +4966,11 @@ namespace piper {
 			diffx = tibia_anatomical_axis_a.a[2] - tibia_anatomical_axis_b.a[2];
 
 
-			NodePtr tibia_anatomical_axis_b_left;
+			NodePtr tibia_anatomical_axis_b_left(new Node);
 			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
 
-			NodePtr tibia_anatomical_axis_a_left;
+			NodePtr tibia_anatomical_axis_a_left(new Node);
 			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 
@@ -5257,16 +5257,16 @@ namespace piper {
 
 		void MainRepositioning::RightElbowBoneRepos(double angle, FEModel& fem1 , hbm::FEModel const& fem, Metadata& meta_ent){
 
-			NodePtr ax1;
-			NodePtr ax2;
+			NodePtr ax1(new Node);
+			NodePtr ax2(new Node);
 			SId nid_content;
 
 			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_1);
 			//ax1 = fem1.get<Node>(*nid_content.begin());
 			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_2);
 			//ax2 = fem1.get<Node>(*nid_content.begin());
-			ax1;
-			ax2;
+//			ax1;
+//			ax2;
 			Id id = ax1->getId(); //piper id attributed to the new node
 			double axx, axy, axz;
 			axx = 19.895;
@@ -5290,19 +5290,22 @@ namespace piper {
 			std::cout << "radius size " << radius.size() << std::endl;
 			for (auto it = radius.begin(); it != radius.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle, ax1, ax2);
 			}
 			for (auto it = hand.begin(); it != hand.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle, ax1, ax2);
 			}
 			
 			std::cout << "ulna size" << ulna.size() << std::endl;
 			for (auto it = ulna.begin(); it != ulna.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle, ax1, ax2);
 			}
 
@@ -5362,7 +5365,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
-			NodePtr femur_anatomical_axis_b_left;
+			NodePtr femur_anatomical_axis_b_left(new Node);
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
@@ -5377,7 +5380,7 @@ namespace piper {
 			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
 
 
-			NodePtr femur_anatomical_axis_a_left;
+			NodePtr femur_anatomical_axis_a_left(new Node);
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
@@ -5405,11 +5408,11 @@ namespace piper {
 			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
 			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
 
-			NodePtr tibia_anatomical_axis_b_left;
+			NodePtr tibia_anatomical_axis_b_left(new Node);
 			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
 
-			NodePtr tibia_anatomical_axis_a_left;
+			NodePtr tibia_anatomical_axis_a_left(new Node);
 			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 
@@ -5774,16 +5777,16 @@ namespace piper {
 
 		void MainRepositioning::LeftElbowBoneRepos(double angle, FEModel& fem1, hbm::FEModel const& fem, Metadata& meta_ent){
 
-			NodePtr ax1;
-			NodePtr ax2;
+			NodePtr ax1(new Node);
+			NodePtr ax2(new Node);
 			SId nid_content;
 
 			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_1);
 			//ax1 = fem1.get<Node>(*nid_content.begin());
 			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_2);
 			//ax2 = fem1.get<Node>(*nid_content.begin());
-			ax1;
-			ax2;
+//			ax1;
+//			ax2;
 			Id id = ax1->getId(); //piper id attributed to the new node
 			double axx, axy, axz;
 			axx = 19.895;
@@ -5807,19 +5810,22 @@ namespace piper {
 			std::cout << "radius size " << radius.size() << std::endl;
 			for (auto it = radius.begin(); it != radius.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle, ax1, ax2);
 			}
 			for (auto it = hand.begin(); it != hand.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle, ax1, ax2);
 			}
 
 			std::cout << "ulna size" << ulna.size() << std::endl;
 			for (auto it = ulna.begin(); it != ulna.end(); it++)
 			{
-				NodePtr tin = fem1.get<Node>(*it);
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle, ax1, ax2);
 			}
 
@@ -5879,7 +5885,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
-			NodePtr femur_anatomical_axis_b_left;
+			NodePtr femur_anatomical_axis_b_left(new Node);
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
@@ -5894,7 +5900,7 @@ namespace piper {
 			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
 
 
-			NodePtr femur_anatomical_axis_a_left;
+			NodePtr femur_anatomical_axis_a_left(new Node);
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
@@ -5922,11 +5928,11 @@ namespace piper {
 			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
 			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
 
-			NodePtr tibia_anatomical_axis_b_left;
+			NodePtr tibia_anatomical_axis_b_left(new Node);
 			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
 
-			NodePtr tibia_anatomical_axis_a_left;
+			NodePtr tibia_anatomical_axis_a_left(new Node);
 			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 
@@ -6459,7 +6465,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
-			NodePtr femur_anatomical_axis_b_left;
+			NodePtr femur_anatomical_axis_b_left(new Node);
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
@@ -6474,7 +6480,7 @@ namespace piper {
 			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
 
 
-			NodePtr femur_anatomical_axis_a_left;
+			NodePtr femur_anatomical_axis_a_left(new Node);
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
@@ -6502,11 +6508,11 @@ namespace piper {
 			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
 			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
 
-			NodePtr tibia_anatomical_axis_b_left;
+			NodePtr tibia_anatomical_axis_b_left(new Node);
 			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
 
-			NodePtr tibia_anatomical_axis_a_left;
+			NodePtr tibia_anatomical_axis_a_left(new Node);
 			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 
@@ -7043,7 +7049,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
-			NodePtr femur_anatomical_axis_b_left;
+			NodePtr femur_anatomical_axis_b_left(new Node);
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
@@ -7058,7 +7064,7 @@ namespace piper {
 			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
 
 
-			NodePtr femur_anatomical_axis_a_left;
+			NodePtr femur_anatomical_axis_a_left(new Node);
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
@@ -7086,11 +7092,11 @@ namespace piper {
 			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
 			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
 
-			NodePtr tibia_anatomical_axis_b_left;
+			NodePtr tibia_anatomical_axis_b_left(new Node);
 			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
 
-			NodePtr tibia_anatomical_axis_a_left;
+			NodePtr tibia_anatomical_axis_a_left(new Node);
 			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 
@@ -7493,10 +7499,10 @@ namespace piper {
 			std::string ulna_axis_b = "ulna_axis_b_right";
 
 
-			NodePtr ul_ax1;
-			NodePtr ul_ax2;
-			NodePtr rd_ax1;
-			NodePtr rd_ax2;
+			NodePtr ul_ax1(new Node);
+			NodePtr ul_ax2(new Node);
+			NodePtr rd_ax1(new Node);
+			NodePtr rd_ax2(new Node);
 			SId nid_content;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, radius_axis_a);
@@ -7654,7 +7660,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
-			NodePtr femur_anatomical_axis_b_left;
+			NodePtr femur_anatomical_axis_b_left(new Node);
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
@@ -7669,7 +7675,7 @@ namespace piper {
 			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
 
 
-			NodePtr femur_anatomical_axis_a_left;
+			NodePtr femur_anatomical_axis_a_left(new Node);
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
@@ -7697,11 +7703,11 @@ namespace piper {
 			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
 			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
 
-			NodePtr tibia_anatomical_axis_b_left;
+			NodePtr tibia_anatomical_axis_b_left(new Node);
 			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
 
-			NodePtr tibia_anatomical_axis_a_left;
+			NodePtr tibia_anatomical_axis_a_left(new Node);
 			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 
@@ -8075,10 +8081,10 @@ namespace piper {
 			std::string ulna_axis_b = "ulna_axis_b_left";
 
 
-			NodePtr ul_ax1;
-			NodePtr ul_ax2;
-			NodePtr rd_ax1;
-			NodePtr rd_ax2;
+			NodePtr ul_ax1(new Node);
+			NodePtr ul_ax2(new Node);
+			NodePtr rd_ax1(new Node);
+			NodePtr rd_ax2(new Node);
 			SId nid_content;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, radius_axis_a);
@@ -8236,7 +8242,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
-			NodePtr femur_anatomical_axis_b_left;
+			NodePtr femur_anatomical_axis_b_left(new Node);
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
@@ -8251,7 +8257,7 @@ namespace piper {
 			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
 
 
-			NodePtr femur_anatomical_axis_a_left;
+			NodePtr femur_anatomical_axis_a_left(new Node);
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
@@ -8279,11 +8285,11 @@ namespace piper {
 			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
 			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
 
-			NodePtr tibia_anatomical_axis_b_left;
+			NodePtr tibia_anatomical_axis_b_left(new Node);
 			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
 
-			NodePtr tibia_anatomical_axis_a_left;
+			NodePtr tibia_anatomical_axis_a_left(new Node);
 			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
 
@@ -9468,7 +9474,7 @@ namespace piper {
 			//cubicPart not used here
 
 			SId t1_cent = contHbm.getLandmarkNodeids(fem1, meta_ent, "t1_cent");
-			NodePtr t1node;
+			NodePtr t1node(new Node);
 			for (auto it = t1_cent.begin(); it != t1_cent.end(); it++)
 			{
 				t1node = fem1.get<Node>(*it);
@@ -10001,7 +10007,8 @@ namespace piper {
 			std::cout << "d" << std::endl;
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -10015,7 +10022,8 @@ namespace piper {
 
 			tibia << "*NODE";
 			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a = *it;
+				NodePtr a(new Node);
+				a = *it;
 				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
 			}
 			tibia << std::endl << "*END";
@@ -10075,7 +10083,8 @@ namespace piper {
 			std::cout << "d" << std::endl;
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -10089,7 +10098,8 @@ namespace piper {
 
 			tibia << "*NODE";
 			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a = *it;
+				NodePtr a(new Node);
+				a = *it;
 				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
 			}
 			tibia << std::endl << "*END";
@@ -10149,7 +10159,8 @@ namespace piper {
 			std::cout << "d" << std::endl;
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -10163,7 +10174,8 @@ namespace piper {
 
 			tibia << "*NODE";
 			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a = *it;
+				NodePtr a(new Node);
+				a = *it;
 				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
 			}
 			tibia << std::endl << "*END";
@@ -10835,7 +10847,8 @@ namespace piper {
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p = fem1.get<Node>(vec_point.at(i).point_id);
+				NodePtr p(new Node);
+				p = fem1.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -10848,7 +10861,8 @@ namespace piper {
 
 			tibia << "*NODE";
 			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a = *it;
+				NodePtr a(new Node);
+				a = *it;
 				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
 			}
 			tibia << std::endl << "*END";
@@ -11464,8 +11478,8 @@ namespace piper {
 		void MainRepositioning::Left_Hip_Repositioning(double angle, std::vector<hbm::NodePtr> vec_spline_new, set<hbm::Id> sidnodes, set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
 
 			float ratio = 0;
-			NodePtr mid;              // point on spline 
-			NodePtr diff_mid;         // tangent on that spline
+			NodePtr mid(new Node);              // point on spline 
+			NodePtr diff_mid(new Node);         // tangent on that spline
 			std::vector<NodePtr> lselector, rselector;
 
 
@@ -11534,7 +11548,7 @@ namespace piper {
 			ya = -121.11000;
 			za = -113.40199;
 
-			NodePtr newnode;
+			NodePtr newnode(new Node);
 			Id id = newnode->getId(); //piper id attributed to the new node
 			newnode->setCoord(xa, ya, za);
 			Node legnode = *newnode;
@@ -11545,7 +11559,7 @@ namespace piper {
 			/*				xa = 132.28099;
 			ya = -82.867203;
 			za = 85.281319;
-			NodePtr newnode;
+			NodePtr newnode(new Node);
 			Id id = newnode->getId(); //piper id attributed to the new node
 			newnode->setCoord(xa, ya, za);
 			legnode = *newnode;
@@ -11618,7 +11632,8 @@ namespace piper {
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
 			{
-				NodePtr a = fem1.get<Node>(*iter);
+				NodePtr a(new Node);
+				a = fem1.get<Node>(*iter);
 				int leftcount = 0;
 				int rightcount = 0;
 				for (int m = 0; m<rselector.size(); m++)
@@ -11629,7 +11644,7 @@ namespace piper {
 						if (rselector[m]->getId() == a->getId())
 						{
 							rightcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pright.push_back(*newnode);
@@ -11645,7 +11660,7 @@ namespace piper {
 						if (lselector[m]->getId() == a->getId())
 						{
 							leftcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pleft.push_back(*newnode);
@@ -11702,12 +11717,14 @@ namespace piper {
 
 			for (auto iter = sidnodes2.begin(); iter != sidnodes2.end(); iter++)
 			{
-				NodePtr it = fem1.get<Node>(*iter);
+				NodePtr it(new Node);
+				it = fem1.get<Node>(*iter);
 				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 			for (auto iter = sidnodes2.begin(); iter != sidnodes2.end(); iter++)
 			{
-				NodePtr it = fem1.get<Node>(*iter);
+				NodePtr it(new Node);
+				it = fem1.get<Node>(*iter);
 				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 			set<Id> tempnodes3, tempnodes4;
@@ -11715,7 +11732,8 @@ namespace piper {
 			//tempnode4 for right leg
 			for (auto iter = sidnodes2.begin(); iter != sidnodes2.end(); iter++)
 			{
-				NodePtr m = fem1.get<Node>(*iter);
+				NodePtr m(new Node);
+				m = fem1.get<Node>(*iter);
 				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.1*plane_disl)
 				{
 					tempnodes3.insert(*iter);
@@ -11723,7 +11741,8 @@ namespace piper {
 			}
 			for (auto iter = sidnodes2.begin(); iter != sidnodes2.end(); iter++)
 			{
-				NodePtr m = fem1.get<Node>(*iter);
+				NodePtr m(new Node);
+				m = fem1.get<Node>(*iter);
 				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.1*plane_disr)
 				{
 					tempnodes4.insert(*iter);
@@ -11735,7 +11754,8 @@ namespace piper {
 				double dis = 1000000000;
 				for (auto iter = tempnodes3.begin(); iter != tempnodes3.end(); iter++)
 				{
-					NodePtr m = fem1.get<Node>(*iter);
+					NodePtr m(new Node);
+					m = fem1.get<Node>(*iter);
 					double vx, vy, vz, vx1, vy1, vz1;
 					vx = m->getCoordX();
 					vy = m->getCoordY();
@@ -11791,7 +11811,8 @@ namespace piper {
 				double xcord, ycord, zcord;
 				for (auto iter = tempnodes4.begin(); iter != tempnodes4.end(); iter++)
 				{
-					NodePtr n = fem1.get<Node>(*iter);
+					NodePtr n(new Node);
+					n = fem1.get<Node>(*iter);
 					double vx, vy, vz, vx1, vy1, vz1;
 					vx = n->getCoordX();
 					vy = n->getCoordY();
@@ -11869,7 +11890,8 @@ namespace piper {
 
 
 
-				NodePtr a = fem1.get<Node>(*iter);
+				NodePtr a(new Node);
+				a = fem1.get<Node>(*iter);
 
 				int flaggy = 0;
 				for (int m = 0; m<rselector.size(); m++)
@@ -11916,8 +11938,8 @@ namespace piper {
 		void MainRepositioning::HipContourRepos(double angle, std::vector<hbm::NodePtr> vec_spline_new, set<hbm::Id> sidnodes, set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
 
 			float ratio = 0;
-			NodePtr mid;              // point on spline 
-			NodePtr diff_mid;         // tangent on that spline
+			NodePtr mid(new Node);              // point on spline 
+			NodePtr diff_mid(new Node);         // tangent on that spline
 			std::vector<NodePtr> lselector, rselector;
 
 
@@ -11985,7 +12007,8 @@ namespace piper {
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
 			{
-				NodePtr a = fem1.get<Node>(*iter);
+				NodePtr a(new Node);
+				a = fem1.get<Node>(*iter);
 				int leftcount = 0;
 				int rightcount = 0;
 				for (int m = 0; m<rselector.size(); m++)
@@ -11996,7 +12019,7 @@ namespace piper {
 						if (rselector[m]->getId() == a->getId())
 						{
 							rightcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pright.push_back(*newnode);
@@ -12012,7 +12035,7 @@ namespace piper {
 						if (lselector[m]->getId() == a->getId())
 						{
 							leftcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pleft.push_back(*newnode);
@@ -12056,7 +12079,7 @@ namespace piper {
 			{
 				for (int j = 0; j< meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 				{
-					NodePtr newnode;
+					NodePtr newnode(new Node);
 					Id id = newnode->getId(); //piper id attributed to the new node
 					newnode->setCoord(meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX(), meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordY(), meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ());
 					if ((((vectors(lselector[0]).operator-(vectors(pleft[0]))).dot((vectors(pleft[1]).operator-(pleft[0])).cross(vectors(pleft[2]).operator-(pleft[0]))))*((vectors(*newnode).operator-(vectors(pleft[0]))).dot((vectors(pleft[1]).operator-(pleft[0])).cross(vectors(pleft[2]).operator-(pleft[0])))) <= 0 && newnode->getCoordY() <= 0)
@@ -12096,7 +12119,7 @@ namespace piper {
 				cout << base.at(i)->contour_points.size() << "  is the size for : " << i << endl;
 				for (int j = 0; j< base.at(i)->contour_points.size(); j++)
 				{
-					NodePtr newnode;
+					NodePtr newnode(new Node);
 					Id id = newnode->getId(); //piper id attributed to the new node
 					newnode->setCoord(base.at(i)->contour_points.at(j)->getCoordX(), base.at(i)->contour_points.at(j)->getCoordY(), base.at(i)->contour_points.at(j)->getCoordZ());
 					if (newnode->getCoordY() <= 0)
@@ -12153,20 +12176,23 @@ namespace piper {
 
 			for (int i = 0; i<lead_hip.size(); i++)
 			{
-				NodePtr it = lead_hip[i];
+				NodePtr it(new Node);
+				it = lead_hip[i];
 				if (it->getCoordY() >= 0)
 					plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 			for (int i = 0; i<lead_hip.size(); i++)
 			{
-				NodePtr it = lead_hip[i];
+				NodePtr it(new Node);
+				it = lead_hip[i];
 				if (it->getCoordY()<=0)
 					plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 			set<Id> tempnodes3, tempnodes4;
 			for (int i = 0; i<lead_hip.size(); i++)
 			{
-				NodePtr m = lead_hip[i];
+				NodePtr m(new Node);
+				m = lead_hip[i];
 				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.3*plane_disl)
 				{
 					tempnodes3.insert(*iter);
@@ -12174,7 +12200,8 @@ namespace piper {
 			}
 			for (int i = 0; i<lead_hip.size(); i++)
 			{
-				NodePtr m = lead_hip[i];
+				NodePtr m(new Node);
+				m = lead_hip[i];
 				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.3*plane_disr)
 				{
 					tempnodes4.insert(*iter);
@@ -12186,7 +12213,8 @@ namespace piper {
 				double dis = 1000000000;
 				for (auto iter = tempnodes3.begin(); iter != tempnodes3.end(); iter++)
 				{
-					NodePtr m = fem1.get<Node>(*iter);
+					NodePtr m(new Node);
+					m = fem1.get<Node>(*iter);
 					double vx, vy, vz, vx1, vy1, vz1;
 					vx = m->getCoordX();
 					vy = m->getCoordY();
@@ -12242,7 +12270,8 @@ namespace piper {
 				double xcord, ycord, zcord;
 				for (auto iter = tempnodes4.begin(); iter != tempnodes4.end(); iter++)
 				{
-					NodePtr n = fem1.get<Node>(*iter);
+					NodePtr n(new Node);
+					n = fem1.get<Node>(*iter);
 					double vx, vy, vz, vx1, vy1, vz1;
 					vx = n->getCoordX();
 					vy = n->getCoordY();
@@ -12373,8 +12402,8 @@ namespace piper {
 
 			std::ofstream hip_result("hip_result.txt");
 			float ratio = 0;
-			NodePtr mid;              // point on spline 
-			NodePtr diff_mid;         // tangent on that spline
+			NodePtr mid(new Node);              // point on spline 
+			NodePtr diff_mid(new Node);         // tangent on that spline
 			std::vector<NodePtr> lselector, rselector;
 
 
@@ -12537,7 +12566,8 @@ namespace piper {
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
 			{
-				NodePtr a = fem1.get<Node>(*iter);
+				NodePtr a(new Node);
+				a = fem1.get<Node>(*iter);
 				int leftcount = 0;
 				int rightcount = 0;
 				for (int m = 0; m<rselectro_org.size(); m++)
@@ -12548,7 +12578,7 @@ namespace piper {
 						if (rselectro_org[m]->getId() == a->getId())
 						{
 							rightcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pright.push_back(*newnode);
@@ -12564,7 +12594,7 @@ namespace piper {
 						if (lselector_org[m]->getId() == a->getId())
 						{
 							leftcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pleft.push_back(*newnode);
@@ -12635,7 +12665,8 @@ namespace piper {
 
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr it = hipn.at(i);
+				NodePtr it(new Node);
+				it = hipn.at(i);
 				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
@@ -12643,7 +12674,8 @@ namespace piper {
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 				{
-					NodePtr it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+					NodePtr it(new Node);
+					it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 					plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 				}
 			}
@@ -12651,7 +12683,8 @@ namespace piper {
 			hip_result << "plane_disr" << plane_disr << std::endl;
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr it = hipn.at(i);
+				NodePtr it(new Node);
+				it = hipn.at(i);
 				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
@@ -12659,7 +12692,8 @@ namespace piper {
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 				{
-					NodePtr it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+					NodePtr it(new Node);
+					it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 					plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 				}
 			}
@@ -12672,7 +12706,8 @@ namespace piper {
 			//tempnode4 for right leg
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr m = hipn.at(i);
+				NodePtr m(new Node);
+				m = hipn.at(i);
 				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.05*plane_disl)
 				{
 					tempnodes3.push_back(m);
@@ -12684,7 +12719,8 @@ namespace piper {
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 				{
-					NodePtr m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+					NodePtr m(new Node);
+					m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 					if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.1*plane_disl)
 					{
 						tempnodes3.push_back(m);
@@ -12699,7 +12735,8 @@ namespace piper {
 
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr m = hipn.at(i);
+				NodePtr m(new Node);
+				m = hipn.at(i);
 				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.05*plane_disr)
 				{
 					tempnodes4.push_back(m);
@@ -12712,7 +12749,8 @@ namespace piper {
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 				{
-					NodePtr m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+					NodePtr m(new Node);
+					m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 					if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.1*plane_disr)
 					{
 						tempnodes4.push_back(m);
@@ -12869,7 +12907,8 @@ namespace piper {
 
 
 
-				NodePtr a = hipn.at(i);
+				NodePtr a(new Node);
+				a = hipn.at(i);
 
 					if (hipn.at(i)->getCoordY()>0){
 						a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
@@ -13061,8 +13100,8 @@ namespace piper {
 
 			std::ofstream hip_result("hip_result.txt");
 			float ratio = 0;
-			NodePtr mid;              // point on spline 
-			NodePtr diff_mid;         // tangent on that spline
+			NodePtr mid(new Node);              // point on spline 
+			NodePtr diff_mid(new Node);         // tangent on that spline
 			std::vector<NodePtr> lselector, rselector;
 
 
@@ -13224,7 +13263,8 @@ namespace piper {
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
 			{
-				NodePtr a = fem1.get<Node>(*iter);
+				NodePtr a(new Node);
+				a = fem1.get<Node>(*iter);
 				int leftcount = 0;
 				int rightcount = 0;
 				for (int m = 0; m<rselectro_org.size(); m++)
@@ -13235,7 +13275,7 @@ namespace piper {
 						if (rselectro_org[m]->getId() == a->getId())
 						{
 							rightcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pright.push_back(*newnode);
@@ -13251,7 +13291,7 @@ namespace piper {
 						if (lselector_org[m]->getId() == a->getId())
 						{
 							leftcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pleft.push_back(*newnode);
@@ -13324,7 +13364,8 @@ namespace piper {
 
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr it = hipn.at(i);
+				NodePtr it(new Node);
+				it = hipn.at(i);
 				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
@@ -13332,7 +13373,8 @@ namespace piper {
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 			{
-			NodePtr it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+			NodePtr it(new Node);
+			it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 			plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 			}
@@ -13340,7 +13382,8 @@ namespace piper {
 			hip_result << "plane_disr" << plane_disr << std::endl;
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr it = hipn.at(i);
+				NodePtr it(new Node);
+				it = hipn.at(i);
 				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
@@ -13348,7 +13391,8 @@ namespace piper {
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 			{
-			NodePtr it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+			NodePtr it(new Node);
+			it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 			plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 			}
@@ -13361,7 +13405,8 @@ namespace piper {
 			//tempnode4 for right leg
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr m = hipn.at(i);
+				NodePtr m(new Node);
+				m = hipn.at(i);
 				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
@@ -13373,7 +13418,8 @@ namespace piper {
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 			{
-			NodePtr m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+			NodePtr m(new Node);
+			m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 			if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.1*plane_disl)
 			{
 			tempnodes3.push_back(m);
@@ -13388,7 +13434,8 @@ namespace piper {
 
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr m = hipn.at(i);
+				NodePtr m(new Node);
+				m = hipn.at(i);
 				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
@@ -13401,7 +13448,8 @@ namespace piper {
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 			{
-			NodePtr m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+			NodePtr m(new Node);
+			m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 			if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.1*plane_disr)
 			{
 			tempnodes4.push_back(m);
@@ -13551,7 +13599,8 @@ namespace piper {
 
 
 
-				NodePtr a = hipn.at(i);
+				NodePtr a(new Node);
+				a = hipn.at(i);
 
 				if (hipn.at(i)->getCoordY()>0){
 					a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
@@ -13741,8 +13790,8 @@ namespace piper {
 
 			std::ofstream hip_result("hip_result.txt");
 			float ratio = 0;
-			NodePtr mid;              // point on spline 
-			NodePtr diff_mid;         // tangent on that spline
+			NodePtr mid(new Node);              // point on spline 
+			NodePtr diff_mid(new Node);         // tangent on that spline
 			std::vector<NodePtr> lselector, rselector;
 
 
@@ -13904,7 +13953,8 @@ namespace piper {
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
 			{
-				NodePtr a = fem1.get<Node>(*iter);
+				NodePtr a(new Node);
+				a = fem1.get<Node>(*iter);
 				int leftcount = 0;
 				int rightcount = 0;
 				for (int m = 0; m<rselectro_org.size(); m++)
@@ -13915,7 +13965,7 @@ namespace piper {
 						if (rselectro_org[m]->getId() == a->getId())
 						{
 							rightcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pright.push_back(*newnode);
@@ -13931,7 +13981,7 @@ namespace piper {
 						if (lselector_org[m]->getId() == a->getId())
 						{
 							leftcount++;
-							NodePtr newnode;
+							NodePtr newnode(new Node);
 							Id id = newnode->getId(); //piper id attributed to the new node
 							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
 							pleft.push_back(*newnode);
@@ -14004,7 +14054,8 @@ namespace piper {
 
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr it = hipn.at(i);
+				NodePtr it(new Node);
+				it = hipn.at(i);
 				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
@@ -14012,7 +14063,8 @@ namespace piper {
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 			{
-			NodePtr it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+			NodePtr it(new Node);
+			it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 			plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 			}
@@ -14020,7 +14072,8 @@ namespace piper {
 			hip_result << "plane_disr" << plane_disr << std::endl;
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr it = hipn.at(i);
+				NodePtr it(new Node);
+				it = hipn.at(i);
 				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
@@ -14028,7 +14081,8 @@ namespace piper {
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 			{
-			NodePtr it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+			NodePtr it(new Node);
+			it = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 			plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 			}
@@ -14041,7 +14095,8 @@ namespace piper {
 			//tempnode4 for right leg
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr m = hipn.at(i);
+				NodePtr m(new Node);
+				m = hipn.at(i);
 				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
@@ -14053,7 +14108,7 @@ namespace piper {
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 			{
-			NodePtr m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+			NodePtr m(new Node) = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 			if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.1*plane_disl)
 			{
 			tempnodes3.push_back(m);
@@ -14068,7 +14123,8 @@ namespace piper {
 
 
 			for (int i = 0; i < hipn.size(); i++){
-				NodePtr m = hipn.at(i);
+				NodePtr m(new Node);
+				m = hipn.at(i);
 				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
@@ -14081,7 +14137,8 @@ namespace piper {
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 			{
-			NodePtr m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
+			NodePtr m(new Node);
+			m = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j);
 			if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.1*plane_disr)
 			{
 			tempnodes4.push_back(m);
@@ -14231,7 +14288,8 @@ namespace piper {
 
 
 
-				NodePtr a = hipn.at(i);
+				NodePtr a(new Node);
+				a = hipn.at(i);
 
 				if (hipn.at(i)->getCoordY()>0){
 					a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
@@ -14446,7 +14504,8 @@ namespace piper {
 				vec_point = dmp.call_delaunay_2("hip_initial_contours.node", "hip_final_contours.node", list_hip_ini);
 			}
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p = fem1.get<Node>(vec_point.at(i).point_id);
+				NodePtr p(new Node);
+				p = fem1.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
