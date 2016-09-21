@@ -255,7 +255,7 @@ void Project::reloadFEMesh() {
 
 void Project::loadTarget(std::string const& targetFile)
 {
-    pInfo() << START << "Load target: " << targetFile ;
+    pInfo() << START << "Import target: " << targetFile ;
     validateXml(targetFile, "target.dtd");
     m_target.read(targetFile);
     m_target.convertToUnit(m_model.metadata().lengthUnit().getUnit());
@@ -266,7 +266,7 @@ void Project::loadTarget(std::string const& targetFile)
 
 void Project::saveTarget(std::string const& targetFile) const
 {
-    pInfo() << START << "Save target: " << targetFile;
+    pInfo() << START << "Export target: " << targetFile;
     m_target.write(targetFile);
     pInfo() << DONE;
 }
