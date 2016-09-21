@@ -2620,7 +2620,8 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2633,7 +2634,8 @@ namespace piper {
 
 			tibia << "*NODE";
 			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a = *it;
+				NodePtr a(new Node);
+				a = *it;
 				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
 			}
 			tibia << std::endl << "*END";
@@ -2855,7 +2857,7 @@ namespace piper {
 			* New Femur Anatomical axis defined here
 			*/
 			double s, f, h;
-			NodePtr tempp;
+			NodePtr tempp(new Node);
 			/// Node a
 			s = femur_anatomical_axis_a.a[0];
 			f = femur_anatomical_axis_a.a[1];
@@ -2966,7 +2968,8 @@ namespace piper {
 			vectors a5 = meta_ent.m_hbm_contours.Left_Knee_lower[4]->centroid;	/*!< Centroid of Fifth knee contour from femur side */
 
 			/// Parallelization of First knee contour from femur side
-			NodePtr Knee_C1_axis_a1_transformed = repo.perform_rotation(a1, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+			NodePtr Knee_C1_axis_a1_transformed(new Node);
+			Knee_C1_axis_a1_transformed = repo.perform_rotation(a1, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 			contours_parallel_axis_a = Knee_C1_axis_a1_transformed;
 			contours_parallel_axis_b = contours_parallel_axis_a + femur_flexion_axis_b - femur_flexion_axis_a;
 			angle = -(flexion_angle + 2) / 2.0*(1.0 - 4.0 / num_femur_cont_parallel);
@@ -2975,7 +2978,8 @@ namespace piper {
 			meta_ent.m_hbm_contours.Left_Knee_lower[0]->contour_points = rotated_contour;
 
 			/// Parallelization of Second knee contour from femur side
-			NodePtr Knee_C2_axis_a1_transformed = repo.perform_rotation(a2, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+			NodePtr Knee_C2_axis_a1_transformed(new Node);
+			Knee_C2_axis_a1_transformed = repo.perform_rotation(a2, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 			contours_parallel_axis_a = Knee_C2_axis_a1_transformed;
 			contours_parallel_axis_b = contours_parallel_axis_a + femur_flexion_axis_b - femur_flexion_axis_a;
 			angle = -(flexion_angle - 8) / 2.0;
