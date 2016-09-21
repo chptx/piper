@@ -52,6 +52,7 @@ if(WIN32)
 
 	# trick to have dynamic linking of boost on windows
 	add_definitions(-DBOOST_ALL_DYN_LINK)
+    
 else(LINUX)
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     # update sofa package on jenkins linux compilation slave
@@ -106,18 +107,19 @@ set(PIPER_OCTAVE_SCRIPT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/octave/")
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 
 add_subdirectory(lib/hbm)
-add_subdirectory(lib/kriging)
-add_subdirectory(lib/bodyDimDB)
+# add_subdirectory(lib/kriging)
+# add_subdirectory(lib/bodyDimDB)
 add_subdirectory(lib/anatomyDB)
-add_subdirectory(lib/meshoptimizer)
+# add_subdirectory(lib/meshoptimizer)
 add_subdirectory(lib/units)
-add_subdirectory(lib/SofaPiper)
-add_subdirectory(lib/contours)
-include_directories(lib/kriging)
-add_subdirectory(lib/hbmscalingparameter)
-include_directories(lib/hbmscalingparameter)
-add_subdirectory(lib/BodySectionPersonalizer)
-add_subdirectory(application)
+# add_subdirectory(lib/SofaPiper)
+# add_subdirectory(lib/contours)
+# include_directories(lib/kriging)
+# add_subdirectory(lib/hbmscalingparameter)
+# include_directories(lib/hbmscalingparameter)
+# add_subdirectory(lib/BodySectionPersonalizer)
+# add_subdirectory(application)
+
 
 find_package(Doxygen)
 if(DOXYGEN_FOUND)
@@ -173,9 +175,9 @@ if(DOXYGEN_FOUND)
                               WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
                               COMMENT "Generating documentation appendix from anatomyDB")
         endif()
-        add_dependencies(doc-appendix-anatomyDB _anatomyDB) # doc generation requires anatomyDB python module
-        add_dependencies(doc doc-appendix-anatomyDB)
-        add_dependencies(user-manual doc-appendix-anatomyDB)
+        # add_dependencies(doc-appendix-anatomyDB _anatomyDB) # doc generation requires anatomyDB python module
+        # add_dependencies(doc doc-appendix-anatomyDB)
+        # add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
 
     install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
@@ -192,3 +194,38 @@ if(DOXYGEN_FOUND)
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")
 endif() 
+
+MESSAGE("PROJECT_BINARY_DIR " ${PROJECT_BINARY_DIR})
+MESSAGE("CMAKE_RUNTIME_OUTPUT_DIRECTORY " ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+
+
+
+
+# IF(WIN32)
+    # set (PATH_WINDOWS $ENV{PATH})
+    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+    # STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+	# set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin;${PATH_WINDOWS}" CACHE STRING "PathWindows" FORCE) #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+# ENDIF(WIN32)
+
+
+
+# IF(MSVC_IDE)
+    # SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;
+        # QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+        # QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+        # QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
+        # QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+        # SOFA_ROOT=${SOFA_ROOT}
+        # PYTHONPATH=${PYTHON_DIR}/
+        # PYTHONHOME=${PYTHON_DIR}/
+        # PYTHONUSERBASE=${PYTHON_DIR}/" CACHE STRING "userfile_environment" FORCE)
+    
+    # SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}"  CACHE STRING "userfile_working" FORCE)
+# ENDIF(MSVC_IDE)
+
+MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+
+
