@@ -44,12 +44,8 @@ ModuleToolWindow {
             moveCamera_init();
 
             addMousePressedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
-                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["landmark_ctrlp"]);
-                if(selectableParticle && selectableParticle.sofaComponent) {
-                    sofaScene.selectedComponent = selectableParticle.sofaComponent;
-                    root.currentLandmarkCtrlpName = selectableParticle.sofaComponent.name();
-                }
-                else {
+                if (null !== sofaScene.selectedComponent) {
+                    // if a component is selected, try to catch one of its manipulator
                     var selectable = sofaViewer.pickObjectWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["manipulator"]);
                     if(selectable && selectable.manipulator) {
                         sofaScene.selectedManipulator = selectable.manipulator;
@@ -57,11 +53,24 @@ ModuleToolWindow {
                             sofaScene.selectedManipulator.mousePressed(mouse, sofaViewer);
                         if(sofaScene.selectedManipulator.mouseMoved)
                             setMouseMovedMapping(sofaScene.selectedManipulator.mouseMoved);
+                        return;
                     }
-                    else {
-                        sofaScene.selectedComponent = null;
-                        sofaScene.selectedManipulator = null;
-                        root.currentLandmarkCtrlpName = "";
+                }
+                // try to catch a control point
+                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["landmark_ctrlp"]);
+                if(selectableParticle && selectableParticle.sofaComponent) {
+                    sofaScene.selectedComponent = selectableParticle.sofaComponent;
+                    root.currentLandmarkCtrlpName = selectableParticle.sofaComponent.name();
+                }
+                else {
+                    sofaScene.selectedComponent = null;
+                    sofaScene.selectedManipulator = null;
+                    root.currentLandmarkCtrlpName = "";
+                    // try to catch a landmark to select it in the landmark controller window
+                    selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["landmark"]);
+                    if(selectableParticle && selectableParticle.sofaComponent) {
+                        var pathNameSplit = selectableParticle.sofaComponent.getPathName().split("/");
+                        root.selectLandmark(pathNameSplit[pathNameSplit.length-2]);
                     }
                 }
             });
@@ -170,6 +179,12 @@ ModuleToolWindow {
             addControllerButton.enabled=false;
 
         //TODO disable if a dof is already controlled
+    }
+
+    function selectLandmark(landmark) {
+        var index = landmarkCombo.find(landmark);
+        if (-1 !== index)
+            landmarkCombo.currentIndex = index;
     }
 
     ListModel {

@@ -100,6 +100,7 @@ def addLandmarks():
         else :
             # attach the landmark to a bone, simple RigidMapping under the bone rigid
             mappedPoint = entity.addAbsoluteMappedPoint(name, np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3))
+        mappedPoint.dofs.tags = "landmark" # for landmark picking
         mappedPoint.dofs.drawMode = 1 # to draw a sphere
         mappedPoint.dofs.showColor = SofaPython.Tools.listToStr(scene.param.showLandmarkColor)
         mappedPoint.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showLandmarkScale)
