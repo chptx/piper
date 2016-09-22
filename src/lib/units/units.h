@@ -17,11 +17,21 @@
 namespace piper {
 namespace units {
 
-/// length units
+/** length units
+ * \warning make sure you have initialized the units before using it
+ * \sa UnitTraits::defaultUnit()
+ */
 enum class UNITS_EXPORT Length { m, dm, cm, mm };
-/// mass units
+
+/** mass units
+ * \warning make sure you have initialized the units before using it
+ * \sa UnitTraits::defaultUnit()
+ */
 enum class UNITS_EXPORT Mass { kg, dg, cg, mg };
-/// age units
+/** age units
+ * \warning make sure you have initialized the units before using it
+ * \sa UnitTraits::defaultUnit()
+ */
 enum class UNITS_EXPORT Age { year, month };
 
 
