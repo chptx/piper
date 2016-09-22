@@ -121,7 +121,7 @@ namespace piper {
 
 				// units
 				tinyxml2::XMLElement* xmlUnit = element->GetDocument()->NewElement("units");
-                xmlUnit->SetAttribute("length", units::LengthUnit::unitToStr(getEnvironmentModel(*it).lengthUnit()).c_str());
+                xmlUnit->SetAttribute(units::LengthUnit::type().c_str(), units::LengthUnit::unitToStr(getEnvironmentModel(*it).lengthUnit()).c_str());
 				elementadd->InsertEndChild(xmlUnit);
 
 				//element->InsertEndChild(elementadd);
@@ -157,7 +157,7 @@ namespace piper {
 				vtmp.push_back(fileenv);
 				std::string sourceformat = absolutePath(element->FirstChildElement("format_rules")->GetText(), filepath);
 				vtmp.push_back(sourceformat);
-				std::string unit = element->FirstChildElement("units")->Attribute("length");
+                std::string unit = element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str());
 				vtmp.push_back(unit);
 				//addModel(name, fileenv, sourceformat, unit);
 				voutput.push_back(vtmp);

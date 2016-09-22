@@ -317,12 +317,12 @@ void Metadata::read(std::string file)
 
 	// units
     element = xmlPiper->FirstChildElement("units");
-    if (element->Attribute("length"))
-        setLengthUnit(units::UnitTraits<units::Length>::strToUnit(element->Attribute("length")));
-    if (element->Attribute("mass"))
-        setMassUnit(units::UnitTraits<units::Mass>::strToUnit(element->Attribute("mass")));
-    if (element->Attribute("age"))
-        setAgeUnit(units::UnitTraits<units::Age>::strToUnit(element->Attribute("age")));
+    if (element->Attribute(units::LengthUnit::type().c_str()))
+        setLengthUnit(units::UnitTraits<units::Length>::strToUnit(element->Attribute(units::LengthUnit::type().c_str())));
+    if (element->Attribute(units::MassUnit::type().c_str()))
+        setMassUnit(units::UnitTraits<units::Mass>::strToUnit(element->Attribute(units::MassUnit::type().c_str())));
+    if (element->Attribute(units::AgeUnit::type().c_str()))
+        setAgeUnit(units::UnitTraits<units::Age>::strToUnit(element->Attribute(units::AgeUnit::type().c_str())));
 
     element = xmlPiper->FirstChildElement("gravity");
     if (nullptr != element) {
@@ -444,9 +444,9 @@ void Metadata::write(const std::string &file)
 
     // units
     element = model.NewElement("units");
-    element->SetAttribute("length", units::LengthUnit::unitToStr(m_lengthUnit).c_str());
-    element->SetAttribute("mass", units::MassUnit::unitToStr(m_massUnit).c_str());
-    element->SetAttribute("age", units::AgeUnit::unitToStr(m_ageUnit).c_str());
+    element->SetAttribute(units::LengthUnit::type().c_str(), units::LengthUnit::unitToStr(m_lengthUnit).c_str());
+    element->SetAttribute(units::MassUnit::type().c_str(), units::MassUnit::unitToStr(m_massUnit).c_str());
+    element->SetAttribute(units::AgeUnit::type().c_str(), units::AgeUnit::unitToStr(m_ageUnit).c_str());
     xmlPiper->InsertEndChild(element);
 
     //Anthropometry

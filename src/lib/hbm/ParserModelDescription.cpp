@@ -94,17 +94,17 @@ namespace piper {
                 name = element->Attribute("name");
                 std::string testname(name);
                 std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
-                if (element->FirstChildElement("units")->Attribute("length")) {
-                    m_unit_type = "length";
-                    m_unit = element->FirstChildElement("units")->Attribute("length");
+                if (element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str())) {
+                    m_unit_type = units::LengthUnit::type();
+                    m_unit = element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str());
                 }
-                else if (element->FirstChildElement("units")->Attribute("mass")) {
-                    m_unit_type = "mass";
-                    m_unit = element->FirstChildElement("units")->Attribute("mass");
+                else if (element->FirstChildElement("units")->Attribute(units::MassUnit::type().c_str())) {
+                    m_unit_type = units::MassUnit::type();
+                    m_unit = element->FirstChildElement("units")->Attribute(units::MassUnit::type().c_str());
                 }
-                else if (element->FirstChildElement("units")->Attribute("age")) {
-                    m_unit_type = "age";
-                    m_unit = element->FirstChildElement("units")->Attribute("age");
+                else if (element->FirstChildElement("units")->Attribute(units::AgeUnit::type().c_str())) {
+                    m_unit_type = units::AgeUnit::type().c_str();
+                    m_unit = element->FirstChildElement("units")->Attribute(units::AgeUnit::type().c_str());
                 }
                 std::stringstream strvalue(element->FirstChildElement("value")->GetText());
                 strvalue >> m_value;
