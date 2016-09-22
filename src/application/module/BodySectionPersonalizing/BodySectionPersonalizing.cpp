@@ -1450,7 +1450,7 @@ namespace piper {
             ControlPoint addtarget;
             addtarget.setName(name.toStdString());
             addtarget.setValue(target);
-            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit().getUnit());
+            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
             Context::instance().project().target().add(addtarget);
             pInfo() << DONE;
         }

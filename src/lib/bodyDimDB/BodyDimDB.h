@@ -10,6 +10,9 @@
 namespace piper {
 namespace BodyDimDB {
 
+/**
+ * \todo let's use piper::units lib
+ */
 class UnitConverter {
     public:
        std::string outputWeightUnit;

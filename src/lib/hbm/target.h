@@ -61,38 +61,42 @@ protected:
 template< typename T>
 class HBM_EXPORT TargetUnit {
 public:
-    TargetUnit() {}
+
+    typedef typename units::UnitTraits<T> UnitType;
+
+    TargetUnit() : m_unit(UnitType::defaultUnit())
+    {}
 
     /// parse target unit from \a element
     virtual void parseXml(const tinyxml2::XMLElement* element) {
         if (element->FirstChildElement("units") != nullptr)
-            m_unit.setUnit(element->FirstChildElement("units")->Attribute(m_unit.getType().c_str()));
+            m_unit = UnitType::strToUnit(element->FirstChildElement("units")->Attribute(UnitType::type().c_str()));
     }
 
     /// add xml representation of this target unit to \a element
     virtual void serializeXml(tinyxml2::XMLElement* element) const {
         tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
-        xmlName->SetAttribute(m_unit.getType().c_str(), m_unit.getUnitStr().c_str());
+        xmlName->SetAttribute(UnitType::type().c_str(), UnitType::unitToStr(m_unit).c_str());
         element->InsertEndChild(xmlName);
     }
 
     /// convert the target to \a lengthUnit
     void convertToUnit(T const& targetUnit) {
-        if (m_unit.getUnit() == targetUnit)
+        if (m_unit == targetUnit)
             return;
         doConvertToUnit(targetUnit);
-        m_unit.setUnit(targetUnit);
+        m_unit = targetUnit;
     }
 
     /// get unit
-    T const& unit() const { return m_unit.getUnit(); }
-
-    void setUnit(T const& unit) { m_unit.setUnit(unit); }
+    T const& unit() const { return m_unit; }
+    /// set unit
+    void setUnit(T const& unit) { m_unit = unit; }
 
 protected:
     /// do the actual convertion job
     virtual void doConvertToUnit(T targetLengthUnit) = 0;
-    units::UnitTraits<T> m_unit; ///< unit of the target
+    T m_unit; ///< unit of the target
 
 
 };

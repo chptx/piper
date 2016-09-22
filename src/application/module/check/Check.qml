@@ -96,7 +96,7 @@ ModuleLayout
             } 
             ModuleToolWindowButton 
             {
-                text:"\&Compute Quality"
+                text:"Compute \&Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
             }  
