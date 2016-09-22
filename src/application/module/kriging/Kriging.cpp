@@ -442,7 +442,7 @@ namespace piper {
             ControlPoint addtarget;
             addtarget.setName(name);
             addtarget.setValue(vcoord);
-            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit().getUnit());
+            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
             Context::instance().project().target().add(addtarget);
 
 

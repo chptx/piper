@@ -17,7 +17,7 @@ namespace piper {
 
 				m_file=file;
 				m_name = name;		
-                m_lengthUnit.setUnit(lengthUnit);
+                m_lengthUnit = lengthUnit;
 				m_sourceFormat = formatrulesFile;
 		}
 
@@ -25,17 +25,17 @@ namespace piper {
 			m_envmodel.clear();
 			m_name.clear();
 			m_file.clear();
-            m_lengthUnit.setDefaultunit();
+            m_lengthUnit = units::LengthUnit::defaultUnit();
 		}
 
         void EnvironmentModel::scaleLength(units::Length targetunit) {
-            if (m_lengthUnit.getUnit()==targetunit)
+            if (m_lengthUnit == targetunit)
                 return;
             VId::const_iterator itn;
             VId const& vid = m_envmodel.getNodes().listId();
             for (itn = vid.begin(); itn != vid.end(); ++itn)
-                m_lengthUnit.convert(m_envmodel.get<Node>(*itn)->get(), targetunit);
-            m_lengthUnit.setUnit(targetunit);
+                units::convert(m_lengthUnit, targetunit, m_envmodel.get<Node>(*itn)->get());
+            m_lengthUnit = targetunit;
 		}
 
 		//std::string const EnvironmentModel::file(std::string const& originpath) const {

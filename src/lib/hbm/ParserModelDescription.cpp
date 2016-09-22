@@ -115,17 +115,17 @@ namespace piper {
             void AssociationAnthropometry::fillmetadata(FEModel* femodel, Metadata& metadata) const {
                 if (name == "height") {
                     metadata.anthropometry().height.setValue(m_value);
-                    metadata.anthropometry().height.unit().setUnit(m_unit);
+                    metadata.anthropometry().height.unit() = units::LengthUnit::strToUnit(m_unit);
                     metadata.anthropometry().height.convertToUnit(metadata.lengthUnit());
                 }
                 else if (name == "weight") {
                     metadata.anthropometry().weight.setValue(m_value);
-                    metadata.anthropometry().weight.unit().setUnit(m_unit);
+                    metadata.anthropometry().weight.unit() = units::MassUnit::strToUnit(m_unit);
                     metadata.anthropometry().weight.convertToUnit(metadata.massUnit());
                 }
                 else if (name == "age") {
                     metadata.anthropometry().age.setValue(m_value);
-                    metadata.anthropometry().age.unit().setUnit(m_unit);
+                    metadata.anthropometry().age.unit() = units::AgeUnit::strToUnit(m_unit);
                     metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
                 }
 

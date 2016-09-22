@@ -6,22 +6,22 @@ using namespace std;
 namespace piper {
     namespace hbm {
 
-        AnthropoMetadataHeight::AnthropoMetadataHeight() : AnthropoMetadata<units::LengthUnit>("height") {}
+        AnthropoMetadataHeight::AnthropoMetadataHeight() : AnthropoMetadata<units::Length>("height") {}
 
         AnthropoMetadataHeight:: AnthropoMetadataHeight(tinyxml2::XMLElement* element) {
-            AnthropoMetadata<units::LengthUnit>::parseXml(element);
+            AnthropoMetadata<units::Length>::parseXml(element);
         }
 
-        AnthropoMetadataWeight::AnthropoMetadataWeight() : AnthropoMetadata<units::MassUnit>("weight") {}
+        AnthropoMetadataWeight::AnthropoMetadataWeight() : AnthropoMetadata<units::Mass>("weight") {}
 
         AnthropoMetadataWeight::AnthropoMetadataWeight(tinyxml2::XMLElement* element) {
-            AnthropoMetadata<units::MassUnit>::parseXml(element);
+            AnthropoMetadata<units::Mass>::parseXml(element);
         }
 
-        AnthropoMetadataAge::AnthropoMetadataAge() : AnthropoMetadata<units::AgeUnit>("age") {}
+        AnthropoMetadataAge::AnthropoMetadataAge() : AnthropoMetadata<units::Age>("age") {}
 
         AnthropoMetadataAge::AnthropoMetadataAge(tinyxml2::XMLElement* element) {
-            AnthropoMetadata<units::AgeUnit>::parseXml(element);
+            AnthropoMetadata<units::Age>::parseXml(element);
         }
 
         void Anthropometry::clear() {
@@ -55,17 +55,17 @@ namespace piper {
             if (age.isDefined())
                 age.serializeXml(element);
         }
-        void Anthropometry::convertToUnit(units::LengthUnit targetLengthUnit) {
+        void Anthropometry::convertToUnit(units::Length targetLengthUnit) {
             height.convertToUnit(targetLengthUnit);
         }
-        void Anthropometry::convertToUnit(units::MassUnit targetMassUnit) {
+        void Anthropometry::convertToUnit(units::Mass targetMassUnit) {
             weight.convertToUnit(targetMassUnit);
         }
-        void Anthropometry::convertToUnit(units::AgeUnit targetAgeUnit) {
+        void Anthropometry::convertToUnit(units::Age targetAgeUnit) {
             age.convertToUnit(targetAgeUnit);
         }
 
-        void Anthropometry::convertToUnit(units::LengthUnit targetLengthUnit, units::MassUnit targetMassUnit, units::AgeUnit targetAgeUnit) {
+        void Anthropometry::convertToUnit(units::Length targetLengthUnit, units::Mass targetMassUnit, units::Age targetAgeUnit) {
             convertToUnit(targetLengthUnit);
             convertToUnit(targetMassUnit);
             convertToUnit(targetAgeUnit);

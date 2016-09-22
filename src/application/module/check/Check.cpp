@@ -58,9 +58,9 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 
         // units
         out << INFO << "Units -"
-            << " length: " << QString::fromStdString(model.metadata().lengthUnitStr())
-            << " weight: " << QString::fromStdString(model.metadata().massUnitStr())
-            << " age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+            << " length: " << QString::fromStdString(units::LengthUnit::unitToStr(model.metadata().lengthUnit()))
+            << " weight: " << QString::fromStdString(units::MassUnit::unitToStr(model.metadata().massUnit()))
+            << " age: " << QString::fromStdString(units::AgeUnit::unitToStr(model.metadata().ageUnit())) << endl;
 
         if (model.metadata().isGravityDefined()) {
             Coord const& g = model.metadata().gravity();
@@ -71,15 +71,15 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 
         // hbm anthropo
         if (model.metadata().anthropometry().age.isDefined())
-            out << INFO << "Age : " << model.metadata().anthropometry().age.value() << " " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+            out << INFO << "Age : " << model.metadata().anthropometry().age.value() << " " << QString::fromStdString(units::AgeUnit::unitToStr(model.metadata().ageUnit())) << endl;
         else
             out << INFO << "Hbm Age is not defined." << endl;
         if (model.metadata().anthropometry().weight.isDefined())
-            out << INFO << "Hbm Weight : " << model.metadata().anthropometry().weight.value() << " " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
+            out << INFO << "Hbm Weight : " << model.metadata().anthropometry().weight.value() << " " << QString::fromStdString(units::MassUnit::unitToStr(model.metadata().massUnit())) << endl;
         else
             out << INFO << "Hbm Weight is not defined." << endl;
         if (model.metadata().anthropometry().height.isDefined())
-            out << INFO << "Hbm Height : " << model.metadata().anthropometry().height.value() << " " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
+            out << INFO << "Hbm Height : " << model.metadata().anthropometry().height.value() << " " << QString::fromStdString(units::LengthUnit::unitToStr(model.metadata().lengthUnit())) << endl;
         else
             out << INFO << "Hbm Height is not defined." << endl;
 
@@ -341,7 +341,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
                 FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(environment.getEnvironmentModel(*it).lengthUnit().getUnitStr())
+                    << " | Unit length: " << QString::fromStdString(units::LengthUnit::unitToStr(environment.getEnvironmentModel(*it).lengthUnit()))
                     << " )" << endl;
             }
         }

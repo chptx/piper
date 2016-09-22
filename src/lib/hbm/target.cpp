@@ -110,8 +110,8 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
 
 void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
-    m_unit.convert(m_value, targetLengthUnit);
-    //units::convert(lengthUnit, targetLengthUnit, m_value);
+//    m_unit.convert(m_value, targetLengthUnit);
+    units::convert(m_unit, targetLengthUnit, m_value);
 }
 
 /*
@@ -199,7 +199,7 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
 void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
     for(auto & val : m_value )
-        m_unit.convert(val.second, targetLengthUnit);
+        units::convert(m_unit, targetLengthUnit, val.second);
 }
 
 /*
@@ -280,8 +280,7 @@ void AbstractRigidTransformationTarget::doConvertToUnit(units::Length targetLeng
 {
     for(auto & val : m_value )
         if (val.first < 3)
-            m_unit.convert(val.second, targetLengthUnit);
-            //units::convert(lengthUnit, targetLengthUnit, val.second);
+            units::convert(m_unit, targetLengthUnit, val.second);
 }
 
 /*
@@ -386,8 +385,7 @@ void AnthropometricBodySectiontarget::serializeXml(tinyxml2::XMLElement* element
 
 void AnthropometricBodySectiontarget::doConvertToUnit(units::Length targetLengthUnit)
 {
-    m_unit.convert(m_value, targetLengthUnit);
-    //units::convert(lengthUnit, targetLengthUnit, m_value);
+    units::convert(m_unit, targetLengthUnit, m_value);
 }
 
 /*
@@ -426,7 +424,7 @@ void AgeTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 void AgeTarget::doConvertToUnit(units::Age targetUnit)
 {
-    m_unit.convert(m_value, targetUnit);
+    units::convert(m_unit, targetUnit, m_value);
 }
 
 /*
@@ -465,7 +463,7 @@ void WeightTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 void WeightTarget::doConvertToUnit(units::Mass targetUnit)
 {
-    m_unit.convert(m_value, targetUnit);
+    units::convert(m_unit, targetUnit, m_value);
 }
 
 /*
@@ -504,7 +502,7 @@ void HeightTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 void HeightTarget::doConvertToUnit(units::Length targetUnit)
 {
-    m_unit.convert(m_value, targetUnit);
+    units::convert(m_unit, targetUnit, m_value);
 }
 
 
@@ -535,7 +533,7 @@ void ControlPoint::serializeXml(tinyxml2::XMLElement* element) const
 
 void ControlPoint::doConvertToUnit(units::Length targetLengthUnit) {
     for (auto & cur : m_value)
-        m_unit.convert(cur, targetLengthUnit);
+        units::convert(m_unit, targetLengthUnit, cur);
 }
 
 

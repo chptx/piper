@@ -8,19 +8,17 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
-//#include <sofa/simulation/graph/DAGSimulation.h>
+#include <vtkMath.h>
 
 #include "memoryUsage.h"
-
-//#define BOOST_FILESYSTEM_NO_DEPRECATED
-//#include <boost/algorithm/string.hpp>
-//#include <boost/filesystem.hpp>
-
 #include "version.h"
-#include "hbm/Helper.h"
-#include "hbm/FEModelVTK.h"
 
-#include <vtkMath.h>
+#include <units/units.h>
+
+#include <hbm/Helper.h>
+#include <hbm/FEModelVTK.h>
+
+
 
 
 namespace piper {
@@ -127,7 +125,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     QString Context::modelLengthUnit()  {
-       return QString::fromStdString(project().model().metadata().lengthUnitStr());
+       return QString::fromStdString(units::LengthUnit::unitToStr(project().model().metadata().lengthUnit()));
     }
 
     void Context::clearProject()
@@ -180,7 +178,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
     {
         setOperationSignals(true, false, false);
-        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::getUnit(lengthUnit.toStdString())));
+        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())));
     }
 
     void Context::openProject(const QUrl& projectFile) {
@@ -337,7 +335,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
     {
         setOperationSignals(false, false, true);
-        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::getUnit(lengthUnit.toStdString())));
+        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())));
     }
 
     void Context::clearTarget()
