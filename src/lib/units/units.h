@@ -14,18 +14,8 @@
 #include <map>
 #include <string>
 
-#include <boost/units/quantity.hpp>
-#include <boost/units/systems/si/length.hpp>
-#include <boost/units/systems/si/mass.hpp>
-#include <boost/units/systems/si/time.hpp>
-#include <boost/units/systems/si/prefixes.hpp>
-
-
-
 namespace piper {
 namespace units {
-
-using namespace boost::units;
 
 /// length units
 enum class UNITS_EXPORT Length { m, dm, cm, mm };
@@ -47,10 +37,10 @@ DataType convert(DataType const& value, UnitType sourceUnit, UnitType targetUnit
 template <typename DataType>
 void convert(Length sourceUnit, Length targetUnit, DataType& value)
 {
-    static std::map<Length, quantity<si::length>> lengthUnitValue = { { Length::m, 1.0 * si::meters },
-    { Length::dm, 0.1 * si::meters }, 
-    { Length::cm, 0.01 * si::meters },
-    { Length::mm, 0.001 * si::meters } };
+    static std::map<Length, double> lengthUnitValue = { { Length::m, 1.0 },
+    { Length::dm, 0.1 },
+    { Length::cm, 0.01 },
+    { Length::mm, 0.001 } };
     value *= lengthUnitValue.at(sourceUnit) / lengthUnitValue.at(targetUnit);
 }
 
@@ -59,10 +49,10 @@ template <typename DataType>
 void convert(Mass sourceUnit, Mass targetUnit, DataType& value)
 {
     // internal datastructure to convert length
-    static std::map<Mass, quantity<si::mass>> MassUnitValue = { { Mass::kg, 1.0 * si::kilograms },
-    { Mass::dg, 0.1 * si::kilograms },
-    { Mass::cg, 0.01* si::kilograms },
-    { Mass::mg, 0.001 * si::kilograms } };
+    static std::map<Mass, double> MassUnitValue = { { Mass::kg, 1.0 },
+    { Mass::dg, 0.1 },
+    { Mass::cg, 0.01 },
+    { Mass::mg, 0.001 } };
     value *= MassUnitValue.at(sourceUnit) / MassUnitValue.at(targetUnit);
 }
 
@@ -71,8 +61,8 @@ template <typename DataType>
 void convert(Age sourceUnit, Age targetUnit, DataType& value)
 {
     // internal datastructure to convert length
-    static std::map<Age, quantity<si::time>> ageUnitValue = { { Age::year, 365.25*24.0*3600.0 * si::second },
-    { Age::month, 365.25 * 24.0 * 3600.0 / 12.0 * si::second } };
+    static std::map<Age, double> ageUnitValue = { { Age::year, 365.25*24.0*3600.0 },
+    { Age::month, 365.25 * 24.0 * 3600.0 / 12.0 } };
     value *= ageUnitValue.at(sourceUnit) / ageUnitValue.at(targetUnit);
 }
 
