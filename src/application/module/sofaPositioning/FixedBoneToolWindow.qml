@@ -53,7 +53,7 @@ ModuleToolWindow {
 
 
     function _setBoneFixed(boneName, toggle) { // [TL] looks like qml javascript does not support default argument value
-        var index = entityTreeModel.model.findIndex(boneName);
+        var index = entityTreeModel.model.findIndex(boneName, true);
         if (0 === index.length) {
             context.logWarning("Fixed bone controller: unknown bone: "+boneName+" - ignored");
             return false;
