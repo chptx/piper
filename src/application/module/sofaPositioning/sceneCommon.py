@@ -50,7 +50,7 @@ def init() :
     jointControllers.clear()
     frameControllers.clear()
     controllableFrames.clear()
-    SofaPython.units.setLocalUnits(length=piper.sofa.project().model().metadata().lengthUnitStr())
+    SofaPython.units.setLocalUnits(length = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit()))
     piper.anatomyDB.FrameFactory.instance().landmark().clear()
     global model
     model = SofaPiper.sml.Model()
