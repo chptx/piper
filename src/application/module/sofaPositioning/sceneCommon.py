@@ -105,6 +105,7 @@ def addLandmarks():
         controllableLandmarks[name] = mappedPoint
 
 def setBoneVisualTag():
+    scene.param.color["selected"] = [.8,.0,.0,1]
     for boneSolid in scene.model.getSolidsByTags({"bone"}):
         for visual in scene.rigids[boneSolid.id].visuals.itervalues():
             visual.model.tags = "bone"

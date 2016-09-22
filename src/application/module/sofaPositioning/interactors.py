@@ -146,6 +146,12 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
             piper.app.logWarning("Bone {0} does not exists - ignored".format(boneId))
             return False
         sceneCommon.scene.rigids[boneId].setFixed(isFixed)
+        color = None
+        if (isFixed):
+            color = sceneCommon.scene.param.color["selected"]
+        else:
+            color = sceneCommon.scene.param.color["bone"]
+        sceneCommon.scene.rigids[boneId].collision.visual.model.setColor(color[0],color[1],color[2],color[3])
         return True
 
 class JointControllersQmlInteractor(Sofa.PythonScriptController) :
