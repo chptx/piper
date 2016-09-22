@@ -13,7 +13,7 @@ import piper.QTargetLoader 1.0
 
 ModuleLayout {
 
-    id: sofaPositioning
+    id: root
 
     property bool scenePreparation: true
 
@@ -41,6 +41,7 @@ ModuleLayout {
             sofaScene.reload()
         else
             sofaScene.source = sceneFile;
+        cameraInteractor.trigger();
         visible = true;
     }
     Component.onDestruction: {

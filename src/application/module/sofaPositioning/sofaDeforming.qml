@@ -26,6 +26,7 @@ ModuleLayout {
             sofaScene.reload()
         else
             sofaScene.source = sceneFile;
+        SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
         visible = true;
     }
     Component.onDestruction: {
