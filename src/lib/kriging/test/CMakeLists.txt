@@ -18,9 +18,7 @@ add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} hbm KrigingDeformation gtest_main)
 
 if(MSVC_IDE)
-foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME ${PROJECT_NAME}_${CONFIGURATION} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} CONFIGURATIONS ${CONFIGURATION})
-endforeach()
+    add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME})
 else()
     add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
 endif()
@@ -30,12 +28,10 @@ include(${VTK_USE_FILE})
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(WIN32)    
-    foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-        set (PATH_WINDOWS $ENV{PATH})
-        STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
-        set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin;${PATH_WINDOWS}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
-        set_tests_properties(${PROJECT_NAME}_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS}")
-    endforeach()
+    set (PATH_WINDOWS $ENV{PATH})
+    STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+    set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+    set_tests_properties(${PROJECT_NAME} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS}")
     
     IF(MSVC_IDE)
         SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;

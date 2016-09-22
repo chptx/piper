@@ -1,4 +1,4 @@
-project(piper-test)
+project(test_piper)
 
 IF(NOT PYTHONLIBS_FOUND)
     find_package(PythonLibs REQUIRED)
@@ -20,8 +20,8 @@ set(PYTHON_FILES
 
 set(SWIG_FILE test.i)
 
-add_executable(test_piper ${HEADER_FILES} ${SOURCE_FILES} ${PYTHON_FILES})
-target_link_libraries(test_piper ${PYTHON_LIBRARIES} gtest Qt5::Core pipercommon)
+add_executable(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES} ${PYTHON_FILES})
+target_link_libraries(${PROJECT_NAME} ${PYTHON_LIBRARIES} gtest Qt5::Core pipercommon)
 add_definitions(-DPIPER_SHARE_DIR="${PIPER_SHARE_DIR}")
 
 find_package(SWIG)
@@ -42,23 +42,38 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     endif()
 endif()
 
+
+add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
+
+
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
-        QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-        QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-        SOFA_ROOT=${SOFA_ROOT}
-        PYTHONPATH=${PYTHON_DIR}
-        PYTHONHOME=${PYTHON_DIR}
-        PYTHONUSERBASE=${PYTHON_DIR}")
+IF(WIN32)    
+    set (PATH_WINDOWS $ENV{PATH})
+    STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+    set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${SOFA_ROOT}/bin/\;${XMLLINT_DIR}/\;${Mesquite_BINARY_DIR}/\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+    set_tests_properties(${PROJECT_NAME} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS}")
 
-	SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
-    # Configure the template file
-    SET(USER_FILE test_piper.vcxproj.user)
-    SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
-    CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
-ENDIF(MSVC_IDE)
+    IF(MSVC_IDE)
+        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;
+            QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+            QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+            QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
+            QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+            SOFA_ROOT=${SOFA_ROOT}
+            PYTHONPATH=${PYTHON_DIR}/
+            PYTHONHOME=${PYTHON_DIR}/
+            PYTHONUSERBASE=${PYTHON_DIR}/")
+        
+        SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
 
-add_test(NAME test_piper WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_piper --gtest_output=${GTEST_OUTPUT})
+        # Configure the template file
+        SET(USER_FILE ${PROJECT_NAME}.vcxproj.user)
+        SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
+        CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
+    ENDIF(MSVC_IDE)
+    
+ENDIF(WIN32)
+
+
+
+# add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
