@@ -116,7 +116,7 @@ ModuleToolWindow {
 
             function  updateEntityList() {
                 var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
-                bones = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "getBoneIds");
+                bones = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "getBoneNames");
                 qdataList = regions.concat(bones);
             }
         }

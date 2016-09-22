@@ -135,6 +135,12 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
             bones.append(solid.id)
         return sorted(bones)
 
+    def getBoneNames(self):
+        bones=[]
+        for solid in sceneCommon.model.getSolidsByTags({"bone"}):
+            bones.append(solid.name)
+        return sorted(bones)
+
     def setBoneFixed(self, boneId, isFixed):
         if not boneId in sceneCommon.scene.rigids:
             piper.app.logWarning("Bone {0} does not exists - ignored".format(boneId))
