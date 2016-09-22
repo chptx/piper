@@ -58,6 +58,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 
 void Check::doCheck(bool anatomicalFrameOption, bool verbose)
 {
+    pInfo() << START <<  QStringLiteral("Checking project...");
     m_rawInfo.clear();
     QTextStream out(&m_rawInfo, QIODevice::WriteOnly);
     hbm::HumanBodyModel & model = Context::instance().project().model(); // TODO: should be a const reference
@@ -447,7 +448,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
     else
         out << INFO << "No target" << endl;
 
-    pInfo() << INFO << QStringLiteral("Project checked") ;
+    pInfo() << DONE;
     m_isDirty = false;
     m_info = m_rawInfo;
 
@@ -457,8 +458,12 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
 void Check::highlight(QString word)
 {
     m_info = m_rawInfo;
-    if (word.length()>0)
-        m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>"); // TODO escape also html entities like &nbsp; ...
+    if (0 == word.length())
+        return;
+    static QString nbsp("nbsp"); // workaround for html non breaking space entity
+    if (-1 != nbsp.indexOf(word))
+        return;
+    m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>");
     emit infoChanged();
 }
 
