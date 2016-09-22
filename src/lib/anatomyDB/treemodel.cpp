@@ -50,6 +50,8 @@
 #include <stdlib.h>
 #include <iostream>
 
+#include "query.h"
+
 /**
  * @brief TreeModel::TreeModel the constructor to use
  * @param relations
@@ -272,21 +274,25 @@ QList<QVariant> TreeModel::getLeafIndexes(const QModelIndex &parent) const
     return indexes;
 }
 
-void TreeModel::_findIndex(const QModelIndex &parentItemIndex, TreeItem* parentItem, QVariant data, int role, QList<QVariant>& indexes)
+void TreeModel::_findIndex(const QModelIndex &parentItemIndex, TreeItem* parentItem, QVariant data, bool doCompareRefName, int role, QList<QVariant>& indexes)
 {
     int count = parentItem->childCount();
     for (int i = 0; i < count; ++i) {
         QModelIndex childIndex = index(i, 0, parentItemIndex);
         TreeItem* childItem = parentItem->child(i);
-        if (parentItem->child(i)->data(role) == data)
+        QVariant treeData = childItem->data(role);
+        if (doCompareRefName) {
+            std::string treeName = treeData.toString().toStdString();
+            if (anatomydb::exists(treeName))
+                treeData = QString::fromStdString(anatomydb::getReferenceName(treeName));
+        }
+        if (treeData == data)
             indexes.append(childIndex);
-        int childCount = childItem->childCount();
-        for (int j = 0; j < childCount; ++j)
-            _findIndex(childIndex, childItem, data, role, indexes);
+        _findIndex(childIndex, childItem, data, doCompareRefName, role, indexes);
     }
 }
 
-QList<QVariant> TreeModel::findIndex(QVariant data, int role, const QModelIndex &parent)
+QList<QVariant> TreeModel::findIndex(QVariant data, bool doCompareRefName, int role, const QModelIndex &parent)
 {
     QList<QVariant> indexes;
     TreeItem* rootItem;
@@ -295,7 +301,13 @@ QList<QVariant> TreeModel::findIndex(QVariant data, int role, const QModelIndex 
     else
         rootItem = static_cast<TreeItem*>(parent.internalPointer());
 
-    _findIndex(parent, rootItem, data, role, indexes);
+    QVariant userData = data;
+    if (doCompareRefName) {
+        std::string treeName = data.toString().toStdString();
+        if (anatomydb::exists(treeName))
+            userData = QString::fromStdString(anatomydb::getReferenceName(treeName));
+    }
+    _findIndex(parent, rootItem, userData, doCompareRefName, role, indexes);
     return indexes;
 }
 

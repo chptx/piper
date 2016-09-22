@@ -99,7 +99,10 @@ public:
     Q_INVOKABLE QList<QVariant> getAllIndexes() const;
     /// \return indexes of all leaf (have no children) elements of the specified parent element (specify none to get all leafs in model)
     Q_INVOKABLE QList<QVariant> getLeafIndexes(const QModelIndex &parent = QModelIndex()) const;
-    Q_INVOKABLE QList<QVariant> findIndex(QVariant data, int role = Qt::DisplayRole, const QModelIndex &parent = QModelIndex());
+    /**
+     * \return a list a indexes of (data,role) in the tree starting at \a parent (starting at the tree root if \a parent is not specified, if \a doCompareRefName id true, the values in the tree are converted to their reference name when possible
+     */
+    Q_INVOKABLE QList<QVariant> findIndex(QVariant data, bool doCompareRefName = false, int role = Qt::DisplayRole, const QModelIndex &parent = QModelIndex());
 
 private:    
     /**
@@ -112,7 +115,7 @@ private:
      */
     TreeItem* buildData(std::map<QVariant, QList<QVariant> > &relations, std::map<QVariant, QList<QVariant> > &data, QVariant current, TreeItem* parent);
 
-    void _findIndex(const QModelIndex &parentItemIndex, TreeItem* parentItem, QVariant data, int role, QList<QVariant>& indexes);
+    void _findIndex(const QModelIndex &parentItemIndex, TreeItem* parentItem, QVariant data, bool doCompareRefName, int role, QList<QVariant>& indexes);
 
     TreeItem *rootItem;
     QHash<int, QByteArray> m_roleNameMapping;
