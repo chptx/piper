@@ -107,18 +107,18 @@ set(PIPER_OCTAVE_SCRIPT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/octave/")
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 
 add_subdirectory(lib/hbm)
-# add_subdirectory(lib/kriging)
-# add_subdirectory(lib/bodyDimDB)
+add_subdirectory(lib/kriging)
+add_subdirectory(lib/bodyDimDB)
 add_subdirectory(lib/anatomyDB)
-# add_subdirectory(lib/meshoptimizer)
+add_subdirectory(lib/meshoptimizer)
 add_subdirectory(lib/units)
-# add_subdirectory(lib/SofaPiper)
-# add_subdirectory(lib/contours)
-# include_directories(lib/kriging)
-# add_subdirectory(lib/hbmscalingparameter)
-# include_directories(lib/hbmscalingparameter)
-# add_subdirectory(lib/BodySectionPersonalizer)
-# add_subdirectory(application)
+add_subdirectory(lib/SofaPiper)
+add_subdirectory(lib/contours)
+include_directories(lib/kriging)
+add_subdirectory(lib/hbmscalingparameter)
+include_directories(lib/hbmscalingparameter)
+add_subdirectory(lib/BodySectionPersonalizer)
+add_subdirectory(application)
 
 
 find_package(Doxygen)
@@ -175,9 +175,9 @@ if(DOXYGEN_FOUND)
                               WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
                               COMMENT "Generating documentation appendix from anatomyDB")
         endif()
-        # add_dependencies(doc-appendix-anatomyDB _anatomyDB) # doc generation requires anatomyDB python module
-        # add_dependencies(doc doc-appendix-anatomyDB)
-        # add_dependencies(user-manual doc-appendix-anatomyDB)
+        add_dependencies(doc-appendix-anatomyDB _anatomyDB) # doc generation requires anatomyDB python module
+        add_dependencies(doc doc-appendix-anatomyDB)
+        add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
 
     install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
@@ -194,12 +194,6 @@ if(DOXYGEN_FOUND)
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")
 endif() 
-
-MESSAGE("PROJECT_BINARY_DIR " ${PROJECT_BINARY_DIR})
-MESSAGE("CMAKE_RUNTIME_OUTPUT_DIRECTORY " ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
-
-
-
 
 # IF(WIN32)
     # set (PATH_WINDOWS $ENV{PATH})
@@ -226,6 +220,5 @@ MESSAGE("CMAKE_RUNTIME_OUTPUT_DIRECTORY " ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
     # SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}"  CACHE STRING "userfile_working" FORCE)
 # ENDIF(MSVC_IDE)
 
-MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
 
 

@@ -27,7 +27,7 @@ IF(WIN32)
     endforeach()
     
     IF(MSVC_IDE)
-        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;
+        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;
             QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
             QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
             QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
