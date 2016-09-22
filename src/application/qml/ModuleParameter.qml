@@ -104,6 +104,7 @@ Dialog {
                     id: param_PhysPosiInter_affineDensity
                     minimumValue: 0
                     maximumValue: 10000
+                    stepSize: 100
                     suffix: "/m3"
                     onValueChanged: { moduleParameter.PhysPosiInter_affineDensity = value; }
                 }
@@ -134,6 +135,7 @@ Dialog {
                     id: param_PhysPosiDefo_affineDensity
                     minimumValue: 0
                     maximumValue: 10000
+                    stepSize: 100
                     suffix: "/m3"
                     onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
                 }
