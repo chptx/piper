@@ -123,6 +123,16 @@ ModuleLayout {
             sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
             ++nbTargets;
         }
+        onNewLandmarkTarget :
+        {
+            var controllerCreated = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "addController", targetName, landmarkName, mask);
+            if (controllerCreated) {
+                for (var i=0; i< mask.length; ++i)
+                    if (mask[i]===1)
+                        sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setTarget", targetName, i, value[i]);
+                ++nbTargets;
+            }
+        }
         onNewJointTarget :
         {
             var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
