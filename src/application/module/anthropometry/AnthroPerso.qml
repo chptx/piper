@@ -179,74 +179,151 @@ Item
             GroupBox
             {
                 id: criteriaBox
-                title: "Criterias"
+                title: "Population Criterias"
                 anchors.top: paramBox.botom
                 anchors.topMargin: 10
-                GridLayout 
+
+                Label 
                 {
-                    rows: 2
-                    columns: 2
-                    RowLayout 
-                    { 
-                        Layout.row: 0
-                        Label 
-                        {
-                            id: genderLabel
-                            Layout.column: 0
-                            Layout.fillWidth: true                            
-                            text: "Gender :"
-                            anchors.topMargin: 10
-                        }
-                        ComboBox 
-                        {
-                            id: genderCombo
-                            Layout.column: 1
-                            anchors.topMargin: 10
-                            currentIndex: -10
-                            width: 200
-                            model: [ "Male", "Female" ]
-                        }
-                    }
-                    RowLayout 
+                    id: nbBinsLabel
+                    anchors.leftMargin: 10        
+                    text: "Number of bins :"
+                }
+                ComboBox
+                {
+                    id: nbBinsCombo
+                    currentIndex: -10
+                    model: [1,2,3]
+                    anchors.left: nbBinsLabel.right
+                    anchors.leftMargin: 10
+                }
+
+                Grid
+                {
+                    rows: 1  
+                    columns: 3
+                    anchors.top: nbBinsCombo.bottom
+                    anchors.topMargin: 10   
+                    Repeater
                     {
-                        Layout.row: 1
-                        Label 
-                        {
-                            id: raceLabel 
-                            Layout.column: 0
-                            Layout.fillWidth: true
-                            text: "Race :"
-                            anchors.topMargin: 10
-                        }
-                        ComboBox 
-                        {
-                            id: raceCombo
-                            Layout.column: 1
-                            anchors.topMargin: 10
-                            currentIndex: -10
-                            width: 200
-                            model: [ "Hispanic", "Black", "White", "Other" ]
-                        }
-                    }
-                    RowLayout 
-                    {
-                        Layout.row: 2
-                        Label 
-                        {
-                            id: ageLabel
-                            Layout.column: 0
-                            Layout.fillWidth: true
-                            text: "Age range :"
-                            anchors.topMargin: 10
-                        }
-                        ComboBox 
-                        {
-                            id: ageRangeCombo
-                            Layout.column: 1
-                            anchors.topMargin: 10
-                            currentIndex: -10
-                            width: 200
-                            model: [ "[17,24]","[25,34]","[35,44]","[45,51]"]
+                        id: rectRepeat
+                        model: (nbBinsCombo.currentIndex +1)
+                        visible: false
+
+                          Rectangle
+                          {
+                            id: popCriteriasParams
+                            width: 250
+                            height: 100
+                            GridLayout
+                            {
+                    
+                                rows: 4
+                                columns: 2
+                                RowLayout 
+                                { 
+                                    Layout.row: 0
+                                    Label
+                                    {
+                                        id: popPorcentageLabel
+                                        Layout.column: 0
+                                        Layout.fillWidth: true    
+                                        //anchors.top: popCriteriasParams.left
+                                        text: "% of population :"
+                                        Component.onCompleted:
+                                        {
+                                            if(nbBinsCombo.currentText !=1)
+                                            {
+                                                visible= true
+                                            }
+                                            else
+                                            {   
+                                                visible= false
+                                            }
+                                        }
+
+                                    }
+                                    TextField 
+                                    {
+                                        Layout.column: 1
+                                        id: popPorcentageTxt
+                                        placeholderText: qsTr("% of population")
+                                        readOnly: false
+                                        inputMask : qsTr("99")
+                                        Component.onCompleted:
+                                        {
+                                            if(nbBinsCombo.currentText !=1)
+                                            {
+                                                visible= true
+                                            }
+                                            else
+                                            {   
+                                                visible= false
+                                            }
+                                        }
+                                    }
+                                }
+                                RowLayout 
+                                { 
+                                    Layout.row: 1
+                                    Label
+                                    {
+                                        id: genderLabel
+                                        Layout.column: 0
+                                        Layout.fillWidth: true    
+                                        text: "Gender :"
+                                    }
+                                    ComboBox 
+                                    {
+                                        id: genderCombo
+                                        Layout.column: 1
+                                        currentIndex: -10
+                                        model: [ "Male", "Female" ]
+                                    }
+                                }
+                                RowLayout 
+                                { 
+                                    Layout.row: 2
+                                    Label 
+                                    {
+                                        id: raceLabel 
+                                        Layout.column: 0
+                                        Layout.fillWidth: true
+                                        text: "Race :"
+                                        anchors.topMargin: 10
+                                    }
+                                    ComboBox 
+                                    {
+                                        id: raceCombo
+                                        Layout.column: 1
+                                        currentIndex: -10
+                                        width: 200
+                                        model: [ "Hispanic", "Black", "White", "Other" ]
+                                    }
+                                }
+                                RowLayout 
+                                { 
+                                    Layout.row: 3
+                                    Label 
+                                    {
+                                        id: ageLabel
+                                        anchors.leftMargin: 10
+                                        Layout.column: 0
+                                        Layout.fillWidth: true
+                                        text: "Age range :"
+                                        anchors.topMargin: 10
+                                    }
+                                    ComboBox 
+                                    {
+                                        id: ageRangeCombo
+                                        Layout.column: 1
+                                        anchors.topMargin: 10
+                                        currentIndex: -10
+                                        width: 200
+                                        model: [ "[17,24]","[25,34]","[35,44]","[45,51]"]
+                                    }
+                                }
+                            }   
                         }
                     }
                 }
@@ -282,16 +359,23 @@ Item
                             anchors.top: anthroDataLabel.botom
                             anchors.topMargin: 10
                             Layout.fillWidth: true
-                            currentIndex: -10
+                            currentIndex: 0
                             model: ["ANSUR"]
-
-                            onCurrentIndexChanged:
+                            Component.onCompleted:
                             {
                                 if(currentIndex ==0)
                                 {
                                     predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
                                     measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
                                 }
+                            }
+                            onCurrentIndexChanged:
+                            {
+                                //if(currentIndex ==0)
+                                //{
+                                //    predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
+                                //    measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
+                                //}
                             }
                         }
                     }
@@ -390,7 +474,6 @@ Item
                         id: repeaterGrid
                         rows: selectedPredictorItemsArray.length;  
                         columns: 2
-
                         Repeater 
                         { 
                             id: fixedRepeat
@@ -402,17 +485,19 @@ Item
                                 Label
                                 {
                                     id: labRepeat
+                                    Layout.column: 0
                                     text: selectedPredictorItemsList[index]
                                     Layout.fillWidth: true
-
                                 }
                                 TextField 
                                 {
+                                    Layout.column: 1
                                     anchors.left: labRepeat.right
                                     anchors.leftMargin: 10
                                     placeholderText: qsTr("Sample input value")
                                     readOnly: false
                                     inputMask : qsTr("999")
+                                    Layout.fillWidth: true
                                 }
                             }
                         }
@@ -434,12 +519,11 @@ Item
                 id: nbSamplesFixedValueSlider
                 width: 50;
                 maximumValue: 1000
-                anchors.leftMargin: 20
                 stepSize: 2.0
                 anchors.bottom: repeaterGroupBox.bottom
                 anchors.bottomMargin: 10
                 anchors.left: nbSamplesFixedValueLabel.right
-                //anchors.topMargin: 10
+                anchors.leftMargin: 20
                 Layout.fillWidth: true
                 value: 100
                 visible: false
@@ -457,7 +541,7 @@ Item
         }
         GridLayout
         {
-            rows: 2
+            rows: 3
             columns: 5
             RowLayout 
             { 
@@ -481,6 +565,10 @@ Item
                     model: [ "Normal" ]
                     visible: false
                 }
+            }
+            RowLayout 
+            { 
+                Layout.row: 1
                 Label
                 {
                     id: nbSamplesSampledLabel 
@@ -510,7 +598,7 @@ Item
             }
             RowLayout 
             { 
-                Layout.row: 1
+                Layout.row: 2
                 Label 
                 {
                     id: sampleInRefPopMatFileLabel
@@ -543,8 +631,6 @@ Item
                     visible: false
                 } 
             }
-
-
         }
         RowLayout
         {
@@ -582,47 +668,7 @@ Item
                             model: [ "MeanOnly", "SampledOutput", "MeanOnly/SampledOutput" ]
                             onCurrentIndexChanged:
                             {
-                                //MeanOnly
-                                if( currentIndex == 0)
-                                {
-                                    meanOnlyFileLabel.visible = true
-                                    meanOnlyFileText.visible = true
-                                    meanOnlyFileButton.visible = true
-
-                                    //Hide sampledOutput label and text
-                                    sampledOutputFileLabel.visible = false
-                                    sampledOutputFileText.visible = false
-                                    sampledOutputFileButton.visible = false
-                                    
-                                    nbSamplesFixedValueLabel.visible= false
-                                    nbSamplesFixedValueSlider.visible= false
-                                    nbSamplesFixedValueText.visible= false
-                                }
-                                if( currentIndex == 1)
-                                {
-                                    sampledOutputFileLabel.visible = true
-                                    sampledOutputFileText.visible = true
-                                    sampledOutputFileButton.visible = true
-
-                                    //Hide meanOnly label and text
-                                    meanOnlyFileLabel.visible = false
-                                    meanOnlyFileText.visible = false
-                                    meanOnlyFileButton.visible= false
-                                }
-                                if( currentIndex == 2)
-                                {
-                                    meanOnlyFileLabel.visible = true
-                                    meanOnlyFileText.visible = true
-                                    meanOnlyFileButton.visible= true
-
-                                    sampledOutputFileLabel.visible = true
-                                    sampledOutputFileText.visible = true
-                                    sampledOutputFileButton.visible = true
-
-                                    nbSamplesFixedValueLabel.visible= false
-                                    nbSamplesFixedValueSlider.visible= false
-                                    nbSamplesFixedValueText.visible= false
-                                }
+                               showHideItemsSampledOutputCombo(currentIndex)
                             }
                         }
                     }
@@ -646,8 +692,6 @@ Item
                             Layout.column: 1
                             anchors.top: sampleTypeLabel.botom
                             anchors.topMargin: 10
-                            //anchors.leftMargin: 10
-                            //anchors.left: meanOnlyFileLabel.right
                             placeholderText: qsTr("Select meanOnly file")
                             readOnly: true
                             visible: false
@@ -659,8 +703,6 @@ Item
                             anchors.top: sampleTypeLabel.botom
                             anchors.topMargin: 10
                             tooltip: qsTr("Select sampledOut file")
-                            //anchors.leftMargin: 10
-                            //anchors.left: meanOnlyFileText.right
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectMeanOnlyFile.open()
                             visible: false
@@ -697,8 +739,6 @@ Item
                             anchors.top: meanOnlyFileLabel.botom
                             anchors.topMargin: 10
                             tooltip: qsTr("Select sampledOutput file")
-                            //anchors.leftMargin: 10
-                            //anchors.left: sampledOutputFileText.right
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectSampledOutputFile.open()
                             visible: false
@@ -726,67 +766,7 @@ Item
                             model: [ "Fixed Predictor", "Sampled Predictor" ]
                             onCurrentIndexChanged:
                             {
-
-                                if( currentIndex == 0) //fixedpred
-                                {
-                                   selectedPredictorItemsArray = predictorList.getSelectedItems()
-                                   selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
-                                                                    
-                                   repeaterGroupBox.visible = true
-                                   repeaterRect.visible = true
-                                   
-                                   nbSamplesFixedValueLabel.visible = false
-                                   nbSamplesFixedValueSlider.visible = false
-                                   nbSamplesFixedValueText.visible = false
-
-                                   nbSamplesSampledLabel.visible = false
-                                   nbSamplesSampledValueSlider.visible = false
-                                   nbSamplesSampledValueText.visible = false
-
-                                   sampleInputLabel.visible = false
-                                   sampleInputCombo.visible = false
-
-                                   sampleInRefPopMatFileLabel.visible = false
-                                   sampleInRefPopMatFileText.visible = false
-                                   sampleInRefPopMatFileButton.visible = false
-
-                                   
-
-                                   if(sampleTypeCombo.currentIndex == 1) //SampledOutput
-                                   {
-                                       nbSamplesFixedValueLabel.visible= true
-                                       nbSamplesFixedValueSlider.visible= true
-                                       nbSamplesFixedValueText.visible= true
-                                   }
-                                }
-                                if( currentIndex == 1) //samplePred
-                                {
-                                    repeaterGroupBox.visible = false
-
-                                     repeaterRect.visible = false
-
-                                    selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
-                                    selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
-
-                                    nbSamplesFixedValueLabel.visible = true
-                                    nbSamplesFixedValueSlider.visible = true
-                                    nbSamplesFixedValueText.visible = true
-
-                                    sampleInputLabel.visible = true
-                                    sampleInputCombo.visible = true
-
-                                    sampleInRefPopMatFileLabel.visible = true
-                                    sampleInRefPopMatFileText.visible = true
-                                    sampleInRefPopMatFileButton.visible = true
-
-                                    nbSamplesSampledLabel.visible = true
-                                    nbSamplesSampledValueSlider.visible = true
-                                    nbSamplesSampledValueText.visible = true
-
-                                    nbSamplesFixedValueLabel.visible= false
-                                    nbSamplesFixedValueSlider.visible= false
-                                    nbSamplesFixedValueText.visible= false
-                                }
+                                showHideItemsFixedOrSampledPred(currentIndex)
                             }
                         }
                     }
@@ -885,6 +865,7 @@ Item
         {
             id: selectMeanOnlyFile
             title: qsTr("Select meanOnly file...")
+            selectExisting: false
             onAccepted: 
             {
                 meanOnlyFileText.text = selectMeanOnlyFile.fileUrl
@@ -895,6 +876,7 @@ Item
         {
             id: selectSampledOutputFile
             title: qsTr("Select sampledOutput file...")
+            selectExisting: false
             onAccepted: 
             {
                 sampledOutputFileText.text = selectSampledOutputFile.fileUrl
@@ -904,6 +886,7 @@ Item
         {
             id: selectRegressionMatFile
             title: qsTr("Select regression mat file...")
+            selectExisting: false
             onAccepted: 
             {
                 regressionMatFileText.text = selectRegressionMatFile.fileUrl
@@ -913,6 +896,7 @@ Item
         {
             id: selectSampleInRefPopMatFile
             title: qsTr("Select sample input reference population mat file...")
+            selectExisting: false
             onAccepted: 
             {
                 sampleInRefPopMatFileText.text = selectSampleInRefPopMatFile.fileUrl
@@ -952,6 +936,8 @@ Item
         if(regressionMatFileText.text != "")
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+regressionMatFileText.text
         
+
+
         //Dealing with the criterias in one line
         if(genderCombo.currentIndex !=-10 || raceCombo.currentIndex != -10 || ageRangeCombo.currentIndex != -10 )
         {
@@ -991,6 +977,9 @@ Item
                 
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,1,percentage,100,NCriteria,"+nbCriterias+","+subString
         }
+
+
+
         
         if(sampleTypeCombo.currentIndex != -10)
         {
@@ -1059,5 +1048,110 @@ Item
 
         //Send the full array to C++
         myAnthropometryModule.generateCsvInputFileFromUserInput(userInputArray);
+    }
+
+    function showHideItemsFixedOrSampledPred(currentIndex)
+    {
+        if( currentIndex == 0) //fixedpred
+        {
+            selectedPredictorItemsArray = predictorList.getSelectedItems()
+            selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
+                                                                    
+            repeaterGroupBox.visible = true
+            repeaterRect.visible = true
+                                   
+            nbSamplesFixedValueLabel.visible = false
+            nbSamplesFixedValueSlider.visible = false
+            nbSamplesFixedValueText.visible = false
+
+            nbSamplesSampledLabel.visible = false
+            nbSamplesSampledValueSlider.visible = false
+            nbSamplesSampledValueText.visible = false
+
+            sampleInputLabel.visible = false
+            sampleInputCombo.visible = false
+
+            sampleInRefPopMatFileLabel.visible = false
+            sampleInRefPopMatFileText.visible = false
+            sampleInRefPopMatFileButton.visible = false
+
+            if(sampleTypeCombo.currentIndex == 1) //SampledOutput
+            {
+                nbSamplesFixedValueLabel.visible= true
+                nbSamplesFixedValueSlider.visible= true
+                nbSamplesFixedValueText.visible= true
+            }
+        }
+        if( currentIndex == 1) //samplePred
+        {
+            repeaterGroupBox.visible = false
+            repeaterRect.visible = false
+
+            selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
+            selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
+
+            nbSamplesFixedValueLabel.visible = true
+            nbSamplesFixedValueSlider.visible = true
+            nbSamplesFixedValueText.visible = true
+
+            sampleInputLabel.visible = true
+            sampleInputCombo.visible = true
+
+            sampleInRefPopMatFileLabel.visible = true
+            sampleInRefPopMatFileText.visible = true
+            sampleInRefPopMatFileButton.visible = true
+
+            nbSamplesSampledLabel.visible = true
+            nbSamplesSampledValueSlider.visible = true
+            nbSamplesSampledValueText.visible = true
+
+            nbSamplesFixedValueLabel.visible= false
+            nbSamplesFixedValueSlider.visible= false
+            nbSamplesFixedValueText.visible= false
+        }
+    }
+    function showHideItemsSampledOutputCombo(currentIndex)
+    {
+        //MeanOnly
+        if( currentIndex == 0)
+        {
+            meanOnlyFileLabel.visible = true
+            meanOnlyFileText.visible = true
+            meanOnlyFileButton.visible = true
+
+            //Hide sampledOutput label and text
+            sampledOutputFileLabel.visible = false
+            sampledOutputFileText.visible = false
+            sampledOutputFileButton.visible = false
+                                    
+            nbSamplesFixedValueLabel.visible= false
+            nbSamplesFixedValueSlider.visible= false
+            nbSamplesFixedValueText.visible= false
+        }
+        if( currentIndex == 1)
+        {
+            sampledOutputFileLabel.visible = true
+            sampledOutputFileText.visible = true
+            sampledOutputFileButton.visible = true
+
+            //Hide meanOnly label and text
+            meanOnlyFileLabel.visible = false
+            meanOnlyFileText.visible = false
+            meanOnlyFileButton.visible= false
+        }
+        if( currentIndex == 2)
+        {
+            meanOnlyFileLabel.visible = true
+            meanOnlyFileText.visible = true
+            meanOnlyFileButton.visible= true
+
+            sampledOutputFileLabel.visible = true
+            sampledOutputFileText.visible = true
+            sampledOutputFileButton.visible = true
+
+            nbSamplesFixedValueLabel.visible= false
+            nbSamplesFixedValueSlider.visible= false
+            nbSamplesFixedValueText.visible= false
+        }
     }
 }

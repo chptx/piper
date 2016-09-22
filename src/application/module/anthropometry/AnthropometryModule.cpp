@@ -26,11 +26,17 @@ using namespace std;
         {}
 
         void AnthropometryModule::testOctaveCompute(QString a, QString b)
-        {
+        {   
+            QFileInfo inputFromUserCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv");//tempDirectoryPath() + "/anthropoPersoUserInput.csv";
+            if (inputFromUserCsv.exists())
+            {
+                //a = inputFromUserCsv.filePath();
+            }
+            //QFileInfo inputFromUserCsv(QString path(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv"));
             pInfo() << START << "testOctaveCompute";
             OctaveProcess & op = Context::instance().octaveProcess();
             op.setMatlabCompatibleMode(false);
-            op.setScriptPath("test/test_octave_script_02.m");
+            op.setScriptPath("/AnthropoPerso/script/test_octave_script_02.m");
             QString outputFilePath = QString::fromStdString(tempDirectoryPath("anthropometry", true)) + "/testOctaveCompute.dat";
             op.setScriptArguments(QStringList() << outputFilePath << a << b);
             try {
@@ -54,7 +60,7 @@ using namespace std;
             if (index == 0)
             {
                 //Open the corresponding database file
-                QFile file(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/dataBase/ANSUR/Reference_ansur_withBMI.csv");
+                QFile file(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/ANSUR/Reference_ansur_withBMI.csv");
 
                 if (!file.open(QIODevice::ReadOnly)) {
                     pInfo() << file.errorString();
@@ -117,7 +123,12 @@ using namespace std;
                 }
                 //write current line into the csv input file
                 myfile << userInputArray.at(j).toStdString() + '\n';
+
             }
+            myfile.close();
+            int j = 65;
+            int b = 65;
+            testOctaveCompute((QString)j, (QString)b);
         }
  
     
