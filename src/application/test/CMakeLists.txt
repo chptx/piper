@@ -42,29 +42,24 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     endif()
 endif()
 
-
-add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
+if(MSVC_IDE)
+    add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME})
+else()
+    add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
+endif()
+# add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
 
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(WIN32)    
     set (PATH_WINDOWS $ENV{PATH})
     STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
-    set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/../lib/python2.7/site-packages/\;${SOFA_ROOT}/bin/\;${SOFA_ROOT}/lib/python2.7/site-packages/\;${XMLLINT_DIR}/\;${Mesquite_BINARY_DIR}/\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
-    set_tests_properties(${PROJECT_NAME} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS}")
-
+    set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/\;${PIPER_PACKAGE_DIR}/Python27/\;${PIPER_PACKAGE_DIR}/Python27/lib/\;${SOFA_ROOT}/bin/\;${XMLLINT_DIR}/\;${Mesquite_BINARY_DIR}/\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+    set_tests_properties(${PROJECT_NAME} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS};SOFA_ROOT=${SOFA_ROOT};PYTHONPATH=${PYTHON_DIR}/;PYTHONHOME=${PYTHON_DIR}/;PYTHONUSERBASE=${PYTHON_DIR}/")
     IF(MSVC_IDE)
-        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;
-            QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-            QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-            QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-            QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-            SOFA_ROOT=${SOFA_ROOT}
-            PYTHONPATH=${PYTHON_DIR}/
-            PYTHONHOME=${PYTHON_DIR}/
-            PYTHONUSERBASE=${PYTHON_DIR}/")
+        SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms;QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/;SOFA_ROOT=${SOFA_ROOT};PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/;PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/;PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
         
-        SET(USERFILE_WORKINGDIR "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}")
+        SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
 
         # Configure the template file
         SET(USER_FILE ${PROJECT_NAME}.vcxproj.user)
