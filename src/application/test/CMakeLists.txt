@@ -50,7 +50,7 @@ add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PRO
 IF(WIN32)    
     set (PATH_WINDOWS $ENV{PATH})
     STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
-    set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${SOFA_ROOT}/bin/\;${XMLLINT_DIR}/\;${Mesquite_BINARY_DIR}/\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+    set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/../lib/python2.7/site-packages/\;${SOFA_ROOT}/bin/\;${SOFA_ROOT}/lib/python2.7/site-packages/\;${XMLLINT_DIR}/\;${Mesquite_BINARY_DIR}/\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
     set_tests_properties(${PROJECT_NAME} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS}")
 
     IF(MSVC_IDE)
@@ -64,7 +64,7 @@ IF(WIN32)
             PYTHONHOME=${PYTHON_DIR}/
             PYTHONUSERBASE=${PYTHON_DIR}/")
         
-        SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
+        SET(USERFILE_WORKINGDIR "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}")
 
         # Configure the template file
         SET(USER_FILE ${PROJECT_NAME}.vcxproj.user)
