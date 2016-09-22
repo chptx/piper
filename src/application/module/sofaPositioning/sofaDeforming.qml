@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 
 import SofaBasics 1.0
 import SofaWidgets 1.0
@@ -76,6 +76,13 @@ ModuleLayout {
     toolbar: ColumnLayout {
         anchors.right: parent.right
         anchors.left: parent.left
+        Button {
+            Layout.fillWidth: true
+            action: controlToolWindow.sofaSceneAnimateAction
+        }
+        UpdateModel {
+            Layout.fillWidth: true
+        }
         ModuleToolWindowButton {
             text: "\&Control"
             shortcutChar: "C"
@@ -100,18 +107,6 @@ ModuleLayout {
     }
     VisualizationToolWindow {
         id: visualizationToolWindow
-    }
-
-    ModelHistoryNameDialog {
-        id: myModelValidator
-        text: "Physics deformation"
-        onAccepted: {
-            context.addNewHistory(myModelValidator.text);
-            sofaScene.sendGUIEvent("","exportFullModel","");
-            sofaScene.sendGUIEvent("","exportEntities","");
-            context.modelChanged();
-            context.logInfo("Model "+context.currentModel+" updated");
-        }
     }
 
     QTargetLoader {
