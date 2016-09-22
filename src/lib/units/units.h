@@ -178,7 +178,9 @@ typedef UnitTraits< Length > LengthUnit;
 typedef UnitTraits< Mass > MassUnit;
 typedef UnitTraits< Age > AgeUnit;
 
-
+extern template class UNITS_EXPORT UnitTraits< Length >;
+extern template class UNITS_EXPORT UnitTraits< Mass >;
+extern template class UNITS_EXPORT UnitTraits< Age >;
 
 }
 }

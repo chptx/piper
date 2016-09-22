@@ -19,5 +19,9 @@ std::map<std::string, Age> UnitTraits<Age>::strToUnitMap = { { "year", Age::year
 template<>
 std::map<Age, std::string> UnitTraits<Age>::unitToStrMap = { { Age::year, "year" }, { Age::month, "month" } };
 
+template class UnitTraits< Length >;
+template class UnitTraits< Mass >;
+template class UnitTraits< Age >;
+
 }
 }
