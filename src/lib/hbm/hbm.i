@@ -32,10 +32,21 @@
 #include "target.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
+
+%}
+
+%inline %{
+namespace piper {
+namespace units {
+    template <typename UnitType>
+    std::string unitToStr(UnitType unit) {
+        return units::UnitTraits<UnitType>::unitToStr(unit);
+    }
+}
+}
 %}
 
 namespace piper {
-
 namespace units {
 enum class Length {m, dm, cm, mm};
 }
@@ -78,6 +89,7 @@ public:
 %nodefaultctor TargetUnit;
 %nodefaultdtor TargetUnit;
 %template(TargetLengthUnit) piper::hbm::TargetUnit<piper::units::Length>;
+%template(unitToStr) piper::units::unitToStr<piper::units::Length>;
 
 namespace piper {
 
