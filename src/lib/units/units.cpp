@@ -56,9 +56,13 @@ std::map<Age, double> UnitTraits<Age>::unitValue =
  * explicit template instantiation
  */
 
-template class UnitTraits< Length >;
-template class UnitTraits< Mass >;
-template class UnitTraits< Age >;
+//template class UnitTraits< Length >;
+//template class UnitTraits< Mass >;
+//template class UnitTraits< Age >;
+
+template UNITS_EXPORT class UnitTraits<Length>;
+template UNITS_EXPORT class UnitTraits<Age>;
+template UNITS_EXPORT class UnitTraits<Mass>;
 
 }
 }
