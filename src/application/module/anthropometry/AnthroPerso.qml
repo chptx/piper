@@ -913,30 +913,36 @@ Item
         if(resultDirText.text != "")
             userInputArray[nbLines++] = "Parameter,ResultsDir,"+resultDirText.text;
         
-        if(sampleDirText.text != "")
-            userInputArray[nbLines++] = "Parameter,SampleDir,"+sampleDirText.text;
-
         if(regressDirText.text != "")
             userInputArray[nbLines++] = "Parameter,RegressionDir,"+regressDirText.text;
+
+        if(sampleDirText.text != "")
+            userInputArray[nbLines++] = "Parameter,SampleDir,"+sampleDirText.text;
 
         if(anthroDataCombo.currentIndex != -10)
             userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText
 
 
-        if(sampleInputTypeCombo.currentIndex != -10)
-        {         
-            //Fixed Predictors
-            if(sampleInputTypeCombo.currentIndex == 0)
+       
+        //Get list of selected predictors
+        if(selectedPredictorItemsList.length != 0)
+        {
+            for(var i=0; i<fixedRepeat.count; ++i)
             {
-
-                for(var i=0; i<fixedRepeat.count; ++i)
-                {
-                    if(fixedRepeat.itemAt(i).children != null)
-                        userInputArray[nbLines++] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+","
-                }
+                if(fixedRepeat.itemAt(i).children != null)
+                    userInputArray[nbLines++] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+","
             }
         }
         
+        //Get list of selected measure of interest
+        if(selectedMoiItemsList.length!= 0)
+        {
+            //userInputArray[nbLines++] = "SampleInformation,SampleInputType,SampledPredictor"
+
+            for(var i=0; i<selectedMoiItemsList.length; ++i)
+                userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+","
+        } 
+
         if(regressionMatFileText.text != "")
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+regressionMatFileText.text
         
@@ -989,6 +995,7 @@ Item
              userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+nbBinsCombo.currentText+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+","+subString
         }        
         
+
         if(sampleTypeCombo.currentIndex != -10)
         {
             userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+'"'+sampleTypeCombo.currentText+'"'
@@ -1030,20 +1037,17 @@ Item
             //Sampled Predictors
             if(sampleInputTypeCombo.currentIndex == 1)
             {
+                
                 userInputArray[nbLines++] = "SampleInformation,SampleInputType,SampledPredictor"
 
-                for(var i=0; i<selectedMoiItemsList.length; ++i)
-                    userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+","
-
-                userInputArray[nbLines] += "nbSamples,"+nbSamplesSampledValueSlider.value 
 
                 if(sampleInputCombo.currentIndex !=-10)
-                    userInputArray[nbLines] += "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText
+                    userInputArray[nbLines++] = "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText
 
                 if(sampleInRefPopMatFileText.text !="")
-                    userInputArray[nbLines] += "SampleInformation,SampleInputReferencePopulationMatFilename,"+sampleInRefPopMatFileText.text
+                    userInputArray[nbLines++] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+sampleInRefPopMatFileText.text
 
-                nbLines++
+                userInputArray[nbLines++] = "nbSamples,"+nbSamplesSampledValueSlider.value 
             }
         }
         if(sampleOutputCombo.currentIndex !=-10)
@@ -1060,7 +1064,10 @@ Item
             selectedPredictorItemsArray = predictorList.getSelectedItems()
             selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
             fixedRepeat.model = selectedPredictorItemsList.length                        
-                                                                    
+            
+            selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
+            selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
+
             repeaterGroupBox.visible = true
             repeaterRect.visible = true
                                    
