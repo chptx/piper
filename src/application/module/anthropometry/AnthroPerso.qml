@@ -192,7 +192,7 @@ Item
                 ComboBox
                 {
                     id: nbBinsCombo
-                    currentIndex: -10
+                    currentIndex: 0
                     model: [1,2,3]
                     anchors.left: nbBinsLabel.right
                     anchors.leftMargin: 10
@@ -207,7 +207,7 @@ Item
                     Repeater
                     {
                         id: rectRepeat
-                        model: (nbBinsCombo.currentIndex +1)
+                        model: nbBinsCombo.currentText
                         visible: false
 
                           Rectangle
@@ -942,7 +942,7 @@ Item
         if(genderCombo.currentIndex !=-10 || raceCombo.currentIndex != -10 || ageRangeCombo.currentIndex != -10 )
         {
             var subString = ""
-            userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,1,,,,,,"
+            userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
            
             //Add gender criterias to substring
             if(genderCombo.currentIndex !=-10)
@@ -977,9 +977,6 @@ Item
                 
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,1,percentage,100,NCriteria,"+nbCriterias+","+subString
         }
-
-
-
         
         if(sampleTypeCombo.currentIndex != -10)
         {
