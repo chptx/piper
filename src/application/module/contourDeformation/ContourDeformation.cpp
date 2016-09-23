@@ -62,11 +62,10 @@ namespace piper {
             refreshDisplay();
 		}
 
-		void ContourDeformation::setOpacity(float value){
-			for (auto it = actors->begin(); it != actors->end(); ++it)
-				it->second->GetProperty()->SetOpacity(value);
-			refreshDisplay();
-		}
+        void ContourDeformation::setOpacity(float value){
+            Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::ENTITIES,value);
+            Context::instance().display().Refresh();
+        }
 
 		void ContourDeformation::ui_deformContours(){
 			cout << "ui_deformContours called\n";
