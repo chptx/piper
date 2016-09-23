@@ -126,9 +126,8 @@ using namespace std;
 
             }
             myfile.close();
-            int j = 65;
-            int b = 65;
-            testOctaveCompute((QString)j, (QString)b);
+
+            //testOctaveCompute((QString)j, (QString)b);
         }
  
     

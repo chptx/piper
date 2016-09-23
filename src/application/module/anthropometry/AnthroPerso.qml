@@ -206,7 +206,7 @@ Item
                     anchors.topMargin: 10   
                     Repeater
                     {
-                        id: rectRepeat
+                        id: rectNbBinsRepeat
                         model: nbBinsCombo.currentText
                         visible: false
 
@@ -214,116 +214,105 @@ Item
                           {
                             id: popCriteriasParams
                             width: 250
-                            height: 100
-                            GridLayout
-                            {
-                    
-                                rows: 4
-                                columns: 2
-                                RowLayout 
-                                { 
-                                    Layout.row: 0
-                                    Label
-                                    {
-                                        id: popPorcentageLabel
-                                        Layout.column: 0
-                                        Layout.fillWidth: true    
-                                        //anchors.top: popCriteriasParams.left
-                                        text: "% of population :"
-                                        Component.onCompleted:
-                                        {
-                                            if(nbBinsCombo.currentText !=1)
-                                            {
-                                                visible= true
-                                            }
-                                            else
-                                            {   
-                                                visible= false
-                                            }
-                                        }
+                            height: 120
 
-                                    }
-                                    TextField 
+                            Label
+                            {
+                                id: popPorcentageLabel
+                                anchors.top: popCriteriasParams.top
+                                anchors.topMargin: 14
+                                anchors.left: popCriteriasParams.left
+                                anchors.leftMargin: 10
+                                text: "% of population :"
+                            }
+                            TextField 
+                            {
+                                id: popPorcentageTxt
+                                anchors.top: popCriteriasParams.top
+                                anchors.topMargin: 8
+                                anchors.left: popPorcentageLabel.right
+                                anchors.leftMargin: 10
+                                placeholderText: qsTr("% of population")
+                                readOnly: false
+                                //inputMask : qsTr("9")
+                                Component.onCompleted:
+                                {
+                                    if(nbBinsCombo.currentText ==1)
                                     {
-                                        Layout.column: 1
-                                        id: popPorcentageTxt
-                                        placeholderText: qsTr("% of population")
-                                        readOnly: false
-                                        inputMask : qsTr("99")
-                                        Component.onCompleted:
-                                        {
-                                            if(nbBinsCombo.currentText !=1)
-                                            {
-                                                visible= true
-                                            }
-                                            else
-                                            {   
-                                                visible= false
-                                            }
-                                        }
+                                        text= 100
+                                        readOnly= true
+                                    }
+                                    if(nbBinsCombo.currentText ==2)
+                                    {
+                                        text= 50
+                                        readOnly= false
+                                    }
+                                    if(nbBinsCombo.currentText ==3)
+                                    {
+                                        text= 33.333
+                                        readOnly= false
                                     }
                                 }
-                                RowLayout 
-                                { 
-                                    Layout.row: 1
-                                    Label
-                                    {
-                                        id: genderLabel
-                                        Layout.column: 0
-                                        Layout.fillWidth: true    
-                                        text: "Gender :"
-                                    }
-                                    ComboBox 
-                                    {
-                                        id: genderCombo
-                                        Layout.column: 1
-                                        currentIndex: -10
-                                        model: [ "Male", "Female" ]
-                                    }
-                                }
-                                RowLayout 
-                                { 
-                                    Layout.row: 2
-                                    Label 
-                                    {
-                                        id: raceLabel 
-                                        Layout.column: 0
-                                        Layout.fillWidth: true
-                                        text: "Race :"
-                                        anchors.topMargin: 10
-                                    }
-                                    ComboBox 
-                                    {
-                                        id: raceCombo
-                                        Layout.column: 1
-                                        currentIndex: -10
-                                        width: 200
-                                        model: [ "Hispanic", "Black", "White", "Other" ]
-                                    }
-                                }
-                                RowLayout 
-                                { 
-                                    Layout.row: 3
-                                    Label 
-                                    {
-                                        id: ageLabel
-                                        anchors.leftMargin: 10
-                                        Layout.column: 0
-                                        Layout.fillWidth: true
-                                        text: "Age range :"
-                                        anchors.topMargin: 10
-                                    }
-                                    ComboBox 
-                                    {
-                                        id: ageRangeCombo
-                                        Layout.column: 1
-                                        anchors.topMargin: 10
-                                        currentIndex: -10
-                                        width: 200
-                                        model: [ "[17,24]","[25,34]","[35,44]","[45,51]"]
-                                    }
-                                }
-                            }   
+                            }
+                            Label
+                            {
+                                id: genderLabel
+                                anchors.top: popPorcentageLabel.bottom
+                                anchors.topMargin: 14
+                                anchors.left: popCriteriasParams.left
+                                anchors.leftMargin: 10
+                                text: "Gender :"
+                            }
+                            ComboBox 
+                            {
+                                id: genderCombo
+                                anchors.top: popPorcentageTxt.bottom
+                                anchors.topMargin: 8
+                                anchors.left: popPorcentageLabel.right
+                                anchors.leftMargin: 10
+                                //Layout.column: 1
+                                currentIndex: -10
+                                model: [ "Male", "Female" ]
+                            }
+                            Label 
+                            {
+                                id: raceLabel 
+                                anchors.top: genderLabel.bottom
+                                anchors.topMargin: 14
+                                anchors.left: popCriteriasParams.left
+                                anchors.leftMargin: 10
+                                text: "Race :"
+                            }
+                            ComboBox 
+                            {
+                                id: raceCombo
+                                anchors.top: genderCombo.bottom
+                                anchors.topMargin: 8
+                                anchors.left: popPorcentageLabel.right
+                                anchors.leftMargin: 10
+                                currentIndex: -10
+                                model: [ "Hispanic", "Black", "White", "Other" ]
+                            }
+
+                            Label 
+                            {
+                                id: ageLabel
+                                anchors.top: raceLabel.bottom
+                                anchors.topMargin: 14
+                                anchors.left: popCriteriasParams.left
+                                anchors.leftMargin: 10
+                                text: "Age range :"
+                            }
+                            ComboBox 
+                            {
+                                id: ageRangeCombo
+                                anchors.top: raceCombo.bottom
+                                anchors.topMargin: 8
+                                anchors.left: popPorcentageLabel.right
+                                anchors.leftMargin: 10
+                                currentIndex: -10
+                                model: [ "[17,24]","[25,34]","[35,44]","[45,51]"]
+                            }
                         }
                     }
                 }
@@ -480,25 +469,27 @@ Item
                             model:0
                             Rectangle
                             { 
+
                                 height: 25
                                 width: 300;
-                                Label
-                                {
-                                    id: labRepeat
-                                    Layout.column: 0
-                                    text: selectedPredictorItemsList[index]
-                                    Layout.fillWidth: true
-                                }
-                                TextField 
-                                {
-                                    Layout.column: 1
-                                    anchors.left: labRepeat.right
-                                    anchors.leftMargin: 10
-                                    placeholderText: qsTr("Predictor input value")
-                                    readOnly: false
-                                    inputMask : qsTr("999")
-                                    Layout.fillWidth: true
-                                }
+
+                                        Label
+                                        {
+                                            id: labRepeat
+                                            text: selectedPredictorItemsList[index]
+                                            Layout.fillWidth: true
+                                        }
+                                        TextField 
+                                        {
+                                            anchors.left: labRepeat.right
+                                            anchors.leftMargin: 10
+                                            placeholderText: qsTr("Predictor input value")
+                                            readOnly: false
+                                            inputMask : qsTr("999")
+                                            Layout.fillWidth: true
+                                        }
+                                    
+                                
                             }
                         }
                     }
@@ -913,7 +904,6 @@ Item
     {    
         var nbLines = 0;
         //tells us how many criterias are defined by user
-        var nbCriterias =0;
 
         userInputArray[nbLines++] =  "Parameter,"+"CodeDir," +rootPath+ "/../share/octave/anthropoPerso/script/"
 
@@ -936,47 +926,54 @@ Item
         if(regressionMatFileText.text != "")
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+regressionMatFileText.text
         
-
+        userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
 
         //Dealing with the criterias in one line
-        if(genderCombo.currentIndex !=-10 || raceCombo.currentIndex != -10 || ageRangeCombo.currentIndex != -10 )
+        for(var i=0; i<rectNbBinsRepeat.count; ++i)
         {
+            var nbCriterias =0;
             var subString = ""
-            userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
-           
-            //Add gender criterias to substring
-            if(genderCombo.currentIndex !=-10)
+
+            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex != -10)
             {
-                //If index = 0, return 1 for male, if index =1, return 2 for female, so currentIndex +1
-                subString = "Gender,"+(genderCombo.currentIndex+1)+","
+                subString += "Gender,"+(rectNbBinsRepeat.itemAt(i).children[3].currentIndex+1)+","
                 nbCriterias++
             }
-            //Add race criterias to substring
-            if(raceCombo.currentIndex != -10)
-            {
-                if(raceCombo.currentText == "Hispanic")
-                    subString += "Race,H,"
                   
-                else if(raceCombo.currentText == "Black")
+            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex != -10)
+            {
+                if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Hispanic")
+                {
+                    subString += "Race,H,"
+                }
+
+                  
+                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Black")
+                {
                     subString += "Race,B,"
+                }
+
                 
-                else if(raceCombo.currentText == "White")
+                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "White")
+                {
                     subString += "Race,W,"
+                }
+
                 
-                else if(raceCombo.currentText == "Other")
+                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Other")
+                {
                     subString += "Race,O,"
-                
+                }
                 nbCriterias++
             }
             //Add age criterias to substring
-            if(ageRangeCombo.currentIndex != -10)
+            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex != -10)
             {
-                 subString += "Age,"+ageRangeCombo.currentText+","
-                 nbCriterias++
+                    subString += "Age,"+rectNbBinsRepeat.itemAt(i).children[7].currentText+","
+                    nbCriterias++
             }
-                
-            userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,1,percentage,100,NCriteria,"+nbCriterias+","+subString
-        }
+             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+i+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+","+subString
+        }        
         
         if(sampleTypeCombo.currentIndex != -10)
         {
