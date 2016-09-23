@@ -77,6 +77,7 @@ public:
 
 %nodefaultctor TargetUnit;
 %nodefaultdtor TargetUnit;
+typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
 %template(TargetLengthUnit) piper::hbm::TargetUnit<piper::units::Length>;
 
 namespace piper {
