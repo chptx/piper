@@ -157,8 +157,8 @@ public:
     bool hasTransparentObjects = false;
     vtkSmartPointer<vtkHardwareSelector> scenePicker;
     bool scenePickerUpToDate = false;
-    bool blockScenePicker = true;
-
+    bool blockScenePicker = true; // if true, rendering pass for the ScenePicker is not performed
+    bool blockRendering = false; // if true, no rendering is done at all
 protected:
 
     bool pickerRenderPass = false;

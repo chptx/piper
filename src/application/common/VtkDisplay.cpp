@@ -1576,6 +1576,23 @@ namespace piper {
         }
     }
 
+
+    void VtkDisplay::UnblockRendering()
+    {
+        if (rw)
+        {
+            rw->blockRendering = false;
+            Render();
+        }
+    }
+
+    void VtkDisplay::PrepareRenderBlockingAction(QFutureWatcher<void>& futureWatcher)
+    {
+        if (rw)
+            rw->blockRendering = true;
+        futureWatcher.connect(&futureWatcher, &QFutureWatcher<void>::finished, this, &VtkDisplay::UnblockRendering);
+    }
+
     vtkSmartPointer<vtkInternalOpenGLRenderWindow> VtkDisplay::GetRenderWindow(){
 		return rw;
 	}
