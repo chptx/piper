@@ -469,27 +469,26 @@ Item
                             model:0
                             Rectangle
                             { 
-
+                                id: rectRepeatFixed
                                 height: 25
-                                width: 300;
-
-                                        Label
-                                        {
-                                            id: labRepeat
-                                            text: selectedPredictorItemsList[index]
-                                            Layout.fillWidth: true
-                                        }
-                                        TextField 
-                                        {
-                                            anchors.left: labRepeat.right
-                                            anchors.leftMargin: 10
-                                            placeholderText: qsTr("Predictor input value")
-                                            readOnly: false
-                                            inputMask : qsTr("999")
-                                            Layout.fillWidth: true
-                                        }
-                                    
-                                
+                                width: 500;
+                                Label
+                                {
+                                    id: labRepeat
+                                    anchors.left: rectRepeatFixed.left
+                                    anchors.leftMargin: 5
+                                    text: selectedPredictorItemsList[index]
+                                    Layout.fillWidth: true
+                                }
+                                TextField 
+                                {
+                                    anchors.left: rectRepeatFixed.left
+                                    anchors.leftMargin: 210
+                                    placeholderText: qsTr("Predictor input value")
+                                    readOnly: false
+                                    inputMask : qsTr("999")
+                                    Layout.fillWidth: true
+                                }
                             }
                         }
                     }
@@ -922,6 +921,21 @@ Item
 
         if(anthroDataCombo.currentIndex != -10)
             userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText
+
+
+        if(sampleInputTypeCombo.currentIndex != -10)
+        {         
+            //Fixed Predictors
+            if(sampleInputTypeCombo.currentIndex == 0)
+            {
+
+                for(var i=0; i<fixedRepeat.count; ++i)
+                {
+                    if(fixedRepeat.itemAt(i).children != null)
+                        userInputArray[nbLines++] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+","
+                }
+            }
+        }
         
         if(regressionMatFileText.text != "")
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+regressionMatFileText.text
@@ -972,7 +986,7 @@ Item
                     subString += "Age,"+rectNbBinsRepeat.itemAt(i).children[7].currentText+","
                     nbCriterias++
             }
-             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+i+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+","+subString
+             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+nbBinsCombo.currentText+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+","+subString
         }        
         
         if(sampleTypeCombo.currentIndex != -10)
@@ -998,27 +1012,20 @@ Item
             //Fixed Predictors
             if(sampleInputTypeCombo.currentIndex == 0)
             {
-                userInputArray[nbLines++] = "SampleInformation,SampleInputType,FixedPredictor"
-
-                for(var i=0; i<fixedRepeat.count; ++i)
-                {
-                    if(fixedRepeat.itemAt(i).children != null)
-                        userInputArray[nbLines++] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+","
-                }
-
-                userInputArray[nbLines++] ="SampleInformation,SampleInputValues,"
+                userInputArray[nbLines] ="SampleInformation,SampleInputValues,"
                 for(var i=0; i<fixedRepeat.count; ++i)
                 {
                     if(fixedRepeat.itemAt(i).children != null)
                     {
-                        userInputArray[nbLines++] += fixedRepeat.itemAt(i).children[0].text+","+ fixedRepeat.itemAt(i).children[1].text+","
+                        userInputArray[nbLines] += fixedRepeat.itemAt(i).children[0].text+","+ fixedRepeat.itemAt(i).children[1].text+","
                     }
                 }
                                 
                 if(sampleTypeCombo.currentIndex == 1)
                 {
-                    userInputArray[nbLines++] += "nbSamples,"+nbSamplesFixedValueText.text 
+                    userInputArray[nbLines] += "nbSamples,"+nbSamplesFixedValueText.text 
                 }
+                nbLines++
             }
             //Sampled Predictors
             if(sampleInputTypeCombo.currentIndex == 1)
@@ -1028,13 +1035,15 @@ Item
                 for(var i=0; i<selectedMoiItemsList.length; ++i)
                     userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+","
 
-                userInputArray[nbLines++] = "nbSamples,"+nbSamplesSampledValueSlider.value 
+                userInputArray[nbLines] += "nbSamples,"+nbSamplesSampledValueSlider.value 
 
                 if(sampleInputCombo.currentIndex !=-10)
-                    userInputArray[nbLines++] = "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText
+                    userInputArray[nbLines] += "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText
 
                 if(sampleInRefPopMatFileText.text !="")
-                    userInputArray[nbLines++] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+sampleInRefPopMatFileText.text
+                    userInputArray[nbLines] += "SampleInformation,SampleInputReferencePopulationMatFilename,"+sampleInRefPopMatFileText.text
+
+                nbLines++
             }
         }
         if(sampleOutputCombo.currentIndex !=-10)
