@@ -67,6 +67,11 @@ namespace piper {
             Context::instance().display().Refresh();
         }
 
+        void ContourDeformation::setCLOpacity(float value){
+            Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::GEBOD,value);
+            Context::instance().display().Refresh();
+        }
+
 		void ContourDeformation::ui_deformContours(){
 			cout << "ui_deformContours called\n";
 			deformContours();
