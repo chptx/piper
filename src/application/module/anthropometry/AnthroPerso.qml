@@ -477,7 +477,7 @@ Item
                         Repeater 
                         { 
                             id: fixedRepeat
-                            model: selectedPredictorItemsList.length
+                            model:0
                             Rectangle
                             { 
                                 height: 25
@@ -494,7 +494,7 @@ Item
                                     Layout.column: 1
                                     anchors.left: labRepeat.right
                                     anchors.leftMargin: 10
-                                    placeholderText: qsTr("Sample input value")
+                                    placeholderText: qsTr("Predictor input value")
                                     readOnly: false
                                     inputMask : qsTr("999")
                                     Layout.fillWidth: true
@@ -1056,6 +1056,7 @@ Item
         {
             selectedPredictorItemsArray = predictorList.getSelectedItems()
             selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
+            fixedRepeat.model = selectedPredictorItemsList.length                        
                                                                     
             repeaterGroupBox.visible = true
             repeaterRect.visible = true
