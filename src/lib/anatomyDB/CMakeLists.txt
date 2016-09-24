@@ -163,6 +163,5 @@ add_subdirectory(test)
 add_subdirectory(demo)
 
 if(MSVC_IDE)
-    add_dependencies(test_anatomyDB copyAnatomyDb)
+  add_dependencies(test_anatomyDB copyAnatomyDb)
 endif()
-
