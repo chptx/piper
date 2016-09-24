@@ -34,7 +34,7 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
         m_fem.parseMesh(m_metadata);
     else // no use of parsing rules
         m_fem.readGeomMesh(m_metadata);
-    m_metadata.setLengthUnit(units::LengthUnit::getUnit(lengthUnit));
+    m_metadata.setLengthUnit(lengthUnit);
     m_fem.normalizedFrame(lengthUnit);
 }
 
@@ -64,7 +64,7 @@ void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::
     // apply scaling to parameter 
     m_fem.updateFEModelParameters(m_metadata.hbmParameters());
 	m_fem.update( m_metadata, directory, msg);
-    m_fem.normalizedFrame(m_metadata.lengthUnit().getUnit());
+    m_fem.normalizedFrame(m_metadata.lengthUnit());
     // restore scaling to parameter 
     m_fem.restoreFEModelParameters(m_metadata.hbmParameters());
 }

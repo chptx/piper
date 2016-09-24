@@ -18,40 +18,36 @@
 namespace piper {
     namespace hbm {
 
-
-
-
-        template <typename typeunit>
-        class HBM_EXPORT AnthropoMetadataUnit {
-        public:
-            AnthropoMetadataUnit() {}
-
-            typeunit const& unit() const { return m_unit; }
-            typeunit& unit() { return m_unit; }
-
-
-        protected:
-            /// do the actual conversion job
-            template <typename targetunittype, typename DataType>
-            void doConvertToUnit(targetunittype targetUnit, DataType& value) {
-                m_unit.convert(value, targetUnit);
-            }
-            typeunit m_unit; ///< unit of the metadata
-        };
-
         ///**
         //* @brief Anthropometric caracteristics of the hbm (height, age and weight).
         //*
         //* @author Erwan Jolivet @date 2016
         //*/
-        template <typename typeunit>
-        class HBM_EXPORT AnthropoMetadata : public BaseMetadata, public AnthropoMetadataUnit<typeunit> {
+        template <typename UnitType>
+        class HBM_EXPORT AnthropoMetadata : public BaseMetadata {
         public:
-            AnthropoMetadata() : BaseMetadata("undefined"), m_value(0.0) {}
-            AnthropoMetadata(std::string const& name) : BaseMetadata(name){}
-            AnthropoMetadata(tinyxml2::XMLElement* element) {
+
+            typedef typename units::UnitTraits<UnitType> UnitTraits;
+
+            AnthropoMetadata()
+                : BaseMetadata("undefined")
+                , m_unit(UnitTraits::defaultUnit())
+                , m_value(0.0)
+            {}
+            AnthropoMetadata(std::string const& name)
+                : BaseMetadata(name)
+                , m_unit(UnitTraits::defaultUnit())
+                , m_value(0.0)
+            {}
+            AnthropoMetadata(tinyxml2::XMLElement* element)
+                : m_unit(UnitTraits::defaultUnit())
+                , m_value(0.0)
+            {
                 parseXml(element);
             }
+
+            UnitType const& unit() const { return m_unit; }
+            UnitType& unit() { return m_unit; }
 
             void serializeXml(tinyxml2::XMLElement* element) {
                 tinyxml2::XMLElement* xmlAnthropo = element->GetDocument()->NewElement("anthropometry");
@@ -69,21 +65,23 @@ namespace piper {
 
             void setValue(double const& value) {
                 if (value < 0)
-                    throw std::runtime_error("Anthropometric Metadata::setValue: negative value");
+                    throw std::runtime_error("AnthropometricMetadata::setValue: negative value not allowed");
                 m_value = value;
             }
             double const& value() const { return m_value; }
 
             /// convert the metadata value
-            template <typename targetunittype>
-            void convertToUnit(targetunittype targetUnit) {
-                if (AnthropoMetadataUnit < typeunit >::unit().getUnit() == targetUnit.getUnit())
+            void convertToUnit(UnitType targetUnit) {
+                if (m_unit == targetUnit)
                     return;
-                AnthropoMetadataUnit < typeunit >::doConvertToUnit(targetUnit.getUnit(), m_value);
-                AnthropoMetadataUnit < typeunit >::unit().setUnit(targetUnit.getUnit());
+                units::convert(m_unit, targetUnit, m_value);
+                m_unit = targetUnit;
             }
         protected:
-            double m_value;
+
+            UnitType m_unit; ///< unit of the metadata
+            double m_value; ///< value of the metadata
+
             void parseXml(tinyxml2::XMLElement* element) {
                 BaseMetadata::parseXml(element);
                 //AnthropoMetadataUnit<typeunit>::parseXml(element);
@@ -97,19 +95,19 @@ namespace piper {
 
         };
 
-        class HBM_EXPORT AnthropoMetadataHeight : public AnthropoMetadata<units::LengthUnit> {
+        class HBM_EXPORT AnthropoMetadataHeight : public AnthropoMetadata<units::Length> {
         public:
             AnthropoMetadataHeight();
             AnthropoMetadataHeight(tinyxml2::XMLElement* element);
         };
 
-        class HBM_EXPORT AnthropoMetadataWeight : public AnthropoMetadata<units::MassUnit> {
+        class HBM_EXPORT AnthropoMetadataWeight : public AnthropoMetadata<units::Mass> {
         public:
             AnthropoMetadataWeight();
             AnthropoMetadataWeight(tinyxml2::XMLElement* element);
         };
 
-        class HBM_EXPORT AnthropoMetadataAge : public AnthropoMetadata<units::AgeUnit> {
+        class HBM_EXPORT AnthropoMetadataAge : public AnthropoMetadata<units::Age> {
         public:
             AnthropoMetadataAge();
             AnthropoMetadataAge(tinyxml2::XMLElement* element);
@@ -121,10 +119,10 @@ namespace piper {
             Anthropometry() {};
             void setAnthropometry(tinyxml2::XMLElement* element);
             void serializeXml(tinyxml2::XMLElement* element);
-            void convertToUnit(units::LengthUnit targetLengthUnit, units::MassUnit targetMassUnit, units::AgeUnit targetAgeUnit);
-            void convertToUnit(units::LengthUnit targetLengthUnit);
-            void convertToUnit(units::MassUnit targetMassUnit);
-            void convertToUnit(units::AgeUnit targetAgeUnit);
+            void convertToUnit(units::Length targetLengthUnit, units::Mass targetMassUnit, units::Age targetAgeUnit);
+            void convertToUnit(units::Length targetLengthUnit);
+            void convertToUnit(units::Mass targetMassUnit);
+            void convertToUnit(units::Age targetAgeUnit);
             AnthropoMetadataAge age;
             AnthropoMetadataWeight weight;
             AnthropoMetadataHeight height;

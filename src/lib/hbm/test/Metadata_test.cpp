@@ -29,9 +29,9 @@ protected:
     }
 
     void checkUnits() {
-        EXPECT_EQ(piper::units::Length::cm, metadata.lengthUnit().getUnit());
-        EXPECT_EQ(piper::units::Mass::kg, metadata.massUnit().getUnit());
-        EXPECT_EQ(piper::units::Age::year, metadata.ageUnit().getUnit());
+        EXPECT_EQ(piper::units::Length::cm, metadata.lengthUnit());
+        EXPECT_EQ(piper::units::Mass::kg, metadata.massUnit());
+        EXPECT_EQ(piper::units::Age::year, metadata.ageUnit());
     }
 
     void checkGravity() {

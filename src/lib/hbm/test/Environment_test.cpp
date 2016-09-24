@@ -21,7 +21,7 @@ protected:
 
 	void check() {
         EXPECT_TRUE(env.isExistingName("Env_test"));
-        EXPECT_EQ(piper::units::Length::cm , env.getEnvironmentModel("Env_test").lengthUnit().getUnit());
+        EXPECT_EQ(piper::units::Length::cm , env.getEnvironmentModel("Env_test").lengthUnit());
 		EXPECT_EQ(30, env.getEnvironmentModel("Env_test").envmodel().getNbNode());
 		EXPECT_EQ(0, env.getEnvironmentModel("Env_test").envmodel().getNbElement1D());
 		EXPECT_EQ(4, env.getEnvironmentModel("Env_test").envmodel().getNbElement2D());
