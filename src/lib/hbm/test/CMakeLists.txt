@@ -17,11 +17,15 @@ set(SOURCE_FILES
     target_test.cpp
     Environment_test.cpp
 )
-
+    
+if(WIN32)
+    ADD_DEFINITIONS(-DGTEST_LINKED_AS_SHARED_LIBRARY=1)
+ENDIF(WIN32)
 if (MSVC AND MSVC_VERSION EQUAL 1700)
 	add_definitions(/D _VARIADIC_MAX=10)
 	option(gtest_force_shared_crt "Use shared (DLL) run-time lib even when Google Test is built as static lib." ON)
 endif()
+
 
 add_executable(test_hbm ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(test_hbm ${Boost_LIBRARIES} hbm units gtest_main)
