@@ -72,6 +72,12 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return context;
     }
 
+    void Context::performAsynchronousOperation(QFuture<void> &operation)
+    {
+        m_display.PrepareRenderBlockingAction(Context::instance().operationWatcher());
+        Context::instance().operationWatcher().setFuture(operation);
+    }
+
     Context::Context()
         : m_isBusy(false)
         , m_memoryUsage(0)
@@ -277,7 +283,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         setOperationSignals(false, false, false);
-        m_operationWatcher.setFuture(QtConcurrent::run(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()));
+        performAsynchronousOperation(QtConcurrent::run(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()));
     }
 
     void Context::loadModel(const QUrl& modelFile)
@@ -286,7 +292,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         setOperationSignals(true, false, false);
-        m_operationWatcher.setFuture(QtConcurrent::run(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()));
+        performAsynchronousOperation(QtConcurrent::run(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()));
     }
 
     void Context::saveModel(const QUrl& modelFile)
@@ -299,7 +305,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         setOperationSignals(false, false, false);
-        m_operationWatcher.setFuture(QtConcurrent::run(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()));
+        performAsynchronousOperation(QtConcurrent::run(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()));
     }
 
     void Context::exportModel(const QUrl& modelDirectory)
@@ -307,7 +313,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         setOperationSignals(false, false, false);
         void(*exportModelWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
             = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
-        m_operationWatcher.setFuture(QtConcurrent::run(
+        performAsynchronousOperation(QtConcurrent::run(
             exportModelWrapper,
             &m_project, &Project::exportModel, modelDirectory.toLocalFile().toStdString()));
     }
@@ -317,7 +323,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         setOperationSignals(false, true, false);
         void(*loadTargetWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
             = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
-        m_operationWatcher.setFuture(
+        performAsynchronousOperation(
                     QtConcurrent::run(loadTargetWrapper, &m_project, &Project::loadTarget, targetFile.toLocalFile().toStdString()));
     }
 
@@ -330,14 +336,14 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         setOperationSignals(false, false, false);
         void(*saveTargetWrapper)(Project*, void (Project::*)(std::string const&) const, std::string const&)
             = &wrapClassMethodCall<Project, void (Project::*)(std::string const&) const, std::string const&>;
-        m_operationWatcher.setFuture(
+        performAsynchronousOperation(
                     QtConcurrent::run(saveTargetWrapper, &m_project, &Project::saveTarget, _targetFile.toStdString()));
     }
 
     void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
     {
         setOperationSignals(false, false, true);
-        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::getUnit(lengthUnit.toStdString())));
+        performAsynchronousOperation(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())));
     }
 
     void Context::clearTarget()
@@ -382,7 +388,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             m_operationWatcher.waitForFinished();
             m_operationWatcher.finished(); // without this, the signals bound to onOperationFinished are not send on Windows...which is quite strange
             setOperationSignals(false, false, false);
-            m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::doLoadDataIntoDisplay, loadFullMesh, loadEntities, loadLandmarks, loadGenericMetadatas));
+            performAsynchronousOperation(QtConcurrent::run(this, &Context::doLoadDataIntoDisplay, loadFullMesh, loadEntities, loadLandmarks, loadGenericMetadatas));
         }
         else
         {

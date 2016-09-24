@@ -21,6 +21,7 @@
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
+#include <QFutureWatcher>
 
 #include <vtkSmartPointer.h>
 
@@ -782,6 +783,20 @@ namespace piper {
         bool optionVisualizeBoxes() const;
 
         void setOptionVisualizeBoxes(const QVariant &value);
+        
+        /// <summary>
+        /// Blocks all rendering by the current RenderWindow and registers the UnblockRendering to be called
+        /// after the specified QFutureWatcher's "finished" signal is fired, thus enabling the rendering again.
+        /// </summary>
+        /// <param name="futureWatcher">The future watcher that will be used for the upcoming "action". Rendering using the current
+        /// render window will be blocked until this future watcher's "finished" signal is emitted.</param>
+        void PrepareRenderBlockingAction(QFutureWatcher<void>& futureWatcher);        
+
+        /// <summary>
+        /// Unblocks the rendering of the current render window.
+        /// </summary>
+        void UnblockRendering();
+
 
 	signals:
         void frameBufferChanged();

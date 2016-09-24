@@ -59,6 +59,11 @@ public:
     /// @return the unique context
     static Context& instance();
 
+    /// performs the specified operation using the Context's operations watcher, i.e. runs it in worker thread that is asynchronous
+    /// with the main thread. also makes sure that rendergin the Context's VtkDisplay is disabled for the duration of the operation to avoid
+    /// the worker and the render thread accessing the data at the same time (which would cause crashes)
+    void performAsynchronousOperation(QFuture<void> &operation);
+
 	bool isBusy() const;
     QUrl const& projectFile() const { return m_projectFile; }
     Project& project() { return m_project; }
