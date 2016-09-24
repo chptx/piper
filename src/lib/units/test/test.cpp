@@ -43,7 +43,7 @@ TEST(units_test, AgeUnit) {
 
 TEST(units_test, MassUnit) {
     typedef units::UnitTraits<units::Mass> UnitType;
-    units::Mass test;
+    units::Mass test = UnitType::defaultUnit();
     EXPECT_EQ("kg", UnitType::unitToStr(test));
     EXPECT_EQ(units::Mass::kg, test);
     double testvalue = 7;
