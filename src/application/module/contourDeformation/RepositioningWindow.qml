@@ -235,8 +235,7 @@ ModuleToolWindow {
                                         stepSize: 0.10
                                         value: 1.00
                                         onValueChanged: {
-// ***********Need to call the right function for the job here****************//
-                                            //myContourDeformation.setOpacity(fullModelOpacity.value);
+                                            myContourDeformation.setCLOpacity(contourCLOpacity.value);
                                         }
                                     }
                                 }
