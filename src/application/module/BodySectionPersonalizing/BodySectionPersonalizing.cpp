@@ -1322,6 +1322,11 @@ namespace piper {
                     myBodySectionpersonalizer.addTarget(bodysectiondimtarget.name(), bodysectiondimtarget.value());
 			}
             myBodySectionpersonalizer.updateTargets();
+            // load target height
+            if (Context::instance().project().target().height.size() != 0) {
+                myBodySectionpersonalizer.setTargetHeight(Context::instance().project().target().height.begin()->value());
+                emit this->targetHeightChanged();
+            }
             pInfo() << DONE;
             emit this->currentBodysectionChanged();
 		}
@@ -1342,6 +1347,21 @@ namespace piper {
                     count++;
                 }
             }
+            // load target height
+            if (optionScaleSkeleton()) {
+                if (Context::instance().project().target().height.size() == 0) {
+                    hbm::HeightTarget newheighttarget;
+                    newheighttarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                    newheighttarget.setValue(myBodySectionpersonalizer.targetHeight());
+                    target.add(newheighttarget);
+                }
+                else if (Context::instance().project().target().height.size() == 1) {
+                    target.height.begin()->setUnit(Context::instance().project().model().metadata().lengthUnit());
+                    target.height.begin()->setValue(myBodySectionpersonalizer.targetHeight());
+                }
+                emit this->targetHeightChanged();
+            }
+
             pInfo() << DONE << "saved " << count << " anthropometricBodySection targets";
 
         }
