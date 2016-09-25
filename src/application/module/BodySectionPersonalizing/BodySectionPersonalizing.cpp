@@ -1027,6 +1027,7 @@ namespace piper {
         void BodySectionPersonalizing::setBodydimRef(QString const& dimname, QString const& dimref) {
             myBodySectionpersonalizer.setBodySectionRef(dimname.toStdString(), dimref.toStdString());
             updateModelBodydim();
+            myBodySectionpersonalizer.updateTargets();
             emit this->currentBodydimChanged();
         }
 
