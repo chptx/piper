@@ -158,6 +158,15 @@ ModuleToolWindow
                                     typeComboRef.enabled=false
                             }
                         }
+                        Connections {
+                            target: bodydimTableView
+                            onModelChanged: {
+                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
+                                    typeComboRef.enabled=true
+                                else
+                                    typeComboRef.enabled=false
+                            }
+                        }
                     }
                 }
             }

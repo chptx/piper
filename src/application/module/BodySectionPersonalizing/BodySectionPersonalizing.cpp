@@ -385,15 +385,10 @@ namespace piper {
             this->beginResetModel();
             std::vector<std::pair<std::string, BodyDimensionType>> vbodydim = personalizer.getListBodySectionDimension();
             for (auto const& dim : vbodydim) {
-                std::map<std::string, double> const listbodysection = personalizer.getAssociatedBodySection(dim.first);
-                for (auto const& section : listbodysection) {
-                    if (section.second == 1.0) {
-                        double value = personalizer.getBodySectionValue(section.first, dim.second);
-                        value = round(value * 100) / 100;
-                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section.first, value, personalizer.getBodyDimension(dim.first).getValue());
-                        items.append(tmp);
-                    }
-                }
+                std::string refsection = personalizer.getBodyDimension(dim.first).getReferenceBodysection();
+                double value = personalizer.getBodySectionValue(refsection, dim.second);
+                ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, refsection, value, personalizer.getBodyDimension(dim.first).getValue());
+                items.append(tmp);
             }
             this->endResetModel();
         }
