@@ -40,33 +40,112 @@ ModuleToolWindow {
                                       }
                                 }
                                 RowLayout{
-                                    CheckBox {
-                                        id: generateFullBodyContours
-                                        text: qsTr("Generate/Clear full-body contours")
-                                        onClicked: {
-                                             if(checked == true){
-                                                     myContourDeformation.ui_contourDisplay(1);
+//                                    CheckBox {
+//                                        id: generateFullBodyContours
+//                                        text: qsTr("Generate/Clear full-body contours")
+//                                        onClicked: {
+//                                             if(checked == true){
+//                                                     myContourDeformation.ui_contourDisplay(1);
 
-                                             }else{
-                                                    myContourDeformation.ui_contourDisplay(0);
-                                             }
+//                                             }else{
+//                                                    myContourDeformation.ui_contourDisplay(0);
+//                                             }
+//                                         }
+//                                      }
+                                    Button{
+                                        id: generateFullBodyContours
+                                        text: qsTr("Generate full-body contours")
+                                        onClicked: {
+                                             myContourDeformation.ui_contourDisplay(1);
+//                                             if(checked == true){
+//                                                     myContourDeformation.ui_contourDisplay(1);
+
+//                                             }else{
+//                                                    myContourDeformation.ui_contourDisplay(0);
+//                                             }
                                          }
-                                      }
+                                    }
                                 }
                                 RowLayout{
-//
-                                    CheckBox {
-                                        id: showContours
-                                        //enabled : false
-                                         text: qsTr("Show/Hide full-body contours")
-                                         onClicked: {
-                                             if(checked == true){
+//                                  RowLayout{
+                                    Switch{
+                                        checked :false
+                                        onCheckedChanged: {
+                                            if(checked == true){
 
-                                             }else{
+                                            }else{
 
-                                             }
-                                         }
-                                      }
+                                            }
+                                        }
+                                    }
+                                    Label {
+                                        text : "Show full-body contours"
+                                    }
+
+
+//                                    CheckBox {
+//                                        id: showContours
+//                                        //enabled : false
+//                                         text: qsTr("")
+//                                         onClicked: {
+//                                             if(checked == true){
+
+//                                             }else{
+
+//                                             }
+//                                         }
+//                                      }
+                                }
+                                RowLayout{
+                                    Switch{
+                                        id: useTargetSwitch
+                                        checked :false
+                                        onCheckedChanged: {
+                                            if(checked == true){
+                                                targetComboBox.visible = true
+                                                tableViewColumn.title = "Repositioning : Select Targets "
+                                            }else{
+                                                targetComboBox.visible = false
+                                                listView.model = model1
+                                                tableViewColumn.title = "Repositioning : Select Joint "
+                                            }
+                                        }
+                                    }
+                                    Label {
+                                        text : "Use Tagets"
+                                    }
+
+                                }
+                                RowLayout{
+                                    id: targetComboBox
+                                    visible: false
+                                    Label{
+                                        text : "Select type of target"
+                                    }
+                                    ComboBox{
+                                        model: [ "" , "Landmark Target", "Frame to frame Target", "Fixed bone target", "", "" ,"" ]
+                                        onCurrentIndexChanged:{
+                                            listView.enabled = true
+                                            if(currentText=="Landmark Target"){
+                                                landmarkTargetParameters.visible = true
+                                                landmarkTargetDisplay.visible = true
+                                                targetListModel.clear()
+                                                var vals =  contextMetaManager.getTargetList();
+                                                var types =  contextMetaManager.getTargetTypeList();
+                                                for(var i =0; i<vals.length; i++)
+                                                {
+                                                    if(types[i]!="Landmark")
+                                                        continue
+                                                    targetListModel.append({role: vals[i]});
+                                                    listView.model = targetListModel
+                                                }
+                                            }else{
+                                                landmarkTargetParameters.visible = false
+                                                landmarkTargetDisplay.visible = false
+                                            }
+
+                                        }
+                                    }
                                 }
 
                             }
@@ -76,7 +155,7 @@ ModuleToolWindow {
 
                             title: "Load/Save Contours"
 
-                            RowLayout {
+                            ColumnLayout {
                                 id: buttonsColumn
                                 width:childrenRect.width
                                 Action {
@@ -200,87 +279,209 @@ ModuleToolWindow {
                             }
 
                         }
-                        TableView  {
-                            id : listView
-                            Layout.minimumHeight: 100
-                            Layout.fillHeight: true
-                            Layout.fillWidth: true
-                            enabled: false
-                            clip: true
-                            focus: false
-
-                            function processClickedItem(index) {
-                                if( root.contoursLoaded == true)
-                                    index = 3
-                                console.log(index);
-                                myContourDeformation.ui_setReposFunc(index);
-                                typeBox.enabled = true
-                                if(index == 1){
-                                    clipAbd.visible = false
-                                    clipTwist.visible = false
-                                    clipLatFlex.visible = false
-                                    sides.visible = true
-
-                                }
-                                if(index == 2){
-                                    clipAbd.visible = false
-                                    clipTwist.visible = true
-                                    clipLatFlex.visible = false
-                                    sides.visible = true
-
-                                }
-                                if(index == 3){
-                                    clipAbd.visible = true
-                                    clipTwist.visible = true
-                                    clipLatFlex.visible = false
-                                    sides.visible = true
-
-                                }
-                                if(index == 4){
-                                    clipAbd.visible = false
-                                    clipTwist.visible = true
-                                    clipLatFlex.visible = true
-                                    sides.visible = false
-
-                                }
-                                if(index == 5){
-                                    clipAbd.visible = false
-                                    clipTwist.visible = true
-                                    clipLatFlex.visible = false
-                                    sides.visible = true
-
-                                }
-                                if(index == 6){
-                                    clipAbd.visible = false
-                                    clipTwist.visible = false
-                                    clipLatFlex.visible = false
-                                    sides.visible = true
-
-                                }
-                            }
-
-                            TableViewColumn {
-                                role: "repositioning"
-                                title: "Repositioning"
-                            }
-                            model: model1
-                            headerVisible:true
-                            selectionMode:SelectionMode.SingleSelection
-                            onClicked:{
-                                processClickedItem(row+1)
-
-                            }
+                        ListModel{
+                            id:targetListModel
                         }
+                        GroupBox{
+                            anchors.top : parent.top
+                            ColumnLayout{
+
+                                TableView  {
+                                    id : listView
+                                    Layout.minimumHeight: 100
+                                    Layout.fillHeight: true
+                                    Layout.fillWidth: true
+                                    enabled: false
+                                    clip: true
+                                    focus: false
+
+                                    function processClickedItem(index) {
+                                        if( root.contoursLoaded == true)
+                                            index = 3
+                                        console.log(index);
+                                        myContourDeformation.ui_setReposFunc(index);
+                                        typeBox.enabled = true
+                                        if(index == 1){
+                                            clipAbd.visible = false
+                                            clipTwist.visible = false
+                                            clipLatFlex.visible = false
+                                            sides.visible = true
+
+                                        }
+                                        if(index == 2){
+                                            clipAbd.visible = false
+                                            clipTwist.visible = true
+                                            clipLatFlex.visible = false
+                                            sides.visible = true
+
+                                        }
+                                        if(index == 3){
+                                            clipAbd.visible = true
+                                            clipTwist.visible = true
+                                            clipLatFlex.visible = false
+                                            sides.visible = true
+
+                                        }
+                                        if(index == 4){
+                                            clipAbd.visible = false
+                                            clipTwist.visible = true
+                                            clipLatFlex.visible = true
+                                            sides.visible = false
+
+                                        }
+                                        if(index == 5){
+                                            clipAbd.visible = false
+                                            clipTwist.visible = true
+                                            clipLatFlex.visible = false
+                                            sides.visible = true
+
+                                        }
+                                        if(index == 6){
+                                            clipAbd.visible = false
+                                            clipTwist.visible = false
+                                            clipLatFlex.visible = false
+                                            sides.visible = true
+
+                                        }
+                                    }
+
+                                    TableViewColumn {
+                                        id : tableViewColumn
+                                        role: "repositioning"
+                                        title: "Select joint for Repositioning"
+                                    }
+                                    model: model1
+                                    headerVisible:true
+                                    selectionMode:SelectionMode.SingleSelection
+                                    onClicked:{
+                                        processClickedItem(row+1)
+
+                                    }
+                                }
+
+
+                            GroupBox{
+                                id: landmarkTargetDisplay
+                                visible: false
+                                ColumnLayout{
+                                    RowLayout{
+                                        Button{
+                                            text:"Display all landmarks"
+                                        }
+                                        Button{
+                                            text:"Display unmapped landmarks"
+                                        }
+
+                                    }
+                                    Button{
+                                        text:"Choose Body Region graphically for selected landmark"
+                                    }
+                                }
+                            }
+                      }
+                  }
+
+
 
                         GroupBox{
                             id:typeBox
-                            title:"Type"
+                            title:"Repositioning parameters"
                             enabled:false
+
                             ColumnLayout{
+
+                            RowLayout{
+                                id:landmarkTargetParameters
+                                visible: false
+                                Label{
+                                    text : "Select body region : "
+                                }
+                                ComboBox {
+                                    id:brChoices
+                                    model: [ "pelvis", "thorax", "neck", "upperarml", "forearml", "handl", "upperarmr", "forearmr", "handr", "tighl", "ankletocalfl", "footl", "tighr", "ankletocalfr", "footr", "pelvic_joint", "cervical_joint", "head", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" ]
+                                    currentIndex: -1
+
+                                    onCurrentIndexChanged:{
+                                        if(tableView.currentRow != -1 ){
+                                            console.log(listModel.get(listView.currentRow).role+"\t"+currentText)
+                                            myContourDeformation.ui_addbrToTargetLandmark(listModel.get(listView.currentRow).role,currentText)
+                                            // For parent joints and angles
+                                            var parentJoint
+                                            var angleComputed
+                                            var side
+                                            clipFlex.checked = true
+                                            if(parentJoint == 1){
+                                                clipAbd.visible = false
+                                                clipTwist.visible = false
+                                                clipLatFlex.visible = false
+                                                sides.visible = true
+
+                                            }
+                                            if(parentJoint == 2){
+                                                clipAbd.visible = false
+                                                clipTwist.visible = true
+                                                clipLatFlex.visible = false
+                                                sides.visible = true
+
+                                            }
+                                            if(parentJoint == 3){
+                                                clipAbd.visible = true
+                                                clipTwist.visible = true
+                                                clipLatFlex.visible = false
+                                                sides.visible = true
+
+                                            }
+                                            if(parentJoint == 4){
+                                                clipAbd.visible = false
+                                                clipTwist.visible = true
+                                                clipLatFlex.visible = true
+                                                sides.visible = false
+
+                                            }
+                                            if(parentJoint == 5){
+                                                clipAbd.visible = false
+                                                clipTwist.visible = true
+                                                clipLatFlex.visible = false
+                                                sides.visible = true
+
+                                            }
+                                            if(parentJoint == 6){
+                                                clipAbd.visible = false
+                                                clipTwist.visible = false
+                                                clipLatFlex.visible = false
+                                                sides.visible = true
+
+                                            }
+                                            angle.value = 0 // set the value return in the map
+                                            if(side==0)
+                                                reposLeft.checked = true
+                                            else
+                                                reposRight.checked = true
+                                            sides.enabled = false
+                                        }
+                                        else{
+                                            messageDialog.visible = true
+                                        }
+                                    }
+
+                                }
+                                Label{
+                                    visible: false
+                                    id : parentJointLabel
+                                    property string str: "Parent Joint : "
+                                    text : ""
+                                }
+                            }
+
+
+
+                                Label{
+                                    text:"Select type :"
+                                }
+
                                 RowLayout {
                                     ExclusiveGroup {
                                         id: radioType
-
                                     }
                                     RadioButton {id: clipFlex; text: "Flexion"; exclusiveGroup: radioType ; checked: true ;property int a: 0;
                                         onClicked:{
@@ -329,6 +530,12 @@ ModuleToolWindow {
                                             myContourDeformation.ui_setReposAngle(angle.value);
                                         }
                                     }
+                                    Button{
+                                        iconSource:  "qrc:///icon/information-icon.png"
+                                        onClicked: {
+                                              messageDialog.visible = true
+                                        }
+                                    }
                                 }
                                 ColumnLayout{
                                     CheckBox{
@@ -343,37 +550,71 @@ ModuleToolWindow {
                                         }
 
                                     }
-                                    Button {
-                                        text: "Deform Contours"
-                                        tooltip: "Deform Contours"
-                                        onClicked: {
-                                            //viewMod.checked = true;
-                                            myContourDeformation.ui_deformContours();
-                                            //modelViews.enabled = true;
-                                            prePros.enabled = true;
-                                            reposButton.enabled = true
-                                        }
-                                    }
-                                    CheckBox{
-                                        id: showRepositionedContours
-                                        text: "Show/Hide repositioned contours"
-                                        onCheckedStateChanged: {
-                                            if(checked==true){
-
-                                            }else{
-
+                                    Row{
+                                        Button {
+                                            text: "Deform Contours"
+                                            tooltip: "Deform Contours"
+                                            onClicked: {
+                                                //viewMod.checked = true;
+                                                myContourDeformation.ui_deformContours();
+                                                //modelViews.enabled = true;
+                                                prePros.enabled = true;
+                                                reposButton.enabled = true
                                             }
                                         }
+                                        Button{
+                                            iconSource:  "qrc:///icon/information-icon.png"
+                                            onClicked: {
+                                                  messageDialog.visible = true
+                                            }
+                                        }
+                                    }
+                                    RowLayout{
+                                        Switch{
+                                            id: showRepositionedContourSwitch
+                                            checked :false
+                                            onCheckedChanged: {
+                                                if(checked == true){
+
+
+                                                }else{
+
+                                                }
+                                            }
+                                        }
+                                        Label {
+                                            text : "Show repositioned contours"
+                                        }
 
                                     }
+//                                    CheckBox{
+//                                        id: showRepositionedContours
+//                                        text: "Show/Hide repositioned contours"
+//                                        onCheckedStateChanged: {
+//                                            if(checked==true){
+
+//                                            }else{
+
+//                                            }
+//                                        }
+
+//                                    }
                                 }
-                                CheckBox {text: "Pre-processing"; checked: false;
-                                    id:prePros
-                                    enabled: false
-                                    onClicked:
-                                    {
-                                        myContourDeformation.ui_setReposMap(checked)
+                                RowLayout{
+                                    CheckBox {text: "Pre-processing"; checked: false;
+                                        id:prePros
+                                        enabled: false
+                                        onClicked:
+                                        {
+                                            myContourDeformation.ui_setReposMap(checked)
+                                        }
                                     }
+                                                Button{
+                                                    iconSource:  "qrc:///icon/information-icon.png"
+                                                    onClicked: {
+                                                          messageDialog.visible = true
+                                                    }
+                                                }
                                 }
                                 RowLayout{
                                     Button {
@@ -427,5 +668,13 @@ ModuleToolWindow {
                     }
 
 
+            }
+            MessageDialog {
+                id: messageDialog
+                title: "Alert"
+                text: " "
+                onAccepted: {
+                }
+                Component.onCompleted: visible = false
             }
 }
