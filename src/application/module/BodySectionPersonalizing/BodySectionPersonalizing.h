@@ -369,7 +369,7 @@ namespace piper {
             double angletilt() const;
             bool optionShowTargetControlPoint() const;
             bool optionShowTarget() const;
-            bool optionScaleSkeleton();
+            bool optionScaleSkeleton() const;
             QString heightcontrolPoints() const;
             QString targetHeight() const;
 
@@ -408,7 +408,7 @@ namespace piper {
 			void persoSourceTargetChanged();
             void optionScaleSkeletonChanged();
             void heightcontrolPointsChanged();
-            void targetHeightChanged();
+            void targetHeightChanged() const;
 
 private:
             bool visualizationOn;

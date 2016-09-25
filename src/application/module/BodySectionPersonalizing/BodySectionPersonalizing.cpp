@@ -1136,7 +1136,7 @@ namespace piper {
             }
         }
 
-        bool BodySectionPersonalizing::optionScaleSkeleton() {
+        bool BodySectionPersonalizing::optionScaleSkeleton() const {
             return myBodySectionpersonalizer.optionScaleSkeleton();
         }
 
