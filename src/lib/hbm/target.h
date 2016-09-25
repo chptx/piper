@@ -373,6 +373,9 @@ public:
     void add(ScalingParameterTarget const& t) {scalingparameter.push_back(t);}
     void add(AnthropometricBodySectiontarget const& t) { anthropometricBodySection.push_back(t); }
     void add(ControlPoint const& t) { controlPoint.push_back(t); }
+    void add(AgeTarget const& t) { age.push_back(t); }
+    void add(WeightTarget const& t) { weight.push_back(t); }
+    void add(HeightTarget const& t) { height.push_back(t); }
 
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
