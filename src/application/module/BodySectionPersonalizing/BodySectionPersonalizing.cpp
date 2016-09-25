@@ -1039,7 +1039,7 @@ namespace piper {
 
 
 		void BodySectionPersonalizing::setCurrentBodysectiondim(QString const& dimname) {
-            if (m_currentBodySectiondim != dimname.toStdString()) {
+            //if (m_currentBodySectiondim != dimname.toStdString()) {
                 m_currentBodySectiondim = dimname.toStdString();
                 updateCurrentBodydimDisplay();
                 if (visualizationOn) {
@@ -1049,13 +1049,17 @@ namespace piper {
                         drawnContourTarget[dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
                 }
                 emit this->currentBodySectiondimChanged();
-            }
+            //}
 		}
 
         void BodySectionPersonalizing::setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight) {
             std::map<std::string, double> const& bodydimmass = myBodySectionpersonalizer.getBodySection(sectionname.toStdString()).getBodyDimensions();
             if (bodydimmass.at(dimname.toStdString()) != weight.toDouble()) {
                 myBodySectionpersonalizer.setBodysectiondimWeight(dimname.toStdString(), sectionname.toStdString(), weight.toDouble());
+                updateModelBodydim();
+                updateCurrentBodydimDisplay();
+                myBodySectionpersonalizer.updateTargets();
+                setCurrentBodysectiondim(sectionname);
                 emit this->modelBodydimChanged();
                 //emit modelBodysectiondimChanged();
             }
