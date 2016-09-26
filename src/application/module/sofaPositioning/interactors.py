@@ -142,7 +142,8 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
             bones.append(solid.name)
         return sorted(bones)
 
-    def setBoneFixed(self, boneId, isFixed):
+    def setBoneFixed(self, boneName, isFixed):
+        boneId = piper.anatomyDB.getReferenceName(boneName)
         if not boneId in sceneCommon.scene.rigids:
             piper.app.logWarning("Bone {0} does not exists - ignored".format(boneId))
             return False
