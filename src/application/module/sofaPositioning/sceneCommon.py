@@ -158,6 +158,7 @@ def addAnatomicalFrames():
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))
 
 def addSpineReferencePoints():
+    global spine
     spine = None
     spineReferencePoints.clear()
     vertebraList = list() # used for log debug

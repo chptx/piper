@@ -291,16 +291,15 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.splineEngine = None # the engine which compute the spline
         self.ctrlpNode = None # Node which contains ctrlp dof and topology to pick and display them
         self.spline = None # contact object for the spline
-        self.spine = sceneCommon.spine # shortcut
-        self.spineReferencePoints = sceneCommon.spineReferencePoints # shortcut
         self.contact = None # The contact to constrain the spine on the spline
         self.curvatureCtrlp = dict() # the control points which control the curvature, to ensure C1 continuity of the spline
         self.referenceCtrlp = dict() # bezier segments end points, to ensure C1 continuity and intuitive interactive manipulation
 
     def addController(self, initPoints):
-        if self.spine is None:
+        print "DEBUG - addController", sceneCommon.spine
+        if sceneCommon.spine is None:
             piper.app.logError("No spine defined on the model")
-            return
+            return False
         self.spline = ContactMapping.StructuralAPI.ContactObject()
         self.curvatureCtrlp.clear()
         self.referenceCtrlp.clear()
@@ -309,10 +308,10 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         ctrlp = list()
         for pt in initPoints:
             refName = piper.anatomyDB.getReferenceName(pt)
-            if not refName in self.spineReferencePoints:
+            if not refName in sceneCommon.spineReferencePoints:
                 piper.app.logWarning("Missing vertebra {0}".format(pt))
                 continue
-            ctrlp.append(self.spineReferencePoints[refName].dofs.position[0])
+            ctrlp.append(sceneCommon.spineReferencePoints[refName].dofs.position[0])
 
         self.splineEngine = self.spline.node.createObject("SplineEngine", template="Vec3", name="spline", useBezier=True, initSpline=SofaPython.Tools.listListToStr(ctrlp), ds=0.01)
         self.spline.dofs = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position")
@@ -338,8 +337,9 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.ctrlpNode.createObject("MeshTopology", name="topology", position="@ctrlp.position", edges=SofaPython.Tools.listToStr(ctrlpDisplayEdges)) # just to display bezier curve controls
 
         # create the constraint between the vertebra centers and the spline
-        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.spline, compliance=1e-6, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.spline, compliance=1e-2, isCompliance=False, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
         self.contact.closestPoints.drawMode=1
+        return True
 
     def removeController(self):
         # TODO remove node
@@ -396,13 +396,12 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
 class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
 
     def onLoaded(self,node):
-        self.spine = sceneCommon.spine # shortcut
         self.polyline = None
         self.contact = None
 
     def addController(self):
-        if self.spine is None:
-            piper.app.logWarning("Human body model has no spine, spine predictor controller cannot be created")
+        if sceneCommon.spine is None:
+            piper.app.logError("Human body model has no spine, spine predictor controller cannot be created")
             return False
         self.polyline = ContactMapping.StructuralAPI.ContactObject()
         self.polyline.node = sceneCommon.scene.node.createChild("spinePredictorPolyline")
@@ -411,7 +410,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         self.polyline.node.createObject("FixedConstraint", fixAll=True)
         # create the constraint between the vertebra centers and the spline
-        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.polyline, compliance=1e-6, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=1e-6, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
         self.contact.closestPoints.drawMode = 1
         return True
 
