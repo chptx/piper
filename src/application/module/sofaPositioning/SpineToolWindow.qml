@@ -78,7 +78,7 @@ ModuleToolWindow {
             property var sofaScene
             property int index: -1
 
-            visible: manipulator.index===root.currentSplineCtrlpIndex
+            visible: manipulator.index === root.currentSplineCtrlpIndex
 
             Manipulator3D_Translation {
                 id: tx
