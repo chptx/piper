@@ -21,7 +21,7 @@ Right_free_lower_limb,,,Right_lower_limb
 Right_pelvic_girdle,,,Right_lower_limb
 Right_foot,,,Right_free_lower_limb
 Right_leg,,,Right_free_lower_limb
-Right_thight,,,Right_free_lower_limb
+Right_thigh,,,Right_free_lower_limb
 Right_buttock,,,Right_pelvic_girdle
 Right_hip,,,Right_pelvic_girdle
 Left_lower_limb,,,Body
@@ -29,6 +29,6 @@ Left_free_lower_limb,,,Left_lower_limb
 Left_pelvic_girdle,,,Left_lower_limb
 Left_foot,,,Left_free_lower_limb
 Left_leg,,,Left_free_lower_limb
-Left_thight,,,Left_free_lower_limb
+Left_thigh,,,Left_free_lower_limb
 Left_buttock,,,Left_pelvic_girdle
 Left_hip,,,Left_pelvic_girdle
