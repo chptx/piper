@@ -32,6 +32,18 @@ ModuleLayout {
         }
     }
 
+    Action {
+        id: startDeformation
+        text: "Deformation"
+        tooltip: "Physics based deformation on the current position"
+        iconSource: "qrc:/icon/arrow-right.png"
+        onTriggered: {
+            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllBones");
+            physPositioningDeformationAction.trigger();
+            physPosiDeformAutoLoadTarget = true;
+        }
+    }
+
     Component.onCompleted: {
         if (!context.hasModel)
             return;
@@ -107,6 +119,11 @@ ModuleLayout {
             Layout.fillWidth: true
             action: controlToolWindow.sofaSceneAnimateAction
         }
+        Button {
+            Layout.fillWidth: true
+            action: startDeformation
+        }
+
         GroupBox {
             title: "Mouse manipulator"
             GridLayout {
