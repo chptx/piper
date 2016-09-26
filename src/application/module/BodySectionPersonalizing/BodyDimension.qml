@@ -130,7 +130,7 @@ ModuleToolWindow
                 title: "Ref Body Section"
                 resizable: false
                 movable: false
-                width: 120
+                width: 140
                 delegate: Item {
                     ComboBox {
                         id: typeComboRef
@@ -387,7 +387,7 @@ ModuleToolWindow
         standardButtons: StandardButton.Ok
     }
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 220)
+        adjustWindowSizeToContent(20, 240)
         setCurrentWindowSizeFixed()
     }
 }
