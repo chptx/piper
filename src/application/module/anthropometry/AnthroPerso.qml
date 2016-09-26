@@ -58,8 +58,6 @@ Item
                         {
                             id: resultDirLabel
                             Layout.column: 0
-                            anchors.top: root.botom
-                            anchors.topMargin: 10
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight
                             text: "Result Dir :"
@@ -68,8 +66,6 @@ Item
                         {
                             Layout.column: 1
                             id: resultDirText
-                            anchors.top: root.botom
-                            anchors.topMargin: 10
                             width: 600
                             placeholderText: qsTr("Select result folder")
                             readOnly: true
@@ -83,10 +79,6 @@ Item
                         {
                             Layout.column: 2
                             tooltip: qsTr("Select sample folder")
-                            anchors.top: root.botom
-                            anchors.topMargin: 10
-                            anchors.leftMargin: 10
-                            anchors.left: resultDirText.right
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectResultDir.open()
                         }
@@ -98,8 +90,6 @@ Item
                         {
                             id: sampleDirLabel
                             Layout.column: 0
-                            anchors.top: resultDirText.botom
-                            anchors.topMargin: 10
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight
                             text: "Sample Dir :"
@@ -108,8 +98,6 @@ Item
                         {
                             Layout.column: 1
                             id: sampleDirText
-                            anchors.top: resultDirText.botom
-                            anchors.topMargin: 10
                             width: 600
                             placeholderText: qsTr("Select sample folder")
                             readOnly: true
@@ -122,11 +110,7 @@ Item
                         Button 
                         {
                             Layout.column: 2
-                            anchors.top: resultDirText.botom
-                            anchors.topMargin: 10
                             tooltip: qsTr("Select database file")
-                            anchors.leftMargin: 10
-                            anchors.left: sampleDirText.right
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectSampleDir.open()
                         }
@@ -137,8 +121,6 @@ Item
                         Label 
                         {
                             Layout.column: 0
-                            anchors.top: sampleDirText.botom
-                            anchors.topMargin: 10
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight
                             text: "Regression Dir :"
@@ -147,8 +129,6 @@ Item
                         {
                             Layout.column: 1
                             id: regressDirText
-                            anchors.top: sampleDirText.botom
-                            anchors.topMargin: 10
                             width: 600
                             placeholderText: qsTr("Select regression folder")
                             readOnly: true
@@ -161,11 +141,7 @@ Item
                         Button 
                         {
                             Layout.column: 2
-                            anchors.top: sampleDirText.botom
-                            anchors.topMargin: 10
                             tooltip: qsTr("Select database file")
-                            anchors.leftMargin: 10
-                            anchors.left: regressDirText.right
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectRegressDir.open()
                         }                           
@@ -234,7 +210,7 @@ Item
                                 anchors.leftMargin: 10
                                 placeholderText: qsTr("% of population")
                                 readOnly: false
-                                //inputMask : qsTr("9")
+                                //inputMask : qsTr("99.9")
                                 Component.onCompleted:
                                 {
                                     if(nbBinsCombo.currentText ==1)
@@ -249,7 +225,7 @@ Item
                                     }
                                     if(nbBinsCombo.currentText ==3)
                                     {
-                                        text= 33.333
+                                        text= 33.3
                                         readOnly= false
                                     }
                                 }
@@ -324,8 +300,6 @@ Item
             GroupBox
             {
                 title: "Regression Information"
-                anchors.top: criteriaBox.botom
-                anchors.topMargin: 10
                 GridLayout 
                 {
                     rows: 5
@@ -338,15 +312,11 @@ Item
                             id: anthroDataLabel
                             Layout.column: 0
                             text: "Anthropometric Dataset :"
-                            anchors.top: anthroDataLabel.botom
-                            anchors.topMargin: 10
                         }
                         ComboBox 
                         {
                             id: anthroDataCombo
                             Layout.column: 1
-                            anchors.top: anthroDataLabel.botom
-                            anchors.topMargin: 10
                             Layout.fillWidth: true
                             currentIndex: 0
                             model: ["ANSUR"]
@@ -376,14 +346,10 @@ Item
                             id: predictorBox
                             Layout.column: 0
                             title: "Predictor"   
-                            anchors.top: anthroDataCombo.botom
-                            anchors.topMargin: 10
 
                             //AnthropometryTreeBrowser
                             EntityTreeBrowser
                             {
-                                anchors.top: predictorBox.botom
-                                anchors.topMargin: 10
                                 id: predictorList
                                 visualizeSelected : false
                                 Component.onCompleted: 
@@ -396,14 +362,10 @@ Item
                         {
                             title: "Measure of Interest"   
                             Layout.column: 1
-                            anchors.left: predictorBox.right
-                            anchors.leftMargin: 15
 
                             //AnthropometryTreeBrowser
                             EntityTreeBrowser
                             {
-                                anchors.top: predictorBox.botom
-                                anchors.topMargin: 10
                                 id: measureOfInterestTree
                                 visualizeSelected : false
                                 Component.onCompleted: 
@@ -419,8 +381,6 @@ Item
                         Label 
                         {
                             Layout.column: 0
-                            anchors.top: measureOfInterestTree.botom
-                            anchors.topMargin: 10
                             Layout.alignment: Qt.AlignRight
                             text: "Regression mat file:"
                         }
@@ -437,11 +397,7 @@ Item
                         {
                             id: regressionDirButton
                             Layout.column: 2
-                            anchors.top: measureOfInterestTree.botom
-                            anchors.topMargin: 10
                             tooltip: qsTr("Select regression mat file")
-                            anchors.leftMargin: 10
-                            anchors.left: regressionMatFileText.right
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectRegressionMatFile.open()
                         }  
@@ -475,15 +431,11 @@ Item
                                 Label
                                 {
                                     id: labRepeat
-                                    anchors.left: rectRepeatFixed.left
-                                    anchors.leftMargin: 5
                                     text: selectedPredictorItemsList[index]
                                     Layout.fillWidth: true
                                 }
                                 TextField 
                                 {
-                                    anchors.left: rectRepeatFixed.left
-                                    anchors.leftMargin: 210
                                     placeholderText: qsTr("Predictor input value")
                                     readOnly: false
                                     inputMask : qsTr("999")
@@ -498,10 +450,6 @@ Item
             {
                 id: nbSamplesFixedValueLabel
                 text: "Size of samples :"
-                anchors.left: repeaterGroupBox.right
-                anchors.leftMargin: 20
-                anchors.bottom: repeaterGroupBox.bottom
-                anchors.bottomMargin: 10
                 visible: false
             }
             Slider 
@@ -510,10 +458,6 @@ Item
                 width: 50;
                 maximumValue: 1000
                 stepSize: 2.0
-                anchors.bottom: repeaterGroupBox.bottom
-                anchors.bottomMargin: 10
-                anchors.left: nbSamplesFixedValueLabel.right
-                anchors.leftMargin: 20
                 Layout.fillWidth: true
                 value: 100
                 visible: false
@@ -521,10 +465,6 @@ Item
             Label 
             {
                 id: nbSamplesFixedValueText
-                anchors.bottom: repeaterGroupBox.bottom
-                anchors.left: nbSamplesFixedValueSlider.rightv
-                anchors.bottomMargin: 10
-                anchors.leftMargin: 20
                 text: nbSamplesFixedValueSlider.value
                 visible: false
             }
@@ -541,16 +481,12 @@ Item
                     id: sampleInputLabel
                     Layout.column: 0
                     text: "Sample input type :"
-                    anchors.top: sampleInputValueLabel.botom
-                    anchors.topMargin: 10
                     visible: false
                 }
                 ComboBox
                 {
                     id: sampleInputCombo
                     Layout.column: 1
-                    anchors.top: sampleInputValueLabel.botom
-                    anchors.topMargin: 10
                     currentIndex: -10
                     model: [ "Normal" ]
                     visible: false
@@ -579,8 +515,6 @@ Item
                 Label 
                 {
                     id: nbSamplesSampledValueText
-                    anchors.left: nbSamplesSampledValueSlider.right
-                    anchors.leftMargin: 10
                     text: nbSamplesSampledValueSlider.value
                     visible: false
                     Layout.column: 4
@@ -593,8 +527,6 @@ Item
                 {
                     id: sampleInRefPopMatFileLabel
                     Layout.column: 0
-                    anchors.top: sampleOutputLabel.botom
-                    anchors.topMargin: 10
                     Layout.alignment: Qt.AlignRight
                     text: "Sample input reference population mat file :"
                     visible: false
@@ -603,8 +535,7 @@ Item
                 {
                     Layout.column: 1
                     id: sampleInRefPopMatFileText
-                    anchors.top: sampleOutputLabel.botom
-                    anchors.topMargin: 10
+                    Layout.fillWidth: true
                     placeholderText: qsTr("Sample input reference population mat file")
                     readOnly: true
                     visible: false
@@ -613,9 +544,7 @@ Item
                 {
                     id: sampleInRefPopMatFileButton
                     Layout.column: 2
-                    anchors.topMargin: 10
                     tooltip: qsTr("Select database file")
-                    anchors.leftMargin: 10
                     iconSource: "qrc:///icon/document-open.png"
                     onClicked: selectSampleInRefPopMatFile.open()
                     visible: false
@@ -629,8 +558,6 @@ Item
             {
                 id: sampleInfoBox
                 title: "Sample Information :"
-                anchors.top: paramBox.botom
-                anchors.topMargin: 10
                 GridLayout
                 {
                     rows: 8
@@ -644,15 +571,12 @@ Item
                             id: sampleTypeLabel
                             Layout.column: 0
                             text: "Sample Type :"
-                            Layout.fillWidth: true
-                            anchors.topMargin: 10
                         }
                         ComboBox 
                         {
                             id: sampleTypeCombo
                             Layout.column: 1
-                            anchors.top: sampleInfoBox.botom
-                            anchors.topMargin: 10
+                            Layout.fillWidth: true
                             currentIndex: -10
                             width: 200
                             model: [ "MeanOnly", "SampledOutput", "MeanOnly/SampledOutput" ]
@@ -669,9 +593,6 @@ Item
                         {
                             id: meanOnlyFileLabel
                             Layout.column: 0
-                            anchors.topMargin: 10
-                            anchors.leftMargin: 10
-                            Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight
                             text: "MeanOnly file:"
                             visible: false
@@ -680,8 +601,7 @@ Item
                         {
                             id: meanOnlyFileText
                             Layout.column: 1
-                            anchors.top: sampleTypeLabel.botom
-                            anchors.topMargin: 10
+                            Layout.fillWidth: true
                             placeholderText: qsTr("Select meanOnly file")
                             readOnly: true
                             visible: false
@@ -690,8 +610,6 @@ Item
                         {
                             id: meanOnlyFileButton
                             Layout.column: 2
-                            anchors.top: sampleTypeLabel.botom
-                            anchors.topMargin: 10
                             tooltip: qsTr("Select sampledOut file")
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectMeanOnlyFile.open()
@@ -705,8 +623,6 @@ Item
                         {
                             id: sampledOutputFileLabel
                             Layout.column: 0
-                            anchors.top: meanOnlyFileLabel.botom
-                            anchors.topMargin: 10
                             Layout.alignment: Qt.AlignRight
                             text: "SampledOutput file:"
                             Layout.fillWidth: true
@@ -716,8 +632,6 @@ Item
                         {
                             id: sampledOutputFileText
                             Layout.column: 1
-                            anchors.top: meanOnlyFileLabel.botom
-                            anchors.topMargin: 10
                             placeholderText: qsTr("Select sampledOutput file")
                             readOnly: true
                             visible: false
@@ -726,8 +640,6 @@ Item
                         {
                             id: sampledOutputFileButton
                             Layout.column: 2
-                            anchors.top: meanOnlyFileLabel.botom
-                            anchors.topMargin: 10
                             tooltip: qsTr("Select sampledOutput file")
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectSampledOutputFile.open()
@@ -742,16 +654,12 @@ Item
                             id: sampleInputTypeLabel
                             Layout.column: 0
                             text: "Sample input type :"
-                            Layout.fillWidth: true
-                            anchors.top: sampledOutputFileLabel.botom
-                            anchors.topMargin: 10
                         }
                         ComboBox
                         {
                             id: sampleInputTypeCombo
                             Layout.column: 1
-                            anchors.top: sampledOutputFileLabel.botom
-                            anchors.topMargin: 10
+                            Layout.fillWidth: true
                             currentIndex: -10
                             model: [ "Fixed Predictor", "Sampled Predictor" ]
                             onCurrentIndexChanged:
@@ -767,8 +675,6 @@ Item
                         {
                             id: sampleInputValueLabel
                             Layout.column: 0 
-                            anchors.top: sampleInputTypeLabel.botom
-                            anchors.topMargin: 10
                             text: "Sample input value :"
                             visible: false
                         }
@@ -776,8 +682,6 @@ Item
                         {
                             id: sampleInputValueText
                             Layout.column: 1
-                            anchors.top: sampleInputTypeLabel.botom
-                            anchors.topMargin: 10
                             placeholderText: qsTr("Sample input value")
                             readOnly: false
                             visible: false
@@ -795,15 +699,12 @@ Item
                                 id: sampleOutputLabel
                                 Layout.column: 0
                                 text: "Sample Output type :"
-                                anchors.top: sampleInputLabel.botom
-                                anchors.topMargin: 10
                             }
                             ComboBox
                             {
                                 id: sampleOutputCombo
                                 Layout.column: 1
-                                anchors.top: sampleInputLabel.botom
-                                anchors.topMargin: 10
+                                Layout.fillWidth: true
                                 currentIndex: -10
                                 model: [ "Normal" ]
                             }
@@ -927,20 +828,19 @@ Item
         //Get list of selected predictors
         if(selectedPredictorItemsList.length != 0)
         {
-            for(var i=0; i<fixedRepeat.count; ++i)
+            for(var i=0; i<selectedPredictorItemsList.length; ++i)
             {
-                if(fixedRepeat.itemAt(i).children != null)
-                    userInputArray[nbLines++] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+","
+                userInputArray[nbLines++] = "RegressionInformation,Predictor,"+selectedPredictorItemsList[i]+","
             }
         }
         
         //Get list of selected measure of interest
         if(selectedMoiItemsList.length!= 0)
         {
-            //userInputArray[nbLines++] = "SampleInformation,SampleInputType,SampledPredictor"
-
             for(var i=0; i<selectedMoiItemsList.length; ++i)
+            {
                 userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+","
+            }
         } 
 
         if(regressionMatFileText.text != "")
@@ -992,7 +892,7 @@ Item
                     subString += "Age,"+rectNbBinsRepeat.itemAt(i).children[7].currentText+","
                     nbCriterias++
             }
-             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+nbBinsCombo.currentText+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+","+subString
+             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+","+subString
         }        
         
 
@@ -1019,6 +919,8 @@ Item
             //Fixed Predictors
             if(sampleInputTypeCombo.currentIndex == 0)
             {
+                userInputArray[nbLines++] = "SampleInformation,SampleInputType,FixedPredictor,,,,,,,"
+                    
                 userInputArray[nbLines] ="SampleInformation,SampleInputValues,"
                 for(var i=0; i<fixedRepeat.count; ++i)
                 {
@@ -1063,7 +965,10 @@ Item
         {
             selectedPredictorItemsArray = predictorList.getSelectedItems()
             selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
-            fixedRepeat.model = selectedPredictorItemsList.length                        
+            fixedRepeat.model = selectedPredictorItemsList.length       
+            
+            selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
+            selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)                 
             
             selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
             selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
@@ -1097,6 +1002,9 @@ Item
         {
             repeaterGroupBox.visible = false
             repeaterRect.visible = false
+
+            selectedPredictorItemsArray = predictorList.getSelectedItems()
+            selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
 
             selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
             selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
