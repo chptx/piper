@@ -44,12 +44,8 @@ ModuleToolWindow {
             moveCamera_init();
 
             addMousePressedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
-                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["landmark_ctrlp"]);
-                if(selectableParticle && selectableParticle.sofaComponent) {
-                    sofaScene.selectedComponent = selectableParticle.sofaComponent;
-                    root.currentLandmarkCtrlpName = selectableParticle.sofaComponent.name();
-                }
-                else {
+                if (null !== sofaScene.selectedComponent) {
+                    // if a component is selected, try to catch one of its manipulator
                     var selectable = sofaViewer.pickObjectWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["manipulator"]);
                     if(selectable && selectable.manipulator) {
                         sofaScene.selectedManipulator = selectable.manipulator;
@@ -57,11 +53,24 @@ ModuleToolWindow {
                             sofaScene.selectedManipulator.mousePressed(mouse, sofaViewer);
                         if(sofaScene.selectedManipulator.mouseMoved)
                             setMouseMovedMapping(sofaScene.selectedManipulator.mouseMoved);
+                        return;
                     }
-                    else {
-                        sofaScene.selectedComponent = null;
-                        sofaScene.selectedManipulator = null;
-                        root.currentLandmarkCtrlpName = "";
+                }
+                // try to catch a control point
+                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["landmark_ctrlp"]);
+                if(selectableParticle && selectableParticle.sofaComponent) {
+                    sofaScene.selectedComponent = selectableParticle.sofaComponent;
+                    root.currentLandmarkCtrlpName = selectableParticle.sofaComponent.name();
+                }
+                else {
+                    sofaScene.selectedComponent = null;
+                    sofaScene.selectedManipulator = null;
+                    root.currentLandmarkCtrlpName = "";
+                    // try to catch a landmark to select it in the landmark controller window
+                    selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["landmark"]);
+                    if(selectableParticle && selectableParticle.sofaComponent) {
+                        var pathNameSplit = selectableParticle.sofaComponent.getPathName().split("/");
+                        root.selectLandmark(pathNameSplit[pathNameSplit.length-2]);
                     }
                 }
             });
@@ -73,6 +82,22 @@ ModuleToolWindow {
                 setMouseMovedMapping(null);
             });
         }
+
+    }
+
+    function removeManipulator(name) {
+        console.log(name, "currentLandmarkCtrlpName", root.currentLandmarkCtrlpName, "name", root.currentLandmarkCtrlpName);
+        if (null !== sofaScene.selectedManipulator && name === sofaScene.selectedManipulator.objectName) {
+            // kind of impossible case, just in case
+            sofaScene.selectedManipulator = null;
+        }
+        if (name === root.currentLandmarkCtrlpName) {
+            sofaScene.selectedComponent = null;
+            root.currentLandmarkCtrlpName = "";
+        }
+        var manip = sofaScene.getManipulatorByName(name);
+        sofaScene.removeManipulator(manip);
+//        manip.destroy(); // TODO the manipulator is destroyed only when the module is left, and destroy() make the app crashes
     }
 
     Component {
@@ -136,8 +161,8 @@ ModuleToolWindow {
             onVisibleChanged: {
                 if (visible) getPosition();
             }
-
         }
+
     }
 
     function updateEnabled() {
@@ -154,6 +179,12 @@ ModuleToolWindow {
             addControllerButton.enabled=false;
 
         //TODO disable if a dof is already controlled
+    }
+
+    function selectLandmark(landmark) {
+        var index = landmarkCombo.find(landmark);
+        if (-1 !== index)
+            landmarkCombo.currentIndex = index;
     }
 
     ListModel {
@@ -197,16 +228,17 @@ ModuleToolWindow {
         if (typeof _initialValue === 'undefined')
             _initialValue = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getCurrentPosition", controllerName);
 
-        var myController = dofControllerComponent.createObject(frameControllerParent, {
+        var myController = dofControllerComponent.createObject(landmarkControllerParent, {
                                                                    "controllerName": controllerName,
                                                                    "sofaPythonInteractorName": "landmarkControllerInteractor",
                                                                    "mask": mask,
                                                                    "initialValue": _initialValue
                                                                } );
-        var myManipulator = manipulatorComponent.createObject(root, {objectName:"landmarkCtrlp_"+landmark, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, dofController:myController, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})})
+        var myManipulator = manipulatorComponent.createObject(root, {objectName:controllerName, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, dofController:myController, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})})
         myController.valueChangedByUser.connect(myManipulator.updatePosition); // to update manipulator position
         sofaScene.onStepEnd.connect(myManipulator.updatePosition); // [TL] TODO sub optimal solution, send too many events
         sofaScene.addManipulator(myManipulator);
+        myController.removed.connect(root.removeManipulator);
 
         return true;
     }
@@ -231,14 +263,14 @@ ModuleToolWindow {
                     ComboBox {
                         id: landmarkCombo
                         Layout.fillWidth: true
-                        //                tooltip: "Select frame2"
+                        //                tooltip: "Select landmark"
                         model: landmarkListModel
                         onCurrentIndexChanged : root.updateEnabled()
                     }
                     Button {
                         id: addControllerButton
                         iconSource: "qrc:///icon/list-add.png"
-                        tooltip:"Add controller \"frame1 to frame2\""
+                        tooltip:"Add landmark controller"
                         enabled: false
                         onClicked: {
                             var mask = [];
@@ -290,7 +322,7 @@ ModuleToolWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             ColumnLayout {
-                id: frameControllerParent
+                id: landmarkControllerParent
                 width: root.width
             }
         }

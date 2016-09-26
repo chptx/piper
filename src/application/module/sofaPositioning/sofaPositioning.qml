@@ -13,7 +13,7 @@ import piper.QTargetLoader 1.0
 
 ModuleLayout {
 
-    id: sofaPositioning
+    id: root
 
     property bool scenePreparation: true
 
@@ -32,6 +32,18 @@ ModuleLayout {
         }
     }
 
+    Action {
+        id: startDeformation
+        text: "Deformation"
+        tooltip: "Physics based deformation on the current position"
+        iconSource: "qrc:/icon/arrow-right.png"
+        onTriggered: {
+            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllBones");
+            physPositioningDeformationAction.trigger();
+            physPosiDeformAutoLoadTarget = true;
+        }
+    }
+
     Component.onCompleted: {
         if (!context.hasModel)
             return;
@@ -41,6 +53,7 @@ ModuleLayout {
             sofaScene.reload()
         else
             sofaScene.source = sceneFile;
+        cameraInteractor.trigger();
         visible = true;
     }
     Component.onDestruction: {
@@ -106,6 +119,11 @@ ModuleLayout {
             Layout.fillWidth: true
             action: controlToolWindow.sofaSceneAnimateAction
         }
+        Button {
+            Layout.fillWidth: true
+            action: startDeformation
+        }
+
         GroupBox {
             title: "Mouse manipulator"
             GridLayout {
@@ -114,11 +132,14 @@ ModuleLayout {
                     action: cameraInteractor
                 }
                 MouseInteractorToolButton {
-                    action: landmarkToolWindow.interactor
+                    action: fixedBoneToolWindow.interactor
                 }
                 MouseInteractorToolButton {
-                    action: frameToolWindow.interactor
+                    action: landmarkToolWindow.interactor
                 }
+//                MouseInteractorToolButton {
+//                    action: frameToolWindow.interactor
+//                }
                 MouseInteractorToolButton {
                     action: spineToolWindow.interactor
                 }

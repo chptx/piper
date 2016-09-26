@@ -39,7 +39,9 @@ public:
 	*  Constructor of EnvironmentModel
 	*
 	*/
-    EnvironmentModel() {}
+    EnvironmentModel()
+        : m_lengthUnit(units::LengthUnit::defaultUnit())
+    {}
 	/*!
 	*  \brief Constructor
 	*
@@ -79,7 +81,7 @@ public:
 	*  return the length unit of the environement
 	*
 	*/
-    units::Length lengthUnit() const { return m_lengthUnit; }
+    units::Length const& lengthUnit() const { return m_lengthUnit; }
 	/*!
 	*  \brief
 	*

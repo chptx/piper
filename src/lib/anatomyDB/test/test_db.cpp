@@ -69,6 +69,8 @@ TEST(AnatomyDB_test, isEntitySubClassOf) {
     EXPECT_TRUE( anatomydb::isEntitySubClassOf("C5","Bone") );
     EXPECT_FALSE( anatomydb::isEntitySubClassOf("Skin","Bone") );
 
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Skin_of_neck","Skin") );
+
     EXPECT_TRUE( anatomydb::isEntitySubClassOf("Right_anterior_superior_iliac_spine","Landmark") );
     EXPECT_FALSE( anatomydb::isEntitySubClassOf("Left_femur","Landmark") );
 
@@ -81,6 +83,7 @@ TEST(AnatomyDB_test, isSynonym) {
 
 TEST(AnatomyDB_test, isAnatomicalEntity) {
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Skin") );
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("Skin_of_head") );
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Left_femur") );
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("C5") );
     EXPECT_FALSE( anatomydb::isAnatomicalEntity("Right_anterior_superior_iliac_spine") );
@@ -94,6 +97,10 @@ TEST(AnatomyDB_test, isBone) {
     EXPECT_TRUE( anatomydb::isBone("Fifth_cervical_vertebra") );
     EXPECT_TRUE( anatomydb::isBone("C5") );
     EXPECT_FALSE( anatomydb::isBone("Skin") );
+}
+
+TEST(AnatomyDB_test, isSkin) {
+    EXPECT_TRUE( anatomydb::isSkin("Skin_of_right_free_lower_limb") );
 }
 
 TEST(AnatomyDB_test, isLandmark) {
@@ -196,6 +203,9 @@ TEST(AnatomyDB_test, getSubPartOfList) {
     EXPECT_TRUE( std::find(regionList.begin(), regionList.end(), "Left_free_lower_limb")!=regionList.end() );
     EXPECT_TRUE( std::find(regionList.begin(), regionList.end(), "Left_pelvic_girdle")!=regionList.end() );
     EXPECT_FALSE( std::find(regionList.begin(), regionList.end(), "Left_foot")!=regionList.end() );
+    std::vector<std::string> skinList = anatomydb::getSubPartOfList("Right_free_lower_limb", "Skin");
+    EXPECT_EQ(1, skinList.size());
+    EXPECT_TRUE( std::find(skinList.begin(), skinList.end(), "Skin_of_right_free_lower_limb")!=skinList.end() );
 }
 
 TEST(AnatomyDB_test, getSynonymList) {

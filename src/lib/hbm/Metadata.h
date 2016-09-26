@@ -27,6 +27,7 @@
 #include "HbmParameter.h"
 #include "Plane.h"
 #include "Contour.h"
+#include "AnthropoMetadata.h"
 #include "contourCL.h"
 
 namespace piper {
@@ -49,7 +50,7 @@ public:
 
     typedef std::map<std::string, GenericMetadata> GenericMetadataCont; ///< Container type for genericmetadata
     typedef std::map<std::string, Landmark    > LandmarkCont; ///< Container type for landmarks
-    typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
+    typedef std::map<std::string, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
     typedef std::map<std::string, AnatomicalJoint> AnatomicalJointCont; ///< Container type for anatomical joints
@@ -98,10 +99,19 @@ public:
      */
     std::string meshPath() const;
 
-    void setLengthUnit(std::string const& unit);
-    std::string lengthUnitStr() const;
-    units::Length lengthUnit() const {return m_lengthUnit;}
-    units::Length & lengthUnit() {return m_lengthUnit;}
+    void setLengthUnit(units::Length unit);
+    units::Length const& lengthUnit() const { return m_lengthUnit; }
+
+    void setMassUnit(units::Mass unit);
+    units::Mass const& massUnit() const { return m_massUnit; }
+
+    void setAgeUnit(units::Age unit);
+    units::Age const& ageUnit() const { return m_ageUnit; }
+
+    /// \return gravity vector
+    Coord const& gravity() const {return m_gravity;}
+    bool isGravityDefined() const {return !m_gravity.isApprox(Coord::Zero());}
+    void setGravity(Coord const& g = Coord::Zero()) {m_gravity = g;}
 
     GenericMetadataCont const& genericmetadatas() const;
     GenericMetadata& genericmetadata(std::string const& name);
@@ -115,8 +125,8 @@ public:
     bool addLandmark(Landmark const& landmark);
 
     InteractionControlPointCont & interactionControlPoints();
-    InteractionControlPoint& getInteractionControlPoint(Id id);
-    bool hasInteractionControlPoint( Id id);
+    InteractionControlPoint const& interactionControlPoint(std::string const& name) const;
+    bool hasInteractionControlPoint(std::string const& name);
     bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 
     EntityCont const& entities() const {return m_entities;}
@@ -159,6 +169,10 @@ public:
 	bool hasHbmParameter(const std::string& parametername) const;
 	bool addHbmparameter(HbmParameter const& parameter);
 
+    Anthropometry const& anthropometry() const { return m_anthropometry; }
+    Anthropometry& anthropometry() { return m_anthropometry; }
+
+
 
 	/**
      * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative
@@ -174,9 +188,12 @@ private:
     std::string m_source;
     std::string m_mesh;
     units::Length m_lengthUnit;
+    units::Mass m_massUnit;
+    units::Age m_ageUnit;
 	std::string m_rules;
     std::string m_sourceFormat;
 	std::string m_nameFormat;
+    Coord m_gravity;
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;
@@ -185,6 +202,7 @@ private:
 	ContactCont m_contacts;
 	HbmParameterCont m_hbmparameters;
     GenericMetadataCont m_genmetadatas;
+    Anthropometry m_anthropometry;
 };
 
 }

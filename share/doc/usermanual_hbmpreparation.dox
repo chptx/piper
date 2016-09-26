@@ -188,13 +188,13 @@ The global frame axis of the FE model can be used to define a joint frame (see e
 </joint>
 \endcode
 
-In example, a \ref metadatajoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" and its orientation are identical to the global model frame (\p type="global"). The origin of the joint frame is defined by setting a node id.
-The degree of freedom of the joint are rotation relative to the X axis of the \p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
+In example, a \ref metadatajoint named \p Joint_1 is defined between entity /p Entiyname1 and /p Entiyname2. Frame defined in the keyword "kw_frame" and its orientation are identical to the global model frame (/p type="global"). The origin of the joint frame is defined by setting a node id.
+The degree of freedom of the joint are rotation relative to the X axis of the /p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
 
 \subsection landmark "landmark" element
 
-The "landmark" element is used to associated FE group of nodes identified by the "keyword"" elements and a \ref metadatalandmark identified by its \p name and \p type (point, barycenter, sphere).
-In the following example, a landmark with \p name Landmark_2 is defined by the group of node identified by the "keyword" element.
+The "landmark" element is used to associated FE group of nodes identified by the "keyword"" elements and a /ref metadatalandmark identified by its /p name and /p type (point, barycenter, sphere).
+In the following example, a landmark with /p name Landmark_2 is defined by the group of node identified by the "keyword" element.
 \code{.xml}	
 <landmarks name="Landmark_2" type="sphere">
 	<keyword kw="ground_node_keyword">
@@ -208,7 +208,7 @@ To be able to use the auto mode, the group name must be parsed in the descriptio
 
 \subsection parameter "parameter" element
 
-The "hbm_parameter" element allows to gather parameters parsed with keyword format rules (\ref piperparam) in a set. The \p parameternamesource corresponds to the name of the parameter defined in the rule to parse each keywords.
+The "hbm_parameter" element allows to gather parameters parsed with keyword format rules (\ref piperparam) in a set. The /p parameternamesource corresponds to the name of the parameter defined in the rule to parse each keywords.
  
 
 \code{.xml}	

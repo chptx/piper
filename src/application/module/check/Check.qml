@@ -21,7 +21,6 @@ ModuleLayout
     Component.onCompleted: 
     {
         visible = true;
-//        refreshAction.trigger();
     }
     Component 
     {
@@ -61,7 +60,7 @@ ModuleLayout
                 id: highlightText
                 Layout.fillWidth: true
                 placeholderText: "search"
-                onTextChanged: {myCheck.highlightWord=text;}
+                onTextChanged: myCheck.highlight(text)
             }
             CheckBox {
                 id: anatomicalFrameOption
@@ -76,6 +75,11 @@ ModuleLayout
             Button {
                 Layout.fillWidth: true
                 action: refreshAction
+            }
+
+            Component.onCompleted:
+            {
+                refreshAction.trigger();
             }
         }
     }
@@ -92,7 +96,7 @@ ModuleLayout
             } 
             ModuleToolWindowButton 
             {
-                text:"\&Compute Quality"
+                text:"Compute \&Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
             }  
@@ -144,7 +148,7 @@ ModuleLayout
                 {
                     id: button3dView
                     Layout.fillWidth: true
-                    text: qsTr("3D view")
+                    text: qsTr("3D View")
                     checkable: true
                     exclusiveGroup: displayModeGroup
                     onCheckedChanged: 
@@ -195,10 +199,12 @@ ModuleLayout
             id: exportLandmarksGroupBox
             ColumnLayout 
             {
+                width: parent.width
                 Button 
                 {
+                    Layout.fillWidth: true
                     text: "Landmarks..."
-                    //onClicked: exportLandmarks.open()
+                    onClicked: exportLandmarks.open()
                 }
             }
         }

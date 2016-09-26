@@ -50,7 +50,7 @@ def init() :
     jointControllers.clear()
     frameControllers.clear()
     controllableFrames.clear()
-    SofaPython.units.setLocalUnits(length=piper.sofa.project().model().metadata().lengthUnitStr())
+    SofaPython.units.setLocalUnits(length = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit()))
     piper.anatomyDB.FrameFactory.instance().landmark().clear()
     global model
     model = SofaPiper.sml.Model()
@@ -85,19 +85,30 @@ def addVisualStyle():
 
 def addLandmarks():
     for (name,landmark) in piper.sofa.project().model().metadata().landmarks().iteritems():
-        if not piper.anatomyDB.exists(name) or not piper.anatomyDB.isLandmark(name):
-            piper.app.logWarning("Unknown landmark: {0} - ignored".format(name))
-            continue
-        rigid = findLandmarkRigid(name)
-        if rigid is None:
-            piper.app.logWarning("No anatomical entity found to attach landmark {0} - ignored".format(name))
-            continue
-        mappedPoint = rigid.addAbsoluteMappedPoint(name, np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3))
+        entity = None
+        if piper.anatomyDB.exists(name) and piper.anatomyDB.isLandmark(name):
+            entity = findLandmarkRigid(name)
+        mappedPoint=None
+        if entity is None:
+            # default is to attach the landmark to the flesh
+            piper.app.logWarning("No anatomical entity found to attach landmark {0} - attached to the flesh".format(name))
+            mappedPoint = scene.addMappedPoint(name,
+                                 np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3),
+                                 map(lambda s: s.id, model.getSolidsByTags({"skin"})) )
+        else :
+            # attach the landmark to a bone, simple RigidMapping under the bone rigid
+            mappedPoint = entity.addAbsoluteMappedPoint(name, np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3))
+        mappedPoint.dofs.tags = "landmark" # for landmark picking
         mappedPoint.dofs.drawMode = 1 # to draw a sphere
         mappedPoint.dofs.showColor = SofaPython.Tools.listToStr(scene.param.showLandmarkColor)
         mappedPoint.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showLandmarkScale)
-
         controllableLandmarks[name] = mappedPoint
+
+def setBoneVisualTag():
+    scene.param.color["selected"] = [.8,.0,.0,1]
+    for boneSolid in scene.model.getSolidsByTags({"bone"}):
+        for visual in scene.rigids[boneSolid.id].visuals.itervalues():
+            visual.model.tags = "bone"
 
 def addControllableFrameBones():
     """ add bones inertia frame as controllableFrames """

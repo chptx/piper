@@ -7,14 +7,14 @@ namespace piper {
 ModuleParameter::ModuleParameter()
 {
     // Physics Positioning common parameter
-    init("PhysPosi","boneCollision", true);
+    init("PhysPosi","boneCollision", false);
     init("PhysPosi","autoStopNbIterationMax", (unsigned int)50);
     init("PhysPosi","autoStopVelocity", (double)1e-6);
 
     // Physics based interactive positioning module
     init("PhysPosiInter","affineDensity", (unsigned int)0);
-    init("PhysPosiInter","voxelSize", (double)5e-3);
-    init("PhysPosiInter","voxelCoarsening", (unsigned int)4);
+    init("PhysPosiInter","voxelSize", (double)8e-3);
+    init("PhysPosiInter","voxelCoarsening", (unsigned int)2);
 
     // Physics based positioning module deformation
     init("PhysPosiDefo","affineDensity", (unsigned int)1000);

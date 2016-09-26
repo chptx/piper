@@ -34,7 +34,7 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
         m_fem.parseMesh(m_metadata);
     else // no use of parsing rules
         m_fem.readGeomMesh(m_metadata);
-    m_metadata.lengthUnit() = lengthUnit;
+    m_metadata.setLengthUnit(lengthUnit);
     m_fem.normalizedFrame(lengthUnit);
 }
 

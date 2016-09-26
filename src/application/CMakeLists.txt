@@ -24,7 +24,7 @@ set(HEADER_FILES
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
-    module/bodyDimTargetGen/BodyDimTargetGen.h
+#    module/bodyDimTargetGen/BodyDimTargetGen.h
     EnvManager.h
     QTargetLoader.h
 	module/iitd/iitd.h
@@ -47,7 +47,7 @@ set(SOURCE_FILES
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
 	module/iitd/iitd.cpp
-    module/bodyDimTargetGen/BodyDimTargetGen.cpp
+#    module/bodyDimTargetGen/BodyDimTargetGen.cpp
     EnvManager.cpp
     QTargetLoader.cpp
 	module/iitd/ModelDisplayGLWidget.cpp
@@ -83,6 +83,7 @@ set(QML_FILES
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/DisplayToolWindow.qml
     qml/Piper/EntityTreeBrowser.qml
+    qml/Piper/LandmarksTreeBrowser.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
@@ -105,6 +106,7 @@ set(QML_FILES
     module/sofaPositioning/ControlToolWindow.qml
     module/sofaPositioning/VisualizationToolWindow.qml
     module/sofaPositioning/TargetToolWindow.qml
+    module/sofaPositioning/DeformationTargetToolWindow.qml
     module/sofaPositioning/TargetLoad.qml
     module/sofaPositioning/UpdateModel.qml
     module/sofaPositioning/PredictorToolWindow.qml
@@ -127,6 +129,11 @@ set(QML_FILES
     module/BodySectionPersonalizing/ComboTableComponent.qml
     module/BodySectionPersonalizing/SpinSliderComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
+    module/BodySectionPersonalizing/ControlPointsNameDialog.qml
+    module/BodySectionPersonalizing/TargetDimension.qml
+    module/BodySectionPersonalizing/Krigingdeformation.qml
+    module/BodySectionPersonalizing/BodyDimension.qml
+    module/BodySectionPersonalizing/BodySection.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizeTab.qml
 	module/contourDeformation/ReposTab.qml

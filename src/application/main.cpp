@@ -37,7 +37,7 @@
 #include <module/iitd/FrameDisplay.h>
 #include <module/iitd/EntityDisplay.h>
 #include <module/iitd/LandmarksTable.h>
-#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
+//#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/iitd/ContourDisplay.h>
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/contourDeformation/ContourDeformation.h>
@@ -172,10 +172,13 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
 
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+        qRegisterMetaType<piper::kriging::Kriging*>("ModelTableSimple*");
+        qRegisterMetaType<piper::kriging::Kriging*>("ModelTableTarget*");
 
         qmlRegisterType<piper::BodySectionPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
         qRegisterMetaType<piper::BodySectionPersonalizing::ModelTable*>("ModelTable*");
-		qRegisterMetaType<piper::BodySectionPersonalizing::ModelTableCombo*>("ModelTableCombo*");
+        qRegisterMetaType<piper::BodySectionPersonalizing::ModelTableCombo*>("ModelTableCombo*");
+        qRegisterMetaType<piper::BodySectionPersonalizing::ModelAssBodySection*>("ModelAssBodySection*");
 		qRegisterMetaType<piper::BodySectionPersonalizing::PersoSourceTargetTable*>("PersoSourceTargetTable*");
 		qmlRegisterType<piper::BodySectionPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
 
@@ -183,7 +186,7 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");
 		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
 
-        qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
+//        qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
 		qmlRegisterType<piper::contourdeformation::ContourDeformation>("piper.ContourDeformation", 1, 0, "ContourDeformation");
 		qmlRegisterType<piper::metaeditor::MetaEditor>("piper.MetaEditor", 1, 0, "MetaEditor");
@@ -229,8 +232,6 @@ int main(int argc, char *argv[])
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
-        else
-            Context::instance().operationFinished(); // "opening" empty project is finished
 
         return app.exec();
 

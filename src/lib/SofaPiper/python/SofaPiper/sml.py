@@ -15,7 +15,7 @@ class Model(SofaPython.sml.Model):
         SofaPython.sml.Model.__init__(self)
         self.name="piper"
         hbmModel = piper.sofa.project().model()
-        self.units["length"] = hbmModel.metadata().lengthUnitStr()
+        self.units["length"] = piper.hbm.unitToStr(hbmModel.metadata().lengthUnit())
         # create solids from piper entities
         for entityName in hbmModel.metadata().entities().keys():
             entity = hbmModel.metadata().entity(entityName)
@@ -49,9 +49,11 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("ligament")
-            elif "Skin" in entity.name() or "skin" in entity.name() :
+            elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Skin"):
                 solid.tags.add("skin")
 #                solid.meshAttributes[mesh.id].collision = False # TODO optimization
+            else:
+                piper.app.logWarning("Unknownn entity: "+entity.name()+" - ignored")
             self.solids[solid.id] = solid
 
         # create joints from piper entities joints

@@ -32,9 +32,9 @@ public:
                                    SOFT  ///< The constrained dof are authorized to move appart to meet other more important constraints
                                   };
     /// string representation to ConstrainedDofType map
-    static std::map<std::string, ConstrainedDofType> strToConstrainedDofType;
+    static const std::map<std::string, ConstrainedDofType> strToConstrainedDofType;
     /// ConstrainedDofType to string representation map
-    static std::map<ConstrainedDofType, std::string> constrainedDofTypeToStr;
+    static const std::map<ConstrainedDofType, std::string> constrainedDofTypeToStr;
 
     BaseJointMetadata();
     BaseJointMetadata(std::string const& name);

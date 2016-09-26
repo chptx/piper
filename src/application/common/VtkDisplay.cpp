@@ -1417,15 +1417,21 @@ namespace piper {
 
     void VtkDisplay::RemoveNonpersistentActors()
     {
+        std::vector<std::string> todelete;
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
             if (!(it->second->GetIsPersistent()))
             {
-                std::string name = it->first;
-                it++; // go to the next
-                RemoveActor(name);
-                it--; // get back one so that the it++ in the loop control gets us to the next
+                todelete.push_back(it->first);
+                //std::string name = it->first;
+                //it++; // go to the next
+                //RemoveActor(name);
+                //it--; // get back one so that the it++ in the loop control gets us to the next
             }
+        }
+        if (todelete.size() > 0) {
+            for (auto const& cur : todelete)
+                RemoveActor(cur);
         }
     }
 
@@ -1568,6 +1574,23 @@ namespace piper {
                 }
             }
         }
+    }
+
+
+    void VtkDisplay::UnblockRendering()
+    {
+        if (rw)
+        {
+            rw->blockRendering = false;
+            Render();
+        }
+    }
+
+    void VtkDisplay::PrepareRenderBlockingAction(QFutureWatcher<void>& futureWatcher)
+    {
+        if (rw)
+            rw->blockRendering = true;
+        futureWatcher.connect(&futureWatcher, &QFutureWatcher<void>::finished, this, &VtkDisplay::UnblockRendering);
     }
 
     vtkSmartPointer<vtkInternalOpenGLRenderWindow> VtkDisplay::GetRenderWindow(){

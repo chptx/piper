@@ -1,3 +1,4 @@
+project(test_common)
 
 set(CMAKE_AUTOMOC ON)
 
@@ -10,41 +11,32 @@ set(SOURCE_FILES
 )
 
 
-add_executable(test_common ${SOURCE_FILES})
-target_link_libraries(test_common Qt5::Core pipercommon gtest)
+add_executable(${PROJECT_NAME} ${SOURCE_FILES})
+target_link_libraries(${PROJECT_NAME} Qt5::Core pipercommon gtest)
 
 if(MSVC_IDE)
-foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME test_common_${CONFIGURATION} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_common CONFIGURATIONS ${CONFIGURATION})
-endforeach()
+    add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME})
 else()
-    add_test(NAME test_common WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_common --gtest_output=${GTEST_OUTPUT})
+    add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
 endif()
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
-		QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-		QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-		QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-		QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-		SOFA_ROOT=${SOFA_ROOT}
-		PYTHONPATH=${PYTHON_DIR}/
-		PYTHONHOME=${PYTHON_DIR}/
-		PYTHONUSERBASE=${PYTHON_DIR}/")
+IF(WIN32)    
+    set (PATH_WINDOWS $ENV{PATH})
+    STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+    set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/\;${PIPER_PACKAGE_DIR}/Python27/\;${PIPER_PACKAGE_DIR}/Python27/lib/\;${SOFA_ROOT}/bin/\;${XMLLINT_DIR}/\;${Mesquite_BINARY_DIR}/\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+    set_tests_properties(${PROJECT_NAME} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS};SOFA_ROOT=${SOFA_ROOT};PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/;PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/;PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
+    IF(MSVC_IDE)
+        SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms;QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/;SOFA_ROOT=${SOFA_ROOT}/;PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/;PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/;PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
+        
+        SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
 
-	SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
-    # Configure the template file
-    SET(USER_FILE test_common.vcxproj.user)
-    SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
-    CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
-ENDIF(MSVC_IDE)
-
-IF(WIN32)
-      foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-	    set (NEWPATH $ENV{PATH})
-	    STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
-        set (NEWPATH "${piper-common_BINARY_DIR}/${CONFIGURATION}/\;${SOFA_ROOT}/bin/\;${PYTHON_DIR}\;${PYTHON_DIR}/DLLs/\;${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIR}\;${QT_LIBRARY_DIRS}\;${QT_LIBRARY_DIR}\;${QT_BINARY_DIR}\;${_qt5Core_install_prefix}/bin\;${VTK_INSTALL_PREFIX}/bin/\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
-		set_tests_properties(test_common_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
-      endforeach()
+        # Configure the template file
+        SET(USER_FILE ${PROJECT_NAME}.vcxproj.user)
+        SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
+        CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
+    ENDIF(MSVC_IDE)
+    
 ENDIF(WIN32)
+
+

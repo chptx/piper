@@ -126,26 +126,29 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
 
 void vtkInternalOpenGLRenderWindow::InternalRender()
 {
-    if (!blockScenePicker && !scenePickerUpToDate) // if we want scene picking and the picker is not up to date, do a scenePicker render pass
+    if (!blockRendering)
     {
-        pickerRenderPass = true;
-        // switch active renderer
-        defaultRenderer->DrawOff();
-        defaultRenderer->EraseOff();
-        pickingRender->DrawOn();
-        pickingRender->EraseOn();
+        if (!blockScenePicker && !scenePickerUpToDate) // if we want scene picking and the picker is not up to date, do a scenePicker render pass
+        {
+            pickerRenderPass = true;
+            // switch active renderer
+            defaultRenderer->DrawOff();
+            defaultRenderer->EraseOff();
+            pickingRender->DrawOn();
+            pickingRender->EraseOn();
 
-        scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
-        scenePicker->CaptureBuffers();
-        scenePickerUpToDate = true;
-        // switch renderers back
-        defaultRenderer->DrawOn();
-        defaultRenderer->EraseOn();
-        pickingRender->DrawOff();
-        pickingRender->EraseOff();
-        pickerRenderPass = false;
+            scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
+            scenePicker->CaptureBuffers();
+            scenePickerUpToDate = true;
+            // switch renderers back
+            defaultRenderer->DrawOn();
+            defaultRenderer->EraseOn();
+            pickingRender->DrawOff();
+            pickingRender->EraseOff();
+            pickerRenderPass = false;
+        }
+        vtkOpenGLRenderWindow::Render();
     }
-    vtkOpenGLRenderWindow::Render();
 }
 
 void vtkInternalOpenGLRenderWindow::SetPickingRenderer(vtkSmartPointer<vtkRenderer> renderer)
@@ -214,6 +217,7 @@ void vtkInternalOpenGLRenderWindow::SetFramebufferObject(QOpenGLFramebufferObjec
     this->OffScreenUseFrameBuffer = 1;
     this->Modified();
 }
+
 
 #pragma endregion // render window
 

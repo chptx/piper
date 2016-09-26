@@ -125,14 +125,15 @@ std::string getReferenceNameNoThrow(std::string const& name)
     }
 }
 
-std::vector<std::string> getSynonymList(std::string const& name)
+std::vector<std::string> getSynonymList(std::string const& name, bool omitReferenceName)
 {
     std::vector<std::string> synonymList;
-    synonymList.push_back(getReferenceName(name));
+    if (!omitReferenceName)
+        synonymList.push_back(getReferenceName(name));
 
     QSqlQuery query;
     query.prepare("SELECT synonym.name FROM hasSynonym, entity AS synonym WHERE hasSynonym.synonym=synonym.id AND hasSynonym.entity=:id");
-    query.bindValue(":id", getEntityId(synonymList.front()));
+    query.bindValue(":id", getEntityId(name));
     query.exec();
     while (query.next())
         synonymList.push_back(query.value(0).toString().toStdString());
@@ -225,6 +226,11 @@ bool isAnatomicalEntity(std::string const& name)
 bool isBone(std::string const& name)
 {
     return isEntitySubClassOf(name, "Bone");
+}
+
+bool isSkin(std::string const& name)
+{
+    return isEntitySubClassOf(name, "Skin");
 }
 
 bool isLandmark(std::string const& name)

@@ -5,53 +5,142 @@ import QtQuick.Dialogs 1.2
 
 import piper.Kriging 1.0
 import Piper 1.0
+import VtkQuick 1.0
 
-Item {
 
-    Kriging {
-        id: myKriging
-    }
 
-    Component.onCompleted: {
+ModuleLayout
+{
+    id: root
+    anchors.fill: parent
+
+
+    Component.onCompleted:
+    {
         visible = true;
     }
 
-    property int margin: 10
+    content: defaultViewerContent
 
+    toolbar:
+        ColumnLayout
+    {
     anchors.fill: parent
-    TextArea {
-        id: display
-        anchors.fill: parent
-        textFormat: TextEdit.RichText
-        readOnly: true
-        text:myKriging.info
-        Button {
-            id: buttonapply
-            anchors.top: parent.top
-            anchors.topMargin: margin
-            anchors.right: parent.right
-            anchors.rightMargin: margin
-            action: applyKriging
-        }
-    }
 
-    Action {
-        id: applyKriging
-        text: "ApplyKriging"
-        shortcut: StandardKey.Refresh
-        onTriggered: {
-            if (myKriging.doKriging()===true) {
-                myModelValidator.open()
+    GroupBox
+    {
+        id: moduletools
+        anchors.margins: itemMargin
+        Layout.fillWidth: true
+        title: qsTr("Control Points")
+        anchors.top: parent.top
+
+        function setUpModule( ) {
+            console.log("krigingAutoLoaControlPointsName : " + krigingAutoLoaControlPointsName)
+            if (krigingAutoLoaControlPointsName !== "none") {
+                controlPointsButton.checked=true
+                targetPointsButton.checked=true
+                kriging.addControlPointsSource( krigingAutoLoaControlPointsName)
+                kriging.addTargetPoints( krigingAutoLoaControlPointsName)
+            }
+
+        }
+
+        Connections
+        {
+            target: context
+            onVisDataLoaded:
+            {
+                kriging.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+                moduletools.setUpModule()
+            }
+        }
+        Connections
+        {
+            target: context
+            onModelChanged:
+            {
+                kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
+                kriging.InitModuleData()
+                moduletools.setUpModule()
+            }
+        }
+
+        ColumnLayout
+        {
+            anchors.fill: parent
+            ModuleToolWindowButton
+            {
+                id: controlPointsButton
+                text:"\&Control Points"
+                toolWindow: controlPoints
+                shortcutChar: "C"
+                checkable: true
+            }
+
+            ModuleToolWindowButton
+            {
+                id: targetPointsButton
+                text:"\&Target Points"
+                toolWindow: targetPoints
+                shortcutChar: "T"
+                checkable: true
             }
         }
     }
 
-    ModelHistoryNameDialog {
-        id: myModelValidator
-        text: context.getValidHistoryName("Model_Kriging")
-        onAccepted: warningDialog.open()
+    GroupBox
+    {
+        id: deformationtools
+        anchors.margins: itemMargin
+        Layout.fillWidth: true
+        title: qsTr("Deformation")
+        anchors.top: moduletools.bottom
+
+        ColumnLayout {
+            anchors.fill: parent
+            Layout.fillWidth: true
+            Button
+            {
+                id: previewButton
+                action: previewAction
+                Layout.fillWidth: true
+            }
+            Button
+            {
+                id: applyKrigingButton
+                action: applyKrigingAction
+                Layout.fillWidth: true
+            }
+        }
+
+    }
+    DisplayGroupBox
+    {
+        anchors.top: deformationtools.bottom
+        Layout.fillWidth: true
+        anchors.left: parent.left
+        anchors.right: parent.right
+    }
+    Action {
+        id: applyKrigingAction
+        text: "Apply"
+        shortcut: StandardKey.Refresh
+        onTriggered: {
+            kriging.krige()
+        }
     }
 
+    Action {
+        id: previewAction
+        text: "Preview"
+        onTriggered: kriging.generatePreview()
+    }
+
+    Connections {
+        target: kriging
+        onDeformed: myModelValidator.open()
+    }
 
     MessageDialog {
         id: warningDialog
@@ -59,8 +148,43 @@ Item {
         icon: StandardIcon.Warning
         text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
         standardButtons: StandardButton.Yes | StandardButton.No
-        onYes: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
+        onYes: kriging.setResultinHistory(qsTr("*"+myModelValidator.text))
         onNo: context.logInfo(qsTr("Model is not saved in history"))
     }
 
+    ModelHistoryNameDialog {
+        id: myModelValidator
+//        text: context.getValidHistoryName("Model_Kriging")
+//        onAccepted: warningDialog.open()
+        onAccepted: kriging.setResultinHistory(text)
+        Component.onCompleted: text = context.getValidHistoryName("Model_Kriging")
+    }
+
+    TargetPoints
+    {
+        id: targetPoints
+        sizeWidth: 500
+        tableHeight: 130
+    }
+
+    ControlPoints
+    {
+        id: controlPoints
+        sizeWidth: 200
+        tableHeight: 180
+    }
+
+    Item
+    {
+        Kriging
+        {
+            id: kriging
+        }
+        Component.onCompleted: {
+            controlPoints._kriging = kriging
+            targetPoints._kriging = kriging
+        }
+    }
+
+}
 }

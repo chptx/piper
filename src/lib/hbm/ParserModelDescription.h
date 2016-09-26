@@ -54,9 +54,12 @@ namespace piper {
             class AssociationAnthropometry : public TermDescription {
             public:
                 AssociationAnthropometry() {}
-                bool parseXml(tinyxml2::XMLElement* element) { return true; }
-                void fillmetadata(FEModel* femodel, Metadata& metadata) const {}
+                bool parseXml(tinyxml2::XMLElement* element);
+                void fillmetadata(FEModel* femodel, Metadata& metadata) const;
                 TermDescription* Clone() const { return new AssociationAnthropometry(*this); }
+            private:
+                double m_value;
+                std::string m_unit_type, m_unit;
             };
 
 
@@ -113,7 +116,7 @@ namespace piper {
                 TermDescription* Clone() const {return new AssociationControlPoint(*this);}
 			protected:
 				std::string _ctrlPtRole;
-				hbm::Id _id;
+				std::string _name;
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
                 //nugget ? TODO

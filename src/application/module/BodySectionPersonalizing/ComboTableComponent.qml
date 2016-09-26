@@ -17,9 +17,6 @@ ColumnLayout {
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
 
-    property int nbobjet: 2
-    property int nbsize: 3
-
     function clear() {
         myTable.selection.clear()
         myTable.currentRow=-1
@@ -29,9 +26,10 @@ ColumnLayout {
 
     height: parent.height
 
+
+
     ComboBox {
         id: myCombo
-        property int occupation:1
         Layout.fillWidth : true
         Layout.fillHeight : true
         model: parent.internalComboList
@@ -45,10 +43,8 @@ ColumnLayout {
 
     TableView {
         id: myTable
-        property int occupation:2
         Layout.fillWidth : true
         Layout.fillHeight : true
-
         Layout.preferredHeight: implicitTableHeight
         model: parent.internalTableModel
         headerVisible: false
@@ -92,6 +88,7 @@ ColumnLayout {
                 }//MouseArea
             }//Rectangle
         }//rowDelegate
+        onModelChanged: resizeColumnsToContents()
     }
     Action {
         id: removeAction
