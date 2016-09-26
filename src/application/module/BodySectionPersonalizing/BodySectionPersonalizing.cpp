@@ -1337,6 +1337,7 @@ namespace piper {
             hbm::TargetList& target = Context::instance().project().target();
             std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
             int count = 0;
+            target.anthropometricBodySection.clear(); //workaround until we can manage several targetlists
             for (auto const& cur : listdim) {
                 if (myBodySectionpersonalizer.getBodyDimension(cur.first).isTargetValueDefined()) {
                     hbm::AnthropometricBodySectiontarget newtarget = hbm::AnthropometricBodySectiontarget();
