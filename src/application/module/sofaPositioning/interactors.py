@@ -297,6 +297,9 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.referenceCtrlp = dict() # bezier segments end points, to ensure C1 continuity and intuitive interactive manipulation
 
     def addController(self, initPoints):
+        if self.spine is None:
+            piper.app.logError("No spine defined on the model")
+            return
         self.spline = ContactMapping.StructuralAPI.ContactObject()
         self.curvatureCtrlp.clear()
         self.referenceCtrlp.clear()
@@ -351,13 +354,19 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.referenceCtrlp.clear()
 
     def getNbCtrlp(self):
+        if self.splineEngine is None:
+            return 0
         return len(self.splineEngine.controlPoints)
 
     def setShowCtrlp(self, show):
+        if self.ctrlpNode is None:
+            return
         self.ctrlpNode.getObject("ctrlp").showObject=show
         self.ctrlpNode.getObject("topology").drawEdges=show
 
     def setCtrlpPosition(self, index, position):
+        if self.splineEngine is None:
+            return
         allCtrlp = self.splineEngine.controlPoints
         if index in self.curvatureCtrlp:
             # align the curvature ctrlp keeping his distance to the mid point
@@ -379,6 +388,8 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.splineEngine.controlPoints=SofaPython.Tools.listListToStr(allCtrlp)
 
     def getCtrlpPosition(self, index):
+        if self.splineEngine is None:
+            return
         return self.splineEngine.controlPoints[index]
 
 class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
@@ -391,7 +402,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
     def addController(self):
         if self.spine is None:
             piper.app.logWarning("Human body model has no spine, spine predictor controller cannot be created")
-            return
+            return False
         self.polyline = ContactMapping.StructuralAPI.ContactObject()
         self.polyline.node = sceneCommon.scene.node.createChild("spinePredictorPolyline")
         self.polyline.dofs = self.polyline.node.createObject("MechanicalObject", template="Vec3", name="dofs")
@@ -401,6 +412,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         # create the constraint between the vertebra centers and the spline
         self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.polyline, compliance=1e-6, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
         self.contact.closestPoints.drawMode = 1
+        return True
 
     def removeController(self):
         if not self.contact is None:

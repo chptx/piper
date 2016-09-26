@@ -28,7 +28,7 @@ frameControllers = dict()
 controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
 controllableLandmarks = dict() # landmarkName -> Compliant.StructuralAPI.RigidBody.MappedPoint or Compliant.StructuralAPI.RigidBody
 
-spine = ContactMapping.StructuralAPI.ContactObject() # to constrain the shape of the spine
+spine = None # to constrain the shape of the spine
 spineReferencePoints=dict() # reference point mapped under vertebra
 allNodes = None # sofa node which contains all nodes from model
 
@@ -158,7 +158,7 @@ def addAnatomicalFrames():
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))
 
 def addSpineReferencePoints():
-    spine.node = None
+    spine = None
     spineReferencePoints.clear()
     vertebraList = list() # used for log debug
     allInput=""
@@ -169,7 +169,8 @@ def addSpineReferencePoints():
             refName = piper.anatomyDB.getReferenceName(name)
             vertebraList.append(name)
             spineReferencePoints[refName] = rigid.addAbsoluteMappedPoint("com", position=rigid.framecom.translation)
-            if spine.node is None:
+            if spine is None:
+                spine = ContactMapping.StructuralAPI.ContactObject()
                 spine.node = spineReferencePoints[refName].node.createChild("spine")
             else :
                 spineReferencePoints[refName].node.addChild(spine.node)
@@ -181,7 +182,7 @@ def addSpineReferencePoints():
     else:
         piper.app.logInfo("{0} vertebra found".format(len(spineReferencePoints)))
         piper.app.logDebug("Vertebra: {0}".format(vertebraList))
-    if not spine.node is None :
+    if not spine is None :
         spine.dofs = spine.node.createObject("MechanicalObject", template="Vec3")
         spine.dofs.showObject = False
         spine.dofs.showObjectScale = SofaPython.units.length_from_SI(0.005)

@@ -153,7 +153,8 @@ ModuleToolWindow {
         addButton.onClicked: {
             var initPoints = [];
             vertebraTableView.selection.forEach( function(rowIndex) {initPoints.push(vertebraList.get(rowIndex)["vertebra"]);} );
-            sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "addController", initPoints);
+            var controllerCreated = sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "addController", initPoints);
+            if (!controllerCreated) return;
             for(var i = 0; i < sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "getNbCtrlp"); ++i) {
                 sofaScene.addManipulator(manipulatorComponent.createObject(root, {objectName:"spineCtrlp", sofaScene: sofaScene, index: i, visible: Qt.binding(function () {return this.index === root.currentSplineCtrlpIndex;})}));
             }
