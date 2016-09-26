@@ -99,6 +99,10 @@ TEST(AnatomyDB_test, isBone) {
     EXPECT_FALSE( anatomydb::isBone("Skin") );
 }
 
+TEST(AnatomyDB_test, isSkin) {
+    EXPECT_TRUE( anatomydb::isSkin("Skin_of_right_free_lower_limb") );
+}
+
 TEST(AnatomyDB_test, isLandmark) {
     EXPECT_FALSE( anatomydb::isLandmark("Left_femur") );
     EXPECT_TRUE( anatomydb::isLandmark("Right_anterior_superior_iliac_spine") );

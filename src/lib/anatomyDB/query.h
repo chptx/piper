@@ -68,6 +68,9 @@ ANATOMYDB_EXPORT bool isAnatomicalEntity(std::string const& name);
 /// Is \a name a bone ?
 ANATOMYDB_EXPORT bool isBone(std::string const& name);
 
+/// Is \a name skin ?
+ANATOMYDB_EXPORT bool isSkin(std::string const& name);
+
 /// Is \a name a landmark ?
 ANATOMYDB_EXPORT bool isLandmark(std::string const& name);
 

@@ -57,6 +57,7 @@ std::string getEntityDescription(std::string const& name);
 
 bool exists(std::string const& name);
 bool isBone(std::string const& name);
+bool isSkin(std::string const& name);
 bool isLandmark(std::string const& name);
 
 std::vector<std::string> getSubClassOfList(std::string const& className);

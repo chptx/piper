@@ -227,6 +227,11 @@ bool isBone(std::string const& name)
     return isEntitySubClassOf(name, "Bone");
 }
 
+bool isSkin(std::string const& name)
+{
+    return isEntitySubClassOf(name, "Skin");
+}
+
 bool isLandmark(std::string const& name)
 {
     return isEntitySubClassOf(name, "Landmark");
