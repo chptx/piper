@@ -867,7 +867,7 @@ namespace piper {
         }
 
         void Kriging::doGeneratePreview() {
-            pInfo() << START << "generation of the preview.";
+            pInfo() << START << "generation of the preview: only skin entity is deformed.";
 
             if (m_assoSourceTargetPoints.size() == 0) {
                 pCritical() << "Preview can not be generated: No control points source are associated with target points.";
