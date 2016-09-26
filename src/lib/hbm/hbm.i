@@ -77,6 +77,7 @@ public:
 
 %nodefaultctor TargetUnit;
 %nodefaultdtor TargetUnit;
+typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
 %template(TargetLengthUnit) piper::hbm::TargetUnit<piper::units::Length>;
 
 namespace piper {
@@ -272,7 +273,7 @@ public:
     std::string bone;
 };
 
-class AbstractRigidTransformationTarget : public AbstractTarget, public piper::hbm::TargetUnit<Length> {
+class AbstractRigidTransformationTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
 public:
     typedef std::map<unsigned int, double> ValueType;
     ValueType const& value() const;
@@ -291,7 +292,7 @@ public:
     std::string frameSource, frameTarget;
 };
 
-class LandmarkTarget : public AbstractTarget, public piper::hbm::TargetUnit<Length> {
+class LandmarkTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
 public:
     typedef std::map<unsigned int, double> ValueType;
 
