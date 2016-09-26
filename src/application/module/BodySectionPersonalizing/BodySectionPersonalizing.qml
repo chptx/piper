@@ -161,10 +161,10 @@ ModuleLayout
                 }
                 bodyDimension.deselectAllBodydim()
             }
-            Connections {
-                target: myBodySectionPersonalizing
-                onCurrentBodySectiondimChanged: persoSourceTargetDialog.setCurrent( myBodySectionPersonalizing.getCurrentBodySectionDim())
-            }
+//            Connections {
+//                target: myBodySectionPersonalizing
+//                onCurrentBodySectiondimChanged: persoSourceTargetDialog.setCurrentBodysectiondim( myBodySectionPersonalizing.getCurrentBodySectionDim())
+//            }
         }
         MessageDialog {
             id: warningDialog
