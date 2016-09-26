@@ -46,7 +46,7 @@ set(DATA_CSV_FILES
     data/synonym.csv
     data/landmark.csv
     data/regions.csv
-    data/regional_part.csv
+    data/entity_partOf_region.csv
     data/frames.csv
     data/joint_extra_info.csv
 )

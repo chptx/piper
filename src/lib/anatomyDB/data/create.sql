@@ -275,10 +275,10 @@ INSERT INTO fromBibliography(entity, fromBibliography) SELECT frame.id, bibliogr
 DROP TABLE joint_extra_info_tmp;
 
 -- populate database - regional_part.csv -- add the region relations
-.import regional_part.csv regional_part
-INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regional_part, entity, entity AS partOf
-    WHERE regional_part.entity = entity.name AND regional_part.partOf = partOf.name;
-DROP TABLE regional_part;
+.import entity_partOf_region.csv entity_partOf_region_tmp
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM entity_partOf_region_tmp, entity, entity AS partOf
+    WHERE entity_partOf_region_tmp.entity = entity.name AND entity_partOf_region_tmp.partOf = partOf.name;
+DROP TABLE entity_partOf_region_tmp;
 
 
 .tables
