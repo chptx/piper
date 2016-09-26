@@ -70,7 +70,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return context;
     }
 
-    void Context::performAsynchronousOperation(QFuture<void> &operation)
+    void Context::performAsynchronousOperation(const QFuture<void> & operation)
     {
         m_display.PrepareRenderBlockingAction(Context::instance().operationWatcher());
         Context::instance().operationWatcher().setFuture(operation);
