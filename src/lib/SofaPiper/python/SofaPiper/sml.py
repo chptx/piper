@@ -49,7 +49,7 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("ligament")
-            elif "Skin" in entity.name() or "skin" in entity.name() :
+            elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Skin"):
                 solid.tags.add("skin")
 #                solid.meshAttributes[mesh.id].collision = False # TODO optimization
             else:
