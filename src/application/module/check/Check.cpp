@@ -242,7 +242,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
                 if (warningOccured)
                     out << endl;
                 warningOccured = false;
-                out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
+                out << QString::fromStdString( it->second.name()) << " (" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
                     QString::fromStdString(it->second.entity1()) << " - " <<
                     QString::fromStdString(it->second.entity2()) << "), ";
                 if (model.metadata().entities().find(it->second.entity1()) == model.metadata().entities().end()) {
@@ -324,7 +324,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
             << " | groups: " << fem.getNbGroupGroups()
             << " |" << endl;
 		if (fem.getNbFrames() > 0) {
-			out << "Nb of  frames: " << fem.getNbFrames()
+            out << "Nb frames: " << fem.getNbFrames()
             << " |" << endl;
 		}
 
