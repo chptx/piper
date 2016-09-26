@@ -134,14 +134,14 @@ ModuleToolWindow
 
                 }
             }
-        MessageDialog {
-            id: messageDialog
-            title: "Alert"
-            text: "Please first select a landmark listed in the table"
-            onAccepted: {
-            }
-            Component.onCompleted: visible = false
-        }
+//        MessageDialog {
+//            id: messageDialog
+//            title: "Alert"
+//            text: "Please first select a landmark listed in the table"
+//            onAccepted: {
+//            }
+//            Component.onCompleted: visible = false
+//        }
 
             TableViewColumn
             {

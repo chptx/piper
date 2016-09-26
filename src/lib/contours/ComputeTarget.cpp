@@ -82,6 +82,10 @@ namespace piper {
 			normal = computeNormalFromLandmarks(c_meta, c_fem, flexionaxes);
 			proja = conthbm.landmarkProjectionOnPlane(lmkname, c_fem, c_meta, normal, pointonplane);
 //			projb = targetlmk.getCoord();
+			std::map<unsigned int, double> coordMap = targetlmk.value();
+			projb[0] = coordMap[0];
+			projb[1] = coordMap[1];
+			projb[2] = coordMap[2];
 			std::vector<double> projbcord;
 			projbcord.push_back(projb[0]);
 			projbcord.push_back(projb[1]);

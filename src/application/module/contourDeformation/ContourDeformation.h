@@ -89,6 +89,9 @@ namespace piper {
 				QList<QString> ui_getSplineDesc(QString);
 
 				void ui_addbrToTargetLandmark(QString, QString);
+				void ui_mapBRToTargetLandmark(QString, QString);
+				QList<double> ui_getTargetLandmarkValues(QString);
+				void ui_deformContoursForLandmarkTarget(QString);
 
 				void ui_setReposMap(bool mapping);
 				void ui_setPersMap(bool mapping);

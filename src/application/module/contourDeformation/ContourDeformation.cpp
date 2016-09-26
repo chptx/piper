@@ -719,6 +719,128 @@ namespace piper {
 			else
 				cout << INFO << "No target" << endl;
 
+		} 
+
+		void ContourDeformation::ui_mapBRToTargetLandmark(QString landmarkName, QString brSelected){
+			string landmark = landmarkName.toStdString();
+			string bodyregion = brSelected.toStdString();
+			if (!Context::instance().project().target().empty()) {
+				//cout << INFO << "\nTargets :" << endl;
+				TargetList const& targetList = Context::instance().project().target();
+				for (hbm::LandmarkTarget const& target : targetList.landmark)
+					if (landmark == target.name()){
+						std::cout << "\n" << landmark << "\t" << bodyregion;
+						std::map<unsigned int, double> coordMap = target.value();
+						pInfo() << "Landmark Target : " << landmark << "\n Coordinates : " << coordMap[0] << "," << coordMap[1] << "," << coordMap[2] << endl;
+
+						// Mapping the target landmark with body region
+						comptargets.targetlandmark_map[landmark] = bodyregion;
+						//comptargets.targetlandmarkconatiner_map[target] = bodyregion;  HAVING BUILD ERRORS Because of this line
+
+						//  Finding the parent joint 
+						ContourCLj* foundjoint;
+						string joint;
+						std::cout << "\n Calling findparentJoint for " << bodyregion;
+						if (!m_meta.ctrl_line.root)
+							return;
+						foundjoint = m_meta.ctrl_line.findparentJoint(bodyregion);
+						if (foundjoint == nullptr){
+							std::cout << "\n No joint corresponds to this information" << std::endl;
+							pInfo() << "no joint corresponds to this information";
+						}
+						else{
+							joint = foundjoint->name;
+							std::cout << "\nParent Joint : " << foundjoint->name;
+							pInfo() << foundjoint->name;
+						}
+						//Finding the angle
+						std::vector<std::string> landmarkvec;
+						landmarkvec.push_back(foundjoint->flexionaxeslandmarks.at(0));
+						landmarkvec.push_back(foundjoint->flexionaxeslandmarks.at(1));
+						std::cout << "\n Calling computeTargetAngle for : " << landmark;
+						double angle = comptargets.computeTargetAngle(m_meta, fem1, landmarkvec, target, landmark);
+						double deform_angle = angle;
+						std::cout << "\n Angle : " << angle;
+						pInfo() << "Angle : " << angle;
+						// Setting values before using deformContours()
+						std::vector<double> valueVec;
+						if (joint == "kneel" || joint == "kneer"){
+							valueVec.push_back(1);// ui_setReposFunc(1);
+							if (angle > 90)
+								deform_angle = 90;
+							else if (angle < 0)
+								deform_angle = 0;
+							 
+						}
+						if (joint == "anklel" || joint == "ankler"){
+							valueVec.push_back(2);//ui_setReposFunc(2);
+							if (angle > 40)
+								deform_angle = 40;
+							else if (angle < -20)
+								deform_angle = -20;
+							 
+						}
+						if (joint == "hipl" || joint == "hipr")
+							valueVec.push_back(3);//ui_setReposFunc(3);
+						if (joint == "neck")
+							valueVec.push_back(4);//ui_setReposFunc(4);
+						if (joint == "elbowl" || joint == "elbowr"){
+							valueVec.push_back(5);//ui_setReposFunc(5);
+							if (angle > 40)
+								deform_angle = 40;
+							else if (angle < -20)
+								deform_angle = -20;
+							 
+						}
+						if (joint == "wristl" || joint == "wristr")
+							valueVec.push_back(6);//ui_setReposFunc(6);
+
+						valueVec.push_back(0);// flexion   ui_setReposType(0);
+
+						if (joint.back() == 'l')
+							valueVec.push_back(0);//ui_setReposSide(0);
+						if (joint.back() == 'r')
+							valueVec.push_back(1);//ui_setReposSide(1);
+
+						valueVec.push_back(angle);//ui_setReposAngle(angle);
+						valueVec.push_back(deform_angle);//ui_setReposAngle(angle);
+
+						// Saving the values in the map 
+						comptargets.targetlandmark_reposmap[landmark] = valueVec;
+						valueVec = comptargets.targetlandmark_reposmap[landmark];
+						// Displaying the map 
+						std::cout << endl <<  landmark << ": ";
+						for (int j = 0; j < valueVec.size(); j++){
+							std::cout << "[" << valueVec.at(j) << "]\t";
+						}
+					}
+			}
+			else
+				cout << INFO << "No target" << endl;
+
+		}
+
+		QList<double> ContourDeformation::ui_getTargetLandmarkValues(QString landmarkTarget){
+			QList<double> list;
+			string landmark = landmarkTarget.toStdString();
+			std::vector<double> valueVec;
+			valueVec = comptargets.targetlandmark_reposmap[landmark];
+			for (int j = 0; j < valueVec.size(); j++){
+				list.append(valueVec.at(j));
+			}
+			return list;
+		}
+
+		void ContourDeformation::ui_deformContoursForLandmarkTarget(QString landmarkTarget){
+			string landmark = landmarkTarget.toStdString();
+			std::vector<double> valueVec;
+			valueVec = comptargets.targetlandmark_reposmap[landmark];
+			ui_setReposFunc(valueVec.at(0));
+			ui_setReposType(valueVec.at(1));
+			ui_setReposSide(valueVec.at(2));
+			ui_setReposAngle(valueVec.at(4));
+			deformContours();
+			refreshDisplay();
 		}
 
 			

@@ -77,14 +77,14 @@ ModuleToolWindow
                             {
                                 getList();
                             }
-                            Connections
-                            {
-                                target: context
-                                onEntityVisLoaded:
-                                {
-                                    entityTableView.getList();
-                                }
-                            }
+//                            Connections
+//                            {
+//                                target: context
+//                                onEntityVisLoaded:
+//                                {
+//                                    entityTableView.getList();
+//                                }
+//                            }
                         }
                         RowLayout{
                             ColorPicker{

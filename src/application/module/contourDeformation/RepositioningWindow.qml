@@ -30,7 +30,8 @@ ModuleToolWindow {
                                                  root.contoursLoaded = false
                                                  listView.enabled = true
                                                  listView.model = model1
-                                                 showContours.enabled = true
+                                                 showFullBodyContourSwitch.enabled = true
+                                                 useTargets.enabled = true
                                                  myContourDeformation.ui_skeletonDisplay(1);
 
                                              }else{
@@ -67,7 +68,8 @@ ModuleToolWindow {
                                     }
                                 }
                                 RowLayout{
-//                                  RowLayout{
+                                    id : showFullBodyContourSwitch
+                                    enabled: false
                                     Switch{
                                         checked :false
                                         onCheckedChanged: {
@@ -97,6 +99,8 @@ ModuleToolWindow {
 //                                      }
                                 }
                                 RowLayout{
+                                    id : useTargets
+                                    enabled: false
                                     Switch{
                                         id: useTargetSwitch
                                         checked :false
@@ -104,10 +108,14 @@ ModuleToolWindow {
                                             if(checked == true){
                                                 targetComboBox.visible = true
                                                 tableViewColumn.title = "Repositioning : Select Targets "
+                                                listView.model = targetListModel
+                                                targetListModel.clear()
                                             }else{
-                                                targetComboBox.visible = false
                                                 listView.model = model1
                                                 tableViewColumn.title = "Repositioning : Select Joint "
+                                                targetComboBox.visible = false
+                                                landmarkTargetParameters.visible = false
+                                                landmarkTargetDisplay.visible = false
                                             }
                                         }
                                     }
@@ -386,6 +394,7 @@ ModuleToolWindow {
                             id:typeBox
                             title:"Repositioning parameters"
                             enabled:false
+                            property int joint
 
                             ColumnLayout{
 
@@ -397,18 +406,27 @@ ModuleToolWindow {
                                 }
                                 ComboBox {
                                     id:brChoices
-                                    model: [ "pelvis", "thorax", "neck", "upperarml", "forearml", "handl", "upperarmr", "forearmr", "handr", "tighl", "ankletocalfl", "footl", "tighr", "ankletocalfr", "footr", "pelvic_joint", "cervical_joint", "head", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" ]
+                                    model: [ "pelvis", "thorax", "neck", "upperarml", "forearml", "handl", "upperarmr", "forearmr", "handr", "thighl", "ankletocalfl", "footl", "thighr", "ankletocalfr", "footr", "pelvic_joint", "cervical_joint", "head", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" ]
                                     currentIndex: -1
 
                                     onCurrentIndexChanged:{
-                                        if(tableView.currentRow != -1 ){
-                                            console.log(listModel.get(listView.currentRow).role+"\t"+currentText)
-                                            myContourDeformation.ui_addbrToTargetLandmark(listModel.get(listView.currentRow).role,currentText)
-                                            // For parent joints and angles
-                                            var parentJoint
-                                            var angleComputed
-                                            var side
+                                        if(listView.currentRow != -1 ){
+                                            var landmarkTarget = targetListModel.get(listView.currentRow).role
+                                            console.log(landmarkTarget+"\t"+currentText)
+                                            myContourDeformation.ui_mapBRToTargetLandmark(targetListModel.get(listView.currentRow).role,currentText)
+                                            var values = myContourDeformation.ui_getTargetLandmarkValues(targetListModel.get(listView.currentRow).role)
+                                            console.log("Values fecthed : "+values[0]+","+values[1]+","+values[2]+","+values[3]+","+values[4])
+
+                                            // setting default as flexion
                                             clipFlex.checked = true
+
+                                            // For parent joints and angles
+                                            var parentJoint  = values[0]
+                                            var reposType = values[1]
+                                            var side = values[2]
+                                            var deformAngle = values[4]
+
+
                                             if(parentJoint == 1){
                                                 clipAbd.visible = false
                                                 clipTwist.visible = false
@@ -451,24 +469,34 @@ ModuleToolWindow {
                                                 sides.visible = true
 
                                             }
-                                            angle.value = 0 // set the value return in the map
+                                            angle.value = deformAngle
                                             if(side==0)
                                                 reposLeft.checked = true
                                             else
                                                 reposRight.checked = true
                                             sides.enabled = false
+                                            parentJointLabel.text = parentJoint
+                                            parentJointLabel.visible = true
+                                            myContourDeformation.ui_setReposFunc(parentJoint);
+                                            myContourDeformation.ui_setReposType(reposType);
+                                            myContourDeformation.ui_setReposSide(side);
+                                            myContourDeformation.ui_setReposAngle(deformAngle);
+
+                                            typeBox.joint = parentJoint
                                         }
                                         else{
-                                            messageDialog.visible = true
+//                                            messageDialog.visible = true
+//                                            messageDialog.text = "Please select a landmark"
                                         }
                                     }
 
                                 }
                                 Label{
+                                    id: parentJointLabel
                                     visible: false
-                                    id : parentJointLabel
+
                                     property string str: "Parent Joint : "
-                                    text : ""
+
                                 }
                             }
 
@@ -533,6 +561,14 @@ ModuleToolWindow {
                                         iconSource:  "qrc:///icon/information-icon.png"
                                         onClicked: {
                                               messageDialog.visible = true
+                                              switch(typeBox.joint){
+                                                case 1: messageDialog.text = "At the knee joint the angle between the "
+                                                case 2: messageDialog.text = "At the ankle joint the angle between the tibia and the foot is limited to 40 to 120 degrees"
+                                                case 3: messageDialog.text = "At the hip joint the angle between the "
+                                                case 4: messageDialog.text = "At the neck the angle between the"
+                                                case 5: messageDialog.text = "At the elbow joint the angle between the"
+                                                case 6: messageDialog.text = "At the wrist joint the angle between the"
+                                              }
                                         }
                                     }
                                 }
@@ -554,17 +590,22 @@ ModuleToolWindow {
                                             text: "Deform Contours"
                                             tooltip: "Deform Contours"
                                             onClicked: {
-                                                //viewMod.checked = true;
-                                                myContourDeformation.ui_deformContours();
-                                                //modelViews.enabled = true;
-                                                prePros.enabled = true;
-                                                reposButton.enabled = true
+                                                if(useTargetSwitch.checked==false){
+                                                     myContourDeformation.ui_deformContours();
+                                                     prePros.enabled = true;
+                                                     reposButton.enabled = true
+                                                }else{
+                                                    myContourDeformation.ui_deformContoursForLandmarkTarget(targetListModel.get(listView.currentRow).role)
+                                                    listView.selection.clear()
+                                                    listView.currentRow = -1
+                                                }
                                             }
                                         }
                                         Button{
                                             iconSource:  "qrc:///icon/information-icon.png"
                                             onClicked: {
                                                   messageDialog.visible = true
+                                                  messageDialog.text = ""
                                             }
                                         }
                                     }
@@ -608,12 +649,13 @@ ModuleToolWindow {
                                             myContourDeformation.ui_setReposMap(checked)
                                         }
                                     }
-                                                Button{
-                                                    iconSource:  "qrc:///icon/information-icon.png"
-                                                    onClicked: {
-                                                          messageDialog.visible = true
-                                                    }
-                                                }
+                                    Button{
+                                        iconSource:  "qrc:///icon/information-icon.png"
+                                        onClicked: {
+                                              messageDialog.visible = true
+                                              messageDialog.text = ""
+                                        }
+                                    }
                                 }
                                 RowLayout{
                                     Button {
@@ -670,10 +712,11 @@ ModuleToolWindow {
             }
             MessageDialog {
                 id: messageDialog
+                visible: false
                 title: "Alert"
-                text: " "
+                text: " text for message dialog "
                 onAccepted: {
                 }
-                Component.onCompleted: visible = false
+
             }
 }

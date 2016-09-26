@@ -38,6 +38,9 @@ namespace piper {
 			std::map<std::string, std::string> targetlandmark_map;
 			std::map<hbm::LandmarkTarget, std::string> targetlandmarkconatiner_map;
 
+			// This map hold the values of reposFunc, reposType, reposSide, computedAngle and reposAngle for the landmark target
+			std::map<std::string, std::vector<double>> targetlandmark_reposmap;
+
 			hbm::Coord computeJoinntCenter(hbm::Metadata, hbm::FEModel, std::vector<std::string>);
 			
 			std::vector<double> computeNormalFromLandmarks(hbm::Metadata, hbm::FEModel, std::vector<std::string>);
