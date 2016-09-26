@@ -106,6 +106,7 @@ set(QML_FILES
     module/sofaPositioning/ControlToolWindow.qml
     module/sofaPositioning/VisualizationToolWindow.qml
     module/sofaPositioning/TargetToolWindow.qml
+    module/sofaPositioning/DeformationTargetToolWindow.qml
     module/sofaPositioning/TargetLoad.qml
     module/sofaPositioning/UpdateModel.qml
 
