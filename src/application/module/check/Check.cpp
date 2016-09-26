@@ -458,11 +458,15 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
 void Check::highlight(QString word)
 {
     m_info = m_rawInfo;
-    if (0 == word.length())
+    if (0 == word.length()) {
+        emit infoChanged();
         return;
+    }
     static QString nbsp("nbsp"); // workaround for html non breaking space entity
-    if (-1 != nbsp.indexOf(word))
+    if (-1 != nbsp.indexOf(word)) {
+        emit infoChanged();
         return;
+    }
     m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>");
     emit infoChanged();
 }
