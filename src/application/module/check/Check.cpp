@@ -319,6 +319,12 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 			out << QString::fromStdString(it->second.name()) << ", ";
 		}
 		out << endl;
+        
+
+        // body sections
+        size_t nb_sections = Context::instance().project().bodysectionpersonalizer().getListBodySection().size();
+        size_t nb_dims = Context::instance().project().bodysectionpersonalizer().getListBodySectionDimension().size();
+        out << INFO << "Body section personalizer :" << " Number Body Sections: " << nb_sections << " | Number Body Dimensions: " << nb_dims << endl;;
 
         // FE model
         out << INFO << "FE model: " << endl;
