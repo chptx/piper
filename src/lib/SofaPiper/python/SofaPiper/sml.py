@@ -51,7 +51,7 @@ class Model(SofaPython.sml.Model):
                     solid.tags.add("ligament")
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Skin"):
                 solid.tags.add("skin")
-#                solid.meshAttributes[mesh.id].collision = False # TODO optimization
+                # solid.meshAttributes[mesh.id].collision = False # TODO optimization | modify oglmodel create so that it loads mesh using meshLoader...
             else:
                 piper.app.logWarning("Unknownn entity: "+entity.name()+" - ignored")
             self.solids[solid.id] = solid
