@@ -68,7 +68,9 @@ namespace piper {
         void deleteBodyDimension(std::string const& name);
         bool renameBodyDimension(std::string const& oldname, std::string const& newname);
         bool addNewBodyDimension(std::string const& name, std::string const& type);
-        void addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight=1.0);
+        void setBodySectionRef(std::string const& nameBodydim, std::string const& nameBodysection);
+        void removeBodySectionRef(std::string const& nameBodydim);
+        void addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight = 1.0);
         void setBodysectiondimWeight(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight = 1.0);
         void removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
         void BodyDimension_setTargetValue(std::string const& nameBodydim, double const& value);

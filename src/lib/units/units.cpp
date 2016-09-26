@@ -25,10 +25,10 @@ std::map<Length, double> UnitTraits<Length>::unitValue =
  */
 
 template<>
-std::map<std::string, Mass> UnitTraits<Mass>::strToUnitMap = { { "kg", Mass::kg }, { "dm", Mass::dg }, { "cm", Mass::cg }, { "mm", Mass::mg } };
+std::map<std::string, Mass> UnitTraits<Mass>::strToUnitMap = { { "kg", Mass::kg }, { "dg", Mass::dg }, { "cg", Mass::cg }, { "mg", Mass::mg } };
 
 template<>
-std::map<Mass, std::string> UnitTraits<Mass>::unitToStrMap = { { Mass::kg, "kg" }, { Mass::dg, "dm" }, { Mass::cg, "cm" }, { Mass::mg, "mm" } };
+std::map<Mass, std::string> UnitTraits<Mass>::unitToStrMap = { { Mass::kg, "kg" }, { Mass::dg, "dg" }, { Mass::cg, "cg" }, { Mass::mg, "mg" } };
 
 template<>
 std::map<Mass, double> UnitTraits<Mass>::unitValue =
@@ -56,9 +56,13 @@ std::map<Age, double> UnitTraits<Age>::unitValue =
  * explicit template instantiation
  */
 
-template class UnitTraits< Length >;
-template class UnitTraits< Mass >;
-template class UnitTraits< Age >;
+//template class UnitTraits< Length >;
+//template class UnitTraits< Mass >;
+//template class UnitTraits< Age >;
+
+template UNITS_EXPORT class UnitTraits<Length>;
+template UNITS_EXPORT class UnitTraits<Age>;
+template UNITS_EXPORT class UnitTraits<Mass>;
 
 }
 }

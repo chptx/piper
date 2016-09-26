@@ -36,12 +36,6 @@ for setOfBone in setOfBoneList:
     for bone in myCF.listBonePartOf(setOfBone):
         entityDict[bone].partOf = setOfBone
 
-# Skin
-skinEntities=["Skin", "Skin_of_left_arm", "Skin_of_right_arm", "Skin_of_trunc"]
-for e in skinEntities:
-    entityDict[e]=Entity(e)
-    entityDict[e].subClassOf.append("Anatomical_entity")
-
 ## FIX ##
 for vertebra in myCF.listSubClassOf("Vertebra"):
     entityDict[vertebra].partOf="Vertebral_column"
@@ -65,7 +59,7 @@ entityDict["Right_calcaneus"].partOf="Skeleton_of_right_foot"
 
 
 def writeCsvLine(csvWriter, e):
-    csvWriter.writerow([e.name,"","",e.subClassOf[0] if len(e.subClassOf) > 0 else "",e.subClassOf[1] if len(e.subClassOf) > 1 else "",e.partOf])
+    csvWriter.writerow([e.name,"",e.subClassOf[0] if len(e.subClassOf) > 0 else "",e.subClassOf[1] if len(e.subClassOf) > 1 else "",e.partOf])
     if len(e.subClassOf)>2:
             print "[WARNING] ignored extra subClassOf for entity", e.name
     
@@ -74,7 +68,6 @@ print "Write data/entity_mycf_doNotEdit.csv..."
 with open('../data/entity_mycf_doNotEdit.csv', 'wb') as csvfile:
     csvWriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
     csvWriter.writerow(["name", "description", "subClassOf_01", "subClassOf_02", "partOf"])
-    writeCsvLine(csvWriter, entityDict["Skin"])
     entityList = entityDict.keys()
     entityList.sort()
     for name in entityList:

@@ -57,6 +57,7 @@ std::string getEntityDescription(std::string const& name);
 
 bool exists(std::string const& name);
 bool isBone(std::string const& name);
+bool isSkin(std::string const& name);
 bool isLandmark(std::string const& name);
 bool isEntitySubClassOf(std::string const& name, std::string const& className);
 bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive=false);

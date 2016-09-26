@@ -19,10 +19,12 @@
 	<BodyDimDB></BodyDimDB>
     <BodySectionDimension>
         <dimension name="CALF_CIRC_UP"  type="circ">
+            <referencesection name="CALF_CIRC_L1"/>
             <sectiondimension name="CALF_CIRC_L1">1.0</sectiondimension> 
             <sectiondimension name="CALF_CIRC_L2">0.6</sectiondimension> 
         </dimension>
         <dimension name="CALF_CIRC_DOWN"  type="width">
+            <referencesection name="CALF_CIRC_L2"/>
             <sectiondimension name="CALF_CIRC_L2">0.4</sectiondimension> 
         </dimension> 
         <section name="CALF_CIRC_L1">

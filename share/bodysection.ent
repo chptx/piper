@@ -2,9 +2,12 @@
 <!ELEMENT BodySectionDimension (dimension*,section*)>
 
 
-<!ELEMENT dimension (sectiondimension*)>
+<!ELEMENT dimension (referencesection,sectiondimension*)>
 <!ATTLIST dimension name CDATA #REQUIRED>
 <!ATTLIST dimension type (circ|width|depth) #REQUIRED>
+
+<!ELEMENT referencesection EMPTY>
+<!ATTLIST referencesection name CDATA #REQUIRED>
 
 <!ELEMENT sectiondimension (#PCDATA)>
 <!ATTLIST sectiondimension name CDATA #REQUIRED>

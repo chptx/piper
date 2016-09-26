@@ -55,9 +55,11 @@ namespace piper {
 		};
 
         struct ModelcomboItem {
-            ModelcomboItem(QString name, BodyDimensionType type);
+            ModelcomboItem(QString const& name, BodyDimensionType const& type, QString const& ref);
+            ModelcomboItem(QString const& name, BodyDimensionType const& type);
             QString m_name;
             QString m_type;
+            QString m_ref;
         };
 
 
@@ -71,6 +73,7 @@ namespace piper {
             QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
             Q_INVOKABLE QString const getName(int index) const { return items.at(index)->m_name; }
             Q_INVOKABLE QString const getType(int index) const { return items.at(index)->m_type; }
+            Q_INVOKABLE QString const getRef(int index) const { return items.at(index)->m_ref; }
             Q_INVOKABLE QVariant const get(QString const& value) const;
             Q_INVOKABLE int rowCount(const QModelIndex &parent) const;
             int columnCount(const QModelIndex &parent) const;
@@ -78,6 +81,7 @@ namespace piper {
             enum Roles {
                 NameRole = Qt::UserRole + 1,
                 TypeRole,
+                RefRole,
             };
             bool setData(const QModelIndex &index, const QVariant &value, int role);
             Q_INVOKABLE bool setData(int row, int column, const QVariant value)
@@ -88,7 +92,8 @@ namespace piper {
             Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(const std::vector<std::pair<std::string, BodyDimensionType>>& listnames);
+            void construct(const std::vector<std::string>& bodydimname, const std::vector<BodyDimensionType>& bodydimtype,
+                const std::vector<std::string>& bodydimref);
             void clear();
             //private:
             QList<ModelcomboItem*> items;
@@ -297,6 +302,8 @@ namespace piper {
             Q_INVOKABLE ModelAssBodySection* modelBodysectiondim() const;
 			Q_INVOKABLE void setCurrentBodydim(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
+            Q_INVOKABLE void setBodydimRef(QString const& dimname, QString const& dimref);
+            Q_INVOKABLE void removeBodydimRef(QString const& dimname);
             Q_INVOKABLE bool renameBodydim(QString const& oldname, QString const& newname);
             Q_INVOKABLE void deleteBodydim(QString const& sectionname);
             Q_INVOKABLE bool newBodydim(QString const& sectionname, QString const& type);
@@ -312,6 +319,9 @@ namespace piper {
 			Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE QString getCurrentBodySectionDim() const;
+            Q_INVOKABLE QString getCurrentBodyDim() const;
+            
 
 			Q_INVOKABLE void initPersoSourceTarget();
 			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
@@ -359,7 +369,7 @@ namespace piper {
             double angletilt() const;
             bool optionShowTargetControlPoint() const;
             bool optionShowTarget() const;
-            bool optionScaleSkeleton();
+            bool optionScaleSkeleton() const;
             QString heightcontrolPoints() const;
             QString targetHeight() const;
 
@@ -379,7 +389,8 @@ namespace piper {
 
 
 			void modelBodydimChanged();
-			void currentBodydimChanged();
+            void currentBodydimChanged();
+            void currentBodySectiondimChanged();
 			void modelBodysectiondimChanged();
 
 			void optionCenterChanged();
@@ -397,7 +408,7 @@ namespace piper {
 			void persoSourceTargetChanged();
             void optionScaleSkeletonChanged();
             void heightcontrolPointsChanged();
-            void targetHeightChanged();
+            void targetHeightChanged() const;
 
 private:
             bool visualizationOn;
@@ -427,6 +438,7 @@ private:
 
             // current body dim
             std::string m_currentBodydim;
+            std::string m_currentBodySectiondim;
 
             piper::hbm::Nodes hbm_nodes;
 
