@@ -112,7 +112,7 @@ def createSceneAndController(rootNode):
         allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
         modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src=sceneCommon.scene.labelImage.getImagePath(), labels=SofaPython.Tools.listToStr(skinLabels))
         Flexible.API.insertLinearMapping(modelNode,
-            dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
+            dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,
         modelNode.createObject("PiperExporter", template="Vec3", name="exporter_model", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
         # export entities nodes
@@ -129,7 +129,7 @@ def createSceneAndController(rootNode):
                 src=sceneCommon.scene.labelImage.getImagePath(),
                 labels=SofaPython.Tools.listToStr(sceneCommon.scene.entitiesProp.entities[solid.id].allLabels()) )
             Flexible.API.insertLinearMapping(boneNode,
-                dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
+                dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,
             boneNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     sceneCommon.addVisualStyle()
@@ -213,7 +213,6 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             print "frameToFrame", frameToFrameName
             target = piper.hbm.FrameToFrameTarget()
             target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
-            print "DEBUG", piper.sofa.project().model().metadata().lengthUnit()
             target.setName(frameToFrameName)
             target.frameSource = controller.frame1Name
             target.frameTarget = controller.frame2Name
