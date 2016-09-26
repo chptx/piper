@@ -86,14 +86,13 @@ DROP TABLE entity_mycf;
 -- populate database - regions.csv  -- Addition of the anatomical regions
 .import regions.csv regions
 INSERT INTO entity(name,description) SELECT name,description FROM regions;
-INSERT INTO subClassOf(entity,subClassOf)
-    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
-    WHERE NOT regions.subClassOf_01=""
-        AND regions.name=entity.name AND regions.subClassOf_01=subClassOf.name;
-INSERT INTO subClassOf(entity,subClassOf)
-    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
-    WHERE NOT regions.subClassOf_02=""
-        AND regions.name=entity.name AND regions.subClassOf_02=subClassOf.name;
+INSERT INTO subClassOf(entity,subClassOf) SELECT entity.id,(SELECT id FROM entity WHERE name='Region')
+    FROM regions,entity
+    WHERE NOT regions.name="" AND regions.name=entity.name;
+INSERT INTO subClassOf(entity,subClassOf) SELECT entity.id,(SELECT id FROM entity WHERE name='Anatomical_entity')
+    FROM regions,entity
+    WHERE NOT regions.name="" AND regions.name=entity.name;
+
 INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regions, entity, entity AS partOf
     WHERE NOT partOf=""
         AND regions.name=entity.name AND regions.partOf=partOf.name;
