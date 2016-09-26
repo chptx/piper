@@ -1340,6 +1340,7 @@ namespace piper {
             for (auto const& cur : listdim) {
                 if (myBodySectionpersonalizer.getBodyDimension(cur.first).isTargetValueDefined()) {
                     hbm::AnthropometricBodySectiontarget newtarget = hbm::AnthropometricBodySectiontarget();
+                    newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
                     newtarget.setName(cur.first);
                     newtarget.setValue(myBodySectionpersonalizer.getBodyDimension(cur.first).getValue());
                     //newtarget.convertToUnit(Context::instance().project().model().metadata().lengthUnit());
