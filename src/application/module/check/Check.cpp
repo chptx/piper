@@ -85,6 +85,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 
         // entities
         std::list<std::string> boneList;
+        std::list<std::string> skinList;
         std::list<std::string> otherEntityList;
         std::list<std::string> unknownEntityList;
         for(auto const& name_entity : model.metadata().entities()) {
@@ -92,6 +93,8 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
                 unknownEntityList.push_back(name_entity.first);
             else if (anatomydb::isEntitySubClassOf(name_entity.first, "Bone"))
                 boneList.push_back(name_entity.first);
+            else if (anatomydb::isEntitySubClassOf(name_entity.first, "Skin"))
+                skinList.push_back(name_entity.first);
             else
                 otherEntityList.push_back(name_entity.first);
         }
@@ -101,6 +104,14 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
                 out << QString::fromStdString(name) << ", ";
             out << endl;
         }
+        if (!skinList.empty()) {
+            out << INFO << "Entities - Skin (" << skinList.size() << "): ";
+            for (std::string const& name: skinList)
+                out << QString::fromStdString(name) << ", ";
+            out << endl;
+        }
+        else
+            out << WARNING << "No skin is defined in the model";
         if (!otherEntityList.empty()) {
             out << INFO << "Entities - Others (" << otherEntityList.size() << "): ";
             for (std::string const& name: otherEntityList)
