@@ -271,16 +271,12 @@ if(WIN32)
     if(MSVC_IDE)
         foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
             file(COPY "${XMLLINT_DIR}/xmllint.exe" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/")
+            set (PATH_WINDOWS $ENV{PATH})
+            STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+            set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS};") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
         endforeach()
-        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
-        QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-        QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-        SOFA_ROOT=${SOFA_ROOT}
-        PYTHONPATH=${PYTHON_DIR}
-        PYTHONHOME=${PYTHON_DIR}
-        PYTHONUSERBASE=${PYTHON_DIR}")
+        SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms;QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/;SOFA_ROOT=${SOFA_ROOT};PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/;PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/;PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
+
         # Configure the template file
         SET(USER_FILE piper.vcxproj.user)
         SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
