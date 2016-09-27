@@ -252,7 +252,7 @@ ModuleToolWindow
                     TableViewColumn
                     {
                         role: "role"
-                        title: "Landmarks"
+                        title: "Entities"
                     }
                     onClicked: {}
 
@@ -354,9 +354,12 @@ ModuleToolWindow
             }
         }
 
-        Label{
-            id:hintLabel
-            text : ""
+        GroupBox{
+            title : "Description"
+            Label{
+                id:hintLabel
+                text : ""
+            }
         }
 
     }

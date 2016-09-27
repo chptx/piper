@@ -21,17 +21,19 @@ namespace piper {
 //			flexb = conthbm.getLandmarkNodeids(fem, c_meta, landmarkvec.at(1));
 
 			flexa = repo.getLandmarks(fem, c_meta, landmarkvec.at(0));
+			
 			coorda = fem.get<Node>(*flexa.begin())->get();
 
 			std::cout << flexa.size() << std::endl;
 			std::cout << "exp: " <<  fem.get<Node>(*flexa.begin())->getCoordX() << "  " << fem.get<Node>(*flexa.begin())->getCoordY() << "  " << fem.get<Node>(*flexa.begin())->getCoordZ() << std::endl;
 
 			std::cout << std::endl << "flexion axis a " << coorda[0] << " " << coorda[1] << " " << coorda[2];
+			std::cout << std::endl << landmarkvec.at(0) << coorda[0] << " " << coorda[1] << " " << coorda[2];
 
 			flexb = repo.getLandmarks(fem, c_meta, landmarkvec.at(1));
 			coordb = fem.get<Node>(*flexb.begin())->get();
 
-			std::cout << std::endl << "flexion axis b " << coordb[0] << " " << coordb[1] << " " << coordb[2];
+			std::cout << std::endl << landmarkvec.at(1) << coordb[0] << " " << coordb[1] << " " << coordb[2];
 
 			coorda[0] = (coorda[0] + coordb[0]) / 2;
 			coorda[1] = (coorda[1] + coordb[1]) / 2;
