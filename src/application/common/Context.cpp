@@ -266,7 +266,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		    pCritical() << e.what();
 		    return;
 	    }
-	    emit modelChanged();
+        emit historyListChanged();
     }
 
 
