@@ -88,7 +88,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
         std::list<std::string> skinList;
         std::list<std::string> otherEntityList;
         std::list<std::string> unknownEntityList;
-        std::list<std::string> EnvelopissueEntityList;
+        std::list<std::string> envelopIssueEntityList;
         for(auto const& name_entity : model.metadata().entities()) {
             if (!anatomydb::exists(name_entity.first) || !anatomydb::isAnatomicalEntity(name_entity.first))
                 unknownEntityList.push_back(name_entity.first);
@@ -131,12 +131,12 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
                 for (auto const& bone : boneList) {
                     model.metadata().entity(bone).getEnvelopElements(model.fem());
                     if (!model.metadata().entity(bone).isEnvelopValid)
-                        EnvelopissueEntityList.push_back(bone);
+                        envelopIssueEntityList.push_back(bone);
                 }
             }
-            if (!unknownEntityList.empty()) {
-                out << WARNING << "Entities with envelop issue (" << EnvelopissueEntityList.size() << "): ";
-                for (std::string entity : EnvelopissueEntityList)
+            if (!envelopIssueEntityList.empty()) {
+                out << WARNING << "Entities with envelop issue (" << envelopIssueEntityList.size() << "): ";
+                for (std::string entity : envelopIssueEntityList)
                     out << QString::fromStdString(entity) << ", ";
                 out << endl;
             }
