@@ -21,6 +21,7 @@
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
+#include <QFutureWatcher>
 
 #include <vtkSmartPointer.h>
 
@@ -782,6 +783,20 @@ namespace piper {
         bool optionVisualizeBoxes() const;
 
         void setOptionVisualizeBoxes(const QVariant &value);
+        
+        /// <summary>
+        /// Blocks all rendering by the current RenderWindow and registers the UnblockRendering to be called
+        /// after the specified QFutureWatcher's "finished" signal is fired, thus enabling the rendering again.
+        /// </summary>
+        /// <param name="futureWatcher">The future watcher that will be used for the upcoming "action". Rendering using the current
+        /// render window will be blocked until this future watcher's "finished" signal is emitted.</param>
+        void PrepareRenderBlockingAction(QFutureWatcher<void>& futureWatcher);        
+
+        /// <summary>
+        /// Unblocks the rendering of the current render window.
+        /// </summary>
+        void UnblockRendering();
+
 
 	signals:
         void frameBufferChanged();
@@ -796,7 +811,7 @@ namespace piper {
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
-        bool currentProjection = false; // type of projection currently used by the default renderer, false for perspective, true for parallel
+        bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering

@@ -101,17 +101,14 @@ public:
      */
     std::string meshPath() const;
 
-    void setLengthUnit(std::string const& unit);
-    std::string lengthUnitStr() const;
-    units::LengthUnit const& lengthUnit() const { return m_lengthUnit; }
+    void setLengthUnit(units::Length unit);
+    units::Length const& lengthUnit() const { return m_lengthUnit; }
 
-    void setMassUnit(std::string const& unit);
-    std::string massUnitStr() const;
-    units::MassUnit const& massUnit() const { return m_massUnit; }
+    void setMassUnit(units::Mass unit);
+    units::Mass const& massUnit() const { return m_massUnit; }
 
-    void setAgeUnit(std::string const& unit);
-    std::string ageUnitStr() const;
-    units::AgeUnit const& ageUnit() const { return m_ageUnit; }
+    void setAgeUnit(units::Age unit);
+    units::Age const& ageUnit() const { return m_ageUnit; }
 
     /// \return gravity vector
     Coord const& gravity() const {return m_gravity;}
@@ -197,9 +194,9 @@ private:
     std::string m_modelPath;
     std::string m_source;
     std::string m_mesh;
-    units::LengthUnit m_lengthUnit;
-    units::MassUnit m_massUnit;
-    units::AgeUnit m_ageUnit;
+    units::Length m_lengthUnit;
+    units::Mass m_massUnit;
+    units::Age m_ageUnit;
 	std::string m_rules;
     std::string m_sourceFormat;
 	std::string m_nameFormat;

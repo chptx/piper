@@ -7,12 +7,12 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.BodyDimTargetGen 1.0
+//import piper.BodyDimTargetGen 1.0
 
 import SofaBasics 1.0
 import SofaApplication 1.0
 
-import "qrc:///module//bodyDimTargetGen" 1.0
+//import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -72,9 +72,9 @@ ApplicationWindow {
         settingsWindow.height = applicationWindow.height
     }
 
-     BodyDimTargetGen {
-         id: myBodyDimTargetGen
-     }
+//     BodyDimTargetGen {
+//         id: myBodyDimTargetGen
+//     }
 
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
@@ -372,14 +372,14 @@ ApplicationWindow {
         }
     }
 
-    Action {
-        id: bodyDimTargetGenAction
-        //checkable: true
-        text: qsTr("BodyDimTargetGen")
-        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-        onTriggered: myBodyDimTargetGenDialog.open()
-    }
+//    Action {
+//        id: bodyDimTargetGenAction
+//        //checkable: true
+//        text: qsTr("BodyDimTargetGen")
+//        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+//        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
+//        onTriggered: myBodyDimTargetGenDialog.open()
+//    }
 
     ExclusiveGroup {
         id: moduleGroup
@@ -562,16 +562,16 @@ ApplicationWindow {
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
         }
-        Menu {
-            id: menuKriging
-            enabled: !context.isBusy
-            title: qsTr("Personalization")
-            MenuItem { action: bodyDimTargetGenAction}
-//            MenuItem { action: loadCtrlPtSrcAction }
-//            MenuItem { action: loadCtrlPtDestAction }
-//            MenuItem { action: loadCtrlPtWeightAction }
-            MenuItem { action: loadDBAction }
-        }
+//        Menu {
+//            id: menuKriging
+//            enabled: !context.isBusy
+//            title: qsTr("Personalization")
+////            MenuItem { action: bodyDimTargetGenAction}
+////            MenuItem { action: loadCtrlPtSrcAction }
+////            MenuItem { action: loadCtrlPtDestAction }
+////            MenuItem { action: loadCtrlPtWeightAction }
+//            MenuItem { action: loadDBAction }
+//        }
 
         Menu {
             id: menuHistory
@@ -909,9 +909,9 @@ ApplicationWindow {
         }
     }
 
-     BodyDimTargetGenDialog {
-         id: myBodyDimTargetGenDialog
-    }
+//    BodyDimTargetGenDialog {
+//         id: myBodyDimTargetGenDialog
+//    }
 
     ImportEnvModelDialog {
         id: importEnvModelDialog
@@ -960,16 +960,16 @@ ApplicationWindow {
     }
 
 
-    FileDialog {
-        id: openDataBase
-        title: qsTr("Open anthropometric database")
-        nameFilters: ["Model files (*.xml)"]
-onAccepted: {
-        console.log("Open anthropometric database.")
-        myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-}
+//    FileDialog {
+//        id: openDataBase
+//        title: qsTr("Open anthropometric database")
+//        nameFilters: ["Model files (*.xml)"]
+//onAccepted: {
+//        console.log("Open anthropometric database.")
+//        myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
+//}
 
-    }
+//    }
 
     FileDialog {
         id: saveAsDialog

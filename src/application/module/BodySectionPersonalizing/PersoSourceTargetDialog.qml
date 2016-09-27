@@ -23,6 +23,10 @@ ModuleToolWindow
     signal targetValueChanged(int section, double newvalue)
     signal setCurrentItem(int row)
 
+    function deselectAll() {
+        sourcetargetTable.currentRow=-1
+        sourcetargetTable.selection.clear()
+    }
 
     onTablemodelChanged: {
         sourcetargetTable.selection.clear()

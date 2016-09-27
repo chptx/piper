@@ -143,12 +143,17 @@ ModuleLayout
                 myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
             }
             onSetCurrentItem: {
-                if (row > -1)
+                if (row > -1) {
+                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.persoSourceTarget.getDimName(row))
                     myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
-                else bodyDimension.deselectAllBodydim()
+                }
+//                else bodyDimension.deselectAllBodydim()
             }
             onClosing: {
+                myBodySectionPersonalizing.setCurrentBodydim("")
+                myBodySectionPersonalizing.setCurrentBodysectiondim("")
                 bodyDimension.deselectAllBodydim()
+                persoSourceTargetDialog.deselectAll()
             }
             onVisibleChanged: {
                 if (visible) {
@@ -156,6 +161,10 @@ ModuleLayout
                 }
                 bodyDimension.deselectAllBodydim()
             }
+//            Connections {
+//                target: myBodySectionPersonalizing
+//                onCurrentBodySectiondimChanged: persoSourceTargetDialog.setCurrentBodysectiondim( myBodySectionPersonalizing.getCurrentBodySectionDim())
+//            }
         }
         MessageDialog {
             id: warningDialog

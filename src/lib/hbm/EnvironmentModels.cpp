@@ -121,7 +121,7 @@ namespace piper {
 
 				// units
 				tinyxml2::XMLElement* xmlUnit = element->GetDocument()->NewElement("units");
-                xmlUnit->SetAttribute("length", getEnvironmentModel(*it).lengthUnit().getUnitStr().c_str());
+                xmlUnit->SetAttribute(units::LengthUnit::type().c_str(), units::LengthUnit::unitToStr(getEnvironmentModel(*it).lengthUnit()).c_str());
 				elementadd->InsertEndChild(xmlUnit);
 
 				//element->InsertEndChild(elementadd);
@@ -157,7 +157,7 @@ namespace piper {
 				vtmp.push_back(fileenv);
 				std::string sourceformat = absolutePath(element->FirstChildElement("format_rules")->GetText(), filepath);
 				vtmp.push_back(sourceformat);
-				std::string unit = element->FirstChildElement("units")->Attribute("length");
+                std::string unit = element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str());
 				vtmp.push_back(unit);
 				//addModel(name, fileenv, sourceformat, unit);
 				voutput.push_back(vtmp);
@@ -173,9 +173,7 @@ namespace piper {
 		}
 
         void EnvironmentModels::addModel(const std::vector<std::string>& info, units::Length targetlenghtunit) {
-            units::LengthUnit sourceunit;
-            sourceunit.setUnit(info[3]);
-            addModel(info[0], info[1], info[2], sourceunit.getUnit(), targetlenghtunit);
+            addModel(info[0], info[1], info[2], units::LengthUnit::strToUnit(info[3]), targetlenghtunit);
 		}
 
         void EnvironmentModels::readandImport(const std::string& file, units::Length targetlenghtunit) {

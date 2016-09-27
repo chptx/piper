@@ -399,7 +399,7 @@ namespace piper {
                 void(*loadCtrlPtSrcWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
                     = &Context::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
 
-                Context::instance().operationWatcher().setFuture(QtConcurrent::run(loadCtrlPtSrcWrapper, this, &piper::kriging::Kriging::doLoadCtrlPtSrc, filename.toLocalFile().toStdString(), name.toStdString()));
+                Context::instance().performAsynchronousOperation(std::bind(loadCtrlPtSrcWrapper, this, &piper::kriging::Kriging::doLoadCtrlPtSrc, filename.toLocalFile().toStdString(), name.toStdString()));
             }
         }
 
@@ -442,7 +442,7 @@ namespace piper {
             ControlPoint addtarget;
             addtarget.setName(name);
             addtarget.setValue(vcoord);
-            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit().getUnit());
+            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
             Context::instance().project().target().add(addtarget);
 
 
@@ -459,7 +459,7 @@ namespace piper {
                 void(*loadTargetPointWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
                     = &Context::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
 
-                Context::instance().operationWatcher().setFuture(QtConcurrent::run(loadTargetPointWrapper, this, &piper::kriging::Kriging::doLoadTargetPoint, filename.toLocalFile().toStdString(), name.toStdString()));
+                Context::instance().performAsynchronousOperation(std::bind(loadTargetPointWrapper, this, &piper::kriging::Kriging::doLoadTargetPoint, filename.toLocalFile().toStdString(), name.toStdString()));
             }
         }
 
@@ -863,11 +863,11 @@ namespace piper {
             setOperationSignals(false);
             void(*generatePreviewWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &Context::wrapClassMethodCall <piper::kriging::Kriging, void (piper::kriging::Kriging::*)()>;
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview));
+            Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview));
         }
 
         void Kriging::doGeneratePreview() {
-            pInfo() << START << "generation of the preview.";
+            pInfo() << START << "generation of the preview: only skin entity is deformed.";
 
             if (m_assoSourceTargetPoints.size() == 0) {
                 pCritical() << "Preview can not be generated: No control points source are associated with target points.";
@@ -981,7 +981,7 @@ namespace piper {
             setOperationSignals(true);
             void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &Context::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
+            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
         }
 
 

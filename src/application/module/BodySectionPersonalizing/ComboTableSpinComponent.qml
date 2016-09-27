@@ -21,9 +21,15 @@ ColumnLayout {
     function clear() {
         myTable.selection.clear()
         myTable.currentRow=-1
-        //setCurrentItem("")
     }
 
+    function setCurrent( name) {
+        myTable.selection.clear()
+        if (myTable.currentRow !== internalTableModel.get( name))
+                myTable.currentRow = internalTableModel.get( name)
+        if (myTable.currentRow > -1)
+            myTable.selection.select(myTable.currentRow, myTable.currentRow)
+    }
 
     height: parent.height
 

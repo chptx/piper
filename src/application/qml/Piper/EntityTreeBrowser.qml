@@ -70,9 +70,6 @@ ColumnLayout
 
                 Layout.fillWidth: true
 
-                height: 30
-                radius: 5
-
                 treeModel: entityTreeModel
                 treeView: treeView
 

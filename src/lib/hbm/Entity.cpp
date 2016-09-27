@@ -10,16 +10,24 @@
 namespace piper {
 namespace hbm {
 
-Entity::Entity() : BaseMetadataGroup(), m_isEnvelopComputed(false)
+    Entity::Entity() : BaseMetadataGroup(), m_isEnvelopComputed(false), isEnvelopValid(false), numberClosePositiveSurface(0), numberCloseNegativeSurface(0), hasInvertedElements(false)
 {}
 
 Entity::Entity(std::string const& name)
     : BaseMetadataGroup(name)
     , m_isEnvelopComputed(false)
+    , isEnvelopValid(false)
+    , numberClosePositiveSurface(0)
+    , numberCloseNegativeSurface(0)
+    , hasInvertedElements(false)
 {}
 
 Entity::Entity(tinyxml2::XMLElement* element)
     : m_isEnvelopComputed(false)
+    , numberClosePositiveSurface(0)
+    , hasInvertedElements(false)
+    , numberCloseNegativeSurface(0)
+    , isEnvelopValid(false)
 {
     parseXml(element);
 }
@@ -73,24 +81,31 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
     m_envelopElements.clear();
     m_envelopNodes.clear();
     m_envelopNodesToIndex.clear();
+    isEnvelopValid = false;
+    numberClosePositiveSurface = -1;
+    hasInvertedElements = false;
 
-    bool spy=true;
     // group element 2D
     std::vector<ElemDef> v2d;
 
     if (groupElement2D.size() > 0 ) {
+        std::cout << "use 2D " << m_name << std::endl;
         for (auto it1 = groupElement2D.begin(); it1 != groupElement2D.end(); ++it1) {
             const VId& sid = femodel.getGroupElements2D(*it1).get();
             for(auto it2=sid.begin(); it2!=sid.end(); ++it2) {
                 v2d.push_back( femodel.getElement2D(*it2).get());
             }
         }
-		//spy = Element2D::checkFreeEdge(v2d);
+        isEnvelopValid = Element2D::checkClosedSurface(v2d, femodel, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements); // true if 2D generate a closed surface
+        //std::cout << "checkClosedSurface " << m_name << " " << spy << std::endl;
+
     }
+
 
     //std::cout << "v2d.size() : " << v2d.size() << std::endl;
 
-    if (groupElement3D.size() > 0) {
+    if (!isEnvelopValid && !hasInvertedElements && numberCloseNegativeSurface== 0.0 && groupElement3D.size() > 0){ //no 2D ou 2D not generate a valid closed surface(s)
+        std::cout << "use 3D " << m_name << std::endl;
         std::vector<ElemDef> v3d, v2dadd;
         for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
             const VId& sid = femodel.getGroupElements3D(*it).get();
@@ -110,13 +125,18 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
             m_envelopElements.insert(m_envelopElements.end(), v2d.begin(), v2d.end());
             //std::cout << "env.size() : " << env.size() << std::endl;
         }
-        else
+        else {
             m_envelopElements = v2dadd;
+            // check that at this end the surface is closed
+        }
+        isEnvelopValid = Element2D::checkClosedSurface(m_envelopElements, femodel, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
     }
-    else {
+    else { // only 2D
         m_envelopElements = v2d;
     }
-    //std::cout << "env.size() : " << env.size() << std::endl;
+
+    //if (!isEnvelopValid)
+    //    std::cout << "env issue for : " << m_name << std::endl;
 
     // get the uniques nodes
     std::set<Id> envelopNodesUnique;

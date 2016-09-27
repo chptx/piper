@@ -59,6 +59,12 @@ public:
     /// @return the unique context
     static Context& instance();
 
+    /// performs the specified operation using the Context's operations watcher, i.e. runs it in worker thread that is asynchronous
+    /// with the main thread. also makes sure that rendering the Context's VtkDisplay is disabled for the duration of the operation to avoid
+    /// the worker and the render thread accessing the data at the same time (which would cause crashes)
+    /// to wrap your method call in the required std::function<void()>, use std::bind(pointer to your method, pointer to the owner of the method, arg1, arg2,...)
+    void performAsynchronousOperation(std::function<void()> my_fun_t);
+
 	bool isBusy() const;
     QUrl const& projectFile() const { return m_projectFile; }
     Project& project() { return m_project; }

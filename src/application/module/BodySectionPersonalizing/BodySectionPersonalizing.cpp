@@ -113,11 +113,18 @@ namespace piper {
 		}
 
  
-        ModelcomboItem::ModelcomboItem(QString name, BodyDimensionType type)
+        ModelcomboItem::ModelcomboItem(QString const& name, BodyDimensionType const& type, QString const& ref)
             : m_name(name)
             , m_type(QString::fromStdString(BodyDimensionType_str[(unsigned int)type]))
+            , m_ref(ref)
         {}
-        
+ 
+        ModelcomboItem::ModelcomboItem(QString const& name, BodyDimensionType const& type)
+            : m_name(name)
+            , m_type(QString::fromStdString(BodyDimensionType_str[(unsigned int)type]))
+            , m_ref("Select")
+        {}
+
         int ModelTableCombo::columnCount(const QModelIndex &parent) const {
             Q_UNUSED(parent);
             return noOfColumns;
@@ -162,11 +169,21 @@ namespace piper {
             return true;
         }
 
-        void ModelTableCombo::construct(const std::vector<std::pair<std::string, BodyDimensionType>>& listnames) {
+        void ModelTableCombo::construct(const std::vector<std::string>& bodydimname, const std::vector<BodyDimensionType>& bodydimtype,
+            const std::vector<std::string>& bodydimref) {
             items.clear();
             //this->beginResetModel();
-            for (auto it = listnames.begin(); it != listnames.end(); ++it) {
-                items.append(new ModelcomboItem(QString::fromStdString(it->first), it->second));
+            std::vector<std::string>::const_iterator itdimname;
+            std::vector<std::string>::const_iterator itref = bodydimref.begin();
+            std::vector<BodyDimensionType>::const_iterator ittype = bodydimtype.begin();
+
+            for (itdimname = bodydimname.begin(); itdimname != bodydimname.end(); ++itdimname) {
+                if (itref->size() > 0)
+                    items.append(new ModelcomboItem(QString::fromStdString(*itdimname), *ittype, QString::fromStdString(*itref)));
+                else
+                    items.append(new ModelcomboItem(QString::fromStdString(*itdimname), *ittype));
+                ++itref;
+                ++ittype;
             }
             this->beginResetModel();
             this->endResetModel();
@@ -368,15 +385,10 @@ namespace piper {
             this->beginResetModel();
             std::vector<std::pair<std::string, BodyDimensionType>> vbodydim = personalizer.getListBodySectionDimension();
             for (auto const& dim : vbodydim) {
-                std::map<std::string, double> const listbodysection = personalizer.getAssociatedBodySection(dim.first);
-                for (auto const& section : listbodysection) {
-                    if (section.second == 1.0) {
-                        double value = personalizer.getBodySectionValue(section.first, dim.second);
-                        value = round(value * 100) / 100;
-                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section.first, value, personalizer.getBodyDimension(dim.first).getValue());
-                        items.append(tmp);
-                    }
-                }
+                std::string refsection = personalizer.getBodyDimension(dim.first).getReferenceBodysection();
+                double value = personalizer.getBodySectionValue(refsection, dim.second);
+                ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, refsection, value, personalizer.getBodyDimension(dim.first).getValue());
+                items.append(tmp);
             }
             this->endResetModel();
         }
@@ -451,7 +463,8 @@ namespace piper {
 			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::positionChanged);
 
 			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::updateCurrentBodydimDisplay);
-			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::modelBodysectiondimChanged);
+            connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::modelBodysectiondimChanged);
+            //connect(this, &BodySectionPersonalizing::modelBodysectiondimChanged, this, &BodySectionPersonalizing::currentBodySectiondimChanged);
 
             
             connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
@@ -601,14 +614,22 @@ namespace piper {
 
 		void BodySectionPersonalizing::updateModelBodydim() {
             m_modelBodydim->clear();
-            m_modelBodydim->construct(myBodySectionpersonalizer.getListBodySectionDimension());
+            std::vector<std::pair<std::string, BodyDimensionType>> list = myBodySectionpersonalizer.getListBodySectionDimension();
+            std::vector<std::string> dimname, dimref;
+            std::vector<BodyDimensionType> dim;
+            for (auto const& cur : list) {
+                dimname.push_back(cur.first);
+                dimref.push_back(myBodySectionpersonalizer.getBodyDimension(cur.first).getReferenceBodysection());
+                dim.push_back(cur.second);
+            }
+            m_modelBodydim->construct(dimname, dim, dimref);
             emit this->modelBodydimChanged();
 		}
 
         void BodySectionPersonalizing::updateListBodysection() {
             m_listBodysection->clear();
             std::vector<std::string> vlist;
-            vlist.push_back("Add");
+            vlist.push_back("Select");
             std::vector<std::string> vbodysection = myBodySectionpersonalizer.getListBodySection();
             vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
             m_listBodysection->init(vlist);
@@ -837,7 +858,7 @@ namespace piper {
             setOperationSignals(true);
             void(*importBodySectionWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
                 = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(importBodySectionWrapper, this, &BodySectionPersonalizing::doImportBodySectionfile, filename.toLocalFile().toStdString()));
+            Context::instance().performAsynchronousOperation(std::bind(importBodySectionWrapper, this, &BodySectionPersonalizing::doImportBodySectionfile, filename.toLocalFile().toStdString()));
         }
 
         void BodySectionPersonalizing::exportBodySection(QUrl filename) {
@@ -845,7 +866,7 @@ namespace piper {
             setOperationSignals(false);
             void(*exportBodySectionWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&)const, std::string const&)
                 = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::* )(std::string const&) const, std::string const&>;
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(exportBodySectionWrapper, this, &BodySectionPersonalizing::doExportBodySection, filename.toLocalFile().toStdString()));
+            Context::instance().performAsynchronousOperation(std::bind(exportBodySectionWrapper, this, &BodySectionPersonalizing::doExportBodySection, filename.toLocalFile().toStdString()));
         }
 
         void BodySectionPersonalizing::doExportBodySection(std::string const& filename) const {
@@ -1003,23 +1024,44 @@ namespace piper {
             emit this->currentBodydimChanged();
         }
 
+        void BodySectionPersonalizing::setBodydimRef(QString const& dimname, QString const& dimref) {
+            myBodySectionpersonalizer.setBodySectionRef(dimname.toStdString(), dimref.toStdString());
+            updateModelBodydim();
+            myBodySectionpersonalizer.updateTargets();
+            emit this->currentBodydimChanged();
+        }
+
+        void BodySectionPersonalizing::removeBodydimRef(QString const& dimname) {
+            myBodySectionpersonalizer.removeBodySectionRef(dimname.toStdString());
+
+            updateModelBodydim();
+        }
+
 
 		void BodySectionPersonalizing::setCurrentBodysectiondim(QString const& dimname) {
-			updateCurrentBodydimDisplay();
-            if (visualizationOn) {
-                if (drawnContour.find("contour" + dimname.toStdString()) != drawnContour.end())
-                    drawnContour["contour" + dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
-                if (drawnContourTarget.find(dimname.toStdString()) != drawnContourTarget.end())
-                    drawnContourTarget[dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
-            }
+            //if (m_currentBodySectiondim != dimname.toStdString()) {
+                m_currentBodySectiondim = dimname.toStdString();
+                updateCurrentBodydimDisplay();
+                if (visualizationOn) {
+                    if (drawnContour.find("contour" + dimname.toStdString()) != drawnContour.end())
+                        drawnContour["contour" + dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
+                    if (drawnContourTarget.find(dimname.toStdString()) != drawnContourTarget.end())
+                        drawnContourTarget[dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
+                }
+                emit this->currentBodySectiondimChanged();
+            //}
 		}
 
         void BodySectionPersonalizing::setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight) {
             std::map<std::string, double> const& bodydimmass = myBodySectionpersonalizer.getBodySection(sectionname.toStdString()).getBodyDimensions();
             if (bodydimmass.at(dimname.toStdString()) != weight.toDouble()) {
-                myBodySectionpersonalizer.addBodySectiondim(dimname.toStdString(), sectionname.toStdString(), weight.toDouble());
-                //emit this->currentBodydimChanged();
-                setCurrentBodysectiondim(QString::fromStdString(m_currentBodydim));
+                myBodySectionpersonalizer.setBodysectiondimWeight(dimname.toStdString(), sectionname.toStdString(), weight.toDouble());
+                updateModelBodydim();
+                updateCurrentBodydimDisplay();
+                myBodySectionpersonalizer.updateTargets();
+                setCurrentBodysectiondim(sectionname);
+                emit this->modelBodydimChanged();
+                //emit modelBodysectiondimChanged();
             }
         }
 
@@ -1099,7 +1141,7 @@ namespace piper {
             }
         }
 
-        bool BodySectionPersonalizing::optionScaleSkeleton() {
+        bool BodySectionPersonalizing::optionScaleSkeleton() const {
             return myBodySectionpersonalizer.optionScaleSkeleton();
         }
 
@@ -1210,12 +1252,13 @@ namespace piper {
 
         void BodySectionPersonalizing::addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection, const QVariant &weight) {
             myBodySectionpersonalizer.addBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString(), weight.toDouble());
-			emit currentBodydimChanged();
+            emit modelBodysectiondimChanged();
 		}
 
 		void BodySectionPersonalizing::removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
             myBodySectionpersonalizer.removeBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString());
-			emit currentBodydimChanged();
+            setCurrentBodysectiondim("");
+            emit modelBodysectiondimChanged();
 		}
 
 		void BodySectionPersonalizing::setProxLandmark(QString const& nameBodysection, QString const& nameLand) {
@@ -1279,6 +1322,11 @@ namespace piper {
                     myBodySectionpersonalizer.addTarget(bodysectiondimtarget.name(), bodysectiondimtarget.value());
 			}
             myBodySectionpersonalizer.updateTargets();
+            // load target height
+            if (Context::instance().project().target().height.size() != 0) {
+                myBodySectionpersonalizer.setTargetHeight(Context::instance().project().target().height.begin()->value());
+                emit this->targetHeightChanged();
+            }
             pInfo() << DONE;
             emit this->currentBodysectionChanged();
 		}
@@ -1289,10 +1337,11 @@ namespace piper {
             hbm::TargetList& target = Context::instance().project().target();
             std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
             int count = 0;
+            target.anthropometricBodySection.clear(); //workaround until we can manage several targetlists
             for (auto const& cur : listdim) {
                 if (myBodySectionpersonalizer.getBodyDimension(cur.first).isTargetValueDefined()) {
-                    //std::cout << cur.first << " -" << myBodySectionpersonalizer.getBodyDimension(cur.first).getValue() << std::endl;
                     hbm::AnthropometricBodySectiontarget newtarget = hbm::AnthropometricBodySectiontarget();
+                    newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
                     newtarget.setName(cur.first);
                     newtarget.setValue(myBodySectionpersonalizer.getBodyDimension(cur.first).getValue());
                     //newtarget.convertToUnit(Context::instance().project().model().metadata().lengthUnit());
@@ -1300,6 +1349,21 @@ namespace piper {
                     count++;
                 }
             }
+            // load target height
+            if (optionScaleSkeleton()) {
+                if (Context::instance().project().target().height.size() == 0) {
+                    hbm::HeightTarget newheighttarget;
+                    newheighttarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                    newheighttarget.setValue(myBodySectionpersonalizer.targetHeight());
+                    target.add(newheighttarget);
+                }
+                else if (Context::instance().project().target().height.size() == 1) {
+                    target.height.begin()->setUnit(Context::instance().project().model().metadata().lengthUnit());
+                    target.height.begin()->setValue(myBodySectionpersonalizer.targetHeight());
+                }
+                emit this->targetHeightChanged();
+            }
+
             pInfo() << DONE << "saved " << count << " anthropometricBodySection targets";
 
         }
@@ -1450,7 +1514,7 @@ namespace piper {
             ControlPoint addtarget;
             addtarget.setName(name.toStdString());
             addtarget.setValue(target);
-            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit().getUnit());
+            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
             Context::instance().project().target().add(addtarget);
             pInfo() << DONE;
         }
@@ -1492,6 +1556,14 @@ namespace piper {
                 emit this->currentBodysectionChanged();
 
             }
+        }
+
+        QString BodySectionPersonalizing::getCurrentBodySectionDim() const {
+            return QString::fromStdString(m_currentBodySectiondim);
+        }
+
+        QString BodySectionPersonalizing::getCurrentBodyDim() const {
+            return QString::fromStdString(m_currentBodydim);
         }
 
     }

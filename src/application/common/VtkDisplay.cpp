@@ -358,7 +358,7 @@ namespace piper {
             vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
             scale->Scale(1, -1, 1);
             renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
-
+            renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
 			isInitialized = true;
 		}
 	}
@@ -1576,6 +1576,23 @@ namespace piper {
         }
     }
 
+
+    void VtkDisplay::UnblockRendering()
+    {
+        if (rw)
+        {
+            rw->blockRendering = false;
+            Render();
+        }
+    }
+
+    void VtkDisplay::PrepareRenderBlockingAction(QFutureWatcher<void>& futureWatcher)
+    {
+        if (rw)
+            rw->blockRendering = true;
+        futureWatcher.connect(&futureWatcher, &QFutureWatcher<void>::finished, this, &VtkDisplay::UnblockRendering);
+    }
+
     vtkSmartPointer<vtkInternalOpenGLRenderWindow> VtkDisplay::GetRenderWindow(){
 		return rw;
 	}
@@ -1587,7 +1604,7 @@ namespace piper {
     QString VtkDisplay::SetPickingType(int type)
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
-        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(currentProjection); // reset the projection type - might have been changed  by some picking modes
+        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection); // reset the projection type - might have been changed  by some picking modes
         ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
         switch (type){
         case 0:

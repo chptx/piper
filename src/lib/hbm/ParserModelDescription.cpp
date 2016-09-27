@@ -94,17 +94,17 @@ namespace piper {
                 name = element->Attribute("name");
                 std::string testname(name);
                 std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
-                if (element->FirstChildElement("units")->Attribute("length")) {
-                    m_unit_type = "length";
-                    m_unit = element->FirstChildElement("units")->Attribute("length");
+                if (element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str())) {
+                    m_unit_type = units::LengthUnit::type();
+                    m_unit = element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str());
                 }
-                else if (element->FirstChildElement("units")->Attribute("mass")) {
-                    m_unit_type = "mass";
-                    m_unit = element->FirstChildElement("units")->Attribute("mass");
+                else if (element->FirstChildElement("units")->Attribute(units::MassUnit::type().c_str())) {
+                    m_unit_type = units::MassUnit::type();
+                    m_unit = element->FirstChildElement("units")->Attribute(units::MassUnit::type().c_str());
                 }
-                else if (element->FirstChildElement("units")->Attribute("age")) {
-                    m_unit_type = "age";
-                    m_unit = element->FirstChildElement("units")->Attribute("age");
+                else if (element->FirstChildElement("units")->Attribute(units::AgeUnit::type().c_str())) {
+                    m_unit_type = units::AgeUnit::type().c_str();
+                    m_unit = element->FirstChildElement("units")->Attribute(units::AgeUnit::type().c_str());
                 }
                 std::stringstream strvalue(element->FirstChildElement("value")->GetText());
                 strvalue >> m_value;
@@ -115,17 +115,17 @@ namespace piper {
             void AssociationAnthropometry::fillmetadata(FEModel* femodel, Metadata& metadata) const {
                 if (name == "height") {
                     metadata.anthropometry().height.setValue(m_value);
-                    metadata.anthropometry().height.unit().setUnit(m_unit);
+                    metadata.anthropometry().height.unit() = units::LengthUnit::strToUnit(m_unit);
                     metadata.anthropometry().height.convertToUnit(metadata.lengthUnit());
                 }
                 else if (name == "weight") {
                     metadata.anthropometry().weight.setValue(m_value);
-                    metadata.anthropometry().weight.unit().setUnit(m_unit);
+                    metadata.anthropometry().weight.unit() = units::MassUnit::strToUnit(m_unit);
                     metadata.anthropometry().weight.convertToUnit(metadata.massUnit());
                 }
                 else if (name == "age") {
                     metadata.anthropometry().age.setValue(m_value);
-                    metadata.anthropometry().age.unit().setUnit(m_unit);
+                    metadata.anthropometry().age.unit() = units::AgeUnit::strToUnit(m_unit);
                     metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
                 }
 

@@ -39,7 +39,9 @@ public:
 	*  Constructor of EnvironmentModel
 	*
 	*/
-    EnvironmentModel() {}
+    EnvironmentModel()
+        : m_lengthUnit(units::LengthUnit::defaultUnit())
+    {}
 	/*!
 	*  \brief Constructor
 	*
@@ -79,7 +81,7 @@ public:
 	*  return the length unit of the environement
 	*
 	*/
-    units::LengthUnit const& lengthUnit() const { return m_lengthUnit; }
+    units::Length const& lengthUnit() const { return m_lengthUnit; }
 	/*!
 	*  \brief
 	*
@@ -105,7 +107,7 @@ private:
 	FEModel m_envmodel;
 	std::string m_name;
 	std::string m_file;
-    units::LengthUnit m_lengthUnit;
+    units::Length m_lengthUnit;
 	std::string m_sourceFormat;
 
 };

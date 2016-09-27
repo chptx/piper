@@ -7,6 +7,7 @@
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
+#include "gtest/gtest-param-test.h"
 
 #include "TestHelper.h"
 
@@ -566,3 +567,37 @@ TEST(FEModel_test, parse_meshonly) {
     femodel.clear();
 }
 
+TEST(FEModel_test, checkClosedSurface) {
+    FEModel surface_ok, surface_invertedelem;
+    parser::ParserModelFile* p;
+    p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Fixed.pfr", "hbm_cube_entity.pmr");
+    surface_ok.parse(p, "hbm_cube_entity.dyn");
+    std::vector<ElemDef> e2D;
+    bool isEnvelopValid = false;;
+    int numberClosePositiveSurface = 0;
+    int numberCloseNegativeSurface = 0;
+    bool hasInvertedElements = false;
+    for (auto it_e2D = surface_ok.getElements2D().begin(); it_e2D != surface_ok.getElements2D().end(); ++it_e2D)
+        e2D.push_back(it_e2D->get()->get());
+    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
+    EXPECT_TRUE(isEnvelopValid);
+    EXPECT_TRUE(numberClosePositiveSurface == 1.0);
+    EXPECT_TRUE(numberCloseNegativeSurface == 0.0);
+    EXPECT_FALSE(hasInvertedElements);
+
+    surface_invertedelem.parse(p, "hbm_cube_entity_inverted.dyn");
+    e2D.clear();
+    isEnvelopValid = false;;
+    numberClosePositiveSurface = 0;
+    numberCloseNegativeSurface = 0;
+    hasInvertedElements = false;
+    for (auto it_e2D = surface_invertedelem.getElements2D().begin(); it_e2D != surface_invertedelem.getElements2D().end(); ++it_e2D)
+        e2D.push_back(it_e2D->get()->get());
+    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
+    EXPECT_FALSE(isEnvelopValid);
+    EXPECT_TRUE(numberClosePositiveSurface == 0.0);
+    EXPECT_TRUE(numberCloseNegativeSurface == 0.0);
+    EXPECT_TRUE(hasInvertedElements);
+
+
+}

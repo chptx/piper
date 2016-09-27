@@ -53,6 +53,7 @@ if(WIN32)
 
 	# trick to have dynamic linking of boost on windows
 	add_definitions(-DBOOST_ALL_DYN_LINK)
+    
 else(LINUX)
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     # update sofa package on jenkins linux compilation slave
@@ -119,6 +120,7 @@ add_subdirectory(lib/hbmscalingparameter)
 include_directories(lib/hbmscalingparameter)
 add_subdirectory(lib/BodySectionPersonalizer)
 add_subdirectory(application)
+
 
 find_package(Doxygen)
 if(DOXYGEN_FOUND)
@@ -193,3 +195,31 @@ if(DOXYGEN_FOUND)
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")
 endif() 
+
+# IF(WIN32)
+    # set (PATH_WINDOWS $ENV{PATH})
+    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+    # STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+	# set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}" CACHE STRING "PathWindows" FORCE) #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+# ENDIF(WIN32)
+
+
+
+# IF(MSVC_IDE)
+    # SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;
+        # QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+        # QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+        # QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
+        # QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+        # SOFA_ROOT=${SOFA_ROOT}
+        # PYTHONPATH=${PYTHON_DIR}/
+        # PYTHONHOME=${PYTHON_DIR}/
+        # PYTHONUSERBASE=${PYTHON_DIR}/" CACHE STRING "userfile_environment" FORCE)
+    
+    # SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}"  CACHE STRING "userfile_working" FORCE)
+# ENDIF(MSVC_IDE)
+
+
+
