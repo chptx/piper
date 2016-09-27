@@ -73,7 +73,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool target, bool environment)
     {
         setOperationSignals(modelChanged, modelUpdated, target, environment);
-        m_display.PrepareRenderBlockingAction(Context::instance().operationWatcher());
+        m_display.PrepareRenderBlockingAction(m_operationWatcher);
         m_operationWatcher.setFuture(QtConcurrent::run(operation));
     }
 
@@ -189,18 +189,20 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
     {
-        setOperationSignals(true, false, false, false);
-        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())));
+        performAsynchronousOperation(std::bind(&wrap_Project_importModel, &m_project,
+            formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), 
+            sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
+            true, false, false, false);
     }
 
     void Context::openProject(const QUrl& projectFile) {
         setProjectFile(projectFile);
 
-        setOperationSignals(true, false, true, true);
         void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const&)
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
+        performAsynchronousOperation(std::bind(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()),
+            true, false, true, true);
     }
 
     QString const Context::currentModel() {
@@ -219,11 +221,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     void Context::reloadFEMesh() {
-	    setOperationSignals(true, false, false, false);
 	    void(*reloadFEMeshWrapper)(piper::Project*, void (Project::*)())
 		    = &wrapClassMethodCall<Project, void (Project::*)()>;
 
-	    operationWatcher().setFuture(QtConcurrent::run(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh));
+	    performAsynchronousOperation(std::bind(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh),
+            true, false, false, false);
     }
 
 
