@@ -229,7 +229,6 @@ namespace piper {
         
 		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::MESQUITE), hbm_orig()
         {
-
             m_option[QUALITY_OPT::ElementInverted] = true;
             m_option[QUALITY_OPT::ElementMeaRation] = true;
             m_option[QUALITY_OPT::evaluatedBone] = true;
@@ -358,10 +357,6 @@ namespace piper {
                         (*it)->setAfter(tmpafter);
                     }
                 }
-
-                disconnect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
-                Context::instance().modelChanged(); // signal to notify model history to be updated
-                connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
             }
             pInfo() << DONE;
         }
@@ -384,8 +379,6 @@ namespace piper {
 
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
             pInfo() << START << "Compute quality..." ;
-			// make sure vtk rep is up to date - it would be better if this did not have to be called here, but instead right after whatever deformation modified the nodes
-			hbm->fem().updateVTKRepresentation();
             if (!myoptimizer->isQualityComputed()) {
                 myoptimizer->initialize(hbm->fem());
                 myoptimizer->setQualityUseBaselineModel(qualityUseBaseline);
@@ -469,7 +462,7 @@ namespace piper {
                     pInfo() << WARNING << "The specified history name does not exist.";
             }
             else
-                pInfo() << WARNING << "No current model loaded, cannot load history model."; // should never happen...
+                pInfo() << WARNING << "No current model loaded, cannot load history model."; // should never happen because the GUI that invokes this method is disabled if no model is loaded
         }
         
         void MeshOptimizing::loadBaselineMeshFromFile(const QUrl& modelFile) {
@@ -612,16 +605,9 @@ namespace piper {
                         m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes, referencePoints);
                 }
             }
-            if (success)
-            {
-                pInfo() << DONE;
-                Context::instance().modelChanged(); // signal to notify model history to be updated
-            }
-            else
-            {
+            if (!success)
                 pInfo() << WARNING << "Smoothing not processed, check if all required parameters are set";
-                pInfo() << DONE;
-            }
+            pInfo() << DONE;
 		}
 
         void MeshOptimizing::setupVisualization() {

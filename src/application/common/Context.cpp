@@ -84,6 +84,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
         connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
+        connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
+        connect(this, &Context::modelUpdated, this, &Context::historyListChanged); 
         connect(&m_octaveProcess, SIGNAL(started()),  this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         setOperationSignals(true, false, true, true);
@@ -253,6 +255,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         m_project.model().fem().addNewHistory(
                     m_project.model().fem().getValidHistoryName(historyName.toStdString())
                 );
+        emit historyListChanged();
     }
 
     void Context::renameCurrentModel(QString const& proposal) {

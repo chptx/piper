@@ -48,7 +48,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit NOTIFY modelChanged)
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
-    Q_PROPERTY(QStringList historylist READ getHistory NOTIFY modelChanged)
+    Q_PROPERTY(QStringList historylist READ getHistory NOTIFY historyListChanged)
     Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelChanged)
 	Q_PROPERTY(bool htmlDocFound READ htmlDocFound)
     Q_PROPERTY(unsigned int memoryUsage READ memoryUsage NOTIFY memoryUsageChanged)
@@ -223,6 +223,7 @@ signals:
     void logMessageChanged();
     void importantMessageReceived();
     void memoryUsageChanged();
+    void historyListChanged();
 
     // signals for visualization
     void visDataLoaded();
