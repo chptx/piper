@@ -106,16 +106,19 @@ ModuleToolWindow {
                                         checked :false
                                         onCheckedChanged: {
                                             if(checked == true){
-                                                targetComboBox.visible = true
+                                                chooseTargetType.visible = true
                                                 tableViewColumn.title = "Repositioning : Select Targets "
-                                                listView.model = targetListModel
                                                 targetListModel.clear()
+                                                listView.model = targetListModel
+                                                typeBox.enabled = false
                                             }else{
                                                 listView.model = model1
                                                 tableViewColumn.title = "Repositioning : Select Joint "
-                                                targetComboBox.visible = false
+                                                chooseTargetType.visible = false
+                                                targetComboBox.currentIndex = -1
                                                 landmarkTargetParameters.visible = false
                                                 landmarkTargetDisplay.visible = false
+                                                typeBox.enabled = false
                                             }
                                         }
                                     }
@@ -125,12 +128,13 @@ ModuleToolWindow {
 
                                 }
                                 RowLayout{
-                                    id: targetComboBox
+                                    id: chooseTargetType
                                     visible: false
                                     Label{
                                         text : "Select type of target"
                                     }
                                     ComboBox{
+                                        id : targetComboBox
                                         model: [ "" , "Landmark Target", "Frame to frame Target", "Fixed bone target", "", "" ,"" ]
                                         onCurrentIndexChanged:{
                                             listView.enabled = true
@@ -305,7 +309,7 @@ ModuleToolWindow {
                                     function processClickedItem(index) {
                                         if( root.contoursLoaded == true)
                                             index = 3
-                                        console.log(index);
+                                        //console.log(index);
                                         myContourDeformation.ui_setReposFunc(index);
                                         typeBox.enabled = true
                                         if(index == 1){
@@ -424,6 +428,7 @@ ModuleToolWindow {
                                             var parentJoint  = values[0]
                                             var reposType = values[1]
                                             var side = values[2]
+                                            var angleComputed = values[3]
                                             var deformAngle = values[4]
 
 
@@ -433,12 +438,18 @@ ModuleToolWindow {
                                                 clipLatFlex.visible = false
                                                 sides.visible = true
 
+                                                angleInfoButton.min_angle = 10
+                                                angleInfoButton.max_angle = 180
+
                                             }
                                             if(parentJoint == 2){
                                                 clipAbd.visible = false
                                                 clipTwist.visible = true
                                                 clipLatFlex.visible = false
                                                 sides.visible = true
+
+                                                angleInfoButton.min_angle = 10
+                                                angleInfoButton.max_angle = 180
 
                                             }
                                             if(parentJoint == 3){
@@ -447,12 +458,18 @@ ModuleToolWindow {
                                                 clipLatFlex.visible = false
                                                 sides.visible = true
 
+                                                angleInfoButton.min_angle = 10
+                                                angleInfoButton.max_angle = 180
+
                                             }
                                             if(parentJoint == 4){
                                                 clipAbd.visible = false
                                                 clipTwist.visible = true
                                                 clipLatFlex.visible = true
                                                 sides.visible = false
+
+                                                angleInfoButton.min_angle = 10
+                                                angleInfoButton.max_angle = 180
 
                                             }
                                             if(parentJoint == 5){
@@ -461,12 +478,18 @@ ModuleToolWindow {
                                                 clipLatFlex.visible = false
                                                 sides.visible = true
 
+                                                angleInfoButton.min_angle = 10
+                                                angleInfoButton.max_angle = 180
+
                                             }
                                             if(parentJoint == 6){
                                                 clipAbd.visible = false
                                                 clipTwist.visible = false
                                                 clipLatFlex.visible = false
                                                 sides.visible = true
+
+                                                angleInfoButton.min_angle = 10
+                                                angleInfoButton.max_angle = 180
 
                                             }
                                             angle.value = deformAngle
@@ -475,14 +498,17 @@ ModuleToolWindow {
                                             else
                                                 reposRight.checked = true
                                             sides.enabled = false
-                                            parentJointLabel.text = parentJoint
+                                            parentJointLabel.jointNo = parentJoint
                                             parentJointLabel.visible = true
                                             myContourDeformation.ui_setReposFunc(parentJoint);
                                             myContourDeformation.ui_setReposType(reposType);
                                             myContourDeformation.ui_setReposSide(side);
                                             myContourDeformation.ui_setReposAngle(deformAngle);
-
                                             typeBox.joint = parentJoint
+                                            angleInfoButton.joint = parentJoint
+                                            angleInfoButton.angleComputed = angleComputed
+                                            angleInfoButton.deformAngle =  deformAngle
+
                                         }
                                         else{
 //                                            messageDialog.visible = true
@@ -494,9 +520,38 @@ ModuleToolWindow {
                                 Label{
                                     id: parentJointLabel
                                     visible: false
-
+                                    property int jointNo
                                     property string str: "Parent Joint : "
+                                    font.bold: true
+                                    onJointNoChanged: {
+                                        switch(jointNo){
+                                            case 1:{
+                                                text = str+"Knee"
+                                                break
+                                            }
+                                            case 2:{
+                                                text = str+"Ankle"
+                                                break
+                                            }
+                                            case 3:{
+                                                text = str+"Hip"
+                                                break
+                                            }
+                                            case 4:{
+                                                text = str+"Neck"
+                                                break
+                                            }
+                                            case 5:{
+                                                text = str+"Elbow"
+                                                break
+                                            }
+                                            case 6:{
+                                                text = str+"Wrist"
+                                                break
+                                            }
 
+                                        }
+                                    }
                                 }
                             }
 
@@ -558,17 +613,53 @@ ModuleToolWindow {
                                         }
                                     }
                                     Button{
+                                        id : angleInfoButton
                                         iconSource:  "qrc:///icon/information-icon.png"
+                                        property int joint
+                                        property double angleComputed
+                                        property double deformAngle
+                                        property double min_angle
+                                        property double max_angle
                                         onClicked: {
-                                              messageDialog.visible = true
-                                              switch(typeBox.joint){
-                                                case 1: messageDialog.text = "At the knee joint the angle between the "
-                                                case 2: messageDialog.text = "At the ankle joint the angle between the tibia and the foot is limited to 40 to 120 degrees"
-                                                case 3: messageDialog.text = "At the hip joint the angle between the "
-                                                case 4: messageDialog.text = "At the neck the angle between the"
-                                                case 5: messageDialog.text = "At the elbow joint the angle between the"
-                                                case 6: messageDialog.text = "At the wrist joint the angle between the"
+                                              switch(joint){
+                                                    case 1: {
+                                                        messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the knee joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(angle<min_angle || angle>max_angle)
+                                                            messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                                                        break
+                                                    }
+                                                    case 2:{
+                                                        messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the ankle joint the angle between the tibia and the foot is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(angle<min_angle || angle>max_angle)
+                                                            messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                                                        break
+                                                    }
+                                                    case 3:{
+                                                        messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the hip joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(angle<min_angle || angle>max_angle)
+                                                            messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                                                        break
+                                                    }
+                                                    case 4:{
+                                                       messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the neck the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(angle<min_angle || angle>max_angle)
+                                                            messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                                                        break
+                                                    }
+                                                    case 5:{
+                                                       messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the elbow joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(angle<min_angle || angle>max_angle)
+                                                            messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                                                        break
+                                                    }
+                                                    case 6:{
+                                                        messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the wrist joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(angle<min_angle || angle>max_angle)
+                                                            messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                                                        break
+                                                    }
                                               }
+                                              messageDialog.visible = true
                                         }
                                     }
                                 }
@@ -604,8 +695,9 @@ ModuleToolWindow {
                                         Button{
                                             iconSource:  "qrc:///icon/information-icon.png"
                                             onClicked: {
+                                                  messageDialog.text = " Information about the deform contours Button "
                                                   messageDialog.visible = true
-                                                  messageDialog.text = ""
+
                                             }
                                         }
                                     }
@@ -652,8 +744,9 @@ ModuleToolWindow {
                                     Button{
                                         iconSource:  "qrc:///icon/information-icon.png"
                                         onClicked: {
+                                              messageDialog.text = " Information about the  pre-processing button "
                                               messageDialog.visible = true
-                                              messageDialog.text = ""
+
                                         }
                                     }
                                 }
