@@ -2,7 +2,7 @@
 
 \section secCheckOverview Overview
 
-This module checks several elements of the model and outputs a diagnostic, it also offer to explore the model in a 3D view.
+The application starts with this module which checks several elements of the model and outputs a diagnostic, it also offer to explore the model in a 3D view.
 
 - \b Parameters: None
 - \b Metadata: 
