@@ -197,13 +197,6 @@ ModuleLayout
                     myModelValidator.open()
                 }
             }
-            Connections {
-                target: context
-                onVisDataLoaded:
-                {
-                    myBodySectionPersonalizing.optionVisualizationOn = true;
-                }
-            }
             Connections  {
                 target: context
                 onModelChanged: // usefull when model is empty

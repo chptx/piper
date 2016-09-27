@@ -263,8 +263,6 @@ namespace piper {
             BodySectionPersonalizing();
             ~BodySectionPersonalizing();
 
-            Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
-
             //Q_INVOKABLE void init();
 
 
@@ -343,16 +341,13 @@ namespace piper {
             Q_INVOKABLE QString getValidControlPointName() const;
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name) const;
 
-            void setOptionVisualizationOn(const QVariant &value);
             Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
             Q_INVOKABLE void InitModuleData();
             void InitModuleDisplay();
             void setOperationSignals( bool moduleData);
 
 
-        public slots:
-            bool optionVisualizationOn() const;
-        
+        public slots:        
             void updateBodysectionDisplay();
 			void updateBodysectioncontrolPoints();
 			void updateCurrentBodysectionDisplay();
@@ -411,7 +406,6 @@ namespace piper {
             void targetHeightChanged() const;
 
 private:
-            bool visualizationOn;
 			BodySectionPersonalizer& myBodySectionpersonalizer;
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
