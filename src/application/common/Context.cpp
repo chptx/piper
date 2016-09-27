@@ -404,6 +404,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             entitiesLoadedInDisplay = loadEntities;
             landmarksLoadedInDisplay = loadLandmarks;
             genericMetadatasLoadedInDisplay = loadGenericMetadatas;
+            emit visDataLoaded();
         }
     }
 
