@@ -17,11 +17,14 @@ namespace piper {
 			
 			SId flexa, flexb;
 			Coord coorda, coordb;
-			flexa = conthbm.getLandmarkNodeids(fem, c_meta, landmarkvec.at(0));
-			flexb = conthbm.getLandmarkNodeids(fem, c_meta, landmarkvec.at(1));
+//			flexa = conthbm.getLandmarkNodeids(fem, c_meta, landmarkvec.at(0));
+//			flexb = conthbm.getLandmarkNodeids(fem, c_meta, landmarkvec.at(1));
 
 			flexa = repo.getLandmarks(fem, c_meta, landmarkvec.at(0));
 			coorda = fem.get<Node>(*flexa.begin())->get();
+
+			std::cout << flexa.size() << std::endl;
+			std::cout << "exp: " <<  fem.get<Node>(*flexa.begin())->getCoordX() << "  " << fem.get<Node>(*flexa.begin())->getCoordY() << "  " << fem.get<Node>(*flexa.begin())->getCoordZ() << std::endl;
 
 			std::cout << std::endl << "flexion axis a " << coorda[0] << " " << coorda[1] << " " << coorda[2];
 

@@ -17,7 +17,11 @@ namespace piper {
 			SId nid_content;
 			if (c_meta.hasLandmark(c_name))
 			{
+				std::cout << "yes it has landmark: " << c_name <<  std::endl;
 				VId idgroupe = c_meta.landmark(c_name).get_groupNode();
+				std::cout << "get_groupenode size: " << idgroupe.size() << std::endl;
+				std::cout << idgroupe.at(0);
+				std::cout << c_femodel.get<Node>(idgroupe.at(0))->getCoordX();
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 					nid_content.insert(c_femodel.getGroupNode(*it).get().begin(), c_femodel.getGroupNode(*it).get().end());
 			}

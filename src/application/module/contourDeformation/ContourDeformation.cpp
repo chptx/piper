@@ -2266,10 +2266,40 @@ namespace piper {
 				switch (reposSide){
 				case 0:{
 					pInfo() << "Left " << endl;
+					SId flexa, flexb;
+
+//					flexa = c_interface.getLandmarkNodeids(fem1, m_meta, "elbow_flex_axis_a");
+//					flexb = c_interface.getLandmarkNodeids(fem1, m_meta, "elbow_flex_axis_b");
+					
+					Coord coorda, coordb;
+					if (m_meta.hasLandmark("elbow_flex_axis_a")){
+						std::cout << "yo" << std::endl;
+					}
+					flexa = repo.getLandmarks(fem1, m_meta, "elbow_flex_axis_a");
+					coorda = fem.get<Node>(*flexa.begin())->get();
+
+					std::cout << flexa.size() << std::endl;
+					std::cout << "exp: " << fem.get<Node>(*flexa.begin())->getCoordX() << "  " << fem.get<Node>(*flexa.begin())->getCoordY() << "  " << fem.get<Node>(*flexa.begin())->getCoordZ() << std::endl;
+
+					std::cout << std::endl << "flexion axis a " << coorda[0] << " " << coorda[1] << " " << coorda[2];
+
+					flexb = repo.getLandmarks(fem1, m_meta, "elbow_flex_axis_b");
+					coordb = fem.get<Node>(*flexb.begin())->get();
+
+					std::cout << std::endl << "flexion axis b " << coordb[0] << " " << coordb[1] << " " << coordb[2];
+
+					coorda[0] = (coorda[0] + coordb[0]) / 2;
+					coorda[1] = (coorda[1] + coordb[1]) / 2;
+					coorda[2] = (coorda[2] + coordb[2]) / 2;
+
+					std::cout << std::endl << "flexion axis a " << coorda[0] << " " << coorda[1] << " " << coorda[2];
 					break;
 				}
 				case 1:{
 					pInfo() << "Right " << endl;
+					if (m_meta.hasLandmark("Right_anterior_superior_iliac_spine")){
+						std::cout << "yahoo" << std::endl;
+					}
 				}
 				}
 				break;
