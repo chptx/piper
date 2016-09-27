@@ -36,7 +36,7 @@ ModuleLayout
         anchors.top: parent.top
 
         function setUpModule( ) {
-            console.log("krigingAutoLoaControlPointsName : " + krigingAutoLoaControlPointsName)
+            console.log("krigingAutoLoadControlPointsName : " + krigingAutoLoaControlPointsName)
             if (krigingAutoLoaControlPointsName !== "none") {
                 controlPointsButton.checked=true
                 targetPointsButton.checked=true
@@ -49,22 +49,9 @@ ModuleLayout
         Connections
         {
             target: context
-            onVisDataLoaded:
-            {
-                kriging.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
-                moduletools.setUpModule()
-            }
+            onModelUpdated: contextVtkDisplay.Refresh();
         }
-        Connections
-        {
-            target: context
-            onModelChanged:
-            {
-                kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
-                kriging.InitModuleData()
-                moduletools.setUpModule()
-            }
-        }
+
 
         ColumnLayout
         {

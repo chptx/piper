@@ -102,8 +102,6 @@ namespace kriging {
     class Kriging : public QObject
     {
         Q_OBJECT
-            Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
-
             Q_PROPERTY(QString currentControlPoints READ currentControlPoints NOTIFY currentControlPointsSourceChanged)
             Q_PROPERTY(QStringList availableControlPoints READ availableControlPoints NOTIFY availableControlPointsChanged)
             Q_PROPERTY(ModelTableSimple* controlPointsSource READ controlPointsSource NOTIFY controlPointsSourceChanged)
@@ -149,11 +147,9 @@ namespace kriging {
         Q_INVOKABLE void setAssoSourceTarget(QString const& target, QString const& source);
         Q_INVOKABLE void removeAssoSourceTarget(QString const& target);
 
-        Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
+        //Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
         Q_INVOKABLE void InitModuleData();
         void updateDisplay();
-
-        void setOptionVisualizationOn(const QVariant &value);
 
 
         void doLoadCtrlPtSrc(std::string const& filename, std::string const& name);
@@ -162,9 +158,6 @@ namespace kriging {
 
 
     public slots:
-        bool optionVisualizationOn() const;
-
-
         void updateDisplayControlPointsSource();
         void updateDisplayCurrentControlPointsSource();
         void updateDisplayTargetPoints();
@@ -172,10 +165,7 @@ namespace kriging {
         void updateTargets();
 
     signals:
-        void modelChanged();
         void deformed();
-
-        void optionVisualizationOnChanged();
 
         void availableControlPointsChanged();
         void controlPointsSourceChanged();
@@ -190,8 +180,6 @@ namespace kriging {
     private:
         piper::hbm::Nodes m_nodes;
         
-        bool visualizationOn;
-
         ModelTableSimple* model_controlPointsSource;
         std::map<std::string, int> m_controlPointsSource;
         std::string m_currentControlPointSource;
@@ -220,6 +208,7 @@ namespace kriging {
         void doKrige();
         void initModuleGUI();
         void doInitModuleData();
+        void doSetResultinHistory(std::string const& historyName);
     };
 
 
