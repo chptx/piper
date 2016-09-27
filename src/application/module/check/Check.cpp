@@ -49,7 +49,6 @@ QString Check::info() const
 void Check::check(bool anatomicalFrameOption, bool verbose)
 {
     if (!m_isDirty) return;
-    Context & context = Context::instance();
     void (*doCheckWrapper)(piper::Check*, void (Check::*)(bool, bool), bool, bool)
             = &piper::wrapClassMethodCall<piper::Check, void (piper::Check::*)(bool, bool), bool, bool>;
     Context::instance().performAsynchronousOperation(std::bind(doCheckWrapper, this,
