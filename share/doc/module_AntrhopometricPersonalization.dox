@@ -1,0 +1,44 @@
+/*! \page moduleAnthropometricPersonalization Anthropometric personalization Module 
+
+<b>OVERVIEW</b>
+
+The Anthropometric Personalization module allows you to select predictors and measures of interest from an anthropometric dataset, to generate a set of targets that can be use in oter modules to personalize a model.
+
+    * <b>Parameters:</b> 
+        * Optionnal: none
+    * <b>Metadata</b>
+        * required : 
+        * optimal : 
+    * <b>Inputs</b>
+        The goal of this module, is for the user to inquire his data in the GUI subparts of the module. Then he can click on the "generate" button to generate the set of targets for his personalized model, that can be found in the result folder he setted.
+
+        *<b>Parameters</b>  Set the result, samples and regression folder where your targets will be generated. A default folder has been assigned in piper to recieve this results.
+
+        *<b>Population Criterias</b> Determine on type of population you want to base the target generation on. First we need to determine how many bins/chuncks of population we want to work on.
+            Once you have defined the number of bins, each bin can be defined with this optional set of criterias: % of population, gender, race, age
+                *<b>% of population :</b> Set the range of the population concerned by this bin.
+                *<b>Gender :</b> Set the gender of this bin of population. 
+                *<b>Race :</b> Set the race of this bin of population. 
+                *<b>Age :</b> Set the age range of this bin of population. 
+
+        *<b>Regression Infromation :</b> Here the user can select an anthropometric dataset, and choose wich anthropometric measure (predictor and measures of interest) will the target generation be based upon.
+            *<b>Anthropometric dataset :</b> Select the dataset you want to work with. Only the ANSUR Database is availlable for now.
+            *<b>Predictor :</b> Select the predictors you want the personalization to be based upon
+            *<b>Measure of interest :</b> Select the measure of interest you want the personalization to be based upon
+            <b>Warning ! :</b>Only some predictors and measures of interest are understandable for piper application
+            *<b>Regression mat file :</b> define the file where the regression mat data are stored
+
+        *<b>Sample Information</b>
+            *<b>Sample Type: </b> Here you can select if you want the sample type to be meanOnly type, sampledOutput type or both. Depending on the sample type you have chosen, you will have to define files for sampledOutput and/or meanOnly
+
+            *<b>Sample input type: </b> Here you decide if the predictors you selected before, will be sampled or fixed predictor.
+                *<b>Fixed Predictor</b> Fixed Predictors, allow you to to determine a value for each one of the predictors you selected from the predictor list. If you chose "sampledOutput" as sample type, you will have to determine the size of samples to compute targets.
+                *<b>Sampled Predictor</b>
+                    *<b>Sample input type</b> Select the type of sample input, only "normal" available
+                    *<b>Size of samples</b> Define the size of samples that will be used for target computation
+                    *<b>sample Input reference population Mat file</b> Define the input reference population mat file
+                *<b>Sample Output type</b> Select the type of sample output, only "normal" available
+
+
+
+*/
