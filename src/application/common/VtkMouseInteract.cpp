@@ -450,7 +450,8 @@ namespace piper {
 
         parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor2D(RBP_Actor);
 
-        Context::instance().performAsynchronousOperation(std::bind(&vtkMousePickStylePIPER::doSelectByBox, this));
+        Context::instance().performAsynchronousOperation(std::bind(&vtkMousePickStylePIPER::doSelectByBox, this),
+            false, false, false, false);
     }
 
     void vtkMousePickStylePIPER::doSelectByBox()

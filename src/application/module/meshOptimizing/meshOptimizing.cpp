@@ -297,11 +297,11 @@ namespace piper {
         }
 
         void MeshOptimizing::optimMesh() {
-            Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(true, false, true); // TODO check signals to emit
 
             // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
-            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()));
+            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()),
+                false, true, false, false);
        }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
@@ -372,11 +372,11 @@ namespace piper {
                 // clear the table and update view
                 m_tablemodel->clear();
                 modelChanged(); // TODO not sure about this signal, should it be sent *before* doComputeQuality() ?
-                Context::instance().setOperationSignals(false, false, false);
                 setOperationSignals(true, true, true); // TODO check signals to emit
 
                 // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
-                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doComputeQuality, this, &Context::instance().project().model()));
+                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doComputeQuality, this, &Context::instance().project().model()),
+                    false, false, false, false);
             }
             else
                 pInfo() << INFO << "No model loaded, quality not computed.";
@@ -473,7 +473,8 @@ namespace piper {
         }
         
         void MeshOptimizing::loadBaselineMeshFromFile(const QUrl& modelFile) {
-            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doLoadBaselineMeshFromFile, this, modelFile.toLocalFile().toStdString()));
+            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doLoadBaselineMeshFromFile, this, modelFile.toLocalFile().toStdString()),
+                false, false, false, false);
 		}
 
         void MeshOptimizing::doLoadBaselineMeshFromFile(std::string const& modelFile) {
@@ -489,9 +490,11 @@ namespace piper {
             pInfo() << DONE;
 		}
 
-		void MeshOptimizing::smoothSurface(){
+		void MeshOptimizing::smoothSurface()
+        {
             if (Context::instance().hasModel())
-                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()));
+                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()),
+                    false, true, false, false);
             else
                 pInfo() << INFO << "No model loaded, no smoothing performed.";
 		}
@@ -956,11 +959,11 @@ namespace piper {
 
         void MeshOptimizing::exportQuality(const QUrl& file) {
             pInfo() << START << "Save Quality in file: " << file.path() ;
-            Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(true, true, true); // TODO check signals to emit
 
             // TODO: check if exportQualityfile can throw an exception, if yes use Context::wrapClassMethodCall
-            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::exportQualityfile, this, file.toLocalFile().toStdString()));
+            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::exportQualityfile, this, file.toLocalFile().toStdString()),
+                false, false, false, false);
         }
 
 
@@ -969,7 +972,8 @@ namespace piper {
             if (Context::instance().hasModel())
             {
                 Context::instance().performAsynchronousOperation(std::bind(
-                    &MeshOptimizing::doExportQualityFile, this, file.toLocalFile().toStdString(), indexMetricUsed));
+                    &MeshOptimizing::doExportQualityFile, this, file.toLocalFile().toStdString(), indexMetricUsed),
+                    false, false, false, false);
             }
             else{
                 pInfo() << WARNING << QStringLiteral("No mesh loaded yet");

@@ -59,11 +59,18 @@ public:
     /// @return the unique context
     static Context& instance();
 
-    /// performs the specified operation using the Context's operations watcher, i.e. runs it in worker thread that is asynchronous
-    /// with the main thread. also makes sure that rendering the Context's VtkDisplay is disabled for the duration of the operation to avoid
+    /// <summary>
+    /// Performs the specified operation using the Context's operations watcher, i.e. runs it in worker thread that is asynchronous
+    /// with the main thread. Also makes sure that rendering the Context's VtkDisplay is disabled for the duration of the operation to avoid
     /// the worker and the render thread accessing the data at the same time (which would cause crashes)
-    /// to wrap your method call in the required std::function<void()>, use std::bind(pointer to your method, pointer to the owner of the method, arg1, arg2,...)
-    void performAsynchronousOperation(std::function<void()> my_fun_t);
+    /// </summary>
+    /// <param name="operation">The operation to process. 
+    /// To wrap your method call in the required std::function<void()>, use std::bind(pointer to your method, pointer to the owner of the method, arg1, arg2,...)</param>
+    /// <param name="modelChanged">If set to <c>true</c>, modelChanged signal will be emitted after the operation finishes.</param>
+    /// <param name="modelUpdated">If set to <c>true</c>, modelUpdated signal will be emitted after the operation finishes.</param>
+    /// <param name="target">If set to <c>true</c>, targetChanged signal will be emitted after the operation finishes.</param>
+    /// <param name="environment">If set to <c>true</c>, envChanged signal will be emitted after the operation finishes.</param>
+    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool target, bool environment);
 
 	bool isBusy() const;
     QUrl const& projectFile() const { return m_projectFile; }
@@ -80,12 +87,6 @@ public:
     QString modelLengthUnit();
 
     unsigned int memoryUsage() const { return m_memoryUsage;}
-
-    /** Select the signals which are emitted when the operation finishes.
-     * the Context::operationFinished() signal is always emitted as the last signal
-     * \sa Context::operationWatcher
-     */
-    void setOperationSignals(bool model, bool target, bool environment);
 	
     /** The Context operationWatcher can be used in other modules to start lengthy operations.
      * \code{.cpp}
@@ -202,7 +203,17 @@ public slots:
 signals:
     void busyChanged(bool isBusy);
     void projectFileChanged();
+    /** This signal is emitted after operation that causes the internal structure of the model to change,
+    * e.g. when a new model is opened, when parts of the model (metadata, nodes, elements) are added or removed etc.
+    * Emitting this signal will, among others, cause a reload and reinitialization of all data related to visualization - this can be a lengthy action!
+    * \sa Context::setOperationSignals
+    */
     void modelChanged();
+    /** This signal is emitted when the current model is changes, but its internal structure remains the same,
+    * namely when the coordinates of nodes change.
+    * \sa Context::setOperationSignals
+    */
+    void modelUpdated();
     void targetChanged();
     void envChanged();
     /** This signal is emitted when an operation is finished
@@ -217,6 +228,14 @@ signals:
     void visDataLoaded();
 
 private:
+    
+    /** Select the signals which are emitted when the operation finishes.
+    * Also disconnects all other signals that were previously associated with the operation watcher.
+    * the Context::operationFinished() signal is always emitted as the last signal
+    * \sa Context::operationWatcher
+    */
+    void setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment);
+
 //    FRIEND_TEST(common_test, read);
     friend void piper::logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
