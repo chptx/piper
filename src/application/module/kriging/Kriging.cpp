@@ -1021,7 +1021,7 @@ namespace piper {
         void Kriging::setOperationSignals(bool initModuleGUI)
         {
             if (initModuleGUI)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &Kriging::initModuleGUI);
+                connect(&Context::instance(), &Context::operationFinished, this, &Kriging::initModuleGUI);
         }
 
         void Kriging::initModuleGUI() {

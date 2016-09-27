@@ -88,17 +88,6 @@ public:
 
     unsigned int memoryUsage() const { return m_memoryUsage;}
 	
-    /** The Context operationWatcher can be used in other modules to start lengthy operations.
-     * \code{.cpp}
-     * Context::instance().setOperationSignals(false, false, false);
-     * Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
-     * \endcode
-     * \sa Context::setOperationSignals
-     * \sa Context::wrapClassMethodCall
-     * \sa Context::wrapFunctionCall
-     */
-    QFutureWatcher<void>& operationWatcher() { return m_operationWatcher; }
-
     QString const& logMessage() const {return m_logMessage;}
 
     /// @todo remove this when it is avaible in a standard qml module

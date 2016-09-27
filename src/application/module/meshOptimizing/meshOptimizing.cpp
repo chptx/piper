@@ -284,11 +284,11 @@ namespace piper {
         void MeshOptimizing::setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged)
         {
             if (model)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::modelChanged);
+                connect(&Context::instance(), &Context::operationFinished, this, &MeshOptimizing::modelChanged);
             if (qualityStatus)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::qualityStatusChanged);
+                connect(&Context::instance(), &Context::operationFinished, this, &MeshOptimizing::qualityStatusChanged);
             if (optimStatusChanged)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::optimStatusChanged);
+                connect(&Context::instance(), &Context::operationFinished, this, &MeshOptimizing::optimStatusChanged);
         }
         
         TableQualityModel* MeshOptimizing::getModel()  {

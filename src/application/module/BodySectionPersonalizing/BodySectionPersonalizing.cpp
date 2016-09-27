@@ -1542,7 +1542,7 @@ namespace piper {
 
         void BodySectionPersonalizing::setOperationSignals( bool moduleData) {
             if (moduleData)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::updateModuleGUI);
+                connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
         }
 
         void BodySectionPersonalizing::updateModuleGUI() {
