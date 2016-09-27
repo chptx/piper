@@ -71,6 +71,12 @@ public:
     VId& get_groupElement3D() { return groupElement3D; }
     VId& get_groupGroup() { return groupGroup; }
 
+    mutable bool isEnvelopValid;
+    mutable int numberClosePositiveSurface;
+    mutable int numberCloseNegativeSurface;
+    mutable bool hasInvertedElements;
+
+
 private:
 
 

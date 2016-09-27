@@ -103,8 +103,10 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
 
         // entities
         std::list<std::string> boneList;
+        std::list<std::string> skinList;
         std::list<std::string> otherEntityList;
         std::list<std::string> unknownEntityList;
+        std::list<std::string> envelopIssueEntityList;
         for(auto const& name_entity : model.metadata().entities()) {
             if (!anatomydb::exists(name_entity.first) || !anatomydb::isAnatomicalEntity(name_entity.first))
                 unknownEntityList.push_back(name_entity.first);
@@ -112,6 +114,8 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 entitiesId.insert(anatomydb::getEntityId(name_entity.first));
                 if (anatomydb::isEntitySubClassOf(name_entity.first, "Bone"))
                     boneList.push_back(name_entity.first);
+                else if (anatomydb::isEntitySubClassOf(name_entity.first, "Skin"))
+                    skinList.push_back(name_entity.first);
                 else
                     otherEntityList.push_back(name_entity.first);
             }
@@ -122,6 +126,14 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 out << QString::fromStdString(name) << ", ";
             out << endl;
         }
+        if (!skinList.empty()) {
+            out << INFO << "Entities - Skin (" << skinList.size() << "): ";
+            for (std::string const& name: skinList)
+                out << QString::fromStdString(name) << ", ";
+            out << endl;
+        }
+        else
+            out << WARNING << "No skin is defined in the model";
         if (!otherEntityList.empty()) {
             out << INFO << "Entities - Others (" << otherEntityList.size() << "): ";
             for (std::string const& name: otherEntityList)
@@ -133,6 +145,22 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             for (std::string entity : unknownEntityList )
                 out << QString::fromStdString(entity) << ", ";
             out << endl;
+        }
+
+        if (verbose) {
+            if (boneList.size() > 0) {
+                for (auto const& bone : boneList) {
+                    model.metadata().entity(bone).getEnvelopElements(model.fem());
+                    if (!model.metadata().entity(bone).isEnvelopValid)
+                        envelopIssueEntityList.push_back(bone);
+                }
+            }
+            if (!envelopIssueEntityList.empty()) {
+                out << WARNING << "Entities with envelop issue (" << envelopIssueEntityList.size() << "): ";
+                for (std::string entity : envelopIssueEntityList)
+                    out << QString::fromStdString(entity) << ", ";
+                out << endl;
+            }
         }
 
         // landmarks
@@ -278,7 +306,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 if (warningOccured)
                     out << endl;
                 warningOccured = false;
-                out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
+                out << QString::fromStdString( it->second.name()) << " (" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
                     QString::fromStdString(it->second.entity1()) << " - " <<
                     QString::fromStdString(it->second.entity2()) << "), ";
                 if (model.metadata().entities().find(it->second.entity1()) == model.metadata().entities().end()) {
@@ -344,10 +372,16 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         //hbm paremters
         out << INFO << "HBM Parameters (" << model.metadata().hbmParameters().size() << "): ";
         const Metadata::HbmParameterCont& params = model.metadata().hbmParameters();
+
         for (Metadata::HbmParameterCont::const_iterator it = params.begin(); it != params.end(); ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
         }
         out << endl;
+
+        // body sections
+        size_t nb_sections = Context::instance().project().bodysectionpersonalizer().getListBodySection().size();
+        size_t nb_dims = Context::instance().project().bodysectionpersonalizer().getListBodySectionDimension().size();
+        out << INFO << "Body section personalizer :" << " Number Body Sections: " << nb_sections << " | Number Body Dimensions: " << nb_dims << endl;;
 
         // FE model
         out << INFO << "FE model: " << endl;
@@ -364,7 +398,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             << " | groups: " << fem.getNbGroupGroups()
             << " |" << endl;
         if (fem.getNbFrames() > 0) {
-            out << "Nb of  frames: " << fem.getNbFrames()
+            out << "Nb frames: " << fem.getNbFrames()
             << " |" << endl;
         }
 
@@ -476,41 +510,5 @@ void Check::exportLandmarks(QUrl filename)
     std::size_t nb = Context::instance().project().model().exportLandmarks(filename.toLocalFile().toStdString());
     pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
 }
-
-//void Check::executeOctaveScript()
-//{
-//    Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Check::doExecuteOctaveScript));
-//}
-
-//void Check::doExecuteOctaveScript()
-//{
-//    //SETTING UP PARAMETERS (1st: script full path + name, followed by parameters between spaces, and be sure tu put strings between ' ' )
-//    QString inputScriptParams = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
-       
-//    //INIT and DECLARE octave QProcess
-//    OctaveProcess * oct = new OctaveProcess();
-
-//    //The input String will be automatically processed to call the script with evntual parameters
-//    //If the input string is not empty, the inputScript exists, the inputScript is an actual .m octave/matlab script
-//    if (oct->setInput(inputScriptParams))
-//    {
-//        //Set octave standard console output in a file
-//        oct->setOutput();
-//        //If the OctaveQProcess can be started, start it
-//        if (oct->canBeStarted())
-//        {
-//            oct->waitForFinished();     //Wait for him to finish task
-
-//            oct->isOutputFileCreated();//Make sure the output file is created + print exit file location
-             
-//            oct->close();               //Close Octave QProcess
-//       }
-//    }
-//    else
-//    {
-//        pInfo() << ERRORMSG << "OctaveQProcess: Operation aborted, the input string given to the OctaveProcess is not valid !";
-//        return;
-//    }
-//}
 
 }

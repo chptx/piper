@@ -811,7 +811,7 @@ namespace piper {
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
-        bool currentProjection = false; // type of projection currently used by the default renderer, false for perspective, true for parallel
+        bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering

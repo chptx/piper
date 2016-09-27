@@ -301,7 +301,7 @@ namespace piper {
             setOperationSignals(true, false, true); // TODO check signals to emit
 
             // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
-            Context::instance().performAsynchronousOperation(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().project().model()));
+            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()));
        }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
@@ -376,7 +376,7 @@ namespace piper {
                 setOperationSignals(true, true, true); // TODO check signals to emit
 
                 // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
-                Context::instance().performAsynchronousOperation(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().project().model()));
+                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doComputeQuality, this, &Context::instance().project().model()));
             }
             else
                 pInfo() << INFO << "No model loaded, quality not computed.";
@@ -473,7 +473,7 @@ namespace piper {
         }
         
         void MeshOptimizing::loadBaselineMeshFromFile(const QUrl& modelFile) {
-            Context::instance().performAsynchronousOperation(QtConcurrent::run(this, &MeshOptimizing::doLoadBaselineMeshFromFile, modelFile.toLocalFile().toStdString()));
+            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doLoadBaselineMeshFromFile, this, modelFile.toLocalFile().toStdString()));
 		}
 
         void MeshOptimizing::doLoadBaselineMeshFromFile(std::string const& modelFile) {
@@ -491,7 +491,7 @@ namespace piper {
 
 		void MeshOptimizing::smoothSurface(){
             if (Context::instance().hasModel())
-                Context::instance().performAsynchronousOperation(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
+                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()));
             else
                 pInfo() << INFO << "No model loaded, no smoothing performed.";
 		}
@@ -960,7 +960,7 @@ namespace piper {
             setOperationSignals(true, true, true); // TODO check signals to emit
 
             // TODO: check if exportQualityfile can throw an exception, if yes use Context::wrapClassMethodCall
-            Context::instance().performAsynchronousOperation(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
+            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::exportQualityfile, this, file.toLocalFile().toStdString()));
         }
 
 
@@ -968,8 +968,8 @@ namespace piper {
             //Check if a model has been loaded in the application
             if (Context::instance().hasModel())
             {
-                Context::instance().performAsynchronousOperation(QtConcurrent::run(this,
-                    &MeshOptimizing::doExportQualityFile, file.toLocalFile().toStdString(), indexMetricUsed));
+                Context::instance().performAsynchronousOperation(std::bind(
+                    &MeshOptimizing::doExportQualityFile, this, file.toLocalFile().toStdString(), indexMetricUsed));
             }
             else{
                 pInfo() << WARNING << QStringLiteral("No mesh loaded yet");

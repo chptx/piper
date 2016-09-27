@@ -449,8 +449,8 @@ namespace piper {
         RBP_active = false;
 
         parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor2D(RBP_Actor);
-        
-        Context::instance().performAsynchronousOperation(QtConcurrent::run(this, &vtkMousePickStylePIPER::doSelectByBox));
+
+        Context::instance().performAsynchronousOperation(std::bind(&vtkMousePickStylePIPER::doSelectByBox, this));
     }
 
     void vtkMousePickStylePIPER::doSelectByBox()
