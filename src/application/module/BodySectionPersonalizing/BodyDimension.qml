@@ -387,7 +387,7 @@ ModuleToolWindow
         standardButtons: StandardButton.Ok
     }
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 240)
+        adjustWindowSizeToContent(20, 260)
         setCurrentWindowSizeFixed()
     }
 }
