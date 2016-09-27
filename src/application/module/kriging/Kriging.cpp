@@ -399,7 +399,7 @@ namespace piper {
                 void(*loadCtrlPtSrcWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
                     = &Context::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
 
-                Context::instance().performAsynchronousOperation(QtConcurrent::run(loadCtrlPtSrcWrapper, this, &piper::kriging::Kriging::doLoadCtrlPtSrc, filename.toLocalFile().toStdString(), name.toStdString()));
+                Context::instance().performAsynchronousOperation(std::bind(loadCtrlPtSrcWrapper, this, &piper::kriging::Kriging::doLoadCtrlPtSrc, filename.toLocalFile().toStdString(), name.toStdString()));
             }
         }
 
@@ -459,7 +459,7 @@ namespace piper {
                 void(*loadTargetPointWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
                     = &Context::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
 
-                Context::instance().performAsynchronousOperation(QtConcurrent::run(loadTargetPointWrapper, this, &piper::kriging::Kriging::doLoadTargetPoint, filename.toLocalFile().toStdString(), name.toStdString()));
+                Context::instance().performAsynchronousOperation(std::bind(loadTargetPointWrapper, this, &piper::kriging::Kriging::doLoadTargetPoint, filename.toLocalFile().toStdString(), name.toStdString()));
             }
         }
 
@@ -863,7 +863,7 @@ namespace piper {
             setOperationSignals(false);
             void(*generatePreviewWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &Context::wrapClassMethodCall <piper::kriging::Kriging, void (piper::kriging::Kriging::*)()>;
-            Context::instance().performAsynchronousOperation(QtConcurrent::run(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview));
+            Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview));
         }
 
         void Kriging::doGeneratePreview() {
@@ -981,7 +981,7 @@ namespace piper {
             setOperationSignals(true);
             void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &Context::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
-            Context::instance().performAsynchronousOperation(QtConcurrent::run(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
+            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
         }
 
 
