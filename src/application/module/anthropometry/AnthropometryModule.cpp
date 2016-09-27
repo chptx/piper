@@ -25,35 +25,6 @@ using namespace std;
             : m_testOctaveComputeResult(0)
         {}
 
-        void AnthropometryModule::testOctaveCompute(QString a, QString b)
-        {   
-            QFileInfo inputFromUserCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv");//tempDirectoryPath() + "/anthropoPersoUserInput.csv";
-            if (inputFromUserCsv.exists())
-            {
-                //a = inputFromUserCsv.filePath();
-            }
-            //QFileInfo inputFromUserCsv(QString path(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv"));
-            pInfo() << START << "testOctaveCompute";
-            OctaveProcess & op = Context::instance().octaveProcess();
-            op.setMatlabCompatibleMode(false);
-            op.setScriptPath("/AnthropoPerso/script/test_octave_script_02.m");
-            QString outputFilePath = QString::fromStdString(tempDirectoryPath("anthropometry", true)) + "/testOctaveCompute.dat";
-            op.setScriptArguments(QStringList() << outputFilePath << a << b);
-            try {
-                op.executeScript();
-            }
-            catch (std::exception const& e) {
-                pCritical() << e.what();
-                return;
-            }
-            QFile outputFile(outputFilePath);
-            outputFile.open(QIODevice::ReadOnly | QIODevice::Text);
-            QTextStream(&outputFile) >> m_testOctaveComputeResult;
-            emit testOctaveComputeResultChanged(m_testOctaveComputeResult);
-            pInfo() << DONE;
-        }
-
-
         QList<QVariant> AnthropometryModule::getDataBaseMemberList(int index)
         {
             //The user selected ANSUR Database
@@ -126,9 +97,37 @@ using namespace std;
 
             }
             myfile.close();
-
-            //testOctaveCompute((QString)j, (QString)b);
+            //generateTargetFileFromCsvFile();
         }
- 
-    
+        
+        void AnthropometryModule::generateTargetFileFromCsvFile()
+        {
+            QFileInfo inputFromUserCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv");
+            if (inputFromUserCsv.exists())
+            {
+                pInfo() << START << "generateTargetFileFromCsvFile starting...";
+                OctaveProcess & op = Context::instance().octaveProcess();
+                op.setMatlabCompatibleMode(false);
+                op.setScriptPath("/AnthropoPerso/script/loadAnthropoInputCSV.m");
+
+                QString outputFilePath = QString::fromStdString(tempDirectoryPath("anthropometry", true)) + "/testOctaveCompute.dat";
+                op.setScriptArguments(QStringList() << outputFilePath << inputFromUserCsv.filePath());
+                try {
+                    op.executeScript();
+                }
+                catch (std::exception const& e) {
+                    pCritical() << e.what();
+                    return;
+                }
+                QFile outputFile(outputFilePath);
+                outputFile.open(QIODevice::ReadOnly | QIODevice::Text);
+                QTextStream(&outputFile) >> m_testOctaveComputeResult;
+                emit testOctaveComputeResultChanged(m_testOctaveComputeResult);
+            }
+            else{
+                pWarning()  << "The input file wasn't found ...";
+            }            
+            pInfo() << DONE;
+        }
+
 }
