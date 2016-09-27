@@ -94,7 +94,15 @@ namespace piper {
             explicit Element2D(const Id& nid);
             virtual ~Element2D() {}
 
-			static bool checkFreeEdge( std::vector<ElemDef>& elem2d);
+            /*!
+            *  \brief define if a \a vecElemDef forms a closed surfaces. check if each edge is shared only by two 2D elements.
+            * It can not detect if it forms one or several closed surfaces
+            *
+            *  \param elem2d: vector of \a ElemDef
+            *  \return true if \a vecElemDef forms a closed surface
+            */
+            static bool checkClosedSurface(std::vector<ElemDef>& elem2d, const FEModel& femodel, int& numberClosePositiveSurface, int& numberCloseNegativeSurface, bool& hasInvertedElements);
+            static double computeVolume(std::vector<ElemDef>const& elem2d, const FEModel& femodel);
 			void setElemDef( const ElemDef& elemdef);
             void set( const ElemDef& elemdef) {setElemDef( elemdef);}
 
@@ -157,7 +165,19 @@ namespace piper {
 				return std::is_permutation(e1.begin(), e1.end(), e2.begin());
 		}
 
-		struct OrderElemDef {
+        struct ComparatorEdgeElem {
+            inline bool operator () (const ElemDef& e1, const ElemDef& e2) {
+                if (std::is_permutation(e1.begin(), e1.end(), e2.begin()))
+                    return false;
+                else {
+                    auto it1 = std::min_element(e1.begin(), e1.end());
+                    auto it2 = std::min_element(e2.begin(), e2.end());
+                    return *it1 < *it2;
+                }
+            }
+        };
+
+        struct OrderElemDef {
 			inline bool operator () (const ElemDef& e1, const ElemDef& e2) {
 				if (e1.size() == e2.size() &&
 					std::is_permutation(e1.begin(), e1.end(), e2.begin()))
