@@ -367,7 +367,12 @@ ModuleToolWindow {
                                     onClicked:{
                                         processClickedItem(row+1)
 
+
                                     }
+//                                    onCurrentRowChanged: {
+//                                        //if(useTargetSwitch.checked==true && targetComboBox.currentText == "Landmark Target")
+
+//                                    }
                                 }
 
 
@@ -621,39 +626,52 @@ ModuleToolWindow {
                                         property double min_angle
                                         property double max_angle
                                         onClicked: {
-                                              switch(joint){
+
+                                                switch(joint){
                                                     case 1: {
-                                                        messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the knee joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        messageDialog.text =  "\nAt the knee joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(useTargetSwitch.checked==true)
+                                                            messageDialog.text += "\nAngle computed =  "+angleComputed
                                                         if(angle<min_angle || angle>max_angle)
                                                             messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                                                         break
                                                     }
                                                     case 2:{
-                                                        messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the ankle joint the angle between the tibia and the foot is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        messageDialog.text = "\nAt the ankle joint the angle between the tibia and the foot is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(useTargetSwitch.checked==true)
+                                                            messageDialog.text += "\nAngle computed =  "+angleComputed
                                                         if(angle<min_angle || angle>max_angle)
                                                             messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                                                         break
                                                     }
                                                     case 3:{
-                                                        messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the hip joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        messageDialog.text =  "\nAt the hip joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(useTargetSwitch.checked==true)
+                                                            messageDialog.text += "\nAngle computed =  "+angleComputed
                                                         if(angle<min_angle || angle>max_angle)
                                                             messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                                                         break
                                                     }
                                                     case 4:{
-                                                       messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the neck the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                                                        if(angle<min_angle || angle>max_angle)
+                                                       messageDialog.text =  "\nAt the neck the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(useTargetSwitch.checked==true)
+                                                            messageDialog.text += "\nAngle computed =  "+angleComputed
+                                                       if(angle<min_angle || angle>max_angle)
                                                             messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                                                         break
                                                     }
                                                     case 5:{
-                                                       messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the elbow joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                                                        if(angle<min_angle || angle>max_angle)
+                                                       messageDialog.text =  "\nAt the elbow joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(useTargetSwitch.checked==true)
+                                                            messageDialog.text += "\nAngle computed =  "+angleComputed
+                                                       if(angle<min_angle || angle>max_angle)
                                                             messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                                                         break
                                                     }
                                                     case 6:{
-                                                        messageDialog.text =  "Angle computed =  "+angleComputed+"\nAt the wrist joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        messageDialog.text =  "\nAt the wrist joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+                                                        if(useTargetSwitch.checked==true)
+                                                            messageDialog.text += "\nAngle computed =  "+angleComputed
                                                         if(angle<min_angle || angle>max_angle)
                                                             messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                                                         break
