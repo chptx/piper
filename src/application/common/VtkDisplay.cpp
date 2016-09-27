@@ -105,15 +105,19 @@ namespace piper {
 
 	void VtkDisplay::Refresh(bool resetCam)
 	{
-        this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
-        setupScene(); // make sure that the correct actors are loaded
-        rw->scenePickerUpToDate = false;
-		rw->Render();
+        if (rw && isInitialized)
+        {
+            this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
+            setupScene(); // make sure that the correct actors are loaded
+            rw->scenePickerUpToDate = false;
+            rw->Render();
+        }
 	}
 
     void VtkDisplay::Render()
     {
-        rw->Render();
+        if (rw && isInitialized)
+            rw->Render();
     }
 
     void VtkDisplay::RemoveActor(std::string const& name)

@@ -394,12 +394,13 @@ namespace piper {
 
         void Kriging::loadCtrlPtSrc(QUrl filename, QString const& name){
             if (filename.toLocalFile().toStdString().size() > 0) {
-                Context::instance().setOperationSignals(false, false, false);
                 setOperationSignals(true);
                 void(*loadCtrlPtSrcWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
                     = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
 
-                Context::instance().performAsynchronousOperation(std::bind(loadCtrlPtSrcWrapper, this, &piper::kriging::Kriging::doLoadCtrlPtSrc, filename.toLocalFile().toStdString(), name.toStdString()));
+                Context::instance().performAsynchronousOperation(std::bind(loadCtrlPtSrcWrapper, this,
+                    &piper::kriging::Kriging::doLoadCtrlPtSrc, filename.toLocalFile().toStdString(), name.toStdString()),
+                    false, false, false, false);
             }
         }
 
@@ -454,12 +455,13 @@ namespace piper {
 
         void  Kriging::loadTargetPoint(QUrl filename, QString const& name){
             if (filename.toLocalFile().toStdString().size() > 0) {
-                Context::instance().setOperationSignals(false, false, false);
                 setOperationSignals(true);
                 void(*loadTargetPointWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
                     = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
 
-                Context::instance().performAsynchronousOperation(std::bind(loadTargetPointWrapper, this, &piper::kriging::Kriging::doLoadTargetPoint, filename.toLocalFile().toStdString(), name.toStdString()));
+                Context::instance().performAsynchronousOperation(std::bind(loadTargetPointWrapper,
+                    this, &piper::kriging::Kriging::doLoadTargetPoint, filename.toLocalFile().toStdString(), name.toStdString()),
+                    false, false, false, false);
             }
         }
 
@@ -859,11 +861,11 @@ namespace piper {
         }
 
         void Kriging::generatePreview() {
-            Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(false);
             void(*generatePreviewWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &piper::wrapClassMethodCall <piper::kriging::Kriging, void (piper::kriging::Kriging::*)()>;
-            Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview));
+            Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview),
+                false, false, false, false);
         }
 
         void Kriging::doGeneratePreview() {
@@ -977,11 +979,11 @@ namespace piper {
 
 
         void Kriging::krige() {
-            Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(true);
             void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
-            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
+            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::kriging::Kriging::doKrige),
+                false, false, false, false);
         }
 
 
@@ -1019,7 +1021,7 @@ namespace piper {
         void Kriging::setOperationSignals(bool initModuleGUI)
         {
             if (initModuleGUI)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &Kriging::initModuleGUI);
+                connect(&Context::instance(), &Context::operationFinished, this, &Kriging::initModuleGUI);
         }
 
         void Kriging::initModuleGUI() {

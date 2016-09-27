@@ -1,6 +1,7 @@
 #include "Check.h"
 
 #include <set>
+#include <functional>
 
 #include <QDebug>
 #include <QString>
@@ -49,11 +50,11 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 {
     if (!m_isDirty) return;
     Context & context = Context::instance();
-    context.setOperationSignals(false, false, false);
     void (*doCheckWrapper)(piper::Check*, void (Check::*)(bool, bool), bool, bool)
             = &piper::wrapClassMethodCall<piper::Check, void (piper::Check::*)(bool, bool), bool, bool>;
-
-    context.operationWatcher().setFuture(QtConcurrent::run(doCheckWrapper, this, &Check::doCheck, anatomicalFrameOption, verbose));
+    Context::instance().performAsynchronousOperation(std::bind(doCheckWrapper, this,
+                    &Check::doCheck, anatomicalFrameOption, verbose),
+                    false, false, false, false);
 }
 
 void Check::doCheck(bool anatomicalFrameOption, bool verbose)
