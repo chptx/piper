@@ -1,3 +1,16 @@
+#ifndef PIPER_SPINEPREDICTOR_H
+#define PIPER_SPINEPREDICTOR_H
+
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -10,7 +23,7 @@ class OctaveProcess;
  *
  * \author Thomas Lemaire \date 2016
  */
-class SpinePredictor : public QObject {
+class PIPERCOMMON_EXPORT SpinePredictor : public QObject {
     Q_OBJECT
 
 public:
@@ -36,3 +49,5 @@ public:
 };
 
 }
+
+#endif // PIPER_SPINEPREDICTOR_H
