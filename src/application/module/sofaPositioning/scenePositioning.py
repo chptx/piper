@@ -243,7 +243,6 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 dofValue[index]=dofs[index]
             target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
             piper.sofa.project().target().add(target)
-            piper.app.logDebug("FrameToFrame: {0} - {1}".format(name, dofValue))
             nbSavedTargets += 1
         piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 
