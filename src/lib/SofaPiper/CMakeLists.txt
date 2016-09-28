@@ -22,8 +22,8 @@ set(HEADER_FILES
     PiperExporter.inl
 #    PiperVisualModelImpl.h
 #    PiperOglModel.h
-    meshQualityMapping/ScaledJacobianMapping.h
-    meshQualityMapping/ScaledJacobianMapping.inl
+#    meshQualityMapping/ScaledJacobianMapping.h
+#    meshQualityMapping/ScaledJacobianMapping.inl
     visu/DataDisplayTopo.h
     MeshPiper.h
     generateRigid.h
@@ -36,7 +36,7 @@ set(SOURCE_FILES
     PiperExporter.cpp
 #    PiperVisualModelImpl.cpp
 #    PiperOglModel.cpp
-    meshQualityMapping/ScaledJacobianMapping.cpp
+#    meshQualityMapping/ScaledJacobianMapping.cpp
     visu/DataDisplayTopo.cpp
     MeshPiper.cpp
     generateRigid.cpp
