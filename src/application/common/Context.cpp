@@ -73,9 +73,27 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool target, bool environment)
     {
-        setOperationSignals(modelChanged, modelUpdated, target, environment);
-        m_display.PrepareRenderBlockingAction(m_operationWatcher);
-        m_operationWatcher.setFuture(QtConcurrent::run(operation));
+        m_opWatcherLock.lock();
+        if (m_operationWatcher.future().isRunning())
+        {
+            m_opWatcherLock.unlock();
+            qDebug() << WARNING << "QOperationWatcher already has a task, the new task will be now handled sequentially."
+                << "If this task is being invoked from the currently running task, consider refactoring your code to avoid this."
+                << "Do not attempt to run multiple tasks in parallel - it is very likely data will become corrupted and PIPER will crash if you do.";
+            operation();
+            if (modelChanged) emit this->modelChanged();
+            if (modelUpdated) emit this->modelUpdated();
+            if (target) emit this->targetChanged();
+            if (environment) emit this->envChanged();
+            qDebug() << WARNING << "Sequential task done.";
+        }
+        else
+        {
+            setOperationSignals(modelChanged, modelUpdated, target, environment);
+            m_display.PrepareRenderBlockingAction(m_operationWatcher);
+            m_operationWatcher.setFuture(QtConcurrent::run(operation));
+            m_opWatcherLock.unlock();
+        }
     }
 
     Context::Context()
@@ -405,9 +423,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             loadGenericMetadatas = loadGenericMetadatas &&
                 (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size());
 
-
-            m_operationWatcher.waitForFinished();
-            m_operationWatcher.finished(); // without this, the signals bound to onOperationFinished are not send on Windows...which is quite strange
             performAsynchronousOperation(std::bind(&Context::doLoadDataIntoDisplay, this, loadFullMesh, loadEntities, loadLandmarks, loadGenericMetadatas),
                 false, false, false, false);
         }

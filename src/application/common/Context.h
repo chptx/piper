@@ -11,6 +11,9 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
+
+#include <mutex>
+
 #include <QObject>
 #include <QList>
 #include <QUrl>
@@ -235,6 +238,7 @@ private:
 //    Context& operator=(Context const&) { } //must return a value
 
     QFutureWatcher<void> m_operationWatcher; ///< object to monitor operations worker thread
+    std::mutex m_opWatcherLock;
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     // boolean: true if current operation are related to open/save project operations
