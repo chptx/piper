@@ -74,49 +74,26 @@ GroupBox
         id: loadHistoryMeshAction
         enabled : !context.isBusy && context.hasModel
         text : qsTr("Choose the baseline model from current Model History")
-        onTriggered :
-        {
-            loadHistoryDialog.loadList()
-            console.log("list loaded")
-            loadHistoryDialog.open()
-        }
+        onTriggered : loadHistoryDialog.open()
     }
     Dialog
     {
         id: loadHistoryDialog
         title : qsTr("Choose baseline Model History")
         standardButtons: StandardButton.Ok | StandardButton.Cancel
-        ListModel
-        {
-            id:listModel
-        }
         TableView
         {
             anchors.right: parent.right
             anchors.left : parent.left
             id: tableView
             selectionMode : SelectionMode.SingleSelection
-            model: listModel
+            model: context.historylist
             TableViewColumn
             {
                 title: "Model History"
                 role : "role"
             }
         }
-        function loadList()
-        {
-            tableView.selection.clear()
-            listModel.clear()
-            var historyList = context.getHistoryList();
-            var len = historyList.length;
-            for (var i = 0; i < len; i++)
-            {
-                listModel.append({role: historyList[i]});
-            }
-        }
-        onAccepted : 
-        {
-            tableView.selection.forEach(function(rowIndex) { myMeshoptimizing.loadBaselineMeshFromHistory(listModel.get(rowIndex).role)  }) 
-        }
+        onAccepted : tableView.selection.forEach(function(rowIndex) { myMeshoptimizing.loadBaselineMeshFromHistory(tableView.model[rowIndex]) })
     }
 }
