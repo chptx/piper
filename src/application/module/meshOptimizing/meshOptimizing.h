@@ -259,7 +259,7 @@ public slots:
     /// <param name="historyNodeName">The name of the context Model History "nod" that should be used as a baseline.</param>
     void loadBaselineMeshFromHistory(const QString historyNodeName);
 	void smoothSurface();
-	void resetQualityStatus();
+    void resetQualityAndOptimStatus();
 
     void exportQuality(const QUrl& file);
 

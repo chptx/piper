@@ -233,7 +233,10 @@ namespace piper {
             m_option[QUALITY_OPT::ElementMeaRation] = true;
             m_option[QUALITY_OPT::evaluatedBone] = true;
             reset();
+            // when model changes, reset the whole optimizer
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
+            // when model is updated, only invalidate quality of all metrics
+            connect(&Context::instance(), &Context::modelUpdated, this, &MeshOptimizing::resetQualityAndOptimStatus);
 
             isOrigModelLoaded = false;
         }
@@ -282,6 +285,7 @@ namespace piper {
 
         void MeshOptimizing::setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged)
         {
+            disconnect(&Context::instance(), &Context::operationFinished, 0 ,0);
             if (model)
                 connect(&Context::instance(), &Context::operationFinished, this, &MeshOptimizing::modelChanged);
             if (qualityStatus)
@@ -295,7 +299,7 @@ namespace piper {
         }
 
         void MeshOptimizing::optimMesh() {
-            setOperationSignals(true, false, true); // TODO check signals to emit
+            setOperationSignals(true, true, true); // TODO check signals to emit
 
             // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
             Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()),
@@ -485,8 +489,11 @@ namespace piper {
 		void MeshOptimizing::smoothSurface()
         {
             if (Context::instance().hasModel())
+            {
+                setOperationSignals(false, true, false);
                 Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()),
                     false, true, false, false);
+            }
             else
                 pInfo() << INFO << "No model loaded, no smoothing performed.";
 		}
@@ -754,8 +761,13 @@ namespace piper {
             setMetric(m_metric);
         }
 
-		void MeshOptimizing::resetQualityStatus() {
-			myoptimizer->setIsQualityComputed(false);
+		void MeshOptimizing::resetQualityAndOptimStatus() {
+            m_optimizerManager.getOptimizer(METRIC_TYPE::MESQUITE)->setIsQualityComputed(false);
+            m_optimizerManager.getOptimizer(METRIC_TYPE::CREASEDET)->setIsQualityComputed(false);
+            m_optimizerManager.getOptimizer(METRIC_TYPE::SURFSMOOTH)->setIsQualityComputed(false);
+            m_optimizerManager.getOptimizer(METRIC_TYPE::MESQUITE)->setOptimized(false);
+            m_optimizerManager.getOptimizer(METRIC_TYPE::CREASEDET)->setOptimized(false);
+            m_optimizerManager.getOptimizer(METRIC_TYPE::SURFSMOOTH)->setOptimized(false);
 		}
 
         double MeshOptimizing::getMaxMetricValue(QString const& metric) const{
