@@ -240,7 +240,7 @@ namespace piper {
         void Kriging::InitModuleData() {
             setOperationSignals(true);
             void(*initModuleDataWrapper)(piper::kriging::Kriging*, void (Kriging::*)())
-                = &Context::wrapClassMethodCall<Kriging, void (Kriging::*)()>;
+                = &piper::wrapClassMethodCall<Kriging, void (Kriging::*)()>;
 
             Context::instance().performAsynchronousOperation(std::bind(initModuleDataWrapper,
                 this, &piper::kriging::Kriging::doInitModuleData),
@@ -525,7 +525,7 @@ namespace piper {
         void Kriging::setResultinHistory(QString const& historyName) {
             setOperationSignals(true);
             void(*setResultinHistoryWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
-                = &Context::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& >;
+                = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& >;
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::kriging::Kriging::doSetResultinHistory, historyName.toStdString()),
