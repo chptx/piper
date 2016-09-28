@@ -11,6 +11,10 @@ ModuleToolWindow {
     id: root
     title: "Display"
 
+    function setLandmarkVisible(visible) {
+        landmarkItem.checked = visible;
+    }
+
     Component.onCompleted: setCurrentWindowSizeFixed()
 
     ColumnLayout {
@@ -63,9 +67,10 @@ ModuleToolWindow {
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
                 }
                 CheckBox {
+                    id: landmarkItem
                     text: "Landmarks"
                     checked: false
-                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowLandmarks", checked)
+                    onCheckedChanged: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowLandmarks", checked)
                 }
 
             }

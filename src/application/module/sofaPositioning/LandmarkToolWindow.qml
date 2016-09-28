@@ -34,6 +34,7 @@ ModuleToolWindow {
             currentLandmarkCtrlpName="";
             if (checked)
                 SofaApplication.interactorComponent = selectLandmarkCtrlp;
+            visualizationToolWindow.setLandmarkVisible(checked);
         }
     }
 
