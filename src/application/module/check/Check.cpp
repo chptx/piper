@@ -133,7 +133,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             out << endl;
         }
         else
-            out << WARNING << "No skin is defined in the model";
+            out << WARNING << "No skin is defined in the model" << endl;
         if (!otherEntityList.empty()) {
             out << INFO << "Entities - Others (" << otherEntityList.size() << "): ";
             for (std::string const& name: otherEntityList)
