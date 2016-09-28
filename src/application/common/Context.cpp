@@ -77,9 +77,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (m_operationWatcher.future().isRunning())
         {
             m_opWatcherLock.unlock();
-            qDebug() << WARNING << "QOperationWatcher already has a task, the new task will be now handled sequentially."
-                << "If this task is being invoked from the currently running task, consider refactoring your code to avoid this."
-                << "Do not attempt to run multiple tasks in parallel - it is very likely data will become corrupted and PIPER will crash if you do.";
+            qDebug() << WARNING << "operationWatcher already has a task, the new task will be now handled sequentially."
+                << "If this task is being invoked by the task currently observed by the operationWatcher, it will run within that \"parent\" task's thread, but consider refactoring your code to avoid this anyway."
+                << "But if this task is being invoked from a completely different, parallel thread, it is very likely it will cause data corruption and crashes - refactor your code if that is the case.";
             operation();
             if (modelChanged) emit this->modelChanged();
             if (modelUpdated) emit this->modelUpdated();
