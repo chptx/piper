@@ -739,17 +739,21 @@ namespace piper {
 				entity1 = element->FirstChildElement("entity_contact_1")->Attribute("name");
                 vector<vector<IdKey>> tmpidkey;
                 vector<string> tmpkey;
-                keywordParseXml(element->FirstChildElement("entity_contact_1")->FirstChildElement("setGroup")->FirstChildElement("keyword"), tmpkey, tmpidkey);
-                key1 = tmpkey[0];
-                id1 = tmpidkey[0][0];
-                tmpidkey.clear();
-                tmpkey.clear();
+                if (nullptr != element->FirstChildElement("entity_contact_1")->FirstChildElement("setGroup")) {
+                    keywordParseXml(element->FirstChildElement("entity_contact_1")->FirstChildElement("setGroup")->FirstChildElement("keyword"), tmpkey, tmpidkey);
+                    key1 = tmpkey[0];
+                    id1 = tmpidkey[0][0];
+                    tmpidkey.clear();
+                    tmpkey.clear();
+                }
 				entity2 = element->FirstChildElement("entity_contact_2")->Attribute("name");
-                keywordParseXml(element->FirstChildElement("entity_contact_2")->FirstChildElement("setGroup")->FirstChildElement("keyword"), tmpkey, tmpidkey);
-                key2 = tmpkey[0];
-                id2 = tmpidkey[0][0];
-                tmpidkey.clear();
-                tmpkey.clear();
+                if (nullptr != element->FirstChildElement("entity_contact_2")->FirstChildElement("setGroup")) {
+                    keywordParseXml(element->FirstChildElement("entity_contact_2")->FirstChildElement("setGroup")->FirstChildElement("keyword"), tmpkey, tmpidkey);
+                    key2 = tmpkey[0];
+                    id2 = tmpidkey[0][0];
+                    tmpidkey.clear();
+                    tmpkey.clear();
+                }
                 return true;
 			}
 
@@ -764,9 +768,13 @@ namespace piper {
                 GroupNodePtr cur = femodel->get<GroupNode>(key1, id1);
                 if (cur != nullptr)
                     newContact.setEntity1(entity1, cur->getId());
+                else
+                    newContact.setEntity1(entity1);
                 cur = femodel->get<GroupNode>(key2, id2);
                 if (cur != nullptr)
                     newContact.setEntity2(entity2, cur->getId());
+                else
+                    newContact.setEntity2(entity2);
 				metadata.addContact(newContact);
 			}
 

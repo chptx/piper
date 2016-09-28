@@ -83,6 +83,27 @@ INSERT INTO fromBibliography(entity, fromBibliography) SELECT entity.id,(SELECT 
     FROM entity_mycf, entity WHERE entity_mycf.name=entity.name;
 DROP TABLE entity_mycf;
 
+-- populate database - entity.csv
+.import entity_user.csv entity_user
+INSERT INTO entity(name,description) SELECT name,description FROM entity_user;
+INSERT INTO entity(name) SELECT synonym FROM entity_user
+    WHERE NOT entity_user.synonym="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM entity_user,entity
+    WHERE NOT entity_user.synonym="" AND entity_user.synonym=entity.name;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM entity_user, entity, entity AS subClassOf
+    WHERE NOT entity_user.subClassOf_01=""
+        AND entity_user.name=entity.name AND entity_user.subClassOf_01=subClassOf.name;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM entity_user, entity, entity AS subClassOf
+    WHERE NOT entity_user.subClassOf_02=""
+        AND entity_user.name=entity.name AND entity_user.subClassOf_02=subClassOf.name;
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM entity_user, entity, entity AS partOf
+    WHERE NOT partOf=""
+        AND entity_user.name=entity.name AND entity_user.partOf=partOf.name;
+DROP TABLE entity_user;
+
 -- populate database - regions.csv  -- Addition of the anatomical regions
 .import regions.csv regions
 INSERT INTO entity(name,description) SELECT name,description FROM regions;

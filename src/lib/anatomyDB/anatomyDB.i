@@ -59,9 +59,12 @@ bool exists(std::string const& name);
 bool isBone(std::string const& name);
 bool isSkin(std::string const& name);
 bool isLandmark(std::string const& name);
+bool isEntitySubClassOf(std::string const& name, std::string const& className);
+bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive=false);
 
 std::vector<std::string> getSubClassOfList(std::string const& className);
 std::vector<std::string> getParentClassList(std::string const& name);
+std::vector<std::string> getPartOfList(std::string const& name);
 std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSynonymList(std::string const& name, bool omitReferenceName=false);

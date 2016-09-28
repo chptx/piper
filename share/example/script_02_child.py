@@ -1,5 +1,4 @@
-# to run the script
-# piper --batch script_01.py
+# to run the script piper --batch script_01.py
 
 import os.path
 import math
@@ -8,13 +7,12 @@ import piper.app
 import piper.hbm
 
 project = piper.app.Project()
-
 # your path to the child model
 childModelPath = "/local/piper/model/LBMC_6YO_Ref_Model_v1.1"
-
-#project.importModel("Formatrules_LSDyna_Fixed.pfr", os.path.join(childModelPath, "LBMC6YO_description_LSDyna.pmr"), os.path.join(childModelPath, "LBMC.dyn"), piper.hbm.Length_mm);
-
-project.read("/local/piper/model/test/child/child_04_small.ppj")
+project.importModel("Formatrules_LSDyna_Fixed.pfr", 
+                    os.path.join(childModelPath, "LBMC6YO_description_LSDyna.pmr"), 
+                    os.path.join(childModelPath, "LBMC.dyn"), 
+                    piper.hbm.Length_mm);
 
 project.moduleParameter().setInt("PhysPosi","autoStopNbIterationMax", 500)
 project.moduleParameter().setFloat("PhysPosi", "autoStopVelocity", 1e-7)

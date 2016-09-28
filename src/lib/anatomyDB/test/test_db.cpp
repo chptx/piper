@@ -137,6 +137,17 @@ TEST(AnatomyDB_test, getSubClassOfFromBibliographyList) {
     EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "RMEDEPIC")!=entityList.end() );
 }
 
+TEST(AnatomyDB_test, isEntityPartOf) {
+    EXPECT_TRUE(anatomydb::isEntityPartOf("Left_hip_bone","Pelvic_skeleton"));
+    EXPECT_TRUE(anatomydb::isEntityPartOf("C4","Spine"));
+    EXPECT_TRUE(anatomydb::isEntityPartOf("Axis","Spine"));
+    EXPECT_TRUE(anatomydb::isEntityPartOf("Fifth_cervical_vertebra","Spine"));
+    EXPECT_FALSE(anatomydb::isEntityPartOf("C4","Pelvic_skeleton"));
+    EXPECT_TRUE(anatomydb::isEntityPartOf("C4_frame", "C4"));
+    EXPECT_FALSE(anatomydb::isEntityPartOf("C4_frame", "Spine"));
+    EXPECT_TRUE(anatomydb::isEntityPartOf("C4_frame", "Spine", true));
+}
+
 TEST(AnatomyDB_test, getParentClassList) {
     std::vector<std::string> parentClassList = anatomydb::getParentClassList("Left_hip_bone");
     EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Bone")!=parentClassList.end() );
@@ -145,6 +156,13 @@ TEST(AnatomyDB_test, getParentClassList) {
 
 TEST(AnatomyDB_test, getPartOfList) {
     std::vector<std::string> partOfList;
+    // result of any class
+    partOfList = anatomydb::getPartOfList("Atlas");
+    EXPECT_EQ(4, partOfList.size());
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Neck")!=partOfList.end() ); // region
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Vertebral_column")!=partOfList.end() ); // bone
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Atlanto-axial_joint")!=partOfList.end() ); // joint
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Atlanto-occipital_joint")!=partOfList.end() ); // joint
     // test with bone
     partOfList = anatomydb::getPartOfList("Right_hip_bone", "Bone");
     EXPECT_EQ(1, partOfList.size());

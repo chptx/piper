@@ -229,7 +229,6 @@ namespace piper {
         
 		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::MESQUITE), hbm_orig()
         {
-
             m_option[QUALITY_OPT::ElementInverted] = true;
             m_option[QUALITY_OPT::ElementMeaRation] = true;
             m_option[QUALITY_OPT::evaluatedBone] = true;
@@ -285,11 +284,11 @@ namespace piper {
         void MeshOptimizing::setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged)
         {
             if (model)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::modelChanged);
+                connect(&Context::instance(), &Context::operationFinished, this, &MeshOptimizing::modelChanged);
             if (qualityStatus)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::qualityStatusChanged);
+                connect(&Context::instance(), &Context::operationFinished, this, &MeshOptimizing::qualityStatusChanged);
             if (optimStatusChanged)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::optimStatusChanged);
+                connect(&Context::instance(), &Context::operationFinished, this, &MeshOptimizing::optimStatusChanged);
         }
         
         TableQualityModel* MeshOptimizing::getModel()  {
@@ -297,11 +296,11 @@ namespace piper {
         }
 
         void MeshOptimizing::optimMesh() {
-            Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(true, false, true); // TODO check signals to emit
 
             // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
-            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()));
+            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()),
+                false, true, false, false);
        }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
@@ -358,10 +357,6 @@ namespace piper {
                         (*it)->setAfter(tmpafter);
                     }
                 }
-
-                disconnect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
-                Context::instance().modelChanged(); // signal to notify model history to be updated
-                connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
             }
             pInfo() << DONE;
         }
@@ -372,11 +367,11 @@ namespace piper {
                 // clear the table and update view
                 m_tablemodel->clear();
                 modelChanged(); // TODO not sure about this signal, should it be sent *before* doComputeQuality() ?
-                Context::instance().setOperationSignals(false, false, false);
                 setOperationSignals(true, true, true); // TODO check signals to emit
 
                 // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
-                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doComputeQuality, this, &Context::instance().project().model()));
+                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doComputeQuality, this, &Context::instance().project().model()),
+                    false, false, false, false);
             }
             else
                 pInfo() << INFO << "No model loaded, quality not computed.";
@@ -384,8 +379,6 @@ namespace piper {
 
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
             pInfo() << START << "Compute quality..." ;
-			// make sure vtk rep is up to date - it would be better if this did not have to be called here, but instead right after whatever deformation modified the nodes
-			hbm->fem().updateVTKRepresentation();
             if (!myoptimizer->isQualityComputed()) {
                 myoptimizer->initialize(hbm->fem());
                 myoptimizer->setQualityUseBaselineModel(qualityUseBaseline);
@@ -469,11 +462,12 @@ namespace piper {
                     pInfo() << WARNING << "The specified history name does not exist.";
             }
             else
-                pInfo() << WARNING << "No current model loaded, cannot load history model."; // should never happen...
+                pInfo() << WARNING << "No current model loaded, cannot load history model."; // should never happen because the GUI that invokes this method is disabled if no model is loaded
         }
         
         void MeshOptimizing::loadBaselineMeshFromFile(const QUrl& modelFile) {
-            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doLoadBaselineMeshFromFile, this, modelFile.toLocalFile().toStdString()));
+            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doLoadBaselineMeshFromFile, this, modelFile.toLocalFile().toStdString()),
+                false, false, false, false);
 		}
 
         void MeshOptimizing::doLoadBaselineMeshFromFile(std::string const& modelFile) {
@@ -489,9 +483,11 @@ namespace piper {
             pInfo() << DONE;
 		}
 
-		void MeshOptimizing::smoothSurface(){
+		void MeshOptimizing::smoothSurface()
+        {
             if (Context::instance().hasModel())
-                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()));
+                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()),
+                    false, true, false, false);
             else
                 pInfo() << INFO << "No model loaded, no smoothing performed.";
 		}
@@ -609,16 +605,9 @@ namespace piper {
                         m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes, referencePoints);
                 }
             }
-            if (success)
-            {
-                pInfo() << DONE;
-                Context::instance().modelChanged(); // signal to notify model history to be updated
-            }
-            else
-            {
+            if (!success)
                 pInfo() << WARNING << "Smoothing not processed, check if all required parameters are set";
-                pInfo() << DONE;
-            }
+            pInfo() << DONE;
 		}
 
         void MeshOptimizing::setupVisualization() {
@@ -956,11 +945,11 @@ namespace piper {
 
         void MeshOptimizing::exportQuality(const QUrl& file) {
             pInfo() << START << "Save Quality in file: " << file.path() ;
-            Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(true, true, true); // TODO check signals to emit
 
             // TODO: check if exportQualityfile can throw an exception, if yes use Context::wrapClassMethodCall
-            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::exportQualityfile, this, file.toLocalFile().toStdString()));
+            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::exportQualityfile, this, file.toLocalFile().toStdString()),
+                false, false, false, false);
         }
 
 
@@ -969,7 +958,8 @@ namespace piper {
             if (Context::instance().hasModel())
             {
                 Context::instance().performAsynchronousOperation(std::bind(
-                    &MeshOptimizing::doExportQualityFile, this, file.toLocalFile().toStdString(), indexMetricUsed));
+                    &MeshOptimizing::doExportQualityFile, this, file.toLocalFile().toStdString(), indexMetricUsed),
+                    false, false, false, false);
             }
             else{
                 pInfo() << WARNING << QStringLiteral("No mesh loaded yet");

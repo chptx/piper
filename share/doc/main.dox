@@ -15,7 +15,7 @@ A schematic overview of the software structure is provided below.
 
 
 The user manual is divided in the following sections:
-- \ref pagemodeldefinition 
+- \ref pageFramework
 - \ref pageHbmPreparation
 - \ref pageMultiformatParser
 - \ref pageGui

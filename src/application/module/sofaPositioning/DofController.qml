@@ -2,6 +2,8 @@ import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 
+import "dof.js" as DofConstants
+
 GroupBox {
     id : root
     title : controllerName
@@ -10,7 +12,9 @@ GroupBox {
     property var sofaPythonInteractorName
     property var mask
     property var initialValue
+    property var dofComponents: ({})
 
+    signal valueChangedByUser()
     signal removed(string controllerName)
 
     Layout.fillWidth: true
@@ -20,6 +24,9 @@ GroupBox {
         RowLayout {
             id: dofComponentContainer
             spacing: 10
+        }
+        Item {
+            Layout.fillWidth: true
         }
         Button {
             iconSource: "qrc:///icon/list-remove.png"
@@ -36,29 +43,37 @@ GroupBox {
     Component {
         id: dofComponent
         RowLayout {
-            property var dofLabel : ["x","y","z","rx","ry","rz"]; // TODO: declare these as "static constant" in qml
-            property var dofLabelColor : ["red","green","blue","red","green","blue"];
 
             property int index
-            property var value
+            property var initialValue
 
             function isAngularDof() {return index>2;}
 
+            function setValue(value) {
+                if (undefined === value) return;
+                setValue.scriptEdit = true;
+                valueSpinBox.value = isAngularDof() ? Math.round(value*180/Math.PI) : value
+                setValue.scriptEdit = false;
+            }
+
             Label {
-                color: dofLabelColor[parent.index]
-                text: dofLabel[parent.index]+":"
+                color: DofConstants.dofLabelColor[parent.index]
+                text: DofConstants.dofLabel[parent.index]+":"
             }
             SpinBox {
+                id: valueSpinBox
                 suffix: isAngularDof() ? "°" : "mm" // TODO: take care of units
                 minimumValue: isAngularDof() ? -180 : -1000
                 maximumValue: isAngularDof() ? 180 : 1000
                 stepSize: 5.
                 decimals: isAngularDof() ? 0 : 1
-                value: isAngularDof() ? Math.round(parent.value*180/Math.PI) : parent.value
+//                value: isAngularDof() ? Math.round(parent.initialValue*180/Math.PI) : parent.initialValue
                 onValueChanged: {
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
+                    if (!setValue.scriptEdit) valueChangedByUser();
                 }
                 Component.onCompleted: {
+                    setValue(parent.initialValue);
                     // necessary when the initial value is not the current simulation value (target loading)
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
                 }
@@ -67,9 +82,19 @@ GroupBox {
     }
 
     Component.onCompleted: {
+        var it=0;
         for (var i=0 ; i < mask.length ; i++) {
-            if (mask[i]===1)
-                dofComponent.createObject(dofComponentContainer, { "index": i, "value": initialValue[i] } );
+            if (mask[i]===1) {
+                root.dofComponents[i]=dofComponent.createObject(dofComponentContainer, { "index": i, "initialValue": initialValue[it] } );
+                it+=1;
+            }
         }
+    }
+
+    function setValue(dofIndex, value) {
+        if (dofIndex in root.dofComponents)
+            root.dofComponents[dofIndex].setValue(value);
+        else
+            console.log("WARNING: "+controllerName+" does not control dof index "+dofIndex);
     }
 }

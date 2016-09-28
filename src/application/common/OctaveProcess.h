@@ -17,24 +17,28 @@
 
 namespace piper {
 
-/**
- * @brief The OctaveProcess class configure a QProcess ready to launch the Octave application
- * and that is able to lauch a .m script with the setInput() function. THe output result is writen in the file specified in setOutput() function.
- * @author Matthieu MEAR @date July 2016
+/** The OctaveProcess class configure a QProcess ready to launch the Octave application
+ * and run .m script.
+ *
+ * \todo add a debug mode to get the octave process standard output
+ * \author Matthieu MEAR \date July 2016
  */
 class PIPERCOMMON_EXPORT OctaveProcess : public QProcess
 {
 public:
-        /**
-        *    OctaveProcess constructor with no parameters
-        */
+
         OctaveProcess();
 
         bool matlabCompatibleMode() const {return m_matlabCompatibleMode;}
+        /// set the --traditional octave option, more information with "octave --help"
         void setMatlabCompatibleMode(bool matlabCompatibleMode=true) {m_matlabCompatibleMode = matlabCompatibleMode;}
 
+        bool persist() const {return m_persist;}
+        /// set the --persist octave option, more information with "octave --help"
+        void setPersist(bool persist=true) {m_persist = persist;}
+
         QString const& scriptPath() const {return m_scriptPath;}
-        /// set the path to the \a script to be executed
+        /// set the path \a scriptPath to the script to be executed
         void setScriptPath(QString scriptPath);
 
         QStringList const& scriptArguments() const {return m_scriptArguments;}
@@ -48,12 +52,13 @@ public:
         QString version();
 
         /** execute the script
-         * \throw a std::runtime_error on failure
+         * \throw a std::runtime_error on failure including standard output and standard error in its message
          */
         void executeScript();
 
     private:
         bool m_matlabCompatibleMode;
+        bool m_persist;
         QString m_scriptPath;
         QStringList m_scriptArguments;
 
@@ -62,5 +67,7 @@ public:
 
     };
 }
+
+Q_DECLARE_METATYPE(piper::OctaveProcess*)
 
 #endif // PIPER_OCTAVEPROCESS_H

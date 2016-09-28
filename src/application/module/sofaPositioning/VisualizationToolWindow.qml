@@ -1,17 +1,23 @@
-import QtQml 2.2
 import QtQuick 2.0
+import QtQml 2.2
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
-import SofaBasics 1.0
+
 import SofaScene 1.0
 
-CollapsibleGroupBox {
+import Piper 1.0
+
+ModuleToolWindow {
     id: root
-    implicitWidth: 0
-    Layout.fillWidth: true
-    title: "Visualization"
+    title: "Display"
+
+    function setLandmarkVisible(visible) {
+        landmarkItem.checked = visible;
+    }
+
+    Component.onCompleted: setCurrentWindowSizeFixed()
+
     ColumnLayout {
-        width: parent.width
         GroupBox {
             Layout.fillWidth: true
             title: "Entity"
@@ -19,20 +25,18 @@ CollapsibleGroupBox {
                 columns: 2
                 CheckBox {
                     text: "Bones"
-                    checked: true
+                    partiallyCheckedEnabled: true
+                    checkedState: Qt.Checked
                     onClicked: {
-                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checked)
-                        if (!sofaScene.playing)
-                            sofaScene.step(); // needed to update bone mesh positions
+                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checkedState)
                     }
                 }
                 CheckBox {
                     text: "Skin"
-                    checked: true
+                    partiallyCheckedEnabled: true
+                    checkedState: Qt.Checked
                     onClicked: {
-                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checked);
-                        if (!sofaScene.playing)
-                            sofaScene.step(); // needed to update skin mesh positions
+                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checkedState);
                     }
                 }
                 CheckBox {
@@ -62,6 +66,13 @@ CollapsibleGroupBox {
                     checked: false
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
                 }
+                CheckBox {
+                    id: landmarkItem
+                    text: "Landmarks"
+                    checked: false
+                    onCheckedChanged: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowLandmarks", checked)
+                }
+
             }
         }
         GroupBox {

@@ -1,16 +1,16 @@
-import QtQml 2.2
 import QtQuick 2.0
+import QtQml 2.2
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
-import SofaBasics 1.0
+
 import SofaScene 1.0
 
-CollapsibleGroupBox {
+import Piper 1.0
+
+ModuleToolWindow {
     id: root
-    implicitWidth: 0
-    Layout.fillWidth: true
     
-    title: "Joint controller"
+    title: "Joint Controller"
 
     property var controlledJointList:[]
 
@@ -34,15 +34,20 @@ CollapsibleGroupBox {
     }
 
     function addController(jointName, initialValue) {
-        var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointsCombo.currentText);
+        var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
         if (!controllerCreated)
             return false;
         var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
+
+        var _initialValue = initialValue;
+        if (typeof _initialValue === 'undefined')
+            _initialValue = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getCurrentPosition", jointName);
+
         var controller = dofControllerComponent.createObject(jointsControllerParent, {
                                                                  "controllerName": jointName,
                                                                  "sofaPythonInteractorName": "jointControllerInteractor",
                                                                  "mask": mask,
-                                                                 "initialValue": initialValue
+                                                                 "initialValue": _initialValue
                                                              } );
         controller.removed.connect(onControllerRemoved);
         controlledJointList.push(jointName);
@@ -55,12 +60,11 @@ CollapsibleGroupBox {
         addControllerButton.updateEnabled();
     }
 
+    Component.onCompleted: setCurrentWindowSizeMinimum()
+
     ColumnLayout {
         width: parent.width
-        ColumnLayout {
-            id: jointsControllerParent
-            Layout.fillWidth: true
-        }
+        height: parent.height
         GroupBox {
             Layout.fillWidth: true
             title: "Add joint controller"
@@ -68,6 +72,7 @@ CollapsibleGroupBox {
                 width: parent.width
                 ComboBox {
                     id: jointsCombo
+                    Layout.minimumWidth: 200
                     Layout.fillWidth: true
                     model: ListModel {
                         id: jointsListModel
@@ -81,9 +86,7 @@ CollapsibleGroupBox {
                     enabled: false
                     onClicked: {
                         var jointName = jointsCombo.currentText;
-                        // get the current joint position, even if the controller is not yet created
-                        var currentPosition = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getCurrentPosition", jointName);
-                        addController(jointName, currentPosition);
+                        addController(jointName);
                     }
 
                     function updateEnabled() {
@@ -94,6 +97,16 @@ CollapsibleGroupBox {
                     target: jointsCombo
                     onCurrentIndexChanged : addControllerButton.updateEnabled()
                 }
+            }
+        }
+        ScrollView {
+            Layout.minimumHeight: 100
+            Layout.minimumWidth: 300
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            ColumnLayout {
+                id: jointsControllerParent
+                width: root.width
             }
         }
     }

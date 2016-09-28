@@ -31,7 +31,7 @@ ModuleLayout
             anchors.fill: parent
             textFormat: TextEdit.RichText
             readOnly: true
-            text:myCheck.info
+            text: myCheck.info
         }
     }
     Component 
@@ -71,10 +71,15 @@ ModuleLayout
                 id: verboseOption
                 text: "Verbose"
                 onCheckedChanged: refreshAction.trigger()
-            }
+            }            
             Button {
                 Layout.fillWidth: true
                 action: refreshAction
+            }
+
+            Component.onCompleted:
+            {
+                refreshAction.trigger();
             }
         }
     }
@@ -114,9 +119,9 @@ ModuleLayout
             ColumnLayout 
             {
                 id: columnLayout1
-                anchors.fill: parent
+                anchors.top: parent.top
                 width: parent.width
-                
+
                 ExclusiveGroup 
                 { 
                     id: displayModeGroup 

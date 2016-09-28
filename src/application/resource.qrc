@@ -18,8 +18,6 @@
         <file>module/sofaDisplay/QualityOptionsTab.qml</file>
         <file>module/sofaDisplay/sofaDisplay.qml</file>
         <file>module/scalingParameter/scalingParameter.qml</file>
-        <file>module/sofaPositioning/FrameController.qml</file>
-        <file>module/sofaPositioning/JointController.qml</file>
         <file>module/meshOptimizing/meshOptimizing.qml</file>
         <file>module/meshOptimizing/MesquiteOptionWindow.qml</file>
         <file>module/meshOptimizing/CreaseDetectionOptionWindow.qml</file>
@@ -90,17 +88,17 @@
         <file>icon/module_physics_positioning_deformation_clicked.png</file>
         <file>icon/module_physics_positioning_interactive.png</file>
         <file>icon/module_physics_positioning_interactive_clicked.png</file>
-        <file>module/sofaPositioning/SimuController.qml</file>
         <file>module/sofaPositioning/DofController.qml</file>
-        <file>module/sofaPositioning/Visualization.qml</file>
         <file>module/sofaPositioning/TargetLoad.qml</file>
-        <file>module/sofaPositioning/FixedBoneController.qml</file>
-        <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>		
-		<file>module/metaEditor/EditorEntityWindow.qml</file>
-		<file>module/metaEditor/EditorLandmarkWindow.qml</file>
-		<file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
-		<file>module/metaEditor/EditorFrameWindow.qml</file>
-		<file>module/metaEditor/EditorContourWindow.qml</file>
+        <file>module/vtkDisplay/vtkDisplay.qml</file>
+        <file>icon/module_VTKdisplay.png</file>
+        <file>icon/module_VTKdisplay_clicked.png</file>
+        <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
+        <file>module/metaEditor/EditorEntityWindow.qml</file>
+        <file>module/metaEditor/EditorLandmarkWindow.qml</file>
+        <file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
+        <file>module/metaEditor/EditorFrameWindow.qml</file>
+        <file>module/metaEditor/EditorContourWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
         <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
@@ -128,8 +126,19 @@
         <file>qml/Piper/qmldir</file>
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
-        <file>qml/Piper/LabeledSlider.qml</file>
+        <file>module/sofaPositioning/ControlToolWindow.qml</file>
+        <file>module/sofaPositioning/FixedBoneToolWindow.qml</file>
+        <file>module/sofaPositioning/FrameToolWindow.qml</file>
+        <file>module/sofaPositioning/JointToolWindow.qml</file>
+        <file>module/sofaPositioning/VisualizationToolWindow.qml</file>
+        <file>module/sofaPositioning/TargetToolWindow.qml</file>
+        <file>module/sofaPositioning/dof.js</file>
+        <file>module/sofaPositioning/LandmarkToolWindow.qml</file>
+        <file>module/sofaPositioning/UpdateModel.qml</file>
+        <file>module/sofaPositioning/SpineToolWindow.qml</file>
         <file>qml/Piper/MouseInteractorToolButton.qml</file>
+        <file>module/sofaPositioning/SpineToolWindowForm.ui.qml</file>
+        <file>qml/Piper/LabeledSlider.qml</file>
         <file>qml/Piper/PickersOptionWindow.qml</file>
         <file>qml/Piper/DisplayGroupBox.qml</file>
         <file>qml/Piper/DisplayEntityWindow.qml</file>
@@ -143,5 +152,7 @@
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
         <file>module/anthropometry/Anthropometry.qml</file>
+        <file>module/sofaPositioning/PredictorToolWindow.qml</file>
+        <file>module/sofaPositioning/DeformationTargetToolWindow.qml</file>
     </qresource>
 </RCC>

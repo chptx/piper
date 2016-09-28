@@ -30,8 +30,8 @@
         </target>
         <target type="Landmark">
             <name>Tip_of_the_nose</name>
-        <value dof="x">50</value>
-        <value dof="y">0.</value>
+            <value dof="x">50</value>
+            <value dof="y">0.</value>
             <landmark>Tip_of_the_nose</landmark>
         </target>
         <target type="Joint">

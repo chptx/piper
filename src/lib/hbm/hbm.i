@@ -32,10 +32,21 @@
 #include "target.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
+
+%}
+
+%inline %{
+namespace piper {
+namespace units {
+    template <typename UnitType>
+    std::string unitToStr(UnitType unit) {
+        return units::UnitTraits<UnitType>::unitToStr(unit);
+    }
+}
+}
 %}
 
 namespace piper {
-
 namespace units {
 enum class Length {m, dm, cm, mm};
 }
@@ -79,12 +90,15 @@ public:
 %nodefaultdtor TargetUnit;
 typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
 %template(TargetLengthUnit) piper::hbm::TargetUnit<piper::units::Length>;
+%template(unitToStr) piper::units::unitToStr<piper::units::Length>;
 
 namespace piper {
 
 namespace hbm {
 
 %eigen_typemaps(piper::hbm::Coord)
+
+const piper::hbm::Id ID_UNDEFINED;
 
 %nodefaultctor HumanBodyModel;
 %nodefaultdtor HumanBodyModel;
@@ -127,10 +141,13 @@ public:
 class EntityJoint : public BaseMetadata {
 public:
 
+    enum class ConstrainedDofType {HARD, SOFT};
+
     std::string const& getEntity1() const;
     std::string const& getEntity2() const;
     piper::hbm::Id const& getEntity1FrameId() const;
     piper::hbm::Id const& getEntity2FrameId() const;
+    ConstrainedDofType getConstrainedDofType() const;
     // std::array<bool,6> const& getDof() const; // not yet available in swig
 
 };

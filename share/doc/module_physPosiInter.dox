@@ -2,6 +2,10 @@
 
 This module implements a lightweight physics simulation which enables the user to interactively position the human body model.
 
+\section secModulePhysPosiInterMetadata Required and optionnal metadata
+
+TODO
+
 \section secModulePhysPosiInter3dView 3D View
 
 \image html modulePhysPosi_3dView.png "Multiple 3d views, bone frames are displayed"

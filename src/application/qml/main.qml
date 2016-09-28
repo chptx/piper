@@ -36,7 +36,7 @@ ApplicationWindow {
         applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
     }
 
-    property var sofaScene: SofaScene { }
+    property var sofaScene: SofaScene { asynchronous: true }
     Connections {
         target: sofaScene
         onStatusChanged: {
@@ -315,7 +315,7 @@ ApplicationWindow {
 
     Action {
         id: moduleParameterAction
-        text: "Modules &parameters"
+        text: "Modules parameters"
         tooltip: "Edit modules parameters"
         iconSource: "qrc:///icon/configure.png"
         onTriggered: moduleParameterDialog.open()
@@ -329,7 +329,7 @@ ApplicationWindow {
 
     Action {
         id: showLogPanelAction
-        shortcut: "F3"
+        shortcut: "F3" // TODO make it context: Qt.ApplicationShortcut
         text: "Log Panel"
         tooltip: "show/hide log panel (F3)"
         checkable: true
@@ -414,7 +414,7 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
-                //contextVtkDisplay.RemoveNonpersistentActors();
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml");
             }
@@ -425,7 +425,7 @@ ApplicationWindow {
             text: qsTr("MetaEditor")
             tooltip: qsTr("MetaEditor")
             iconSource : "qrc:///icon/module_metadata_editor.png"
-            onToggled: {
+            onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml");
@@ -437,8 +437,9 @@ ApplicationWindow {
             text: qsTr("Positioning")
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
-            onToggled: {
-                contextVtkDisplay.RemoveNonpersistentActors();                
+            onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
+                applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
                 onModuleChanged(physPositioningInteractiveAction.text);
             }
@@ -449,7 +450,7 @@ ApplicationWindow {
             text: qsTr("Deformation")
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
-            onToggled: {
+            onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
@@ -461,8 +462,8 @@ ApplicationWindow {
             text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
-                    onTriggered : {
-            contextVtkDisplay.RemoveNonpersistentActors();
+            onTriggered : {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml");
             }

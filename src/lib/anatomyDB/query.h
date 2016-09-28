@@ -80,6 +80,14 @@ ANATOMYDB_EXPORT std::vector<std::string> getParentClassList(std::string const& 
 /// @return entities sub class of \a className
 ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfList(std::string const& className);
 
+/// @return true if \a entity is partOf \a parent, will search recursively if \param recursive is true
+ANATOMYDB_EXPORT bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive=false);
+
+/** @return entities which \a name is part of
+ * \sa getPartOfList(std::string const& name, std::string const& className)
+ */
+ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name);
+
 /// @return entities which \a name is part of and are of class \a className
 ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 
@@ -107,6 +115,7 @@ ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 
 /** get entities that are subClass of \a className and from \a bibliography
+ * \todo subClassOf relation could be defined between classes, either update subClass queries or implement a database "saturation" to add implicit relations
  */
 ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 

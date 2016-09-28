@@ -71,6 +71,8 @@ with open('../data/entity_mycf_doNotEdit.csv', 'wb') as csvfile:
     entityList = entityDict.keys()
     entityList.sort()
     for name in entityList:
+        if "Skin" in entityDict[name].name: writeCsvLine(csvWriter, entityDict[name])
+    for name in entityList:
         if "Bone" in entityDict[name].subClassOf: writeCsvLine(csvWriter, entityDict[name])
     for name in entityList:
         if "Joint" in entityDict[name].subClassOf: writeCsvLine(csvWriter, entityDict[name])

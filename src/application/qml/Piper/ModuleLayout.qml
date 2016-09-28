@@ -49,6 +49,7 @@ RowLayout {
         Layout.minimumWidth: 80
         Layout.fillHeight: true
         anchors.top: parent.top
+        anchors.topMargin: 5
         sourceComponent: toolbar
     }
 }

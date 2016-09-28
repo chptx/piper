@@ -1,14 +1,16 @@
-import QtQml 2.2
 import QtQuick 2.0
+import QtQml 2.2
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import SofaBasics 1.0
 import SofaScene 1.0
 
+import piper.QTargetLoader 1.0
+
 GroupBox {
     title: "Load"
 
-    property var targetLoader
+    property QTargetLoader targetLoader
 
     ListModel {
         id: targetListModel

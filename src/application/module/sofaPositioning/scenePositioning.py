@@ -3,65 +3,86 @@ import os.path
 import Sofa
 import SofaPython.units
 import SofaPython.Tools
+import SofaPython.Quaternion as Quat
 import SofaPiper.sml
 import SofaPiper.tools
 import Anatomy.sml.rigidAffine
 import Anatomy.Constraint
 import Flexible.API
 import Compliant.StructuralAPI
+import ContactMapping.StructuralAPI
 
 import piper.app
 import piper.hbm
-import piper.anatomyDB
 import piper.sofa
 
 import sceneCommon
 
-
 Compliant.StructuralAPI.geometric_stiffness = 2
 
 def createSceneAndController(rootNode):
+    piper.app.logDebug("Loading simulation...")
 
     tmpDir = piper.app.tempDirectoryPath(sceneCommon.currentModule)
     if not os.path.exists(tmpDir):
         print "[sofaPositionning] ERROR: run prepare first"
         return
 
+    rootNode.createObject("RequiredPlugin", name="ContactMapping")
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
+    param = sceneCommon.scene.param # shortcut
 
-    sceneCommon.scene.param.contactCompliance = 1e-3
+    param.jointIsComplianceByTag["default"]=True
+    param.jointComplianceByTag["default"]=0
+    param.jointIsComplianceByTag["soft"]=False
+    param.jointComplianceByTag["soft"]=1e-4
+
+    param.contactCompliance = 1e-4 # s^2/kg
+    param.slidingContactRejectBoundary = True
+    param.collisionIsSymmetric=True
+
 
     if True: # (sceneCommon.currentModule == "physPosiDeform"):
-        sceneCommon.scene.param.loadShapeFunction = True
+        param.loadShapeFunction = True
     else:
-        sceneCommon.scene.param.loadShapeFunction = False
-    sceneCommon.scene.param.showRigid=False
-    sceneCommon.scene.param.showRigidScale=0.05
-    sceneCommon.scene.param.showOffset=False
-    sceneCommon.scene.param.showOffsetScale=0.04
-    sceneCommon.scene.param.showAffine=False
-    sceneCommon.scene.param.showAffineScale=0.02
-    sceneCommon.scene.param.showGP=False
-    sceneCommon.scene.param.showGPScale=0.005
-    sceneCommon.scene.param.color["skin"]=[1.,0.75,0.75,0.7]
+        param.loadShapeFunction = False
+    param.showRigid=False
+    param.showRigidScale=0.05
+    param.showOffset=False
+    param.showOffsetScale=0.04
+    param.showAffine=False
+    param.showAffineScale=0.02
+    param.showGP=False
+    param.showGPScale=0.005
+    param.showLandmarkColor = [0.7,0.7,0.,1.]
+    param.showLandmarkScale = 0.005
 
-    sceneCommon.scene.param.GPType = "332"
+    param.color["skin"]=[1.,0.75,0.75,0.7]
 
-    sceneCommon.scene.param.collisionOffset = 0 # m
-    sceneCommon.scene.param.collisionNbClosestVertex = 5
+    param.collisionOffset = 0 # m
+    param.collisionNbClosestVertex = 5
 
     sceneCommon.scene.createScene()
 
     rootNode.createObject('PythonScriptController', name="simulationControlInteractor", filename="interactors.py",classname="SimulationControlInteractor")
+    rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
+
+    # user target controllers
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename="interactors.py", classname="FixedBonesQmlInteractor")
     rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename="interactors.py", classname="JointControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="landmarkControllerInteractor", filename="interactors.py", classname="LandmarkControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename="interactors.py", classname="FrameControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="spineControllerInteractor", filename="interactors.py", classname="SpineControllerQmlInteractor")
 
-    rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
-    rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
+    # predictors
+    rootNode.createObject('PythonScriptController', name="spinePredictorQmlInteractor", filename="interactors.py", classname="SpinePredictorQmlInteractor")
+
+    rootNode.createObject("OrderIndependentTransparencyManager")
+
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
 #    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
@@ -89,9 +110,9 @@ def createSceneAndController(rootNode):
         modelNode = sceneCommon.allNodes.createChild("model_allNodes")
         modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
         allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
-        modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+SofaPython.Tools.getObjectPath(sceneCommon.scene.labelImage.branchingImage), labels=SofaPython.Tools.listToStr(skinLabels))
+        modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src=sceneCommon.scene.labelImage.getImagePath(), labels=SofaPython.Tools.listToStr(skinLabels))
         Flexible.API.insertLinearMapping(modelNode,
-            dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
+            dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,
         modelNode.createObject("PiperExporter", template="Vec3", name="exporter_model", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
         # export entities nodes
@@ -105,15 +126,19 @@ def createSceneAndController(rootNode):
             SofaPiper.tools.meshLoader(boneNode, filename=solid.id, name="loader")
             allNodesMO = boneNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
             boneNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
-                src="@"+SofaPython.Tools.getObjectPath(sceneCommon.scene.labelImage.branchingImage),
+                src=sceneCommon.scene.labelImage.getImagePath(),
                 labels=SofaPython.Tools.listToStr(sceneCommon.scene.entitiesProp.entities[solid.id].allLabels()) )
             Flexible.API.insertLinearMapping(boneNode,
-                dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
+                dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,
             boneNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
+    sceneCommon.addVisualStyle()
+    sceneCommon.setBoneVisualTag()
     sceneCommon.addAnatomicalFrames()
+    sceneCommon.addLandmarks()
     sceneCommon.addControllableFrameBones()
     sceneCommon.addControllableFrameWorld()
+    sceneCommon.addSpineReferencePoints()
 
     # display environment
     envNode = rootNode.createChild("environment")
@@ -132,115 +157,126 @@ def bwdInitGraph(node):
     piper.app.logDone("")
     return node
 
-
-class DisplayQmlInteractor(Sofa.PythonScriptController) :
-
-    def setShowBonesRigids(self, show):
-        for bone in sceneCommon.scene.rigids.values():
-            bone.dofs.showObject = show
-
-    def setShowSofTissueAffines(self, show):
-        if "dofAffine" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofAffine"] is None:
-            sceneCommon.scene.nodes["dofAffine"].getObject("dofs").showObject = show
-
-    def setShowAnatomicalFrames(self, show):
-        for name,frame in sceneCommon.controllableFrames.items():
-            if "A_" in name:
-                frame.dofs.showObject = show
-
-    def setShowWorldFrames(self, show):
-        for name,frame in sceneCommon.controllableFrames.items():
-            if "W_" in name:
-                frame.dofs.showObject = show
-
-    def setShowJointsOffset(self, show):
-        for joint in sceneCommon.scene.joints.values():
-            joint.node.getParents()[0].getObject("dofs").showObject = show
-            joint.node.getParents()[1].getObject("dofs").showObject = show
-
-
-    def setShowGaussPoint(self, show):
-        for behavior in sceneCommon.scene.behaviors.values():
-            behavior.sampler.showSamples = show
-
-    def setShowBones(self, show):
-        for bone in sceneCommon.scene.rigids.values():
-            for visual in bone.visuals.values():
-                visual.node.activated = show
-
-    def setShowSkin(self, show):
-        for solid in sceneCommon.model.solidsByTag["skin"]:
-            for visual in sceneCommon.scene.visuals[solid.id].values():
-                visual.node.activated = show
-
-    def setShowSlidingContact(self, show):
-        for slidingContact in sceneCommon.scene.slidingContacts.values():
-            slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
-
 class TargetQmlInteractor(Sofa.PythonScriptController) :
-    def save(self, targetJointsAll=False, targetUserDefined=False):
+
+    def saveUserTargets(self):
         piper.sofa.project().target().clear()
         nbSavedTargets = 0
-
-        if targetUserDefined:
-            # fixed bones
-            piper.sofa.project().target().clear()
-            for boneName, bone in sceneCommon.scene.rigids.iteritems():
-                if not bone.fixedConstraint is None:
-                    print "fixed bone",boneName
-                    target = piper.hbm.FixedBoneTarget()
-                    target.setName("fixed_"+boneName)
-                    target.bone = boneName
-                    piper.sofa.project().target().fixedBone.append(target)
-                    nbSavedTargets += 1
-            # joints
-            piper.sofa.project().target().joint.clear()
-            for jointName,controller in sceneCommon.jointControllers.iteritems():
-                print "joint",jointName
-                target = piper.hbm.JointTarget()
-                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
-                target.setName(jointName)
-                target.joint=jointName
-                dofValue = dict()
-                targetIndex=0
-                for dofIndex,dof in enumerate(sceneCommon.scene.joints[jointName].mask):
-                    if not dof:
-                        dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
-                        targetIndex+=1
-                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
-                piper.sofa.project().target().joint.append(target)
+        # fixed bones
+        piper.sofa.project().target().clear()
+        for boneName, bone in sceneCommon.scene.rigids.iteritems():
+            if not bone.fixedConstraint is None:
+                print "fixed bone",boneName
+                target = piper.hbm.FixedBoneTarget()
+                target.setName("fixed_"+boneName)
+                target.bone = boneName
+                piper.sofa.project().target().fixedBone.append(target)
                 nbSavedTargets += 1
-            # frames
-            piper.sofa.project().target().frameToFrame.clear()
-            for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
-                print "frameToFrame", frameToFrameName
-                target = piper.hbm.FrameToFrameTarget()
-                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
-                target.setName(frameToFrameName)
-                target.frameSource = controller.frame1Name
-                target.frameTarget = controller.frame2Name
-                dofValue = dict()
-                targetIndex=0
-                for dofIndex,dof in enumerate(controller.mask):
-                    if dof:
-                        dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
-                        targetIndex+=1
-                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
-                piper.sofa.project().target().frameToFrame.append(target)
-                nbSavedTargets += 1
-        if targetJointsAll:
-            for name, joint in sceneCommon.scene.joints.iteritems():
-                target = piper.hbm.JointTarget()
-                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
-                target.setName(name)
-                target.joint=name
-                dofValue = dict()
-                for index,dof in enumerate(joint.mask):
-                    if not dof:
-                        dofValue[index]=joint.dofs.position[0][index]
-                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
-                piper.sofa.project().target().joint.append(target)
-                nbSavedTargets += 1
+        # landmarks
+        piper.sofa.project().target().landmark.clear()
+        for controllerName,controller in sceneCommon.landmarkControllers.iteritems():
+            print "landmark",controllerName
+            target = piper.hbm.LandmarkTarget()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
+            target.setName(controllerName)
+            target.landmark = controller.landmarkName
+            dofValue = dict()
+            targetValue = controller.getTarget()
+            targetIndex=0
+            for dofIndex,dof in enumerate(controller.mask):
+                if dof:
+                    dofValue[dofIndex]=targetValue[targetIndex]
+                    targetIndex+=1
+            target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+            piper.sofa.project().target().landmark.append(target)
+            nbSavedTargets += 1
+        # joints
+        piper.sofa.project().target().joint.clear()
+        for jointName,controller in sceneCommon.jointControllers.iteritems():
+            print "joint",jointName
+            target = piper.hbm.JointTarget()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
+            target.setName(jointName)
+            target.joint=jointName
+            dofValue = dict()
+            targetIndex=0
+            for dofIndex,dof in enumerate(sceneCommon.scene.joints[jointName].mask):
+                if not dof:
+                    dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
+                    targetIndex+=1
+            target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+            piper.sofa.project().target().joint.append(target)
+            nbSavedTargets += 1
+        # frames
+        piper.sofa.project().target().frameToFrame.clear()
+        for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
+            print "frameToFrame", frameToFrameName
+            target = piper.hbm.FrameToFrameTarget()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
+            target.setName(frameToFrameName)
+            target.frameSource = controller.frame1Name
+            target.frameTarget = controller.frame2Name
+            dofValue = dict()
+            targetValue = controller.getTarget()
+            targetIndex=0
+            for dofIndex,dof in enumerate(controller.mask):
+                if dof:
+                    dofValue[dofIndex]=targetValue[targetIndex]
+                    targetIndex+=1
+            target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+            piper.sofa.project().target().frameToFrame.append(target)
+            nbSavedTargets += 1
         piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 
+    def saveAllBones(self):
+        piper.sofa.project().target().clear()
+        nbSavedTargets = 0
+        for name, bone in sceneCommon.scene.rigids.iteritems():
+            target = piper.hbm.FrameToFrameTarget()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
+            target.setName("W_Origin_to_B_"+name)
+            target.frameSource = "W_Origin"
+            target.frameTarget = "B_"+name
+            dofs = list(bone.dofs.position[0][0:3]) + list(Quat.quatToRotVec(bone.dofs.position[0][3:]))
+            dofValue = dict()
+            for index in range(6):
+                dofValue[index]=dofs[index]
+            target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+            piper.sofa.project().target().add(target)
+            piper.app.logDebug("FrameToFrame: {0} - {1}".format(name, dofValue))
+            nbSavedTargets += 1
+        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+
+    def saveAllJoints(self):
+        piper.sofa.project().target().clear()
+        nbSavedTargets = 0
+        for name, joint in sceneCommon.scene.joints.iteritems():
+            target = piper.hbm.JointTarget()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
+            target.setName(name)
+            target.joint=name
+            dofValue = dict()
+            for index,dof in enumerate(joint.mask):
+                if not dof:
+                    dofValue[index]=joint.dofs.position[0][index]
+            target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+            piper.sofa.project().target().joint.append(target)
+            nbSavedTargets += 1
+        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+
+    def saveAllLandmarks(self):
+        piper.sofa.project().target().clear()
+        nbSavedTargets = 0
+        for landmarkName, landmark in sceneCommon.controllableLandmarks.iteritems():
+            target = piper.hbm.LandmarkTarget()
+            target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
+            target.setName(landmarkName)
+            target.landmark = landmarkName
+            dofValue = dict()
+            for i in range(3):
+                dofValue[i] = landmark.dofs.position[0][i]
+            target.setValue(dofValue)
+            piper.sofa.project().target().landmark.append(target)
+            nbSavedTargets += 1
+        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 

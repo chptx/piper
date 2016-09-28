@@ -3,6 +3,9 @@ Change Log     {#pageChangelog}
 
 v0.6 - XX/2016
 --------------
+- [phys-posi-inter] new anatomical landmark controllers
+- [phys-posi-deform] slightly better affine frame spreading in the model
+- [phys-posi] soft and hard joint simulation
 - [phys-posi-inter] loading of targets
 - [phys-posi] bone collision
 - [phys-posi] automatic stop of the positioning process
