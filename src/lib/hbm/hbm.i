@@ -290,7 +290,7 @@ public:
     std::string bone;
 };
 
-class AbstractRigidTransformationTarget : public AbstractTarget, public piper::hbm::TargetUnit<Length> {
+class AbstractRigidTransformationTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
 public:
     typedef std::map<unsigned int, double> ValueType;
     ValueType const& value() const;
@@ -309,7 +309,7 @@ public:
     std::string frameSource, frameTarget;
 };
 
-class LandmarkTarget : public AbstractTarget, public piper::hbm::TargetUnit<Length> {
+class LandmarkTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
 public:
     typedef std::map<unsigned int, double> ValueType;
 
