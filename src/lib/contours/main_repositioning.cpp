@@ -4513,7 +4513,7 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
 			std::cout << "6" << std::endl;
-
+			
 
 			double diffx, diffy, diffz;
 

@@ -1601,7 +1601,7 @@ namespace piper {
 				case 0:{
 					pInfo() << "Left " << endl;
 
-					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
+					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") ){
 						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
 						
 						
@@ -2297,7 +2297,7 @@ namespace piper {
 				}
 				case 1:{
 					pInfo() << "Right " << endl;
-					if (m_meta.hasLandmark("Right_anterior_superior_iliac_spine")){
+					if (m_meta.hasLandmark("Left_anterior_superior_iliac_spine")){
 						std::cout << "yahoo" << std::endl;
 					}
 				}
