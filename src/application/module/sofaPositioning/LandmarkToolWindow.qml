@@ -98,7 +98,10 @@ ModuleToolWindow {
         }
         var manip = sofaScene.getManipulatorByName(name);
         sofaScene.removeManipulator(manip);
-//        manip.destroy(); // TODO the manipulator is destroyed only when the module is left, and destroy() make the app crashes
+        manip.visible = false;
+        sofaScene.onStepEnd.disconnect(manip.updatePosition);
+
+//        manip.destroy(); // TODO the manipulator should be destroyed here, it is destroyed only when the module is left, and destroy() make the app crashes
     }
 
     Component {
