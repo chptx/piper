@@ -24,6 +24,8 @@ configure_file (
 include_directories(${PROJECT_BINARY_DIR})
 
 if(WIN32)
+    # not sure if this is the "correct" solution, but I want to be able to add the folder with all octave's .exe into environment
+    set(OCTAVE_ROOT_DIR "" CACHE PATH "Directory containing Octave")
     # on windows help cmake to find all dependencies included in the pre-compiled package
     set(PIPER_PACKAGE_DIR "" CACHE PATH "Directory containing the pre-compiled Piper dependencies, leave it empty if you wish to manually specify which libraries to use")
 	if(PIPER_PACKAGE_DIR STREQUAL "")
