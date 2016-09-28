@@ -159,7 +159,7 @@ def bwdInitGraph(node):
 
 class TargetQmlInteractor(Sofa.PythonScriptController) :
 
-    def saveUserTargets(self):
+    def createUserTargets(self):
         piper.sofa.project().target().clear()
         nbSavedTargets = 0
         # fixed bones
@@ -228,7 +228,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             nbSavedTargets += 1
         piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 
-    def saveAllBones(self):
+    def createAllBoneTargets(self):
         piper.sofa.project().target().clear()
         nbSavedTargets = 0
         for name, bone in sceneCommon.scene.rigids.iteritems():
@@ -246,7 +246,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             nbSavedTargets += 1
         piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 
-    def saveAllJoints(self):
+    def createAllJointTargets(self):
         piper.sofa.project().target().clear()
         nbSavedTargets = 0
         for name, joint in sceneCommon.scene.joints.iteritems():
@@ -263,7 +263,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             nbSavedTargets += 1
         piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 
-    def saveAllLandmarks(self):
+    def createAllLandmarkTargets(self):
         piper.sofa.project().target().clear()
         nbSavedTargets = 0
         for landmarkName, landmark in sceneCommon.controllableLandmarks.iteritems():
