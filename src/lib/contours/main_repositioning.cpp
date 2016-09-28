@@ -6346,6 +6346,13 @@ namespace piper {
 			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 			std::cout <<  name << " contour count: " << forearm.size() << std::endl; 
 
+
+			std::vector<hbm::Contour*> forehand;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << name << " contour count: " << forehand.size() << std::endl;
+
+
 			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors elbow_flexion_axis_a(coord[0], coord[1], coord[2]);
@@ -6423,6 +6430,25 @@ namespace piper {
 			upperhand.insert(upperhand.end(), elbow.begin(), elbow.end());
 
 	
+			for (int i = 0; i<forehand.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forehand.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forehand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1, axis2);
+
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					forehand.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			upperhand.insert(upperhand.end(), forehand.begin(), forehand.end());
+
 
 			std::vector<Node> all_bones_initial;
 			std::vector<Node> all_bones_final;
