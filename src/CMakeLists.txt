@@ -11,12 +11,8 @@ if(CMAKE_BUILD_TYPE MATCHES "Debug")
     add_definitions(-DDEBUG)
 endif(CMAKE_BUILD_TYPE MATCHES "Debug")
 
-find_package(SWIG 3 REQUIRED)
-find_package(PythonLibs REQUIRED)
-
 set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
 set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
-include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
@@ -34,20 +30,20 @@ if(WIN32)
 	    message("To use pre-compiled libraries from the piper package, set the PIPER_PACKAGE_DIR")
 	    set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     else()
-	message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
-	set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
-	set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
-    set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
-	set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
-	set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
-	set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
-	set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
-	set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64/lib/cmake/vtk-7.0")
-	set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64")
-	set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
-	set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
-	set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
-    set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swigwin-3.0.8/swig.exe")
+		message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
+		set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
+		set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
+		set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
+		set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
+		set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
+		set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
+		set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64/lib/cmake/vtk-7.0")
+		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64")
+		set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
+		set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
+		set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
+		set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swigwin-3.0.8/swig.exe")
+		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa")
     endif()
 
 	# trick to have dynamic linking of boost on windows
@@ -65,6 +61,8 @@ else(LINUX)
         COMMENT "make sofa binary package archive"
     ) # TODO transform ${SOFA_ROOT} to have the correct transform sed expression...
 endif()
+
+include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
 
 # Sofa cmake
 list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}/lib/cmake")
