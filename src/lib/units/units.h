@@ -118,10 +118,6 @@ inline std::string UnitTraits<Length>::type() {
     return "length";
 }
 
-//template<> std::map<std::string, Length> UnitTraits<Length>::strToUnitMap;
-//template<> std::map<Length, std::string> UnitTraits<Length>::unitToStrMap;
-//template<> std::map<Length, double> UnitTraits<Length>::unitValue;
-
 /*
  * specialization for Mass
  */
@@ -135,10 +131,6 @@ template<>
 inline std::string UnitTraits<Mass>::type() {
     return "mass";
 }
-
-//template<> std::map<std::string, Mass> UnitTraits<Mass>::strToUnitMap;
-//template<> std::map<Mass, std::string> UnitTraits<Mass>::unitToStrMap;
-//template<> std::map<Mass, double> UnitTraits<Mass>::unitValue;
 
 /*
  * specialization for Age
@@ -154,10 +146,6 @@ inline std::string UnitTraits<Age>::type() {
     return "age";
 }
 
-//template<> std::map<std::string, Age> UnitTraits<Age>::strToUnitMap;
-//template<> std::map<Age, std::string> UnitTraits<Age>::unitToStrMap;
-//template<> std::map<Age, double> UnitTraits<Age>::unitValue;
-
 /*
  * typesdefs and extern templates
  */
@@ -165,10 +153,6 @@ inline std::string UnitTraits<Age>::type() {
 typedef UnitTraits< Length > LengthUnit;
 typedef UnitTraits< Mass > MassUnit;
 typedef UnitTraits< Age > AgeUnit;
-
-//template class UNITS_EXPORT UnitTraits< Length >;
-//template class UNITS_EXPORT UnitTraits< Mass >;
-//template class UNITS_EXPORT UnitTraits< Age >;
 
 }
 }
