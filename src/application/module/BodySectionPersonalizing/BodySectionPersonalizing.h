@@ -369,8 +369,6 @@ namespace piper {
             QString targetHeight() const;
 
         signals:
-            void optionVisualizationOnChanged();
-
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmskinentitiesChanged();

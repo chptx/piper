@@ -429,9 +429,9 @@ namespace piper {
         {
 
 			//signals related to hbm/model status
+            connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
 
             //coonect model signals to properties changed signals
-            //connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
 			connect(this->m_hbmframeentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmframeentitiesChanged);
@@ -520,17 +520,13 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::InitModuleData() {
-            //Context::instance().operationWatcher().waitForFinished();
-            //Context::instance().operationWatcher().finished(); // without this, the signals bound to onOperationFinished are not send on Windows...which is quite strange
-            //Context::instance().setOperationSignals(false, false, false);
-            //setOperationSignals(true);
-            //void(*initModuleDataWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
-            //    = &Context::wrapClassMethodCall < BodySectionPersonalizing, void (BodySectionPersonalizing::*)() > ;
-            //Context::instance().operationWatcher().setFuture(QtConcurrent::run(initModuleDataWrapper, this, &BodySectionPersonalizing::doInitModuleData));
+            setOperationSignals(true);
+            void(*initModuleDataWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
 
-            doInitModuleData();
-            updateModuleGUI();
-
+            Context::instance().performAsynchronousOperation(std::bind(initModuleDataWrapper,
+                this, &piper::BodySectionPersonalizing::BodySectionPersonalizing::doInitModuleData),
+                false, false, false, false);
         }
         
         void BodySectionPersonalizing::doInitModuleData() {
@@ -1386,43 +1382,6 @@ namespace piper {
             emit this->persoSourceTargetChanged();
         }
 
-        //void BodySectionPersonalizing::kriging() {
-        //    Context::instance().setOperationSignals(false, false, false);
-        //    setOperationSignals(false);
-        //    void(*krigingWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
-        //        = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
-        //    Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigingWrapper, this, &BodySectionPersonalizing::doKriging));
-
-        //}
-
-        //void BodySectionPersonalizing::doKriging() {
-        //    pInfo() << START << "applying kriging deformation";
-        //    // copy fem nodes
-        //    hbm_nodes = piper::hbm::Nodes(Context::instance().project().model().fem().getNodes());
-        //    // apply kriging
-        //    myBodySectionpersonalizer.applyKriging(hbm_nodes);
-        //    pInfo() << DONE;
-        //}
-
-        //void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {
-        //    FEModel& femodel = Context::instance().project().model().fem(); //shortcut
-        //    // to date, kriging breaks history as it add odes as metadata inside kriging module instead inside the upcoming metadata module
-        //    Context::instance().addNewHistory(historyName);
-        //    // copy new nodes coordinates in the current model in history
-        //    for (auto it = hbm_nodes.begin(); it != hbm_nodes.end(); ++it) {
-        //        femodel.getNode((*it)->getId()).set((*it)->get());
-        //    }
-        //    // set new height of the model if necessary
-        //    if (myBodySectionpersonalizer.optionScaleSkeleton())
-        //        Context::instance().project().model().metadata().anthropometry().height.setValue(myBodySectionpersonalizer.targetHeight());
-        //    //
-        //    Context::instance().project().model().fem().updateVTKRepresentation();
-        //    Context::instance().loadDataIntoDisplay(false,true,true,false,true);
-        //    //
-        //    std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
-        //    pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
-        //    emit Context::instance().modelChanged();
-        //}
 
         void BodySectionPersonalizing::setHeightcontrolPoints(const QString &value) {
             if (value.toStdString() == myBodySectionpersonalizer.heightcontrolPoints())

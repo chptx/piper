@@ -191,11 +191,10 @@ ModuleLayout
 
                 root.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
             }
-            Connections {
-                target: myBodySectionPersonalizing
-                onModelChanged: {
-                    myModelValidator.open()
-                }
+            Connections
+            {
+                target: context
+                onModelUpdated: contextVtkDisplay.Refresh();
             }
             Connections  {
                 target: context
