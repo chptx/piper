@@ -627,9 +627,26 @@ namespace piper {
     {
         vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop);
         if (pickedActor)
+        {
             SelectActor(pickedActor, append);
+            emit actorSelected();
+        }
         else if (append != APPEND_ALL)
             DeselectAllActors(); // if the user clicked outside and the mode is not append_all, deselect all actors
+    }
+
+    std::vector < std::string > VtkDisplay::GetSelectedActorNames()
+    {
+        std::vector < std::string > actor_names;
+
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if (it->second->GetIsSelected())
+                actor_names.push_back(it->second->GetName());
+
+        }
+
+        return actor_names;
     }
 
     void VtkDisplay::SelectAllActors()
@@ -1640,6 +1657,10 @@ namespace piper {
 
     bool VtkDisplay::optionVisualizeBoxes() const {
         return highlights.boxesVisible;
+    }
+
+    bool VtkDisplay::optionActorSelected() const {
+        return true;
     }
 
     void VtkDisplay::setOptionVisualizeBoxes(const QVariant &value) {
