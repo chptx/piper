@@ -358,6 +358,10 @@ namespace piper {
 		{
 			int x = *it;
 			NodePtr iter = m_fem.get<Node>(*it);
+			if (current_br->name == "pelvis" && (current_br->childrenjts.at(*it)->name == "hipl" || current_br->childrenjts.at(*it)->name == "hipr")){
+				std::ofstream hj("as.txt");
+
+			}
 			p0 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -365,6 +369,7 @@ namespace piper {
 
 
 		//Get Second Extrimity
+
         gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep1);
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
@@ -1108,7 +1113,7 @@ std::cout << __LINE__ << std::endl;
 
                                 }
 
-                                if(current_br->name == "forearml" || current_br->name == "forearmr")
+          /*                      if(current_br->name == "forearml" || current_br->name == "forearmr")
                                 {
                                     for(int i = 0 ; i < 11; i++)
                                     {
@@ -1122,7 +1127,7 @@ std::cout << __LINE__ << std::endl;
                                     }
 
                                 }
-
+								*/
                                 break;
 
                             }
