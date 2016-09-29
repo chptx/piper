@@ -4446,23 +4446,23 @@ namespace piper {
 			std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot;
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->name;
 			thigh = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << thigh.size() << std::endl;
+//			std::cout << name << " contour count: " << thigh.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
 			knee = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
-			std::cout << name << " contour count: " << knee.size() << std::endl;
+//			std::cout << name << " contour count: " << knee.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			ankle_to_calf = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
+//			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
 			ankle = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
-			std::cout << name << " contour count: " << ankle.size() << std::endl;
+//			std::cout << name << " contour count: " << ankle.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			foot = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << foot.size() << std::endl;
+//			std::cout << name << " contour count: " << foot.size() << std::endl;
 
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
@@ -4481,38 +4481,38 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			std::cout << std::endl << "femur flex calculation";
+//			std::cout << std::endl << "femur flex calculation";
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
 			double cdx = fem.get<Node>(*nid_content.begin())->getCoordX();
-			std::cout << std::endl << "getCoordX working" << std::endl;
+//			std::cout << std::endl << "getCoordX working" << std::endl;
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
-			std::cout << "1" << std::endl;
+//			std::cout << "1" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
-			std::cout << "2" << std::endl;
+//			std::cout << "2" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_a(coord[0], coord[1], coord[2]);
-			std::cout << "3" << std::endl;
+//			std::cout << "3" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
-			std::cout << "4" << std::endl;
+//			std::cout << "4" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
-			std::cout << "5" << std::endl;
+//			std::cout << "5" << std::endl;
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
-			std::cout << "6" << std::endl;
+//			std::cout << "6" << std::endl;
 			
 
 			double diffx, diffy, diffz;
@@ -4526,23 +4526,23 @@ namespace piper {
 			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_distal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
-			std::cout << "7" << std::endl;
+//			std::cout << "7" << std::endl;
 
 			Node* femur_anatomical_axis_b_leftptr = new Node;
 			NodePtr femur_anatomical_axis_b_left(femur_anatomical_axis_b_leftptr);	//		NodePtr femur_anatomical_axis_b_left;
-			std::cout << "A" << std::endl;
+//			std::cout << "A" << std::endl;
 			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
-			std::cout << "b" << std::endl;
-			std::cout << femur_anatomical_axis_b.a[0] << "   " << femur_anatomical_axis_b.a[1] << "  "  << femur_anatomical_axis_b.a[2] << std::endl;
+//			std::cout << "b" << std::endl;
+//			std::cout << femur_anatomical_axis_b.a[0] << "   " << femur_anatomical_axis_b.a[1] << "  "  << femur_anatomical_axis_b.a[2] << std::endl;
 			
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
-			std::cout << "8" << std::endl;
+//			std::cout << "8" << std::endl;
 
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_proximal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
-			std::cout << "9" << std::endl;
+//			std::cout << "9" << std::endl;
 
 
 			diffx = femur_anatomical_axis_b.a[0] - femur_anatomical_axis_a.a[0];
@@ -4551,13 +4551,13 @@ namespace piper {
 
 			Node* femur_anatomical_axis_a_leftptr = new Node;
 			NodePtr femur_anatomical_axis_a_left(femur_anatomical_axis_a_leftptr);
-			std::cout << "10" << std::endl;
+//			std::cout << "10" << std::endl;
 
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
-			std::cout << "11" << std::endl;
+//			std::cout << "11" << std::endl;
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
-			std::cout << "12" << std::endl;
-			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
+//			std::cout << "12" << std::endl;
+//			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
 
 
 
@@ -4619,7 +4619,7 @@ namespace piper {
 
 			/**
 			* Step 1 :
-			* adityachhabra
+			* 
 			*/
 
 
