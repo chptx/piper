@@ -629,10 +629,13 @@ namespace piper {
         if (pickedActor)
         {
             SelectActor(pickedActor, append);
-            emit actorSelected();
+            emit actorSelectDeselect();
         }
         else if (append != APPEND_ALL)
+        {
             DeselectAllActors(); // if the user clicked outside and the mode is not append_all, deselect all actors
+            emit actorSelectDeselect();
+        }
     }
 
     std::vector < std::string > VtkDisplay::GetSelectedActorNames()
@@ -1657,10 +1660,6 @@ namespace piper {
 
     bool VtkDisplay::optionVisualizeBoxes() const {
         return highlights.boxesVisible;
-    }
-
-    bool VtkDisplay::optionActorSelected() const {
-        return true;
     }
 
     void VtkDisplay::setOptionVisualizeBoxes(const QVariant &value) {
