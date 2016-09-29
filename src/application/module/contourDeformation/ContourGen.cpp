@@ -365,6 +365,7 @@ namespace piper {
 
 
 		//Get Second Extrimity
+
         gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep1);
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
