@@ -255,9 +255,7 @@ namespace piper {
             m_currentControlPointSource = "";
             m_currentTargetPoints = "";
             checkControlsourcePoints();
-            std::cout << "m_controlPointsSource.size() " << m_controlPointsSource.size() << std::endl;
             checkTargetPoints();
-            std::cout << "m_targetPoints.size() " << m_targetPoints.size() << std::endl;
             updateDisplay();
             pInfo() << DONE;
         }
@@ -976,12 +974,12 @@ namespace piper {
 
         void Kriging::setOperationSignals(bool initModuleGUI)
         {
+            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::initModuleGUI);
             if (initModuleGUI)
                 connect(&Context::instance(), &Context::operationFinished, this, &Kriging::initModuleGUI);
         }
 
         void Kriging::initModuleGUI() {
-            std::cout << " initModuleGUI" << std::endl;
             emit this->currentControlPointsSourceChanged();
             emit this->currentTargetPointsChanged();
             emit this->controlPointsSourceChanged();
