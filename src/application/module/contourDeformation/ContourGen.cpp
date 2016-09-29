@@ -358,6 +358,10 @@ namespace piper {
 		{
 			int x = *it;
 			NodePtr iter = m_fem.get<Node>(*it);
+			if (current_br->name == "pelvis" && (current_br->childrenjts.at(*it)->name == "hipl" || current_br->childrenjts.at(*it)->name == "hipr")){
+				std::ofstream hj("as.txt");
+
+			}
 			p0 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
