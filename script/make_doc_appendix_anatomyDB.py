@@ -10,8 +10,11 @@ shutil.rmtree(genDocDir, ignore_errors=True)
 os.mkdir(genDocDir)
 
 # appendix_anatomyDB_entity.md
-entityList = [entity for entity in piper.anatomyDB.getAnatomicalEntityList()]
-entityList.sort()
+skinList = [entity for entity in piper.anatomyDB.getSubClassOfList("Skin")]
+skinList.sort()
+boneList = [entity for entity in piper.anatomyDB.getSubClassOfList("Bone")]
+boneList.sort()
+entityList = skinList + boneList
 
 with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
     file.write("Appendix: List of entities     {#pageAppendixEntity}\n")
