@@ -95,7 +95,7 @@ namespace piper {
 		Q_OBJECT
         Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
         Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
-        Q_PROPERTY(bool optionActorSelected READ optionActorSelected NOTIFY actorSelected)
+        Q_PROPERTY(bool optionActorSelected READ optionActorSelected NOTIFY actorSelectDeselect)
 
 	public:
 		VtkDisplay();	
@@ -810,7 +810,7 @@ namespace piper {
 	signals:
         void frameBufferChanged();
         void optionVisualizeBoxesChanged();
-        void actorSelected();
+        void actorSelectDeselect();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;

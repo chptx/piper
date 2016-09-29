@@ -685,7 +685,7 @@ ModuleToolWindow {
                                     Connections
                                     {
                                        target: contextVtkDisplay
-                                       onActorSelected :
+                                       onActorSelectDeselect :
                                        {
                                            contextVtkDisplay.GetSelectedActorNames()
                                            console.log("Got actor list")
