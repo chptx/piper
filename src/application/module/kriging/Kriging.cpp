@@ -254,13 +254,11 @@ namespace piper {
             m_previewmodels.clear();
             m_currentControlPointSource = "";
             m_currentTargetPoints = "";
-            if (!Context::instance().project().model().empty()) {
-                checkControlsourcePoints();
-                checkTargetPoints();
-                updateDisplay();
-            }
-            else
-                Context::instance().display().Refresh();
+            checkControlsourcePoints();
+            std::cout << "m_controlPointsSource.size() " << m_controlPointsSource.size() << std::endl;
+            checkTargetPoints();
+            std::cout << "m_targetPoints.size() " << m_targetPoints.size() << std::endl;
+            updateDisplay();
             pInfo() << DONE;
         }
 
@@ -983,6 +981,7 @@ namespace piper {
         }
 
         void Kriging::initModuleGUI() {
+            std::cout << " initModuleGUI" << std::endl;
             emit this->currentControlPointsSourceChanged();
             emit this->currentTargetPointsChanged();
             emit this->controlPointsSourceChanged();
