@@ -212,15 +212,16 @@ namespace piper {
             , m_currentTargetPoints("")
         {
             connect(&Context::instance(), &Context::targetChanged, this, &Kriging::updateTargets);
-            connect(&Context::instance(), &Context::visDataLoaded, this, &Kriging::InitModuleData);
+            connect(&Context::instance(), &Context::modelChanged, this, &Kriging::InitModuleData);
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::currentListSourcePointsChanged);
 
             connect(this, &Kriging::targetPointsChanged, this, &Kriging::availableTargetPointsChanged);
-
             
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
+
+            InitModuleData();
         }
 
         Kriging::~Kriging() {
