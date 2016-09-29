@@ -444,7 +444,8 @@ namespace piper {
                 }
             }
             m_tablemodel->construct(vid, vpartid, vpartname, vnum);
-            doSetupVisualization();
+            if (visualizationOn)
+                doSetupVisualization();
             pInfo() << DONE;
         }
 		
@@ -759,6 +760,10 @@ namespace piper {
             m_tablemanager.reset();
             m_optimizerManager.reset();
             setMetric(m_metric);
+            originalModelName = "none";
+            isOrigModelLoaded = false;
+            emit origModelNameChanged();
+            emit origModelLoadedChanged();
         }
 
 		void MeshOptimizing::resetQualityAndOptimStatus() {
