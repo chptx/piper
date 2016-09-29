@@ -1600,25 +1600,59 @@ namespace piper {
 					// Left
 				case 0:{
 					pInfo() << "Left " << endl;
+				
+						if (!m_meta.hasLandmark("femur_flexion_axis_a"))
+						{
+							pCritical() << "Missing femur_flexion_axis_a landmark";
+						}
+						else if (!m_meta.hasLandmark("femur_flexion_axis_b"))
+						{
+							pCritical() << "Missing femur_flexion_axis_b landmark";
+						}
+						else if (!m_meta.hasLandmark("femur_twist_axis_a"))
+						{
+							pCritical() << "Missing femur_twist_axis_a landmark";
+						}
+						else if (!m_meta.hasLandmark("femur_twist_axis_b"))
+						{
+							pCritical() << "Missing femur_twist_axis_b landmark";
+						}
+						else if (!m_meta.hasLandmark("thighl_distal"))
+						{
+							pCritical() << "Missing thighl_distal landmark";
+						}
+						else if (!m_meta.hasLandmark("thighl_proximal"))
+						{
+							pCritical() << "Missing thighl_proximal landmark";
+						}
+						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						{
+							pCritical() << "Missing lowerleg_distal landmark";
+						}
+						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						{
+							pCritical() << "Missing lowerleg_proximal landmark";
+						}
+						else if (!m_meta.hasEntity("full_left_leg_flesh"))
+						{
+							pCritical() << "Missing full_left_leg_flesh entity";
+						}
+						else
+						{
+							pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
 
-					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") ){
-						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
-						
-						
 #ifdef CONTOUR_INPUT
-						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
+							main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 #endif
 #ifdef CONTOUR_INPUT_SPLINE
-						main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
+							main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
-						main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
-						main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+							main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+							main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+						}
+						
 
 
-					}
-					else{
-						pCritical() << "Missing metadata name for Left Knee Repositioning";
-					}
 					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 					break;
 					
