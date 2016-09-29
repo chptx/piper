@@ -682,6 +682,15 @@ ModuleToolWindow {
                                     }
                                 }
                                 ColumnLayout{
+                                    Connections
+                                    {
+                                       target: contextVtkDisplay
+                                       onActorSelected :
+                                       {
+                                           contextVtkDisplay.GetSelectedActorNames()
+                                           console.log("Got actor list")
+                                       }
+                                    }
                                     CheckBox{
                                         id: generateJointContours
                                         text: "Generate/Clear contours for joint"

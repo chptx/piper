@@ -95,6 +95,7 @@ namespace piper {
 		Q_OBJECT
         Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
         Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
+        Q_PROPERTY(bool optionActorSelected READ optionActorSelected NOTIFY actorSelected)
 
 	public:
 		VtkDisplay();	
@@ -306,6 +307,7 @@ namespace piper {
         /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
         /// If no actor is specified, deselects all actors.</param>
         void SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append);
+
         
         /// <summary>
         /// Selects all active actors, i.e. only those that are being rendered.
@@ -351,6 +353,11 @@ namespace piper {
         /// Removes all selection boxes from the scene.
         /// </summary>
         void ClearSelectionBoxes();
+
+        /// <summary>
+        /// Returns the list of the selected actors
+        /// </summary>
+        Q_INVOKABLE std ::vector < std::string > GetSelectedActorNames();
         
         /// <summary>
         /// Turns visualization of selection boxes on or off. Also changes the starting visibility of any boxes added in the future to the specified value.
@@ -781,6 +788,8 @@ namespace piper {
         QString SetPickingType(int pickType = 0);
 
         bool optionVisualizeBoxes() const;
+        bool optionActorSelected() const;
+
 
         void setOptionVisualizeBoxes(const QVariant &value);
         
@@ -801,6 +810,7 @@ namespace piper {
 	signals:
         void frameBufferChanged();
         void optionVisualizeBoxesChanged();
+        void actorSelected();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
