@@ -1662,10 +1662,6 @@ namespace piper {
         return highlights.boxesVisible;
     }
 
-    bool VtkDisplay::optionActorSelected() const {
-        return true;
-    }
-
     void VtkDisplay::setOptionVisualizeBoxes(const QVariant &value) {
         bool val = value.toBool();
         SetBoxesVisible(val);
