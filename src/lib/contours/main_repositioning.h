@@ -173,7 +173,8 @@ namespace piper {
 			void LeftElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 			void DelaunayLeftElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
-
+			void DelaunayLeftWrist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+			
 
 			/************Right Elbow twist******************/
 
