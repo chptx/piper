@@ -167,7 +167,8 @@ namespace piper {
 			/********Left Elbow Flexion**********/
 
 			void LeftElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
-
+			void LeftWristFlexion(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
+			
 			void LeftElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 			void DelaunayLeftElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);

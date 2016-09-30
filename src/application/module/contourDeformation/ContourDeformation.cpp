@@ -1585,7 +1585,7 @@ namespace piper {
 		void ContourDeformation::deformContours(){
 			
 			double flexion_angle = reposAngle;
-			MAPPING_REPOSITIONING = true;
+//			MAPPING_REPOSITIONING = true;
 
 			pInfo() << INFO << "Angle : " << reposAngle << endl;
 			enum  RepositioningType { flexion, abduction, twisting, lateral} reptype;
@@ -1648,7 +1648,6 @@ namespace piper {
 							main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
 							main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
-							main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						
 
@@ -2300,33 +2299,25 @@ namespace piper {
 				switch (reposSide){
 				case 0:{
 					pInfo() << "Left " << endl;
-					SId flexa, flexb;
 
-//					flexa = c_interface.getLandmarkNodeids(fem1, m_meta, "elbow_flex_axis_a");
-//					flexb = c_interface.getLandmarkNodeids(fem1, m_meta, "elbow_flex_axis_b");
-					
-					Coord coorda, coordb;
-					if (m_meta.hasLandmark("elbow_flex_axis_a")){
-						std::cout << "yo" << std::endl;
+					if (!m_meta.hasEntity("Left_hand_skeleton")){
+						pInfo() << ERRORMSG << "Missing Left_hand_skeleton entity" << endl;
 					}
-					flexa = repo.getLandmarks(fem1, m_meta, "elbow_flex_axis_a");
-					coorda = fem.get<Node>(*flexa.begin())->get();
+					else if(!m_meta.hasLandmark("wrist_flexion_axis_a_left")){
+						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_left landmark" << endl;
+					}
+					else if (!m_meta.hasLandmark("wrist_flexion_axis_b_left")){
+						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_left landmark" << endl;
+					}
+					else{
+						double angle = flexion_angle;
+						main_repo.LeftWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
+					}
 
-					std::cout << flexa.size() << std::endl;
-					std::cout << "exp: " << fem.get<Node>(*flexa.begin())->getCoordX() << "  " << fem.get<Node>(*flexa.begin())->getCoordY() << "  " << fem.get<Node>(*flexa.begin())->getCoordZ() << std::endl;
+				
+					
 
-					std::cout << std::endl << "flexion axis a " << coorda[0] << " " << coorda[1] << " " << coorda[2];
-
-					flexb = repo.getLandmarks(fem1, m_meta, "elbow_flex_axis_b");
-					coordb = fem.get<Node>(*flexb.begin())->get();
-
-					std::cout << std::endl << "flexion axis b " << coordb[0] << " " << coordb[1] << " " << coordb[2];
-
-					coorda[0] = (coorda[0] + coordb[0]) / 2;
-					coorda[1] = (coorda[1] + coordb[1]) / 2;
-					coorda[2] = (coorda[2] + coordb[2]) / 2;
-
-					std::cout << std::endl << "flexion axis a " << coorda[0] << " " << coorda[1] << " " << coorda[2];
+					
 					break;
 				}
 				case 1:{
@@ -2363,8 +2354,8 @@ namespace piper {
 							switch (reposSide){
 
 								case 0:{
-									pInfo() << "Flexion of left Knee";
-
+									pInfo() << "Perform Delaunnay : Flexion of left Knee";
+									main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 									break;
 								}
 
