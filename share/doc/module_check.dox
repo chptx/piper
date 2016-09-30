@@ -2,17 +2,18 @@
 
 \section secCheckOverview Overview
 
-The application starts with this module which checks several elements of the model and outputs a diagnostic, it also offer to explore the model in a 3D view.
+The application starts with this module which checks several elements of the model and outputs a \ref secCheckDiagnostic, it also offer to explore the model in a \ref secCheck3dView.
 
 - \b Parameters: None
 - \b Metadata: 
   - Required: None
-  - Optionnal: None
-- \b Inputs: None
+  - Optional: Any
+- \b Target Input: Any
+- \b Target Output: None
 - \b Outputs:
   - a flat \c .txt file which contains landmarks name and coordinates in a simple format
 
-\section secCheckDiagnostic Diagnostic Mode
+\section secCheckDiagnostic Diagnostic
   
 In this mode various information on the model and its metadata are displayed.
 
@@ -25,7 +26,7 @@ In this mode various information on the model and its metadata are displayed.
 - <b>Refresh button:</b> click to run the check again and update output information.
 - <b>Landmarks:</b> export the coordinates of the landmarks defined on the model in a simple text file
 
-\section secCheck3dView 3D View Mode
+\section secCheck3dView 3D View
 
 In this mode the user can explore the model and its metadata in a 3D.
 

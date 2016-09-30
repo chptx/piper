@@ -67,7 +67,14 @@ Some modules have parameters which can be set in the <em>Module Parameters</em> 
 \image html app_moduleParameter.png "Set modules parameters"
 \image latex app_moduleParameter.png "Set modules parameters" width=0.5\textwidth
 
-\section display3DContext 3D Display Context
+\section guiModule Common GUI elements in modules
+
+Many modules follow the same layout. First, in the middle of the main window, they offer a \ref display3DContext of the model with feedback of the modifications applied by the module. Second they give access to the module functionalities through GUIs organized in \e toolbox windows. The main window right side contains specific buttons to show and hide these \e toolbox, this can also be done using keyboard shortcuts. It also contains buttons to select the current mouse tool.
+The \e toolbox windows let the user can organize his display, even on multi monitors setups, according to its current task. Moreover the size and position of the \e toolbox windows is persistent through executions of the application. 
+
+TODO screenshots
+
+\section display3DContext 3D Display
 
 The interactive navigation is performed using the mouse :
 - \b rotate (yaw+pitch) : right click "press&hold"

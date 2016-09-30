@@ -70,6 +70,7 @@ A contact is defined between two entities. the contact can be defined as a "slid
 
 \subsection secFrameworkModuleIO Inputs/Outputs
 A module provides a functionality in the PIPER application. And has a well defined interface:
+- the \b parameters of its numerical methods
 - the \b metadata it needs
 - the \b input \b targets it can load
 - the \b output \b targets it can produce
@@ -95,5 +96,13 @@ A typical workflow is:
 \section secFrameworkHistory Model history
 
 TODO
+
+\section secFrameworkTarget Target
+
+- <b>fixed bone</b> the name of a bone entity to be fixed (positioning process)
+- <b>joint</b> the coordinates of the free degrees of freedom of a \ref secFrameworkMetadataJoint
+- <b>frame to frame</b> the 3d transformation, translation [x,y,z] and rotation vector [rx,ry,rz] between two frames, a subset only of [x,y,z,rx,ry,rz] can be specified
+- <b>landmark</b> the coordinates of a \ref secFrameworkMetadataLandmark, a subset only of [x,y,z] can be specified
+
 
 */
