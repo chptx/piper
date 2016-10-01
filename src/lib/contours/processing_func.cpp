@@ -1032,10 +1032,7 @@ namespace piper {
 			std::cout << lname;
 			if (m_meta.hasLandmark(lname))
 			{
-				std::cout << "yes: " << std::endl;
 				VId idgroupe = m_meta.landmark(lname).get_groupNode();
-				std::cout << idgroupe.size() << std::endl;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
                     nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
