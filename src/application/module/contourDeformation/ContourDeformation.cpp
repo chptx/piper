@@ -907,7 +907,7 @@ namespace piper {
 			fem1.updateVTKRepresentation();
             std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			
-//			pskeleton->ForceContourGen();
+			pskeleton->ForceContourGen();
 
 			Context::instance().display().Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
@@ -1647,6 +1647,22 @@ namespace piper {
 #ifdef CONTOUR_INPUT_SPLINE
 							main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
+
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "thighl_distal", "lowerleg_distal");
+							pInfo() << angle;
+//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle + flexion_angle;
+							if (angle_limit > 180){
+								flexion_angle = 180 - angle;
+							}
+							else if (angle_limit < 90){
+								flexion_angle = 90 - angle;
+							}
+							pInfo() << "flexion angle " << flexion_angle;
 							main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
 						}
 						
@@ -2357,6 +2373,7 @@ namespace piper {
 
 								case 0:{
 									pInfo() << "Perform Delaunnay : Flexion of left Knee";
+									pInfo() << "BOOL " << MAPPING_REPOSITIONING;
 									main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 									break;
 								}

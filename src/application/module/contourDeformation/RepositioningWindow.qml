@@ -763,9 +763,10 @@ ModuleToolWindow {
                                     CheckBox {text: "Pre-processing"; checked: false;
                                         id:prePros
                                         enabled: false
-                                        onClicked:
+                                        onCheckedChanged:
                                         {
                                             myContourDeformation.ui_setReposMap(checked)
+                                            console.log("pre process check: "+ checked)
                                         }
                                     }
                                     Button{
