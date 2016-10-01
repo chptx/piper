@@ -197,13 +197,6 @@ ModuleLayout
                 onModelUpdated: contextVtkDisplay.Refresh();
             }
             Connections  {
-                target: context
-                onModelChanged: // usefull when model is empty
-                {
-                    myBodySectionPersonalizing.InitModuleDisplayWithEmptyModel()
-                }
-            }
-            Connections  {
                 target: myBodySectionPersonalizing
                 onOptionScaleSkeletonChanged:
                 {
