@@ -1947,6 +1947,42 @@ namespace piper {
 						   //right
 					case 1:{
 						pInfo() << "Right " << endl;
+						if (!m_meta.hasLandmark("foot_flexion_axis_a_left"))
+						{
+							pCritical() << "Missing foot_flexion_axis_a_left landmark";
+						}
+						else if (!m_meta.hasLandmark("foot_flexion_axis_b_left"))
+						{
+							pCritical() << "Missing foot_flexion_axis_b_left landmark";
+						}
+						else if (!m_meta.hasLandmark("foot_twist_axis_b_left"))
+						{
+							pCritical() << "Missing foot_twist_axis_b_left landmark";
+						}
+						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						{
+							pCritical() << "Missing lowerleg_distal landmark";
+						}
+						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						{
+							pCritical() << "Missing lowerleg_proximal landmark";
+						}
+						else if (!m_meta.hasLandmark("footl_proximal")){
+							pCritical() << "Missing footl_proximal landmark";
+						}
+						else if (!m_meta.hasLandmark("footl_distal")){
+							pCritical() << "Missing footl_distal landmark";
+						}
+						else if (!m_meta.hasGenericmetadata("Left_FootFlesh"))
+						{
+							pCritical() << "Missing Left_FootFlesh entity";
+						}
+						else{
+
+							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
+							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta);
+
+						}
 						break;
 					}
 					}
@@ -2591,8 +2627,38 @@ namespace piper {
 							switch (reposSide){
 
 								case 0:{
-									pInfo() << "Twisting of left Ankle";
+									if (m_meta.hasGenericmetadata("Left_FootFlesh")){
+										pInfo() << "Twisting of left Ankle";
+										SId nid_content_right_foot;
+										if (m_meta.hasGenericmetadata("Left_FootFlesh"))
+										{
+											VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
+											for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+												nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+										}
+										SId nid_content_right_foot2;
+										if (m_meta.hasGenericmetadata("Left_FootBone"))
+										{
+											VId idgroupe = m_meta.genericmetadata("Left_FootBone").get_groupNode();
+											for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+												nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+										}
+										std::set<unsigned int>::iterator it1;
+										std::set<unsigned int>::iterator it2;
+										for (it1 = nid_content_right_foot.begin(); it1 != nid_content_right_foot.end(); it1++) {
+											for (it2 = nid_content_right_foot2.begin(); it2 != nid_content_right_foot2.end(); it2++){
+												if (*it1 == *it2){
+													nid_content_right_foot2.erase(it2);
+												}
+											}
+										}
+										nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
 
+										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+									}
+									else{
+										pCritical() << "Missing Left_FootFlesh generic Meatadata";
+									}
 									break;
 								}
 
