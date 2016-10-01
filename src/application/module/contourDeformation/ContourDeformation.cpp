@@ -907,7 +907,8 @@ namespace piper {
 			fem1.updateVTKRepresentation();
             std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			
-//			pskeleton->ForceContourGen();
+			if (MAPPING_REPOSITIONING == true)
+				pskeleton->ForceContourGen();
 
 			Context::instance().display().Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
@@ -2373,7 +2374,7 @@ namespace piper {
 							switch (reposSide){
 
 								case 0:{
-									if (!m_meta.hasEntity("full_left_leg_flesh")){
+									if (m_meta.hasEntity("full_left_leg_flesh")){
 										pInfo() << "Perform Delaunnay : Flexion of left Knee";
 										pInfo() << "BOOL " << MAPPING_REPOSITIONING;
 										main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
