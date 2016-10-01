@@ -2248,27 +2248,46 @@ namespace piper {
 
 					   // Lateral Flexion  
 				case 3:{
-					std::cout << "Neck lateral flexion ";
-
-					if (m_meta.hasEntity("Atlas") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-
-						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes,fem1, fem, m_meta);
-						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-						//main_repo.CervicalVertebraeLateral(flexion_angle, &cstore, &all_nodes, fem1, m_meta);     ///lateral flexion of spline using generic metadata
-						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
-						main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
-						std::cout << "cstore size: " << cstore.size() << std::endl;
-						std::cout << "all_nodes size: " << all_nodes.size() << std::endl;
-						pInfo() << " Lateral Flexion Finished ";
-
+					pInfo() << " Lateral Rotation ";
+					if (!m_meta.hasEntity("Atlas"))
+					{
+						pCritical() << "Missing Atlas entity";
+					}
+					else if (!m_meta.hasEntity("Axis"))
+					{
+						pCritical() << "Missing Axis entity";
+					}
+					else if (!m_meta.hasEntity("Third_cervical_vertebra"))
+					{
+						pCritical() << "Missing Third_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("Fourth_cervical_vertebra"))
+					{
+						pCritical() << "Missing Fourth_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("Fifth_cervical_vertebra"))
+					{
+						pCritical() << "Missing Fifth_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("Sixth_cervical_vertebra"))
+					{
+						pCritical() << "Missing Sixth_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("Seventh_cervical_vertebra"))
+					{
+						pCritical() << "Missing Seventh_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("First_thoracic_vertebra"))
+					{
+						pCritical() << "Missing First_thoracic_vertebra entity";
 					}
 					else{
-						pCritical() << "Missing metadata name for Left Knee Repositioning";
+						pInfo() << "Neck Lateral Flexion of Contours start";
+						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+						vector<NodePtr > cstore;  /// contains centroids of vertebrae
+						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
+						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
 					}
-					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 
 					break;
 				}
@@ -2990,8 +3009,22 @@ namespace piper {
 
 						case 3:{
 							//Lateral Flexion
-							pInfo() << "Lateral Flexion of neck";
-
+							if (!m_meta.hasGenericmetadata("full_head_3d_2d"))
+							{
+								pCritical() << "Missing full_head_3d_2d entity";
+							}
+							else if (!m_meta.hasGenericmetadata("neck_flesh"))
+							{
+								pCritical() << "Missing neck_flesh entity";
+							}
+							else if (!m_meta.hasGenericmetadata("skin_neck_2d"))
+							{
+								pCritical() << "Missing skin_neck_2d entity";
+							}
+							else{
+								pInfo() << "Lateral Flexion of neck";
+								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+							}
 							break;
 						}
 
