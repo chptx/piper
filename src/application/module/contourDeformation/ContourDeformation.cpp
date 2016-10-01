@@ -2648,11 +2648,6 @@ namespace piper {
 										for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 										{
 											hip_node_set.push_back(fem1.get<Node>(*it));
-											double cordiZ = fem.get<Node>(*it)->getCoordZ();
-											double cordiX = fem.get<Node>(*it)->getCoordX();
-											double cordiY = fem.get<Node>(*it)->getCoordY();
-											ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-											m_meta.map_mod_coord[*it] = modcord;
 										}
 										/*backup_concept*/
 
@@ -2685,10 +2680,6 @@ namespace piper {
 										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 										//			m_meta.setids = hip_test;
 										//			pInfo() << timeEndPeriod ;
-										m_meta.setids = hip_test;
-										m_meta.m_hbm_contours.clear();
-										contour_poly.clear();
-										contour_plane_new.clear();
 
 										pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
 									}
@@ -2779,10 +2770,6 @@ namespace piper {
 										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 										//			m_meta.setids = hip_test;
 										//			pInfo() << timeEndPeriod ;
-										m_meta.setids = hip_test;
-										m_meta.m_hbm_contours.clear();
-										contour_poly.clear();
-										contour_plane_new.clear();
 
 										pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
 									}
@@ -2873,10 +2860,6 @@ namespace piper {
 										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 										//			m_meta.setids = hip_test;
 										//			pInfo() << timeEndPeriod ;
-										m_meta.setids = hip_test;
-										m_meta.m_hbm_contours.clear();
-										contour_poly.clear();
-										contour_plane_new.clear();
 
 										pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
 									}
