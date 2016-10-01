@@ -2372,19 +2372,32 @@ namespace piper {
 						//Left
 					case 0:{
 						pInfo() << "Left " << endl;
-						if (m_meta.hasGenericmetadata("Left_arm_Flesh") && m_meta.hasEntity("Left_radius") && m_meta.hasEntity("Left_ulna") && m_meta.hasEntity("Left_hand_skeleton")  && m_meta.hasEntity("Left_humerus")){
-
-							std::ofstream logger("twist_elbow.txt");
+						if (!m_meta.hasEntity("Left_radius"))
+						{
+							pCritical() << "Missing Left_radius entity";
+						}
+						else if (!m_meta.hasEntity("Left_ulna"))
+						{
+							pCritical() << "Missing Left_ulna entity";
+						}
+						else if (!m_meta.hasEntity("Left_hand_skeleton"))
+						{
+							pCritical() << "Missing Left_hand_skeleton entity";
+						}
+						else if (!m_meta.hasEntity("Left_humerus"))
+						{
+							pCritical() << "Missing Left_humerus entity";
+						}
+						else if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+						{
+							pCritical() << "Missing Left_arm_Flesh genericmetadata";
+						}
+						else{
 							double angle = flexion_angle;
 
 							main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
 
 							main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta);
-
-							main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
-						}
-						else{
-							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
 						}
 						break;
 					}
@@ -3084,8 +3097,14 @@ namespace piper {
 							switch (reposSide){
 
 								case 0:{
-									pInfo() << "Twisting of left Elbow";
-
+									if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+									{
+										pCritical() << "Missing Left_arm_Flesh genericmetadata";
+									}
+									else{
+										pInfo() << "Twisting of left Elbow";
+										main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
+									}
 									break;
 								}
 
