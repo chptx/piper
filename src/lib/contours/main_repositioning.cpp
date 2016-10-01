@@ -5016,23 +5016,23 @@ namespace piper {
 			std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot;
 			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->name;
 			thigh = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << thigh.size() << std::endl;
+//			std::cout << name << " contour count: " << thigh.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
 			knee = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
-			std::cout << name << " contour count: " << knee.size() << std::endl;
+//			std::cout << name << " contour count: " << knee.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			ankle_to_calf = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
+//			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
 			ankle = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
-			std::cout << name << " contour count: " << ankle.size() << std::endl;
+//			std::cout << name << " contour count: " << ankle.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			foot = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << foot.size() << std::endl;
+//			std::cout << name << " contour count: " << foot.size() << std::endl;
 		
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
@@ -5105,7 +5105,7 @@ namespace piper {
 			NodePtr femur_anatomical_axis_a_left(new Node);
 			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
 			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
-			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
+//			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
 
 
 
@@ -5146,12 +5146,12 @@ namespace piper {
 			bezier_vector_pts.push_back(femur_anatomical_axis_a_left);
 			bezier_vector_pts.push_back(tibia_anatomical_axis_a_left);
 
-			std::ofstream Node_info("Node_info.txt");
+/*			std::ofstream Node_info("Node_info.txt");
 			Node_info << femur_anatomical_axis_b_left->getCoordX() << "  " << femur_anatomical_axis_b_left->getCoordY() << "  " << femur_anatomical_axis_b_left->getCoordZ() << endl;
 			Node_info << tibia_anatomical_axis_b_left->getCoordX() << "  " << tibia_anatomical_axis_b_left->getCoordY() << "  " << tibia_anatomical_axis_b_left->getCoordZ() << endl;
 			Node_info << femur_anatomical_axis_a_left->getCoordX() << "  " << femur_anatomical_axis_a_left->getCoordY() << "  " << femur_anatomical_axis_a_left->getCoordZ() << endl;
 			Node_info << tibia_anatomical_axis_a_left->getCoordX() << "  " << tibia_anatomical_axis_a_left->getCoordY() << "  " << tibia_anatomical_axis_a_left->getCoordZ() << endl;
-
+*/
 			Eigen::MatrixXd Bezier_pts_mat(4, 3);
 			Eigen::MatrixXd pointx(3, 1);
 			Eigen::MatrixXd pointy(3, 1);
@@ -5161,16 +5161,16 @@ namespace piper {
 
 
 
-			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
+//			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
 
 
 			/**
 			* Step 1 :
-			* adityachhabra
+			* 
 			*/
 
 
-			std::ofstream uparam("tvalue.txt");
+//			std::ofstream uparam("tvalue.txt");
 
 //			a.insert(std::end(a), std::begin(b), std::end(b));
 			std::vector<hbm::Contour*> Left_Foot;
@@ -5201,7 +5201,7 @@ namespace piper {
 
 			std::vector<double> abcd_contplane;
 			double tvalue;
-			std::ofstream angles_knee("angles_knee.txt");
+//			std::ofstream angles_knee("angles_knee.txt");
 			/**
 			* Step 6
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Thigh Contours  )
@@ -5222,8 +5222,8 @@ namespace piper {
 				abcd_contplane = repo.getAbcdOfContourPlane(*thigh.at(j));
 
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "femur : " << endl;
-				uparam << j << "  " << tvalue << endl;
+//				uparam << "femur : " << endl;
+//				uparam << j << "  " << tvalue << endl;
 
 
 
@@ -5254,7 +5254,7 @@ namespace piper {
 					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
 					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
 					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-					angles_knee << "femur:" << j << "   " << tvalue*flexion_angle << endl;
+//					angles_knee << "femur:" << j << "   " << tvalue*flexion_angle << endl;
 				}
 
 				/*				if (tvalue >= 0 && tvalue < 1){
@@ -5270,7 +5270,7 @@ namespace piper {
 
 			thigh.insert(thigh.end(), foot.begin(), foot.end());
 
-			std::ofstream test_abcd("abcd.txt");
+//			std::ofstream test_abcd("abcd.txt");
 			Eigen::Matrix4d bezier_mat;  // N
 			bezier_mat << -1, 3, -3, 1
 				, 3, -6, 3, 0
@@ -5293,10 +5293,10 @@ namespace piper {
 					knee.at(j)->initial_contour_points.push_back(**it);
 				}
 				abcd_contplane = repo.getAbcdOfContourPlane(*knee.at(j));
-				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
+//				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "Knee : " << endl;
-				uparam << j << "  " << tvalue << endl;
+//				uparam << "Knee : " << endl;
+//				uparam << j << "  " << tvalue << endl;
 
 				if (tvalue >= 0 && tvalue < 1){
 					Node centi = knee.at(j)->centroid_calculation();
@@ -5318,7 +5318,7 @@ namespace piper {
 						cur_contour = knee.at(j)->contour_points;
 						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
 						//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
-						angles_knee << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
+//						angles_knee << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
 
 					}
 					else{
@@ -5326,13 +5326,13 @@ namespace piper {
 						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 						double angle_corr = flexion_angle - tvalue*flexion_angle;
 						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
-						angles_knee << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
+//						angles_knee << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
 
 					}
 				}
 				else{
 					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-					angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
+//					angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
 
 				}
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -5367,8 +5367,8 @@ namespace piper {
 				}
 				abcd_contplane = repo.getAbcdOfContourPlane(*ankle_to_calf.at(j));
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "aNKLE_TO_CALF : " << endl;
-				uparam << j << "  " << tvalue << endl;
+//				uparam << "aNKLE_TO_CALF : " << endl;
+//				uparam << j << "  " << tvalue << endl;
 
 
 
@@ -5384,7 +5384,7 @@ namespace piper {
 					double angle_corr = flexion_angle - tvalue*flexion_angle;
 					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
 					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-					angles_knee << "tibia:" << j << "   " << tvalue*flexion_angle << endl;
+//					angles_knee << "tibia:" << j << "   " << tvalue*flexion_angle << endl;
 
 				}
 				else{
