@@ -1888,6 +1888,78 @@ namespace piper {
 			tibia.close();
 		}
 
+		void MainRepositioning::DelaunayRightLegFlexion(FEModel& fem, Metadata& meta_ent, bool del_map){
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+			std::vector<NodePtr> Left_dev_lower_leg_ini;
+			std::set<Id> Left_dev_lower_leg_ids;
+			Entity const& entity2 = meta_ent.entity("Right_full_leg");    // Flesh Nodes
+			std::map<Id, ModCoord> modify_cord;
+
+			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
+			Left_dev_lower_leg_ids = repo.getnodesfromentity(entity2, sidnodes_Left_dev_lower_leg, fem);
+
+			/*!< Backup Coordinates */
+			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
+			{
+				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
+			}
+			meta_ent.setids = Left_dev_lower_leg_ids;
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+
+			std::vector<point> vec_point;
+
+			/*!< Asking for preprocessing */
+
+
+
+			if (del_map == true){
+				vec_point = dmp.call_delaunay("Right_knee_contour.node", "Right_knee_contour_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			}
+			else{
+				vec_point = dmp.call_delaunay_2("Right_knee_contour.node", "Right_knee_contour_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+
+			}
+
+#ifdef VTK_DELAUNAY
+			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list, Left_dev_lower_leg_ini, vtk_tet_list);
+#endif
+
+			/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			for (int i = 0; i < vec_point.size(); i++){
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+
+			std::ofstream tibia("tibia.k");
+
+
+			tibia << "*NODE";
+			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
+				NodePtr a(new Node);
+				a = *it;
+				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
+			}
+			tibia << std::endl << "*END";
+			//			*sidnodes = Left_dev_lower_leg_ids;
+			Left_dev_lower_leg_ini.clear();
+			Left_dev_lower_leg_ids.clear();
+			sidnodes_Left_dev_lower_leg.clear();
+			vec_point.clear();
+			tibia.close();
+		}
+
+
 		void MainRepositioning::Delaunay_neck_Repositioning(FEModel& fem, Metadata& meta_ent, bool del_map){
 
 			/*******************************************Flesh Nodes*************************************************************************/
