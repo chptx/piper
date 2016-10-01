@@ -1783,9 +1783,57 @@ namespace piper {
 						//Left
 					case 0:{
 						pInfo() << "Left " << endl;
-						if (m_meta.hasLandmark("foot_flexion_axis_a_left") && m_meta.hasLandmark("foot_flexion_axis_b_left") && m_meta.hasGenericmetadata("Left_FootFlesh")){
+
+						if (!m_meta.hasLandmark("foot_flexion_axis_a_left"))
+						{
+							pCritical() << "Missing foot_flexion_axis_a_left landmark";
+						}
+						else if (!m_meta.hasLandmark("foot_flexion_axis_b_left"))
+						{
+							pCritical() << "Missing foot_flexion_axis_b_left landmark";
+						}
+						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						{
+							pCritical() << "Missing lowerleg_distal landmark";
+						}
+						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						{
+							pCritical() << "Missing lowerleg_proximal landmark";
+						}
+						else if (!m_meta.hasLandmark("footl_proximal")){
+							pCritical() << "Missing footl_proximal landmark";
+						}
+						else if (!m_meta.hasLandmark("footl_distal")){
+							pCritical() << "Missing footl_distal landmark";
+						}
+						else if (!m_meta.hasGenericmetadata("Left_FootFlesh"))
+						{
+							pCritical() << "Missing Left_FootFlesh entity";
+						}
+						else{
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "lowerleg_proximal", "footl_distal");
+							pInfo() << "Absolute angle" << angle;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle + flexion_angle;
+
+						/*	if (angle_limit > 180){
+								flexion_angle = 180 - angle;
+							}
+							else if (angle_limit < 100){
+								flexion_angle = 100 - angle;
+							}
+							*/
+							pInfo() << "flexion angle " << flexion_angle;
 							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta);
+
+						}
+
+/*						if (m_meta.hasLandmark("foot_flexion_axis_a_left") && m_meta.hasLandmark("foot_flexion_axis_b_left") && m_meta.hasGenericmetadata("Left_FootFlesh")){
 
 							SId nid_content_right_foot;
 							if (m_meta.hasGenericmetadata("Left_FootFlesh"))
@@ -1817,6 +1865,7 @@ namespace piper {
 						else{
 							pInfo() << ERRORMSG << "missing metadata name" << endl;
 						}
+						*/
 
 						break;
 					}
