@@ -1677,8 +1677,56 @@ namespace piper {
 					   // Right
 				case 1:{
 					pInfo() << "Right " << endl;
-					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-						pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle << endl;
+
+					if (!m_meta.hasLandmark("femur_flexion_axis_a_right"))
+					{
+						pCritical() << "Missing femur_flexion_axis_a_right landmark";
+					}
+					else if (!m_meta.hasLandmark("femur_flexion_axis_b_right"))
+					{
+						pCritical() << "Missing femur_flexion_axis_b_right landmark";
+					}
+					else if (!m_meta.hasLandmark("femur_twist_axis_a_right"))
+					{
+						pCritical() << "Missing femur_twist_axis_a_right landmark";
+				    }
+					else if (!m_meta.hasLandmark("femur_twist_axis_b_right"))
+					{
+						pCritical() << "Missing femur_twist_axis_b_right landmark";
+					}
+					else if (!m_meta.hasLandmark("calf_contours_twist_axis_a_right")){
+						pCritical() << "Missing calf_contours_twist_axis_a_right landmark";
+					}
+					else if (!m_meta.hasLandmark("calf_contours_twist_axis_b_right")){
+						pCritical() << "Missing calf_contours_twist_axis_b_right landmark";
+					}
+					else if (!m_meta.hasLandmark("femur_anatomical_axis_a_right")){
+						pCritical() << "Missing femur_anatomical_axis_a_right landmark";
+					}
+					else if (!m_meta.hasLandmark("femur_anatomical_axis_b_right")){
+						pCritical() << "Missing femur_anatomical_axis_b_right landmark";
+					}
+					else if (!m_meta.hasLandmark("thighr_distal"))
+					{
+						pCritical() << "Missing thighr_distal landmark";
+					}
+					else if (!m_meta.hasLandmark("thighr_proximal"))
+					{
+						pCritical() << "Missing thighr_proximal landmark";
+					}
+					else if (!m_meta.hasLandmark("ankletocalfr_distal"))
+					{
+						pCritical() << "Missing ankletocalfr_distal landmark";
+					}
+					else if (!m_meta.hasLandmark("ankletocalfr_proximal"))
+					{
+						pCritical() << "Missing ankletocalfr_proximal landmark";
+					}
+					else if (!m_meta.hasEntity("Right_full_leg"))
+					{
+						pCritical() << "Missing Right_full_leg entity";
+					}
+					else{
 #ifdef CONTOUR_INPUT
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
 						SId nid_content_right_leg;
@@ -1690,21 +1738,33 @@ namespace piper {
 						}
 						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 #endif
-						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
-						SId nid_content_right_leg;
-						if (m_meta.hasGenericmetadata("right_flesh_leg"))
-						{
-							VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
-							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+
+
+						std::vector<std::string> landmarkvec;
+						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+
+						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "thighr_distal", "ankletocalfr_distal");
+						pInfo() << angle;
+						//							flexion_angle = 58.328 - flexion_angle;
+						double angle_limit = angle + flexion_angle;
+
+						if (angle_limit > 180){
+							flexion_angle = 180 - angle;
 						}
-						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
+						else if (angle_limit < 120){
+							flexion_angle = 120 - angle;
+						}
+						pInfo() << "flexion angle " << flexion_angle;
+						flexion_angle = -flexion_angle;
+						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+//						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 
 						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
+
 					}
-					else{
-						pCritical() << "Missing metadata name for Right Knee Repositioning";
-					}
+
+
 					break;
 
 				}
