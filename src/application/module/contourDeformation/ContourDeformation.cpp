@@ -2663,7 +2663,22 @@ namespace piper {
 								}
 
 								case 1:{
-									pInfo() << "Twisting of right Ankle";
+								
+
+									if (m_meta.hasGenericmetadata("Right_Foot")){
+										pInfo() << "Twisting of right Ankle";
+										SId nid_content_right_foot;
+										if (m_meta.hasGenericmetadata("Right_Foot"))
+										{
+											VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
+											for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+												nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+										}
+										main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+									}
+									else{
+										pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";
+									}
 
 									break;
 								}
