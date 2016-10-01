@@ -2307,18 +2307,34 @@ namespace piper {
 					case 0:{
 						pInfo() << "Left " << endl;
 
-
-
-						if (m_meta.hasEntity("Left_radius") && m_meta.hasEntity("Left_ulna") && m_meta.hasEntity("Left_hand_skeleton") && m_meta.hasEntity("Left_humerus") && m_meta.hasGenericmetadata("Left_arm_Flesh")){
-							double angle = flexion_angle;
-
-							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
-							main_repo.DelaunayLeftElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+						if (!m_meta.hasEntity("Left_radius"))
+						{
+							pCritical() << "Missing Left_radius entity";
+						}
+						else if (!m_meta.hasEntity("Left_ulna"))
+						{
+							pCritical() << "Missing Left_ulna entity";
+						}
+						else if (!m_meta.hasEntity("Left_hand_skeleton"))
+						{
+							pCritical() << "Missing Left_hand_skeleton entity";
+						}
+						else if (!m_meta.hasEntity("Left_humerus"))
+						{
+							pCritical() << "Missing Left_humerus entity";
+						}
+						else if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+						{
+							pCritical() << "Missing Left_arm_Flesh genericmetadata";
 						}
 						else{
-							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;
+							double angle = flexion_angle;
+							pInfo() << "Left Elbow Flexion of Contours starts";
+							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
+
 						}
+
 
 
 
@@ -3041,7 +3057,14 @@ namespace piper {
 							switch (reposSide){
 
 							case 0:{
-								pInfo() << "Flexion of left Elbow";
+								if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+								{
+									pCritical() << "Missing Left_arm_Flesh genericmetadata";
+								}
+								else{
+									pInfo() << "Flexion of left Elbow";
+									main_repo.DelaunayLeftElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+								}
 
 								break;
 							}
