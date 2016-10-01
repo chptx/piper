@@ -2205,15 +2205,44 @@ namespace piper {
 					   //Lateral Rotation(twisting)
 				case 2:{
 					pInfo() << " Lateral Rotation ";
-					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-					vector<NodePtr > cstore;  /// contains centroids of vertebrae
-					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
-					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-					main_repo.NeckLateralRotation(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
-					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
-					std::cout << "cstore size: " << cstore.size() << std::endl;
-					std::cout << "all_nodes size: " << all_nodes.size() << std::endl;
+					if (!m_meta.hasEntity("Atlas"))
+					{
+						pCritical() << "Missing Atlas entity";
+					}
+					else if (!m_meta.hasEntity("Axis"))
+					{
+						pCritical() << "Missing Axis entity";
+					}
+					else if (!m_meta.hasEntity("Third_cervical_vertebra"))
+					{
+						pCritical() << "Missing Third_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("Fourth_cervical_vertebra"))
+					{
+						pCritical() << "Missing Fourth_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("Fifth_cervical_vertebra"))
+					{
+						pCritical() << "Missing Fifth_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("Sixth_cervical_vertebra"))
+					{
+						pCritical() << "Missing Sixth_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("Seventh_cervical_vertebra"))
+					{
+						pCritical() << "Missing Seventh_cervical_vertebra entity";
+					}
+					else if (!m_meta.hasEntity("First_thoracic_vertebra"))
+					{
+						pCritical() << "Missing First_thoracic_vertebra entity";
+					}
+					else{
+						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+						vector<NodePtr > cstore;  /// contains centroids of vertebrae
+						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
+						main_repo.NeckLateralRotation(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+					}
 					break;
 				}
 
@@ -2940,8 +2969,22 @@ namespace piper {
 
 						case 2:{
 							//Twisting
-							pInfo() << "Twisting of neck";
-
+							if (!m_meta.hasGenericmetadata("full_head_3d_2d"))
+							{
+								pCritical() << "Missing full_head_3d_2d entity";
+							}
+							else if (!m_meta.hasGenericmetadata("neck_flesh"))
+							{
+								pCritical() << "Missing neck_flesh entity";
+							}
+							else if (!m_meta.hasGenericmetadata("skin_neck_2d"))
+							{
+								pCritical() << "Missing skin_neck_2d entity";
+							}
+							else{
+								pInfo() << "Twisting of neck";
+								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+							}
 							break;
 						}
 
