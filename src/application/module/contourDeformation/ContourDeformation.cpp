@@ -1585,7 +1585,7 @@ namespace piper {
 		void ContourDeformation::deformContours(){
 			
 			double flexion_angle = reposAngle;
-//			MAPPING_REPOSITIONING = true;
+			MAPPING_REPOSITIONING = true;
 
 			pInfo() << INFO << "Angle : " << reposAngle << endl;
 			enum  RepositioningType { flexion, abduction, twisting, lateral} reptype;
@@ -1664,6 +1664,7 @@ namespace piper {
 							}
 							pInfo() << "flexion angle " << flexion_angle;
 							main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+							main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						
 
@@ -2374,7 +2375,7 @@ namespace piper {
 								case 0:{
 									pInfo() << "Perform Delaunnay : Flexion of left Knee";
 									pInfo() << "BOOL " << MAPPING_REPOSITIONING;
-									main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+									
 									break;
 								}
 
