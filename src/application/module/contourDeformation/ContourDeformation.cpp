@@ -1661,8 +1661,8 @@ namespace piper {
 							if (angle_limit > 180){
 								flexion_angle = 180 - angle;
 							}
-							else if (angle_limit < 110){
-								flexion_angle = 110 - angle;
+							else if (angle_limit < 120){
+								flexion_angle = 120 - angle;
 							}
 							pInfo() << "flexion angle " << flexion_angle;
 							main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
