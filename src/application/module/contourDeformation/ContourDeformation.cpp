@@ -1947,39 +1947,39 @@ namespace piper {
 						   //right
 					case 1:{
 						pInfo() << "Right " << endl;
-						if (!m_meta.hasLandmark("foot_flexion_axis_a_left"))
+						if (!m_meta.hasLandmark("foot_flexion_axis_a_right"))
 						{
-							pCritical() << "Missing foot_flexion_axis_a_left landmark";
+							pCritical() << "Missing foot_flexion_axis_a_right landmark";
 						}
-						else if (!m_meta.hasLandmark("foot_flexion_axis_b_left"))
+						else if (!m_meta.hasLandmark("foot_flexion_axis_b_right"))
 						{
-							pCritical() << "Missing foot_flexion_axis_b_left landmark";
+							pCritical() << "Missing foot_flexion_axis_b_right landmark";
 						}
-						else if (!m_meta.hasLandmark("foot_twist_axis_b_left"))
+						else if (!m_meta.hasLandmark("foot_twist_axis_b_right"))
 						{
-							pCritical() << "Missing foot_twist_axis_b_left landmark";
+							pCritical() << "Missing foot_twist_axis_b_right landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("ankletocalfr_distal"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing ankletocalfr_distal landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("ankletocalfr_proximal"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing ankletocalfr_proximal landmark";
 						}
-						else if (!m_meta.hasLandmark("footl_proximal")){
-							pCritical() << "Missing footl_proximal landmark";
+						else if (!m_meta.hasLandmark("footr_proximal")){
+							pCritical() << "Missing footr_proximal landmark";
 						}
-						else if (!m_meta.hasLandmark("footl_distal")){
-							pCritical() << "Missing footl_distal landmark";
+						else if (!m_meta.hasLandmark("footr_distal")){
+							pCritical() << "Missing footr_distal landmark";
 						}
-						else if (!m_meta.hasGenericmetadata("Left_FootFlesh"))
+						else if (!m_meta.hasGenericmetadata("Right_Foot"))
 						{
-							pCritical() << "Missing Left_FootFlesh entity";
+							pCritical() << "Missing Right_Foot genericmetadata";
 						}
 						else{
 
-							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
+							pInfo() << "Right Foot twisting starts for angle " << flexion_angle << endl;
 							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta);
 
 						}
