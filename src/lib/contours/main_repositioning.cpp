@@ -11344,29 +11344,17 @@ namespace piper {
 			/*******************************************Flesh Nodes*************************************************************************/
 
 
-			std::cout << "a" << std::endl;
 
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
-			std::map<Id, ModCoord> modcordin;
-			std::map<Id, ModCoord> modify_cord;
 
 			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
 			Left_dev_lower_leg_ids = *sidnodes;
-			std::cout << "b" << std::endl;
 
 			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
 			{
 				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
-				double cordiZ = fem.get<Node>(*it)->getCoordZ();
-				double cordiX = fem.get<Node>(*it)->getCoordX();
-				double cordiY = fem.get<Node>(*it)->getCoordY();
-				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-				modify_cord[*it] = modcord;
 			}
-			std::cout << "c" << std::endl;
-
-			meta_ent.map_mod_coord = modify_cord;
 			//				meta_ent.modifiedcord = modify_cord;
 
 			/*******************************************Flesh Nodes*************************************************************************/
@@ -11383,7 +11371,6 @@ namespace piper {
 			else{
 				vec_point = dmp.call_delaunay_2("Left_foot_contour.node", "Left_foot_contour_final_run.node", Left_dev_lower_leg_ini);
 			}
-			std::cout << "d" << std::endl;
 
 			for (int i = 0; i < vec_point.size(); i++){
 				NodePtr p(new Node);
@@ -11394,7 +11381,6 @@ namespace piper {
 				p->setCoord(x, y, z);
 			}
 
-			std::cout << "e" << std::endl;
 
 			std::ofstream tibia("foot_with_flesh.k");
 
@@ -18605,15 +18591,15 @@ namespace piper {
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			ankle_to_calf = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
+//			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
 			ankle = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
-			std::cout << name << " contour count: " << ankle.size() << std::endl;
+//			std::cout << name << " contour count: " << ankle.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			foot = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << foot.size() << std::endl;
+//			std::cout << name << " contour count: " << foot.size() << std::endl;
 
 
 
@@ -18639,7 +18625,7 @@ namespace piper {
 			NodePtr tangent1_node(new Node);
 			id = tangent1_node->getId(); //piper id attributed to the new node
 			tangent1_node->setCoord(diffx, diffy, diffz);
-			std::cout << "femur_anatom" << tangent1_node->getCoordX() << std::endl;
+//			std::cout << "femur_anatom" << tangent1_node->getCoordX() << std::endl;
 
 
 
@@ -18715,14 +18701,14 @@ namespace piper {
 
 
 
-			std::ofstream Node_info("Node_info_for_foot.txt");
+/*			std::ofstream Node_info("Node_info_for_foot.txt");
 			Node_info << bezier_vector_pts.at(0)->getCoordX() << "   " << bezier_vector_pts.at(0)->getCoordY() << "   " << bezier_vector_pts.at(0)->getCoordZ() << std::endl;
 			Node_info << bezier_vector_pts.at(1)->getCoordX() << "   " << bezier_vector_pts.at(1)->getCoordY() << "   " << bezier_vector_pts.at(1)->getCoordZ() << std::endl;
 			Node_info << bezier_vector_pts.at(2)->getCoordX() << "   " << bezier_vector_pts.at(2)->getCoordY() << "   " << bezier_vector_pts.at(2)->getCoordZ() << std::endl;
 			Node_info << bezier_vector_pts.at(3)->getCoordX() << "   " << bezier_vector_pts.at(3)->getCoordY() << "   " << bezier_vector_pts.at(3)->getCoordZ() << std::endl;
 
 			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
-
+*/
 
 			/**
 			* Step 1 :
@@ -18730,7 +18716,7 @@ namespace piper {
 			*/
 
 
-			std::ofstream uparam("tvalue_fr_foot.txt");
+//			std::ofstream uparam("tvalue_fr_foot.txt");
 
 
 
@@ -18738,10 +18724,10 @@ namespace piper {
 
 			std::vector<double> abcd_contplane;
 			double tvalue;
-			std::ofstream angles_knee("angles_foot.txt");
+//			std::ofstream angles_knee("angles_foot.txt");
 
 
-			std::ofstream test_abcd("abcd_fr_foot.txt");
+//			std::ofstream test_abcd("abcd_fr_foot.txt");
 			Eigen::Matrix4d bezier_mat;  // N
 			bezier_mat << -1, 3, -3, 1
 				, 3, -6, 3, 0
@@ -18764,10 +18750,10 @@ namespace piper {
 				}
 
 				abcd_contplane = repo.getAbcdOfContourPlane(*ankle_to_calf.at(j));
-				test_abcd << "abcd_contplane right_ankle" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
+//				test_abcd << "abcd_contplane right_ankle" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "Right_ankle : " << endl;
-				uparam << j << "  " << tvalue << endl;
+//				uparam << "Right_ankle : " << endl;
+//				uparam << j << "  " << tvalue << endl;
 				Node arac = ankle_to_calf.at(j)->centroid_calculation();
 				double centxrac = arac.getCoordX();
 				double centyrac = arac.getCoordY();
@@ -18775,7 +18761,7 @@ namespace piper {
 				vectors contours_parallel_axis_a1rac(centxrac, centyrac, centzrac);
 				vectors contours_parallel_axis_b1rac = contours_parallel_axis_a1rac + foot_flexion_axis_b_right - foot_flexion_axis_a_right;
 				//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
-				angles_knee << "Right_ankle:" << j << "   " << tvalue*flexion_angle << endl;
+//				angles_knee << "Right_ankle:" << j << "   " << tvalue*flexion_angle << endl;
 				if (tvalue >= 0 && tvalue <= 1){
 					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1rac, contours_parallel_axis_b1rac);
 				}
@@ -18785,11 +18771,11 @@ namespace piper {
 					ankle_to_calf.at(j)->final_contour_points.push_back(**it);
 				}
 				ankle_to_calf.at(j)->modified_contour_points = rotated_contour;
-				std::cout << "hey6" << endl;
+//				std::cout << "hey6" << endl;
 
 			}
 
-			std::cout << "hey5" << endl;
+//			std::cout << "hey5" << endl;
 
 
 
@@ -18802,7 +18788,7 @@ namespace piper {
 			int size;
 			size = ankle.size();		/*!< Size of Left Foot Contours */
 			for (int j = 0; j<size; j++){
-				std::cout << "hey3" << endl;
+//				std::cout << "hey3" << endl;
 
 				vector<NodePtr> cur_contour, rotated_contour;
 				cur_contour = ankle.at(j)->contour_points;
@@ -18810,12 +18796,12 @@ namespace piper {
 					flexion_lknee_nodes.push_back(**it);
 					ankle.at(j)->initial_contour_points.push_back(**it);
 				}
-				std::cout << "hey4" << endl;
+//				std::cout << "hey4" << endl;
 				abcd_contplane = repo.getAbcdOfContourPlane(*ankle_to_calf.at(j));
-				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
+//				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "Foot : " << endl;
-				uparam << j << "  " << tvalue << endl;
+//				uparam << "Foot : " << endl;
+//				uparam << j << "  " << tvalue << endl;
 				/*				if (tvalue >= 0 && tvalue <= 1){
 				double centx = ankle.at(j)->centroid.getCoordX();
 				double centy = ankle.at(j)->centroid.getCoordY();
@@ -18853,7 +18839,7 @@ namespace piper {
 
 				//				}
 				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*j / 7, foot_flexion_axis_a_right, foot_flexion_axis_b_right);
-				angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
+//				angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes_final.push_back(**it);
@@ -18867,7 +18853,7 @@ namespace piper {
 
 			size = foot.size();		/*!< Size of Left Foot Contours */
 			for (int j = 0; j<size; j++){
-				std::cout << "hey3" << endl;
+//				std::cout << "hey3" << endl;
 
 				vector<NodePtr> cur_contour, rotated_contour;
 				cur_contour = foot.at(j)->contour_points;
@@ -18876,7 +18862,7 @@ namespace piper {
 					foot.at(j)->initial_contour_points.push_back(**it);
 				}
 				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, foot_flexion_axis_a_right, foot_flexion_axis_b_right);
-				angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
+//				angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes_final.push_back(**it);
@@ -19031,14 +19017,14 @@ namespace piper {
 
 
 
-			std::ofstream Node_info("Node_info_for_foot.txt");
-			Node_info << bezier_vector_pts.at(0)->getCoordX() << "   " << bezier_vector_pts.at(0)->getCoordY() << "   " << bezier_vector_pts.at(0)->getCoordZ() << std::endl;
+//			std::ofstream Node_info("Node_info_for_foot.txt");
+/*			Node_info << bezier_vector_pts.at(0)->getCoordX() << "   " << bezier_vector_pts.at(0)->getCoordY() << "   " << bezier_vector_pts.at(0)->getCoordZ() << std::endl;
 			Node_info << bezier_vector_pts.at(1)->getCoordX() << "   " << bezier_vector_pts.at(1)->getCoordY() << "   " << bezier_vector_pts.at(1)->getCoordZ() << std::endl;
 			Node_info << bezier_vector_pts.at(2)->getCoordX() << "   " << bezier_vector_pts.at(2)->getCoordY() << "   " << bezier_vector_pts.at(2)->getCoordZ() << std::endl;
 			Node_info << bezier_vector_pts.at(3)->getCoordX() << "   " << bezier_vector_pts.at(3)->getCoordY() << "   " << bezier_vector_pts.at(3)->getCoordZ() << std::endl;
 
 			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
-
+			*/
 
 			/**
 			* Step 1 :
