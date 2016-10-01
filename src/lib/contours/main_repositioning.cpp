@@ -1823,7 +1823,6 @@ namespace piper {
 
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
-			std::map<Id, ModCoord> modcordin;
 			Entity const& entity2 = meta_ent.entity("full_left_leg_flesh");    // Flesh Nodes
 			std::map<Id, ModCoord> modify_cord;
 
@@ -1834,20 +1833,13 @@ namespace piper {
 			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
 			{
 				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
-				double cordiZ = fem.get<Node>(*it)->getCoordZ();
-				double cordiX = fem.get<Node>(*it)->getCoordX();
-				double cordiY = fem.get<Node>(*it)->getCoordY();
-				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-				modify_cord[*it] = modcord;
 			}
 			meta_ent.setids = Left_dev_lower_leg_ids;
-			meta_ent.map_mod_coord = modify_cord;
 			
 			/*******************************************Flesh Nodes*************************************************************************/
 
 
 			std::vector<point> vec_point;
-			vec_point.clear();
 
 			/*!< Asking for preprocessing */
 
@@ -4940,7 +4932,7 @@ namespace piper {
 			*/
 
 
-
+			
 			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, thigh, all_bones_initial);
 			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, thigh, all_bones_final);
 		}

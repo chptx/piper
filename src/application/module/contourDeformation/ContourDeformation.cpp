@@ -907,7 +907,7 @@ namespace piper {
 			fem1.updateVTKRepresentation();
             std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			
-			pskeleton->ForceContourGen();
+//			pskeleton->ForceContourGen();
 
 			Context::instance().display().Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
@@ -1649,21 +1649,29 @@ namespace piper {
 #endif
 
 							std::vector<std::string> landmarkvec;
+							std::cout << "**********************************STEP1****************************************" << std::endl;
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+							std::cout << "**********************************STEP2****************************************" << std::endl;
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+							std::cout << "**********************************STEP3****************************************" << std::endl;
 
 							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "thighl_distal", "lowerleg_distal");
+							std::cout << "**********************************STEP4****************************************" << angle << std::endl;
 							pInfo() << angle;
 //							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
+							std::cout << "**********************************STEP5****************************************" << angle_limit << std::endl;
+
 							if (angle_limit > 180){
 								flexion_angle = 180 - angle;
 							}
 							else if (angle_limit < 90){
 								flexion_angle = 90 - angle;
 							}
+							std::cout << "**********************************STEP6****************************************" << flexion_angle << std::endl;
 							pInfo() << "flexion angle " << flexion_angle;
 							main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+							std::cout << "**********************************STEP7****************************************" << MAPPING_REPOSITIONING << std::endl;
 							main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						

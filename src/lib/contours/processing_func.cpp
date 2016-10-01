@@ -451,6 +451,9 @@ namespace piper {
 			int num = 0;
 			vector<Node> c_point;
 			vector<piper::hbm::Contour*> cont_vec;
+		
+			std::cout << modify << " " << vectcont.size();
+
 			if (modify){
 				for (int j = 0; j < vectcont.size(); j++){
 					for (int k = 0; k < vectcont.at(j)->final_contour_points.size(); k++){
@@ -471,7 +474,7 @@ namespace piper {
 			}
 
 
-
+			std::cout << modify << "  " << c_point.size() << std::endl;
 			if (c_point.size() != 0)
 			{
 

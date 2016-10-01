@@ -83,7 +83,6 @@ namespace piper {
 			Coord proja, projb;
 			normal = computeNormalFromLandmarks(c_meta, c_fem, flexionaxes);
 			proja = conthbm.landmarkProjectionOnPlane(landmark_child, c_fem, c_meta, normal, pointonplane);
-			//			projb = targetlmk.getCoord();
 			projb = conthbm.landmarkProjectionOnPlane(landmark_parent, c_fem, c_meta, normal, pointonplane);
 			planepoints.push_back(jointcenter);
 			planepoints.push_back(proja);
