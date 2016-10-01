@@ -1821,13 +1821,13 @@ namespace piper {
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
 
-						/*	if (angle_limit > 180){
+							if (angle_limit > 126){
 								flexion_angle = 180 - angle;
 							}
-							else if (angle_limit < 100){
-								flexion_angle = 100 - angle;
+							else if (angle_limit < 81){
+								flexion_angle = 81 - angle;
 							}
-							*/
+							
 							pInfo() << "flexion angle " << flexion_angle;
 							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta);
 
