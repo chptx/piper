@@ -1833,39 +1833,6 @@ namespace piper {
 
 						}
 
-/*						if (m_meta.hasLandmark("foot_flexion_axis_a_left") && m_meta.hasLandmark("foot_flexion_axis_b_left") && m_meta.hasGenericmetadata("Left_FootFlesh")){
-
-							SId nid_content_right_foot;
-							if (m_meta.hasGenericmetadata("Left_FootFlesh"))
-							{
-								VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-							}
-							SId nid_content_right_foot2;
-							if (m_meta.hasGenericmetadata("Left_FootBone"))
-							{
-								VId idgroupe = m_meta.genericmetadata("Left_FootBone").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-							}
-							std::set<unsigned int>::iterator it1;
-							std::set<unsigned int>::iterator it2;
-							for (it1 = nid_content_right_foot.begin(); it1 != nid_content_right_foot.end(); it1++) {
-								for (it2 = nid_content_right_foot2.begin(); it2 != nid_content_right_foot2.end(); it2++){
-									if (*it1 == *it2){
-										nid_content_right_foot2.erase(it2);
-									}
-								}
-							}
-							nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
-
-							main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
-						}
-						else{
-							pInfo() << ERRORMSG << "missing metadata name" << endl;
-						}
-						*/
 
 						break;
 					}
@@ -2526,8 +2493,36 @@ namespace piper {
 							switch (reposSide){
 
 								case 0:{
-									pInfo() << "Flexion of left Ankle";
 
+									pInfo() << "Flexion of left Ankle";
+									if (m_meta.hasGenericmetadata("Left_FootFlesh")){
+										SId nid_content_right_foot;
+										if (m_meta.hasGenericmetadata("Left_FootFlesh"))
+										{
+											VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
+											for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+												nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+										}
+										SId nid_content_right_foot2;
+										if (m_meta.hasGenericmetadata("Left_FootBone"))
+										{
+											VId idgroupe = m_meta.genericmetadata("Left_FootBone").get_groupNode();
+											for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+												nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+										}
+										std::set<unsigned int>::iterator it1;
+										std::set<unsigned int>::iterator it2;
+										for (it1 = nid_content_right_foot.begin(); it1 != nid_content_right_foot.end(); it1++) {
+											for (it2 = nid_content_right_foot2.begin(); it2 != nid_content_right_foot2.end(); it2++){
+												if (*it1 == *it2){
+													nid_content_right_foot2.erase(it2);
+												}
+											}
+										}
+										nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
+
+										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+									}
 									break;
 								}
 
