@@ -2932,7 +2932,6 @@ namespace piper {
 							else{
 
 								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
-								std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 								//					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
 								pInfo() << " Flexion Finished ";
 							}

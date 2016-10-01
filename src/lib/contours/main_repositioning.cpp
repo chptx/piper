@@ -1967,18 +1967,18 @@ namespace piper {
 
 			std::set<hbm::Id> head;
 			head = contHbm.getGenericMetadataNodeids(fem, meta_ent, "full_head_3d_2d");
-			std::cout << "head " << head.size() << std::endl;
+//			std::cout << "head " << head.size() << std::endl;
 
 			std::set<hbm::Id> neck_fleshID;
 			neck_fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "neck_flesh");
-			std::cout << "neck " << neck_fleshID.size() << std::endl;
+//			std::cout << "neck " << neck_fleshID.size() << std::endl;
 
 			head.insert(neck_fleshID.begin(), neck_fleshID.end());
-			std::cout << "head new" << head.size() << std::endl;
+//			std::cout << "head new" << head.size() << std::endl;
 
 			std::set<hbm::Id> skin;
 			skin = contHbm.getGenericMetadataNodeids(fem, meta_ent, "skin_neck_2d");
-			std::cout << "skin " << skin.size() << std::endl;
+//			std::cout << "skin " << skin.size() << std::endl;
 
 			head.insert(skin.begin(), skin.end());
 
@@ -2012,7 +2012,7 @@ namespace piper {
 
 
 
-			std::cout << "tot size: " << head.size();
+//			std::cout << "tot size: " << head.size();
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
 			std::map<Id, ModCoord> modcordin;
@@ -2030,19 +2030,19 @@ namespace piper {
 				modify_cord[*it] = modcord; */
 			}
 			
-			std::cout << "size: " <<  Left_dev_lower_leg_ini.size() << std::endl;
+//			std::cout << "size: " <<  Left_dev_lower_leg_ini.size() << std::endl;
 
 //			meta_ent.setids = head;
 //			meta_ent.map_mod_coord = modify_cord;
 
 			/*******************************************Flesh Nodes*************************************************************************/
-			std::cout << "1 again";
+//			std::cout << "1 again";
 
 			std::vector<point> vec_point;
 			vec_point.clear();
 
 			/*!< Asking for preprocessing */
-			std::cout << "2 again";
+//			std::cout << "2 again";
 			if (del_map == true){
 				vec_point = dmp.call_delaunay("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
 
