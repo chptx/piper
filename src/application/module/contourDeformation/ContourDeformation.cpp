@@ -1752,8 +1752,8 @@ namespace piper {
 						if (angle_limit > 180){
 							flexion_angle = 180 - angle;
 						}
-						else if (angle_limit < 120){
-							flexion_angle = 120 - angle;
+						else if (angle_limit < 100){
+							flexion_angle = 100 - angle;
 						}
 						pInfo() << "flexion angle " << flexion_angle;
 						flexion_angle = -flexion_angle;
