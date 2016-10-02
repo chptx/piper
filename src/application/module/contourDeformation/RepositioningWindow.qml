@@ -151,6 +151,12 @@ ModuleToolWindow {
                                                     targetListModel.append({role: vals[i]});
                                                     listView.model = targetListModel
                                                 }
+                                                // selecting flexion when landmark targets are selected
+                                                myContourDeformation.ui_setReposFunc(1);
+                                                clipAbd.visible = false
+                                                clipTwist.visible = false
+                                                clipLatFlex.visible = false
+
                                             }else{
                                                 landmarkTargetParameters.visible = false
                                                 landmarkTargetDisplay.visible = false
@@ -184,6 +190,10 @@ ModuleToolWindow {
                                     nameFilters: ["Contour files (*.txt *.xml)"]
                                     onAccepted: {
                                         myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                        // Hiding the white contours
+                                        contextMetaManager.openContour(openContourDialog.fileUrl);
+                                        for(var i=1; i<35; i++)
+                                            contextMetaManager.contourBodyRegionDisplay(0,i - 1)
                                         listView.enabled = true;
                                         listView.model = model2;
                                         root.contoursLoaded = true
@@ -313,6 +323,7 @@ ModuleToolWindow {
                                         myContourDeformation.ui_setReposFunc(index);
                                         typeBox.enabled = true
                                         if(index == 1){
+
                                             clipAbd.visible = false
                                             clipTwist.visible = false
                                             clipLatFlex.visible = false
@@ -354,6 +365,8 @@ ModuleToolWindow {
                                             sides.visible = true
 
                                         }
+                                        angleInfoButton.joint = index
+
                                     }
 
                                     TableViewColumn {
@@ -442,6 +455,7 @@ ModuleToolWindow {
                                                 clipTwist.visible = false
                                                 clipLatFlex.visible = false
                                                 sides.visible = true
+
 
                                                 angleInfoButton.min_angle = 10
                                                 angleInfoButton.max_angle = 180
@@ -561,7 +575,8 @@ ModuleToolWindow {
                             }
 
 
-
+                            ColumnLayout{
+                                id : selectType
                                 Label{
                                     text:"Select type :"
                                 }
@@ -591,6 +606,7 @@ ModuleToolWindow {
                                         }
                                     }
                                 }
+                            }
                                 RowLayout {
                                     id:sides
                                     ExclusiveGroup { id: radioSides }

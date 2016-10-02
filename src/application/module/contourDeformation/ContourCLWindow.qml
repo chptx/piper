@@ -928,7 +928,8 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     id:splLandmark
                     visible:false
-                    title: "Special Landmarks"
+                    //title: "Special Landmarks"
+                    title: "Flexion axes landmarks "
                     ColumnLayout{
 
                         RowLayout{
@@ -963,7 +964,7 @@ ModuleToolWindow
                                 title: "Description"
                                 Text{
                                     id:splLandmarkDescriptionText
-                                    text: "Special landmarks are used to define the flexion axis of the joint"
+                                    text: "These landmarks are used to define the flexion axis of the joint"
                                 }
                             }
                         }
@@ -984,7 +985,8 @@ ModuleToolWindow
                                     text: "Remove landmark"
                                     onClicked: {
                                         console.log("Removing "+splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark)
-                                        myContourDeformation.ui_removeSplLandmark( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
+                                        //myContourDeformation.ui_removeSplLandmark( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
+                                        myContourDeformation.ui_removeFlexionAxesLandmarks( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
                                         splLandmarkListView.getList()
                                     }
                                 }
@@ -1047,7 +1049,8 @@ ModuleToolWindow
                                         {
                                             var desc  = "No description available"
                                             if(addNewSplLandmarkName.currentIndex != -1 )
-                                                myContourDeformation.ui_addSplLandmark(main.selectedNode, predefinedLandmarksList.get(addNewSplLandmarkName.currentIndex).role, desc)
+                                                myContourDeformation.ui_addFlexionAxesLandmark(main.selectedNode, predefinedLandmarksList.get(addNewSplLandmarkName.currentIndex).role, desc)
+                                                //myContourDeformation.ui_addSplLandmark(main.selectedNode, predefinedLandmarksList.get(addNewSplLandmarkName.currentIndex).role, desc)
                                             splLandmarkListView.getList()
                                             addNewSplLandmark.visible = false
 
@@ -1119,15 +1122,21 @@ ModuleToolWindow
                                 function getList()
                                 {
                                     splLandmarkList.clear();
-                                    vals = myContourDeformation.ui_getSplLandmarks(main.selectedNode);
+                                    //vals = myContourDeformation.ui_getSplLandmarks(main.selectedNode);
+                                    vals = myContourDeformation.ui_getFlexionAxesLandmarks(main.selectedNode);
+                                    console.log("Flex axes landmarks : "+vals)
                                     if(vals.length<2)
                                         addSplLandmarkButton.enabled = true
                                     else
                                         addSplLandmarkButton.enabled = false
-                                    descList = myContourDeformation.ui_getSplLandmarksDesc(main.selectedNode)
+                                    //descList = myContourDeformation.ui_getSplLandmarksDesc(main.selectedNode)
+                                    descList = myContourDeformation.ui_getFlexionAxesLandmarksDesc(main.selectedNode)
                                     for(var i =0; i<vals.length; i++)
                                     {
-                                        splLandmarkList.append({spl_landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  descList[i]  })
+                                        var desc = descList[i]
+                                        if(desc == "")
+                                            desc = "No description available "
+                                        splLandmarkList.append({spl_landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  desc  })
                                     }
                                 }
 
@@ -1139,7 +1148,8 @@ ModuleToolWindow
                                 TableViewColumn
                                 {
                                     role: "spl_landmark"
-                                    title: "SpecialLandmarks"
+                                    //title: "SpecialLandmarks"
+                                    title:"Flexion axes landmarks"
                                 }
                                 TableViewColumn
                                 {
