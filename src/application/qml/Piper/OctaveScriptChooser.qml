@@ -20,7 +20,6 @@ ComboBox {
     FolderListModel {
         id: folderModel
         folder: root.folderUrl
-//        folder: "file:///D:/Users/Wan/DevCpp/01-PIPER/piper/piper-exe2/share/spinePredictor/Scripts_release"
         nameFilters: ["*.m"]
         showDirs: false
 

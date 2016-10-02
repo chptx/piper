@@ -149,6 +149,9 @@ namespace kriging {
 
         //Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
         Q_INVOKABLE void InitModuleData();
+        Q_INVOKABLE void generateTargetPoints(QUrl  scriptpath);
+        void doGenerateTargetPoints(std::string const& scriptpath);
+
         void updateDisplay();
 
 
