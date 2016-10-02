@@ -16092,12 +16092,12 @@ namespace piper {
 					///////////////  done  //////////////////
 
 
-					lselector[i] = repo.perform_rotation(lselector[i], angle*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_b, lpatella);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallelization
+					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_b, lpatella);//rigid
+					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), flexion_axis_hip_b, lpatella);//parallelization
 				}
 				else
 				{
-					lselector[i] = repo.perform_rotation(lselector[i], angle, flexion_axis_hip_b, lpatella);
+					lselector[i] = repo.perform_rotation(lselector[i], angle / 3, flexion_axis_hip_b, lpatella);
 				}
 			}// replaced 185 by max_y
 			hip_result << "rselector" << std::endl;
@@ -16149,12 +16149,12 @@ namespace piper {
 
 
 
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), flexion_axis_hip_a, rpatella);//parallelization
+					rselector[i] = repo.perform_rotation(rselector[i], (angle)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
+					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), rpatella, flexion_axis_hip_a);//parallelization
 				}
 				else
 				{
-					rselector[i] = repo.perform_rotation(rselector[i], angle / 3, flexion_axis_hip_a, rpatella);
+					rselector[i] = repo.perform_rotation(rselector[i], angle, flexion_axis_hip_a, rpatella);
 				}
 
 			}// replaced 185 by max_y 
@@ -16189,15 +16189,15 @@ namespace piper {
 				a = hipn.at(i);
 
 				if (hipn.at(i)->getCoordY()>0){
-					a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, rpatella);//rigid
+					a = repo.perform_rotation(a, (angle)*final, flexion_axis_hip_a, rpatella);//rigid
 
 
-					a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, rpatella);//parallelization
+					a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), rpatella, flexion_axis_hip_a);//parallelization
 
 				}
 				else{
-					a = repo.perform_rotation(a, (angle)*final, flexion_axis_hip_b, lpatella);//rigid
-					a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallilization
+					a = repo.perform_rotation(a, (angle / 3)*final, flexion_axis_hip_b, lpatella);//rigid
+					a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_b, lpatella);//parallilization
 				}
 
 
