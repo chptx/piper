@@ -2511,7 +2511,7 @@ namespace piper {
 
 
 			std::set<hbm::Id> fleshID;
-			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Left_hand_flesh");
+			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Right_hand_flesh");
 			std::cout << "flesh " << fleshID.size() << std::endl;
 
 //			fleshID.insert(fleshID.end(), left_hand_skele.begin(), left_hand_skele.end());
@@ -2549,11 +2549,11 @@ namespace piper {
 			/*!< Asking for preprocessing */
 			std::cout << "2 again";
 			if (del_map == true){
-				vec_point = dmp.call_delaunay("Left_wrist_contour.node", "Left_wrist_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+				vec_point = dmp.call_delaunay("Right_wrist_contour.node", "Right_wrist_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			}
 			else{
-				vec_point = dmp.call_delaunay_2("Left_wrist_contour.node", "Left_wrist_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+				vec_point = dmp.call_delaunay_2("Right_wrist_contour.node", "Right_wrist_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
 
 			}
 
