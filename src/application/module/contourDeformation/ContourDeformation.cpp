@@ -2554,6 +2554,7 @@ namespace piper {
 					break;
 				}
 				case 1:{
+					pInfo() << "Right " << endl;
 					if (!m_meta.hasEntity("Right_hand_skeleton")){
 						pInfo() << ERRORMSG << "Missing Right_hand_skeleton entity" << endl;
 					}
@@ -2564,11 +2565,11 @@ namespace piper {
 						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_right landmark" << endl;
 					}
 					else{
-						double angle = flexion_angle;
+						double angle = -flexion_angle;
 						main_repo.RightWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
 //						main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta);  ///main repo
 //						main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING);
-					}					}
+					}
 				}
 				}
 				break;
