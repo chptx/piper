@@ -6453,7 +6453,7 @@ namespace piper {
 			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 			std::cout << name << " contour count: " << forehand.size() << std::endl;
 
-			for (int i = 0; i<forehand.size(); i++)
+			for (int i = 0; i<1; i++)
 			{
 				vector<NodePtr> cur_contour = forehand.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6461,11 +6461,7 @@ namespace piper {
 				}
 
 
-				if (i != forehand.size()-1)
 					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1, axis2);
-
-				if (i != forehand.size() - 1)
-					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle/2, axis1, axis2);
 
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
