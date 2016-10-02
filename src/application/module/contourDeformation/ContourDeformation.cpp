@@ -198,9 +198,9 @@ namespace piper {
 			m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 
 			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
-
+			std::ofstream asdfg("asdfg.txt");
 			if (!Context::instance().project().model().empty()) {
-				m_meta.cont_det.contour_map = contour_map;
+//				m_meta.cont_det.contour_map = contour_map;
 				m_meta.m_hbm_contours.sort_all();
 
 				//Draw All Contours		
@@ -235,8 +235,9 @@ namespace piper {
 						}
 						i++;
 					}
-					refreshDisplay();
+//					refreshDisplay();
 				}
+				refreshDisplay();
 			}
 		}
 
@@ -2592,11 +2593,15 @@ namespace piper {
 					else if (!m_meta.hasLandmark("wrist_flexion_axis_b_left")){
 						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_left landmark" << endl;
 					}
+					else if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
+						pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
+					}
+
 					else{
 						double angle = flexion_angle;
 						main_repo.LeftWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
 						main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta);  ///main repo
-						main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+//						main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING);
 					}
 
 					
@@ -2607,8 +2612,23 @@ namespace piper {
 				}
 				case 1:{
 					pInfo() << "Right " << endl;
-					if (m_meta.hasLandmark("Left_anterior_superior_iliac_spine")){
-						std::cout << "yahoo" << std::endl;
+					if (!m_meta.hasEntity("Right_hand_skeleton")){
+						pInfo() << ERRORMSG << "Missing Right_hand_skeleton entity" << endl;
+					}
+					else if (!m_meta.hasLandmark("wrist_flexion_axis_a_right")){
+						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_right landmark" << endl;
+					}
+					else if (!m_meta.hasLandmark("wrist_flexion_axis_b_right")){
+						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_right landmark" << endl;
+					}
+					else if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
+						pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
+					}
+					else{
+						double angle = -flexion_angle;
+						main_repo.RightWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
+						main_repo.RightWristFlexionContourCL(angle, fem1, m_meta);  ///main repo
+//						main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING);
 					}
 				}
 				}
@@ -3439,13 +3459,27 @@ namespace piper {
 							switch (reposSide){
 
 								case 0:{
-									pInfo() << "Flexion of left Wrist";
+									if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
+										pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
+									}
+									else{
+										pInfo() << "Flexion of left Wrist";
+										main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+									}
+
 
 									break;
 								}
 
 								case 1:{
-									pInfo() << "Flexion of right Wrist ";
+									
+									if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
+										pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
+									}
+									else{
+										pInfo() << "Flexion of right Wrist ";
+										main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+									}
 
 									break;
 								}
