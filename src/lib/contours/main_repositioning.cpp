@@ -2504,11 +2504,17 @@ namespace piper {
 			std::cout << "entered delaunnay " << std::endl;
 			/*******************************************Flesh Nodes*************************************************************************/
 
+
+//			VId left_hand_skele;
+//			meta_ent.entity("Left_hand_skeleton").getEntityNodesIds(fem, left_hand_skele);
+
+
+
 			std::set<hbm::Id> fleshID;
 			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Left_hand_flesh");
 			std::cout << "flesh " << fleshID.size() << std::endl;
 
-
+//			fleshID.insert(fleshID.end(), left_hand_skele.begin(), left_hand_skele.end());
 
 
 			std::cout << "tot size: " << fleshID.size();
@@ -6459,8 +6465,25 @@ namespace piper {
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					forehand.at(i)->initial_contour_points.push_back(**it);
 				}
+
+				Node centi = forehand.at(i)->centroid_calculation();
+				double centx = forehand.at(i)->centroid.getCoordX();
+				double centy = forehand.at(i)->centroid.getCoordY();
+				double centz = forehand.at(i)->centroid.getCoordZ();
+				vectors contours_parallel_axis_a1(centx, centy, centz);
+				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + axis2 - axis1;
+
 				
 				if (i == no){
+					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle / 3, contours_parallel_axis_a1, contours_parallel_axis_b1);
+				}
+				else if (i == (no-1)){
+					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*2 / 3, contours_parallel_axis_a1, contours_parallel_axis_b1);
+				}
+				else if(i == (no-2)){
+					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*0.80, axis1, axis2);
+				}
+				else{
 					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1, axis2);
 				}
 
