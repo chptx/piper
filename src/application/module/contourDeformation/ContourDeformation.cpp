@@ -3061,7 +3061,77 @@ namespace piper {
 
 								case 1:{
 									pInfo() << "Twisting of right Hip";
+									if (!m_meta.hasEntity("hip_part_set"))
+									{
+										pCritical() << "Missing hip_part_set entity";
+									}
+									else if (!m_meta.hasEntity("lower_full_leg_hip"))
+									{
+										pCritical() << "Missing lower_full_leg_hip entity";
+									}
+									else{
+										pInfo() << "Left Hip Twisting starts for angle " << flexion_angle;
 
+
+										//			pInfo() << timeBeginPeriod ;
+
+										float angle = flexion_angle;
+										// hip_part_set
+										Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");  // hip entity
+										std::set<Id> sidnodes; //stores node ids in a set
+										sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
+										Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");  // lower legs entity
+										//  lower_full_leg_hip
+										std::set<Id> tempselector;
+										tempselector = repo.getnodesbypart(entity2, tempselector, fem);
+										std::set<Id> hip_test;
+										hip_test.insert(tempselector.begin(), tempselector.end());
+										hip_test.insert(sidnodes.begin(), sidnodes.end());
+										/* backup_concept*/
+										std::vector<NodePtr> hip_node_set;   // contains all pointer to the nodes of hip and leg region
+										for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+										{
+											hip_node_set.push_back(fem1.get<Node>(*it));
+											double cordiZ = fem.get<Node>(*it)->getCoordZ();
+											double cordiX = fem.get<Node>(*it)->getCoordX();
+											double cordiY = fem.get<Node>(*it)->getCoordY();
+											ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+											m_meta.map_mod_coord[*it] = modcord;
+										}
+										/*backup_concept*/
+
+
+
+
+										//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
+
+
+										//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+
+
+
+										//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+
+
+										//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+										std::cout << "hip_test.size()" << hip_test.size() << std::endl;
+										std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
+										std::cout << "tempselector.size()" << tempselector.size() << std::endl;
+
+
+										// flexionmain_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+										main_repo.ReposContourHipRightTwisting(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+										//abduction main_repo.ReposContourHip22(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+
+
+										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+										//			m_meta.setids = hip_test;
+										//			pInfo() << timeEndPeriod ;
+
+										pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
+									}
 									break;
 								}
 
