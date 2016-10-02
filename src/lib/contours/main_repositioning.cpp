@@ -11439,7 +11439,6 @@ namespace piper {
 			vector<NodePtr> c7;
 			vector<NodePtr> t1;
 			vector<NodePtr> head;
-			std::cout << "1";
 			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
 			{
 				c1.push_back(fem1.get<Node>(*it));
@@ -11486,7 +11485,6 @@ namespace piper {
 			{
 				t1.push_back(fem1.get<Node>(*it));
 			}
-			std::cout << "3";
 
 			cstore->push_back(cent(t1));
 			all_nodes->push_back(t1);
@@ -11499,7 +11497,6 @@ namespace piper {
 			fracAngle.push_back(1.1);
 			fracAngle.push_back(1);
 
-			std::cout << "4";
 
 			for (int i = 0; i < cstore->size(); i++)
 			{
@@ -11513,7 +11510,6 @@ namespace piper {
 				disfrac += fracAngle[i];
 			}
 			double rel_rotation = angle / disfrac;
-			std::cout << "5";
 
 
 			for (int i = cstore->size() - 1; i>0; i--)

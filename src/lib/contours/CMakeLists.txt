@@ -62,7 +62,6 @@ SET(SOURCE_FILES
 )
 
 
-
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(contours hbm ${Boost_LIBRARIES} )
 if(WIN32)
