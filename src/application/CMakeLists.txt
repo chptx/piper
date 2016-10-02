@@ -84,6 +84,7 @@ set(QML_FILES
     qml/Piper/DisplayToolWindow.qml
     qml/Piper/EntityTreeBrowser.qml
     qml/Piper/LandmarksTreeBrowser.qml
+    qml/Piper/OctaveScriptChooser.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
