@@ -2453,22 +2453,37 @@ namespace piper {
 							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
 						}
 #endif
-
-						if (m_meta.hasGenericmetadata("Right_arm_Flesh") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
+						pInfo() << "Left " << endl;
+						if (!m_meta.hasEntity("Right_radius"))
+						{
+							pCritical() << "Missing Right_radius entity";
+						}
+						else if (!m_meta.hasEntity("Right_ulna"))
+						{
+							pCritical() << "Missing Right_ulna entity";
+						}
+						else if (!m_meta.hasEntity("Right_hand_skeleton"))
+						{
+							pCritical() << "Missing Right_hand_skeleton entity";
+						}
+						else if (!m_meta.hasEntity("Right_humerus"))
+						{
+							pCritical() << "Missing Right_humerus entity";
+						}
+						else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+						{
+							pCritical() << "Missing Right_arm_Flesh genericmetadata";
+						}
+						else{
 
 							std::ofstream logger("twist_elbow.txt");
 							double angle = flexion_angle;
 
-
-//							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
-							main_repo.RightElbowTwist(angle,fem,fem1,m_meta);
+							//							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
+							main_repo.RightElbowTwist(angle, fem, fem1, m_meta);
 
 							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
 
-							main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
-						}
-						else{
-							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
 						}
 
 						break;
@@ -3109,8 +3124,14 @@ namespace piper {
 								}
 
 								case 1:{
-									pInfo() << "Twisting of right Elbow";
-
+									if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+									{
+										pCritical() << "Missing Right_arm_Flesh genericmetadata";
+									}
+									else{
+										pInfo() << "Twisting of right Elbow";
+										main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
+									}
 									break;
 								}
 
