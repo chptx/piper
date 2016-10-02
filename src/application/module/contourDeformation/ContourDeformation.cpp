@@ -2575,7 +2575,7 @@ namespace piper {
 						double angle = -flexion_angle;
 						main_repo.RightWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
 						main_repo.RightWristFlexionContourCL(angle, fem1, m_meta);  ///main repo
-						main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+//						main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING);
 					}
 				}
 				}
@@ -3412,7 +3412,14 @@ namespace piper {
 								}
 
 								case 1:{
-									pInfo() << "Flexion of right Wrist ";
+									
+									if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
+										pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
+									}
+									else{
+										pInfo() << "Flexion of right Wrist ";
+										main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+									}
 
 									break;
 								}
