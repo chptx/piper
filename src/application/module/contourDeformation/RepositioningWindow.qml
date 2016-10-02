@@ -190,6 +190,10 @@ ModuleToolWindow {
                                     nameFilters: ["Contour files (*.txt *.xml)"]
                                     onAccepted: {
                                         myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                        // Hiding the white contours
+                                        contextMetaManager.openContour(openContourDialog.fileUrl);
+                                        for(var i=1; i<35; i++)
+                                            contextMetaManager.contourBodyRegionDisplay(0,i - 1)
                                         listView.enabled = true;
                                         listView.model = model2;
                                         root.contoursLoaded = true
