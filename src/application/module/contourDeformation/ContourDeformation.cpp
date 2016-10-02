@@ -235,8 +235,9 @@ namespace piper {
 						}
 						i++;
 					}
-					refreshDisplay();
+//					refreshDisplay();
 				}
+				refreshDisplay();
 			}
 		}
 
