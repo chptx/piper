@@ -2499,7 +2499,7 @@ namespace piper {
 			tibia.close();
 		}
 
-		void MainRepositioning::DelaunayLeftWrist(FEModel& fem, Metadata& meta_ent, bool del_map){
+		void MainRepositioning::DelaunayRightWrist(FEModel& fem, Metadata& meta_ent, bool del_map){
 
 			std::cout << "entered delaunnay " << std::endl;
 			/*******************************************Flesh Nodes*************************************************************************/
