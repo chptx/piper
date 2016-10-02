@@ -151,6 +151,12 @@ ModuleToolWindow {
                                                     targetListModel.append({role: vals[i]});
                                                     listView.model = targetListModel
                                                 }
+                                                // selecting flexion when landmark targets are selected
+                                                myContourDeformation.ui_setReposFunc(1);
+                                                clipAbd.visible = false
+                                                clipTwist.visible = false
+                                                clipLatFlex.visible = false
+
                                             }else{
                                                 landmarkTargetParameters.visible = false
                                                 landmarkTargetDisplay.visible = false
@@ -313,6 +319,7 @@ ModuleToolWindow {
                                         myContourDeformation.ui_setReposFunc(index);
                                         typeBox.enabled = true
                                         if(index == 1){
+
                                             clipAbd.visible = false
                                             clipTwist.visible = false
                                             clipLatFlex.visible = false
@@ -354,6 +361,8 @@ ModuleToolWindow {
                                             sides.visible = true
 
                                         }
+                                        angleInfoButton.joint = index
+
                                     }
 
                                     TableViewColumn {
@@ -442,6 +451,7 @@ ModuleToolWindow {
                                                 clipTwist.visible = false
                                                 clipLatFlex.visible = false
                                                 sides.visible = true
+
 
                                                 angleInfoButton.min_angle = 10
                                                 angleInfoButton.max_angle = 180
@@ -561,7 +571,8 @@ ModuleToolWindow {
                             }
 
 
-
+                            ColumnLayout{
+                                id : selectType
                                 Label{
                                     text:"Select type :"
                                 }
@@ -591,6 +602,7 @@ ModuleToolWindow {
                                         }
                                     }
                                 }
+                            }
                                 RowLayout {
                                     id:sides
                                     ExclusiveGroup { id: radioSides }

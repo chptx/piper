@@ -69,6 +69,10 @@ namespace piper {
 				void ui_removeSplLandmark(QString, QString);
 				void ui_editSplLandmark(QString, QString, QString);
 
+				QList<QString> ui_getFlexionAxesLandmarks(QString);
+				void ui_addFlexionAxesLandmark(QString, QString);
+				void ui_removeFlexionAxesLandmarks(QString, QString);
+
 				QList<QString> ui_getSplineInfo(QString);
 				void ui_addSplineInfo(QString, QString);
 				void ui_editSplineInfo(QString, QString, QString);
@@ -86,6 +90,7 @@ namespace piper {
 
 				QList<QString> ui_getCplLandmarksDesc(QString);
 				QList<QString> ui_getSplLandmarksDesc(QString);
+				QList<QString> ui_getFlexionAxesLandmarksDesc(QString);
 				QList<QString> ui_getSplineDesc(QString);
 
 				void ui_addbrToTargetLandmark(QString, QString);

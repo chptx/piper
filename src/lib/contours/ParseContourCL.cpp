@@ -296,6 +296,11 @@ namespace piper {
 					cout << element2->GetText() << endl;
 					string flex = element2->GetText();
 					flexionaxes.push_back(flex);
+					if (element2->Attribute("info")){
+						string flexionaxis_info = element2->Attribute("info");
+						std::cout << endl << flexionaxis_info;
+						tempj->flexionaxeslandmarks_info.push_back(flexionaxis_info);
+					}
 					element2 = element2->NextSiblingElement("flexionaxis");
 				}
 
