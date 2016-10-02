@@ -69,6 +69,7 @@ namespace piper {
 			std::string joint_description;
 			std::vector<std::string> special_landmarks_vec;
 			std::vector<std::string> special_landmarks_vec_info;
+			std::vector<std::string> spline_vec_info;
 
 
         public:
