@@ -2554,10 +2554,21 @@ namespace piper {
 					break;
 				}
 				case 1:{
-					pInfo() << "Right " << endl;
-					if (m_meta.hasLandmark("Left_anterior_superior_iliac_spine")){
-						std::cout << "yahoo" << std::endl;
+					if (!m_meta.hasEntity("Right_hand_skeleton")){
+						pInfo() << ERRORMSG << "Missing Right_hand_skeleton entity" << endl;
 					}
+					else if (!m_meta.hasLandmark("wrist_flexion_axis_a_right")){
+						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_right landmark" << endl;
+					}
+					else if (!m_meta.hasLandmark("wrist_flexion_axis_b_right")){
+						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_right landmark" << endl;
+					}
+					else{
+						double angle = flexion_angle;
+						main_repo.RightWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
+//						main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta);  ///main repo
+//						main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+					}					}
 				}
 				}
 				break;
