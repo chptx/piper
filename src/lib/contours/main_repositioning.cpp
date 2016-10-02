@@ -9992,6 +9992,8 @@ namespace piper {
 				}
 			}
 
+			elbow.insert(elbow.end(), forehand.begin(), forehand.end());
+
 			std::vector<Node> all_bones_initial;
 			std::vector<Node> all_bones_final;
 
