@@ -198,7 +198,7 @@ namespace piper {
 			m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 
 			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
-
+			std::ofstream asdfg("asdfg.txt");
 			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
 				m_meta.m_hbm_contours.sort_all();
