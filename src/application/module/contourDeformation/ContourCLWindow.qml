@@ -870,10 +870,12 @@ ModuleToolWindow
                                         addSplineInfoButton.enabled = true
                                     else
                                         addSplineInfoButton.enabled = false
-
+                                    var desc = myContourDeformation.ui_getSplineDesc(main.selectedNode)
                                     for(var i =0; i<vals.length; i++)
                                     {
-                                        splineInfoList.append({type:type[i], spline: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  "No description available"  })
+                                        if(desc[i] == "")
+                                             desc = "No description available"
+                                        splineInfoList.append({type:type[i], spline: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  desc[i]  })
                                     }
                                 }
 

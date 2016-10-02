@@ -475,17 +475,37 @@ namespace piper {
 					tinyxml2::XMLElement* elem = element2->FirstChildElement("p0");
 					string pt0 = elem->GetText();
 					tempj->joint_splinep0 = pt0;
+					if (elem->Attribute("info")){
+						string spline_info = elem->Attribute("info");
+						std::cout << endl << spline_info;
+						tempj->spline_vec_info.push_back(spline_info);
+					}
 					elem = element2->FirstChildElement("p1");
 					string pt1 = elem->GetText();
 					tempj->joint_splinep1 = pt1;
+					if (elem->Attribute("info")){
+						string spline_info = elem->Attribute("info");
+						std::cout << endl << spline_info;
+						tempj->spline_vec_info.push_back(spline_info);
+					}
 
 					elem = element2->FirstChildElement("t1");
 					string t1 = elem->GetText();
 					tempj->joint_splinet1 = t1;
+					if (elem->Attribute("info")){
+						string spline_info = elem->Attribute("info");
+						std::cout << endl << spline_info;
+						tempj->spline_vec_info.push_back(spline_info);
+					}
 
 					elem = element2->FirstChildElement("t2");
 					string t2 = elem->GetText();
 					tempj->joint_splinet2 = t2;
+					if (elem->Attribute("info")){
+						string spline_info = elem->Attribute("info");
+						std::cout << endl << spline_info;
+						tempj->spline_vec_info.push_back(spline_info);
+					}
 				}
 
 

@@ -624,14 +624,22 @@ namespace piper {
 			//std::cout << "\n\n ui_removeSplLandmark called for " + jt.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(jt.toStdString());
-			if (joint->joint_splinep0 == name.toStdString())
+			if (joint->joint_splinep0 == name.toStdString()){
 				joint->joint_splinep0 = string();
-			if (joint->joint_splinep1 == name.toStdString())
+				joint->spline_vec_info.at(0) = "";
+			}
+			if (joint->joint_splinep1 == name.toStdString()){
 				joint->joint_splinep1 = string();
-			if (joint->joint_splinet1 == name.toStdString())
+				joint->spline_vec_info.at(1) = "";
+			}
+			if (joint->joint_splinet1 == name.toStdString()){
 				joint->joint_splinet1 = string();
-			if (joint->joint_splinet2 == name.toStdString())
+				joint->spline_vec_info.at(2) = "";
+			}
+			if (joint->joint_splinet2 == name.toStdString()){
 				joint->joint_splinet2 = string();
+				joint->spline_vec_info.at(3) = "";
+			}
 		}
 
 		void ContourDeformation::ui_moveUpSplineLandmark(QString jt, QString name){
@@ -642,18 +650,27 @@ namespace piper {
 				temp = joint->joint_splinep1;
 				joint->joint_splinep1 = joint->joint_splinep0;
 				joint->joint_splinep0 = temp;
+				temp = joint->spline_vec_info.at(0);
+				joint->spline_vec_info.at(0) = joint->spline_vec_info.at(1);
+				joint->spline_vec_info.at(1) = temp;
 				return;
 			}
 			if (landmark == joint->joint_splinet1){
 				temp = joint->joint_splinet1;
 				joint->joint_splinet1 = joint->joint_splinep1;
 				joint->joint_splinep1 = temp;
+				temp = joint->spline_vec_info.at(2);
+				joint->spline_vec_info.at(2) = joint->spline_vec_info.at(1);
+				joint->spline_vec_info.at(1) = temp;
 				return;
 			}
 			if (landmark == joint->joint_splinet2){
 				temp = joint->joint_splinet1;
 				joint->joint_splinet1 = joint->joint_splinet2;
 				joint->joint_splinet2 = temp;
+				temp = joint->spline_vec_info.at(2);
+				joint->spline_vec_info.at(2) = joint->spline_vec_info.at(3);
+				joint->spline_vec_info.at(3) = temp;
 				return;
 			}
 		}
@@ -666,18 +683,27 @@ namespace piper {
 				temp = joint->joint_splinep1;
 				joint->joint_splinep1 = joint->joint_splinep0;
 				joint->joint_splinep0 = temp;
+				temp = joint->spline_vec_info.at(0);
+				joint->spline_vec_info.at(0) = joint->spline_vec_info.at(1);
+				joint->spline_vec_info.at(1) = temp;
 				return;
 			}
 			if (landmark == joint->joint_splinep1){
 				temp = joint->joint_splinet1;
 				joint->joint_splinet1 = joint->joint_splinep1;
 				joint->joint_splinep1 = temp;
+				temp = joint->spline_vec_info.at(2);
+				joint->spline_vec_info.at(2) = joint->spline_vec_info.at(1);
+				joint->spline_vec_info.at(1) = temp;
 				return;
 			}
 			if (landmark == joint->joint_splinet1){
 				temp = joint->joint_splinet1;
 				joint->joint_splinet1 = joint->joint_splinet2;
 				joint->joint_splinet2 = temp;
+				temp = joint->spline_vec_info.at(2);
+				joint->spline_vec_info.at(2) = joint->spline_vec_info.at(3);
+				joint->spline_vec_info.at(3) = temp;
 				return;
 			}
 		}
@@ -890,11 +916,15 @@ namespace piper {
 		}
 
 		QList<QString> ContourDeformation::ui_getSplineDesc(QString jt){
+
 			QList<QString> list;
 			ContourCLj* joint = getJoint(jt.toStdString());
-			/*for (unsigned int i = 0; i < joint->special_landmarks_vec_info.size(); i++)
-				if (joint->special_landmarks_vec_info.at(i).size() != 0)
-					list.append(QString::fromStdString(joint->special_landmarks_vec_info.at(i)));*/
+			std::cout << "\n ui_getSplineDesc called for " << jt.toStdString() << "\t size : " << joint->spline_vec_info.size() << "\t";
+			for (unsigned int i = 0; i < joint->spline_vec_info.size(); i++)
+				if (joint->spline_vec_info.at(i).size() != 0){
+					list.append(QString::fromStdString(joint->spline_vec_info.at(i)));
+					std::cout << i + 1 << ") " << joint->spline_vec_info.at(i) << " , ";
+				}
 			return list;
 		}
 
