@@ -113,11 +113,11 @@ GroupBox
             onClicked: {
                 if(checked)
                 {
-                    contextMetaManager.setDisplayModeActive(8, true); // turn on point display
+                    contextMetaManager.setDisplayModeActive(32, true); // turn on point display
                 }
                 else
                 {
-                    contextMetaManager.setDisplayModeActive(8, false); // turn off point display
+                    contextMetaManager.setDisplayModeActive(32, false); // turn off point display
                 }
             }
         }

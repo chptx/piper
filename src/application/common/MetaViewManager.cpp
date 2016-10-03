@@ -417,7 +417,13 @@ namespace piper {
                     }
                 }
             }
-            Context::instance().display().Render();
+			if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
+				Context::instance().display().Render();
+			else
+			{
+				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
+				Context::instance().display().Refresh(false);
+			}
         }
 	}
 
@@ -462,7 +468,7 @@ namespace piper {
 							Node const& nodeseconddir = m_fem.getNode(seconddirid);
 
                             Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
-                            Context::instance().display().Refresh();
+                            Context::instance().display().Refresh(false);
 						}
 					}
 					else if (visible == 0){ // no need to check if it exists or not - if it doesnt, nothing will happen
@@ -526,14 +532,14 @@ namespace piper {
 							else{
 								hbm::LandmarkTarget::ValueType value = target.value();
 								vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(value[0], value[1], value[2], 3);
-								Context::instance().display().AddActor(pointActor, "T_" + name.toStdString(), false, DISPLAY_MODE::POINTS, true, false);
+								Context::instance().display().AddActor(pointActor, "T_" + name.toStdString(), false, DISPLAY_MODE::POINTS, true, false);								
 							}
 						}
+						Context::instance().display().Render();
 					}
 				}
 			}
-		}
-		Context::instance().display().Render();
+		}		
 	}
 
 	/// <summary>

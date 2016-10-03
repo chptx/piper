@@ -70,7 +70,7 @@ ModuleToolWindow
                     }
                 }
     //            Button{
-    //                iconSource:  "qrc:///module/metaEditor/icon/information-icon.png"
+    //                iconSource:  "qrc:///icon/information-icon.png"
     //                onClicked: {
     //                      messageDialog.visible = true
     //                }
@@ -149,7 +149,7 @@ ModuleToolWindow
 
 
 //                Button{
-//                    iconSource:  "qrc:///module/metaEditor/icon/information-icon.png"
+//                    iconSource:  "qrc:///icon/information-icon.png"
 //                    onClicked: {
 //                        if(landmarkName!="")
 //                            messageDialog.text = contextMetaManager.getAnatomyDBDescription(mainWindow.landmarkName)
@@ -320,7 +320,7 @@ ModuleToolWindow
                                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                                             Layout.row: 1
                                             Layout.column: 1
-                                            iconSource: "qrc:///module/metaEditor/icon/picker-entity.png"
+                                            iconSource: "qrc:///icon/picker-entity.png"
                                             tooltip: "Entity Picker"
                                             checkable: true
                                             onClicked:
@@ -380,7 +380,7 @@ ModuleToolWindow
                                        Layout.column : 2
                                        tooltip: "Node Picker"
                                        checkable: true
-                                       iconSource: "qrc:///module/metaEditor/icon/picker-node.png"
+                                       iconSource: "qrc:///icon/picker-node.png"
                                        onClicked:
                                        {
                                            if (checked)
@@ -449,7 +449,7 @@ ModuleToolWindow
                                                     Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                                                     Layout.row: 1
                                                     Layout.column : 4
-                                                    iconSource: "qrc:///module/metaEditor/icon/picker-landmark.png"
+                                                    iconSource: "qrc:///icon/picker-landmark.png"
                                                     tooltip : "Landmark picker"
                                                     checkable : true
                                                     onClicked :
@@ -474,7 +474,7 @@ ModuleToolWindow
                                                     Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                                                     Layout.row: 1
                                                     Layout.column : 4
-                                                    iconSource: "qrc:///module/metaEditor/icon/picker-landmark.png"
+                                                    iconSource: "qrc:///icon/picker-landmark.png"
                                                     tooltip : "Landmark picker"
                                                     checkable : true
                                                     onClicked :
@@ -506,7 +506,7 @@ ModuleToolWindow
                                                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                                                        Layout.row: 1
                                                        Layout.column: 5
-                                                       iconSource: "qrc:///module/metaEditor/icon/picker-entity.png"
+                                                       iconSource: "qrc:///icon/picker-entity.png"
                                                        tooltip: "Frame Picker"
                                                        checkable: true
                                                        onClicked:
