@@ -4,7 +4,7 @@
 #define THIGH_CONTOUR_COUNT 15
 #define CALF_CONTOUR_COUNT 18
 #define FOOT_CONTOUR_COUNT 20
-
+#define SKIP_CONTOUR 4
 using namespace std;
 
 
@@ -1114,15 +1114,31 @@ std::cout << __LINE__ << std::endl;
                                     for(int i = 0 ; i < 1; i++)
                                     {
                                         //Cut location
-                                        translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
-                                        translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
-                                        translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
+                                        translate[0] =  0.6*(Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
+                                        translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
+                                        translate[2] =  0.6*(Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
 
                                         contour_no = contour_no + i;
                                         ExtendContour(polydataCopy,contour_no,translate,current_br);
                                     }
 
                                 }
+
+                                if(current_br->name == "handr" || current_br->name == "handl")
+                                {
+                                    for(int i = 0 ; i < 5; i++)
+                                    {
+                                        //Cut location
+                                        translate[0] = 0.6*(Distal[0] - Proximal[0]) +  i*((Distal[0] - Proximal[0])/10);
+                                        translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i*((Distal[1] - Proximal[1])/10);
+                                        translate[2] = 0.6*(Distal[2] - Proximal[2]) +  i*  ((Distal[2] - Proximal[2])/10);
+
+                                        contour_no = contour_no + i;
+                                        ExtendContour(polydataCopy,contour_no,translate,current_br,2.0);
+                                    }
+
+                                }
+
 
           /*                      if(current_br->name == "forearml" || current_br->name == "forearmr")
                                 {
@@ -1142,6 +1158,16 @@ std::cout << __LINE__ << std::endl;
                                 break;
 
                             }
+
+
+                            if(current_br->name == "handr" || current_br->name == "handl")
+                            {
+                                  if(contour_no < SKIP_CONTOUR)
+                                      continue;
+                            }
+
+
+
 
 							vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
 
@@ -1706,7 +1732,8 @@ std::cout << __LINE__ << std::endl;
 
     }
 
-    void ContourGen::ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int contour_count, double* curr_p,ContourCLbr* current_br)
+    void ContourGen::ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int contour_count, double* curr_p,
+                                   ContourCLbr* current_br,double scaling_factor)
     {
         std::cout << __FUNCTION__ << std::endl;
 
@@ -1721,7 +1748,6 @@ std::cout << __LINE__ << std::endl;
         polyDataOutScaled->DeepCopy(polyDataOut);
 
         cutter_points = polyDataOutScaled->GetPoints();
-        double scaling_factor = 1.25;
         double center[3];
         center[0] = polyDataOutScaled->GetCenter()[0];
         center[1] = polyDataOutScaled->GetCenter()[1];
