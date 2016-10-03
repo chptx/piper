@@ -51,12 +51,11 @@ GroupBox
             onClicked: {
                 if(checked)
                 {
-                    // display mode 5 is Full_mesh + landmarks...is that really what should be turned on/off when clicking this button?
-            //         contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
+                    contextMetaManager.setDisplayModeActive(8, true); // turn on genericMetadata display
                 }
                 else
                 {
-                //       contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
+                    contextMetaManager.setDisplayModeActive(8, false); // turn off genericMetadata display
                 }
             }
         }
@@ -70,11 +69,11 @@ GroupBox
             onClicked: {
                 if(checked)
                 {
-                    contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                    contextMetaManager.setDisplayModeActive(64, true); // turn on axes display
                 }
                 else
                 {
-                    contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                    contextMetaManager.setDisplayModeActive(64, false); // turn off axes display
                 }
             }
         }
@@ -82,6 +81,24 @@ GroupBox
         {
             Layout.row: 1
             Layout.column : 1
+            iconSource: "qrc:///icon/display-joint.png"
+            tooltip: "Joint Display"
+            toolWindow: displayJointWindow
+            onClicked: {
+                if(checked)
+                {
+                    contextMetaManager.setDisplayModeActive(64, true); // turn on axes display
+                }
+                else
+                {
+                    contextMetaManager.setDisplayModeActive(64, false); // turn off axes display
+                }
+            }
+        }
+        ModuleToolWindowButton
+        {
+            Layout.row: 1
+            Layout.column : 2
             iconSource: "qrc:///icon/display-contour.png"
             tooltip: "Contour Display"
             toolWindow: displayContourWindow
@@ -90,6 +107,24 @@ GroupBox
         {
             Layout.row: 2
             Layout.column : 0
+            iconSource: "qrc:///icon/display-target.png"
+            tooltip: "Target Display"
+            toolWindow: displayTargetWindow
+            onClicked: {
+                if(checked)
+                {
+                    contextMetaManager.setDisplayModeActive(8, true); // turn on point display
+                }
+                else
+                {
+                    contextMetaManager.setDisplayModeActive(8, false); // turn off point display
+                }
+            }
+        }
+        ModuleToolWindowButton
+        {
+            Layout.row: 2
+            Layout.column : 1
             iconSource: "qrc:///icon/display-config.png"
             tooltip: "Display Configurations"
             toolWindow: displayConfigurationsWindow
@@ -113,9 +148,17 @@ GroupBox
     {
         id: displayFrameWindow
     }
+    DisplayJointWindow
+    {
+        id: displayJointWindow
+    }
     DisplayContourWindow
     {
         id: displayContourWindow
+    }
+    DisplayTargetWindow
+    {
+        id: displayTargetWindow
     }
     DisplayConfigurationsWindow
     {

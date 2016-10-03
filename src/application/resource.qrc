@@ -52,43 +52,45 @@
         <file>icon/module_display_clicked.png</file>
         <file>icon/module_parameter_clicked.png</file>
         <file>icon/cursor.png</file>
-		<file>icon/picker-entity.png</file>
-		<file>icon/picker-node.png</file>
-		<file>icon/picker-landmark.png</file>
-		<file>icon/picker-element.png</file>
-		<file>icon/picker-frame.png</file>
-		<file>icon/picker-genericmetadata.png</file>
-		<file>icon/rubberband-entity.png</file>
-		<file>icon/rubberband-node.png</file>
-		<file>icon/rubberband-landmark.png</file>
-		<file>icon/rubberband-element.png</file>
-		<file>icon/rubberband-frame.png</file>
-		<file>icon/rubberband-genericmetadata.png</file>
-		<file>icon/box-element.png</file>
-		<file>icon/box-entity.png</file>
-		<file>icon/box-frame.png</file>
-		<file>icon/box-genericmetadata.png</file>
-		<file>icon/box-landmark.png</file>
-		<file>icon/box-node.png</file>
-		<file>icon/display-entity.png</file>
-		<file>icon/display-landmark.png</file>
-		<file>icon/display-frame.png</file>
-		<file>icon/display-joint.png</file>
-		<file>icon/display-contour.png</file>
-		<file>icon/display-contourcl.png</file>
-		<file>icon/display-genericmetadata.png</file>
-		<file>icon/editor-entity.png</file>
-		<file>icon/editor-landmark.png</file>
-		<file>icon/editor-frame.png</file>
-		<file>icon/editor-contour.png</file>
-		<file>icon/editor-genericmetadata.png</file>
-		<file>icon/display-config.png</file>
+	<file>icon/picker-entity.png</file>
+	<file>icon/picker-node.png</file>
+	<file>icon/picker-landmark.png</file>
+	<file>icon/picker-element.png</file>
+	<file>icon/picker-frame.png</file>
+	<file>icon/picker-genericmetadata.png</file>
+	<file>icon/rubberband-entity.png</file>
+	<file>icon/rubberband-node.png</file>
+	<file>icon/rubberband-landmark.png</file>
+	<file>icon/rubberband-element.png</file>
+	<file>icon/rubberband-frame.png</file>
+	<file>icon/rubberband-genericmetadata.png</file>
+	<file>icon/box-element.png</file>
+	<file>icon/box-entity.png</file>
+	<file>icon/box-frame.png</file>
+	<file>icon/box-genericmetadata.png</file>
+	<file>icon/box-landmark.png</file>
+	<file>icon/box-node.png</file>
+	<file>icon/display-entity.png</file>
+	<file>icon/display-landmark.png</file>
+	<file>icon/display-frame.png</file>
+	<file>icon/display-joint.png</file>
+	<file>icon/display-contour.png</file>
+	<file>icon/display-contourcl.png</file>
+	<file>icon/display-genericmetadata.png</file>
+	<file>icon/display-target.png</file>
+	<file>icon/editor-entity.png</file>
+	<file>icon/editor-landmark.png</file>
+	<file>icon/editor-frame.png</file>
+	<file>icon/editor-contour.png</file>
+	<file>icon/editor-genericmetadata.png</file>
+	<file>icon/editor-joint.png</file>
+	<file>icon/display-config.png</file>
         <file>icon/configure.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
         <file>icon/module_personalizing_kriging_clicked.png</file>
         <file>icon/arrow-right.png</file>
         <file>icon/arrow-left.png</file>
-		<file>icon/information-icon.png</file>
+	<file>icon/information-icon.png</file>
         <file>icon/module_physics_positioning_deformation.png</file>
         <file>icon/module_physics_positioning_deformation_clicked.png</file>
         <file>icon/module_physics_positioning_interactive.png</file>
@@ -103,6 +105,7 @@
         <file>module/metaEditor/EditorLandmarkWindow.qml</file>
         <file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
         <file>module/metaEditor/EditorFrameWindow.qml</file>
+	<file>module/metaEditor/EditorJointWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
@@ -117,10 +120,10 @@
         <file>icon/module_bodysection.png</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>
-		<file>module/contourDeformation/ContourCLWindow.qml</file>
-		<file>module/contourDeformation/RepositioningWindow.qml</file>
-		<file>module/contourDeformation/PersonalizationWindow.qml</file>
-		<file>module/contourDeformation/EditLandmarkTargetWindow.qml</file>
+	<file>module/contourDeformation/ContourCLWindow.qml</file>
+	<file>module/contourDeformation/RepositioningWindow.qml</file>
+	<file>module/contourDeformation/PersonalizationWindow.qml</file>
+	<file>module/contourDeformation/EditLandmarkTargetWindow.qml</file>
         <file>icon/module_metadata_editor.png</file>
         <file>module/metaEditor/metaEditor.qml</file>
         <file>module/check/SetOctaveFilesWindow.qml</file>
@@ -150,10 +153,13 @@
         <file>qml/Piper/DisplayLandmarkWindow.qml</file>
         <file>qml/Piper/DisplayGenericMetadataWindow.qml</file>
         <file>qml/Piper/DisplayFrameWindow.qml</file>
+	<file>qml/Piper/DisplayJointWindow.qml</file>
         <file>qml/Piper/DisplayContourWindow.qml</file>
+	<file>qml/Piper/DisplayTargetWindow.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
-    	<file>qml/Piper/DisplayConfigurationsWindow.qml</file>
-    	<file>qml/Piper/ColorPicker.qml</file>
+	<file>qml/Piper/LandmarkTreeBrowser.qml</file>
+	<file>qml/Piper/DisplayConfigurationsWindow.qml</file>
+	<file>qml/Piper/ColorPicker.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
         <file>module/anthropometry/Anthropometry.qml</file>

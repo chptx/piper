@@ -144,8 +144,8 @@ ModuleToolWindow
                                       displaySelectedListBox.visible = false
                                       groupOfEntitiesLabel.visible = false
                                       groupButtons.visible = true
-                                      interactiveButtons.visible = false
-                                      pickers.visible = true
+                                      interactiveButtons.visible = true
+                                      pickerButtons.visible = true
 
                                   }
                               }
@@ -208,7 +208,7 @@ ModuleToolWindow
                                       interactiveButtons.visible = false
                                       entityEditor.selectedList= []
                                       displaySelectedList.text = ""
-                                      pickers.visible = false
+                                      pickerButtons.visible = false
                                       entityEditor.map = {"Root":"Entities", "Entities":["Predefined","Group of entities"]}
                                       entityEditor.map["Predefined"] = contextMetaManager.getEntityList();
                                       entityEditor.map["Group of entities"] = []
@@ -217,29 +217,40 @@ ModuleToolWindow
                               }
 
                    }
-                   ColumnLayout
+                   GridLayout
                    {
-                       id:pickers
-                       visible: false
-                       width: parent.width
-//                       ModuleToolWindowButton
-//                       {
-//                           id: pickButton
-//                           text:"\&Select Elements Using Pickers"
-//                           toolWindow: pickingWindow
-//                           shortcutChar: "P"
-//                       }
-                       Row{
-                       Label{
-                           text:"Single Element Picker : "
-                       }
+                       id: pickerButtons
+                       Label
+                       {
+                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                           text: "Single pick"
+                           Layout.row: 0
+                           Layout.column: 0
 
+                       }
+                       Label
+                       {
+                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                           text: "Rubber band"
+                           Layout.row: 0
+                           Layout.column: 1
+
+                       }
+                       Label
+                       {
+                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                           text: "Box"
+                           Layout.row: 0
+                           Layout.column: 2
+                       }
                        Button
                        {
-
+                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                           Layout.row: 1
+                           Layout.column : 0
                            tooltip: "Element Picker"
                            checkable: true
-                           iconSource: "qrc:///icon/picker-element.png"
+                           iconSource: "qrc:///module/metaEditor/icon/picker-element.png"
                            onClicked:
                            {
                                if (checked)
@@ -251,17 +262,14 @@ ModuleToolWindow
                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                            }
                        }
-                       }
-                       Row{
-                       Label{
-                           text:"Rubberband Element Picker : "
-                       }
                        Button
                        {
-
+                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                           Layout.row: 1
+                           Layout.column : 1
                            tooltip: "Rubberband Element Picker"
                            checkable: true
-                           iconSource: "qrc:///icon/rubberband-element.png"
+                           iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
                            onClicked:
                            {
                                if (checked)
@@ -273,18 +281,14 @@ ModuleToolWindow
                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                            }
                        }
-                       }
-                       Row{
-                       Label{
-                           text:"Box Element Picker : "
-                       }
                        Button
                        {
-
-
+                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                           Layout.row: 1
+                           Layout.column : 2
                            tooltip: "Box Element Picker"
                            checkable: true
-                           iconSource: "qrc:///icon/box-element.png"
+                           iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
                            onClicked:
                            {
                                if (checked)
@@ -292,12 +296,48 @@ ModuleToolWindow
                                    pickerButtons.uncheckPickerButtons();
                                    checked = true;
                                    hintLabel.text = contextVtkDisplay.SetPickingType(8);
-                                   boxesManagement.enabled = true
                                }
                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                            }
                        }
-                      }
+                       // uncheck all the buttons in the pickerButtons panel
+                       function uncheckPickerButtons()
+                       {
+                           for (var i = 0; i < pickerButtons.children.length; i++)
+                           {
+                               if (pickerButtons.children[i].checkable)
+                                   pickerButtons.children[i].checked = false;
+                           }
+                       }
+                   }
+                   ColumnLayout
+                   {
+                       CheckBox
+                       {
+                           id: checkboxSeeHint
+                           checked: false
+                           text: "See hints"
+                           onCheckedChanged:
+                           {
+                               hintLabel.visible = checked
+                               if (checked)
+                               {
+                                   hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
+                                   root.adjustWindowSizeToContent(20, 20)
+                               }
+                           }
+                       }
+                       Label
+                       {
+                           id: hintLabel
+                           text : "No picker is active."
+                           visible: checkboxSeeHint.checked
+                           Layout.fillWidth: true
+                           onContentWidthChanged :
+                           {
+                               root.adjustWindowSizeToContent(20, 20)
+                           }
+                       }
                    }
                    Label{
                        id:groupOfEntitiesLabel
@@ -318,84 +358,6 @@ ModuleToolWindow
         }
 
 
-
-
-
-//        ColumnLayout{
-
-//            width: parent.width
-
-//            CheckBox {
-//                   //id: addGroupOfEntities
-//                   text: qsTr("Create group of entities ")
-//                   checked: false
-//                   property int count
-
-//                   function buildTree(){
-//                        objModel.clear()
-//                        count = 0
-//                        var node =  entityEditor.map["Root"]
-//                        if (entityEditor.map[node] != null) {
-//                            var mapdata = '';
-//                            for (var prop  in entityEditor.map) {
-//                              mapdata += prop + ' : ' + entityEditor.map[prop]+' No of Children = '+entityEditor.map[prop].length+';\n';
-//                              console.log( mapdata )
-//                              mapdata= ''
-//                            }
-//                            console.log("\n##########################################\n")
-//                            objModel.append({role: qsTr(node), "level": 0, "subNode": [], "childCount": entityEditor.map[node].length, "selected":false, "id":0, "parent_id":0})
-//                            var parentNode = objModel.get(0)
-//                            //console.log(parentNode.role+"\t Level = "+parentNode.level+"\t child count = "+parentNode.childCount)
-//                            var i=0
-//                            for(i; i<entityEditor.map[node].length ; i++) {
-//                                console.log(entityEditor.map[node][i])
-//                                addNode( parentNode , qsTr(entityEditor.map[node][i]) , 1, i )
-//                            }
-//                        }
-//                    }
-
-//                   onCheckedStateChanged: {
-//                       selectedList = []
-//                        if(checked==false){
-//                            entitySelectionArea.visible = false
-//                            pickers.visible = true
-//                        }else{
-//                            entitySelectionArea.visible = true
-//                            pickers.visible = false
-//                        }
-//                        entityEditor.map = {"Root":"Entities", "Entities":["Predefined","Group of entities"]}
-//                        entityEditor.map["Predefined"] = contextMetaManager.getEntityList();
-//                        entityEditor.map["Group of entities"] = []
-//                        buildTree()
-
-//                   }
-
-//                   function addNode( parentNode , node , level , position ){
-//                       //console.log(node)
-//                       var childCount
-//                       //console.log("Leaf Node")
-//                       if(map[node]==null){
-//                           //console.log("Leaf Node")
-//                           childCount = 0
-//                       }
-//                       else
-//                           childCount = map[node].length
-//                       parentNode.subNode.append({role: qsTr(node), "level": level, "subNode": [], "childCount":childCount , "selected":false, "id":++count, "parent_id":parentNode.id})
-//                       var current = parentNode.subNode.get(position)
-//                       //console.log(current.role+"\t Level = "+current.level+"\t child count = "+current.childCount)
-//                       var i=0
-//                       for(i; i<childCount ; i++) {
-//                           //console.log(map[node][i])
-//                           addNode( current , qsTr(map[node][i]) , level+1 ,i )
-//                       }
-
-//                   }
-
-//            }
-
-//        }
-
-
            RowLayout{
                id:interactiveButtons
                Button
@@ -405,9 +367,8 @@ ModuleToolWindow
                    tooltip: "Create Entity"
                    onClicked:
                    {
-//                       myMetaEditor.addElementSet(addElementSetName.text);
-//                       myMetaEditor.addEntity(addElementSetName.text);
-//                       newEntityList.append({role: addElementSetName.text});
+                       myMetaEditor.addEntity(entityEditor.newName);
+                       newEntityList.append({role: entityEditor.newName});
                    }
                }
 
@@ -470,12 +431,6 @@ ModuleToolWindow
                           displaySelectedList.text = "Select a name for the new entity!\n"+displaySelectedList.text
                           displaySelectedList.color = "red"
                       }
-
-
-
-
-
-
                 }
             }
 
@@ -557,7 +512,14 @@ ModuleToolWindow
 
                 function processClickedItem(index)
                 {
-                    myMetaEditor.elementSetDisplay(index)
+                    if(editorListView.selection.contains(index))
+                    {
+                        contextMetaManager.entityDisplay(1, newEntityList.get(index).role);
+                    }
+                    else
+                    {
+                        contextMetaManager.entityDisplay(0, newEntityList.get(index).role);
+                    }
                 }
 
                 TableViewColumn
@@ -576,8 +538,6 @@ ModuleToolWindow
         id: entitySelectionArea
         visible: false
         GroupBox{
-
-
 
             title: " Select entities : \n Single click for multiple selection \n Double click for single selection)"
 
@@ -720,9 +680,6 @@ ModuleToolWindow
                         delegate: objRecursiveDelegate
                      }
                   }
-
-
-
                }
 
                ColumnLayout {
@@ -733,9 +690,6 @@ ModuleToolWindow
                      model: objModel
                      delegate: objRecursiveDelegate
                   }
-
-
-
                 }
 
 

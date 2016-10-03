@@ -24,17 +24,16 @@ ModuleToolWindow
             width:childrenRect.width
             Button
             {
-                text: "none"
+                text: "None"
                 tooltip: "clear selection"
                 onClicked:
                 {
-                    tableView.selection.clear();
-                    contextMetaManager.landmarkDisplay(false, 'all', false);
+                    noneSelection();
                 }
             }
             Button
             {
-                text: "all"
+                text: "All"
                 tooltip: "select all"
                 onClicked:
                 {
@@ -43,11 +42,20 @@ ModuleToolWindow
             }
             Button
             {
-                text: "invert"
+                text: "Invert"
                 tooltip: "invert selection"
                 onClicked:
                 {
                     invertSelection()
+                }
+            }
+            Button
+            {
+                text: "Refresh"
+                tooltip: "Refresh List"
+                onClicked:
+                {
+                    tableView.getList();
                 }
             }
         }
@@ -67,6 +75,7 @@ ModuleToolWindow
             selectionMode:SelectionMode.MultiSelection
             model: listModel
             property variant vals;
+            property variant types;
             onRowCountChanged:          //Every time the nb of elements in the list change
             {
                 allSelection()
@@ -76,9 +85,10 @@ ModuleToolWindow
                 listModel.clear();
                 nb = 0;
                 vals = contextMetaManager.getLandmarkList();
+                types = contextMetaManager.getLandmarkTypeList();
                 for(var i =0; i<vals.length; i++)
                 {
-                    listModel.append({role: vals[i]});
+                    listModel.append({role: vals[i], type:types[i]});
                     nb++;
                 }
             }
@@ -97,6 +107,11 @@ ModuleToolWindow
             {
                 role: "role"
                 title: "Landmarks"
+            }
+            TableViewColumn
+            {
+                role: "type"
+                title: "Type"
             }
             onClicked:toggleDisplay(row);
 
@@ -132,10 +147,22 @@ ModuleToolWindow
         }
     }
 
+    function noneSelection()
+    {
+        tableView.selection.clear();
+        for(var i=0;i<nb;i++)
+        {
+            contextMetaManager.landmarkDisplay(0, listModel.get(i).role, false);
+        }
+    }
+
     function allSelection()
     {
         tableView.selection.selectAll();
         tableView.focus = true;
-        contextMetaManager.landmarkDisplay(true, 'all', false);
+        for(var i=0;i<nb;i++)
+        {
+            contextMetaManager.landmarkDisplay(1, listModel.get(i).role, false);
+        }
     }
 }
