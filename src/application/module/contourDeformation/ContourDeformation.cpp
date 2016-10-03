@@ -205,7 +205,7 @@ namespace piper {
 
 				//Draw All Contours		
 //				m_meta.m_hbm_contours.sort_all();
-				asdfg << m_meta.cont_det.contour_map.size() << std::endl;
+//			asdfg << m_meta.cont_det.contour_map.size() << std::endl;
 				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
 					int i = 0;
 					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
