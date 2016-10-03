@@ -74,6 +74,9 @@
 #include "contours/ParseContourCL.h"
 #include "contours/main_repositioning.h"
 
+#include "common/message.h"
+#include "common/logging.h"
+
 using namespace piper::hbm;
 using namespace piper::contours;
 using Eigen::MatrixXd;
@@ -85,7 +88,8 @@ class ContourGen {
     public:
         ~ContourGen();
         static ContourGen* getInstance();
-	    void ComputeSkeleton();
+        void Init();
+	void ComputeSkeleton();
         void RemoveSkeletonActors();
         void SetScalingValue(double scale_value, std::string circum_element);
         void ComputeContours();

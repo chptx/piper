@@ -3717,6 +3717,7 @@ namespace piper {
         void ContourDeformation::DisplaySkeleton()
         {
             pskeleton = ContourGen::getInstance();
+            pskeleton->Init();
             pskeleton->ComputeSkeleton();
         }
 
