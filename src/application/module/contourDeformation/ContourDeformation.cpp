@@ -2180,7 +2180,6 @@ namespace piper {
 								flexion_angle = 100 - angle;
 							}
 
-							flexion_angle = -flexion_angle;
 
 	
 
