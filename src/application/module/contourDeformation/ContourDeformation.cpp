@@ -2423,8 +2423,8 @@ namespace piper {
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle1 + flexion_angle;
 
-							if (angle_limit > 140){
-								flexion_angle = 140 - angle1;
+							if (angle_limit > 160){
+								flexion_angle = 160 - angle1;
 							}
 							else if (angle_limit < 85){
 								flexion_angle = 85 - angle1;
@@ -2444,16 +2444,32 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
-
-						if (m_meta.hasEntity("Right_radius") && m_meta.hasEntity("Right_ulna") && m_meta.hasEntity("Right_hand_skeleton") && m_meta.hasEntity("Right_humerus") && m_meta.hasGenericmetadata("Right_arm_Flesh")){
-							double angle = flexion_angle;							
-
-							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta);   /// Bone Repositioning
-							main_repo.RightElbowContourCL(angle,fem1,m_meta);
-							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+						if (!m_meta.hasEntity("Right_radius"))
+						{
+							pCritical() << "Missing Right_radius entity";
+						}
+						else if (!m_meta.hasEntity("Right_ulna"))
+						{
+							pCritical() << "Missing Right_ulna entity";
+						}
+						else if (!m_meta.hasEntity("Right_hand_skeleton"))
+						{
+							pCritical() << "Missing Right_hand_skeleton entity";
+						}
+						else if (!m_meta.hasEntity("Right_humerus"))
+						{
+							pCritical() << "Missing Right_humerus entity";
+						}
+						else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+						{
+							pCritical() << "Missing Right_arm_Flesh genericmetadata";
 						}
 						else{
-							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;
+							double angle = flexion_angle;
+
+							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+							main_repo.RightElbowContourCL(angle, fem1, m_meta);
+
 						}
 
 
@@ -3423,7 +3439,14 @@ namespace piper {
 							}
 
 							case 1:{
-								pInfo() << "Flexion of right Elbow";
+								if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+								{
+									pCritical() << "Missing Right_arm_Flesh genericmetadata";
+								}
+								else{
+									pInfo() << "Flexion of Right Elbow";
+									main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+								}
 
 								break;
 							}
