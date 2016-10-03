@@ -2143,19 +2143,49 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
-						ContourCLj* foundjoint;
-						foundjoint = m_meta.ctrl_line.findparentJoint("thighl");
-						if (foundjoint == nullptr){
-							std::cout << "no joint corresponds to this information" << std::endl;
+						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+						{
+							pCritical() << "Missing flexion_axis_hip_a landmark";
+						}
+						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+						{
+							pCritical() << "Missing flexion_axis_hip_b landmark";
+						}
+						else if (!m_meta.hasEntity("hip_part_set"))
+						{
+							pCritical() << "Missing hip_part_set entity";
+						}
+						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						{
+							pCritical() << "Missing lower_full_leg_hip entity";
 						}
 						else{
-							std::cout << foundjoint->name;
-							std::cout << std::endl << foundjoint->flexionaxeslandmarks.at(0);
-							std::cout << std::endl << foundjoint->flexionaxeslandmarks.at(1);
+							pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
+
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
+							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
+
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
+							pInfo() << "Absolute angle" << angle;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle + flexion_angle;
+
+
+							if (angle_limit > 180){
+								flexion_angle = 180 - angle;
+							}
+							else if (angle_limit < 100){
+								flexion_angle = 100 - angle;
+							}
+
+							flexion_angle = -flexion_angle;
+
+	
+
+							pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
 						}
-
-						comptargets.computeJoinntCenter(m_meta, fem1, foundjoint->flexionaxeslandmarks);
-
 						break;
 					}
 					}
