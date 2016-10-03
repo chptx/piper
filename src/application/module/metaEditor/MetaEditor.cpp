@@ -188,28 +188,29 @@ namespace piper {
 		void MetaEditor::addLandmark(QString name, QString type){
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
-			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
+			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();			
 			vtkSmartPointer<vtkUnstructuredGrid> m_mesh = m_fvtk->getVTKMesh();
 			vtkSmartPointer<vtkPolyData> m_landmarksMesh = m_fvtk->getLandmarkMesh();
-			vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();		
+			vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 
 			std::string typeStr = type.toStdString();
 			Landmark::Type m_type;
+			vtkSmartPointer<VtkDisplayActor> actor;
 
 			std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
-			if (typeStr.compare("point")){
+			if (!typeStr.compare("point")){
 				m_type = Landmark::Type::POINT;
 			}
-			else if (typeStr.compare("sphere")){
+			else if (!typeStr.compare("sphere")){
 				m_type = Landmark::Type::SPHERE;
 			}
-			else if (typeStr.compare("barycenter")){
+			else if (!typeStr.compare("barycenter")){
 				m_type = Landmark::Type::BARYCENTER;
 			}
-			else if (typeStr.compare("centroid_points")){
+			else if (!typeStr.compare("centroid_points")){
 				m_type = Landmark::Type::POINT;
 			}
-			else if (typeStr.compare("centroid_section")){
+			else if (!typeStr.compare("centroid_section")){
 				m_type = Landmark::Type::POINT;
 			}
 
@@ -226,33 +227,14 @@ namespace piper {
 						if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
 						{
 							landmark.get_groupNode().push_back(i);
-							if (typeStr.compare("point")){
-								m_landmarksMesh->GetPoints()->InsertNextPoint(it->second->GetOriginalDataSet()->GetPoint(i));
-							}
-							else{
-								double center[3];
-								getCentroid(center);
-								m_landmarksMesh->GetPoints()->InsertNextPoint(center[0], center[1], center[2]);
-							}							
 						}
 					}
 				}
 			}
 			m_meta.addLandmark(landmark);
+			Context::instance().display().RemoveNonpersistentActors();
 
-			Context::instance().display().AddVtkPointSet(m_landmarksMesh, landmark.name(), true, DISPLAY_MODE::LANDMARKS, true, true);
-			Context::instance().display().SetObjectColor(landmark.name(), Context::instance().display().highlights._p_defaultHighlighterColor);
-
-			Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
-			for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-				cout << it->second.name() << std::endl;
-			}
-
-			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
-			{
-				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
-			}
-			Context::instance().display().Refresh(false);
+			getCentroid(name);		
 		}
 
 		void MetaEditor::makeFrame(){
@@ -405,64 +387,15 @@ namespace piper {
 			double center[3];
 			centerOfMassFilter->GetCenter(center);
 
-			vtkSmartPointer<vtkSphereSource> sphereSource =
-				vtkSmartPointer<vtkSphereSource>::New();
-			sphereSource->SetCenter(center[0], center[1], center[2]);
-			sphereSource->SetRadius(1.0);
+			vtkSmartPointer<VtkDisplayActor> actor = draw.point(center[0], center[1], center[2], POINTHIGHLIGHT_DEF_RADIUS, 0.0, 0.0, 1.0);
 
-			vtkSmartPointer<vtkPolyDataMapper> mapper =
-				vtkSmartPointer<vtkPolyDataMapper>::New();
-			mapper->SetInputConnection(sphereSource->GetOutputPort());
-
-			vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
-			actor->SetMapper(mapper);
-			actor->GetProperty()->SetColor(1, 0, 0);
-
-			Context::instance().display().AddActor(actor, name.toStdString(), true, DISPLAY_MODE::LANDMARKS, true, false);
+			Context::instance().display().AddActor(actor, name.toStdString(), false, DISPLAY_MODE::LANDMARKS, true, false);
 
 			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
 			{
 				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
 			}
 			Context::instance().display().Refresh(false);
-		}
-
-		void MetaEditor::getCentroid(double center[3]){
-
-			vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
-
-			vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
-
-			auto actors = Context::instance().display().GetDisplayActors();
-			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
-			{
-				if (it->second->HasSelectedPoints())
-				{
-					auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false); // get the selection array for cells of the original dataset of the actor
-					for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++) // for each cell
-					{
-						if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED) // if that cell is selected, add it to the element
-						{
-							pts->InsertNextPoint(it->second->GetOriginalDataSet()->GetPoint(i));
-						}
-					}
-				}
-			}
-
-			vtkSmartPointer<vtkPolyData> polydata = vtkSmartPointer<vtkPolyData>::New();
-			polydata->SetPoints(pts);
-
-			// Compute the center of mass
-			vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter = vtkSmartPointer<vtkCenterOfMass>::New();
-#if VTK_MAJOR_VERSION <= 5
-			centerOfMassFilter->SetInput(polydata);
-#else
-			centerOfMassFilter->SetInputData(polydata);
-#endif
-			centerOfMassFilter->SetUseScalarsAsWeights(false);
-			centerOfMassFilter->Update();
-
-			centerOfMassFilter->GetCenter(center);
 		}	
 
 		void MetaEditor::saveMetadata(QString filePath){

@@ -371,60 +371,41 @@ namespace piper {
     /// <param name="name">QSting value indicating the name of Landmark</param>
     /// <param name="visualizeAsPoints">If set to <c>true</c>, landmarks will be visualized as sets of points that define the landmark.
     /// If set to <c>false</c>, they will be visualized as a single sphere around the point defined by Landmark::position().</param>
-    void MetaViewManager::landmarkDisplay(bool visible, QString name, bool visualizeAsPoints){
-        if (!Context::instance().project().model().empty()) {
-            hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
-            piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
-            piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
-            Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+	void MetaViewManager::landmarkDisplay(bool visible, QString name, bool visualizeAsPoints){
+		Context::instance().display().SetActorVisible(name.toStdString(), visible);
+		if (!Context::instance().project().model().empty()) {
+			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+			piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
+			Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 
-            Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, visualizeAsPoints);
-            Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, !visualizeAsPoints);
+			Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, visualizeAsPoints);
+			Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, !visualizeAsPoints);
 
-            // activate on specific landmark
-            if (name != "all" && m_meta.hasLandmark(name.toStdString())) {
-                if (visualizeAsPoints)
-                {
-                    if (visible)
-                        m_fem.getFEModelVTK()->activateLandmarkPoints(name.toStdString());
-                    else
-                        m_fem.getFEModelVTK()->deactivateLandmarkPoints(name.toStdString());
-                }
-                else
-                {
-                    if (visible)
-                        m_fem.getFEModelVTK()->activateLandmarkPositions(name.toStdString());
-                    else
-                        m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(name.toStdString());
-                }
-            }
-            else { // activate all
-                for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
-                {
-                    if (visualizeAsPoints)
-                    {
-                        if (visible)
-                            m_fem.getFEModelVTK()->activateLandmarkPoints(it->second.name());
-                        else
-                            m_fem.getFEModelVTK()->deactivateLandmarkPoints(it->second.name());
-                    }
-                    else
-                    {
-                        if (visible)
-                            m_fem.getFEModelVTK()->activateLandmarkPositions(it->second.name());
-                        else
-                            m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
-                    }
-                }
-            }
-			if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
-				Context::instance().display().Render();
-			else
+			for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
 			{
-				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
-				Context::instance().display().Refresh(false);
+				if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
+				{
+					if (visualizeAsPoints)
+					{
+						if (visible)
+							m_fem.getFEModelVTK()->activateLandmarkPoints(it->second.name());
+						else
+							m_fem.getFEModelVTK()->deactivateLandmarkPoints(it->second.name());
+					}
+					else
+					{
+						if (visible)
+							m_fem.getFEModelVTK()->activateLandmarkPositions(it->second.name());
+						else
+							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
+					}
+					Context::instance().display().Render();
+					if (name != "all")
+						return;
+				}
 			}
-        }
+		}
 	}
 
 	/// <summary>

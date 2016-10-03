@@ -69,12 +69,7 @@ ModuleToolWindow
                         }
                     }
                 }
-    //            Button{
-    //                iconSource:  "qrc:///icon/information-icon.png"
-    //                onClicked: {
-    //                      messageDialog.visible = true
-    //                }
-    //            }
+
                 CheckBox {
                         text: qsTr("Description")
                         checked: false
@@ -147,18 +142,6 @@ ModuleToolWindow
                     }
                 }
 
-
-//                Button{
-//                    iconSource:  "qrc:///icon/information-icon.png"
-//                    onClicked: {
-//                        if(landmarkName!="")
-//                            messageDialog.text = contextMetaManager.getAnatomyDBDescription(mainWindow.landmarkName)
-//                        else
-//                            messageDialog.text = "Please enter the name of the landmark"
-//                        messageDialog.visible = true
-//                    }
-//                }
-
                 CheckBox {
                         text: qsTr("Description")
                         checked: false
@@ -195,7 +178,7 @@ ModuleToolWindow
                 ComboBox {
                     id: landmarkType
                     width: parent.width
-                    model: [ "Sphere", "Barycentre", "Point","Centroid of points","Centroid of section"]
+                    model: [ "Sphere", "Barycentre", "Point","Centroid of points"]
                     currentIndex: -1
                     onCurrentIndexChanged: {
                         switch(currentIndex){
@@ -260,9 +243,6 @@ ModuleToolWindow
 
         }
 
-//        Rectangle{
-//            Layout.row: 3
-//            Layout.column : 0
             ColumnLayout{
                 Layout.row: 3
                 Layout.column : 0
@@ -562,25 +542,6 @@ ModuleToolWindow
                 onClicked:
                 {
                     myMetaEditor.getCentroid("centroid");
-//                    switch(landmarkType.currentIndex){
-//                        case 0: {
-//                            break;
-//                        }
-//                        case 1: {
-//                            break;
-//                        }
-//                        case 2: {
-//                            break;
-//                        }
-//                        case 3: {
-//                            myMetaEditor.getCentroid();
-//                            break;
-//                        }
-//                        case 4: {
-//                            break;
-//                        }
-
-//                    }
                 }
             }
         }
@@ -596,7 +557,7 @@ ModuleToolWindow
                 onClicked:
                 {                    
                     myMetaEditor.addLandmark(mainWindow.landmarkName, mainWindow.lmrkType);
-                    pointSetList.append({role: mainWindow.landmarkName});
+                    listModel.append({role: mainWindow.landmarkName});
                 }
             }
             Button
@@ -604,11 +565,7 @@ ModuleToolWindow
                 id: removePointSet
                 text: "Remove"
                 tooltip: "Remove"
-                onClicked:
-                {
-//                    myMetaEditor.addElementSet_LegacyForLandmarkEditor(addPointSetName.text);
-//                    pointSetView.getList();
-                }
+                onClicked:{}
             }
         }
         RowLayout
@@ -617,12 +574,12 @@ ModuleToolWindow
             Layout.column : 0
             ListModel
             {
-                id:pointSetList
+                id:listModel
             }
 
             TableView
             {
-                id: pointSetView
+                id: tableView
                 Layout.minimumHeight: 100
                 Layout.fillHeight: true
                 Layout.fillWidth: true
@@ -630,22 +587,19 @@ ModuleToolWindow
                 focus: false
                 headerVisible:true
                 selectionMode:SelectionMode.MultiSelection
-                model: pointSetList
+                model: listModel
                 property variant vals;
-
-                function getList()
-                {
-                    pointSetList.clear();
-                    vals = myMetaEditor.getElementSetList();
-                    for(var i =0; i<vals.length; i++)
-                    {
-                        pointSetList.append({landmark: vals[i]});
-                    }
-                }
 
                 function processClickedItem(index)
                 {
-                    myMetaEditor.elementSetDisplay(index)
+                    if(tableView.selection.contains(index))
+                    {
+                        contextMetaManager.landmarkDisplay(true, listModel.get(index).role, false);
+                    }
+                    else
+                    {
+                        contextMetaManager.landmarkDisplay(false, listModel.get(index).role, false);
+                    }
                 }
 
                 TableViewColumn
@@ -654,10 +608,6 @@ ModuleToolWindow
                     title: "New Landmarks"
                 }
                 onClicked:processClickedItem(row)
-                Component.onCompleted:
-                {
-                    getList()
-                }
             }
         }
 

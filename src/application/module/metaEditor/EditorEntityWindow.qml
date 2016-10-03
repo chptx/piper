@@ -39,114 +39,105 @@ ModuleToolWindow
             ColumnLayout{
                 width: parent.width
                 Layout.fillHeight: true
-
-
-
-
-
                 GroupBox{
                     title:"Create a new entity"
                     width: parent.width
                     ColumnLayout{
-                        width: parent.width
+                    width: parent.width
 
 
-                            EntityTreeBrowser
-                            {
-                                id: entityBrowser
-                                visualizeSelected : true
-                                width: 300
-                                treeView.visible : true
-                                treeView.enabled : true
-                                selectMode : SelectionMode.NoSelection
-                                selectionButtons.visible : false
-                                anatomyDB : true
-                            }
-
-                        RowLayout{
-                            visible: false
-                            ExclusiveGroup { id: radio }
-                               RadioButton {
-                                   text: "Assign a custom name : "
-                                   checked: true
-                                   exclusiveGroup: radio
-                                   onCheckedChanged:
-                                   {
-                                        customName.visible = true
-                                        addNewEntityFromAnatomyDB.visible = false
-
-                                   }
-                               }
-                               RadioButton {
-                                   text: "Assign a name from Anatomy DB"
-                                   exclusiveGroup: radio
-                                   onClicked: {
-                                           customName.visible =  false
-                                           addNewEntityFromAnatomyDB.visible = true
-                                           if(anatomyEntityList.count==0){
-                                               var vals = contextMetaManager.getAnatomyDBEntityList()
-                                               for(var i=0; i<vals.length; i++)
-                                                    anatomyEntityList.append({role: vals[i]});
-                                           }
-                                  }
-                               }
-                    }
-                    RowLayout{
-                        id: customName
-                        visible: false
-                        Label
-                        {
-                            text: "Name : "
-                        }
-                        TextField
-                        {
-                            id:addElementSetName;
-                            placeholderText: qsTr("Name")
-                            onTextChanged: {
-                                //entityEditor.newName = text
-                            }
-                        }
-
+                    EntityTreeBrowser
+                    {
+                        id: entityBrowser
+                        visualizeSelected : true
+                        width: 300
+                        treeView.visible : true
+                        treeView.enabled : true
+                        selectMode : SelectionMode.NoSelection
+                        selectionButtons.visible : false
+                        anatomyDB : true
                     }
 
-                    RowLayout{
-                        visible: false
-                        id : addNewEntityFromAnatomyDB
+//                     RowLayout{
+//                            visible: false
+//                            ExclusiveGroup { id: radio }
+//                           RadioButton {
+//                               text: "Assign a custom name : "
+//                               checked: true
+//                               exclusiveGroup: radio
+//                               onCheckedChanged:
+//                               {
+//                                    customName.visible = true
+//                                    addNewEntityFromAnatomyDB.visible = false
 
-                        Label{
-                            text: " Select an entity : "
-                        }
-                        ComboBox{
-                            visible: true
-                            id:anatomyEntitiyNames
-                            model: anatomyEntityList
-                            property string landmark
-                            currentIndex: -1
-                            onCurrentTextChanged: {
-                                //entityEditor.newName = currentText
-                            }
-                        }
-                    }
+//                               }
+//                           }
+//                           RadioButton {
+//                               text: "Assign a name from Anatomy DB"
+//                               exclusiveGroup: radio
+//                               onClicked: {
+//                                       customName.visible =  false
+//                                       addNewEntityFromAnatomyDB.visible = true
+//                                       if(anatomyEntityList.count==0){
+//                                           var vals = contextMetaManager.getAnatomyDBEntityList()
+//                                           for(var i=0; i<vals.length; i++)
+//                                                anatomyEntityList.append({role: vals[i]});
+//                                       }
+//                              }
+//                           }
+//                    }
+//                    RowLayout{
+//                        id: customName
+//                        visible: false
+//                        Label
+//                        {
+//                            text: "Name : "
+//                        }
+//                        TextField
+//                        {
+//                            id:addElementSetName;
+//                            placeholderText: qsTr("Name")
+//                            onTextChanged: {
+//                                //entityEditor.newName = text
+//                            }
+//                        }
+
+//                    }
+
+//                    RowLayout{
+//                        visible: false
+//                        id : addNewEntityFromAnatomyDB
+
+//                        Label{
+//                            text: " Select an entity : "
+//                        }
+//                        ComboBox{
+//                            visible: true
+//                            id:anatomyEntitiyNames
+//                            model: anatomyEntityList
+//                            property string landmark
+//                            currentIndex: -1
+//                            onCurrentTextChanged: {
+//                                //entityEditor.newName = currentText
+//                            }
+//                        }
+//                    }
                 }
            }
 
 
            GroupBox{
-               ColumnLayout{
+               ColumnLayout{                   
                    RowLayout{
                       ExclusiveGroup { id: radio2 }
                               RadioButton {
                                   text: "Select elements interactively"
-                                  checked: false
+                                  checked: true
                                   exclusiveGroup: radio2
                                   onClicked: {
+                                      entitiesByGroup.visible = false
                                       entitySelectionArea.visible = false
-                                      displaySelectedListBox.visible = false
-                                      groupOfEntitiesLabel.visible = false
-                                      groupButtons.visible = true
-                                      interactiveButtons.visible = true
-                                      pickerButtons.visible = true
-
+                                      entityByElements.visible = true
                                   }
                               }
                               RadioButton {
@@ -201,14 +192,11 @@ ModuleToolWindow
 
 
                                   onClicked: {
+                                      entityByElements.visible = false
+                                      entitiesByGroup.visible = true
                                       entitySelectionArea.visible = true
-                                      displaySelectedListBox.visible = true
-                                      groupOfEntitiesLabel.visible = true
-                                      groupButtons.visible= true
-                                      interactiveButtons.visible = false
                                       entityEditor.selectedList= []
                                       displaySelectedList.text = ""
-                                      pickerButtons.visible = false
                                       entityEditor.map = {"Root":"Entities", "Entities":["Predefined","Group of entities"]}
                                       entityEditor.map["Predefined"] = contextMetaManager.getEntityList();
                                       entityEditor.map["Group of entities"] = []
@@ -217,278 +205,271 @@ ModuleToolWindow
                               }
 
                    }
-                   GridLayout
-                   {
-                       id: pickerButtons
-                       Label
+                   ColumnLayout{
+                       id: entityByElements
+                       GridLayout
                        {
-                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                           text: "Single pick"
-                           Layout.row: 0
-                           Layout.column: 0
+                           id: pickerButtons
+                           Label
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               text: "Single pick"
+                               Layout.row: 0
+                               Layout.column: 0
 
-                       }
-                       Label
-                       {
-                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                           text: "Rubber band"
-                           Layout.row: 0
-                           Layout.column: 1
+                           }
+                           Label
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               text: "Rubber band"
+                               Layout.row: 0
+                               Layout.column: 1
 
-                       }
-                       Label
-                       {
-                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                           text: "Box"
-                           Layout.row: 0
-                           Layout.column: 2
-                       }
-                       Button
-                       {
-                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                           Layout.row: 1
-                           Layout.column : 0
-                           tooltip: "Element Picker"
-                           checkable: true
-                           iconSource: "qrc:///icon/picker-element.png"
-                           onClicked:
+                           }
+                           Label
                            {
-                               if (checked)
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               text: "Box"
+                               Layout.row: 0
+                               Layout.column: 2
+                           }
+                           Button
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               Layout.row: 1
+                               Layout.column : 0
+                               tooltip: "Element Picker"
+                               checkable: true
+                               iconSource: "qrc:///icon/picker-element.png"
+                               onClicked:
                                {
-                                   pickerButtons.uncheckPickerButtons();
-                                   checked = true;
-                                   hintLabel.text = contextVtkDisplay.SetPickingType(2);
+                                   if (checked)
+                                   {
+                                       pickerButtons.uncheckPickerButtons();
+                                       checked = true;
+                                       hintLabel.text = contextVtkDisplay.SetPickingType(2);
+                                   }
+                                   else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                                }
-                               else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                            }
-                       }
-                       Button
-                       {
-                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                           Layout.row: 1
-                           Layout.column : 1
-                           tooltip: "Rubberband Element Picker"
-                           checkable: true
-                           iconSource: "qrc:///icon/rubberband-element.png"
-                           onClicked:
+                           Button
                            {
-                               if (checked)
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               Layout.row: 1
+                               Layout.column : 1
+                               tooltip: "Rubberband Element Picker"
+                               checkable: true
+                               iconSource: "qrc:///icon/rubberband-element.png"
+                               onClicked:
                                {
-                                   pickerButtons.uncheckPickerButtons();
-                                   checked = true;
-                                   hintLabel.text = contextVtkDisplay.SetPickingType(5);
+                                   if (checked)
+                                   {
+                                       pickerButtons.uncheckPickerButtons();
+                                       checked = true;
+                                       hintLabel.text = contextVtkDisplay.SetPickingType(5);
+                                   }
+                                   else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                                }
-                               else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                            }
-                       }
-                       Button
-                       {
-                           Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                           Layout.row: 1
-                           Layout.column : 2
-                           tooltip: "Box Element Picker"
-                           checkable: true
-                           iconSource: "qrc:///icon/rubberband-element.png"
-                           onClicked:
+                           Button
                            {
-                               if (checked)
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               Layout.row: 1
+                               Layout.column : 2
+                               tooltip: "Box Element Picker"
+                               checkable: true
+                               iconSource: "qrc:///icon/rubberband-element.png"
+                               onClicked:
                                {
-                                   pickerButtons.uncheckPickerButtons();
-                                   checked = true;
-                                   hintLabel.text = contextVtkDisplay.SetPickingType(8);
+                                   if (checked)
+                                   {
+                                       pickerButtons.uncheckPickerButtons();
+                                       checked = true;
+                                       hintLabel.text = contextVtkDisplay.SetPickingType(8);
+                                   }
+                                   else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                                }
-                               else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                            }
-                       }
-                       // uncheck all the buttons in the pickerButtons panel
-                       function uncheckPickerButtons()
-                       {
-                           for (var i = 0; i < pickerButtons.children.length; i++)
+                           // uncheck all the buttons in the pickerButtons panel
+                           function uncheckPickerButtons()
                            {
-                               if (pickerButtons.children[i].checkable)
-                                   pickerButtons.children[i].checked = false;
-                           }
-                       }
-                   }
-                   ColumnLayout
-                   {
-                       CheckBox
-                       {
-                           id: checkboxSeeHint
-                           checked: false
-                           text: "See hints"
-                           onCheckedChanged:
-                           {
-                               hintLabel.visible = checked
-                               if (checked)
+                               for (var i = 0; i < pickerButtons.children.length; i++)
                                {
-                                   hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
+                                   if (pickerButtons.children[i].checkable)
+                                       pickerButtons.children[i].checked = false;
+                               }
+                           }
+                       }
+                       ColumnLayout
+                       {
+                           CheckBox
+                           {
+                               id: checkboxSeeHint
+                               checked: false
+                               text: "See hints"
+                               onCheckedChanged:
+                               {
+                                   hintLabel.visible = checked
+                                   if (checked)
+                                   {
+                                       hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
+                                       root.adjustWindowSizeToContent(20, 20)
+                                   }
+                               }
+                           }
+                           Label
+                           {
+                               id: hintLabel
+                               text : "No picker is active."
+                               visible: checkboxSeeHint.checked
+                               Layout.fillWidth: true
+                               onContentWidthChanged :
+                               {
                                    root.adjustWindowSizeToContent(20, 20)
                                }
                            }
                        }
-                       Label
-                       {
-                           id: hintLabel
-                           text : "No picker is active."
-                           visible: checkboxSeeHint.checked
-                           Layout.fillWidth: true
-                           onContentWidthChanged :
+                       RowLayout{
+                           Button
                            {
-                               root.adjustWindowSizeToContent(20, 20)
+                               id: addElementSet
+                               text: "Create entity using selected elements"
+                               tooltip: "Create Entity"
+                               onClicked:
+                               {
+                                   myMetaEditor.addEntity(entityEditor.newName);
+                                   newEntityList.append({role: entityEditor.newName});
+                               }
+                           }
+
+                           Button
+                           {
+                               id: removeElementSet
+                               text: "Remove"
+                               tooltip: "Remove entity"
+                               onClicked:
+                               {}
+                           }
+                       }
+                    }
+                   ColumnLayout{
+                       id: entitiesByGroup
+                       visible: false
+                       Label{
+                           id:groupOfEntitiesLabel
+                           text:"Select the entities on the right to create a new group\nSingle click for multiple selection\nDouble click for single selection"
+                           color: "blue"
+                       }
+                       GroupBox{
+                           id:displaySelectedListBox
+                           title: "Selected entities"
+                           Label{
+                                id: displaySelectedList
+                           }
+
+                       }
+                       RowLayout
+                       {
+                           id:groupButtons
+                           Button
+                           {
+                               id: addGroupOfEntites
+                               text: "Create Group Of Selected Entities"
+                               tooltip: "Add Entity"
+
+                               function deselectAllNodes(current){
+                                   current.selected = false
+
+                                       var i=1
+                                       var child
+                                       var node
+                                       for (i; i <= current.childCount; i++) {
+                                            child = current.subNode.get(i-1)
+                                            node = deselectAllNodes(child)
+                                       }
+
+                                   return null
+                               }
+
+
+
+                               onClicked:
+                               {
+
+                                     if( entityEditor.newName != "" )  {
+                                         entityEditor.map["Group of entities"].push(entityEditor.newName)
+                                         entityEditor.map[entityEditor.newName] = entityEditor.selectedList
+                                         entityEditor.selectedList = []
+                                         addGroupOfEntities.buildTree()
+                                         deselectAllNodes(objModel.get(0))
+                                         displaySelectedList.text = ""
+
+
+                                     }else{
+                                         displaySelectedList.text = "Select a name for the new entity!\n"+displaySelectedList.text
+                                         displaySelectedList.color = "red"
+                                     }
+                               }
+                           }
+
+                           Button
+                           {
+                               id: removeGroupOfElements
+                               text: "Remove selected entity"
+                               tooltip: "Remove selected entity from the parent Group / Remove the group from the list"
+                               onClicked:
+                               {
+                                     var name = entityEditor.selectedNode
+                                     var parent_name = selectNode(entityEditor.selectedObject.parent_id , objModel.get(0)).role
+                                     selectNode(entityEditor.selectedObject.parent_id , objModel.get(0))
+                                     var index = entityEditor.map[parent_name].indexOf(name)
+                                     if(entityEditor.selectedList.length == 1){
+                                         if(parent_name !== "Predefined"){
+                                               if (index > -1)
+                                                   entityEditor.map[parent_name].splice(index, 1)
+                                                   addGroupOfEntities.buildTree()
+                                                   entityEditor.selectedList = []
+                                                   displaySelectedList.text = ""
+                                         }else{
+                                             displaySelectedList.text = "Cannot remove a predefined entity"
+                                             displaySelectedList.color = "red"
+                                         }
+                                     }else{
+                                         displaySelectedList.text = "Select a single entity\nwhich needs to be removed"
+                                         displaySelectedList.color = "red"
+                                     }
+
+
+                               }
+
+                               function selectNode(id,current){
+                                   if (current.id==id){
+                                       current.selected = !current.selected
+                                       return current
+                                   }
+                                   else if (current.childCount == 0)
+                                           return null
+                                   else  {
+                                       var i=1
+                                       var child
+                                       var node
+                                       for (i; i <= current.childCount; i++) {
+                                            child = current.subNode.get(i-1)
+                                            node = selectNode(id,child)
+                                            if (node == null){
+                                                continue
+                                            }
+                                            if (node.id == id ){
+                                                return node
+                                            }
+                                       }
+                                   }
+                                   return null
+                               }
                            }
                        }
                    }
-                   Label{
-                       id:groupOfEntitiesLabel
-                       visible: false
-                       text:"Select the entities on the right to create a new group\nSingle click for multiple selection\nDouble click for single selection"
-                       color: "blue"
-                   }
-                   GroupBox{
-                       visible: false
-                       id:displaySelectedListBox
-                       title: "Selected entities"
-                       Label{
-                            id: displaySelectedList
-                       }
-
-                   }
-           }
-        }
-
-
-           RowLayout{
-               id:interactiveButtons
-               Button
-               {
-                   id: addElementSet
-                   text: "Create entity using selected elements"
-                   tooltip: "Create Entity"
-                   onClicked:
-                   {
-                       myMetaEditor.addEntity(entityEditor.newName);
-                       newEntityList.append({role: entityEditor.newName});
-                   }
-               }
-
-               Button
-               {
-                   id: removeElementSet
-                   text: "Remove"
-                   tooltip: "Remove entity"
-                   onClicked:
-                   {
-//                       myMetaEditor.addEntity(addElementSetName.text);
-//                       editorListView.getList();
-
-                   }
-
-
-               }
-           }
-
-
-        RowLayout
-        {
-            id:groupButtons
-            visible: false
-            Button
-            {
-                id: addGroupOfEntites
-                text: "Create Group Of Selected Entities"
-                tooltip: "Add Entity"
-
-                function deselectAllNodes(current){
-                    current.selected = false
-
-                        var i=1
-                        var child
-                        var node
-                        for (i; i <= current.childCount; i++) {
-                             child = current.subNode.get(i-1)
-                             node = deselectAllNodes(child)
-                        }
-
-                    return null
-                }
-
-
-
-                onClicked:
-                {
-
-                      if( entityEditor.newName != "" )  {
-                          entityEditor.map["Group of entities"].push(entityEditor.newName)
-                          entityEditor.map[entityEditor.newName] = entityEditor.selectedList
-                          entityEditor.selectedList = []
-                          addGroupOfEntities.buildTree()
-                          deselectAllNodes(objModel.get(0))
-                          displaySelectedList.text = ""
-
-
-                      }else{
-                          displaySelectedList.text = "Select a name for the new entity!\n"+displaySelectedList.text
-                          displaySelectedList.color = "red"
-                      }
-                }
-            }
-
-            Button
-            {
-                id: removeGroupOfElements
-                text: "Remove selected entity"
-                tooltip: "Remove selected entity from the parent Group / Remove the group from the list"
-                onClicked:
-                {
-                      var name = entityEditor.selectedNode
-                      var parent_name = selectNode(entityEditor.selectedObject.parent_id , objModel.get(0)).role
-                      selectNode(entityEditor.selectedObject.parent_id , objModel.get(0))
-                      var index = entityEditor.map[parent_name].indexOf(name)
-                      if(entityEditor.selectedList.length == 1){
-                          if(parent_name !== "Predefined"){
-                                if (index > -1)
-                                    entityEditor.map[parent_name].splice(index, 1)
-                                    addGroupOfEntities.buildTree()
-                                    entityEditor.selectedList = []
-                                    displaySelectedList.text = ""
-                          }else{
-                              displaySelectedList.text = "Cannot remove a predefined entity"
-                              displaySelectedList.color = "red"
-                          }
-                      }else{
-                          displaySelectedList.text = "Select a single entity\nwhich needs to be removed"
-                          displaySelectedList.color = "red"
-                      }
-
-
-                }
-
-                function selectNode(id,current){
-                    if (current.id==id){
-                        current.selected = !current.selected
-                        return current
-                    }
-                    else if (current.childCount == 0)
-                            return null
-                    else  {
-                        var i=1
-                        var child
-                        var node
-                        for (i; i <= current.childCount; i++) {
-                             child = current.subNode.get(i-1)
-                             node = selectNode(id,child)
-                             if (node == null){
-                                 continue
-                             }
-                             if (node.id == id ){
-                                 return node
-                             }
-                        }
-                    }
-                    return null
-                }
-            }
+           }           
         }
         RowLayout
         {

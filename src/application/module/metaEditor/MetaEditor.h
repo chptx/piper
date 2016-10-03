@@ -49,8 +49,6 @@ namespace piper {
 			VtkDisplayHighlighters draw;
 			std::vector<std::string> new_entities;
 
-			void getCentroid(double center[3]);
-
 		};
 
 	}
