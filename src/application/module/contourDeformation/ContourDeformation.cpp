@@ -199,12 +199,13 @@ namespace piper {
 
 			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
 			std::ofstream asdfg("asdfg.txt");
+			asdfg << m_meta.cont_det.contour_map.size() << std::endl;
 			if (!Context::instance().project().model().empty()) {
-//				m_meta.cont_det.contour_map = contour_map;
 				m_meta.m_hbm_contours.sort_all();
 
 				//Draw All Contours		
-				m_meta.m_hbm_contours.sort_all();
+//				m_meta.m_hbm_contours.sort_all();
+				asdfg << m_meta.cont_det.contour_map.size() << std::endl;
 				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
 					int i = 0;
 					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
