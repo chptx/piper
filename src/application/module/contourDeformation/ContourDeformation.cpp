@@ -2105,6 +2105,27 @@ namespace piper {
 							pCritical() << "Missing lower_full_leg_hip entity";
 						}
 						else{
+
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
+							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
+
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighl_distal");
+							pInfo() << "Absolute angle" << angle;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle + flexion_angle;
+
+							/*
+							if (angle_limit > 126){
+								flexion_angle = 180 - angle;
+							}
+							else if (angle_limit < 81){
+								flexion_angle = 81 - angle;
+							}
+							*/
+							flexion_angle = -flexion_angle;
+
 							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
 
@@ -2166,6 +2187,9 @@ namespace piper {
 							pCritical() << "Missing lower_full_leg_hip entity";
 						}
 						else{
+
+
+
 							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
 
