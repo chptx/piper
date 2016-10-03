@@ -12,7 +12,7 @@ GroupBox
         {
             Layout.row: 0
             Layout.column : 0
-            iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
+            iconSource: "qrc:///icon/display-entity.png"
             tooltip: "Entity Display"
             toolWindow: displayEntityWindow
             onClicked: {
@@ -26,7 +26,7 @@ GroupBox
         {
             Layout.row: 0
             Layout.column : 1
-            iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
+            iconSource: "qrc:///icon/display-landmark.png"
             tooltip: "Landmark Display"
             toolWindow: displayLandmarkWindow
             onClicked: {
@@ -45,7 +45,7 @@ GroupBox
         {
             Layout.row: 0
             Layout.column : 2
-            iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
+            iconSource: "qrc:///icon/display-genericmetadata.png"
             tooltip: "GenericMetadata Display"
             toolWindow: displayGenericMetadataWindow
             onClicked: {
@@ -64,7 +64,7 @@ GroupBox
         {
             Layout.row: 1
             Layout.column : 0
-            iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
+            iconSource: "qrc:///icon/display-frame.png"
             tooltip: "Frame Display"
             toolWindow: displayFrameWindow
             onClicked: {
@@ -82,7 +82,7 @@ GroupBox
         {
             Layout.row: 1
             Layout.column : 1
-            iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
+            iconSource: "qrc:///icon/display-contour.png"
             tooltip: "Contour Display"
             toolWindow: displayContourWindow
         }
@@ -90,7 +90,7 @@ GroupBox
         {
             Layout.row: 2
             Layout.column : 0
-            iconSource: "qrc:///module/metaEditor/icon/display-config.png"
+            iconSource: "qrc:///icon/display-config.png"
             tooltip: "Display Configurations"
             toolWindow: displayConfigurationsWindow
         }
