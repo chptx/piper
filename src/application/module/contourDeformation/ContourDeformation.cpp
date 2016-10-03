@@ -2232,6 +2232,34 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
+						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+						{
+							pCritical() << "Missing flexion_axis_hip_a landmark";
+						}
+						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+						{
+							pCritical() << "Missing flexion_axis_hip_b landmark";
+						}
+						else if (!m_meta.hasEntity("hip_part_set"))
+						{
+							pCritical() << "Missing hip_part_set entity";
+						}
+						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						{
+							pCritical() << "Missing lower_full_leg_hip entity";
+						}
+						else{
+
+
+
+							pInfo() << "Right Hip Abduction starts for angle " << flexion_angle;
+
+
+							pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
+
+
+						}
+
 						break;
 					}
 					}
@@ -2276,6 +2304,31 @@ namespace piper {
 						   //right
 					case 1:{
 						pInfo() << "Right " << endl;
+						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+						{
+							pCritical() << "Missing flexion_axis_hip_a landmark";
+						}
+						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+						{
+							pCritical() << "Missing flexion_axis_hip_b landmark";
+						}
+						else if (!m_meta.hasEntity("hip_part_set"))
+						{
+							pCritical() << "Missing hip_part_set entity";
+						}
+						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						{
+							pCritical() << "Missing lower_full_leg_hip entity";
+						}
+						else{
+							pInfo() << "Right Hip Twisting starts for angle " << flexion_angle;
+
+
+							pInfo() << "Right Hip Twisting ends for angle " << flexion_angle;
+
+
+						}
+
 						break;
 					}
 					}
