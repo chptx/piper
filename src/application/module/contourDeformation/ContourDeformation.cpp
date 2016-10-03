@@ -205,7 +205,7 @@ namespace piper {
 
 				//Draw All Contours		
 //				m_meta.m_hbm_contours.sort_all();
-				asdfg << m_meta.cont_det.contour_map.size() << std::endl;
+//			asdfg << m_meta.cont_det.contour_map.size() << std::endl;
 				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
 					int i = 0;
 					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
@@ -2414,8 +2414,25 @@ namespace piper {
 						else{
 							double angle = flexion_angle;
 							pInfo() << "Left Elbow Flexion of Contours starts";
-							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
+
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+
+							double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarml_proximal", "forearml_distal");
+							pInfo() << "Absolute angle" << angle1;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle1 + flexion_angle;
+
+/*							if (angle_limit > 126){
+								flexion_angle = 180 - angle;
+							}
+							else if (angle_limit < 81){
+								flexion_angle = 81 - angle;
+							}
+*/
+//							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+//							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
 
 						}
 
