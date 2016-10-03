@@ -2419,10 +2419,10 @@ namespace piper {
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "forearmr_proximal", "forearmr_distal");
-							pInfo() << "Absolute angle" << angle;
+							double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "forearmr_proximal", "forearml_distal");
+							pInfo() << "Absolute angle" << angle1;
 							//							flexion_angle = 58.328 - flexion_angle;
-							double angle_limit = angle + flexion_angle;
+							double angle_limit = angle1 + flexion_angle;
 
 /*							if (angle_limit > 126){
 								flexion_angle = 180 - angle;
