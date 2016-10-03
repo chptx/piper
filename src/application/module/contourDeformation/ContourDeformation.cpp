@@ -1,6 +1,21 @@
 #include "ContourDeformation.h"
 #include "lib/hbm/VtkSelectionTools.h"
-
+#define LEFT_KNEE_FLEXION_MIN 
+#define LEFT_KNEE_FLEXION_MAX
+#define RIGHT_KNEE_FLEXION_MIN
+#define RIGHT_KNEE_FLEXION_MAX
+#define LEFT_FOOT_FLEXION_MIN
+#define LEFT_FOOT_FLEXION_MAX
+#define RIGHT_FOOT_FLEXION_MIN
+#define RIGHT_FOOT_FLEXION_MAX
+#define LEFT_HIP_FLEXION_MIN
+#define LEFT_HIP_FLEXION_MAX
+#define RIGHT_HIP_FLEXION_MIN
+#define RIGHT_HIP_FLEXION_MAX
+#define LEFT_ELBOW_FLEXION_MIN
+#define LEFT_ELBOW_FLEXION_MAX
+#define RIGHT_ELBOW_FLEXION_MIN
+#define RIGHT_ELBOW_FLEXION_MAX
 using namespace std;
 using namespace piper::contourdeformation;
 namespace piper {
