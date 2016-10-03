@@ -35,7 +35,9 @@ namespace piper {
 			void addEntity(QString name);
 			void addLandmark(QString name, QString type);
 			void addJoint(QString name, QString entity1, int entity1Frame, QString entity2, int entity2Frame);
-			void getCentroid(QString name);
+			void getCentroid(QString name, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
+			void addGenericMetadataElements(QString name);
+			void addGenericMetadataNodes(QString name);
 
 			/// <summary>
 			/// For each actor, if it has at least three selected points, it takes the first three selected points and creates a frame from them.

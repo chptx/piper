@@ -186,11 +186,7 @@ namespace piper {
 		/// Add newly created Landmark to FEM
 		/// </summary>
 		void MetaEditor::addLandmark(QString name, QString type){
-			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
-			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();			
-			vtkSmartPointer<vtkUnstructuredGrid> m_mesh = m_fvtk->getVTKMesh();
-			vtkSmartPointer<vtkPolyData> m_landmarksMesh = m_fvtk->getLandmarkMesh();
 			vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 
 			std::string typeStr = type.toStdString();
@@ -347,9 +343,136 @@ namespace piper {
 
 			m_meta.addJoint(joint);
 		}
+
+		/// <summary>
+		/// Add newly created GenericMetadata Elements to FEM
+		/// </summary>
+		void MetaEditor::addGenericMetadataElements(QString name){
+			FEModel& m_fem = Context::instance().project().model().fem();
+			Metadata& m_meta = Context::instance().project().model().metadata();
+
+			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
+			vtkSmartPointer<vtkUnstructuredGrid> m_mesh = m_fvtk->getVTKMesh();
+			GenericMetadata newGenericMetadata(name.toStdString());
+
+			vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
+			vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+			entityMesh->Allocate();
+			vtkSmartPointer<vtkIntArray> origCellIds = vtkSmartPointer<vtkIntArray>::New();
+			origCellIds->SetName(ORIGINAL_CELL_IDS);
+			origCellIds->Initialize();
+			vtkIdType list[8];
+
+			auto actors = Context::instance().display().GetDisplayActors();
+			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
+			{
+				if (it->second->HasSelectedCells())
+				{
+					auto sel_primitives = st->ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false); // get the selection array for cells of the original dataset of the actor
+					for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++) // for each cell
+					{
+						if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED) // if that cell is selected, add it to the element
+						{
+							vtkCell *cell = it->second->GetOriginalDataSet()->GetCell(i);
+							int type = cell->GetCellType();
+
+							if (type == VTK_LINE) {//1D
+								newGenericMetadata.get_groupElement1D().push_back(i);
+
+								Element1D const& elem = m_fem.getElement1D(i);
+								ElemDef const& elemDef = elem.get();
+								for (auto n = 0; n < elemDef.size(); ++n)
+									list[n] = elemDef[n];
+
+								entityMesh->InsertNextCell(VTK_LINE, 2, list);
+								origCellIds->InsertNextValue(i);
+							}
+							else if ((type == VTK_TRIANGLE) || (type == VTK_QUAD)) {//2D
+								newGenericMetadata.get_groupElement2D().push_back(i);
+
+								Element2D const& elem = m_fem.getElement2D(i);
+								ElemDef const& elemDef = elem.get();
+								for (auto n = 0; n < elemDef.size(); ++n)
+									list[n] = elemDef[n];
+
+								if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
+									entityMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
+								else
+									entityMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
+								origCellIds->InsertNextValue(i);
+							}
+							else { //3D
+								newGenericMetadata.get_groupElement3D().push_back(i);
+
+								Element3D const& elem = *(m_fem.get<Element3D>(i));
+								ElemDef const& elemDef = elem.get();
+								for (auto n = 0; n < elemDef.size(); ++n)
+									list[n] = elemDef[n];
+
+								if (elem.getType() == ELT_HEXA)
+									entityMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
+								else if (elem.getType() == ELT_PENTA)
+									entityMesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
+								else if (elem.getType() == ELT_TETRA)
+									entityMesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
+								else if (elem.getType() == ELT_PYRA)
+									entityMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
+								else continue;
+								origCellIds->InsertNextValue(i);
+							}
+						}
+					}
+				}
+			}
+			m_meta.addGenericmetadata(newGenericMetadata);
+			new_entities.push_back(name.toStdString());
+
+			entityMesh->GetCellData()->AddArray(origCellIds);
+			entityMesh->SetPoints(m_mesh->GetPoints());
+			for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+				entityMesh->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
+
+			Context::instance().display().AddVtkPointSet(entityMesh, name.toStdString(), true, DISPLAY_MODE::GENERICMETADATA, true, true);
+			Context::instance().display().SetObjectColor(name.toStdString(), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+
+			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::GENERICMETADATA))
+			{
+				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::GENERICMETADATA);
+			}
+			Context::instance().display().Refresh(false);
+		}
+
+		/// <summary>
+		/// Add newly created GenericMetadata Nodes to FEM
+		/// </summary>
+		void MetaEditor::addGenericMetadataNodes(QString name){
+			Metadata& m_meta = Context::instance().project().model().metadata();
+			vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
+			GenericMetadata newGenericMetadata(name.toStdString());
+
+			auto actors = Context::instance().display().GetDisplayActors();
+			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
+			{
+				if (it->second->HasSelectedPoints())
+				{
+					auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
+					for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+					{
+						if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+						{
+							newGenericMetadata.get_groupNode().push_back(i);
+						}
+					}
+				}
+			}
+			m_meta.addGenericmetadata(newGenericMetadata);
+			Context::instance().display().RemoveNonpersistentActors();
+
+			getCentroid(name, DISPLAY_MODE::GENERICMETADATA);
+		}
 #pragma endregion
 
-		void MetaEditor::getCentroid(QString name){
+		void MetaEditor::getCentroid(QString name, DISPLAY_MODE mode){
 
 			vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
 
@@ -389,11 +512,11 @@ namespace piper {
 
 			vtkSmartPointer<VtkDisplayActor> actor = draw.point(center[0], center[1], center[2], POINTHIGHLIGHT_DEF_RADIUS, 0.0, 0.0, 1.0);
 
-			Context::instance().display().AddActor(actor, name.toStdString(), false, DISPLAY_MODE::LANDMARKS, true, false);
+			Context::instance().display().AddActor(actor, name.toStdString(), false, mode, true, false);
 
-			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
+			if (!Context::instance().display().IsDisplayModeActive(mode))
 			{
-				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
+				Context::instance().display().ActivateDisplayMode(mode);
 			}
 			Context::instance().display().Refresh(false);
 		}	

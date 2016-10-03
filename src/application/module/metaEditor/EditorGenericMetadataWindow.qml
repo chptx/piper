@@ -40,13 +40,24 @@ ModuleToolWindow
                 }
                 Button
                 {
-                    id: addElementSet
-                    text: "Add"
-                    tooltip: "Add"
+                    id: addElements
+                    text: "Add Elements"
+                    tooltip: "Add Elements"
                     onClicked:
                     {
-                        myMetaEditor.addElementSet(addElementSetName.text);
-                        editorListView.getList();
+                        myMetaEditor.addGenericMetadataElements(addElementSetName.text);
+                        newGMDModel.append({role: addElementSetName.text});
+                    }
+                }
+                Button
+                {
+                    id: addNodes
+                    text: "Add Nodes"
+                    tooltip: "Add Nodes"
+                    onClicked:
+                    {
+                        myMetaEditor.addGenericMetadataNodes(addElementSetName.text);
+                        newGMDModel.append({role: addElementSetName.text});
                     }
                 }
             }
@@ -310,12 +321,12 @@ ModuleToolWindow
         {
             ListModel
             {
-                id:elementSetList
+                id:newGMDModel
             }
 
             TableView
             {
-                id: editorListView
+                id: newGMBView
                 Layout.minimumHeight: 100
                 Layout.fillHeight: true
                 Layout.fillWidth: true
@@ -323,22 +334,19 @@ ModuleToolWindow
                 focus: false
                 headerVisible:true
                 selectionMode:SelectionMode.MultiSelection
-                model: elementSetList
+                model: newGMDModel
                 property variant vals;
 
-                function getList()
+                function toggleDisplay(index)
                 {
-                    elementSetList.clear();
-                    vals = myMetaEditor.getElementSetList();
-                    for(var i =0; i<vals.length; i++)
+                    if(newGMBView.selection.contains(index))
                     {
-                        elementSetList.append({elementSets: vals[i]});
+                        contextMetaManager.genericMetadataDisplay(1, newGMDModel.get(index).role);
                     }
-                }
-
-                function processClickedItem(index)
-                {
-                    myMetaEditor.elementSetDisplay(index)
+                    else
+                    {
+                        contextMetaManager.genericMetadataDisplay(0, newGMDModel.get(index).role);
+                    }
                 }
 
                 TableViewColumn
@@ -346,11 +354,7 @@ ModuleToolWindow
                     role: "elementSets"
                     title: "GenericMetadatas"
                 }
-                onClicked:processClickedItem(row)
-                Component.onCompleted:
-                {
-                    getList()
-                }
+                onClicked: toggleDisplay(row)
             }
         }
 
