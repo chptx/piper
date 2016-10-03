@@ -2475,8 +2475,8 @@ namespace piper {
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle1 + flexion_angle;
 
-							if (angle_limit > 160){
-								flexion_angle = 160 - angle1;
+							if (angle_limit > 150){
+								flexion_angle = 150 - angle1;
 							}
 							else if (angle_limit < 85){
 								flexion_angle = 85 - angle1;
