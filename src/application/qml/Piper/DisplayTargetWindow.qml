@@ -130,6 +130,7 @@ ModuleToolWindow
             Component.onCompleted:
             {
                 getList();
+                allSelection();
             }
             Connections
             {
