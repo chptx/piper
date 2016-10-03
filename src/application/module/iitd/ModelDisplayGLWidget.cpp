@@ -3892,7 +3892,6 @@ void ModelDisplayGLWidget::repositioning(){
 		*/
 		//				main_repo.neck_lateral4(angle,  skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
-		std::cout << m_meta.yahoo;
 						std::cout << "head: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 						std::cout << "neck: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name << std::endl;
 

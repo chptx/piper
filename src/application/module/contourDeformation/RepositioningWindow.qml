@@ -703,7 +703,8 @@ ModuleToolWindow {
                                        target: contextVtkDisplay
                                        onActorSelectDeselect :
                                        {
-                                           contextVtkDisplay.GetSelectedActorNames()
+                                           //Use following API to get selected actor names
+                                           //contextVtkDisplay.GetSelectedActorNames()
                                            console.log("Got actor list")
                                        }
                                     }

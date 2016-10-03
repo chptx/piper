@@ -1,6 +1,21 @@
 #include "ContourDeformation.h"
 #include "lib/hbm/VtkSelectionTools.h"
-
+#define LEFT_KNEE_FLEXION_MIN 
+#define LEFT_KNEE_FLEXION_MAX
+#define RIGHT_KNEE_FLEXION_MIN
+#define RIGHT_KNEE_FLEXION_MAX
+#define LEFT_FOOT_FLEXION_MIN
+#define LEFT_FOOT_FLEXION_MAX
+#define RIGHT_FOOT_FLEXION_MIN
+#define RIGHT_FOOT_FLEXION_MAX
+#define LEFT_HIP_FLEXION_MIN
+#define LEFT_HIP_FLEXION_MAX
+#define RIGHT_HIP_FLEXION_MIN
+#define RIGHT_HIP_FLEXION_MAX
+#define LEFT_ELBOW_FLEXION_MIN
+#define LEFT_ELBOW_FLEXION_MAX
+#define RIGHT_ELBOW_FLEXION_MIN
+#define RIGHT_ELBOW_FLEXION_MAX
 using namespace std;
 using namespace piper::contourdeformation;
 namespace piper {
@@ -2105,6 +2120,27 @@ namespace piper {
 							pCritical() << "Missing lower_full_leg_hip entity";
 						}
 						else{
+
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
+							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
+
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighl_distal");
+							pInfo() << "Absolute angle" << angle;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle + flexion_angle;
+
+							
+							if (angle_limit > 180){
+								flexion_angle = 180 - angle;
+							}
+							else if (angle_limit < 100){
+								flexion_angle = 100 - angle;
+							}
+							
+							flexion_angle = -flexion_angle;
+
 							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
 
@@ -2122,19 +2158,48 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
-						ContourCLj* foundjoint;
-						foundjoint = m_meta.ctrl_line.findparentJoint("thighl");
-						if (foundjoint == nullptr){
-							std::cout << "no joint corresponds to this information" << std::endl;
+						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+						{
+							pCritical() << "Missing flexion_axis_hip_a landmark";
+						}
+						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+						{
+							pCritical() << "Missing flexion_axis_hip_b landmark";
+						}
+						else if (!m_meta.hasEntity("hip_part_set"))
+						{
+							pCritical() << "Missing hip_part_set entity";
+						}
+						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						{
+							pCritical() << "Missing lower_full_leg_hip entity";
 						}
 						else{
-							std::cout << foundjoint->name;
-							std::cout << std::endl << foundjoint->flexionaxeslandmarks.at(0);
-							std::cout << std::endl << foundjoint->flexionaxeslandmarks.at(1);
+							pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
+
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
+							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
+
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
+							pInfo() << "Absolute angle" << angle;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle + flexion_angle;
+
+
+							if (angle_limit > 180){
+								flexion_angle = 180 - angle;
+							}
+							else if (angle_limit < 100){
+								flexion_angle = 100 - angle;
+							}
+
+
+	
+
+							pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
 						}
-
-						comptargets.computeJoinntCenter(m_meta, fem1, foundjoint->flexionaxeslandmarks);
-
 						break;
 					}
 					}
@@ -2166,6 +2231,9 @@ namespace piper {
 							pCritical() << "Missing lower_full_leg_hip entity";
 						}
 						else{
+
+
+
 							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
 
@@ -2179,6 +2247,34 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
+						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+						{
+							pCritical() << "Missing flexion_axis_hip_a landmark";
+						}
+						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+						{
+							pCritical() << "Missing flexion_axis_hip_b landmark";
+						}
+						else if (!m_meta.hasEntity("hip_part_set"))
+						{
+							pCritical() << "Missing hip_part_set entity";
+						}
+						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						{
+							pCritical() << "Missing lower_full_leg_hip entity";
+						}
+						else{
+
+
+
+							pInfo() << "Right Hip Abduction starts for angle " << flexion_angle;
+
+
+							pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
+
+
+						}
+
 						break;
 					}
 					}
@@ -2223,6 +2319,31 @@ namespace piper {
 						   //right
 					case 1:{
 						pInfo() << "Right " << endl;
+						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+						{
+							pCritical() << "Missing flexion_axis_hip_a landmark";
+						}
+						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+						{
+							pCritical() << "Missing flexion_axis_hip_b landmark";
+						}
+						else if (!m_meta.hasEntity("hip_part_set"))
+						{
+							pCritical() << "Missing hip_part_set entity";
+						}
+						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						{
+							pCritical() << "Missing lower_full_leg_hip entity";
+						}
+						else{
+							pInfo() << "Right Hip Twisting starts for angle " << flexion_angle;
+
+
+							pInfo() << "Right Hip Twisting ends for angle " << flexion_angle;
+
+
+						}
+
 						break;
 					}
 					}
@@ -2412,9 +2533,8 @@ namespace piper {
 							pCritical() << "Missing Left_arm_Flesh genericmetadata";
 						}
 						else{
-							double angle = flexion_angle;
 							pInfo() << "Left Elbow Flexion of Contours starts";
-
+							flexion_angle = -flexion_angle;
 							std::vector<std::string> landmarkvec;
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
@@ -2424,15 +2544,16 @@ namespace piper {
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle1 + flexion_angle;
 
-/*							if (angle_limit > 126){
-								flexion_angle = 180 - angle;
+							if (angle_limit > 160){
+								flexion_angle = 160 - angle1;
 							}
-							else if (angle_limit < 81){
-								flexion_angle = 81 - angle;
+							else if (angle_limit < 85){
+								flexion_angle = 85 - angle1;
 							}
-*/
-//							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-//							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
+							double angle = flexion_angle;
+							pInfo() << "Flexion angle" << angle;
+							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
 
 						}
 
@@ -2444,16 +2565,48 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
-
-						if (m_meta.hasEntity("Right_radius") && m_meta.hasEntity("Right_ulna") && m_meta.hasEntity("Right_hand_skeleton") && m_meta.hasEntity("Right_humerus") && m_meta.hasGenericmetadata("Right_arm_Flesh")){
-							double angle = flexion_angle;							
-
-							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta);   /// Bone Repositioning
-							main_repo.RightElbowContourCL(angle,fem1,m_meta);
-							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+						if (!m_meta.hasEntity("Right_radius"))
+						{
+							pCritical() << "Missing Right_radius entity";
+						}
+						else if (!m_meta.hasEntity("Right_ulna"))
+						{
+							pCritical() << "Missing Right_ulna entity";
+						}
+						else if (!m_meta.hasEntity("Right_hand_skeleton"))
+						{
+							pCritical() << "Missing Right_hand_skeleton entity";
+						}
+						else if (!m_meta.hasEntity("Right_humerus"))
+						{
+							pCritical() << "Missing Right_humerus entity";
+						}
+						else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+						{
+							pCritical() << "Missing Right_arm_Flesh genericmetadata";
 						}
 						else{
-							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;
+							flexion_angle = -flexion_angle;
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+
+							double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarmr_proximal", "forearmr_distal");
+							pInfo() << "Absolute angle" << angle1;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle1 + flexion_angle;
+
+							if (angle_limit > 150){
+								flexion_angle = 150 - angle1;
+							}
+							else if (angle_limit < 85){
+								flexion_angle = 85 - angle1;
+							}
+							double angle = flexion_angle;
+							pInfo() << "Flexion angle" << angle;
+							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+							main_repo.RightElbowContourCL(angle, fem1, m_meta);
+
 						}
 
 
@@ -3423,7 +3576,14 @@ namespace piper {
 							}
 
 							case 1:{
-								pInfo() << "Flexion of right Elbow";
+								if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+								{
+									pCritical() << "Missing Right_arm_Flesh genericmetadata";
+								}
+								else{
+									pInfo() << "Flexion of Right Elbow";
+									main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+								}
 
 								break;
 							}
@@ -3717,6 +3877,7 @@ namespace piper {
         void ContourDeformation::DisplaySkeleton()
         {
             pskeleton = ContourGen::getInstance();
+            pskeleton->Init();
             pskeleton->ComputeSkeleton();
         }
 

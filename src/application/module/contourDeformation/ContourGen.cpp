@@ -4,7 +4,7 @@
 #define THIGH_CONTOUR_COUNT 15
 #define CALF_CONTOUR_COUNT 18
 #define FOOT_CONTOUR_COUNT 20
-
+#define SKIP_CONTOUR 4
 using namespace std;
 
 
@@ -18,12 +18,25 @@ namespace piper {
 
     ContourGen::ContourGen()
     {
+
+    }
+
+    void ContourGen::Init()
+    {
         Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
         Context::instance().display().SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
             Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
         style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
+
+        //Do cleanup
+        RemoveSkeletonActors();
+
+        //Remove VTK Actors for contours.
+        RemoveContourActors();
+
         IsContourCreated = false;
+
     }
 
 
@@ -89,7 +102,6 @@ namespace piper {
         //concatenate _splineelem to the bodyregion
         std::stringstream jname;
         jname << name << "_splineelem";
-        std::cout << "Spline Names " << jname.str() << std::endl;
         Context::instance().display().AddVtkPointSet( functionSource->GetOutput(),jname.str(),false,DISPLAY_MODE::GEBOD);
         Context::instance().display().SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
         Context::instance().display().SetObjectWidth(jname.str(),5);
@@ -106,7 +118,7 @@ namespace piper {
         if(m_meta.ctrl_line.root == nullptr)
         {
             bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
-            cout << "Parsing status "  << status;
+            pInfo() << INFO << "Parsing status "  << status;
         }
 
         //parser.parseHbmSkeleton(m_fem, m_meta);
@@ -128,6 +140,10 @@ namespace piper {
 
         if(IsContourCreated == false)
         {
+
+            //clear buffers
+            ClearPushedContours();
+
             //Populate the VTK DS from the intitalized hierarchy
             CreateContoursFromSkeleton(m_fem,m_meta);
 
@@ -291,7 +307,6 @@ namespace piper {
 				//concatenate _splineelem to the bodyregion
 				std::stringstream brname;
 				brname << name << "_splineelem";
-				std::cout << "Spline Names " << brname.str() << std::endl;
                 Context::instance().display().AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
                 Context::instance().display().SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
                 Context::instance().display().SetObjectWidth(brname.str(), 5);
@@ -302,7 +317,7 @@ namespace piper {
 				vtkSmartPointer<vtkLineSource> lineSource =
 					vtkSmartPointer<vtkLineSource>::New();
 				if (name == "neck"){
-					std::cout << "entered clbrelement func" << std::endl;
+                    pDebug() << "entered clbrelement func";
 				}
 				for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
 					double p[3];
@@ -314,7 +329,7 @@ namespace piper {
 					points->InsertNextPoint(p);
 				}
 				if (name == "neck"){
-					std::cout << "pushed the coordinates into points" << std::endl;
+                    pDebug() << "pushed the coordinates into points";
 				}
 
 				lineSource->SetPoints(points);
@@ -325,7 +340,7 @@ namespace piper {
 				//concatenate _linelem to the bodyregion
 				liname << name << "_linelem";
 				if (name == "neck"){
-					std::cout << "cancatinating lineem" << std::endl;
+                   pDebug() << "cancatinating lineem";
 				}
                 Context::instance().display().AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
                 Context::instance().display().SetObjectColor(liname.str(), 1.0, 1.0, 0, 0.8);
@@ -333,7 +348,7 @@ namespace piper {
 				liname.str(std::string());
 				liname.clear();
 				if (name == "neck"){
-					std::cout << "end of add cl br element function" << std::endl;
+                   pDebug() << "end of add cl br element function";
 				}
 
 			}
@@ -350,7 +365,6 @@ namespace piper {
 		Eigen::MatrixXd tant1(3, 1);
 		Eigen::MatrixXd tant2(3, 1);
 
-        std::cout << __LINE__ << std::endl;
 		//Get First Extrimity
         hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep0);
 		std::set<Id>::iterator it;
@@ -415,7 +429,7 @@ namespace piper {
             p1(0,0),p1(1,0),p1(2,0),
             tant1(0,0),tant1(1,0),tant1(2,0),
             tant2(0,0),tant2(1,0),tant2(2,0);
-std::cout << __LINE__ << std::endl;
+
 
         return(spline_matrix);
     }
@@ -468,7 +482,6 @@ std::cout << __LINE__ << std::endl;
         ScalingValue = scale_value;
         scalingregion = circum_element;
         std::string name;
-        std::cout << ScalingValue << "   " << scalingregion <<std::endl;
 
 
 
@@ -481,7 +494,6 @@ std::cout << __LINE__ << std::endl;
 
         if (std::find(CircumActors.begin(), CircumActors.end(), name) != CircumActors.end())
         {
-            std::cout << name << "--2" <<std::endl;
             m_actors = Context::instance().display().GetDisplayActors();
             vtkPolyData *inputPolyData  = vtkPolyData::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
             Context::instance().display().SelectActor(((*m_actors)[name]),APPEND_ALL,false);
@@ -504,7 +516,7 @@ std::cout << __LINE__ << std::endl;
 
          }
          else
-             std::cout << "Element not present" << std::endl;
+             pWarning() << "Element not present";
     }
 
 	/*
@@ -866,13 +878,11 @@ std::cout << __LINE__ << std::endl;
             //TODO: Find necessary contours required for a joint
             double no_of_contours = JOINT_CONTOUR_COUNT;
 
-            std::cout << std::endl;
-            std::cout << __FUNCTION__ <<std::endl;
-            std::cout << current_br->childrenjts.at(index)->name <<std::endl;
+           pDebug() << current_br->childrenjts.at(index)->name ;
             //Get the Model Actor
             std::string BodyRegion;
 
-            std::cout << "skingenericmetadata : " << current_br->skingenericmetadata << std::endl;
+           pDebug() << "skingenericmetadata : " << current_br->skingenericmetadata;
             BodyRegion = current_br->skingenericmetadata;
 
             if(!BodyRegion.empty())
@@ -963,7 +973,7 @@ std::cout << __LINE__ << std::endl;
                     jname << current_br->childrenjts.at(index)->name << "_contourelem" << contour_count;
                     Context::instance().display().AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
                     Context::instance().display().SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
-                    Context::instance().display().SetObjectWidth(jname.str(),5);
+                    Context::instance().display().SetObjectWidth(jname.str(),3);
                     PushGeneratedJointContours(cutter_points,current_br,index,jname.str());
                     ContourActors.push_back(jname.str());
                     jname.str( std::string() );
@@ -978,14 +988,13 @@ std::cout << __LINE__ << std::endl;
 
     void ContourGen::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
-		std::cout << __LINE__ << std::endl;
         double Normal[3];
         double Proximal[3], Distal[3];
         double number_of_contours = DEFAULT_CONTOUR_COUNT;
 
-		std::cout << current_br->name << " " << current_br->cplandmarks.size() << std::endl;
+       pDebug() << current_br->name << " " << current_br->cplandmarks.size() ;
         if(current_br->childrenjts.size() == 0)
-            std::cout << "==================== Its the leaf bodyregion =======================" << std::endl;
+           pDebug() << "==================== Its the leaf bodyregion =======================" ;
 
 
 		if (current_br->cplandmarks.size() > 0)
@@ -1024,14 +1033,11 @@ std::cout << __LINE__ << std::endl;
 					Normal[1] = Proximal[1] - Distal[1];
 					Normal[2] = Proximal[2] - Distal[2];
 
-					std::cout << __LINE__ << std::endl;
-
-
 
 					//Get the Model Actor
 					std::string BodyRegion;
                     BodyRegion = current_br->skingenericmetadata;
-					std::cout << BodyRegion << std::endl;
+                   pDebug() << BodyRegion ;
 
 
 					if (current_br->name == "thighl" || current_br->name == "thighr")
@@ -1045,12 +1051,10 @@ std::cout << __LINE__ << std::endl;
 
                     if (!BodyRegion.empty())
 					{
-						std::cout << __LINE__ << std::endl;
 
                         m_actors = Context::instance().display().GetDisplayActors();
 						vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
-						std::cout << __LINE__ << std::endl;
 
 #ifdef DUMP_GRID
                         if(current_br->name == "thighr"){
@@ -1099,15 +1103,31 @@ std::cout << __LINE__ << std::endl;
                                     for(int i = 0 ; i < 1; i++)
                                     {
                                         //Cut location
-                                        translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
-                                        translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
-                                        translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
+                                        translate[0] =  0.6*(Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
+                                        translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
+                                        translate[2] =  0.6*(Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
 
                                         contour_no = contour_no + i;
                                         ExtendContour(polydataCopy,contour_no,translate,current_br);
                                     }
 
                                 }
+
+                                if(current_br->name == "handr" || current_br->name == "handl")
+                                {
+                                    for(int i = 0 ; i < 5; i++)
+                                    {
+                                        //Cut location
+                                        translate[0] = 0.6*(Distal[0] - Proximal[0]) +  i*((Distal[0] - Proximal[0])/10);
+                                        translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i*((Distal[1] - Proximal[1])/10);
+                                        translate[2] = 0.6*(Distal[2] - Proximal[2]) +  i*  ((Distal[2] - Proximal[2])/10);
+
+                                        contour_no = contour_no + i;
+                                        ExtendContour(polydataCopy,contour_no,translate,current_br,2.0);
+                                    }
+
+                                }
+
 
           /*                      if(current_br->name == "forearml" || current_br->name == "forearmr")
                                 {
@@ -1127,6 +1147,16 @@ std::cout << __LINE__ << std::endl;
                                 break;
 
                             }
+
+
+                            if(current_br->name == "handr" || current_br->name == "handl")
+                            {
+                                  if(contour_no < SKIP_CONTOUR)
+                                      continue;
+                            }
+
+
+
 
 							vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
 
@@ -1162,7 +1192,7 @@ std::cout << __LINE__ << std::endl;
 
                             Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
                             Context::instance().display().SetObjectColor(name.str(), 1.0, 0.2, 0, 0.8);
-                            Context::instance().display().SetObjectWidth(name.str(), 4);
+                            Context::instance().display().SetObjectWidth(name.str(), 3);
                             PushGeneratedContours(cutter_points, current_br, contour_no,name.str());
 							ContourActors.push_back(name.str());
 							name.str(std::string());
@@ -1254,8 +1284,8 @@ std::cout << __LINE__ << std::endl;
         std::queue<ContourCLbr*> contour_iter;
         contour_iter.push(current_br);
 
-        std::cout << "current_br = " << current_br->name <<std::endl;
-        std::cout << "contour_iter.size() = " << contour_iter.size() <<std::endl;
+       pDebug() << "current_br = " << current_br->name ;
+       pDebug() << "contour_iter.size() = " << contour_iter.size() ;
 
          while (contour_iter.size() != 0)
          {
@@ -1265,7 +1295,7 @@ std::cout << __LINE__ << std::endl;
               CreateContoursListForBR(m_fem, m_meta,br);
               for (int j = 0; j < br->childrenjts.size(); j++)
               {
-                  std::cout << "current_br->childrenjts.at(j)->name = " << current_br->childrenjts.at(j)->name <<std::endl;
+                 pDebug() << "current_br->childrenjts.at(j)->name = " << current_br->childrenjts.at(j)->name ;
                   MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, br, j);
                   //Init the Bezier Curve
                   ComputeBezierCurve(spline_matrix);
@@ -1391,7 +1421,6 @@ std::cout << __LINE__ << std::endl;
         double Origin[3], Normal[3];
         int number_of_contours = 1;
 
-std::cout << __LINE__ << std::endl;
         hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->circumf);
         std::set<Id>::iterator it;
         cout << std::endl << "size " << gnode.size() << std::endl;
@@ -1404,11 +1433,10 @@ std::cout << __LINE__ << std::endl;
                 Origin[1] = iter->getCoordY();
                 Origin[2] = iter->getCoordZ();
             }
-std::cout << __LINE__ << std::endl;
-std::cout << "Size of cp landmark "<< current_br->cplandmarks.size() << std::endl;
+
+
             //Get Proximal Landmark
             hbm::SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta, current_br->cplandmarks.at(0));
-            std::cout << __LINE__ << std::endl;
             std::set<Id>::iterator it;
             for (it = newnode.begin(); it != newnode.end(); ++it)
             {
@@ -1417,7 +1445,7 @@ std::cout << "Size of cp landmark "<< current_br->cplandmarks.size() << std::end
                 Normal[1] = iter->getCoordY();
                 Normal[2] = iter->getCoordZ();
 			}
-std::cout << __LINE__ << std::endl;
+
             //Get Distal Landmark
             newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
             for (it = newnode.begin(); it != newnode.end(); ++it)
@@ -1428,11 +1456,11 @@ std::cout << __LINE__ << std::endl;
                 Normal[1] = Normal[1] - iter->getCoordY();
                 Normal[2] = Normal[2] - iter->getCoordZ();
 			}
-std::cout << __LINE__ << std::endl;
+
             //Get the Model Actor
             std::string BodyRegion;
             BodyRegion = current_br->skingenericmetadata;
-            std::cout << BodyRegion << std::endl;
+           pDebug() << BodyRegion ;
 
             if(!BodyRegion.empty())
             {
@@ -1452,7 +1480,7 @@ std::cout << __LINE__ << std::endl;
                 }
     #endif
 
-                std::cout << __LINE__ << std::endl;
+
 
                 //Get Data Bounds Here
                 double minBound[3];
@@ -1501,7 +1529,7 @@ std::cout << __LINE__ << std::endl;
                 name << current_br->name << "_circumelem";
                 Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
                 Context::instance().display().SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
-                Context::instance().display().SetObjectWidth(name.str(),4);
+                Context::instance().display().SetObjectWidth(name.str(),3);
                 CircumActors.push_back(name.str());
                 name.str( std::string() );
                 name.clear();
@@ -1519,28 +1547,26 @@ std::cout << __LINE__ << std::endl;
     {
         std::vector<NodePtr> lctrlpts;
         // Create a vtkPoints object and store the points in it
-		std::cout << current_br->name << std::endl;
+       pDebug() << current_br->name ;
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-std::cout << __LINE__ << std::endl;
+
         for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){
             SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, *it);
             lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
         }
-std::cout << __LINE__ << std::endl;
+
 
 //		for (int i = 0; i < current_br->cplandmarks.size(); i++){
 //			SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(i));
 //			lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
 //		}
 
-		std::cout << "lctrlpts :" << lctrlpts.size();
 
 			for (int i = 0; i < lctrlpts.size(); i++){
 			double p[3];
 			p[0] = lctrlpts.at(i)->getCoordX();
 			p[1] = lctrlpts.at(i)->getCoordY();
 			p[2] = lctrlpts.at(i)->getCoordZ();
-			std::cout << p[0] << "  " << p[1] << "  " << p[2] << std::endl;
 			points->InsertNextPoint(p);
 		}
 
@@ -1569,8 +1595,8 @@ std::cout << __LINE__ << std::endl;
 		if (current_br->name == "head"){
 			no_of_contours = 16;
 		}
-        std::cout << std::endl;
-        std::cout << current_br->name << std::endl;
+
+        pDebug() << current_br->name;
 
         //Get the Model Actor
         std::string BodyRegion;
@@ -1675,7 +1701,7 @@ std::cout << __LINE__ << std::endl;
 
                 Context::instance().display().AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
                 Context::instance().display().SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
-                Context::instance().display().SetObjectWidth(name.str(), 5);
+                Context::instance().display().SetObjectWidth(name.str(), 3);
 
                 PushGeneratedContours(cutter_points, current_br, contour_count,name.str());
 
@@ -1691,9 +1717,9 @@ std::cout << __LINE__ << std::endl;
 
     }
 
-    void ContourGen::ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int contour_count, double* curr_p,ContourCLbr* current_br)
+    void ContourGen::ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int contour_count, double* curr_p,
+                                   ContourCLbr* current_br,double scaling_factor)
     {
-        std::cout << __FUNCTION__ << std::endl;
 
 
         //Push the contour to skeleton Data structure
@@ -1706,7 +1732,6 @@ std::cout << __LINE__ << std::endl;
         polyDataOutScaled->DeepCopy(polyDataOut);
 
         cutter_points = polyDataOutScaled->GetPoints();
-        double scaling_factor = 1.25;
         double center[3];
         center[0] = polyDataOutScaled->GetCenter()[0];
         center[1] = polyDataOutScaled->GetCenter()[1];
@@ -1718,13 +1743,11 @@ std::cout << __LINE__ << std::endl;
         polyDataOutScaled->SetPoints(scaled_cutter_points);
 
 
-        std::cout << polyDataOutScaled->GetNumberOfPoints() << std::endl;
+        pDebug() << polyDataOutScaled->GetNumberOfPoints();
 
 
         vtkSmartPointer<vtkTransform> translation =
             vtkSmartPointer<vtkTransform>::New();
-
-        std::cout << curr_p[0] << " " << curr_p[1] <<" "<< curr_p[2] <<std::endl;
 
           translation->Translate(curr_p[0], curr_p[1], curr_p[2]);
 
@@ -1741,7 +1764,7 @@ std::cout << __LINE__ << std::endl;
         name << current_br->name << "_contourelem" << contour_count;
         Context::instance().display().AddVtkPointSet(transformFilter->GetOutput(), name.str(), false, DISPLAY_MODE::GEBOD);
         Context::instance().display().SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
-        Context::instance().display().SetObjectWidth(name.str(),5);
+        Context::instance().display().SetObjectWidth(name.str(),3);
         PushGeneratedContours(cutter_points, current_br, contour_count,name.str());
         ContourActors.push_back(name.str());
         name.str(std::string());
@@ -1788,10 +1811,10 @@ std::cout << __LINE__ << std::endl;
         //concatenate _splineelem to the bodyregion
         std::stringstream brname;
         brname << current_br->name << "_splineelem";
-        std::cout << "Spline Names " << brname.str() << std::endl;
+       pDebug() << "Spline Names " << brname.str() ;
         Context::instance().display().AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
         Context::instance().display().SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
-        Context::instance().display().SetObjectWidth(brname.str(), 5);
+        Context::instance().display().SetObjectWidth(brname.str(), 3);
         CLActors.push_back(brname.str());
         brname.str(std::string());
         brname.clear();
@@ -1801,8 +1824,6 @@ std::cout << __LINE__ << std::endl;
     void ContourGen::CreateSphereForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         double landmark[3];
-
-        std::cout << "Proximal " << current_br->cplandmarks.at(0) << std::endl;
 
         //Get Proximal Landmark
         SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta,current_br->cplandmarks.at(0));
@@ -1827,10 +1848,8 @@ std::cout << __LINE__ << std::endl;
     void ContourGen::ComputeLinearElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         double proximal[3],distal[3];
-        std::cout << "Size of cp landmark "<< current_br->cplandmarks.size() << std::endl;
 
         if(current_br->cplandmarks.size() > 0){
-           std::cout << "Proximal " << current_br->cplandmarks.at(0) << std::endl;
 
            //Get Proximal Landmark
            SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta,current_br->cplandmarks.at(0));
@@ -1842,9 +1861,6 @@ std::cout << __LINE__ << std::endl;
                proximal[1] = iter->getCoordY();
                proximal[2] = iter->getCoordZ();
            }
-
-           //Get Distal Landmark
-           std::cout << "Distal " << current_br->cplandmarks.at(1) << std::endl;
            newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
            for (it = newnode.begin(); it != newnode.end(); ++it)
            {
@@ -1873,7 +1889,6 @@ std::cout << __LINE__ << std::endl;
     void ContourGen::ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br)
 	{
 		double proximal[3], distal[3];
-		std::cout << "Size of cp landmark " << current_br->cplandmarks.size() << std::endl;
 
 		std::vector<NodePtr> lctrlpts;
 
@@ -1889,7 +1904,6 @@ std::cout << __LINE__ << std::endl;
 		for (auto it = lctrlpts.begin(); it != lctrlpts.end(); ++it){
 			NodePtr newnode;
 			newnode = *it;
-			std::cout << "l1 " << newnode->getCoordX() << std::endl;
 		}
 		AddCLbrElement(lctrlpts, current_br->name);
 
@@ -1898,20 +1912,19 @@ std::cout << __LINE__ << std::endl;
 
     void ContourGen::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
-            std::cout << __LINE__ << std::endl;
             std::queue<ContourCLbr*> local;
             local.push(m_meta.ctrl_line.root);
 			while (local.size() != 0){
                 ContourCLbr* current_br = local.front();
                 local.pop();
-                cout << "Body Region: " << current_br->name << std::endl;
+               pDebug() << "Body Region: " << current_br->name ;
 
                 if(current_br->cplandmarks.size() == 1)
                     CreateSphereForBR(m_fem, m_meta, current_br);
                 if(current_br->cplandmarks.size() == 2)
                     ComputeLinearElement(m_fem, m_meta, current_br);
                 if(current_br->cplandmarks.size() == 3)
-                    std::cout << "Unsupported Landmark size ! " << std::endl ;
+                    pWarning() << "Unsupported Landmark size ! "  ;
                 if(current_br->cplandmarks.size() >= 4)
                     CreateSplineForBR(m_fem, m_meta, current_br);
 
