@@ -2414,8 +2414,25 @@ namespace piper {
 						else{
 							double angle = flexion_angle;
 							pInfo() << "Left Elbow Flexion of Contours starts";
-							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
+
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "forearmr_proximal", "forearmr_distal");
+							pInfo() << "Absolute angle" << angle;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle + flexion_angle;
+
+/*							if (angle_limit > 126){
+								flexion_angle = 180 - angle;
+							}
+							else if (angle_limit < 81){
+								flexion_angle = 81 - angle;
+							}
+*/
+//							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+//							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
 
 						}
 

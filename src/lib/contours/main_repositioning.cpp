@@ -8616,11 +8616,11 @@ namespace piper {
 			double axx, axy, axz;
 
 			axx = 19.895;
-			axy = -208.383;
+			axy = 208.383;
 			axz = -224.504;
 
 			vectors axis1(axx, axy, axz);
-			axy = -248.383;
+			axy = 248.383;
 			vectors axis2(axx, axy, axz);
 
 			std::vector<hbm::Contour*> upperhand;
@@ -9224,11 +9224,11 @@ namespace piper {
 			double axx, axy, axz;
 
 			axx = 19.895;
-			axy = 248.383;
+			axy = -248.383;
 			axz = -224.504;
 
 			vectors axis1(axx, axy, axz);
-			axy = 208.383;
+			axy = -208.383;
 			vectors axis2(axx, axy, axz);
 
 			std::vector<hbm::Contour*> upperhand;
