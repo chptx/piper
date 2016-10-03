@@ -2412,9 +2412,8 @@ namespace piper {
 							pCritical() << "Missing Left_arm_Flesh genericmetadata";
 						}
 						else{
-							double angle = flexion_angle;
 							pInfo() << "Left Elbow Flexion of Contours starts";
-
+							flexion_angle = -flexion_angle;
 							std::vector<std::string> landmarkvec;
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
@@ -2424,15 +2423,16 @@ namespace piper {
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle1 + flexion_angle;
 
-/*							if (angle_limit > 126){
-								flexion_angle = 180 - angle;
+							if (angle_limit > 140){
+								flexion_angle = 140 - angle1;
 							}
-							else if (angle_limit < 81){
-								flexion_angle = 81 - angle;
+							else if (angle_limit < 85){
+								flexion_angle = 85 - angle1;
 							}
-*/
-//							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-//							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
+							double angle = flexion_angle;
+							pInfo() << "Flexion angle" << angle;
+							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
 
 						}
 
