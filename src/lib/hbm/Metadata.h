@@ -156,9 +156,6 @@ public:
 	HBM_contours m_hbm_contours;
 	contour_detail cont_det;
 	ContourCL ctrl_line;
-	GroupElements1D group_elements_1d;
-	GroupElements2D group_elements_2d;
-	GroupElements3D group_elements_3d;
 	std::string yahoo;
 	ApriorKnowledge apriorinfo;
 	std::map<Id, ModCoord> map_mod_coord;
