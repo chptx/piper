@@ -239,7 +239,7 @@ ModuleToolWindow
 
                            tooltip: "Element Picker"
                            checkable: true
-                           iconSource: "qrc:///module/metaEditor/icon/picker-element.png"
+                           iconSource: "qrc:///icon/picker-element.png"
                            onClicked:
                            {
                                if (checked)
@@ -261,7 +261,7 @@ ModuleToolWindow
 
                            tooltip: "Rubberband Element Picker"
                            checkable: true
-                           iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                           iconSource: "qrc:///icon/rubberband-element.png"
                            onClicked:
                            {
                                if (checked)
@@ -284,7 +284,7 @@ ModuleToolWindow
 
                            tooltip: "Box Element Picker"
                            checkable: true
-                           iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                           iconSource: "qrc:///icon/box-element.png"
                            onClicked:
                            {
                                if (checked)

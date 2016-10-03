@@ -37,7 +37,7 @@ ModuleLayout
                 {
                     Layout.row: 0
                     Layout.column : 0
-                    iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
+                    iconSource: "qrc:///icon/editor-entity.png"
                     tooltip: "Entity Editor"
                     toolWindow: editorEntityWindow
                 }
@@ -45,7 +45,7 @@ ModuleLayout
                 {
                     Layout.row: 0
                     Layout.column : 1
-                    iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
+                    iconSource: "qrc:///icon/editor-landmark.png"
                     tooltip: "Landmark Editor"
                     toolWindow: editorLandmarkWindow
                 }
@@ -53,7 +53,7 @@ ModuleLayout
                 {
                     Layout.row: 0
                     Layout.column : 2
-                    iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
+                    iconSource: "qrc:///icon/editor-genericmetadata.png"
                     tooltip: "GenericMetadata Editor"
                     toolWindow: editorGenericMetadataWindow
                 }
@@ -61,7 +61,7 @@ ModuleLayout
                 {
                     Layout.row: 1
                     Layout.column : 0
-                    iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
+                    iconSource: "qrc:///icon/editor-frame.png"
                     tooltip: "Frame Editor"
                     toolWindow: editorFrameWindow
                 }
@@ -70,7 +70,7 @@ ModuleLayout
                     Layout.row: 1
                     Layout.column : 1
 
-                    iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
+                    iconSource: "qrc:///icon/editor-contour.png"
                     tooltip: "Contour Editor"
                     toolWindow: editorContourWindow
                 }
