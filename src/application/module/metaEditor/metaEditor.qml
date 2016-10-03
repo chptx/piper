@@ -142,5 +142,47 @@ ModuleLayout
         {
             id: editorContourWindow
         }
+        GroupBox{
+            Layout.fillWidth: true
+            title: "Load/Save Metadata"
+
+            ColumnLayout {
+                id: buttonsColumn
+                width:childrenRect.width
+                Action {
+                    id: openMetadataAction
+                    text: qsTr("Open Metadata file")
+                    tooltip: qsTr("Open Metadata file")
+                    iconSource: "qrc:///icon/document-open.png"
+                    onTriggered: openMetadataDialog.open()
+                }
+                ToolButton { action: openMetadataAction }
+                FileDialog {
+                    id: openMetadataDialog
+                    title: qsTr("Open Metadata File...")
+                    nameFilters: ["Metadata files (*.xml)"]
+                    onAccepted: {
+                        myMetaEditor.openMetadata(openMetadataDialog.fileUrl);
+                    }
+                }
+                Action {
+                    id: saveMetadataAction
+                    text: qsTr("Save Metadata as")
+                    iconSource: "qrc:///icon/document-save.png"
+                    onTriggered: saveAsDialog.open()
+                }
+                ToolButton { action: saveMetadataAction }
+                FileDialog {
+                    id: saveAsDialog
+                    title: qsTr("Save Metadata as...")
+                    selectExisting: false
+                    nameFilters: ["Metadata files (*.xml)"]
+                    onAccepted: {
+                         myMetaEditor.saveMetadata(saveAsDialog.fileUrl)
+                    }
+                }
+            }
+
+        }
     }
 }

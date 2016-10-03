@@ -398,8 +398,8 @@ namespace piper {
 			Context::instance().display().Refresh(false);
 		}	
 
-		void MetaEditor::saveMetadata(QString filePath){
-			std::string file = filePath.toStdString();
+		void MetaEditor::saveMetadata(std::string const& filePath){
+
 			cout << "Save" << std::endl;
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
@@ -469,23 +469,22 @@ namespace piper {
 			}
 
 			// write tinyxml document
-			model.SaveFile(file.c_str());
+			model.SaveFile(filePath.c_str());
 			if (model.Error()) {
-				std::cerr << "[FAILED] Save model file: " << file << std::endl;
+				std::cerr << "[FAILED] Save model file: " << filePath << std::endl;
 				if (model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
 				if (model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
 				if (model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
 			}
 		}
 
-		void MetaEditor::openMetadata(QString filePath){
-			std::string file = filePath.toStdString();
+		void MetaEditor::openMetadata(std::string const& filePath){
 			cout << "Open" << std::endl;
 			tinyxml2::XMLDocument model;
-			model.LoadFile(file.c_str());
+			model.LoadFile(filePath.c_str());
 			if (model.Error()) {
 				std::stringstream str;
-				str << "Failed to load model file: " << file << std::endl;
+				str << "Failed to load model file: " << filePath << std::endl;
 				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
 				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
 				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;

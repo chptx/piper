@@ -42,12 +42,15 @@ namespace piper {
 			/// </summary>
 			void makeFrame();
 
-			void saveMetadata(QString file = "text.xml");
-			void openMetadata(QString file = "text.xml");
+			void openMetadata(const QUrl& modelFile) { openMetadata(modelFile.toLocalFile().toStdString()); }
+			void saveMetadata(const QUrl& modelFile) { saveMetadata(modelFile.toLocalFile().toStdString()); }
 
 		private:
 			VtkDisplayHighlighters draw;
 			std::vector<std::string> new_entities;
+
+			void openMetadata(std::string const& modelFile);
+			void saveMetadata(std::string const& modelFile);
 
 		};
 

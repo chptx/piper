@@ -482,13 +482,19 @@ namespace piper {
 	}
 
 	/// <summary>
-	/// Show/hide Specific GenericMetadata
+	/// Show/hide Specific genericMetadata
 	/// </summary>
-	/// <param name="visible">Integer value indicating the visibility of GenericMetadata, 0: Hide, 1: Show</param>
-	/// <param name="name">QSting value indicating the name of GenericMetadata</param>
+	/// <param name="visible">Integer value indicating the visibility of genericMetadata, 0: Hide, 1: Show</param>
+	/// <param name="name">QSting value indicating the name of genericMetadata</param>
 	void MetaViewManager::genericMetadataDisplay(int visible, QString name){
 		Context::instance().display().SetActorVisible(name.toStdString(), visible);
-		Context::instance().display().Render();
+		if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::GENERICMETADATA))
+			Context::instance().display().Render();
+		else // if entities are not active, activate them and refresh the display
+		{
+			Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::GENERICMETADATA);
+			Context::instance().display().Refresh();
+		}
 	}
 
 	/// <summary>
