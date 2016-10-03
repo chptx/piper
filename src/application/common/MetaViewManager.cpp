@@ -426,7 +426,7 @@ namespace piper {
 
 		//Context::log() << QStringLiteral("Checking contour...read from contours lib") << endl;
 		if (!Context::instance().project().model().empty()) {
-			m_meta.cont_det.contour_map = contour_map;
+//			m_meta.cont_det.contour_map = contour_map;
 			m_meta.m_hbm_contours.sort_all();
 			//Context::log() << DONE << lendl;
 			//Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
