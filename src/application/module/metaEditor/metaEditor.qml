@@ -24,7 +24,17 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        anchors.fill: parent
+        DisplayGroupBox
+        {
+            Layout.fillWidth: true
+        }
+        ModuleToolWindowButton
+        {
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
+        }
         GroupBox
         {
             Layout.fillWidth: true
@@ -33,7 +43,6 @@ ModuleLayout
             {
                 anchors.centerIn: parent
                 ModuleToolWindowButton
-
                 {
                     Layout.row: 0
                     Layout.column : 0
@@ -48,6 +57,16 @@ ModuleLayout
                     iconSource: "qrc:///icon/editor-landmark.png"
                     tooltip: "Landmark Editor"
                     toolWindow: editorLandmarkWindow
+                    onClicked: {
+                        if(checked)
+                        {
+                            contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+                        }
+                        else
+                        {
+                            contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+                        }
+                    }
                 }
                 ModuleToolWindowButton
                 {
@@ -69,28 +88,24 @@ ModuleLayout
                 {
                     Layout.row: 1
                     Layout.column : 1
-
-                    iconSource: "qrc:///icon/editor-contour.png"
-                    tooltip: "Contour Editor"
-                    toolWindow: editorContourWindow
+                    iconSource: "qrc:///icon/editor-joint.png"
+                    tooltip: "Joint Editor"
+                    toolWindow: editorJointWindow
+                    onClicked: {
+                        if(checked)
+                        {
+                            contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                        }
+                        else
+                        {
+                            contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                        }
+                    }
                 }
             }
         }
-        DisplayGroupBox
-        {
-            Layout.fillWidth: true
-        }
         ModuleToolWindowButton
         {
-            Layout.fillWidth: true
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
-            shortcutChar: "P"
-        }
-        ModuleToolWindowButton
-        {
-            Layout.fillWidth: true
             text:"\&Compute Quality"
             toolWindow: qualityColorationWindow
             shortcutChar: "Q"
@@ -119,10 +134,13 @@ ModuleLayout
         {
             id: editorFrameWindow
         }
+        EditorJointWindow
+        {
+            id: editorJointWindow
+        }
         EditorContourWindow
         {
             id: editorContourWindow
         }
-
     }
 }

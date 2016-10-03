@@ -65,14 +65,40 @@ namespace piper {
 			Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 			for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 				dataList.append(QString::fromStdString(it->second.name()));
-				/*
-				//Display Landmarks
-				const VId& grpNodes = it->second.get_groupNode();
-				for (auto it = grpNodes.begin(); it != grpNodes.end(); ++it)
-				{
-				Node node = m_fem.getNode(*it);
-				draw.point(rw, node.getCoordX(), node.getCoordY(), node.getCoordZ(), 1.0);
-				}*/
+			}
+		}
+		return dataList;
+	}
+
+	/// <summary>
+	/// Fill Landmark Types QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Landmark Types</returns>
+	QList<QString> MetaViewManager::getLandmarkTypeList(){
+		QList<QString> dataList;
+		if (!Context::instance().project().model().empty()) {
+			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+			Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+			for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+				switch (it->second.type()){
+				case Landmark::Type::POINT:{
+					dataList.append(QString::fromStdString("POINT"));
+					break;
+				}
+				case Landmark::Type::BARYCENTER:{
+					dataList.append(QString::fromStdString("BARYCENTER"));
+					break;
+				}
+				case Landmark::Type::SPHERE:{
+					dataList.append(QString::fromStdString("SPHERE"));
+					break;
+				}
+				case Landmark::Type::IITD_WORKAROUND_GOUPNODE:{
+					dataList.append(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
+					break;
+				}
+				}
 			}
 		}
 		return dataList;
@@ -92,6 +118,92 @@ namespace piper {
 			{
 				const Id& id = coordframes.curId(it);
 				dataList.append(id);
+			}
+		}
+		return dataList;
+	}
+
+	/// <summary>
+	/// Fill Joints QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Joint Names</returns>
+	QList<QString> MetaViewManager::getJointList(){
+		QList<QString> dataList;
+		if (!Context::instance().project().model().empty()) {
+			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+			Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
+			for (Metadata::JointCont::const_iterator it = joints.begin(); it != joints.end(); ++it) {
+				dataList.append(QString::fromStdString(it->second.name()));
+			}
+		}
+		return dataList;
+	}
+
+	/// <summary>
+	/// Fill Joint Entity 1 QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Joint Entity 1 Names</returns>
+	QList<QString> MetaViewManager::getJointEntity1List(){
+		QList<QString> dataList;
+		if (!Context::instance().project().model().empty()) {
+			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+			Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
+			for (Metadata::JointCont::const_iterator it = joints.begin(); it != joints.end(); ++it) {
+				dataList.append(QString::fromStdString(it->second.getEntity1()));
+			}
+		}
+		return dataList;
+	}
+
+
+	/// <summary>
+	/// Fill Joint Entity 2 QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Joint Entity 2 Names</returns>
+	QList<QString> MetaViewManager::getJointEntity2List(){
+		QList<QString> dataList;
+		if (!Context::instance().project().model().empty()) {
+			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+			Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
+			for (Metadata::JointCont::const_iterator it = joints.begin(); it != joints.end(); ++it) {
+				dataList.append(QString::fromStdString(it->second.getEntity2()));
+			}
+		}
+		return dataList;
+	}
+
+	/// <summary>
+	/// Fill Joint Entity 1 Frame QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Joint Entity 1 Frame Names</returns>
+	QList<QString> MetaViewManager::getJointEntity1FrameList(){
+		QList<QString> dataList;
+		if (!Context::instance().project().model().empty()) {
+			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+			Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
+			for (Metadata::JointCont::const_iterator it = joints.begin(); it != joints.end(); ++it) {
+				dataList.append(QString::fromStdString(std::to_string(it->second.getEntity1FrameId())));
+			}
+		}
+		return dataList;
+	}
+
+	/// <summary>
+	/// Fill Joint Entity 2 Frame QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Joint Entity 2 Frame Names</returns>
+	QList<QString> MetaViewManager::getJointEntity2FrameList(){
+		QList<QString> dataList;
+		if (!Context::instance().project().model().empty()) {
+			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+			Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
+			for (Metadata::JointCont::const_iterator it = joints.begin(); it != joints.end(); ++it) {
+				dataList.append(QString::fromStdString(std::to_string(it->second.getEntity2FrameId())));
 			}
 		}
 		return dataList;
@@ -163,7 +275,6 @@ namespace piper {
 		QList<QString> dataList;
 		// Target
 		if (!Context::instance().project().target().empty()) {
-			cout << INFO << "Targets :" << endl;
 			TargetList const& targetList = Context::instance().project().target();
 			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
 				dataList.append(QString::fromStdString(target.type()));
@@ -201,6 +312,36 @@ namespace piper {
 			}
 		}
 		return dataList;
+	}
+
+	/*<summary>
+	Fill All Landmarks from anatomy DB to QML List
+	</summary>
+	<returns>QList of QStrings containing All Landmarks of anatomy DB</returns>*/
+	QList<QString> MetaViewManager::getAnatomyDBLandmarksList(){
+		std::vector<std::string> landmarkList;
+		QList<QString> dataList;
+		anatomydb::getLandmarkList(landmarkList);
+		for (int i = 0; i < landmarkList.size(); i++) {
+			//pInfo() << landmarkList[i];
+			dataList.append(QString::fromStdString(landmarkList[i]));
+		}
+		return dataList;
+
+	}
+
+	/*<summary>
+	Fill the description from  anatomy DB
+	</summary>
+	<returns>QString containing the description from anatomy DB</returns>*/
+	QString MetaViewManager::getAnatomyDBDescription(QString entityName){
+		std::string description;
+		QString data;
+		description = anatomydb::getEntityDescription(entityName.toStdString());
+		if (description == "")
+			description = "Description not available";
+		return QString::fromStdString(description);
+
 	}
 
 #pragma endregion
@@ -335,12 +476,63 @@ namespace piper {
 	}
 
 	/// <summary>
+	/// Show/hide Specific Joint
+	/// </summary>
+	/// <param name="visible">Integer value indicating the visibility of Joint, 0: Hide, 1: Show</param>
+	/// <param name="name">QSting value indicating the name of Joint</param>
+	void MetaViewManager::jointDisplay(int visible, QString name){
+		if (!Context::instance().project().model().empty()) {
+			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+			Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
+			for (Metadata::JointCont::const_iterator it = joints.begin(); it != joints.end(); ++it) {
+				if (it->second.name() == name.toStdString()){
+					frameDisplay(visible, it->second.getEntity1FrameId());
+					frameDisplay(visible, it->second.getEntity2FrameId());
+				}
+			}
+		}
+	}
+
+	/// <summary>
 	/// Show/hide Specific GenericMetadata
 	/// </summary>
 	/// <param name="visible">Integer value indicating the visibility of GenericMetadata, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of GenericMetadata</param>
 	void MetaViewManager::genericMetadataDisplay(int visible, QString name){
 		Context::instance().display().SetActorVisible(name.toStdString(), visible);
+		Context::instance().display().Render();
+	}
+
+	/// <summary>
+	/// Show/hide Specific Target
+	/// </summary>
+	/// <param name="visible">Integer value indicating the visibility of Target, 0: Hide, 1: Show</param>
+	/// <param name="name">QSting value indicating the name of Target</param>
+	/// <param name="type">QSting value indicating the type of Target</param>
+	void MetaViewManager::targetDisplay(int visible, QString name, QString type){
+		if (!Context::instance().project().model().empty()) {
+			TargetList targetList = Context::instance().project().target();
+			if (type.toStdString() == "Landmark"){
+				for (hbm::LandmarkTarget target : targetList.landmark){
+					if (target.name() == name.toStdString()){
+						if (visible == 0){
+							Context::instance().display().SetActorVisible("T_" + name.toStdString(), false);
+						}
+						else{
+							if (Context::instance().display().HasActor("T_" + name.toStdString())){
+								Context::instance().display().SetActorVisible("T_" + name.toStdString(), true);
+							}
+							else{
+								hbm::LandmarkTarget::ValueType value = target.value();
+								vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(value[0], value[1], value[2], 3);
+								Context::instance().display().AddActor(pointActor, "T_" + name.toStdString(), false, DISPLAY_MODE::POINTS, true, false);
+							}
+						}
+					}
+				}
+			}
+		}
 		Context::instance().display().Render();
 	}
 
@@ -539,6 +731,12 @@ namespace piper {
 	void MetaViewManager::changeColor(QString color, QString name, float alpha)
 	{
 		Context::instance().display().SetObjectColor(name.toStdString(), HexadecimalToRGB(color.toStdString()).at(0), HexadecimalToRGB(color.toStdString()).at(1), HexadecimalToRGB(color.toStdString()).at(2), alpha);
+		Context::instance().display().GetRenderWindow()->Render();
+	}
+
+	void MetaViewManager::changeRadius(QString name, float radius)
+	{
+		//Context::instance().display().SetObjectRadius(name.toStdString(), radius);
 		Context::instance().display().GetRenderWindow()->Render();
 	}
 

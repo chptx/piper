@@ -11,17 +11,17 @@ ModuleToolWindow
 {
     id: displayConfigurationsWindow
     title: "Display Configurations"
-    minimumHeight : 250
+    minimumHeight : 300
     minimumWidth : 250
     property int nb: 0;
 
     ColumnLayout
     {
         id:grid
-        property int recHeightRow1: 250
-        property int recWidthRow1: 275
-        property int recHeightRow2: 165
-        property int recWidthRow2: 275
+        property int recHeightRow1: 300
+        property int recWidthRow1: 300
+        property int recHeightRow2: 300
+        property int recWidthRow2: 300
         anchors.leftMargin: 7
         anchors.topMargin: 7
         width: parent.width
@@ -42,6 +42,47 @@ ModuleToolWindow
                     ColumnLayout
                     {
                         Label{ text:"Entity select"}
+                        RowLayout
+                        {
+                            width:childrenRect.width
+                            Button
+                            {
+                                text: "None"
+                                tooltip: "Clear selection"
+                                onClicked:
+                                {
+                                    entityTableView.selection.clear();
+                                }
+                            }
+                            Button
+                            {
+                                text: "All"
+                                tooltip: "Select all"
+                                onClicked:
+                                {
+                                    entityTableView.selection.selectAll();
+                                }
+                            }
+                            Button
+                            {
+                                text: "Invert"
+                                tooltip: "Invert selection"
+                                onClicked:
+                                {
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(entityTableView.selection.contains(i))
+                                        {
+                                            entityTableView.selection.deselect(i)
+                                        }
+                                        else
+                                        {
+                                            entityTableView.selection.select(i)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         ListModel
                         {
                             id:listModel
@@ -77,14 +118,14 @@ ModuleToolWindow
                             {
                                 getList();
                             }
-//                            Connections
-//                            {
-//                                target: context
-//                                onEntityVisLoaded:
-//                                {
-//                                    entityTableView.getList();
-//                                }
-//                            }
+                            Connections
+                            {
+                                target: context
+                                onVisDataLoaded:
+                                {
+                                    entityTableView.getList();
+                                }
+                            }
                         }
                         RowLayout{
                             ColorPicker{
@@ -128,76 +169,66 @@ ModuleToolWindow
                 }
             }
 
-            // Countour display configurations
-            Rectangle
-            {
-                color:"transparent"
-                height:grid.recHeightRow1; width:grid.recWidthRow1
-                GroupBox
-                {
-                    title:"Contours"
-                    height:parent.height; width:parent.width
-                    ColumnLayout
-                    {
-                       RowLayout{
-                            Label{ text:"Expansion%"}
-                            SpinBox
-                            {
-                                id: sb6;
-                                decimals: 2
-                                minimumValue: 0
-                                stepSize: 1
-                                value: 1
-                                enabled: true
-                            }
-                       }
-                       RowLayout{
-                            Label{ text:"Line thickness"}
-                            SpinBox
-                            {
-                                id: sb7;
-                                decimals: 2
-                                minimumValue: 0
-                                stepSize: 1
-                                value: 1
-                                enabled: true
-                            }
-
-                       }
-
-                       ColorPicker{
-                                titleBarValue: "Select contour color"
-                                onColorSelectedChanged: {
-
-                                }
-                        }
-
-                    }
-                }
-             }
-
-
-
             //Landmarks display configurations
             Rectangle
             {
-                color:"transparent"
                 height:grid.recHeightRow1; width:grid.recWidthRow1
+                color:"transparent"
                 GroupBox
                 {
-                    title:"Landmarks"
                     height:parent.height; width:parent.width
+                    title:"Landmark"
                     ColumnLayout
                     {
-
                         Label{ text:"Landmark select"}
+                        RowLayout
+                        {
+                            width:childrenRect.width
+                            Button
+                            {
+                                text: "None"
+                                tooltip: "Clear selection"
+                                onClicked:
+                                {
+                                    ladnmarkTableView.selection.clear();
+                                }
+                            }
+                            Button
+                            {
+                                text: "All"
+                                tooltip: "Select all"
+                                onClicked:
+                                {
+                                    ladnmarkTableView.selection.selectAll();
+                                }
+                            }
+                            Button
+                            {
+                                text: "Invert"
+                                tooltip: "Invert selection"
+                                onClicked:
+                                {
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(ladnmarkTableView.selection.contains(i))
+                                        {
+                                            ladnmarkTableView.selection.deselect(i)
+                                        }
+                                        else
+                                        {
+                                            ladnmarkTableView.selection.select(i)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         ListModel
                         {
                             id:landmarkListModel
                         }
                         TableView
                         {
-                            id: landmarkTableView
+                            id: ladnmarkTableView
                             Layout.minimumHeight: 100
                             Layout.fillHeight: true
                             Layout.fillWidth: true
@@ -226,39 +257,25 @@ ModuleToolWindow
                             {
                                 getList();
                             }
-                            Connections{
+                            Connections
+                            {
                                 target: context
-                                onModelChanged : {
-                                    landmarkTableView.getList();
+                                onVisDataLoaded:
+                                {
+                                    ladnmarkTableView.getList();
                                 }
                             }
                         }
-
-                        RowLayout{
-
-                            Label{ text:"Point Size : " }
-                            SpinBox
-                            {
-                                id: sb1;
-                                decimals: 2
-                                minimumValue: 0
-                                stepSize: 1
-                                value: 1
-                                enabled: true
-                            }
-
-                        }
-
                         RowLayout{
                             ColorPicker{
                                 id: colorLandmark
-                                titleBarValue: "Select entity color"
+                                titleBarValue: "Select landmark color"
                                 onColorSelectedChanged: {
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(entityTableView.selection.contains(i))
+                                        if(ladnmarkTableView.selection.contains(i))
                                         {
-                                            contextMetaManager.changeColor(colorLandmark.colorSelected, listModel.get(i).role, alphaLandmark.value)
+                                            contextMetaManager.changeColor(colorLandmark.colorSelected, landmarkListModel.get(i).role, alphaLandmark.value)
                                         }
                                     }
                                 }
@@ -279,14 +296,39 @@ ModuleToolWindow
                                 onValueChanged:{
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(entityTableView.selection.contains(i))
+                                        if(ladnmarkTableView.selection.contains(i))
                                         {
-                                            contextMetaManager.changeColor(colorLandmark.colorSelected, listModel.get(i).role, alphaLandmark.value)
+                                            contextMetaManager.changeColor(colorLandmark.colorSelected, landmarkListModel.get(i).role, alphaLandmark.value)
                                         }
                                     }
                                 }
                             }
                         }
+                        RowLayout{
+                            Label
+                            {
+                                text:" Radius: "
+                            }
+                            SpinBox
+                            {
+                                id: radiusLandmark;
+                                decimals: 2
+                                minimumValue: 0
+                                stepSize: 0.1
+                                value: 3.00
+                                enabled: true
+                                onValueChanged:{
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(ladnmarkTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeRadius(landmarkListModel.get(i).role, radiusLandmark.value)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                     }
                 }
             }
@@ -295,213 +337,139 @@ ModuleToolWindow
 
         RowLayout
         {
+            // GenericMetadata display configurations
             Rectangle
             {
+                height:grid.recHeightRow1; width:grid.recWidthRow1
                 color:"transparent"
-                height:grid.recHeightRow2; width:grid.recWidthRow2
                 GroupBox
                 {
-                    title:"Frames"
                     height:parent.height; width:parent.width
+                    title:"GenericMetadata"
                     ColumnLayout
                     {
-
+                        Label{ text:"GenericMetadata select"}
                         RowLayout
                         {
-                            ColumnLayout
+                            width:childrenRect.width
+                            Button
                             {
-
-                                Label{ text:"Frame Select"}
-                                ComboBox
+                                text: "None"
+                                tooltip: "Clear selection"
+                                onClicked:
                                 {
-                                    currentIndex: 0
-                                    model: ListModel
+                                    genericMetadataTableView.selection.clear();
+                                }
+                            }
+                            Button
+                            {
+                                text: "All"
+                                tooltip: "Select all"
+                                onClicked:
+                                {
+                                    genericMetadataTableView.selection.selectAll();
+                                }
+                            }
+                            Button
+                            {
+                                text: "Invert"
+                                tooltip: "Invert selection"
+                                onClicked:
+                                {
+                                    for(var i=0;i<nb;i++)
                                     {
-                                       // id: lstems
-                                        ListElement {text: "Right Foot";bodyRegion: "1";}
-                                        ListElement {text: "Left Foot";bodyRegion: "2";}
-                                        ListElement {text: "Right Ankle to Calf";bodyRegion: "3";}
+                                        if(genericMetadataTableView.selection.contains(i))
+                                        {
+                                            genericMetadataTableView.selection.deselect(i)
+                                        }
+                                        else
+                                        {
+                                            genericMetadataTableView.selection.select(i)
+                                        }
                                     }
-                                    width: 200
-                                    //onCurrentIndexChanged: contextMetaManager.setBodyRegion(currentIndex+1)
                                 }
                             }
-
-                            ColumnLayout
+                        }
+                        ListModel
+                        {
+                            id: genericMetadataListModel
+                        }
+                        TableView
+                        {
+                            id: genericMetadataTableView
+                            Layout.minimumHeight: 100
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            clip: true
+                            focus: false
+                            headerVisible:true
+                            selectionMode:SelectionMode.MultiSelection
+                            model: genericMetadataListModel
+                            property variant vals;
+                            function getList()
                             {
-                                Label{ text:"Frame line type"}
-                                ComboBox
+                                vals = contextMetaManager.getGenericMetadataList();
+                                for(var i =0; i<vals.length; i++)
                                 {
-                                    currentIndex: 0
-                                    model: ListModel
+                                    genericMetadataListModel.append({role: vals[i]});
+                                    nb++;
+                                }
+                            }
+                            TableViewColumn
+                            {
+                                role: "role"
+                                title: "GenericMetadatas"
+                            }
+
+                            Component.onCompleted:
+                            {
+                                getList();
+                            }
+                            Connections
+                            {
+                                target: context
+                                onVisDataLoaded:
+                                {
+                                    genericMetadataTableView.getList();
+                                }
+                            }
+                        }
+                        RowLayout{
+                            ColorPicker{
+                                id: colorGenericMetadata
+                                titleBarValue: "Select GenericMetadata color"
+                                onColorSelectedChanged: {
+                                    for(var i=0;i<nb;i++)
                                     {
-                                       // id: lstems
-                                        ListElement {text: "Right Foot";bodyRegion: "1";}
-                                        ListElement {text: "Left Foot";bodyRegion: "2";}
-                                        ListElement {text: "Right Ankle to Calf";bodyRegion: "3";}
-                                    }
-                                    width: 200
-                                    //onCurrentIndexChanged: contextMetaManager.setBodyRegion(currentIndex+1)
-                                }
-                            }
-                        }
-
-                        ColumnLayout
-                        {
-                            RowLayout{
-
-                                Label{ text:"Axis Length"}
-                                SpinBox
-                                {
-                                    id: sb3;
-                                    decimals: 2
-                                    minimumValue: 0
-                                    stepSize: 1
-                                    value: 1
-                                    enabled: true
-                                }
-
-                                ColorPicker{
-                                    text:"Change X axis color"
-                                    titleBarValue: "Select color for X axis"
-                                    onColorSelectedChanged: {
-
-                                    }
-                                }
-
-                            }
-
-
-                            RowLayout{
-
-                               Label{ text:"Axis Width  "}
-                                SpinBox
-                                {
-                                    id: sb4;
-                                    decimals: 2
-                                    minimumValue: 0
-                                    stepSize: 1
-                                    value: 1
-                                    enabled: true
-                                }
-
-                                ColorPicker{
-                                    text:"Change Y axis color"
-                                    titleBarValue: "Select color for Y axis"
-                                    onColorSelectedChanged: {
-
-                                    }
-                                }
-
-                            }
-
-
-                            RowLayout{
-
-                                Label{ text:"Axis size    "}
-                                SpinBox
-                                {
-                                    id: sb5;
-                                    decimals: 2
-                                    minimumValue: 0
-                                    stepSize: 1
-                                    value: 1
-                                    enabled: true
-                                }
-
-                                ColorPicker{
-                                    text:"Change Z axis color"
-                                    titleBarValue: "Select color for Z axis"
-                                    onColorSelectedChanged: {
-
+                                        if(entityTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeColor(colorGenericMetadata.colorSelected, listModel.get(i).role, alphaGenericMetadata.value)
+                                        }
                                     }
                                 }
                             }
-                        }
-                    }
-                }
-           }
-            Rectangle
-            {
-             color:"transparent"
-             height:grid.recHeightRow2; width:grid.recWidthRow2
-             GroupBox
-             {
-                     title:"Generic Metadata"
-                     height:parent.height; width:parent.width
-                     ColumnLayout
-                     {
-                         ColumnLayout
-                         {
-                             Label{ text:"GMD select"}
-                             ComboBox
-                             {
-                                 currentIndex: 0
-                                 model: ListModel
-                                 {
-                                    // id: lstems
-                                     ListElement {text: "Right Foot";bodyRegion: "1";}
-                                     ListElement {text: "Left Foot";bodyRegion: "2";}
-                                     ListElement {text: "Right Ankle to Calf";bodyRegion: "3";}
-                                 }
-                                 width: 200
-                                 //onCurrentIndexChanged: contextMetaManager.setBodyRegion(currentIndex+1)
-                             }
-
-                             ColorPicker{
-                                 onColorSelectedChanged: {
-
-                                 }
-                             }
-                         }
-
-                         ColumnLayout
-                         {
-                             RowLayout{
-
-                                 Label{ text:"Point Size : " }
-                                 SpinBox
-                                 {
-                                     id: sb2;
-                                     decimals: 2
-                                     minimumValue: 0
-                                     stepSize: 1
-                                     value: 1
-                                     enabled: true
-                                 }
-
-                             }
-                             ColorPicker{
-                                 onColorSelectedChanged: {}
-                             }
-                         }
-                     }
-                }
-             }
-             Rectangle
-             {
-                color:"transparent"
-                height:grid.recHeightRow2; width:grid.recWidthRow2
-                GroupBox
-                {
-                    title:"Save/Load Configurations "
-                    height:parent.height; width:parent.width
-                    ColumnLayout
-                    {
-                        Button
-                        {
-                            id: save
-                            text:" Save Configuratons "
-                            onClicked:
+                            Label
                             {
+                                text:" Alpha: "
                             }
-                        }
-                        Button
-                        {
-                            id: load
-                            text:" Load Configuratons "
-                            onClicked:
+                            SpinBox
                             {
+                                id: alphaGenericMetadata;
+                                decimals: 2
+                                minimumValue: 0
+                                maximumValue: 1
+                                stepSize: 0.1
+                                value: 0.80
+                                enabled: true
+                                onValueChanged:{
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(entityTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeColor(colorGenericMetadata.colorSelected, listModel.get(i).role, alphaGenericMetadata.value)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
