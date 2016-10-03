@@ -2465,8 +2465,24 @@ namespace piper {
 							pCritical() << "Missing Right_arm_Flesh genericmetadata";
 						}
 						else{
-							double angle = flexion_angle;
+							flexion_angle = -flexion_angle;
+							std::vector<std::string> landmarkvec;
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
+							double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarmr_proximal", "forearmr_distal");
+							pInfo() << "Absolute angle" << angle1;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle1 + flexion_angle;
+
+							if (angle_limit > 160){
+								flexion_angle = 160 - angle1;
+							}
+							else if (angle_limit < 85){
+								flexion_angle = 85 - angle1;
+							}
+							double angle = flexion_angle;
+							pInfo() << "Flexion angle" << angle;
 							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
 							main_repo.RightElbowContourCL(angle, fem1, m_meta);
 
