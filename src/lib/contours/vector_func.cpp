@@ -30,6 +30,14 @@ namespace piper {
 		}
 
 
+		vectors::vectors(NodePtr p){
+
+			a[0] = p->getCoordX();
+			a[1] = p->getCoordY();
+			a[2] = p->getCoordZ();
+
+		}
+
 		vectors::vectors(Node* p){
 
 			a[0] = p->getCoordX();

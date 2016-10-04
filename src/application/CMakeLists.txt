@@ -35,7 +35,7 @@ set(HEADER_FILES
     module/iitd/LandmarksTable.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
-    module/contourDeformation/VtkSkeleton.h
+    module/contourDeformation/ContourGen.h
 	module/metaEditor/MetaEditor.h
 )
 
@@ -58,7 +58,7 @@ set(SOURCE_FILES
 	module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
-    module/contourDeformation/VtkSkeleton.cpp
+    module/contourDeformation/ContourGen.cpp
 	module/metaEditor/MetaEditor.cpp
 )
 
@@ -80,10 +80,12 @@ set(QML_FILES
     qml/Piper/DisplayFrameWindow.qml
     qml/Piper/DisplayGenericMetadataWindow.qml
     qml/Piper/DisplayLandmarkWindow.qml
+	qml/Piper/DisplayConfigurationsWindow.qml
+	qml/Piper/ColorPicker.qml
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/DisplayToolWindow.qml
     qml/Piper/EntityTreeBrowser.qml
-    qml/Piper/LandmarksTreeBrowser.qml
+    qml/Piper/LandmarkTreeBrowser.qml
     qml/Piper/OctaveScriptChooser.qml
     qml/Piper/qmldir
     module/check/Check.qml
@@ -136,11 +138,9 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
 	module/contourDeformation/contourDeformation.qml
-	module/contourDeformation/PersonalizeTab.qml
-	module/contourDeformation/ReposTab.qml
+	module/contourDeformation/PersonalizationWindow.qml
+	module/contourDeformation/RepositioningWindow.qml
 	module/metaEditor/metaEditor.qml
-	module/metaEditor/DisplayTab.qml
-	module/metaEditor/EditorTab.qml
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml

@@ -11,6 +11,7 @@ import Piper 1.0
 
 ColumnLayout
 {
+    id:root
     property int selectMode : SelectionMode.MultiSelection
     property int nbSelected : 0
     property var itemSelected : []
@@ -20,10 +21,16 @@ ColumnLayout
     property string defaultEntity : "" // entity that will be selected upon (re)loading the data if single selection is turned on (selectMode == SelectionMode.SingleSelection
     property string treeViewTitle : "Name"
     property alias treeView : treeView
+    property alias searchTree : searchTree
+    property alias selectionButtons : selectionButtons
     property alias treeModel : entityTreeModel
+    property bool anatomyDB:false
+
+
 
     RowLayout
     {
+        id : selectionButtons
         Layout.fillWidth: true
         visible: (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection) // make it visible only if it is possible to select more than one item
         Button
@@ -52,10 +59,14 @@ ColumnLayout
     AnatomicTreeModel {
         id: entityTreeModel
 
-        function  updateEntityList() 
+        function  updateEntityList(entities) {
         {
             var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
-            var entities = contextMetaManager.getEntityList();
+            var entities
+            if(!root.anatomyDB)
+                entities = contextMetaManager.getEntityList();
+            else
+                entities =  contextMetaManager.getAnatomyDBEntityList();
             qdataList = regions.concat(entities);
         } 
 

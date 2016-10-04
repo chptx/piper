@@ -59,6 +59,7 @@ set(HEADER_FILES
     contourCLbr.h
     contourCLj.h
     contourCL.h
+    apriorKnowledge.h
     VtkSelectionTools.h
 )
 
@@ -99,6 +100,7 @@ set(SOURCE_FILES
     contourCLbr.cpp
     contourCLj.cpp
     contourCL.cpp
+    apriorKnowledge.cpp
     VtkSelectionTools.cpp
 )
 

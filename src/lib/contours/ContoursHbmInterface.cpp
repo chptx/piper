@@ -17,7 +17,11 @@ namespace piper {
 			SId nid_content;
 			if (c_meta.hasLandmark(c_name))
 			{
+				std::cout << "yes it has landmark: " << c_name <<  std::endl;
 				VId idgroupe = c_meta.landmark(c_name).get_groupNode();
+				std::cout << "get_groupenode size: " << idgroupe.size() << std::endl;
+				std::cout << idgroupe.at(0);
+				std::cout << c_femodel.get<Node>(idgroupe.at(0))->getCoordX();
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 					nid_content.insert(c_femodel.getGroupNode(*it).get().begin(), c_femodel.getGroupNode(*it).get().end());
 			}
@@ -243,6 +247,20 @@ namespace piper {
 			return piku;
 		}
 
+		hbm::Coord ContoursHbmInterface::landmarkProjectionOnPlane(string landmarkname, FEModel fem, hbm::Metadata c_meta, std::vector<double> normal, std::vector<double> pointonplane){
+			
+			SId nid_content;
+			Coord projcoord;
+			nid_content = getLandmarkNodeids(fem, c_meta, landmarkname);
+			projcoord = fem.get<Node>(*nid_content.begin())->get();
+			std::vector<double> testpoint;
+			testpoint.push_back(projcoord[0]);
+			testpoint.push_back(projcoord[1]);
+			testpoint.push_back(projcoord[2]);
+			projcoord = sptrans.pointProjectionOnPlane(normal,testpoint,pointonplane);
+			std::cout << std::endl << "proj coord " << projcoord[0] << " " << projcoord[1] << " " << projcoord[2];
+			return projcoord;
 
+		}
 	}
 }

@@ -155,7 +155,13 @@ public:
     /// @return a string representation of the target type
     static std::string type() {return "Landmark";}
 
-    ValueType const& value() const {return m_value;}
+///iitd
+//    Coord const& value() const {return m_value;}
+//    void setValue(Coord const& value) {m_value=value;}
+//	Coord getCoord() { return m_value; }
+///iitd
+
+	ValueType const& value() const {return m_value;}
     void setValue(ValueType const& value);
 
     MaskType mask() const;

@@ -167,6 +167,7 @@ ScrollView {
                                 onClicked:
                                 {
                                     myIitd.setReposMap(checked)
+									console.log("set repos map" + checked)
                                 }
                             }
                             RowLayout{

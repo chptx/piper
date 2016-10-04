@@ -1,0 +1,100 @@
+/*! \page modulePhysPosiInter Physics-based Interactive Positioning Module
+
+This module implements a lightweight physics simulation which enables the user to interactively position the Human Body Model.
+
+- \b Parameters: voxelSize, voxelCoarsening, affine density
+- \b Metadata: 
+  - Required: bones entities and a set of skin entities
+  - Optional: any joint, contact or landmark
+    - FMA landmarks
+- \b Target Input
+  - any user defined target (fixed bone, joint, frame to frame, landmark), see also \ref secFrameworkTarget
+- \b Target Output
+  - the current user defined targets
+  - all bones inertia frame position (world frame to inertia frame targets)
+  - all landmarks position
+
+
+\section secModulePhysPosiInterMetadata Metadata
+
+- The bones entities (as defined in \ref pageAppendixEntity) 
+- The \b landmarks can be used to position the HBM with the \ref secPhysPosiInterLandmark and are used to \ref secModulePhysPosiInterTarget
+
+\section secModulePhysPosiInterParam Parameters
+
+- <b>voxel size</b>: the input hbm geometry is rasterized in a 3d grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
+- <b>voxel coarsening</b>: after the rasterization, various computations can be run on a coarser grid to speed up even ore the module loading. A value of n means 2^n times less voxels, so 1 means no coarsening.
+- <b>affine density</b>: this parameter controls the density of \e affine (deformable) degrees of freedom in the flesh. For this Interactive module it can be kept to 0.
+
+These parameters let degrade the precision of the deformation field, which is of first interest in this module, in favor of loading time and interactivity.
+
+\section secModulePhysPosiInterGUI GUI
+
+This module GUI is composed of a \ref display3DContext and several toolbox windows.
+
+\image html modulePhysPosi_3dView.png "Multiple 3d views, bone frames are displayed"
+\image latex modulePhysPosi_3dView.png "Multiple 3d views, bone frames are displayed" width=0.8\textwidth
+
+\subsection secPhysPosiInterControl Interactive positioning
+
+The positioning process can be started, stopped and reset. The \e Deformation button sends you directly to the \ref modulePhysPosiDeform with the following sequence:
+-# the current user-defined targets are saved to the application target list
+-# the \ref modulePhysPosiDeform is started
+-# the previously saved targets are loaded in the Deformation module
+\image html modulePhysPosi_simulationController.png "Positioning controller"
+\image latex modulePhysPosi_simulationController.png "Positioning controller" width=0.25\textwidth
+
+A set of controllers allow the user to drive the positioning process, they are described in the following sections.
+
+\subsection secPhysPosiInterBone Fixed bone controller
+
+The bones which remains fixed during the positioning can be selected, at least one bone should be fixed, if not your model is likely to "fly around". 
+\image html modulePhysPosi_fixedBonesController.png "Fixed bones"
+\image latex modulePhysPosi_fixedBonesController.png "Fixed bones" width=0.25\textwidth
+
+\subsection secPhysPosiInterLandmark Landmark controller
+
+\subsection secPhysPosiInterJoint Joint controller
+
+The cinematic joints defined in the HBM can be controlled (according to their degrees of freedom)
+\image html modulePhysPosi_jointController.png "Joint controller"
+\image latex modulePhysPosi_jointController.png "Joint controller" width=0.25\textwidth
+
+\subsection secPhysPosiInterFrame Frame to frame controller
+
+Any pair of frames can be selected and the translation or rotation from the first (left) frame \e to the second (right) frame can be controlled. The available frames are:
+- the bone inertia frames (automatically created), prefixed by \c B_
+- the anatomical frames defined by landmarks (automatically created when landmarks are defined on the ), prefixed by \c A_
+- the world origin frame, prefixed by \c W_
+\warning Either all or none rotation parameters can be controlled.
+
+\image html modulePhysPosi_frameController.png "Frame to frame controller"
+\image latex modulePhysPosi_frameController.png "Frame to frame controller" width=0.25\textwidth
+
+\section secModulePhysPosiInterTarget Output Targets
+
+The current user defined targets can be saved in the application target list.
+\image html modulePhysPosi_targetController.png "Target"
+\image latex modulePhysPosi_targetController.png "Target" width=0.25\textwidth
+
+\subsection secModulePhysPosiInterDisplay Display
+
+The display toolbox enables to show/hide (and even draw in wireframe) several items:
+
+- the skin envelop of the model in semi translucent pink if the skin entity has been defined in metadata \ref secFrameworkMetadataEntity.
+- the bones geometry in white (for bones \ref secFrameworkMetadataEntity defined in PIPER model)
+- environment objects
+- landmarks, joints frames, anatomical and bone inertia frames, world attached frames
+- contact violation as yellow lines
+
+\image html modulePhysPosi_3dViewControl.png "Visualization controller"
+\image latex modulePhysPosi_3dViewControl.png "Visualization controller" width=0.25\textwidth
+
+\section secModulePhysPosiInterHowTo How to...
+
+\subsection secModulePhysPosiInterHowToRRelativeFixBones How to fix one bone with respect to an other one
+- If there is a robotic joint defined between the two bones, you can add a <em>joint controller</em> which constraints the relative bones position to stay the same
+- In the general case you can add a <em>frame controller</em> between both bones (either 3 rotations, or 3 translations or both) to achieve it
+
+
+*/

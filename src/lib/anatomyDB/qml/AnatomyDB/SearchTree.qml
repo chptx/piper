@@ -38,6 +38,8 @@ Item {
     property var indexList: []
     property int currentSearchIndex: 0
 
+    property string searchText : ""
+
     signal gotoCurrent()
 
     onTreeModelChanged:{
@@ -207,6 +209,7 @@ Item {
             placeholderText: qsTr("Search field")
 
             onTextChanged: {
+                searchTree.searchText = this.text
                 listSuggest.positionViewAtBeginning()
                 if(search.focus) indexList = getMatchesModelTree(this.text,synSearch.checked)
 //                console.log(indexList.length, " indexes for ", text)

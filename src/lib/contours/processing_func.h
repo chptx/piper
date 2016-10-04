@@ -35,7 +35,7 @@ namespace piper {
 
 			hbm::NodePtr diff_PointOnCubicBezier(std::vector<hbm::NodePtr> spline_nodess, float t, int k);
 
-			void perform_rotation(hbm::Node* p, double theta, vectors A, vectors B);
+			hbm::NodePtr perform_rotation(hbm::NodePtr p, double theta, vectors A, vectors B);
 
 			std::set<hbm::Id> getnodesbypart(const hbm::Entity& entity, std::set<hbm::Id> sidnodes, hbm::FEModel const& fem);
 	
@@ -61,11 +61,13 @@ namespace piper {
 
 			void rotate_points1(std::vector<hbm::NodePtr>* selectedPoints, double theta, vectors A, vectors B);
 
-            void rotate_points(std::vector<hbm::NodePtr> *selectedPoints, double theta, vectors A, vectors B);
+			std::vector<hbm::NodePtr> rotate_points(std::vector<hbm::NodePtr> selectedPoints, double theta, vectors A, vectors B);
 
 			vectors circumcentre(vectors A, vectors B);
 
-            void rotate_this_contour(std::vector<hbm::NodePtr>* v, double theta, vectors A, vectors B);
+			std::vector<hbm::NodePtr> rotate_this_contour(std::vector<hbm::NodePtr>* v, double theta, vectors A, vectors B);
+
+			std::vector<hbm::NodePtr> translateContour(std::vector<hbm::NodePtr>* v, double amt, vectors A);
 
 			void rotate_contours(std::vector<std::vector<hbm::NodePtr>>::iterator FIRST, std::vector<std::vector<hbm::NodePtr>>::iterator LAST, double theta, vectors A, vectors B);
 
@@ -87,6 +89,9 @@ namespace piper {
 			*/
 			void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
 			void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::NodePtr> all_bones);
+
+			void write_delaunay_input_file_contourCL(std::string filename, bool k_file, bool modify, std::vector<hbm::Contour*>, std::vector<hbm::Node> all_bones);
+
 
 			void delaunayTetGen(std::string fileName);
 
@@ -113,9 +118,11 @@ namespace piper {
 
 			Eigen::MatrixXd Control_pts_bezier(std::vector<hbm::NodePtr> bezier_vector_pts);
 
-			Eigen::MatrixXd Control_pts_bezier1(std::vector<hbm::Node*> bezier_vector_pts);
+			Eigen::MatrixXd Control_pts_bezier1(std::vector<hbm::NodePtr> bezier_vector_pts);
 
 			std::vector<double> getAbcdOfContourPlane(hbm::Contour);
+
+			bool pointOnSameSideOfPlane(std::vector<double> abcd, Eigen::MatrixXd refrence_point, Eigen::MatrixXd test_point);
 
 			double tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
 
@@ -138,6 +145,12 @@ namespace piper {
 			* @return u value of the plane having A,B,C,D as given in the parameter 
 			*/
 			double uOfContour(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
+
+
+			hbm::NodePtr perform_translation(hbm::NodePtr p, double amt, vectors n);
+
+			//part translation
+			std::vector<hbm::NodePtr> translate_points(std::vector<hbm::NodePtr> v, vectors direction, double dist);
 
 		};
 	}

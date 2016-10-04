@@ -36,18 +36,32 @@ namespace piper {
 			//TABLES ---
 			QList<QString> getEntityList();
 			QList<QString> getLandmarkList();
+			QList<QString> getLandmarkTypeList();
+			QList<QString> getAnatomyDBLandmarksList();
+			QString getAnatomyDBDescription(QString);			
 			QList<int> getFrameList();
+			QList<QString> getJointList();
+			QList<QString> getJointEntity1List();
+			QList<QString> getJointEntity2List();
+			QList<QString> getJointEntity1FrameList();
+			QList<QString> getJointEntity2FrameList();
             QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
 			QList<QString> getGenericMetadataList();
+			QList<QString> getTargetList();
+			QList<QString> getTargetTypeList();
+
+			QList<QString> getAnatomyDBEntityList();
 
 			//DISPLAY ---
 			void entityDisplay(int visible, QString name);
 			void genericMetadataDisplay(int visible, QString name);
             void landmarkDisplay(bool visible, QString name, bool visualizeAsPoints);
 			void frameDisplay(int visible, int frameNo);
+			void jointDisplay(int visible, QString name);
 			void contourBodyRegionDisplay(int visible, int bodyRegion);
 			void contourDisplay(int visible, int bodyRegion, int contourNo);
 			void contourPointDisplay(int visible, int bodyRegion, int contourNo, int point_no);
+			void targetDisplay(int visible, QString name, QString type);
 
             // sets the same opacity to all actors that are registered under the display mode FULL_MESH
             void setFullModelOpacity(float value);
@@ -58,6 +72,10 @@ namespace piper {
             // Sets a given display mode as active of inactive
             // DISPLAY_MODE: { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
             void setDisplayModeActive(unsigned int displayMode, bool active = true);
+
+			//DISPLAY CONFIGS ---
+			void changeColor(QString color, QString name, float alpha = 0.8);
+			void changeRadius(QString name, float radius);
 
 		protected:
 			void openContour(std::string const& modelFile);
@@ -80,6 +98,11 @@ namespace piper {
 			std::vector<piper::hbm::Contour*> vec_circle_cont;
 			std::vector<piper::hbm::Contour*> vec_spline_cont;
 			std::vector<piper::hbm::Contour*> vec_poly_cont;
+
+			//HEX to RGB colorConverter
+			float HexadecimalToDecimal(std::string hex);
+			std::vector<float> HexadecimalToRGB(std::string hex);
+
 	};
 
 

@@ -34,7 +34,7 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-	enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 5, GEBOD = 6, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -306,6 +306,7 @@ namespace piper {
         /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
         /// If no actor is specified, deselects all actors.</param>
         void SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append);
+
         
         /// <summary>
         /// Selects all active actors, i.e. only those that are being rendered.
@@ -351,6 +352,11 @@ namespace piper {
         /// Removes all selection boxes from the scene.
         /// </summary>
         void ClearSelectionBoxes();
+
+        /// <summary>
+        /// Returns the list of the selected actors
+        /// </summary>
+        Q_INVOKABLE std ::vector < std::string > GetSelectedActorNames();
         
         /// <summary>
         /// Turns visualization of selection boxes on or off. Also changes the starting visibility of any boxes added in the future to the specified value.
@@ -801,6 +807,7 @@ namespace piper {
 	signals:
         void frameBufferChanged();
         void optionVisualizeBoxesChanged();
+        void actorSelectDeselect();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;

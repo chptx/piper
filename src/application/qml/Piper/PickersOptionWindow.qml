@@ -104,7 +104,7 @@ ModuleToolWindow
                         Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                         Layout.row: 1
                         Layout.column: 1
-                        iconSource: "qrc:///module/metaEditor/icon/picker-entity.png"
+                        iconSource: "qrc:///icon/picker-entity.png"
                         tooltip: "Entity Picker"
                         checkable: true
                         onClicked:
@@ -125,7 +125,7 @@ ModuleToolWindow
                         Layout.column : 2
                         tooltip: "Node Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/picker-node.png"
+                        iconSource: "qrc:///icon/picker-node.png"
                         onClicked:
                         {
                             if (checked)
@@ -144,7 +144,7 @@ ModuleToolWindow
                         Layout.column : 3
                         tooltip: "Element Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/picker-element.png"
+                        iconSource: "qrc:///icon/picker-element.png"
                         onClicked:
                         {
                             if (checked)
@@ -161,7 +161,7 @@ ModuleToolWindow
                         Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                         Layout.row: 1
                         Layout.column : 4
-                        iconSource: "qrc:///module/metaEditor/icon/picker-landmark.png"
+                        iconSource: "qrc:///icon/picker-landmark.png"
                         tooltip : "Landmark picker"
                         checkable : true
                         onClicked :
@@ -180,7 +180,7 @@ ModuleToolWindow
                         Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                         Layout.row: 1
                         Layout.column: 5
-                        iconSource: "qrc:///module/metaEditor/icon/picker-entity.png"
+                        iconSource: "qrc:///icon/picker-frame.png"
                         tooltip: "Frame Picker"
                         checkable: true
                         onClicked:
@@ -201,7 +201,7 @@ ModuleToolWindow
                         Layout.column : 3
                         tooltip: "Rubberband Element Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                        iconSource: "qrc:///icon/rubberband-element.png"
                         onClicked:
                         {
                             if (checked)
@@ -220,7 +220,7 @@ ModuleToolWindow
                         Layout.column : 2
                         tooltip: "Box Node Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                        iconSource: "qrc:///icon/box-node.png"
                         onClicked:
                         {
                             if (checked)
@@ -240,7 +240,7 @@ ModuleToolWindow
                         Layout.column : 3
                         tooltip: "Box Element Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                        iconSource: "qrc:///icon/box-element.png"
                         onClicked:
                         {
                             if (checked)

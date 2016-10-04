@@ -29,6 +29,8 @@
 #include "Contour.h"
 #include "AnthropoMetadata.h"
 #include "contourCL.h"
+#include "Group.h"
+#include "apriorKnowledge.h"
 
 namespace piper {
 namespace hbm {
@@ -154,6 +156,7 @@ public:
 	HBM_contours m_hbm_contours;
 	contour_detail cont_det;
 	ContourCL ctrl_line;
+	ApriorKnowledge apriorinfo;
 	std::map<Id, ModCoord> map_mod_coord;
 	std::set<Id> setids;
 	bool m_state;  // True => modified coordinates in fem and original coordinates in modcoord
@@ -204,6 +207,7 @@ private:
 	ContactCont m_contacts;
 	HbmParameterCont m_hbmparameters;
     GenericMetadataCont m_genmetadatas;
+	
     Anthropometry m_anthropometry;
 };
 

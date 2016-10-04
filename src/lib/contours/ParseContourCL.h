@@ -12,6 +12,7 @@
 #endif
 #include "hbm/HumanBodyModel.h"
 #include "ContoursHbmInterface.h"
+#include"processing_func.h"
 #include "hbm/contourCLj.h"
 #include "hbm/contourCLbr.h"
 #include "hbm/contourCL.h" 
@@ -32,6 +33,8 @@ namespace piper {
                 ParseContourCL();
                 ~ParseContourCL();
 
+				ProcessingFunc process_func;
+
                 bool readSkeletonXml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 
 				bool skeleParse(tinyxml2::XMLElement*, hbm::ContourCLj*, hbm::Metadata& c_meta);
@@ -40,7 +43,7 @@ namespace piper {
 
 				bool readContourCLxml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 
-				bool populateInfo(tinyxml2::XMLElement*, hbm::Metadata& c_meta, hbm::ContourCLj* );
+				bool populateInfo(tinyxml2::XMLElement*, hbm::Metadata& c_meta, hbm::FEModel& c_fem, hbm::ContourCLj*);
 
 
 		};

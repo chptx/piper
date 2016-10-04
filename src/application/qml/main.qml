@@ -483,18 +483,6 @@ ApplicationWindow {
             }
         }
          Action {
-            id: iitModuleAction
-            checkable: true
-            text: qsTr("IITD Module")
-            tooltip: qsTr("IITD Module")
-            iconSource: "qrc:///icon/module_iitd.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/iitd/iitd.qml");
-            }
-        }
-         Action {
             id: bodysectionModuleAction
             checkable: true
             text: qsTr("Body Section")
@@ -715,12 +703,6 @@ ApplicationWindow {
                     Button {
                         id: scalingparameterButton
                         action: scalingParameterAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        id: iitModuleButton
-                        action: iitModuleAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
