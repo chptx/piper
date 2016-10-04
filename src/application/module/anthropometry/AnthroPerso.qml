@@ -48,44 +48,12 @@ Item
                 id: paramBox
                 GridLayout 
                 {
-                    rows: 4
+                    rows: 2
                     columns: 3
                     anchors.fill: parent
                     RowLayout 
                     { 
                         Layout.row: 0
-                        Label 
-                        {
-                            id: resultDirLabel
-                            Layout.column: 0
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignRight
-                            text: "Result Dir :"
-                        }
-                        TextField 
-                        {
-                            Layout.column: 1
-                            id: resultDirText
-                            width: 600
-                            placeholderText: qsTr("Select result folder")
-                            readOnly: true
-                            Component.onCompleted: 
-                            {
-                               selectResultDir.folder = rootPath+"/../share/octave/anthropoPerso/result"
-                               resultDirText.text = selectResultDir.folder
-                            }
-                        }
-                        Button 
-                        {
-                            Layout.column: 2
-                            tooltip: qsTr("Select sample folder")
-                            iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectResultDir.open()
-                        }
-                    }
-                    RowLayout 
-                    { 
-                        Layout.row: 1
                         Label 
                         {
                             id: sampleDirLabel
@@ -98,26 +66,24 @@ Item
                         {
                             Layout.column: 1
                             id: sampleDirText
-                            width: 600
                             placeholderText: qsTr("Select sample folder")
-                            readOnly: true
                             Component.onCompleted: 
                             {
                                selectSampleDir.folder = rootPath+"/../share/octave/anthropoPerso/result/sample"
-                               sampleDirText.text = selectSampleDir.folder
+                               //sampleDirText.text = selectSampleDir.folder
                             }
                         }
                         Button 
                         {
                             Layout.column: 2
-                            tooltip: qsTr("Select database file")
+                            tooltip: qsTr("Select sample folder")
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectSampleDir.open()
                         }
                     }
                     RowLayout 
                     {
-                        Layout.row: 2
+                        Layout.row: 1
                         Label 
                         {
                             Layout.column: 0
@@ -129,21 +95,19 @@ Item
                         {
                             Layout.column: 1
                             id: regressDirText
-                            width: 600
                             placeholderText: qsTr("Select regression folder")
-                            readOnly: true
                             Component.onCompleted: 
                             {
-                               selectRegressDir.folder = rootPath+"/../share/octave/anthropoPerso/result/regression"
-                               regressDirText.text = selectRegressDir.folder
+                               selectRegressDirFileDialog.folder = rootPath+"/../share/octave/anthropoPerso/result/regression"
+                               //regressDirText.text = selectRegressDir.folder
                             }
                         }
                         Button 
                         {
                             Layout.column: 2
-                            tooltip: qsTr("Select database file")
+                            tooltip: qsTr("Select database folder")
                             iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectRegressDir.open()
+                            onClicked: selectRegressDirFileDialog.open()
                         }                           
                     }
                 }
@@ -168,7 +132,7 @@ Item
                 ComboBox
                 {
                     id: nbBinsCombo
-                    currentIndex: 0
+                    currentIndex: -10
                     model: [1,2,3]
                     anchors.left: nbBinsLabel.right
                     anchors.leftMargin: 10
@@ -318,23 +282,23 @@ Item
                             id: anthroDataCombo
                             Layout.column: 1
                             Layout.fillWidth: true
-                            currentIndex: 0
+                            currentIndex: -10
                             model: ["ANSUR"]
-                            Component.onCompleted:
+                            /*Component.onCompleted:
                             {
                                 if(currentIndex ==0)
                                 {
                                     predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
                                     measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
                                 }
-                            }
+                            }*/
                             onCurrentIndexChanged:
                             {
-                                //if(currentIndex ==0)
-                                //{
-                                //    predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
-                                //    measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
-                                //}
+                                if(currentIndex ==0)
+                                {
+                                    predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
+                                    measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
+                                }
                             }
                         }
                     }
@@ -362,8 +326,6 @@ Item
                         {
                             title: "Measure of Interest"   
                             Layout.column: 1
-
-                            //AnthropometryTreeBrowser
                             EntityTreeBrowser
                             {
                                 id: measureOfInterestTree
@@ -377,30 +339,102 @@ Item
                     }
                     RowLayout
                     {
+                        Layout.row: 2
+
+                        ExclusiveGroup { id: tabPositionGroup }
+                        RadioButton 
+                        {
+                            id: generateNewRegFile
+                            text: "Generate new regression file"
+                            exclusiveGroup: tabPositionGroup
+                            onClicked:
+                            {
+                                generateNewRegFileLabel.visible= true
+                                generateNewRegFileTextfield.visible= true
+                                generateNewRegFileButton.visible= true
+                                selectExistingRegFileLabel.visible= false
+                                selectExistingRegFileTextfield.visible= false
+                                selectExistingRegFileButton.visible= false
+                            }
+                        }
+                        RadioButton 
+                        {
+                            id: openExistingRegFile
+                            text: "Load existing regression file"
+                            exclusiveGroup: tabPositionGroup
+                            onClicked:
+                            {
+                                generateNewRegFileLabel.visible= false
+                                generateNewRegFileTextfield.visible= false
+                                generateNewRegFileButton.visible= false
+                                selectExistingRegFileLabel.visible= true
+                                selectExistingRegFileTextfield.visible= true
+                                selectExistingRegFileButton.visible= true
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
                         Layout.row: 3
                         Label 
                         {
+                            id: generateNewRegFileLabel
                             Layout.column: 0
                             Layout.alignment: Qt.AlignRight
-                            text: "Regression mat file:"
+                            text: "Regression mat filename:"
+                            visible: false
                         }
                         TextField 
                         {
+                            id: generateNewRegFileTextfield
                             Layout.column: 1
-                            id: regressionMatFileText
                             Layout.fillWidth: true
-                            width: 600
-                            placeholderText: qsTr("Define regression mat file")
+                            placeholderText: qsTr("Regression mat filename")
+                            visible: false
+                           
+                        }
+                        Button
+                        {            
+                            id: generateNewRegFileButton
+                            tooltip: qsTr("Generate")
+                            text: "Generate Regression"
+                            onClicked: sendInputDataToCpp()    
+                            visible: false         
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 4
+                        Label 
+                        {
+                            id: selectExistingRegFileLabel
+                            Layout.column: 0
+                            Layout.alignment: Qt.AlignRight
+                            text: "Select existing regression file:"
+                            visible: false
+                        }
+                        TextField 
+                        {
+                            id: selectExistingRegFileTextfield
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            placeholderText: qsTr("Select existing regression file")
                             readOnly: true
+                            Component.onCompleted: 
+                            {
+                                selectRegressFileFiledialog.folder = rootPath+"/../share/octave/anthropoPerso/result/regression"
+                            }
+                            visible: false
                         }
                         Button 
                         {
-                            id: regressionDirButton
+                            id: selectExistingRegFileButton
                             Layout.column: 2
-                            tooltip: qsTr("Select regression mat file")
+                            tooltip: qsTr("Select existing regression file")
                             iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectRegressionMatFile.open()
-                        }  
+                            onClicked: selectRegressFileFiledialog.open()
+                            visible: false
+                        }
                     }
                 }
             }
@@ -410,7 +444,6 @@ Item
                 title: "Set predictors"
                 Layout.column: 2
                 visible: false
-                
                 GridLayout
                 {
                     rows:2
@@ -423,7 +456,7 @@ Item
                         Label
                         {
                             id: nbSamplesFixedValueLabel
-                            text: "Size of samples :"
+                            text: "Number of samples :"
                             Layout.column: 0
                         }
                         Slider 
@@ -433,7 +466,7 @@ Item
                             stepSize: 1.0
                             Layout.fillWidth: true
                             Layout.column: 1
-                            value: 100
+                            value: 1
                         }
                         Label 
                         {
@@ -448,7 +481,6 @@ Item
                         Layout.row:1
                         anchors.top: rectNbSampleFixed.bottom
                         anchors.topMargin: 10
-
                         Grid 
                         {
                             id: repeaterGrid
@@ -475,7 +507,7 @@ Item
                                     {
                                         placeholderText: qsTr("Predictor input value")
                                         readOnly: false
-                                        inputMask : qsTr("999")
+                                        inputMask : qsTr("9999")
                                         anchors.left: labRepeat.right
                                         anchors.leftMargin: 20
                                         anchors.right: rectRepeatFixed.right
@@ -484,9 +516,7 @@ Item
                                 }
                             }
                         }
-                    }
-                
-            
+                    }            
                 }
                 GridLayout
                 {
@@ -519,16 +549,16 @@ Item
                         {
                             id: nbSamplesSampledLabel 
                             Layout.column: 2
-                            text: "Size of samples :"
+                            text: "Number of samples :"
                         }
                         Slider 
                         {
                             id: nbSamplesSampledValueSlider  
                             Layout.column: 3
                             Layout.fillWidth: true
-                            maximumValue: 1000
-                            stepSize: 2.0
-                            value: 100
+                            maximumValue: 0
+                            stepSize: 1.0
+                            value: 0
                             updateValueWhileDragging : true
                         }
                         Label 
@@ -546,24 +576,28 @@ Item
                             id: sampleInRefPopMatFileLabel
                             Layout.column: 0
                             Layout.alignment: Qt.AlignRight
-                            text: "Sample input reference population mat file :"
+                            text: "Select existing regression file:"
                         }
                         TextField 
                         {
-                            Layout.column: 1
                             id: sampleInRefPopMatFileText
+                            Layout.column: 1
                             Layout.fillWidth: true
-                            placeholderText: qsTr("Sample input reference population mat file")
+                            placeholderText: qsTr("Select existing regression file")
                             readOnly: true
+                            Component.onCompleted: 
+                            {
+                                sampleInRefPopMatFileLabelFileDialog.folder = rootPath+"/../share/octave/anthropoPerso/result/regression"
+                            }
                         }
                         Button 
                         {
                             id: sampleInRefPopMatFileButton
                             Layout.column: 2
-                            tooltip: qsTr("Select database file")
+                            tooltip: qsTr("Select existing regression file")
                             iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectSampleInRefPopMatFile.open()
-                        } 
+                            onClicked: sampleInRefPopMatFileLabelFileDialog.open()
+                        }
                     }
                 }
             }
@@ -594,7 +628,7 @@ Item
                             id: sampleTypeCombo
                             Layout.column: 1
                             currentIndex: -10
-                            model: [ "MeanOnly", "SampledOutput", "MeanOnly/SampledOutput" ]
+                            model: [ "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
                             onCurrentIndexChanged:
                             {
                                 if( currentIndex == 0)
@@ -633,17 +667,8 @@ Item
                             id: meanOnlyFileText
                             Layout.column: 1
                             Layout.fillWidth: true
-                            placeholderText: qsTr("Select meanOnly file")
-                            readOnly: true
+                            placeholderText: qsTr("Set meanOnly file name")
                         }
-                        Button 
-                        {
-                            id: meanOnlyFileButton
-                            Layout.column: 2
-                            tooltip: qsTr("Select sampledOut file")
-                            iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectMeanOnlyFile.open()
-                        }  
                     }
                     RowLayout
                     {
@@ -662,17 +687,8 @@ Item
                         {
                             id: sampledOutputFileText
                             Layout.column: 1
-                            placeholderText: qsTr("Select sampledOutput file")
-                            readOnly: true
+                            placeholderText: qsTr("Set sampledOutput file name")
                         }
-                        Button 
-                        {
-                            id: sampledOutputFileButton
-                            Layout.column: 2
-                            tooltip: qsTr("Select sampledOutput file")
-                            iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectSampledOutputFile.open()
-                        }  
                     }
                     RowLayout
                     {
@@ -749,99 +765,59 @@ Item
             }
         }
     }
-        FileDialog 
+    FileDialog 
+    {
+        id: selectSampleDir
+        title: qsTr("Set sample directory...")
+        selectFolder: true
+        onAccepted: 
         {
-            id: selectResultDir
-            title: qsTr("Set result directory...")
-            selectFolder: true
-            onAccepted: 
-            {
-                resultDirText.text = selectResultDir.fileUrl
-            }
+            sampleDirText.text = selectSampleDir.fileUrl
         }
-       
-        FileDialog 
+    }
+    FileDialog 
+    {
+        id: selectRegressDirFileDialog
+        title: qsTr("Set regression directory...")
+        selectFolder: true
+        onAccepted: 
         {
-            id: selectSampleDir
-            title: qsTr("Set sample directory...")
-            selectFolder: true
-            onAccepted: 
-            {
-                sampleDirText.text = selectSampleDir.fileUrl
-            }
+            regressDirText.text = selectRegressDirFileDialog.fileUrl
         }
-        FileDialog 
+    }      
+    FileDialog 
+    {
+        id: selectRegressFileFiledialog
+        title: qsTr("Select existing regression file")
+        onAccepted: 
         {
-            id: selectRegressDir
-            title: qsTr("Set regression directory...")
-            selectFolder: true
-            onAccepted: 
-            {
-                regressDirText.text = selectRegressDir.fileUrl
-            }
-        }  
-        FileDialog 
-        {
-            id: selectMeanOnlyFile
-            title: qsTr("Select meanOnly file...")
-            selectExisting: false
-            onAccepted: 
-            {
-                meanOnlyFileText.text = selectMeanOnlyFile.fileUrl
-            }
-        }  
-       
-        FileDialog 
-        {
-            id: selectSampledOutputFile
-            title: qsTr("Select sampledOutput file...")
-            selectExisting: false
-            onAccepted: 
-            {
-                sampledOutputFileText.text = selectSampledOutputFile.fileUrl
-            }
-        } 
-        FileDialog 
-        {
-            id: selectRegressionMatFile
-            title: qsTr("Select regression mat file...")
-            selectExisting: false
-            onAccepted: 
-            {
-                regressionMatFileText.text = selectRegressionMatFile.fileUrl
-            }
+            selectExistingRegFileTextfield.text = selectRegressFileFiledialog.fileUrl
         }
-        FileDialog 
+    } 
+    FileDialog 
+    {
+        id: sampleInRefPopMatFileLabelFileDialog
+        title: qsTr("Select existing regression file")
+        onAccepted: 
         {
-            id: selectSampleInRefPopMatFile
-            title: qsTr("Select sample input reference population mat file...")
-            selectExisting: false
-            onAccepted: 
-            {
-                sampleInRefPopMatFileText.text = selectSampleInRefPopMatFile.fileUrl
-            }
+            sampleInRefPopMatFileText.text = sampleInRefPopMatFileLabelFileDialog.fileUrl
         }
-    
-
+    } 
     property variant userInputArray: [[]]
     property var ansurDataBasePath: "" 
+
 
     //Return an array to c++ with all the input setled in the GUI by the user
     //With the proper format to be easy to port to octave script
     function sendInputDataToCpp() 
     {    
         var nbLines = 0;
-        //tells us how many criterias are defined by user
 
-        userInputArray[nbLines++] =  "Parameter,"+"CodeDir," +rootPath+ "/../share/octave/anthropoPerso/script/"
+        userInputArray[nbLines++] =  "Parameter,"+"CodeDir," +rootPath+ "/../share/octave/anthropoPerso/script"
 
-        if(anthroDataCombo.currentIndex == 0 && anthroDataCombo.currentIndex != -10)
-            userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir," +rootPath+ "/../share/octave/anthropoPerso/dataBase/ANSUR/"
-        
-        //If the input are defined in the GUI, stock them in the array
-        if(resultDirText.text != "")
-            userInputArray[nbLines++] = "Parameter,ResultsDir,"+resultDirText.text;
-        
+        //if(anthroDataCombo.currentIndex == 0 && anthroDataCombo.currentIndex != -10)
+            userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir," +rootPath+ "/../share/octave/anthropoPerso/dataBase"
+                
         if(regressDirText.text != "")
             userInputArray[nbLines++] = "Parameter,RegressionDir,"+regressDirText.text;
 
@@ -849,14 +825,21 @@ Item
             userInputArray[nbLines++] = "Parameter,SampleDir,"+sampleDirText.text;
 
         if(anthroDataCombo.currentIndex != -10)
-            userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText
+            userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText+",,,,,,,,,"
 
         //Get list of selected predictors
+        selectedPredictorItemsArray = predictorList.getSelectedItems()
+        selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
+
+        //Get list of selected measures of interest
+        selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
+        selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
+
         if(selectedPredictorItemsList.length != 0)
         {
             for(var i=0; i<selectedPredictorItemsList.length; ++i)
             {
-                userInputArray[nbLines++] = "RegressionInformation,Predictor,"+selectedPredictorItemsList[i]+","
+                userInputArray[nbLines++] = "RegressionInformation,Predictor,"+selectedPredictorItemsList[i]+",,,,,,,,,"
             }
         }
         
@@ -865,14 +848,19 @@ Item
         {
             for(var i=0; i<selectedMoiItemsList.length; ++i)
             {
-                userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+","
+                userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+",,,,,,,,,"
             }
         } 
 
-        if(regressionMatFileText.text != "")
-            userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+regressionMatFileText.text
+        if(generateNewRegFileTextfield.text != "" && selectExistingRegFileTextfield.text == "")
+            userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+generateNewRegFileTextfield.text+".mat,,,,,,,,,"
+
+        else if(selectExistingRegFileTextfield.text != "" && generateNewRegFileTextfield.text == "")
+            userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+ basename(selectExistingRegFileTextfield.text)+",,,,,,,,,"
+
         
-        userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
+        if(nbBinsCombo.currentIndex != -10)
+            userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
 
         //Dealing with the criterias in one line
         for(var i=0; i<rectNbBinsRepeat.count; ++i)
@@ -882,50 +870,52 @@ Item
 
             if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex != -10)
             {
-                subString += "Gender,"+(rectNbBinsRepeat.itemAt(i).children[3].currentIndex+1)+","
+                subString += ",criteria,GENDER,value,"+(rectNbBinsRepeat.itemAt(i).children[3].currentIndex+1)
                 nbCriterias++
             }
                   
             if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex != -10)
             {
                 if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Hispanic")
-                    subString += "Race,H,"
+                    subString += ",criteria,RACE,value,H"
 
                 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Black")
-                    subString += "Race,B,"
+                    subString += ",criteria,RACE,value,B"
                 
                 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "White")
-                    subString += "Race,W,"
+                    subString += ",criteria,RACE,value,W"
 
                 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Other")
-                    subString += "Race,O,"
+                    subString += ",criteria,RACE,value,O"
 
                 nbCriterias++
             }
             //Add age criterias to substring
             if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex != -10)
             {
-                    subString += "Age,"+rectNbBinsRepeat.itemAt(i).children[7].currentText+","
+                    subString += ",criteria,AGE,value,"+rectNbBinsRepeat.itemAt(i).children[7].currentText
                     nbCriterias++
             }
-             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+","+subString
+             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString
         }        
         
         if(sampleTypeCombo.currentIndex != -10)
         {
-            userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+'"'+sampleTypeCombo.currentText+'"'
             if(sampleTypeCombo.currentIndex == 0 && meanOnlyFileText.text!="")
             {
-                 userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text
+                 userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"
+                 userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
             }
             if(sampleTypeCombo.currentIndex == 1 && sampledOutputFileText.text!="")
-            {                                                                       
-                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text
+            {           
+                userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"                                                        
+                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".xml,,,,,,,,,"
             }
             if(sampleTypeCombo.currentIndex == 2 && meanOnlyFileText.text!="" &&  sampledOutputFileText.text!="")
-            {                                                                  
-                userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text
-                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text
+            {                                 
+                userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+'"'+sampleTypeCombo.currentText+'"'+",,,,,,,,,"                                 
+                userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
+                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".xml,,,,,,,,,"
             }
         }
         
@@ -934,7 +924,7 @@ Item
             //Fixed Predictors
             if(sampleInputTypeCombo.currentIndex == 0)
             {
-                userInputArray[nbLines++] = "SampleInformation,SampleInputType,FixedPredictor,,,,,,,"
+                userInputArray[nbLines++] = "SampleInformation,SampleInputType,FixedPredictor,,,,,,,,,"
                     
                 userInputArray[nbLines] ="SampleInformation,SampleInputValues,"
                 for(var i=0; i<fixedRepeat.count; ++i)
@@ -945,44 +935,53 @@ Item
                     }
                 }
                                 
+                userInputArray[nbLines] +=",,,,,,,,,"
+                nbLines++
+
                 if(sampleTypeCombo.currentIndex == 1)
                 {
-                    userInputArray[nbLines] += "nbSamples,"+nbSamplesFixedValueText.text 
+                    userInputArray[nbLines++] = "SampleInformation,NbInputSamples,"+nbSamplesFixedValueText.text 
                 }
-                nbLines++
             }
             //Sampled Predictors
             if(sampleInputTypeCombo.currentIndex == 1)
             {
                 
-                userInputArray[nbLines++] = "SampleInformation,SampleInputType,SampledPredictor"
+                userInputArray[nbLines++] = "SampleInformation,SampleInputType,SampledPredictor,,,,,,,,,"
 
                 if(sampleInputCombo.currentIndex !=-10)
-                    userInputArray[nbLines++] = "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText
+                    userInputArray[nbLines++] = "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText+",,,,,,,,,"
 
                 if(sampleInRefPopMatFileText.text !="")
-                    userInputArray[nbLines++] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+sampleInRefPopMatFileText.text
+                    userInputArray[nbLines++] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+basename(sampleInRefPopMatFileText.text)+",,,,,,,,,"
 
-                userInputArray[nbLines++] = "nbSamples,"+nbSamplesSampledValueSlider.value 
+                if(nbSamplesSampledValueSlider.value != 0)
+                    userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesSampledValueSlider.value 
             }
         }
         if(sampleOutputCombo.currentIndex !=-10)
-            userInputArray[nbLines++] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText 
+            userInputArray[nbLines++] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText+",,,,,,,,," 
 
         //Send the full array to C++
         myAnthropometryModule.generateCsvInputFileFromUserInput(userInputArray);
     }
 
+    function basename(str)
+    {
+        return (str.slice(str.lastIndexOf("/")+1))
+    }
+
     function showHideItemsFixedOrSampledPred(currentIndex)
     {
+        selectedPredictorItemsArray = predictorList.getSelectedItems()
+        selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
+
+        selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
+        selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
+
         if( currentIndex == 0) //fixedpred
         {
-            selectedPredictorItemsArray = predictorList.getSelectedItems()
-            selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
             fixedRepeat.model = selectedPredictorItemsList.length                      
-            
-            selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
-            selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
 
             repeaterGroupBox.visible = true
             repeaterRectRow.visible = true
@@ -1003,13 +1002,6 @@ Item
             sampledPredictorInputRect.visible= true
 
             repeaterRectRow.visible = false
-
-            selectedPredictorItemsArray = predictorList.getSelectedItems()
-            selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
-
-            selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
-            selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
-
             rectNbSampleFixed.visible= false
         }
     }    

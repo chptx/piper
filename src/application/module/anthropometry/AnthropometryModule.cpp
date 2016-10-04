@@ -10,6 +10,7 @@
 #include <common/logging.h>
 #include <common/Context.h>
 #include <common/OctaveProcess.h>
+#include <QtConcurrent/QtConcurrent>
 
 #include <iostream>
 #include <string>
@@ -18,7 +19,6 @@
 #include <stdio.h>
 #include <sstream>
 using namespace std;
-
     namespace piper {
 
         AnthropometryModule::AnthropometryModule()
@@ -31,7 +31,7 @@ using namespace std;
             if (index == 0)
             {
                 //Open the corresponding database file
-                QFile file(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/ANSUR/Reference_ansur_withBMI.csv");
+                QFile file(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Ansur_1989/Reference_ansur_withBMI.csv");
 
                 if (!file.open(QIODevice::ReadOnly)) {
                     pInfo() << file.errorString();
@@ -51,6 +51,7 @@ using namespace std;
             }
         }
 
+        //Transforms a list of QVariants in a list of QStrings and get rid of the empty elements
         QList<QString> AnthropometryModule::getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray)
         {
             QList<QString> result;
@@ -81,14 +82,14 @@ using namespace std;
                 currentLine = userInputArray.at(j).split(",");
 
                 //If the last part of the current line contains a Path, we need to get rid of the "file:///" at the begining of the string paths
-                if (currentLine.last().contains("file:///"))
+                if (currentLine.last().contains("file:/"))
                 {
                     //Create a QUrl with the path (located after last comma on current line)
                     QUrl url(currentLine.last());
                     //Remove unwanted old path from custom list
                     currentLine.removeLast();
                     //Add the new wanted path in the place of the old one
-                    currentLine += url.toLocalFile();
+                    currentLine += url.toLocalFile() + ",,,,,,,,,";
                     //Replace the entire old current line with a line containing the new path 
                     userInputArray[j] = currentLine.join(",");
                 }
@@ -97,37 +98,36 @@ using namespace std;
 
             }
             myfile.close();
-            //generateTargetFileFromCsvFile();
+            generateTargetFileFromCsvFile();
         }
         
         void AnthropometryModule::generateTargetFileFromCsvFile()
         {
             QFileInfo inputFromUserCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv");
+            pInfo() << START ;
             if (inputFromUserCsv.exists())
             {
                 pInfo() << START << "generateTargetFileFromCsvFile starting...";
                 OctaveProcess & op = Context::instance().octaveProcess();
                 op.setMatlabCompatibleMode(false);
-                op.setScriptPath("/AnthropoPerso/script/loadAnthropoInputCSV.m");
-
-                QString outputFilePath = QString::fromStdString(tempDirectoryPath("anthropometry", true)) + "/testOctaveCompute.dat";
-                op.setScriptArguments(QStringList() << outputFilePath << inputFromUserCsv.filePath());
+                op.setScriptPath("/AnthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
+                //Octave console output
+                op.setOutput();
+                //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
+                op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")  << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
                 try {
+                    //Context::instance().operationWatcher().setFuture(QtConcurrent::run(&op, &OctaveProcess::executeScript));
                     op.executeScript();
                 }
                 catch (std::exception const& e) {
+                                                                             
                     pCritical() << e.what();
                     return;
                 }
-                QFile outputFile(outputFilePath);
-                outputFile.open(QIODevice::ReadOnly | QIODevice::Text);
-                QTextStream(&outputFile) >> m_testOctaveComputeResult;
-                emit testOctaveComputeResultChanged(m_testOctaveComputeResult);
             }
             else{
                 pWarning()  << "The input file wasn't found ...";
             }            
             pInfo() << DONE;
         }
-
 }

@@ -1,10 +1,10 @@
-function launchPersoAnthropoFromWP3(inputFile,CodeDir)
+%function launchPersoAnthropoFromWP3(inputFile,CodeDir)
 %
 % % Please uncomment the lines below and comment the first line of this 
 % %       file if the script is called from the PIPER application
-% arg_list = argv();
-% inputFile=arg_list{1};
-% CodeDir=arg_list{2};
+ arg_list = argv();
+ inputFile=arg_list{1};
+ CodeDir=arg_list{2};
 % 
 %
 if nargin>=2
@@ -141,7 +141,8 @@ if isfield(Input,'SampleOutputType')
         else
             % recuperate reference population from a previous analysis
             currentRegression=regression;
-            load(Input.SampleInputReferencePopulationMatFilename,'regression');
+            RegressionDir=paramPerso('RegressionDir');
+            load(strcat(RegressionDir,filesep,Input.SampleInputReferencePopulationMatFilename),'regression');
             refRegression=regression;
             regression=currentRegression;
             clear currentRegression

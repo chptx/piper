@@ -51,6 +51,7 @@ public:
          * \throw a std::runtime_error on failure
          */
         void executeScript();
+        void OctaveProcess::setOutput();
 
     private:
         bool m_matlabCompatibleMode;
