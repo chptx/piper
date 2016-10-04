@@ -41,22 +41,11 @@ ModuleToolWindow
                 Button
                 {
                     id: addElements
-                    text: "Add Elements"
-                    tooltip: "Add Elements"
+                    text: "Add"
+                    tooltip: "Add"
                     onClicked:
                     {
-                        myMetaEditor.addGenericMetadataElements(addElementSetName.text);
-                        newGMDModel.append({role: addElementSetName.text});
-                    }
-                }
-                Button
-                {
-                    id: addNodes
-                    text: "Add Nodes"
-                    tooltip: "Add Nodes"
-                    onClicked:
-                    {
-                        myMetaEditor.addGenericMetadataNodes(addElementSetName.text);
+                        myMetaEditor.addGenericMetadata(addElementSetName.text);
                         newGMDModel.append({role: addElementSetName.text});
                     }
                 }
