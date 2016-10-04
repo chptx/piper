@@ -90,15 +90,15 @@ ModuleToolWindow {
                 //                                    checked: false
                 //                                }
                 Button {
-                    text: "Save"
-                    tooltip: "Save target list"
+                    text: "Create"
+                    tooltip: "Create target list"
                     onClicked: {
                         if (targetUserDefined.checked)
-                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveUserTargets")
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "createUserTargets")
                         else if (targetAllBones.checked)
-                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllBones")
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllBoneTargets")
                         else if (targetAllLandmarks.checked)
-                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllLandmarks")
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllLandmarkTargets")
                     }
                 }
             }

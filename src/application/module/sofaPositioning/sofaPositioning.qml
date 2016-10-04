@@ -38,7 +38,7 @@ ModuleLayout {
         tooltip: "Physics based deformation on the current position"
         iconSource: "qrc:/icon/arrow-right.png"
         onTriggered: {
-            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllBones");
+            sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllBoneTargets");
             physPositioningDeformationAction.trigger();
             physPosiDeformAutoLoadTarget = true;
         }
