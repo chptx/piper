@@ -59,7 +59,7 @@ ColumnLayout
     AnatomicTreeModel {
         id: entityTreeModel
 
-        function  updateEntityList(entities) {
+        function  updateEntityList(entities)
         {
             var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
             var entities
