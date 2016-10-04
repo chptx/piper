@@ -10,4 +10,5 @@ The following modules are available in the application:
 - \subpage modulePhysPosiDeform
 - \subpage modulescalingparameter
 - \subpage modulemeshoptim
+- \subpage modulecontourDeformation
 */

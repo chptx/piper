@@ -90,7 +90,8 @@ namespace piper {
 		void ContourDeformation::ui_deformContours(){
 			cout << "ui_deformContours called\n";
 			deformContours();
-			refreshDisplay();
+			pskeleton->UpdateContoursListForBR();
+//			refreshDisplay();
 //			DisplaySkeleton();
 			std::cout << __FUNCTION__  << "  " << __LINE__ << std::endl;
 			
@@ -1008,7 +1009,6 @@ namespace piper {
 			
 			if (MAPPING_REPOSITIONING == true)
 				pskeleton->ForceContourGen();
-
 			Context::instance().display().Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			pInfo() << "after refresh display end: " << fem1.getNbNode() << endl;
