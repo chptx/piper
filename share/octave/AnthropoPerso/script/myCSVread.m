@@ -1,4 +1,4 @@
-function [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator,alphaBnd,isnumData)
+function [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator,alphaBnd,isnumData,noTrim)
 %
 % [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator);
 % [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator,alphaBnd,isnumData);
@@ -27,6 +27,10 @@ function [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator,alphaBnd,isnu
 % University of Southampton
 %
 
+%
+if nargin<6
+    noTrim=0;
+end
 %
 if nargin<5
     isnumData=0;
@@ -59,7 +63,7 @@ A=cell(1,0);
 for j=1:nHeadRows
     tline = fgetl(fid);
     row=regexp(tline,separator,'split');
-    row=checkAlpha(row,alphaBnd,separator);
+    row=checkAlpha(row,alphaBnd,separator,noTrim);
     A(j,1:length(row))=row;
 end
 %
@@ -69,9 +73,16 @@ while(~feof(fid))
     tline = fgetl(fid);
     row=regexp(tline,separator,'split');
     %    if ischar(row{1})
-    row=checkAlpha(row,alphaBnd,separator);
+    row=checkAlpha(row,alphaBnd,separator,noTrim);
     %    end
     A(j,1:length(row))=row;
+end
+for j=1:size(A,1)
+    for k=1:size(A,2)
+        if isnumeric(A{j,k})
+            A{j,k}=num2str(A{j,k});
+        end
+    end
 end
 %
 fclose(fid);
@@ -90,7 +101,11 @@ end
 %
 % ===================================================================
 %
-function row=checkAlpha(row,alphaBnd,separator)
+function row=checkAlpha(row,alphaBnd,separator,noTrim)
+%
+if nargin<4
+    noTrim=0;
+end
 %
 separator=strrep(separator,'\','');
 %
@@ -156,6 +171,11 @@ while j<length(row)
             end
         end
     end
+    %
+    if ~noTrim
+        row{j}=strtrim(row{j});
+    end
+    %
     j=j+1;
 end
 %
