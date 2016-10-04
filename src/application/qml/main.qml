@@ -7,13 +7,12 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.Kriging 1.0
-import piper.BodyDimTargetGen 1.0
+//import piper.BodyDimTargetGen 1.0
 
 import SofaBasics 1.0
 import SofaApplication 1.0
 
-import "qrc:///module//bodyDimTargetGen" 1.0
+//import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -37,7 +36,7 @@ ApplicationWindow {
         applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
     }
 
-    property var sofaScene: SofaScene { }
+    property var sofaScene: SofaScene { asynchronous: true }
     Connections {
         target: sofaScene
         onStatusChanged: {
@@ -48,6 +47,9 @@ ApplicationWindow {
         }
     }
 
+    // used when going directly from the body section module to the kriging module, it indicates the name of the control points source & target to be
+    // selected at the init of the kriging module
+    property string krigingAutoLoaControlPointsName: "none"
     // used when going directly from the interactive positioning module to the positioning deformation module
     // tells the deformation module to start directly
     property bool physPosiDeformAutoLoadTarget: false
@@ -70,13 +72,9 @@ ApplicationWindow {
         settingsWindow.height = applicationWindow.height
     }
 
-     Kriging {
-            id: myKrigingCtrlPtLoader
-        }
-
-     BodyDimTargetGen {
-         id: myBodyDimTargetGen
-     }
+//     BodyDimTargetGen {
+//         id: myBodyDimTargetGen
+//     }
 
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
@@ -317,7 +315,7 @@ ApplicationWindow {
 
     Action {
         id: moduleParameterAction
-        text: "Modules &parameters"
+        text: "Modules parameters"
         tooltip: "Edit modules parameters"
         iconSource: "qrc:///icon/configure.png"
         onTriggered: moduleParameterDialog.open()
@@ -331,7 +329,7 @@ ApplicationWindow {
 
     Action {
         id: showLogPanelAction
-        shortcut: "F3"
+        shortcut: "F3" // TODO make it context: Qt.ApplicationShortcut
         text: "Log Panel"
         tooltip: "show/hide log panel (F3)"
         checkable: true
@@ -374,14 +372,14 @@ ApplicationWindow {
         }
     }
 
-    Action {
-        id: bodyDimTargetGenAction
-        //checkable: true
-        text: qsTr("BodyDimTargetGen")
-        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-        onTriggered: myBodyDimTargetGenDialog.open()
-    }
+//    Action {
+//        id: bodyDimTargetGenAction
+//        //checkable: true
+//        text: qsTr("BodyDimTargetGen")
+//        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+//        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
+//        onTriggered: myBodyDimTargetGenDialog.open()
+//    }
 
     ExclusiveGroup {
         id: moduleGroup
@@ -429,7 +427,7 @@ ApplicationWindow {
             text: qsTr("MetaEditor")
             tooltip: qsTr("MetaEditor")
             iconSource : "qrc:///icon/module_metadata_editor.png"
-            onToggled: {
+            onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml");
@@ -441,8 +439,9 @@ ApplicationWindow {
             text: qsTr("Positioning")
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
-            onToggled: {
-                contextVtkDisplay.RemoveNonpersistentActors();                
+            onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
+                applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
                 onModuleChanged(physPositioningInteractiveAction.text);
             }
@@ -453,7 +452,7 @@ ApplicationWindow {
             text: qsTr("Deformation")
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
-            onToggled: {
+            onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
@@ -465,8 +464,8 @@ ApplicationWindow {
             text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
-                    onTriggered : {
-            contextVtkDisplay.RemoveNonpersistentActors();
+            onTriggered : {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml");
             }
@@ -566,16 +565,16 @@ ApplicationWindow {
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
         }
-        Menu {
-            id: menuKriging
-            enabled: !context.isBusy
-            title: qsTr("Personalization")
-            MenuItem { action: bodyDimTargetGenAction}
-            MenuItem { action: loadCtrlPtSrcAction }
-            MenuItem { action: loadCtrlPtDestAction }
-            MenuItem { action: loadCtrlPtWeightAction }
-            MenuItem { action: loadDBAction }
-        }
+//        Menu {
+//            id: menuKriging
+//            enabled: !context.isBusy
+//            title: qsTr("Personalization")
+////            MenuItem { action: bodyDimTargetGenAction}
+////            MenuItem { action: loadCtrlPtSrcAction }
+////            MenuItem { action: loadCtrlPtDestAction }
+////            MenuItem { action: loadCtrlPtWeightAction }
+//            MenuItem { action: loadDBAction }
+//        }
 
         Menu {
             id: menuHistory
@@ -912,9 +911,9 @@ ApplicationWindow {
         }
     }
 
-     BodyDimTargetGenDialog {
-         id: myBodyDimTargetGenDialog
-    }
+//    BodyDimTargetGenDialog {
+//         id: myBodyDimTargetGenDialog
+//    }
 
     ImportEnvModelDialog {
         id: importEnvModelDialog
@@ -962,44 +961,17 @@ ApplicationWindow {
         }
     }
 
-    FileDialog {
-        id: openCtrlPtSrc
-        title: qsTr("Open source control point...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-         console.log("Open source control point")
-         myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
-        }
-    }
-    FileDialog {
-        id: openCtrlPtDest
-        title: qsTr("Open target control point...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-        console.log("Open target control point.")
-            myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
-        }
-    }
-    FileDialog {
-        id: openCtrlPtWeight
-        title: qsTr("Open control point weights...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-        console.log("Open control point weights.")
-        myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
-        }
-    }
 
-    FileDialog {
-        id: openDataBase
-        title: qsTr("Open anthropometric database")
-        nameFilters: ["Model files (*.xml)"]
-onAccepted: {
-        console.log("Open anthropometric database.")
-        myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-}
+//    FileDialog {
+//        id: openDataBase
+//        title: qsTr("Open anthropometric database")
+//        nameFilters: ["Model files (*.xml)"]
+//onAccepted: {
+//        console.log("Open anthropometric database.")
+//        myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
+//}
 
-    }
+//    }
 
     FileDialog {
         id: saveAsDialog

@@ -72,9 +72,6 @@ ColumnLayout
 
         Layout.fillWidth: true
 
-        height: 30
-        radius: 5
-
         treeModel: entityTreeModel
         treeView: treeView
 
@@ -157,17 +154,17 @@ ColumnLayout
 
 
             
-        Connections
-        {
-            target: context
-            onModelChanged : {
-                entityTreeModel.updateEntityList();
-                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
-                    treeView.selection.selectAll();
-                else if (selectMode == SelectionMode.SingleSelection)
-                    treeView.selection.selectSingleEntity(defaultEntity);
-            }
-        }
+//        Connections
+//        {
+//            target: context
+//            onModelChanged : {
+//                entityTreeModel.updateEntityList();
+//                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
+//                    treeView.selection.selectAll();
+//                else if (selectMode == SelectionMode.SingleSelection)
+//                    treeView.selection.selectSingleEntity(defaultEntity);
+//            }
+//        }
 
 
 
@@ -184,9 +181,6 @@ ColumnLayout
 
     function setDataList(dataList)
     {
-        //var regions = ["Most used","Other"]
-        //var selection = dataList;
-        //qdataList = regions.concat(selection);
         entityTreeModel.updateTreeWithCustomList(dataList);
     }
 
@@ -194,7 +188,6 @@ ColumnLayout
     {
         return itemSelected;
     }
-   
 
     AnatomicTreeModel 
     {

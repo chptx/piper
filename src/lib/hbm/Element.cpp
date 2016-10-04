@@ -161,7 +161,7 @@ namespace piper {
 
 
 		void Element2D::setElemDef(const ElemDef& elemdef) {
-			m_type = Element2D::getTypeFromN( elemdef.size());
+			m_type = Element2D::getTypeFromN( (int) elemdef.size());
 			Element<Element2D>::setElemDef( elemdef);
 		}
 
@@ -173,72 +173,187 @@ namespace piper {
 			}
 		}
 
-		bool Element2D::checkFreeEdge( vector<ElemDef>& elem2d) {
-			// extract 1D free edge of this set
-			ElemDef edgecur;
-			vector<ElemDef> vedge;
-			for (auto it=elem2d.begin(); it!=elem2d.end(); ++it) {
-				ElemDef elemcur=*it;
-				int nb=elemcur.size();
-				if (nb==3) { // tri
-					//edge1
-					edgecur.clear();
-					edgecur.push_back(elemcur[0]) ;
-					edgecur.push_back(elemcur[1]) ;
-					vedge.push_back(edgecur);
-					//edge2
-					edgecur.clear();
-					edgecur.push_back(elemcur[1]) ;
-					edgecur.push_back(elemcur[2]) ;
-					vedge.push_back(edgecur);
-					//edge3
-					edgecur.clear();
-					edgecur.push_back(elemcur[2]) ;
-					edgecur.push_back(elemcur[0]) ;
-					vedge.push_back(edgecur);
-				}
-				else if (nb==4) { //quad 
-					//edge1
-					edgecur.clear();
-					edgecur.push_back(elemcur[0]) ;
-					edgecur.push_back(elemcur[1]) ;
-					vedge.push_back(edgecur);
-					//edge2
-					edgecur.clear();
-					edgecur.push_back(elemcur[1]) ;
-					edgecur.push_back(elemcur[2]) ;
-					vedge.push_back(edgecur);
-					//edge3
-					edgecur.clear();
-					edgecur.push_back(elemcur[2]) ;
-					edgecur.push_back(elemcur[3]) ;
-					vedge.push_back(edgecur);
-					//edge4
-					edgecur.clear();
-					edgecur.push_back(elemcur[3]) ;
-					edgecur.push_back(elemcur[0]) ;
-					vedge.push_back(edgecur);
-				}
-			}
-			vector<ElemDef> freeedge;
-			size_t fullsize = vedge.size();
-			std::sort(vedge.begin(), vedge.end(), OrderElemDef());
-			vector<ElemDef>::iterator itresize = std::unique(vedge.begin(), vedge.end(), TestEqualElemDef);
-			vedge.resize( std::distance(vedge.begin(),itresize) );
-			size_t uniquesize = vedge.size();
-			if (uniquesize*2==fullsize) 
-				return false;
-			else
-				return true;
-		}
+        bool Element2D::checkClosedSurface(std::vector<ElemDef>& elem2d, const FEModel& femodel, int& numberClosePositiveSurface, int& numberCloseNegativeSurface, bool& hasInvertedElements) {
+            // make only triangles
+            vector<ElemDef> elem2d_tr;
+            for (auto it = elem2d.begin(); it != elem2d.end(); ++it) {
+                ElemDef elemcur = *it;
+                size_t nb = elemcur.size();
+                if (nb == 4) {
+                    ElemDef tr1, tr2;
+                    tr1.push_back(elemcur[0]);
+                    tr1.push_back(elemcur[1]);
+                    tr1.push_back(elemcur[2]);
+                    tr2.push_back(elemcur[0]);
+                    tr2.push_back(elemcur[2]);
+                    tr2.push_back(elemcur[3]);
+                    elem2d_tr.push_back(tr1);
+                    elem2d_tr.push_back(tr2);
+                }
+                else if (nb == 3)
+                    elem2d_tr.push_back(elemcur);
+            }
+            elem2d = elem2d_tr;
+            elem2d_tr.clear();
 
+            // extract 1D free edge of this set
+            ElemDef edgecur;
+            struct edgeinfo {
+                void push(int const& n, ElemDef const& edge) {
+                    elementnumber.push_back(n);
+                    edgedef.push_back(edge);
+                }
+                std::vector<int> elementnumber;
+                std::vector <ElemDef> edgedef;
+            };
+            std::map<ElemDef, edgeinfo, OrderElemDef> counts;
+            std::map<int, std::set<ElemDef, OrderElemDef>> element_edge_maps;
+            //vector<ElemDef> vedge;
+            int counter = 0;
+            for (auto it = elem2d.begin(); it != elem2d.end(); ++it) {
+                ElemDef elemcur = *it;
+                size_t nb = elemcur.size();
+                if (nb == 3) { // tri
+                    //edge1
+                    edgecur.clear();
+                    edgecur.push_back(elemcur[0]);
+                    edgecur.push_back(elemcur[1]);
+                    counts[edgecur].push(counter, edgecur);
+                    element_edge_maps[counter].insert(edgecur);
+                    //edge2
+                    edgecur.clear();
+                    edgecur.push_back(elemcur[1]);
+                    edgecur.push_back(elemcur[2]);
+                    counts[edgecur].push(counter, edgecur);
+                    element_edge_maps[counter].insert(edgecur);
+                    //edge3
+                    edgecur.clear();
+                    edgecur.push_back(elemcur[2]);
+                    edgecur.push_back(elemcur[0]);
+                    counts[edgecur].push(counter, edgecur);
+                    element_edge_maps[counter].insert(edgecur);
+                }
+                counter++;
+            }
+            //std::cout << "vedge unique size " << counts.size() << std::endl;
+
+            // check that all counts is eqaul to 2, otherwise the surface is not topologically closed
+            for (auto const& cur : counts) {
+                if (cur.second.elementnumber.size() != 2) {
+                    //std::cout << "not closed surface" << std::endl;
+                    return false;
+                }
+            }
+            // check that each edge is not traversed in same direction for the two shared elements
+            for (auto const& cur : counts) {
+                ElemDef const& edge1 = cur.second.edgedef[0];
+                ElemDef const& edge2 = cur.second.edgedef[1];
+                if (edge1[0] == edge2[0] || edge1[1] == edge2[1]) {
+                    //std::cout << "inverted elements" << std::endl;
+                    hasInvertedElements = true;
+                    return false;
+                }
+            }
+
+
+            // identify each close surface and compute their signed volume
+            std::vector<std::vector<ElemDef>> surface_pos, surface_neg;
+            std::vector<double> volume_pos, volume_neg;
+            // init while loop
+            std::set<int> list_e2D, add_e2D, new_add_e2d, list_e2D_open;
+            add_e2D.insert(element_edge_maps.begin()->first);
+            //element_edge_maps.erase(element_edge_maps.begin()->first);
+            // find adjacent e2D
+            while (element_edge_maps.size() > 0) {
+                for (auto const& cur_e2D : add_e2D) {
+                    std::set<ElemDef, OrderElemDef> cur_list_edge = element_edge_maps[cur_e2D];
+                    //std::cout << "cur_list_edge " << cur_list_edge.size() << std::endl;
+                    for (auto const& cur_edge : cur_list_edge) {
+                        if (counts.find(cur_edge) != counts.end()) {
+                            //std::cout << "add e2d" << std::endl;
+                            if (add_e2D.find(counts[cur_edge].elementnumber[0]) == add_e2D.end()) new_add_e2d.insert(counts[cur_edge].elementnumber[0]);
+                            if (add_e2D.find(counts[cur_edge].elementnumber[1]) == add_e2D.end()) new_add_e2d.insert(counts[cur_edge].elementnumber[1]);
+                            counts.erase(cur_edge);
+                        }
+                    }
+                    element_edge_maps.erase(cur_e2D);
+                }
+                //std::cout << "added in surface : " << add_e2D.size() << std::endl;
+                list_e2D.insert(add_e2D.begin(), add_e2D.end());
+                add_e2D = new_add_e2d;
+                new_add_e2d.clear();
+
+                if (add_e2D.size() == 0) {//surface end (no more e2D to add)
+                    std::vector<ElemDef> newsurface;
+                    for (auto const& cur : list_e2D)
+                        newsurface.push_back(elem2d.at(cur));
+                    double surfacevolume = computeVolume(newsurface, femodel);
+                    if (surfacevolume > 0) {
+                        surface_pos.push_back(newsurface);
+                        volume_pos.push_back(surfacevolume);
+                    }
+                    else {
+                        surface_neg.push_back(newsurface);
+                        volume_neg.push_back(surfacevolume);
+                    }
+                    //std::cout << "find close surface with : " << newsurface.size() << " - " << elem2d.size() << " - " << surfacevolume << std::endl;
+                    list_e2D.clear();
+                    if (element_edge_maps.size() > 0) // need to re init
+                        add_e2D.insert(element_edge_maps.begin()->first);
+                }
+                else { //this is a open surface
+                    list_e2D_open.insert(add_e2D.begin(), add_e2D.end());
+                }
+            }
+            numberClosePositiveSurface = surface_pos.size();
+            numberCloseNegativeSurface = surface_neg.size();
+                //if only surface negative
+            if (surface_pos.size() == 0 && surface_neg.size() > 0) {
+                return false;
+            }
+            else if (surface_pos.size() > 0 && surface_neg.size() == 0) {
+                return true;
+            }
+            else if (surface_pos.size() == 1 && surface_neg.size() != 0) { // one positive volume and others are negative and positive volume > max(abs(negative volume))
+                for (auto const& cur : volume_neg) {
+                    if (std::abs(cur) > volume_pos[0])
+                        return false;
+                }
+                // isolated the positive volume as it is the biggest
+                std::vector<ElemDef> elem2D_pos;
+                //std::cout << "isolation" << std::endl;
+                for (auto const& cur : surface_pos[0])
+                    elem2D_pos.push_back(cur);
+                elem2d = elem2D_pos;
+            }
+            else { //mix of negative and positive, undefined conclusion
+                return false;
+            }
+        }
+
+        double Element2D::computeVolume(std::vector<ElemDef>const& elem2d, const FEModel& femodel) {
+            double volume = 0;
+            for (auto const& cur : elem2d) {
+                Node const& p1 = femodel.getNode(cur[0]);
+                Node const& p2 = femodel.getNode(cur[1]);
+                Node const& p3 = femodel.getNode(cur[2]);
+                double v321 = p3.getCoordX()*p2.getCoordY()*p1.getCoordZ();
+                double v231 = p2.getCoordX()*p3.getCoordY()*p1.getCoordZ();
+                double v312 = p3.getCoordX()*p1.getCoordY()*p2.getCoordZ();
+                double v132 = p1.getCoordX()*p3.getCoordY()*p2.getCoordZ();
+                double v213 = p2.getCoordX()*p1.getCoordY()*p3.getCoordZ();
+                double v123 = p1.getCoordX()*p2.getCoordY()*p3.getCoordZ();
+                volume += ((1.0 / 6.0) *  (-v321 + v231 + v312 - v132 - v213 + v123));
+            }
+            return volume;
+        }
 
 		Element1D::Element1D(): Element<Element1D>( ) {};
 
 		Element1D::Element1D(const Id& nid): Element<Element1D>( nid) {};
 
 		void Element1D::setElemDef(const ElemDef& elemdef) {
-			m_type = Element1D::getTypeFromN( elemdef.size());
+			m_type = Element1D::getTypeFromN( (int)elemdef.size());
 			Element<Element1D>::setElemDef( elemdef);
 		}
 

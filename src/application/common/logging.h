@@ -12,6 +12,7 @@
 #endif
 
 #include <string>
+#include <Eigen/Core>
 
 #include <QString>
 #include <QList>
@@ -85,6 +86,18 @@ namespace piper {
  */
 PIPERCOMMON_EXPORT QDebug operator<<(QDebug debug, std::string const& str);
 
+///** Make QDebug knows about Eigen::Matrix
+// *\ingroup logging
+// */
+//template<typename _Scalar, int _Rows, int _Cols> // int _Options, int _MaxRows, int _MaxCols
+//QDebug operator<<(QDebug debug, Eigen::Matrix<_Scalar, _Rows, _Cols > const& mat)
+//{
+//    std::ostringstream ss;
+//    ss << mat;
+//    debug << QString::fromStdString(ss.str());
+//    return debug;
+//}
+
 /** This class is used to control the logging system behavior.
  * \ingroup logging
  */
@@ -135,6 +148,29 @@ PIPERCOMMON_EXPORT void logPanelMessageHandler(QtMsgType type, const QMessageLog
 PIPERCOMMON_EXPORT void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
 PIPERCOMMON_EXPORT void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+
+PIPERCOMMON_EXPORT void gtestMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+
+///Call function with args, catch any exception and send the error message to the log.
+template<typename FunctionPtrT, typename... Args>
+void wrapFunctionCall(FunctionPtrT function, Args... args) {
+    try {
+        (*function)(args...);
+    }
+    catch (std::exception const& e) {
+        pCritical() << e.what();
+    }
+}
+///Call method of instance with args, catch any exception and send the error message to the log.
+template<class ClassT, typename MethodPtrT, typename... Args>
+void wrapClassMethodCall(ClassT *instance, MethodPtrT method, Args... args) {
+    try {
+        (instance->*method)(args...);
+    }
+    catch (std::exception const& e) {
+        pCritical() << e.what();
+    }
+}
 
 }
 

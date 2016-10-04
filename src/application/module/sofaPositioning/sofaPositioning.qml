@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 
 import SofaBasics 1.0
 import SofaWidgets 1.0
@@ -11,20 +11,49 @@ import SofaApplication 1.0
 import Piper 1.0
 import piper.QTargetLoader 1.0
 
-Item {
+ModuleLayout {
 
-    id: sofaPositioning
+    id: root
 
     property bool scenePreparation: true
+
+    ExclusiveGroup {
+        id: interactorExclusiveGroup
+    }
+
+    Action {
+        id: cameraInteractor
+        checkable: true
+        checked: true
+        tooltip: "Camera only"
+        exclusiveGroup: interactorExclusiveGroup
+        onTriggered: {
+            SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
+        }
+    }
+
+    Action {
+        id: startDeformation
+        text: "Deformation"
+        tooltip: "Physics based deformation on the current position"
+        iconSource: "qrc:/icon/arrow-right.png"
+        onTriggered: {
+            sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllBoneTargets");
+            physPositioningDeformationAction.trigger();
+            physPosiDeformAutoLoadTarget = true;
+        }
+    }
 
     Component.onCompleted: {
         if (!context.hasModel)
             return;
         var sceneFile = "file:scenePreparePositioning.py"
+        scenePreparation=true;
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
         else
             sofaScene.source = sceneFile;
+        cameraInteractor.trigger();
         visible = true;
     }
     Component.onDestruction: {
@@ -34,180 +63,171 @@ Item {
     Connections {
         target: sofaScene
         onStatusChanged: {
+            if (!sofaScene.ready)
+                return;
             if (!context.hasModel)
                 return;
-//            return;
-            if (sofaScene.ready) {
-                if (sofaPositioning.scenePreparation) {
-                    sofaPositioning.scenePreparation = false;
-                    sofaScene.source = "file:scenePositioning.py";
-                }
-                else {
-                    fixedBoneController.init();
-                    jointController.init();
-                    frameController.init();
-                    // back to the default value
-                    sofaPositioning.scenePreparation = true;
-                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
-                }
+            if (Qt.resolvedUrl(sofaScene.source) !== "file:scenePreparePositioning.py"
+                    && Qt.resolvedUrl(sofaScene.source) !== "file:scenePositioning.py")
+                return;
+            if (scenePreparation) {
+                scenePreparation = false;
+                sofaScene.source = "file:scenePositioning.py";
+            }
+            else {
+                fixedBoneToolWindow.init();
+                landmarkToolWindow.init()
+                jointToolWindow.init();
+                frameToolWindow.init();
+                spineToolWindow.init();
+                // back to the default value
+                scenePreparation = true;
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
             }
         }
     }
 
-    SplitView {
+    // [TL] TODO optimal solution, just send one event, but QML does not find the updatePosition() function !?
+    // update manipulator position during simulation
+//    Connections {
+//        target: sofaScene
+//        onStepEnd : {
+//            if (null !== sofaScene.selectedManipulator)
+//                sofaScene.selectedManipulator.updatePosition();
+//        }
+//    }
+
+    content: DynamicSplitView {
+        id: dynamicSplitView
         anchors.fill: parent
-        orientation: Qt.Horizontal
-
-        DynamicSplitView {
-            id: dynamicSplitView
-            Layout.minimumWidth: 400
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            uiId: 2000
-            sourceComponent: Component {
-                DynamicContent {
-                    defaultContentName: "SofaViewer"
-                    sourceDir: "qrc:/SofaWidgets"
-                    properties: {"culling": true, "defaultCameraOrthographic": true, "highlightIfFocused": false, "hideBusyIndicator": true }
-                }
-            }
-        }
-
-        ColumnLayout {
-            Layout.minimumWidth: 350
-//                width: parent.width
-            CollapsibleGroupBox {
-                Layout.fillWidth: true
-                title: "Control"
-                ColumnLayout {
-                    width: parent.width
-                    SimuController {
-                        width: parent.width
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        CheckBox {
-                            text: "Compute all nodes"
-                            checked: false
-                            onClicked: {
-                                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", checked)
-                                if (!sofaScene.playing)
-                                    sofaScene.step(); // needed to update nodes positions
-                                updateModelButton.enabled = checked;
-                            }
-                        }
-                        Button {
-                            id: updateModelButton
-                            text: "Update Model"
-                            enabled: true
-                            onClicked: {
-                                sofaScene.animate = false;
-                                myModelValidator.open();
-                            }
-                        }
-                    }
-                    Button {
-                        Layout.alignment: Qt.AlignRight
-                        text: "Deformation"
-                        iconSource: "qrc:///icon/arrow-right.png"
-                        onClicked: {
-                            sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, true);
-                            physPosiDeformAutoLoadTarget=true;
-                            physPositioningDeformationAction.trigger();
-                        }
-                    }
-                }
-            }
-            FixedBoneController {
-                id: fixedBoneController
-                width: parent.width
-            }
-            JointController {
-                id: jointController
-                width: parent.width
-            }
-            FrameController {
-                id: frameController
-                width: parent.width
-            }
-            Visualization {
-                width: parent.width
-            }
-            CollapsibleGroupBox {
-                id: targetLoadSave
-                implicitWidth: 0
-                Layout.fillWidth: true
-                title: "Target"
-
-                QTargetLoader {
-                    id: targetLoader
-                    property int nbTarget
-                    onStarted: { nbTarget=0; }
-                    onFixedBone: {
-                        var success = fixedBoneController.setBoneFixed(boneName);
-                        if (success)
-                            ++nbTarget;
-                    }
-                    onNewJointTarget : {
-                        var success = jointController.addController(jointName, value);
-                        if (success)
-                            ++nbTarget;
-                    }
-                    onNewFrameToFrameTarget: {
-                        var success = frameController.addController(frameSource, frameTarget, mask, value);
-                        if (success)
-                            ++nbTarget;
-                    }
-                    onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
-
-                }
-
-                ColumnLayout {
-                    width: parent.width
-                    GroupBox {
-                        Layout.fillWidth: true
-                        title: "Save"
-                        GridLayout {
-                            width: parent.width
-                            columns: 2
-                            CheckBox {
-                                id: targetUserDefined
-                                text: "User defined targets"
-                                checked: true
-                            }
-//                                CheckBox {
-//                                    id: targetJointsAll
-//                                    text: "All joints"
-//                                    checked: false
-//                                }
-                            Button {
-                                text: "Save"
-                                tooltip: "Save target list"
-                                onClicked: sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
-                            }
-                        }
-
-                    }
-                    TargetLoad {
-                        Layout.fillWidth: true
-                        targetLoader: targetLoader
-                    }
-                }
+        uiId: 2000
+        sourceComponent: Component {
+            DynamicContent {
+                defaultContentName: "SofaViewer"
+                sourceDir: "qrc:/SofaWidgets"
+                properties: {"culling": true, "defaultCameraOrthographic": true, "highlightIfFocused": false, "hideBusyIndicator": true }
             }
         }
     }
 
-    ModelHistoryNameDialog {
-        id: myModelValidator
-        text: "Physics positioning"
-        onAccepted: {
-            context.addNewHistory(myModelValidator.text);
-            sofaScene.sendGUIEvent("","exportFullModel","");
-            sofaScene.sendGUIEvent("","exportEntities","");
-            context.updateModelVTKRepresentation();
-            context.modelChanged();
-            context.logInfo("Model "+context.currentModel+" updated");
+    toolbar: ColumnLayout {
+
+        anchors.right: parent.right
+        anchors.left: parent.left
+
+        Button {
+            Layout.fillWidth: true
+            action: controlToolWindow.sofaSceneAnimateAction
         }
+        Button {
+            Layout.fillWidth: true
+            action: startDeformation
+        }
+
+        GroupBox {
+            title: "Mouse manipulator"
+            GridLayout {
+                columns: 3
+                MouseInteractorToolButton {
+                    action: cameraInteractor
+                }
+                MouseInteractorToolButton {
+                    action: fixedBoneToolWindow.interactor
+                }
+                MouseInteractorToolButton {
+                    action: landmarkToolWindow.interactor
+                }
+//                MouseInteractorToolButton {
+//                    action: frameToolWindow.interactor
+//                }
+                MouseInteractorToolButton {
+                    action: spineToolWindow.interactor
+                }
+            }
+        }
+
+        UpdateModel {
+            Layout.fillWidth: true
+        }
+
+        ModuleToolWindowButton {
+            text: "\&Control"
+            shortcutChar: "C"
+            toolWindow: controlToolWindow
+        }
+        ModuleToolWindowButton {
+            text: "\&Display"
+            shortcutChar: "D"
+            toolWindow: visualizationToolWindow
+        }
+        ModuleToolWindowButton {
+            text: "Fixed \&bones"
+            shortcutChar: "B"
+            toolWindow: fixedBoneToolWindow
+        }
+        ModuleToolWindowButton {
+            text: "\&Joint"
+            shortcutChar: "J"
+            toolWindow: jointToolWindow
+        }
+        ModuleToolWindowButton {
+            text: "\&Landmark"
+            shortcutChar: "L"
+            toolWindow: landmarkToolWindow
+        }
+        ModuleToolWindowButton {
+            text: "\&Frame"
+            shortcutChar: "F"
+            toolWindow: frameToolWindow
+        }
+        ModuleToolWindowButton {
+            text: "\&Spine"
+            shortcutChar: "S"
+            toolWindow: spineToolWindow
+        }
+        ModuleToolWindowButton {
+            text: "\&Predictors"
+            shortcutChar: "P"
+            toolWindow: predictorToolWindow
+            tooltip: "Statistical predictors for positioning"
+        }
+
+        ModuleToolWindowButton {
+            text: "\&Target"
+            shortcutChar: "T"
+            toolWindow: targetToolWindow
+        }
+        Item {
+            Layout.fillHeight: true
+        }
+    }
+
+    ControlToolWindow {
+        id: controlToolWindow
+    }
+    VisualizationToolWindow {
+        id: visualizationToolWindow
+    }
+    FixedBoneToolWindow {
+        id: fixedBoneToolWindow
+    }
+    LandmarkToolWindow {
+        id: landmarkToolWindow
+    }
+    JointToolWindow {
+        id: jointToolWindow
+    }
+    FrameToolWindow {
+        id: frameToolWindow
+    }
+    SpineToolWindow {
+        id: spineToolWindow
+    }
+    PredictorToolWindow {
+        id:predictorToolWindow
+    }
+    TargetToolWindow {
+        id: targetToolWindow
     }
 
 }

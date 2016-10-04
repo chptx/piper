@@ -76,6 +76,15 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_NEAR(coord[0] , 410.141, 1e-3);
     EXPECT_NEAR(coord[1], -155.623, 1e-3);
     EXPECT_NEAR(coord[2], -115.12, 1e-3);
+    //control point
+    EXPECT_EQ(2, hbm.metadata().interactionControlPoints().size());
+    EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_0"));
+    EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_1"));
+    EXPECT_EQ(1,hbm.metadata().interactionControlPoint("CP_0").getGroupNodeId().size());
+    EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1").getGroupNodeId().size());
+    EXPECT_EQ(1, hbm.metadata().interactionControlPoint("CP_0").getNbControlPt());
+    EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1").getNbControlPt());
+
     //joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_1"));
@@ -126,6 +135,10 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(0, hbm.metadata().genericmetadata("Gen_2_node").get_groupElement1D().size());
     EXPECT_EQ(0, hbm.metadata().genericmetadata("Gen_2_node").get_groupElement2D().size());
     EXPECT_EQ(0, hbm.metadata().genericmetadata("Gen_2_node").get_groupElement3D().size());
+    // anthropometry
+    EXPECT_EQ(28, hbm.metadata().anthropometry().age.value());
+    EXPECT_EQ(77, hbm.metadata().anthropometry().weight.value());
+    EXPECT_EQ(1749, hbm.metadata().anthropometry().height.value());
 }
 
 
@@ -222,7 +235,7 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
 	v2d = Element3D::extractElement2DfromElement3Ddefinition( v3d);
     std::vector<ElemDef> const& env2d = entity.getEnvelopElements(hbm.fem());
 	EXPECT_EQ( 9, v2d.size());
-	EXPECT_EQ( 13, env2d.size());
+	EXPECT_EQ( 22, env2d.size());
     EXPECT_EQ( 18, entity.getEnvelopNodes(hbm.fem()).size());
     EXPECT_EQ( 18, entity.getEnvelopNodesToIndexMap(hbm.fem()).size());
     EXPECT_EQ( 7, entity.getEnvelopNodesToIndexMap(hbm.fem()).at(15));

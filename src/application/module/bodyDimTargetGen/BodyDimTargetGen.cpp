@@ -74,7 +74,7 @@ namespace piper {
                     initialValuesVect.push_back(std::make_pair(valuesNameVect.at(i).toStdString(), initialValuesQList.toList().at(i).toDouble()));
             }
 
-            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnitStr();
+            _bodyDb->_conv.outputLengthUnit = units::LengthUnit::unitToStr(Context::instance().project().model().metadata().lengthUnit());
             _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM
             _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM
 
@@ -118,7 +118,7 @@ namespace piper {
                 target.setName((*itDim).first);
                 try{
                     target.setValue((*itDim).second);
-                    target.lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
+                    target.setUnit(units::LengthUnit::strToUnit(_bodyDb->_conv.outputLengthUnit));
                 }
                 catch (std::exception e) {
                     pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what() ;

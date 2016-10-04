@@ -5,7 +5,7 @@
 #include <string>
 #include <list>
 
-#include "gtest/gtest.h"
+#include <gtest/gtest.h>
 
 #include <QCoreApplication>
 #include <QProcessEnvironment>
@@ -50,6 +50,8 @@ int main(int argc, char *argv[])
     QCoreApplication app(argc, argv);
 
     piper::LoggingParameter::instance().setVerboseLevel(piper::LoggingParameter::VerboseLevel::VERBOSE);
+    piper::LoggingParameter::instance().addMessageHandler(piper::gtestMessageHandler);
+
     Py_SetProgramName(argv[0]);
     piper::init();
     std::atexit(piper::cleanup);

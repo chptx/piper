@@ -63,6 +63,8 @@ include_directories(${PIPER_SOURCE_DIR}/extlibs/gtest/include)
 enable_testing()
 set(GTEST_OUTPUT "xml:${CMAKE_BINARY_DIR}/test-reports/")
 
+find_package(PythonLibs REQUIRED)
+find_package(SWIG 3 REQUIRED)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     set(CMAKE_SWIG_FLAGS "-I${PIPER_SOURCE_DIR}/swig")
     message(STATUS "Add piper python package")

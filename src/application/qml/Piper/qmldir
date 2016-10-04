@@ -10,3 +10,5 @@ PickersOptionWindow     1.0 PickersOptionWindow.qml
 QualityColorationWindow 1.0 QualityColorationWindow.qml
 DisplayToolWindow       1.0 DisplayToolWindow.qml
 EntityTreeBrowser       1.0 EntityTreeBrowser.qml
+LandmarksTreeBrowser    1.0 LandmarksTreeBrowser.qml
+OctaveScriptChooser    1.0 OctaveScriptChooser.qml

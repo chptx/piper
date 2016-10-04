@@ -137,6 +137,8 @@ namespace piper {
         namespace fs = ::boost::filesystem;
         void getFiles(const std::string& p, const std::string& ext, std::vector<std::string>& ret);
 
+        HBM_EXPORT void getValidName(std::string& name, std::vector<std::string> const& listnames);
+
     }
 }
 /** @} */

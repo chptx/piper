@@ -78,9 +78,8 @@ void Project::read(std::string const& projectFile)
 
     // todo: take care of format_rules delivered with piper app
     std::vector<std::vector<std::string>> v_env = m_env.read(projectFile);
-    for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it) {
-        addEnvironment((*it)[0], (*it)[1], (*it)[2], units::strToLength.at((*it)[3]));
-    }
+    for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it)
+        addEnvironment((*it)[0], (*it)[1], (*it)[2], units::LengthUnit::strToUnit((*it)[3]));
     m_env.scaleEnvModels(model().metadata().lengthUnit());
 
     //BodyDimDB
@@ -96,6 +95,8 @@ void Project::read(std::string const& projectFile)
     // target
     m_target.parseXml(project.RootElement());
     m_target.convertToUnit(model().metadata().lengthUnit());
+    m_target.convertToUnit(model().metadata().massUnit());
+    m_target.convertToUnit(model().metadata().ageUnit());
 
     // BodySectionDimension
     m_bodysectionpersonalizer.clear();
@@ -251,16 +252,18 @@ void Project::reloadFEMesh() {
 
 void Project::loadTarget(std::string const& targetFile)
 {
-    pInfo() << START << "Load target: " << targetFile ;
+    pInfo() << START << "Import target: " << targetFile ;
     validateXml(targetFile, "target.dtd");
     m_target.read(targetFile);
     m_target.convertToUnit(m_model.metadata().lengthUnit());
-    pInfo() << DONE;
+    m_target.convertToUnit(m_model.metadata().massUnit());
+    m_target.convertToUnit(m_model.metadata().ageUnit());
+    pInfo() << DONE << m_target.size() << " targets";
 }
 
 void Project::saveTarget(std::string const& targetFile) const
 {
-    pInfo() << START << "Save target: " << targetFile;
+    pInfo() << START << "Export target: " << targetFile;
     m_target.write(targetFile);
     pInfo() << DONE;
 }

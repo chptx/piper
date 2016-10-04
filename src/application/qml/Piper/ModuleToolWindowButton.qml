@@ -4,10 +4,10 @@ import QtQuick.Layouts 1.2
 
 Button {
     id: root
+    Layout.fillWidth: true
     checkable: true
     checked: false
     iconSource: "qrc:/icon/window.png"
-    Layout.fillWidth: true
     property ModuleToolWindow toolWindow
     property string shortcutChar
 

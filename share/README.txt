@@ -31,6 +31,7 @@ Requirements
 * python-numpy
 * libxml2-utils
 * freeglut3 / opengl drivers with glut
+* octave with io and statistics packages
 
 Installation / Run the application
 ----------------------------------

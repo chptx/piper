@@ -11,12 +11,8 @@ if(CMAKE_BUILD_TYPE MATCHES "Debug")
     add_definitions(-DDEBUG)
 endif(CMAKE_BUILD_TYPE MATCHES "Debug")
 
-find_package(SWIG 3 REQUIRED)
-find_package(PythonLibs REQUIRED)
-
 set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
 set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
-include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
@@ -28,35 +24,38 @@ configure_file (
 include_directories(${PROJECT_BINARY_DIR})
 
 if(WIN32)
+    # not sure if this is the "correct" solution, but I want to be able to add the folder with all octave's .exe into environment
+    set(OCTAVE_ROOT_DIR "" CACHE PATH "Directory containing Octave")
     # on windows help cmake to find all dependencies included in the pre-compiled package
     set(PIPER_PACKAGE_DIR "" CACHE PATH "Directory containing the pre-compiled Piper dependencies, leave it empty if you wish to manually specify which libraries to use")
 	if(PIPER_PACKAGE_DIR STREQUAL "")
 	    message("To use pre-compiled libraries from the piper package, set the PIPER_PACKAGE_DIR")
 	    set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     else()
-	message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
-	set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
-	set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
-    set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
-	set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
-	set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
-	set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
-	set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
-	set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64/lib/cmake/vtk-7.0")
-	set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64")
-	set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
-	set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
-	set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
-    set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swigwin-3.0.8/swig.exe")
+		message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
+		set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
+		set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
+		set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
+		set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
+		set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
+		set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
+		set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64/lib/cmake/vtk-7.0")
+		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64")
+		set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
+		set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
+		set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
+		set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swigwin-3.0.8/swig.exe")
+		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa")
     endif()
 
 	# trick to have dynamic linking of boost on windows
 	add_definitions(-DBOOST_ALL_DYN_LINK)
+    
 else(LINUX)
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     # update sofa package on jenkins linux compilation slave
     add_custom_target(sofa-upload-ci
-        COMMAND rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/sofa
+        COMMAND sshpass -p "ci" rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/sofa
         COMMENT "copy sofa binary package to jenkins linux slave"
     )
     add_custom_target(sofa-make-binary-package
@@ -64,6 +63,8 @@ else(LINUX)
         COMMENT "make sofa binary package archive"
     ) # TODO transform ${SOFA_ROOT} to have the correct transform sed expression...
 endif()
+
+include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
 
 # Sofa cmake
 list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}/lib/cmake")
@@ -119,6 +120,7 @@ include_directories(lib/hbmscalingparameter)
 add_subdirectory(lib/BodySectionPersonalizer)
 add_subdirectory(application)
 
+
 find_package(Doxygen)
 if(DOXYGEN_FOUND)
     message(STATUS "Doxygen ${DOXYGEN_VERSION} in ${DOXYGEN_EXECUTABLE}")
@@ -162,22 +164,20 @@ if(DOXYGEN_FOUND)
     set(Python_ADDITIONAL_VERSIONS "2.7")
     find_package(PythonInterp)
     if (PYTHONINTERP_FOUND)
-		if (UNIX)
-			add_custom_target(doc-appendix-anatomyDB
+        if (UNIX)
+            add_custom_target(doc-appendix-anatomyDB
                               COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python2.7/site-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
                               WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-							  COMMENT "Generating documentation appendix from anatomyDB")
-			add_dependencies(doc doc-appendix-anatomyDB)
-            add_dependencies(user-manual doc-appendix-anatomyDB)
-		elseif(WIN32)
-			add_custom_target(doc-appendix-anatomyDB
+                              COMMENT "Generating documentation appendix from anatomyDB")
+        elseif(WIN32)
+            add_custom_target(doc-appendix-anatomyDB
                               COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python2.7/site-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
                               WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-							  COMMENT "Generating documentation appendix from anatomyDB")
-			add_dependencies(doc doc-appendix-anatomyDB)
-            add_dependencies(user-manual doc-appendix-anatomyDB)
-
+                              COMMENT "Generating documentation appendix from anatomyDB")
         endif()
+        add_dependencies(doc-appendix-anatomyDB _anatomyDB) # doc generation requires anatomyDB python module
+        add_dependencies(doc doc-appendix-anatomyDB)
+        add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
 
     install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
@@ -194,3 +194,31 @@ if(DOXYGEN_FOUND)
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")
 endif() 
+
+# IF(WIN32)
+    # set (PATH_WINDOWS $ENV{PATH})
+    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+    # STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+	# set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}" CACHE STRING "PathWindows" FORCE) #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
+# ENDIF(WIN32)
+
+
+
+# IF(MSVC_IDE)
+    # SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;
+        # QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+        # QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+        # QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
+        # QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+        # SOFA_ROOT=${SOFA_ROOT}
+        # PYTHONPATH=${PYTHON_DIR}/
+        # PYTHONHOME=${PYTHON_DIR}/
+        # PYTHONUSERBASE=${PYTHON_DIR}/" CACHE STRING "userfile_environment" FORCE)
+    
+    # SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}"  CACHE STRING "userfile_working" FORCE)
+# ENDIF(MSVC_IDE)
+
+
+

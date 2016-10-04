@@ -1,8 +1,9 @@
 #include "query.h"
 
 #include <iostream>
-
 #include <stdexcept>
+#include <list>
+
 #include <QDebug>
 #include <QFileInfo>
 #include <QDir>
@@ -124,14 +125,15 @@ std::string getReferenceNameNoThrow(std::string const& name)
     }
 }
 
-std::vector<std::string> getSynonymList(std::string const& name)
+std::vector<std::string> getSynonymList(std::string const& name, bool omitReferenceName)
 {
     std::vector<std::string> synonymList;
-    synonymList.push_back(getReferenceName(name));
+    if (!omitReferenceName)
+        synonymList.push_back(getReferenceName(name));
 
     QSqlQuery query;
     query.prepare("SELECT synonym.name FROM hasSynonym, entity AS synonym WHERE hasSynonym.synonym=synonym.id AND hasSynonym.entity=:id");
-    query.bindValue(":id", getEntityId(synonymList.front()));
+    query.bindValue(":id", getEntityId(name));
     query.exec();
     while (query.next())
         synonymList.push_back(query.value(0).toString().toStdString());
@@ -226,6 +228,11 @@ bool isBone(std::string const& name)
     return isEntitySubClassOf(name, "Bone");
 }
 
+bool isSkin(std::string const& name)
+{
+    return isEntitySubClassOf(name, "Skin");
+}
+
 bool isLandmark(std::string const& name)
 {
     return isEntitySubClassOf(name, "Landmark");
@@ -256,6 +263,56 @@ std::vector<std::string> getParentClassList(std::string const& name)
         parentClassList.push_back(query.value(0).toString().toStdString());
 
     return parentClassList;
+}
+
+// internal non recursive version
+bool _isEntityPartOf(std::string const& entity, std::string const& parent)
+{
+    QSqlQuery query;
+    query.prepare("SELECT entity FROM partOf "
+                  "WHERE partOf.entity=:entityId "
+                  "AND partOf.partOf=:partId");
+    query.bindValue(":entityId", getEntityId(entity));
+    query.bindValue(":partId", getEntityId(parent));
+    query.exec();
+    return query.next();
+}
+
+bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive)
+{
+    if (!recursive)
+        return _isEntityPartOf(entity, parent);
+    else {
+        std::list<std::string> entities;
+        std::vector<std::string> tmpEntities;
+        entities.push_back(entity);
+        bool result = false;
+        while (!entities.empty()) {
+            result = _isEntityPartOf(entities.front(), parent);
+            if (result) break;
+            tmpEntities = getPartOfList(entities.front());
+            entities.pop_front();
+            entities.insert(entities.end(), tmpEntities.begin(), tmpEntities.end());
+        }
+        return result;
+    }
+
+}
+
+std::vector<std::string> getPartOfList(std::string const& name)
+{
+    std::vector<std::string> partOfList;
+
+    QSqlQuery query;
+    query.prepare("SELECT entity.name FROM entity,partOf "
+                  "WHERE partOf.entity=:id "
+                  "AND partOf.partOf=entity.id");
+    query.bindValue(":id", getEntityId(name));
+    query.exec();
+    while (query.next())
+        partOfList.push_back(query.value(0).toString().toStdString());
+
+    return partOfList;
 }
 
 std::vector<std::string> getPartOfList(std::string const& name, const std::string &className)

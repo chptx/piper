@@ -105,15 +105,19 @@ namespace piper {
 
 	void VtkDisplay::Refresh(bool resetCam)
 	{
-        this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
-        setupScene(); // make sure that the correct actors are loaded
-        rw->scenePickerUpToDate = false;
-		rw->Render();
+        if (rw && isInitialized)
+        {
+            this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
+            setupScene(); // make sure that the correct actors are loaded
+            rw->scenePickerUpToDate = false;
+            rw->Render();
+        }
 	}
 
     void VtkDisplay::Render()
     {
-        rw->Render();
+        if (rw && isInitialized)
+            rw->Render();
     }
 
     void VtkDisplay::RemoveActor(std::string const& name)
@@ -358,7 +362,7 @@ namespace piper {
             vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
             scale->Scale(1, -1, 1);
             renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
-
+            renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
 			isInitialized = true;
 		}
 	}
@@ -1417,15 +1421,21 @@ namespace piper {
 
     void VtkDisplay::RemoveNonpersistentActors()
     {
+        std::vector<std::string> todelete;
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
             if (!(it->second->GetIsPersistent()))
             {
-                std::string name = it->first;
-                it++; // go to the next
-                RemoveActor(name);
-                it--; // get back one so that the it++ in the loop control gets us to the next
+                todelete.push_back(it->first);
+                //std::string name = it->first;
+                //it++; // go to the next
+                //RemoveActor(name);
+                //it--; // get back one so that the it++ in the loop control gets us to the next
             }
+        }
+        if (todelete.size() > 0) {
+            for (auto const& cur : todelete)
+                RemoveActor(cur);
         }
     }
 
@@ -1570,6 +1580,23 @@ namespace piper {
         }
     }
 
+
+    void VtkDisplay::UnblockRendering()
+    {
+        if (rw)
+        {
+            rw->blockRendering = false;
+            Render();
+        }
+    }
+
+    void VtkDisplay::PrepareRenderBlockingAction(QFutureWatcher<void>& futureWatcher)
+    {
+        if (rw)
+            rw->blockRendering = true;
+        futureWatcher.connect(&futureWatcher, &QFutureWatcher<void>::finished, this, &VtkDisplay::UnblockRendering);
+    }
+
     vtkSmartPointer<vtkInternalOpenGLRenderWindow> VtkDisplay::GetRenderWindow(){
 		return rw;
 	}
@@ -1581,7 +1608,7 @@ namespace piper {
     QString VtkDisplay::SetPickingType(int type)
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
-        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(currentProjection); // reset the projection type - might have been changed  by some picking modes
+        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection); // reset the projection type - might have been changed  by some picking modes
         ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
         switch (type){
         case 0:

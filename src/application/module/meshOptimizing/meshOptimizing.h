@@ -259,7 +259,7 @@ public slots:
     /// <param name="historyNodeName">The name of the context Model History "nod" that should be used as a baseline.</param>
     void loadBaselineMeshFromHistory(const QString historyNodeName);
 	void smoothSurface();
-	void resetQualityStatus();
+    void resetQualityAndOptimStatus();
 
     void exportQuality(const QUrl& file);
 
@@ -301,7 +301,6 @@ signals:
     void optionQualUseBaseChanged();
     void origModelNameChanged();
     void entityToProcessChanged();
-    void visualizationChanged(); // to be called when visualization should be reloaded
 
 private:
        
@@ -309,7 +308,7 @@ private:
     /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
     /// </summary>
     void invalidateVisualization();
-
+    void doSetupVisualization();
 
     void doOptimMesh(hbm::HumanBodyModel* hbm);
     /// <summary>

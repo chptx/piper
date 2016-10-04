@@ -16,6 +16,7 @@ namespace piper
     //Default constructor
     OctaveProcess::OctaveProcess()
         : m_matlabCompatibleMode(false)
+        , m_persist(false)
     {
         setProcessChannelMode(QProcess::MergedChannels);
 
@@ -57,6 +58,8 @@ namespace piper
         args << "--silent";
         if (m_matlabCompatibleMode)
             args << "--traditional";
+    if (m_persist)
+        args << "--persist";
         args << scriptFileInfo.fileName();
         args << m_scriptArguments;
         setArguments(args);

@@ -1,3 +1,4 @@
+project(test_meshoptimizer)
 if(MSVC)
     find_package(Boost COMPONENTS system filesystem REQUIRED)
     if(Boost_FOUND)
@@ -20,37 +21,38 @@ if (MSVC AND MSVC_VERSION EQUAL 1700)
 	option(gtest_force_shared_crt "Use shared (DLL) run-time lib even when Google Test is built as static lib." ON)
 endif()
 
-add_executable(test_meshoptimizer ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(test_meshoptimizer meshoptimizer gtest_main KrigingDeformation)
+add_executable(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
+target_link_libraries(${PROJECT_NAME} meshoptimizer gtest_main KrigingDeformation)
 
 if(MSVC_IDE)
-foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME test_meshoptimizer_${CONFIGURATION} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_meshoptimizer CONFIGURATIONS ${CONFIGURATION})
-endforeach()
+    foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
+        add_test(NAME ${PROJECT_NAME}_${CONFIGURATION} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} CONFIGURATIONS ${CONFIGURATION})
+    endforeach()
 else()
-    add_test(NAME test_meshoptimizer WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_meshoptimizer --gtest_output=${GTEST_OUTPUT})
+    add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
     file(COPY ${PIPER_DATA_PATH} DESTINATION .)
 endif()
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIRS};${VTK_INSTALL_PREFIX}/bin;${Mesquite_BINARY_DIR}/;${_qt5Core_install_prefix}/bin;
-	PYTHONPATH=${PYTHON_DIR}/
-	PYTHONHOME=${PYTHON_DIR}/
-	PYTHONUSERBASE=${PYTHON_DIR}/")
+IF(WIN32)    
+    foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
+        set (PATH_WINDOWS $ENV{PATH})
+        STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+        set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS};") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+        set_tests_properties(${PROJECT_NAME}_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS}")
+    endforeach()
+    
+    IF(MSVC_IDE)
+        SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms;QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/;SOFA_ROOT=${SOFA_ROOT};PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/;PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/;PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
+        
+        SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
 
-	SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
-    # Configure the template file
-    SET(USER_FILE test_meshoptimizer.vcxproj.user)
-    SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
-    CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
-ENDIF(MSVC_IDE)
-
-IF(WIN32)
-      foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-	    set (NEWPATH $ENV{PATH})
-	    STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
-        set (NEWPATH "${meshoptimizer_BINARY_DIR}/${CONFIGURATION}/\;${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIR}\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
-		set_tests_properties(test_meshoptimizer_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
-      endforeach()
+        # Configure the template file
+        SET(USER_FILE ${PROJECT_NAME}.vcxproj.user)
+        SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
+        CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
+    ENDIF(MSVC_IDE)
+    
 ENDIF(WIN32)
+
+

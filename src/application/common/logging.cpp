@@ -2,6 +2,8 @@
 
 #include <cstdlib>
 
+#include <gtest/gtest.h>
+
 #include <QTextStream>
 #include <QTextDocument>
 #include <QFile>
@@ -9,7 +11,7 @@
 #include <QDir>
 #include <QDateTime>
 
-#include "common/Context.h"
+#include <common/Context.h>
 
 Q_LOGGING_CATEGORY(piperApp, "piper.app")
 
@@ -67,7 +69,7 @@ void verboseCategoryFilter(QLoggingCategory * category)
 
 void veryVerboseCategoryFilter(QLoggingCategory * category)
 {
-    if (strcmp(category->categoryName(),"piper.app") == 0 || strcmp(category->categoryName(),"qml") == 0)
+    if (strcmp(category->categoryName(),"piper.app") == 0 || strcmp(category->categoryName(),"qml") == 0 || strcmp(category->categoryName(),"default") == 0)
         // enable piper.app and qml debug messages
         category->setEnabled(QtDebugMsg, true);
     else
@@ -228,6 +230,17 @@ void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, co
     logFile.write(document.toPlainText().toUtf8());
     logFile.write(QString('\n').toUtf8());
     logFile.close();
+}
+
+void gtestMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    static QTextDocument document;
+    switch (type) {
+    case QtCriticalMsg:
+    case QtFatalMsg:
+        document.setHtml(msg);
+        ADD_FAILURE_AT(context.file, context.line) << document.toPlainText().toStdString();
+    }
 }
 
 }

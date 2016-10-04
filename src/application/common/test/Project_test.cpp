@@ -4,8 +4,6 @@
 
 #include <boost/filesystem.hpp>
 
-#include <QCoreApplication>
-
 using namespace piper;
 
 class Project_test : public ::testing::Test {
@@ -22,7 +20,7 @@ protected:
         EXPECT_EQ(0, project.target().anthropometricLength.size());
         EXPECT_EQ(1, project.target().frameToFrame.size());
         EXPECT_EQ(2, project.bodysectionpersonalizer().getListBodySection().size());
-        EXPECT_EQ(1, project.bodysectionpersonalizer().getListBodySectionDimension().size());
+        EXPECT_EQ(2, project.bodysectionpersonalizer().getListBodySectionDimension().size());
     }
 
     Project project;
@@ -45,9 +43,9 @@ TEST_F(Project_test, write) {
     checkProject();
 }
 
-int main(int argc, char **argv) {
-    QCoreApplication app(argc, argv);
-    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
-    ::testing::InitGoogleTest(&argc, argv);
-    return RUN_ALL_TESTS();
-}
+//int main(int argc, char **argv) {
+//    QCoreApplication app(argc, argv);
+//    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+//    ::testing::InitGoogleTest(&argc, argv);
+//    return RUN_ALL_TESTS();
+//}

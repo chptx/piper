@@ -1,9 +1,9 @@
 /**
-\page pagemodeldefinition PIPER files and model definition
+\page pageFramework PIPER Framework
 \page pageHbmPreparation Preparation of the HBM model & Metadata
+\page pageMultiformatParser Multi Finite Element Format Parser
 \page pageGui PIPER Graphical User Interface
 \page pageModules PIPER Modules
-\page pageMultiformatParser Multi Finite Element Format Parser
 \page pageBatchMode Batch Mode
 \page pageLimitations Known Limitations
 \page pageSupport Support and Contact
@@ -11,6 +11,7 @@
 \page pageLicense License
 \page pageAppendixEntity Appendix: List of entities
 \page pageAppendixLandmark Appendix: List of landmarks
+\page pageAppendixFrame Appendix: List of frames
 \page pageexampledescription Appendix: Example of model description files
 \page pageexampleformatules Appendix: Example of format rules files
 */

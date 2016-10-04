@@ -1,5 +1,6 @@
 import QtQuick 2.3
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
+import QtQuick.Layouts 1.2
 import QtQuick.Controls.Styles 1.4
 import QtQml.Models 2.2
 
@@ -27,13 +28,10 @@ import QtQml.Models 2.2
 
 // TODO: Remove Rectangle to have the native background color and natural item size
 
-Rectangle {
+Item {
     id: searchTree
     objectName: "searchTree"
-
-    property color mainColor : "#d8dbdb"
-    property color darkColor : "#b2b8be"
-    property color pastelColor : "#f4f9fd"
+    height: searchField.height
 
     property var treeModel
     property var treeView
@@ -50,18 +48,6 @@ Rectangle {
     onIndexListChanged: {
         modelSearch.insertList(indexList)
     }
-
-    //        Component Rectangle {
-    // how to get row index without the parent ??
-    // same pb as in https://forum.qt.io/topic/60609/get-qmodelindex-from-treeview-rowdelegate/2
-    // no solution...
-    //            id: hightlightMatchedRowDelegate
-    //            width: parent.width
-    //            height: parent.height
-    //            border.width: styleData.selected && searchTree.matchIndex(styleData.row) ? 2 : 0
-    //            border.color: styleData.selected && searchTree.matchIndex(styleData.row) ? "yellow" : "transparent"
-    //            color: styleData.selected ? "steelblue" : (searchTree.matchIndex(styleData.row) ? "yellow" : "transparent")
-    //        }
 
     Component {
         id: hightlightMatchedItemDelegate
@@ -210,25 +196,15 @@ Rectangle {
         }
     }
 
-    Rectangle {
+    RowLayout {
         id: searchField
-        color: "white"
-        opacity: 0.9
+        width: parent.width
 
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: 3
-        radius: 5
-        width: parent.width - 20 - navigation.width - searchOptions.width
-
-        Component.onCompleted: search.forceActiveFocus()
         TextField {
             id: search
-            anchors.fill : parent
+            Layout.fillWidth: true
 
             placeholderText: qsTr("Search field")
-
 
             onTextChanged: {
                 listSuggest.positionViewAtBeginning()
@@ -245,6 +221,34 @@ Rectangle {
                 toCurrent()
             }
         }
+
+        RowLayout {
+            id: navigation
+
+            Button {
+                id: previousArrow
+                implicitWidth: 20
+                action: previous
+                onClicked: navigation.forceActiveFocus()
+            }
+
+            Button {
+                id: nextArrow
+                implicitWidth: 20
+                action: next
+                onClicked: navigation.forceActiveFocus()
+            }
+        }
+
+        CheckBox {
+            id: synSearch
+            text: qsTr("Synonym")
+            checked: true
+            visible: true
+            onCheckedChanged: {
+                indexList = getMatchesModelTree(search.text,synSearch.checked)
+            }
+        }
     }
 
     Rectangle {
@@ -252,7 +256,7 @@ Rectangle {
 
         anchors.top : searchField.bottom
         anchors.left: searchField.left
-        width: searchField.width
+        width: search.width
         z:{
             treeView.z = -1
             return 1
@@ -265,7 +269,7 @@ Rectangle {
             var nbMax = 5;
             if(search.text !== ""){
                 nbRow = listSuggest.model.rowCount();
-//                    console.log("nb rows :", nbRow)
+    //                    console.log("nb rows :", nbRow)
                 if(nbRow>nbMax) nbRow = nbMax;
 
                 nbRow = nbRow*itemHeight;
@@ -276,9 +280,7 @@ Rectangle {
         property int itemHeight : 20
 
         border.width: 1
-        border.color: mainColor
         color: "white"
-        opacity: 0.9
 
         Component {
             id: suggestDelegate
@@ -287,19 +289,19 @@ Rectangle {
                 height: 20
                 width: listSuggest.width
                 focus: false
-                color: ((index === listSuggest.currentIndex)&&this.focus) ? pastelColor : "transparent"
+                color: ((index === listSuggest.currentIndex)&&this.focus) ? "steelblue" : "transparent"
 
                 Row{
                     spacing: 10
                     Text{
                         text: name
                         verticalAlignment: Text.AlignVCenter
-                        font.pointSize: 10
+//                        font.pointSize: 10
                        }
                     Text{
                         text: synonym
                         verticalAlignment: Text.AlignVCenter
-                        font.pointSize: 10
+//                        font.pointSize: 10
                         visible: synSearch.checked
                         font.italic: true
                        }
@@ -351,131 +353,8 @@ Rectangle {
         }
     }
 
-
-    Rectangle {
-        id: navigation
-
-        anchors.left: searchField.right
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.margins: 5
-        width: 50
-        height: parent.height - 5
-
-        color: darkColor
-        border.color: darkColor
-        border.width: 1
-        radius: 5
-
-        Button {
-            id: previousArrow
-
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.margins: parent.border.width
-            width: (parent.width / 2.0) - parent.border.width - 1
-
-            action: previous
-            onClicked: {
-                navigation.forceActiveFocus()
-            }
-
-            style: ButtonStyle {
-                background: Rectangle{
-                    height: parent.height
-                    width: parent.width
-                    color: "transparent"
-                    Rectangle{
-                        id: roundedRectPrev
-                        anchors.fill: parent
-                        color: mainColor
-                        radius: navigation.radius
-                        gradient: Gradient {
-                            GradientStop { position: 0 ; color: control.pressed ? darkColor : mainColor }
-                            GradientStop { position: 1 ; color: control.pressed ? pastelColor : darkColor }
-                        }
-                    }
-                    Rectangle{
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        anchors.right: parent.right
-                        width: roundedRectPrev.radius
-                        color: roundedRectPrev.color
-                        gradient: Gradient {
-                            GradientStop { position: 0 ; color: control.pressed ? darkColor : mainColor }
-                            GradientStop { position: 1 ; color: control.pressed ? pastelColor : darkColor }
-                        }
-                    }
-                }
-            }
-        }
-
-        Button {
-            id: nextArrow
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.margins: parent.border.width
-            width: (parent.width / 2.0) - parent.border.width - 1
-
-            action: next
-            onClicked: {
-                navigation.forceActiveFocus()
-            }
-
-            style: ButtonStyle {
-                background: Rectangle{
-                    height: parent.height
-                    width: parent.width
-                    color: "transparent"
-                    Rectangle{
-                        id: roundedRectNext
-                        anchors.fill: parent
-                        color: mainColor
-                        radius: navigation.radius
-                        gradient: Gradient {
-                            GradientStop { position: 0 ; color: control.pressed ? darkColor : mainColor }
-                            GradientStop { position: 1 ; color: control.pressed ? pastelColor : darkColor }
-                        }
-                    }
-                    Rectangle{
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        width: roundedRectNext.radius
-                        color: roundedRectNext.color
-                        gradient: Gradient {
-                            GradientStop { position: 0 ; color: control.pressed ? darkColor : mainColor }
-                            GradientStop { position: 1 ; color: control.pressed ? pastelColor : darkColor }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    Rectangle {
-        id: searchOptions
-
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.margins: 5
-
-        height: parent.height
-        width: synSearch.width
-        color: "transparent"
-
-        CheckBox {
-            id: synSearch
-
-            anchors.verticalCenter: parent.verticalCenter
-            text: qsTr("Synonym")
-            checked: true
-            visible: true
-            onCheckedChanged: {
-                indexList = getMatchesModelTree(search.text,synSearch.checked)
-            }
-        }
+    Component.onCompleted: {
+        search.forceActiveFocus();
     }
 
     function getMatchesModelTree(word, doSyn){

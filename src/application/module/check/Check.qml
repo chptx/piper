@@ -31,7 +31,7 @@ ModuleLayout
             anchors.fill: parent
             textFormat: TextEdit.RichText
             readOnly: true
-            text:myCheck.info
+            text: myCheck.info
         }
     }
     Component 
@@ -71,10 +71,15 @@ ModuleLayout
                 id: verboseOption
                 text: "Verbose"
                 onCheckedChanged: refreshAction.trigger()
-            }
+            }            
             Button {
                 Layout.fillWidth: true
                 action: refreshAction
+            }
+
+            Component.onCompleted:
+            {
+                refreshAction.trigger();
             }
         }
     }
@@ -91,7 +96,7 @@ ModuleLayout
             } 
             ModuleToolWindowButton 
             {
-                text:"\&Compute Quality"
+                text:"Compute \&Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
             }  
@@ -114,9 +119,9 @@ ModuleLayout
             ColumnLayout 
             {
                 id: columnLayout1
-                anchors.fill: parent
+                anchors.top: parent.top
                 width: parent.width
-                
+
                 ExclusiveGroup 
                 { 
                     id: displayModeGroup 
@@ -143,7 +148,7 @@ ModuleLayout
                 {
                     id: button3dView
                     Layout.fillWidth: true
-                    text: qsTr("3D view")
+                    text: qsTr("3D View")
                     checkable: true
                     exclusiveGroup: displayModeGroup
                     onCheckedChanged: 
@@ -194,10 +199,12 @@ ModuleLayout
             id: exportLandmarksGroupBox
             ColumnLayout 
             {
+                width: parent.width
                 Button 
                 {
+                    Layout.fillWidth: true
                     text: "Landmarks..."
-                    //onClicked: exportLandmarks.open()
+                    onClicked: exportLandmarks.open()
                 }
             }
         }
