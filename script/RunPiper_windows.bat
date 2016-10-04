@@ -1,0 +1,10 @@
+@echo off
+set DEMODIR=%cd%
+set PATH=%DEMODIR%\bin\;%DEMODIR%\Python27\;%DEMODIR%\Octave\bin\;%PATH%
+set PYTHONPATH=%DEMODIR%\Python27\
+set PYTHONHOME=%DEMODIR%\Python27\
+set PYTHONUSERBASE=%DEMODIR%\Python27\
+cd %DEMODIR%\bin
+piper.exe --VV
+cd \
+cd %DEMODIR%
