@@ -201,7 +201,7 @@ else()
     file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/share/octave")
 endif()
 # install octave scripts
-install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share)
+install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share/octave)
 
 if(NOT MSVC_IDE)
     # sofa scene: copy to build tree
@@ -347,6 +347,11 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
 	INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtGraphicalEffects" DESTINATION bin COMPONENT Runtime)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/plugins/sqldrivers" DESTINATION bin COMPONENT Runtime)
     INSTALL(DIRECTORY "${PYTHON_DIR}" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime)      
+    if (INSTALL_OCTAVE)
+        INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/bin" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
+        INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/share/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/" COMPONENT Runtime)
+    ENDIF()
+
     INSTALL(PROGRAMS "${CMAKE_SOURCE_DIR}/../script/RunPiper_windows.bat" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime RENAME "RunPiper.bat")
 	
 	IF(EXISTS ${systemRoot}/System32/python27.dll)
@@ -356,7 +361,7 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
 	ENDIF()
 	
     # directories to look for dependencies
-   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${Piper_BINARY_DIR}/bin/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR})
+   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${OCTAVE_ROOT_DIR}/bin ${Piper_BINARY_DIR}/bin/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR})
 
     # looking for dependencies and installing files
     INSTALL(CODE "
