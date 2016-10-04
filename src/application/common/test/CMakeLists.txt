@@ -8,6 +8,7 @@ set(SOURCE_FILES
     VtkDisplay_test.cpp
     OctaveProcess_test.cpp
     SpinePredictor_test.cpp
+    main.cpp
 )
 
 

@@ -20,18 +20,20 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
     file.write("Appendix: List of entities     {#pageAppendixEntity}\n")
     file.write("==========\n")
     
-    file.write("| Entity name | Synonyms | Classes | PartOf |\n")
-    file.write("|-------------|----------|---------|--------|\n")
+    file.write("| Entity name | Synonyms | Classes | PartOf |  Region |\n")
+    file.write("|-------------|----------|---------|--------|---------|\n")
     for entity in entityList:
         entityClasses = [subClass for subClass in piper.anatomyDB.getParentClassList(entity)]
         if "Joint" in entityClasses: # for now, skip joints
             continue
         entityClasses.remove("Anatomical_entity") # do not print "Anatomical_entity" for each entity
-        file.write("| {0} | {1} | {2} | {3} |\n".format(
+        file.write("| {0} | {1} | {2} | {3} | {4} |\n".format(
             entity, 
             ", ".join(piper.anatomyDB.getSynonymList(entity, True)),
             ", ".join(entityClasses),
-            ", ".join(piper.anatomyDB.getPartOfList(entity,"Bone")) ))
+            ", ".join( piper.anatomyDB.getPartOfList(entity,"Bone")
+                     + piper.anatomyDB.getPartOfList(entity,"Skin")),
+            ", ".join( piper.anatomyDB.getPartOfList(entity,"Region")) ))
 
 # appendix_anatomyDB_landmark.md
 landmarkList = [entity for entity in piper.anatomyDB.getLandmarkList()]

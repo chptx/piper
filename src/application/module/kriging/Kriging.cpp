@@ -3,6 +3,7 @@
 #include <QDebug>
 #include <QTextStream>
 #include <QFileInfo>
+#include <QFile>
 #include <QProcess>
 #include <QCoreApplication>
 #include <QFuture>
@@ -33,6 +34,10 @@
 
 
 #include "anatomyDB/query.h"
+
+#include "common/OctaveProcess.h"
+#include "common/helper.h"
+
 
 namespace piper {
     namespace kriging {
@@ -196,15 +201,15 @@ namespace piper {
             }
             return -1;
         }
-        
-        QString const ModelTableTarget::getSource(int index) const { 
+
+        QString const ModelTableTarget::getSource(int index) const {
             if (items.at(index)->m_assoc.isEmpty())
                 return QString("Select");
             else
                 return items.at(index)->m_assoc;
         }
 
-        
+
         Kriging::Kriging()
             : model_controlPointsSource(new ModelTableSimple())
             , m_currentControlPointSource("")
@@ -212,15 +217,16 @@ namespace piper {
             , m_currentTargetPoints("")
         {
             connect(&Context::instance(), &Context::targetChanged, this, &Kriging::updateTargets);
-            connect(&Context::instance(), &Context::visDataLoaded, this, &Kriging::InitModuleData);
+            connect(&Context::instance(), &Context::modelChanged, this, &Kriging::InitModuleData);
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::currentListSourcePointsChanged);
 
             connect(this, &Kriging::targetPointsChanged, this, &Kriging::availableTargetPointsChanged);
 
-            
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
+
+            InitModuleData();
         }
 
         Kriging::~Kriging() {
@@ -240,26 +246,22 @@ namespace piper {
         void Kriging::InitModuleData() {
             setOperationSignals(true);
             void(*initModuleDataWrapper)(piper::kriging::Kriging*, void (Kriging::*)())
-                = &piper::wrapClassMethodCall<Kriging, void (Kriging::*)()>;
+                = &piper::wrapClassMethodCall < Kriging, void (Kriging::*)() > ;
 
             Context::instance().performAsynchronousOperation(std::bind(initModuleDataWrapper,
                 this, &piper::kriging::Kriging::doInitModuleData),
                 false, false, false, false);
         }
-        
+
         void Kriging::doInitModuleData() {
             pInfo() << START << "Module Kirging initialization ";
             deleteModuleActors();
             m_previewmodels.clear();
             m_currentControlPointSource = "";
             m_currentTargetPoints = "";
-            if (!Context::instance().project().model().empty()) {
-                checkControlsourcePoints();
-                checkTargetPoints();
-                updateDisplay();
-            }
-            else
-                Context::instance().display().Refresh();
+            checkControlsourcePoints();
+            checkTargetPoints();
+            updateDisplay();
             pInfo() << DONE;
         }
 
@@ -385,7 +387,7 @@ namespace piper {
             if (filename.toLocalFile().toStdString().size() > 0) {
                 setOperationSignals(true);
                 void(*loadCtrlPtSrcWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
-                    = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
+                    = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& > ;
 
                 Context::instance().performAsynchronousOperation(std::bind(loadCtrlPtSrcWrapper, this,
                     &piper::kriging::Kriging::doLoadCtrlPtSrc, filename.toLocalFile().toStdString(), name.toStdString()),
@@ -446,7 +448,7 @@ namespace piper {
             if (filename.toLocalFile().toStdString().size() > 0) {
                 setOperationSignals(true);
                 void(*loadTargetPointWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
-                    = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
+                    = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& > ;
 
                 Context::instance().performAsynchronousOperation(std::bind(loadTargetPointWrapper,
                     this, &piper::kriging::Kriging::doLoadTargetPoint, filename.toLocalFile().toStdString(), name.toStdString()),
@@ -525,7 +527,7 @@ namespace piper {
         void Kriging::setResultinHistory(QString const& historyName) {
             setOperationSignals(true);
             void(*setResultinHistoryWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
-                = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& >;
+                = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& > ;
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::kriging::Kriging::doSetResultinHistory, historyName.toStdString()),
@@ -638,9 +640,9 @@ namespace piper {
             for (auto & cur : m_assoSourceTargetPoints) {
                 if (cur.second == name.toStdString())
                     m_assoSourceTargetPoints.erase(cur.first);
-                    //removeAssoSourceTarget(QString::fromStdString(cur.first));
+                //removeAssoSourceTarget(QString::fromStdString(cur.first));
             }
-            
+
             setCurrentControlPointSource("");
             emit this->controlPointsSourceChanged();
             emit this->targetPointsChanged();
@@ -820,7 +822,7 @@ namespace piper {
         void Kriging::generatePreview() {
             setOperationSignals(false);
             void(*generatePreviewWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
-                = &piper::wrapClassMethodCall <piper::kriging::Kriging, void (piper::kriging::Kriging::*)()>;
+                = &piper::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
             Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview),
                 false, false, false, false);
         }
@@ -832,7 +834,7 @@ namespace piper {
                 pCritical() << "Preview can not be generated: No control points source are associated with target points.";
                 return;
             }
-            
+
             FEModel femodel = Context::instance().project().model().fem();
 
             bool checkIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
@@ -970,13 +972,14 @@ namespace piper {
             // copy fem nodes
             m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
             m_kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
-            
+
             pInfo() << DONE;
             emit this->deformed();
         }
 
         void Kriging::setOperationSignals(bool initModuleGUI)
         {
+            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::initModuleGUI);
             if (initModuleGUI)
                 connect(&Context::instance(), &Context::operationFinished, this, &Kriging::initModuleGUI);
         }
@@ -986,6 +989,111 @@ namespace piper {
             emit this->currentTargetPointsChanged();
             emit this->controlPointsSourceChanged();
             emit this->targetPointsChanged();
+        }
+
+        void Kriging::generateTargetPoints(QUrl  scriptpath) {
+            if (scriptpath.toLocalFile().toStdString().size() > 0) {
+                QDir scriptDir(piper::octaveScriptDirectoryPath());
+                QString scriptrelativepath = scriptDir.relativeFilePath(scriptpath.adjusted(QUrl::NormalizePathSegments).toLocalFile().replace("file:/", ""));
+                //std::cout << piper::octaveScriptDirectoryPath().toStdString() << std::endl;
+                //std::cout << scriptpath.adjusted(QUrl::NormalizePathSegments).toLocalFile().replace("file:/", "").toStdString() << std::endl;
+                //std::cout << scriptrelativepath.toStdString() << std::endl;
+
+                doGenerateTargetPoints(scriptrelativepath.toStdString());
+                //setOperationSignals(true);
+                //void(*generateTargetPointsWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
+                //    = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& >;
+
+                //Context::instance().performAsynchronousOperation(std::bind(generateTargetPointsWrapper, this,
+                //    &piper::kriging::Kriging::doGenerateTargetPoints, scriptrelativepath.toStdString()),
+                //    false, false, false, false);
+            }
+        }
+
+        void Kriging::doGenerateTargetPoints(std::string const& scriptpath) {
+
+            //shortcut
+            piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
+            piper::hbm::TargetList& targets = Context::instance().project().target();
+
+            double age, ageTarget;
+            std::string ageUnit;
+
+            pInfo() << START << "Apply Octave script to generate target cotrol points from current set of source control points.";
+            //check if model hbm is defined
+            if (!hbm.metadata().anthropometry().age.isDefined()) {
+                pCritical() << "Age metadata is not defined: script is not applied!";
+                return;
+            }
+            age = hbm.metadata().anthropometry().age.value();
+            //check if target age is defined
+            if (targets.age.size() == 0) {
+                pCritical() << "Age target is not defined: script is not applied!";
+                return;
+            }
+            ageTarget = targets.age.begin()->value();
+            // export control point in basic csv format
+            QString filepath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsSource.txt");
+            if (m_currentControlPointSource == "") {
+                pCritical() << "No control points are selected: script is not applied!";
+                return;
+            }
+            QFileInfo infofile(filepath);
+            QUrl urlfile = QUrl::fromLocalFile(filepath);
+            QFile file(urlfile.path());
+            if (infofile.exists())
+                file.remove();
+            //Stream declaration to write in a csv file
+            ofstream myfile;
+            //create the csv input file in the piper temp folder
+            myfile.open(filepath.toStdString());
+
+            VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getGroupNodeId();
+            for (auto const& id : vid) {
+                Coord const& coord = hbm.fem().getNode(id).get();
+                std::string key;
+                IdKey idfe;
+                hbm.fem().getInfoId<Node>(id, key, idfe);
+                myfile << idfe.id << " " << key << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+            }
+            myfile.close();
+
+            OctaveProcess & op = Context::instance().octaveProcess();
+            op.setMatlabCompatibleMode(false);
+            op.setScriptPath(QString::fromStdString(scriptpath));
+
+            QString outputFilePath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsTarget.txt");
+            QFileInfo infofiletarget(outputFilePath);
+            QUrl urlfiletarget = QUrl::fromLocalFile(filepath);
+            QFile filetarget(urlfiletarget.path());
+            if (infofiletarget.exists())
+                filetarget.remove();
+            QString str_age, str_ageTarget;
+            QStringList args;
+            args << QString::fromStdString(m_currentControlPointSource) <<
+                str_age.setNum(age) << str_ageTarget.setNum(ageTarget) << units::AgeUnit::unitToStr(hbm.metadata().ageUnit()).c_str() <<
+                filepath << outputFilePath;
+            op.setScriptArguments(args);
+
+            try {
+                op.executeScript();
+            }
+            catch (std::exception const& e) {
+                pCritical() << e.what();
+                return;
+            }
+
+            // read target in outputfile and make association
+            if (!infofiletarget.exists()) {
+                pCritical() << "Target control point file is not created: can not be loaded!";
+                return;
+            }
+            std::string source = m_currentControlPointSource;
+            std::string target = m_currentControlPointSource + "_target";
+            doLoadTargetPoint(outputFilePath.toStdString(), target);
+            setAssoSourceTarget(QString::fromStdString(target), QString::fromStdString(source));
+
+            pInfo() << DONE;
         }
     }
 }

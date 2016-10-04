@@ -14,12 +14,6 @@ ModuleLayout
     id: root
     anchors.fill: parent
 
-
-    Component.onCompleted:
-    {
-        visible = true;
-    }
-
     content: defaultViewerContent
 
     toolbar:

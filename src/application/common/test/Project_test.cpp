@@ -4,8 +4,6 @@
 
 #include <boost/filesystem.hpp>
 
-#include <QCoreApplication>
-
 using namespace piper;
 
 class Project_test : public ::testing::Test {
@@ -45,9 +43,9 @@ TEST_F(Project_test, write) {
     checkProject();
 }
 
-int main(int argc, char **argv) {
-    QCoreApplication app(argc, argv);
-    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
-    ::testing::InitGoogleTest(&argc, argv);
-    return RUN_ALL_TESTS();
-}
+//int main(int argc, char **argv) {
+//    QCoreApplication app(argc, argv);
+//    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+//    ::testing::InitGoogleTest(&argc, argv);
+//    return RUN_ALL_TESTS();
+//}
