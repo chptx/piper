@@ -1,7 +1,7 @@
 %function launchPersoAnthropoFromWP3(inputFile,CodeDir)
-%
-% % Please uncomment the lines below and comment the first line of this 
-% %       file if the script is called from the PIPER application
+
+ % Please uncomment the lines below and comment the first line of this 
+ %       file if the script is called from the PIPER application
  arg_list = argv();
  inputFile=arg_list{1};
  CodeDir=arg_list{2};
@@ -323,7 +323,7 @@ if isfield(Input,'SampleOutputType')
         %
     end
     %
-end
+%end
 %
 %
 % =================================================================

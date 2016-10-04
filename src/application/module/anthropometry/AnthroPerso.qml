@@ -556,7 +556,7 @@ Item
                             id: nbSamplesSampledValueSlider  
                             Layout.column: 3
                             Layout.fillWidth: true
-                            maximumValue: 0
+                            maximumValue: 1000
                             stepSize: 1.0
                             value: 0
                             updateValueWhileDragging : true
