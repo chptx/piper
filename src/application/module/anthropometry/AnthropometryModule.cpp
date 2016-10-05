@@ -123,7 +123,8 @@ using namespace std;
                 //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
                 op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")  << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
                 try {
-                    op.executeScript();
+                    if (!op.executeScript())
+                        pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
                 }
                 catch (std::exception const& e) {
                                                                              

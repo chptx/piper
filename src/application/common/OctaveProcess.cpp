@@ -65,22 +65,27 @@ namespace piper
         setArguments(args);
     }
 
-    void OctaveProcess::executeScript()
+    bool OctaveProcess::executeScript()
     {
         prepareOctaveProcess();
         if (QProcess::Running != state())
             start();
         if (waitForStarted()) {
-            waitForFinished();
-            if (exitStatus()!=QProcess::NormalExit || exitCode()!=0) {
-                QString message = "Octave script execution error \n"
-                        + readAllStandardOutput() + "\n"
-                        + readAllStandardError();
-                throw std::runtime_error(message.toStdString());
+            if (waitForFinished(MAX_SCRIPT_RUNTIME))
+            {
+                if (exitStatus()!=QProcess::NormalExit || exitCode()!=0) 
+                {
+                    QString message = "Octave script execution error \n"
+                            + readAllStandardOutput() + "\n"
+                            + readAllStandardError();
+                    throw std::runtime_error(message.toStdString());
+                }
+                return true;
             }
         }
         else
             throw std::runtime_error("Octave process cannot be started");
+        return false;
     }
 
     //Start the octave QProcess
@@ -90,7 +95,7 @@ namespace piper
         if (QProcess::Running != state())
             start();
         if (waitForStarted()) {
-            waitForFinished();
+            waitForFinished(MAX_SCRIPT_RUNTIME);
             return true;
         }
         return false;
@@ -102,7 +107,7 @@ namespace piper
         setArguments(QStringList() << "--version");
         start();
         if (waitForStarted()) {
-            waitForFinished();
+            waitForFinished(MAX_SCRIPT_RUNTIME);
             version = QString(readAllStandardOutput()).split("\n").at(0);
         }
         else {
