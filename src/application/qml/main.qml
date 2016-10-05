@@ -679,14 +679,20 @@ ApplicationWindow {
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: krigingButton
-                        action: krigingAction
+                        id: anthroPersoButton
+                        action: anthroPersoAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: anthroPersoButton
-                        action: anthroPersoAction
+                        id: bodysectionButton
+                        action: bodysectionModuleAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: krigingButton
+                        action: krigingAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
@@ -697,12 +703,6 @@ ApplicationWindow {
                     }
                     Button {
                         action: physPositioningDeformationAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        id: scalingparameterButton
-                        action: scalingParameterAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
@@ -719,8 +719,8 @@ ApplicationWindow {
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: bodysectionButton
-                        action: bodysectionModuleAction
+                        id: scalingparameterButton
+                        action: scalingParameterAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
