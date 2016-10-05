@@ -398,7 +398,7 @@ ApplicationWindow {
         Action {
             id: anthroPersoAction
             checkable: true
-            text: qsTr("Anthropometric \n Personalization")
+            text: qsTr("Anthropometry")
             iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
             tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
             onTriggered: {
