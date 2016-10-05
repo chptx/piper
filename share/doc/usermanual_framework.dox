@@ -42,7 +42,7 @@ The metadata are used to describe anatomical structure and functional constraint
 An entity defines an anatomical structure of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER anatomy Database of entities (\ref pageAppendixEntity).
 This dictionary is based on the <a href="http://sig.biostr.washington.edu/projects/fm">FMA ontology (http://sig.biostr.washington.edu/projects/fm)</a>.
 
-\subsubsection secFrameworkMetadataJoint EntityJoint 
+\subsubsection secFrameworkMetadataJoint Joint 
 
 An EntityJoint can be used to describe the articulation between two entities. An entity joint is defined by:
 - names of entities involved in the joint.
