@@ -225,7 +225,7 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         dofs = landmarkTargetCtrlpNode.createObject(
             "MechanicalObject", template="Vec3", name=name, tags="landmark_ctrlp",
             position="@computeTargetFullPosition.output",
-            drawMode=1, showObjectScale=SofaPython.units.length_from_SI(0.01), showColor="0 1 0 1", showObject=self.showCtrlp
+            drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale), showColor="0 1 0 1", showObject=self.showCtrlp
         )
         self.landmarkCtrlp[name] = (engine, dofs)
         return True
