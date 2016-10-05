@@ -104,10 +104,9 @@ using namespace std;
         void AnthropometryModule::generateTargetFileFromCsvFile()
         {
             QFileInfo inputFromUserCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv");
-            pInfo() << START ;
+            pInfo() << START << "Generating target file from " << inputFromUserCsv.absoluteFilePath().toStdString();
             if (inputFromUserCsv.exists())
             {
-                pInfo() << START << "generateTargetFileFromCsvFile starting...";
                 OctaveProcess & op = Context::instance().octaveProcess();
                 op.setMatlabCompatibleMode(false);
                 op.setScriptPath("/AnthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
@@ -116,7 +115,6 @@ using namespace std;
                 //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
                 op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")  << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
                 try {
-                    //Context::instance().operationWatcher().setFuture(QtConcurrent::run(&op, &OctaveProcess::executeScript));
                     op.executeScript();
                 }
                 catch (std::exception const& e) {
@@ -126,7 +124,7 @@ using namespace std;
                 }
             }
             else{
-                pWarning()  << "The input file wasn't found ...";
+                pWarning()  << "The input file was not found, no files generated!";
             }            
             pInfo() << DONE;
         }
