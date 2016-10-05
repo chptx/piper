@@ -138,7 +138,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
 endif()
 
 find_package(Octave)
-if(SWIG_FOUND AND OCTAVE_FOUND)
+if(FALSE AND SWIG_FOUND AND OCTAVE_FOUND)
     message(STATUS "Add anatomyDB octave package generation using SWIG")
     include_directories(${OCTAVE_INCLUDE_DIRS})
     include_directories("${OCTAVE_INCLUDE_DIRS}/../")
@@ -156,7 +156,6 @@ if(SWIG_FOUND AND OCTAVE_FOUND)
         set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
         set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
     endif()
-
 endif()
 
 add_subdirectory(test)
