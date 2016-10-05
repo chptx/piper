@@ -58,7 +58,7 @@ def createSceneAndController(rootNode):
     param.showGP=False
     param.showGPScale=0.005
     param.showLandmarkColor = [0.7,0.7,0.,1.]
-    param.showLandmarkScale = 0.005
+    param.showLandmarkScale = 0.01
 
     param.color["skin"]=[1.,0.75,0.75,0.7]
 

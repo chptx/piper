@@ -149,8 +149,6 @@ PIPERCOMMON_EXPORT void consoleMessageHandler(QtMsgType type, const QMessageLogC
 
 PIPERCOMMON_EXPORT void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
-PIPERCOMMON_EXPORT void gtestMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
-
 ///Call function with args, catch any exception and send the error message to the log.
 template<typename FunctionPtrT, typename... Args>
 void wrapFunctionCall(FunctionPtrT function, Args... args) {

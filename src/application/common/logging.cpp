@@ -2,8 +2,6 @@
 
 #include <cstdlib>
 
-#include <gtest/gtest.h>
-
 #include <QTextStream>
 #include <QTextDocument>
 #include <QFile>
@@ -232,15 +230,5 @@ void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, co
     logFile.close();
 }
 
-void gtestMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-    static QTextDocument document;
-    switch (type) {
-    case QtCriticalMsg:
-    case QtFatalMsg:
-        document.setHtml(msg);
-        ADD_FAILURE_AT(context.file, context.line) << document.toPlainText().toStdString();
-    }
-}
 
 }

@@ -184,16 +184,18 @@ public slots:
 signals:
     void busyChanged(bool isBusy);
     void projectFileChanged();
+
     /** This signal is emitted after operation that causes the internal structure of the model to change,
     * e.g. when a new model is opened, when parts of the model (metadata, nodes, elements) are added or removed etc.
     * Emitting this signal will, among others, cause a reload and reinitialization of all data related to visualization - this can be a lengthy action!
     * \sa Context::setOperationSignals
     */
     void modelChanged();
-    /** This signal is emitted when the current model is changes, but its internal structure remains the same,
-    * namely when the coordinates of nodes change.
-    * \sa Context::setOperationSignals
-    */
+
+    /** This signal is emitted when the nodes coordinates change, but no topological change occured.
+     * \sa Context::modelChanged()
+     * \sa Context::setOperationSignals
+     */
     void modelUpdated();
     void targetChanged();
     void envChanged();

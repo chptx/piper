@@ -94,6 +94,7 @@ Dialog {
                     maximumValue: 10
                     decimals: 0
                     stepSize: 1
+                    value:1
                     onValueChanged: { moduleParameter.PhysPosiInter_voxelCoarsening=value; }
                 }
 

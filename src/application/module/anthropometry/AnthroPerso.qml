@@ -982,7 +982,7 @@ Item
             userInputArray[nbLines++] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText+",,,,,,,,," 
 
         //Send the full array to C++
-        myAnthropometryModule.generateCsvInputFileFromUserInput(userInputArray);
+        myAnthropometryModule.CreateTargets(userInputArray);
     }
 
     function basename(str)

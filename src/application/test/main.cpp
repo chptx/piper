@@ -12,9 +12,21 @@
 #include <QString>
 #include <QFileInfo>
 #include <QDir>
+#include <QTextDocument>
 
 #include <common/init.h>
 #include <common/logging.h>
+
+void gtestMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    static QTextDocument document;
+    switch (type) {
+    case QtCriticalMsg:
+    case QtFatalMsg:
+        document.setHtml(msg);
+        ADD_FAILURE_AT(context.file, context.line) << document.toPlainText().toStdString();
+    }
+}
 
 using namespace piper;
 
@@ -50,7 +62,7 @@ int main(int argc, char *argv[])
     QCoreApplication app(argc, argv);
 
     piper::LoggingParameter::instance().setVerboseLevel(piper::LoggingParameter::VerboseLevel::VERBOSE);
-    piper::LoggingParameter::instance().addMessageHandler(piper::gtestMessageHandler);
+    piper::LoggingParameter::instance().addMessageHandler(gtestMessageHandler);
 
     Py_SetProgramName(argv[0]);
     piper::init();

@@ -65,10 +65,16 @@ using namespace std;
             return result;
         }
 
-        //Read all data sent from qml user interface, and write it into a csv file as an input for anthropo personalization script
-        void AnthropometryModule::generateCsvInputFileFromUserInput(QStringList userInputArray)
+        void AnthropometryModule::CreateTargets(QStringList userInputArray)
         {
-            //nes of inputArray are paths, and we want to get rid of the "" at the begining of these paths            
+            Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false);
+        }
+
+        //Read all data sent from qml user interface, and write it into a csv file as an input for anthropo personalization script
+        void AnthropometryModule::doCreateTargets(QStringList userInputArray)
+        {
+            pInfo() << START << "Generating temporary CSV input file " << (piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv") << " based on the specified input...";
+            //nes of inputArray are paths, and we want to get rid of the "" at the begining of these paths    
             QStringList currentLine;
             //Stream declaration to write in a csv file
             ofstream myfile;
@@ -98,16 +104,17 @@ using namespace std;
 
             }
             myfile.close();
+            pInfo() << DONE;
+            // input csv generated, now generate the targets
             generateTargetFileFromCsvFile();
         }
         
         void AnthropometryModule::generateTargetFileFromCsvFile()
         {
             QFileInfo inputFromUserCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv");
-            pInfo() << START ;
+            pInfo() << START << "Generating target file from " << inputFromUserCsv.absoluteFilePath().toStdString();
             if (inputFromUserCsv.exists())
             {
-                pInfo() << START << "generateTargetFileFromCsvFile starting...";
                 OctaveProcess & op = Context::instance().octaveProcess();
                 op.setMatlabCompatibleMode(false);
                 op.setScriptPath("/AnthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
@@ -127,7 +134,7 @@ using namespace std;
                 }
             }
             else{
-                pWarning()  << "The input file wasn't found ...";
+                pWarning()  << "The input file was not found, no files generated!";
             }            
             pInfo() << DONE;
         }
