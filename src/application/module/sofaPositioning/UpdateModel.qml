@@ -39,8 +39,8 @@ GroupBox {
             sofaScene.sendGUIEvent("","exportFullModel","");
             sofaScene.sendGUIEvent("","exportEntities","");
             context.updateModelVTKRepresentation();
-            context.modelChanged();
-            context.logInfo("Model "+context.currentModel+" updated");
+            context.modelUpdated();
+            context.logInfo("Model nodes"+context.currentModel+" updated");
         }
     }
 }
