@@ -1,11 +1,11 @@
 %function launchPersoAnthropoFromWP3(inputFile,CodeDir)
-
- % Please uncomment the lines below and comment the first line of this 
- %       file if the script is called from the PIPER application
+%
+% % Please uncomment the lines below and comment the first line of this
+% %       file if the script is called from the PIPER application
  arg_list = argv();
  inputFile=arg_list{1};
  CodeDir=arg_list{2};
-% 
+%
 %
 if nargin>=2
     addpath([CodeDir,filesep,'ToolsParam'])
@@ -312,43 +312,14 @@ if isfield(Input,'SampleOutputType')
                         SampleFilenameNbIOj],U(j,:),Uheadings,...
                         referenceFilename,referenceHeading);
                 end
-                    else
-                        writeXML_targetsAnthro([SampleDir,filesep,...
-                            SampleSampledOutputXMLFilename],U,Uheadings,...
-                            referenceFilename,referenceHeading);
-                end
+            else
+                writeXML_targetsAnthro([SampleDir,filesep,...
+                    SampleSampledOutputXMLFilename],U,Uheadings,...
+                    referenceFilename,referenceHeading);
             end
-            %
         end
         %
     end
     %
 %end
-%
-%
-% =================================================================
-%
-function updatedName=updateNameInput(initialName,j)
-%
-[pathstr,name,ext]=fileparts(initialName);
-updatedName=[pathstr,filesep,name,'_I',num2str(j),ext];
-%
-end
-% =================================================================
-%
-function updatedName=updateNameOutput(initialName,j)
-%
-[pathstr,name,ext]=fileparts(initialName);
-updatedName=[pathstr,filesep,name,'_O',num2str(j),ext];
-%
-end
-% =================================================================
-%
-function updatedName=updateNameInputOutput(initialName,j)
-%
-[pathstr,name,ext]=fileparts(initialName);
-updatedName=[pathstr,filesep,name,'_IO',num2str(j),ext];
-%
-end
-%
 %
