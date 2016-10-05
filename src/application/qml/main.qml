@@ -487,7 +487,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Body Section")
             tooltip: qsTr("Body Section")
-            iconSource: "qrc:///icon/module_bodysection.png"
+            iconSource: "qrc:///icon/module_bodySection.png"
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
