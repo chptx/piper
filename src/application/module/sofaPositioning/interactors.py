@@ -7,6 +7,7 @@ import Sofa
 import SofaPython.Tools
 import SofaPython.units
 import Anatomy.Constraint
+import ContactMapping.StructuralAPI
 
 import piper.app
 import piper.sofa
@@ -177,8 +178,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             piper.app.logWarning("Joint {0} does not exist - ignored".format(jointName))
             return False
         sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=1e-9, isCompliance=False)
-        sceneCommon.jointControllers[jointName].progressiveTarget.step = math.radians(1) # TODO these are value for controlled angles
-        sceneCommon.jointControllers[jointName].progressiveTarget.tolerance = math.radians(5)
+        sceneCommon.jointControllers[jointName].progressiveTarget.step = math.radians(5) # TODO these are value for controlled angles
         return True
 
     def removeController(self, jointName):
@@ -213,13 +213,15 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def addController(self, name, landmarkName, mask):
         # TODO check if the requested controller already exists !
-        sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=1e-9, isCompliance=False)
+        sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=1e-9, isCompliance=False, progressive=True)
         sceneCommon.landmarkControllers[name].landmarkName = landmarkName
+        sceneCommon.landmarkControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.005) # translation step 5mm
+
         # landmark target control point
         landmarkTargetCtrlpNode = sceneCommon.landmarkControllers[name].node.createChild("landmarkTargetCtrlp")
         engine = landmarkTargetCtrlpNode.createObject("ComputeMaskedPosition", template="Vec3,Vec1", name="computeTargetFullPosition",
                                              position="@../../dofs.position",
-                                             mask="@../mask/mapping.dofs", maskPosition="@../mask/target/mapping.targets")
+                                             mask="@../mask/mapping.dofs", maskPosition="@../mask/target/target.target")
         dofs = landmarkTargetCtrlpNode.createObject(
             "MechanicalObject", template="Vec3", name=name, tags="landmark_ctrlp",
             position="@computeTargetFullPosition.output",
@@ -266,9 +268,15 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
             return False
         if name in sceneCommon.frameControllers:
             return False
-        sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidRigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-9, isCompliance=False)
-        sceneCommon.frameControllers[name].frame1Name = frame1
-        sceneCommon.frameControllers[name].frame2Name = frame2
+
+        controller = Anatomy.Constraint.RigidRigidTransformation(
+                       name, sceneCommon.controllableFrames[frame1],
+                       sceneCommon.controllableFrames[frame2], mask,
+                       compliance=1e-9, isCompliance=False, progressive=True)
+        controller.frame1Name = frame1
+        controller.frame2Name = frame2
+        controller.progressiveTarget.step = SofaPython.Tools.listToStr([SofaPython.units.length_from_SI(0.005), math.radians(5)]) # translation step 5mm, rotation 5deg
+        sceneCommon.frameControllers[name] = controller
         return True
 
     def removeController(self, name):
