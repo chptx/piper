@@ -27,6 +27,7 @@ GroupBox {
         }
 
         Button {
+            Layout.alignment: Qt.AlignRight
             text: "Load"
             tooltip: "Load target list"
             onClicked: targetLoader.process("Default") // TODO: selection of a target list by name

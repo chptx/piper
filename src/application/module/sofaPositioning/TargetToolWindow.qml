@@ -90,6 +90,7 @@ ModuleToolWindow {
                 //                                    checked: false
                 //                                }
                 Button {
+                    Layout.alignment: Qt.AlignRight
                     text: "Create"
                     tooltip: "Create target list"
                     onClicked: {
