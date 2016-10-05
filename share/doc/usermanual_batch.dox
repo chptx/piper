@@ -5,9 +5,25 @@
 
 The <em>batch mode</em> enable the user to prepare \e scripts to run at once a sequence of operations. The functions available in batch mode includes Project read/write, import/export, target read/write and modification, module parameters modification and access to \ref pageModules.
 
+The batch mode is started with:
+\verbatim
+$ piper --batch my_script.py
+\endverbatim
+More options are available, refer to <tt>"piper --help"</tt> output.
+
 \section secBatchQuick Quick start
 
+The functions available in batch mode are documented in \ref batch. Some example scripts follow.
 
-\ref batch
+\subsection secBatchExample01 Target creation
+
+\include target.py
+
+\subsection secBatchExample02 Hip positioning
+
+\include child_positioning_hip.py
+
+
+
 
 */
