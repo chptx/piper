@@ -110,13 +110,4 @@ namespace piper
         }
         return version;
     }
-
-    //Set the file where standard console output is printed
-    //Located in the piper temporary file
-    void OctaveProcess::setOutput()
-    {
-        //Define name of output file
-        QString output = QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat";
-        setStandardOutputFile(output, QIODevice::ReadWrite);
-    }
 }

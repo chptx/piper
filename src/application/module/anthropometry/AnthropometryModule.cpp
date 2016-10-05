@@ -119,7 +119,7 @@ using namespace std;
                 op.setMatlabCompatibleMode(false);
                 op.setScriptPath("/AnthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
                 //Octave console output
-                op.setOutput();
+                op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::ReadWrite);
                 //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
                 op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")  << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
                 try {

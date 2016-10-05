@@ -55,7 +55,6 @@ public:
          * \throw a std::runtime_error on failure including standard output and standard error in its message
          */
         void executeScript();
-        void setOutput();
 
     private:
         bool m_matlabCompatibleMode;
