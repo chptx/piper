@@ -91,7 +91,7 @@ ModuleToolWindow {
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSofTissueAffines", checked)
                 }
                 CheckBox {
-                    text: "Sliding contacts"
+                    text: "Contact violation"
                     checked: false
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
                 }
