@@ -4,9 +4,10 @@ This module implements a lightweight physics simulation which enables the user t
 
 - \b Parameters: voxelSize, voxelCoarsening, affine density
 - \b Metadata: 
-  - Required: bones entities and a set of skin entities
+  - Required: 
+    - bones entities and a set of skin entities (as defined in \ref pageAppendixEntity)
+    - some landmarks are required for the \ref secModulePhysPosiInterPredictorsSpine
   - Optional: any joint, contact or landmark
-    - FMA landmarks
 - \b Target Input
   - any user defined target (fixed bone, joint, frame to frame, landmark), see also \ref secFrameworkTarget
 - \b Target Output
@@ -14,15 +15,17 @@ This module implements a lightweight physics simulation which enables the user t
   - all bones inertia frame position (world frame to inertia frame targets)
   - all landmarks position
 
+\section secModulePhysPosiInter Simulation model
 
-\section secModulePhysPosiInterMetadata Metadata
-
-- The bones entities (as defined in \ref pageAppendixEntity) 
-- The \b landmarks can be used to position the HBM with the \ref secPhysPosiInterLandmark and are used to \ref secModulePhysPosiInterTarget
+The simulation model is built using the geometry defined in the PIPER model, the metadata information is used as follow :
+- \e bones \ref secFrameworkMetadataEntity are simulated as rigid bodies
+- the material inside the \e skin \ref secFrameworkMetadataEntity is simulated as a uniform elastic material
+- the \ref secFrameworkMetadataJoint defined between bones are added as cinematic constrained
+- the \ref secFrameworkMetadataContact defined between bones are also simulated, the distance between the two contact surfaces tries to be maintained
 
 \section secModulePhysPosiInterParam Parameters
 
-- <b>voxel size</b>: the input hbm geometry is rasterized in a 3d grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
+- <b>voxel size</b>: the input HBM geometry is rasterized in a 3D grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
 - <b>voxel coarsening</b>: after the rasterization, various computations can be run on a coarser grid to speed up even ore the module loading. A value of n means 2^n times less voxels, so 1 means no coarsening.
 - <b>affine density</b>: this parameter controls the density of \e affine (deformable) degrees of freedom in the flesh. For this Interactive module it can be kept to 0.
 
@@ -83,7 +86,17 @@ The spine controller enables the user to draw a target Bezier curve for the spin
 \image html modulePhysPosi_spineController.png "Interactive spine controller, the target Bezier curves and controlled points are drawn in green, also the distance from the vertebra to the curve"
 \image latex modulePhysPosi_spineController.png "Interactive spine controller, the target Bezier curves and controlled points are drawn in green, also the distance from the vertebra to the curve" width=0.5\textwidth
 
-\section secModulePhysPosiInterPredictorsSpine Spine positioning predictor
+\subsection secModulePhysPosiInterPredictors Positioning predictors
+
+The predictors exploit <em>a priori</em> knowledge (statistical, bibliography study,...) to produce realistic positioning targets. These targets are then used to drive the positioning process.
+
+\subsection secModulePhysPosiInterPredictorsSpine Spine predictor
+- \b Metadata: the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame)
+
+The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture.
+
+\image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters"
+\image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters" width=0.25\textwidth
 
 \section secModulePhysPosiInterDisplay Display settings
 
@@ -104,8 +117,8 @@ Several types of targets can be created in the application target list:
 - the currently defined user targets, the main interest interest is to replay the same positioning later, or on an other model, or using batch mode
 - all HBM \ref secFrameworkMetadataLandmark metadata, these targets can then be used in the \ref modulecontourDeformation
 - all bones inertia frames absolute position, these targets can be used to deform the model in the \ref modulePhysPosiDeform
-\image html modulePhysPosi_targetController.png "Target"
-\image latex modulePhysPosi_targetController.png "Target" width=0.25\textwidth
+\image html modulePhysPosi_targetController.png "Target creation and loading"
+\image latex modulePhysPosi_targetController.png "Target creation and loading" width=0.25\textwidth
 
 \section secModulePhysPosiInterHowTo How to...
 
