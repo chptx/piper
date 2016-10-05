@@ -70,7 +70,7 @@ Item
                             Component.onCompleted: 
                             {
                                selectSampleDir.folder = rootPath+"/../share/octave/anthropoPerso/result/sample"
-                               //sampleDirText.text = selectSampleDir.folder
+                               sampleDirText.text = selectSampleDir.folder
                             }
                         }
                         Button 
@@ -103,7 +103,7 @@ Item
                             Component.onCompleted: 
                             {
                                selectRegressDirFileDialog.folder = rootPath+"/../share/octave/anthropoPerso/result/regression"
-                               //regressDirText.text = selectRegressDir.folder
+                               regressDirText.text = selectRegressDirFileDialog.folder
                             }
                         }
                         Button 
@@ -583,8 +583,6 @@ Item
                             id: nbSamplesSampledValueText
                             text: nbSamplesSampledValueSlider.value
                             Layout.column: 4
-                            anchors.left: repeaterGroupBox.left
-                            anchors.leftMargin: 500
                         }
                     }
                     RowLayout 
@@ -780,7 +778,17 @@ Item
                 id: generateData
                 tooltip: qsTr("Generate")
                 iconSource: "qrc:///icon/arrow-right.png"
-                onClicked: sendInputDataToCpp()             
+                onClicked:
+                {
+                    if(openExistingRegFile.checked == false && generateNewRegFile == false)
+                        context.logWarning("Please either select a regression file or generate a new one")
+                    else if(sampleTypeCombo.currentText == "")
+                        context.logWarning("Please select a sample type.")
+                    else if(sampleInputTypeCombo.currentText == "")
+                        context.logWarning("Please select a sample input type.")
+                    else
+                        sendInputDataToCpp() 
+                }
             }
         }
     }
