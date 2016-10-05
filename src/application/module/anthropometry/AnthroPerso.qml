@@ -24,7 +24,11 @@ Item
     //Selected items in measureOfInterest list
     property var selectedMoiItemsArray: [] 
     property var selectedMoiItemsList
-
+    Component.onCompleted:
+    {
+        rootPath = "file:/"+context.applicationDirPath
+        myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+    }
     AnthropometryModule 
     {
         id:myAnthropometryModule
@@ -34,10 +38,6 @@ Item
     {
         rows: 4
         columns: 2
-        Component.onCompleted:
-        {
-            rootPath = "file:/"+context.applicationDirPath
-        }
         RowLayout 
         { 
             Layout.row: 0
@@ -78,7 +78,11 @@ Item
                             Layout.column: 2
                             tooltip: qsTr("Select sample folder")
                             iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectSampleDir.open()
+                            onClicked:
+                            {
+                                myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                selectSampleDir.open()
+                            }
                         }
                     }
                     RowLayout 
@@ -107,7 +111,11 @@ Item
                             Layout.column: 2
                             tooltip: qsTr("Select database folder")
                             iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectRegressDirFileDialog.open()
+                            onClicked:
+                            {
+                                myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                selectRegressDirFileDialog.open()
+                            } 
                         }                           
                     }
                 }
@@ -398,7 +406,15 @@ Item
                             id: generateNewRegFileButton
                             tooltip: qsTr("Generate")
                             text: "Generate Regression"
-                            onClicked: sendInputDataToCpp()    
+                            onClicked: 
+                            {
+                                if(generateNewRegFileTextfield.text == "")
+                                    context.logWarning("Please set a name for the regression file.")
+                                else if(regressDirText.text == "")
+                                    context.logWarning("Please select a regression folder.")
+                                else
+                                    sendInputDataToCpp()   
+                            } 
                             visible: false         
                         }
                     }
@@ -473,6 +489,7 @@ Item
                             id: nbSamplesFixedValueText
                             text: nbSamplesFixedValueSlider.value
                             Layout.column: 2
+                            
                         }
                     }
                     RowLayout
@@ -566,6 +583,8 @@ Item
                             id: nbSamplesSampledValueText
                             text: nbSamplesSampledValueSlider.value
                             Layout.column: 4
+                            anchors.left: repeaterGroupBox.left
+                            anchors.leftMargin: 500
                         }
                     }
                     RowLayout 
@@ -583,7 +602,7 @@ Item
                             id: sampleInRefPopMatFileText
                             Layout.column: 1
                             Layout.fillWidth: true
-                            placeholderText: qsTr("Select existing regression file")
+                            placeholderText: qsTr("Sample Input Reference Population Mat Filename")
                             readOnly: true
                             Component.onCompleted: 
                             {
@@ -621,12 +640,12 @@ Item
                             id: sampleTypeLabel
                             Layout.column: 0
                             text: "Sample Type :"
-                            Layout.fillWidth: true
                         }
                         ComboBox 
                         {
                             id: sampleTypeCombo
                             Layout.column: 1
+                            Layout.fillWidth: true
                             currentIndex: -10
                             model: [ "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
                             onCurrentIndexChanged:
@@ -822,7 +841,7 @@ Item
             userInputArray[nbLines++] = "Parameter,RegressionDir,"+regressDirText.text;
 
         if(sampleDirText.text != "")
-            userInputArray[nbLines++] = "Parameter,SampleDir,"+sampleDirText.text;
+            userInputArray[nbLines++] = "Parameter,SampleDir,"+ sampleDirText.text;
 
         if(anthroDataCombo.currentIndex != -10)
             userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText+",,,,,,,,,"

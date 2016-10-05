@@ -18,6 +18,7 @@ public slots:
     //void checkSelection(QList<QString> liste);
     QList<QString> getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray);
     void generateCsvInputFileFromUserInput(QStringList userInputArray);
+    void checkIfResultFolderExists(QString folderPath);
 
 signals:
     void testOctaveComputeResultChanged(int result);
