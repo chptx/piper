@@ -87,8 +87,8 @@ The interactive navigation is performed using the mouse :
 - \b rotate (roll) : right click "press&hold" while "holding" the "Ctrl" key
 - \b pan : middle click "press&hold"
 - \b zoom : the scroll wheel
-- <b>center view</b> : double left click on a displayed object (available only in 
-- <b>align view on closest axis</b> : double right click any where on the view (available only in 
+- <b>center view</b> : double left click on a displayed object (available only in \ref secDisplay3DSofa)
+- <b>align view on closest axis</b> : double right click any where on the view (available only in \ref secDisplay3DSofa)
 
 The left click is kept for interactive manipulation in the 3d view.
 
