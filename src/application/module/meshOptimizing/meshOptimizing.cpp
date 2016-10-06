@@ -636,6 +636,7 @@ namespace piper {
                 fullModelName = "full_model";
 
             Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::FULL_MESH);
+            Context::instance().display().DeactivateDisplayMode(DISPLAY_MODE::ENTITIES);
             switch (myoptimizer->getMetric())
             {
                 case METRIC_TYPE::SURFSMOOTH:
