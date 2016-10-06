@@ -16,12 +16,8 @@ import SofaApplication 1.0
 
 ApplicationWindow {
 
-    function onModuleChanged( moduleNameUpdated ){
-        moduleName.text = moduleNameUpdated;
-    }
-
     id: applicationWindow
-    //title: "Piper "+Qt.application.version+" "+context.projectFile.toString()
+    title: "Piper "+Qt.application.version+" - "+projectFilePath
     visible: true
     x:settingsWindow.x
     y:settingsWindow.y
@@ -30,7 +26,11 @@ ApplicationWindow {
 
     property int itemMargin: 10
     property string currentModuleName
-    onCurrentModuleNameChanged: updateApplicationWindowTitle()
+
+    property string projectFilePath: {
+        if (context.projectFile.toString().length==0) "new project";
+        else context.projectFile
+    }
 
     function updateApplicationWindowTitle() {
         applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
@@ -443,7 +443,6 @@ ApplicationWindow {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
-                onModuleChanged(physPositioningInteractiveAction.text);
             }
         }
         Action {
@@ -831,51 +830,24 @@ ApplicationWindow {
 
     statusBar: StatusBar {
         RowLayout {
+            width: parent.width
             spacing: 20
+            Label { text: "Module: "+currentModuleName }
             RowLayout {
-                spacing: 5
-                Label {
-                    id: moduleName
-                    font.bold: true
-                }
-                /*Label {
-                    text: "Module"
-                    font.bold: true
-                }*/
-            }
-            RowLayout {
-                spacing: 5
-                Label { text: "Project:" }
+                spacing: 0
+                Label { text: "Project: " }
                 Label {
                     id: projectStatus
-                    text: {
-                        if (context.projectFile.toString().length==0) "not yet saved";
-                        else context.projectFile
-                    }
+                    text: projectFilePath
                     onTextChanged: {
                         if (context.projectFile.toString().length == 0) projectStatus.font.italic = true;
                         else projectStatus.font.italic = false;
                     }
                 }
             }
-            RowLayout {
-                spacing: 5
-                Label { text: "Current Model:" }
-                Label {
-                    id:modelStatus
-                    text: context.currentModel
-                }
-            }
-            Item {
-        Layout.fillWidth: true
-    }
-
-            RowLayout {
-                spacing: 5
-                Label { text: "Memory usage: " }
-                Label { text: Math.round(context.memoryUsage/1000000) }
-                Label { text: " MB" }
-            }
+            Label { text: "Current Model: "+context.currentModel }
+            Item { Layout.fillWidth: true }
+            Label { text: "Memory usage: "+Math.round(context.memoryUsage/1000000)+" MB" }
         }
     }
 
