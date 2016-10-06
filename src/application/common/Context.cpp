@@ -107,7 +107,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         connect(this, &Context::modelUpdated, this, &Context::historyListChanged); 
         connect(&m_octaveProcess, SIGNAL(started()),  this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
-        setOperationSignals(true, false, true, true);
         // regular update of memory usage
         QTimer *timer = new QTimer(this);
         connect(timer, SIGNAL(timeout()), this, SLOT(updateMemoryUsage()));

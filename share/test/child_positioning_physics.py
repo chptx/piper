@@ -25,4 +25,12 @@ hipTarget.joint="Left_hip_joint"
 hipTarget.setValue({4:math.radians(45)})
 target.add(hipTarget)
 
+headTarget = piper.hbm.FrameTarget()
+headTarget.setName("Head_position")
+headTarget.setUnit(piper.hbm.Length_mm)
+headTarget.frameSource = "W_Origin"
+headTarget.frameTarget = "B_Skull"
+headTarget.setValue({0:200})
+target.add(headTarget)
+
 piper.app.physPosiDeform(project, target)

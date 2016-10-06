@@ -101,17 +101,6 @@ ModuleToolWindow
                     nb++;
                 }
             }
-            function toggleDisplay(index)
-            {
-                if(tableView.selection.contains(index))
-                {
-                    contextMetaManager.jointDisplay(1, listModel.get(index).role);
-                }
-                else
-                {
-                    contextMetaManager.jointDisplay(0, listModel.get(index).role);
-                }
-            }
             TableViewColumn
             {
                 width: 100
@@ -141,8 +130,22 @@ ModuleToolWindow
                 width: 20
                 role: "frame2"
                 title: "F2"
+            }           
+            Connections
+            {
+                target: tableView.selection
+                onSelectionChanged :
+                {
+                    var listNames = [];
+                    var listVisible = [];
+                    for (var i = 0; i < tableView.model.count; i++)
+                    {
+                        listNames.push(tableView.model.get(i).role);
+                        listVisible.push(tableView.selection.contains(i));
+                    }
+                    contextMetaManager.jointDisplayList(listNames, listVisible);
+                }
             }
-            onClicked:toggleDisplay(row);
 
             Component.onCompleted:
             {
@@ -159,37 +162,49 @@ ModuleToolWindow
 
     function invertSelection()
     {
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            if(tableView.selection.contains(i))
+            listNames.push(tableView.model.get(i).role);
+            if (tableView.selection.contains(i))
             {
+                listVisible.push(false);
                 tableView.selection.deselect(i)
-                contextMetaManager.jointDisplay(0, listModel.get(i).role);
             }
             else
             {
+                listVisible.push(true);
                 tableView.selection.select(i)
-                contextMetaManager.jointDisplay(1, listModel.get(i).role);
             }
         }
+        contextMetaManager.jointDisplayList(listNames, listVisible);
     }
 
     function noneSelection()
     {
         tableView.selection.clear();
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            contextMetaManager.jointDisplay(0, listModel.get(i).role);
+            listNames.push(tableView.model.get(i).role);
+            listVisible.push(false);
         }
+        contextMetaManager.jointDisplayList(listNames, listVisible);
     }
 
     function allSelection()
     {
         tableView.selection.selectAll();
         tableView.focus = true;
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            contextMetaManager.jointDisplay(1, listModel.get(i).role);
+            listNames.push(tableView.model.get(i).role);
+            listVisible.push(true);
         }
+        contextMetaManager.jointDisplayList(listNames, listVisible);
     }
 }

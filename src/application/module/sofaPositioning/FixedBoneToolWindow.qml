@@ -65,7 +65,7 @@ ModuleToolWindow {
         if (toggle)
             fixedBonesView.selection.select(index[0], ItemSelectionModel.Toggle);
         else
-            fixedBonesView.selection.select(index[0]);
+            fixedBonesView.selection.select(index[0], ItemSelectionModel.Select);
         return true;
     }
 

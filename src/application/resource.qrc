@@ -125,7 +125,6 @@
         <file>icon/module_metadata_editor.png</file>
         <file>module/metaEditor/metaEditor.qml</file>
         <file>module/check/SetOctaveFilesWindow.qml</file>
-        <file>qml/Piper/DisplayToolWindow.qml</file>
         <file>qml/Piper/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
         <file>qml/Piper/ModuleToolWindow.qml</file>

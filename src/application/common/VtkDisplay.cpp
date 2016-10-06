@@ -161,11 +161,13 @@ namespace piper {
 	void VtkDisplay::SetDisplayMode(DISPLAY_MODE type)
 	{
 		currentDisplayMode = (unsigned int)type;
+        emit displayModeChanged();
 	}
 
     void VtkDisplay::ActivateDisplayMode(unsigned int mode)
     {
         currentDisplayMode = currentDisplayMode | mode;
+        emit displayModeChanged();
     }
     /// <summary>
     /// Deactivates the specified display mode. If it is not active, nothing will change.
@@ -174,6 +176,7 @@ namespace piper {
     void VtkDisplay::DeactivateDisplayMode(unsigned int mode)
     {
         currentDisplayMode = currentDisplayMode & (0xFFFFFFFF ^ mode); // mask current mode by inverse of the mode that is supposed to be deactivated 
+        emit displayModeChanged();
     }
 
     bool VtkDisplay::IsDisplayModeActive(unsigned int mode)

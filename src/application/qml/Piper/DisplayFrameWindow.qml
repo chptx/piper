@@ -84,23 +84,26 @@ ModuleToolWindow
                     nb++;
                 }
             }
-            function toggleDisplay(index)
-            {
-                if(tableView.selection.contains(index))
-                {
-                    contextMetaManager.frameDisplay(1, listModel.get(index).role);
-                }
-                else
-                {
-                    contextMetaManager.frameDisplay(0, listModel.get(index).role);
-                }
-            }
             TableViewColumn
             {
                 role: "role"
                 title: "Frames"
             }
-            onClicked:toggleDisplay(row);
+            Connections
+            {
+                target: tableView.selection
+                onSelectionChanged :
+                {
+                    var listNames = [];
+                    var listVisible = [];
+                    for (var i = 0; i < tableView.model.count; i++)
+                    {
+                        listNames.push(tableView.model.get(i).role);
+                        listVisible.push(tableView.selection.contains(i));
+                    }
+                    contextMetaManager.frameDisplayList(listNames, listVisible);
+                }
+            }
 
             Component.onCompleted:
             {
@@ -117,37 +120,49 @@ ModuleToolWindow
 
     function invertSelection()
     {
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            if(tableView.selection.contains(i))
+            listNames.push(tableView.model.get(i).role);
+            if (tableView.selection.contains(i))
             {
+                listVisible.push(false);
                 tableView.selection.deselect(i)
-                contextMetaManager.frameDisplay(0, listModel.get(i).role);
             }
             else
             {
+                listVisible.push(true);
                 tableView.selection.select(i)
-                contextMetaManager.frameDisplay(1, listModel.get(i).role);
             }
         }
+        contextMetaManager.frameDisplayList(listNames, listVisible);
     }
 
     function noneSelection()
     {
         tableView.selection.clear();
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            contextMetaManager.frameDisplay(0, listModel.get(i).role);
+            listNames.push(tableView.model.get(i).role);
+            listVisible.push(false);
         }
+        contextMetaManager.frameDisplayList(listNames, listVisible);
     }
 
     function allSelection()
     {
         tableView.selection.selectAll();
         tableView.focus = true;
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            contextMetaManager.frameDisplay(1, listModel.get(i).role);
+            listNames.push(tableView.model.get(i).role);
+            listVisible.push(true);
         }
+        contextMetaManager.frameDisplayList(listNames, listVisible);
     }
 }

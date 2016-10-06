@@ -1,8 +1,11 @@
 Change Log     {#pageChangelog}
 ==========
 
-v0.6 - XX/2016
---------------
+v0.6 - 10/2016 - alpha version
+------------------------------
+- [phys-posi-inter] mouse interaction with the model
+- [phys-posi-inter] new spine predictor
+- [phys-posi-inter] new spine controller
 - [phys-posi-inter] new anatomical landmark controllers
 - [phys-posi-deform] slightly better affine frame spreading in the model
 - [phys-posi] soft and hard joint simulation

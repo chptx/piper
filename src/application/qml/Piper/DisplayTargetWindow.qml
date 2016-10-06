@@ -85,17 +85,6 @@ ModuleToolWindow
                     nb++;
                 }
             }
-            function toggleDisplay(index)
-            {
-                if(tableView.selection.contains(index))
-                {
-                    contextMetaManager.targetDisplay(1, listModel.get(index).target, listModel.get(index).type);
-                }
-                else
-                {
-                    contextMetaManager.targetDisplay(0, listModel.get(index).target, listModel.get(index).type);
-                }
-            }
             TableViewColumn
             {
                 role: "target"
@@ -124,8 +113,24 @@ ModuleToolWindow
                         }
                     }
                 }
+            }           
+            Connections
+            {
+                target: tableView.selection
+                onSelectionChanged :
+                {
+                    var listNames = [];
+                    var listVisible = [];
+                    var listType = [];
+                    for (var i = 0; i < tableView.model.count; i++)
+                    {
+                        listNames.push(tableView.model.get(i).target);
+                        listType.push(tableView.model.get(i).type);
+                        listVisible.push(tableView.selection.contains(i));
+                    }
+                    contextMetaManager.targetDisplayList(listNames, listVisible, listType);
+                }
             }
-            onClicked:toggleDisplay(row);
 
             Component.onCompleted:
             {
@@ -145,37 +150,55 @@ ModuleToolWindow
 
     function invertSelection()
     {
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        var listType = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            if(tableView.selection.contains(i))
+            listNames.push(tableView.model.get(i).target);
+            listType.push(tableView.model.get(i).type);
+            if (tableView.selection.contains(i))
             {
+                listVisible.push(false);
                 tableView.selection.deselect(i)
-                contextMetaManager.targetDisplay(0, listModel.get(i).target, listModel.get(i).type);
             }
             else
             {
+                listVisible.push(true);
                 tableView.selection.select(i)
-                contextMetaManager.targetDisplay(1, listModel.get(i).target, listModel.get(i).type);
             }
         }
+        contextMetaManager.targetDisplayList(listNames, listVisible, listType);
     }
 
     function noneSelection()
     {
         tableView.selection.clear();
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        var listType = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            contextMetaManager.targetDisplay(0, listModel.get(i).target, listModel.get(i).type);
+            listNames.push(tableView.model.get(i).role);
+            listType.push(tableView.model.get(i).type);
+            listVisible.push(false);
         }
+        contextMetaManager.targetDisplayList(listNames, listVisible, listType);
     }
 
     function allSelection()
     {
         tableView.selection.selectAll();
         tableView.focus = true;
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        var listType = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            contextMetaManager.targetDisplay(1, listModel.get(i).target, listModel.get(i).type);
+            listNames.push(tableView.model.get(i).role);
+            listType.push(tableView.model.get(i).type);
+            listVisible.push(true);
         }
+        contextMetaManager.targetDisplayList(listNames, listVisible, listType);
     }
 }
