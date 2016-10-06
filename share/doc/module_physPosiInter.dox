@@ -48,7 +48,7 @@ The positioning process can be started, stopped and reset. The \e Deformation bu
 -# the \ref modulePhysPosiDeform is started
 -# the previously saved targets are loaded in the Deformation module
 \image html modulePhysPosi_simulationController.png "Positioning controller"
-\image latex modulePhysPosi_simulationController.png "Positioning controller" width=0.25\textwidth
+\image latex modulePhysPosi_simulationController.png "Positioning controller" width=0.4\textwidth
 
 A set of controllers allow the user to drive the positioning process, they are described in the following sections.
 
@@ -69,7 +69,7 @@ The landmark controller let the user add constraints on any set of landmark coor
 
 The cinematic joints defined in the HBM can be controlled (according to their degrees of freedom)
 \image html modulePhysPosi_jointController.png "Joint controller"
-\image latex modulePhysPosi_jointController.png "Joint controller" width=0.25\textwidth
+\image latex modulePhysPosi_jointController.png "Joint controller" width=0.4\textwidth
 
 \subsection secPhysPosiInterFrame Frame to frame controller
 
@@ -80,7 +80,7 @@ Any pair of frames can be selected and the translation or rotation from the firs
 \warning Either all or none rotation parameters can be controlled.
 
 \image html modulePhysPosi_frameController.png "Frame to frame controller"
-\image latex modulePhysPosi_frameController.png "Frame to frame controller" width=0.25\textwidth
+\image latex modulePhysPosi_frameController.png "Frame to frame controller" width=0.4\textwidth
 
 \subsection secPhysPosiInterSpine Spine controller
 
@@ -99,7 +99,7 @@ The predictors exploit <em>a priori</em> knowledge (statistical, bibliography st
 The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture.
 
 \image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters"
-\image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters" width=0.25\textwidth
+\image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters" width=0.4\textwidth
 
 \section secModulePhysPosiInterDisplay Display settings
 
@@ -112,7 +112,7 @@ The display toolbox enables to show/hide (and even draw in wireframe) several it
 - contact violation as yellow lines
 
 \image html modulePhysPosi_displaySettings.png "Display settings, bones displayed as wireframe"
-\image latex modulePhysPosi_displaySettings.png "Display settings, bones displayed as wireframe" width=0.25\textwidth
+\image latex modulePhysPosi_displaySettings.png "Display settings, bones displayed as wireframe" width=0.4\textwidth
 
 \section secModulePhysPosiInterTarget Output Targets
 
@@ -121,7 +121,7 @@ Several types of targets can be created in the application target list:
 - all HBM \ref secFrameworkMetadataLandmark metadata, these targets can then be used in the \ref modulecontourDeformation
 - all <b>bones</b> inertia frames absolute position, these targets can be used to deform the model in the \ref modulePhysPosiDeform
 \image html modulePhysPosi_targetController.png "Target creation and loading"
-\image latex modulePhysPosi_targetController.png "Target creation and loading" width=0.25\textwidth
+\image latex modulePhysPosi_targetController.png "Target creation and loading" width=0.4\textwidth
 
 \section secModulePhysPosiInterUpdate Model nodes update
 
