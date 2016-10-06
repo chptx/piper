@@ -860,8 +860,9 @@ namespace piper {
 						double absoluteangle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, foundjoint->joint_splinet2, foundjoint->joint_splinet1);
 						foundjoint->jointangle = absoluteangle;
 						double angle = absolutefinalangle - foundjoint->jointangle;		
-						pInfo() << angle;
-						pInfo() << "parse angle" << m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle;
+						pInfo() << "diff" << angle;
+						pInfo() << "absolute final angle" << absolutefinalangle;
+						pInfo() << "absolute angle angle" << foundjoint->jointangle;
 
 						std::cout << "\n Calling computeTargetAngle for : " << landmark;
 //						double angle = comptargets.computeTargetAngle(m_meta, fem1, landmarkvec, target, landmark);
