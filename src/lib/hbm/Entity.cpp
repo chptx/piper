@@ -104,7 +104,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
 
     //std::cout << "v2d.size() : " << v2d.size() << std::endl;
 
-    if (!isEnvelopValid && !hasInvertedElements && numberCloseNegativeSurface== 0.0 && groupElement3D.size() > 0){ //no 2D ou 2D not generate a valid closed surface(s)
+    if (!isEnvelopValid && !hasInvertedElements && numberCloseNegativeSurface == 0 && groupElement3D.size() > 0){ //no 2D ou 2D not generate a valid closed surface(s)
         //std::cout << "use 3D " << m_name << std::endl;
         std::vector<ElemDef> v3d, v2dadd;
         for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
