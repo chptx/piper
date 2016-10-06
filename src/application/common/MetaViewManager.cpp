@@ -236,7 +236,6 @@ namespace piper {
 		QList<QString> dataList;
 		// Target
 		if (!Context::instance().project().target().empty()) {
-			cout << INFO << "Targets :" << endl;
 			TargetList const& targetList = Context::instance().project().target();
 			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
 				dataList.append(QString::fromStdString(target.name()));
@@ -254,8 +253,6 @@ namespace piper {
 				dataList.append(QString::fromStdString(target.name())) ;
 			 
 		}
-		else
-			cout << INFO << "No target" << endl;
 		return dataList;
 	}
 	
@@ -283,10 +280,7 @@ namespace piper {
 				dataList.append(QString::fromStdString(target.type()));
 			for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
 				dataList.append(QString::fromStdString(target.type()));
-
 		}
-		else
-			cout << INFO << "No target" << endl;
 		return dataList;
 	}
 
