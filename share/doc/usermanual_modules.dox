@@ -8,6 +8,7 @@ The following modules are available in the application:
 - \subpage modulekriging
 - \subpage modulePhysPosiInter
 - \subpage modulePhysPosiDeform
+- \subpage modulebodysection
 - \subpage modulescalingparameter
 - \subpage modulemeshoptim
 - \subpage modulecontourDeformation
