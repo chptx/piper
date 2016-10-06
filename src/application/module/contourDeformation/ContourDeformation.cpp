@@ -1110,7 +1110,7 @@ namespace piper {
 
 
 					//Knee Left
-					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
+					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
 //						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
 //						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 					}
@@ -1468,7 +1468,7 @@ namespace piper {
 				//Knee Left
 				m_meta.setids.clear();
 
-				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
+				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
 				Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
 
 				main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
@@ -1555,7 +1555,7 @@ namespace piper {
 				//Knee Left
 				m_meta.setids.clear();
 
-				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
+				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
 					pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle << endl;
 //					main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 /////abhi					main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
@@ -1742,9 +1742,9 @@ namespace piper {
 						{
 							pCritical() << "Missing lowerleg_proximal landmark";
 						}
-						else if (!m_meta.hasEntity("full_left_leg_flesh"))
+						else if (!m_meta.hasEntity("Left_full_leg"))
 						{
-							pCritical() << "Missing full_left_leg_flesh entity";
+							pCritical() << "Missing Left_full_leg entity";
 						}
 						else
 						{
@@ -2839,13 +2839,13 @@ namespace piper {
 							switch (reposSide){
 
 								case 0:{
-									if (m_meta.hasEntity("full_left_leg_flesh")){
+									if (m_meta.hasEntity("Left_full_leg")){
 										pInfo() << "Perform Delaunnay : Flexion of left Knee";
 										pInfo() << "BOOL " << MAPPING_REPOSITIONING;
 										main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 									}
 									else{
-										pCritical() << "full_left_leg_flesh entity is not prsent ";
+										pCritical() << "Left_full_leg entity is not prsent ";
 									}
 									
 									break;
@@ -2859,7 +2859,7 @@ namespace piper {
 										main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING);
 									}
 									else{
-										pCritical() << "full_left_leg_flesh entity is not prsent ";
+										pCritical() << "Left_full_leg entity is not prsent ";
 									}
 
 									break;
@@ -3713,7 +3713,7 @@ namespace piper {
 		//			cout << "Starting Left Knee Repositioning\n";
 		//			//Knee Left
 		//			m_meta.setids.clear();
-		//			if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
+		//			if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
 		//				pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
 		//				main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 		//				pInfo() << "Left Knee Repositioning ends for angle " << flexion_angle;
@@ -3770,7 +3770,7 @@ namespace piper {
 		//	}
 		//		case 5:{
 		//			//Left Knee
-		//			if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
+		//			if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
 		//				main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 		//				pInfo() << "Left Knee Repositioning ends for angle " << flexion_angle << endl;
 		//			}

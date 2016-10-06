@@ -1823,7 +1823,7 @@ namespace piper {
 
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
-			Entity const& entity2 = meta_ent.entity("full_left_leg_flesh");    // Flesh Nodes
+			Entity const& entity2 = meta_ent.entity("Left_full_leg");    // Flesh Nodes
 			std::map<Id, ModCoord> modify_cord;
 
 			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
@@ -2814,7 +2814,7 @@ namespace piper {
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
 			std::map<Id, ModCoord> modcordin;
-			Entity const& entity2 = meta_ent.entity("full_left_leg_flesh");    // Flesh Nodes
+			Entity const& entity2 = meta_ent.entity("Left_full_leg");    // Flesh Nodes
 
 			std::map<Id, ModCoord> modify_cord;
 
