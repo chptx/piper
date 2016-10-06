@@ -430,8 +430,9 @@ namespace piper {
 			const Frames& coordframes = m_fem.getFrames();
 			for (Frames::const_iterator it = coordframes.begin(); it != coordframes.end(); ++it)
 			{
-				const Id& id = coordframes.curId(it);
-				if (id == frameNo && frameNo < 34)
+                const Id& id = coordframes.curId(it);
+                const FramePtr pFrame = coordframes.curDef(it);
+				if (id == frameNo && pFrame->isCompletelyDefined())
 				{
 					if (visible)
 					{
@@ -440,21 +441,10 @@ namespace piper {
                             Context::instance().display().SetFrameVisible(name.str(), true);
                             Context::instance().display().Render();
 						}
-						else{
-							// Create Frame if it does not exist
-							const FramePtr pFrame = coordframes.curDef(it);
-
-							//Get Origin
-							const Id& originId = pFrame->getOriginId();
-							Node const& nodeorigin = m_fem.getNode(originId);
-
-							//Get First dir
-							const Id& firstdirid = pFrame->getFirstDirectionId();
-							Node const& nodefirstdir = m_fem.getNode(firstdirid);
-
-							//Get Second point in plane
-							const Id& seconddirid = pFrame->getPlaneId();
-							Node const& nodeseconddir = m_fem.getNode(seconddirid);
+                        else{  // Create Frame if it does not exist
+                            Node const& nodeorigin = m_fem.getNode(pFrame->getOriginId());
+                            Node const& nodefirstdir = m_fem.getNode(pFrame->getFirstDirectionId());
+                            Node const& nodeseconddir = m_fem.getNode(pFrame->getPlaneId());
 
                             Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
                             Context::instance().display().Refresh(false);
@@ -493,21 +483,15 @@ namespace piper {
                         else{
                             // Create Frame if it does not exist
                             const FramePtr pFrame = coordframes.getEntity(id);
+                            if (pFrame->isCompletelyDefined())
+                            {
+                                Node const& nodeorigin = m_fem.getNode(pFrame->getOriginId());
+                                Node const& nodefirstdir = m_fem.getNode(pFrame->getFirstDirectionId());
+                                Node const& nodeseconddir = m_fem.getNode(pFrame->getPlaneId());
 
-                            //Get Origin
-                            const Id& originId = pFrame->getOriginId();
-                            Node const& nodeorigin = m_fem.getNode(originId);
-
-                            //Get First dir
-                            const Id& firstdirid = pFrame->getFirstDirectionId();
-                            Node const& nodefirstdir = m_fem.getNode(firstdirid);
-
-                            //Get Second point in plane
-                            const Id& seconddirid = pFrame->getPlaneId();
-                            Node const& nodeseconddir = m_fem.getNode(seconddirid);
-
-                            Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
-                            Context::instance().display().Refresh(false);
+                                Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
+                                Context::instance().display().Refresh(false);
+                            }
                         }
                     }
                     else { // no need to check if it exists or not - if it doesnt, nothing will happen
