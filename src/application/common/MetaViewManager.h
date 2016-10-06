@@ -53,15 +53,41 @@ namespace piper {
 			QList<QString> getAnatomyDBEntityList();
 
 			//DISPLAY ---
-			void entityDisplay(int visible, QString name);
-			void genericMetadataDisplay(int visible, QString name);
+            /// <summary>
+            /// Show/hide Specific Entity
+            /// </summary>
+            /// <param name="visible">Boolean value indicating the visibility of Entity, false: Hide, true: Show</param>
+            /// <param name="name">QSting value indicating the name of Entity</param>
+            void entityDisplay(bool visible, QString name);
+            /// <summary>
+            /// Show/hide Specific genericMetadata
+            /// </summary>
+            /// <param name="visible">Integer value indicating the visibility of genericMetadata, 0: Hide, 1: Show</param>
+            /// <param name="name">QSting value indicating the name of genericMetadata</param>
+            void genericMetadataDisplay(bool visible, QString name);
             void landmarkDisplay(bool visible, QString name, bool visualizeAsPoints);
-			void frameDisplay(int visible, int frameNo);
-			void jointDisplay(int visible, QString name);
-			void contourBodyRegionDisplay(int visible, int bodyRegion);
-			void contourDisplay(int visible, int bodyRegion, int contourNo);
-			void contourPointDisplay(int visible, int bodyRegion, int contourNo, int point_no);
-			void targetDisplay(int visible, QString name, QString type);
+            /// <summary>
+            /// Show/hide Specific Frame
+            /// </summary>
+            /// <param name="visible">Boolean value indicating the visibility of Frame, false: Hide, true: Show</param>
+            /// <param name="name">QSting value indicating the name of Frame</param>
+            void frameDisplay(bool visible, int frameNo);
+            /// <summary>
+            /// Show/hide Specific Joint
+            /// </summary>
+            /// <param name="visible">Boolean value indicating the visibility of Joint, false: Hide, true: Show</param>
+            /// <param name="name">QSting value indicating the name of Joint</param>
+            void jointDisplay(bool visible, QString name);
+			void contourBodyRegionDisplay(bool visible, int bodyRegion);
+            void contourDisplay(bool visible, int bodyRegion, int contourNo);
+            void contourPointDisplay(bool visible, int bodyRegion, int contourNo, int point_no);
+            /// <summary>
+            /// Show/hide Specific Target
+            /// </summary>
+            /// <param name="visible">Integer value indicating the visibility of Target, 0: Hide, 1: Show</param>
+            /// <param name="name">QSting value indicating the name of Target</param>
+            /// <param name="type">QSting value indicating the type of Target</param>
+            void targetDisplay(bool visible, QString name, QString type);
 
             // sets the same opacity to all actors that are registered under the display mode FULL_MESH
             void setFullModelOpacity(float value);

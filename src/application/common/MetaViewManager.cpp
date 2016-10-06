@@ -340,12 +340,8 @@ namespace piper {
 
 #pragma region DisplayUICalls
 
-	/// <summary>
-	/// Show/hide Specific Entity
-	/// </summary>
-	/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
-	/// <param name="name">QSting value indicating the name of Entity</param>
-	void MetaViewManager::entityDisplay(int visible, QString name){
+
+    void MetaViewManager::entityDisplay(bool visible, QString name){
         Context::instance().display().SetActorVisible(name.toStdString(), visible);
         if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::ENTITIES))
             Context::instance().display().Render();
@@ -356,15 +352,7 @@ namespace piper {
         }
 	}
 
-    /// <summary>
-    /// Show/hide Specific Landmark
-    /// </summary>
-    /// <param name="visible">Bool value indicating the visibility of Landmark.</param>
-    /// <param name="name">QSting value indicating the name of Landmark</param>
-    /// <param name="visualizeAsPoints">If set to <c>true</c>, landmarks will be visualized as sets of points that define the landmark.
-    /// If set to <c>false</c>, they will be visualized as a single sphere around the point defined by Landmark::position().</param>
 	void MetaViewManager::landmarkDisplay(bool visible, QString name, bool visualizeAsPoints){
-		Context::instance().display().SetActorVisible(name.toStdString(), visible);
 		if (!Context::instance().project().model().empty()) {
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
@@ -391,20 +379,15 @@ namespace piper {
 						else
 							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
 					}
-					Context::instance().display().Render();
 					if (name != "all")
-						return;
+						break;
 				}
-			}
+            }
+            Context::instance().display().Render();
 		}
 	}
 
-	/// <summary>
-	/// Show/hide Specific Frame
-	/// </summary>
-	/// <param name="visible">Integer value indicating the visibility of Frame, 0: Hide, 1: Show</param>
-	/// <param name="name">QSting value indicating the name of Frame</param>
-	void MetaViewManager::frameDisplay(int visible, int frameNo){
+    void MetaViewManager::frameDisplay(bool visible, int frameNo){
         std::stringstream name;
         name << "frame_" << frameNo;
 		FEModel& m_fem = Context::instance().project().model().fem();
@@ -415,7 +398,7 @@ namespace piper {
 				const Id& id = coordframes.curId(it);
 				if (id == frameNo && frameNo < 34)
 				{
-					if (visible == 1)
+					if (visible)
 					{
 						// Show Frame if already created
                         if (Context::instance().display().HasFrame(name.str())) {
@@ -452,12 +435,7 @@ namespace piper {
 		}
 	}
 
-	/// <summary>
-	/// Show/hide Specific Joint
-	/// </summary>
-	/// <param name="visible">Integer value indicating the visibility of Joint, 0: Hide, 1: Show</param>
-	/// <param name="name">QSting value indicating the name of Joint</param>
-	void MetaViewManager::jointDisplay(int visible, QString name){
+	void MetaViewManager::jointDisplay(bool visible, QString name){
 		if (!Context::instance().project().model().empty()) {
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
@@ -470,12 +448,7 @@ namespace piper {
 		}
 	}
 
-	/// <summary>
-	/// Show/hide Specific genericMetadata
-	/// </summary>
-	/// <param name="visible">Integer value indicating the visibility of genericMetadata, 0: Hide, 1: Show</param>
-	/// <param name="name">QSting value indicating the name of genericMetadata</param>
-	void MetaViewManager::genericMetadataDisplay(int visible, QString name){
+    void MetaViewManager::genericMetadataDisplay(bool visible, QString name){
 		Context::instance().display().SetActorVisible(name.toStdString(), visible);
 		if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::GENERICMETADATA))
 			Context::instance().display().Render();
@@ -486,19 +459,14 @@ namespace piper {
 		}
 	}
 
-	/// <summary>
-	/// Show/hide Specific Target
-	/// </summary>
-	/// <param name="visible">Integer value indicating the visibility of Target, 0: Hide, 1: Show</param>
-	/// <param name="name">QSting value indicating the name of Target</param>
-	/// <param name="type">QSting value indicating the type of Target</param>
-	void MetaViewManager::targetDisplay(int visible, QString name, QString type){
+
+    void MetaViewManager::targetDisplay(bool visible, QString name, QString type){
 		if (!Context::instance().project().model().empty()) {
 			TargetList targetList = Context::instance().project().target();
 			if (type.toStdString() == "Landmark"){
 				for (hbm::LandmarkTarget target : targetList.landmark){
 					if (target.name() == name.toStdString()){
-						if (visible == 0){
+						if (visible){
 							Context::instance().display().SetActorVisible("T_" + name.toStdString(), false);
 						}
 						else{
@@ -521,11 +489,11 @@ namespace piper {
 	/// <summary>
 	/// Show/hide a specific Contour Body Region
 	/// </summary>
-	void MetaViewManager::contourBodyRegionDisplay(int visible, int body_region){
+    void MetaViewManager::contourBodyRegionDisplay(bool visible, int body_region){
 		int i = 0;
 		for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
 		{
-			if (visible == 1){
+			if (visible){
 				vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->VisibilityOn();
 			}
 			else{
@@ -539,12 +507,12 @@ namespace piper {
 	/// <summary>
 	/// Show/hide a specific Contour 
 	/// </summary>
-	void MetaViewManager::contourDisplay(int visible, int body_region, int contour_no){
+    void MetaViewManager::contourDisplay(bool visible, int body_region, int contour_no){
 		int i = 0;
 		for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
 		{
 			if (i == contour_no){
-				if (visible == 1){
+				if (visible){
 					vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->VisibilityOn();
 				}
 				else{
@@ -559,7 +527,7 @@ namespace piper {
 	/// <summary>
 	/// Show/hide a specific Contour Point 
 	/// </summary>
-	void MetaViewManager::contourPointDisplay(int visible, int body_region, int contour_no, int point_no){
+    void MetaViewManager::contourPointDisplay(bool visible, int body_region, int contour_no, int point_no){
         Metadata& m_meta = Context::instance().project().model().metadata();
         std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
         // create a unique name of the contour point
@@ -568,7 +536,7 @@ namespace piper {
             bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY() << "_" <<
             bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ();
 
-		if (visible == 0){
+		if (visible){
 			Context::instance().display().RemoveActor(name.str()); // remove it from the display if visibility == 0 - don't we want to just set it invisible using SetActorVisible(false)?
 		}
 		else{
