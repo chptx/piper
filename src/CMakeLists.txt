@@ -136,6 +136,9 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_FILE_PATTERNS "*.h test.py *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
+    set(DOXYGEN_GENERATE_TODOLIST "YES")
+    set(DOXYGEN_SHOW_NAMESPACES "YES")
+    set(DOXYGEN_SHOW_FILES "YES")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
     ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
@@ -144,9 +147,12 @@ if(DOXYGEN_FOUND)
     VERBATIM)
 
 # user manual only
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/application/common/batch.h ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
     set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "userManual/")
+    set(DOXYGEN_GENERATE_TODOLIST "NO")
+    set(DOXYGEN_SHOW_NAMESPACES "NO")
+    set(DOXYGEN_SHOW_FILES "NO")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
     add_custom_target(user-manual
     COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual
