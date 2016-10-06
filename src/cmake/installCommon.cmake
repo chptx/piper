@@ -25,3 +25,6 @@ set(PIPER_MESQUITE_LIBS libmesquite libmsqutil)
 
 # list of required sofa libraries
 # set(PIPER_SOFA_LIBS) # TODO
+
+install(FILES ${PIPER_SHARE_DIR}/README.md DESTINATION .)
+install(FILES ${PIPER_SHARE_DIR}/doc/INSTALL.md DESTINATION .)
