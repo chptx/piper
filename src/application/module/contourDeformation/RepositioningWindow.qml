@@ -911,7 +911,7 @@ ModuleToolWindow {
 
                     // For parent joints and angles
                     var parentJoint  = values[0]
-                    var reposType = values[1]
+                    var reposType = 0//values[1]
                     var side = values[2]
                     var angleComputed = values[3]
                     var deformAngle = values[4]

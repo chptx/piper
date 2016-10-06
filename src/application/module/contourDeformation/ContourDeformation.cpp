@@ -205,6 +205,7 @@ namespace piper {
 
 
         void ContourDeformation::ui_contourDisplay(int visible){
+			
             if (visible == 1){
 				pInfo() << "before contour display: " << fem1.getNbNode() << endl;
                 pInfo() << INFO << QStringLiteral("Show Contours") << endl;
@@ -217,6 +218,7 @@ namespace piper {
                     pskeleton = ContourGen::getInstance();
                     pskeleton->HideContoursListForBR();
             }
+			pInfo() << "\n Repos Parameters :\t reposFunc =  " << reposFunc << ", reposSide = " << reposSide << " , reposType = " << reposType << " , reposAngle = " << reposAngle;
         }
 
 #pragma endregion
@@ -859,18 +861,11 @@ namespace piper {
 						std::vector<double> valueVec;
 						if (joint == "kneel" || joint == "kneer"){
 							valueVec.push_back(1);// ui_setReposFunc(1);
-							if (angle > 90)
-								deform_angle = 90;
-							else if (angle < 0)
-								deform_angle = 0;
-							 
+  
 						}
 						if (joint == "anklel" || joint == "ankler"){
 							valueVec.push_back(2);//ui_setReposFunc(2);
-							if (angle > 40)
-								deform_angle = 40;
-							else if (angle < -20)
-								deform_angle = -20;
+							 
 							 
 						}
 						if (joint == "hipl" || joint == "hipr")
@@ -879,10 +874,7 @@ namespace piper {
 							valueVec.push_back(4);//ui_setReposFunc(4);
 						if (joint == "elbowl" || joint == "elbowr"){
 							valueVec.push_back(5);//ui_setReposFunc(5);
-							if (angle > 40)
-								deform_angle = 40;
-							else if (angle < -20)
-								deform_angle = -20;
+							 
 							 
 						}
 						if (joint == "wristl" || joint == "wristr")
