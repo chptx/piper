@@ -849,11 +849,22 @@ namespace piper {
 							pInfo() << foundjoint->name;
 						}
 						//Finding the angle
+
+
 						std::vector<std::string> landmarkvec;
 						landmarkvec.push_back(foundjoint->flexionaxeslandmarks.at(0));
 						landmarkvec.push_back(foundjoint->flexionaxeslandmarks.at(1));
+
+						double absolutefinalangle = comptargets.computeTargetAngle(m_meta, fem1, landmarkvec, target, foundjoint->joint_splinet1);
+//						double angle = absolutefinalangle - foundjoint->jointangle;
+						double absoluteangle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, foundjoint->joint_splinet2, foundjoint->joint_splinet1);
+						foundjoint->jointangle = absoluteangle;
+						double angle = absolutefinalangle - foundjoint->jointangle;		
+						pInfo() << angle;
+						pInfo() << "parse angle" << m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle;
+
 						std::cout << "\n Calling computeTargetAngle for : " << landmark;
-						double angle = comptargets.computeTargetAngle(m_meta, fem1, landmarkvec, target, landmark);
+//						double angle = comptargets.computeTargetAngle(m_meta, fem1, landmarkvec, target, landmark);
 						double deform_angle = angle;
 						std::cout << "\n Angle : " << angle;
 						pInfo() << "Angle : " << angle;
@@ -861,6 +872,7 @@ namespace piper {
 						std::vector<double> valueVec;
 						if (joint == "kneel" || joint == "kneer"){
 							valueVec.push_back(1);// ui_setReposFunc(1);
+
   
 						}
 						if (joint == "anklel" || joint == "ankler"){
