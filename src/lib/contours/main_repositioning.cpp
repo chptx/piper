@@ -9961,7 +9961,7 @@ namespace piper {
 				}
 			}
 
-		
+
 
 
 
@@ -9969,20 +9969,13 @@ namespace piper {
 
 
 
-			for (int i = forehand.size() - 1; i >= 0; i--)
+			for (int i = 0; i<forehand.size(); i++)
 			{
 				vector<NodePtr> cur_contour = forehand.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					forehand.at(i)->initial_contour_points.push_back(**it);
 				}
 
-				Node cent;
-				cent = forehand.at(i)->centroid_calculation();
-				double centx = forearm.at(i)->centroid.getCoordX();
-				double centy = forearm.at(i)->centroid.getCoordY();
-				double centz = forearm.at(i)->centroid.getCoordZ();
-				vectors contours_parallel_axis_a1(centx, centy, centz);
-				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
 
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, ul_ax2, ul_ax1);
 
@@ -10580,25 +10573,18 @@ namespace piper {
 
 			elbow.insert(elbow.end(), forearm.begin(), forearm.end());
 
-			for (int i = forehand.size() - 1; i >= 0; i--)
+
+			for (int i = 0; i<forehand.size(); i++)
 			{
 				vector<NodePtr> cur_contour = forehand.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					forehand.at(i)->initial_contour_points.push_back(**it);
 				}
 
-				Node cent;
-				cent = forehand.at(i)->centroid_calculation();
-				double centx = forehand.at(i)->centroid.getCoordX();
-				double centy = forehand.at(i)->centroid.getCoordY();
-				double centz = forehand.at(i)->centroid.getCoordZ();
-				vectors contours_parallel_axis_a1(centx, centy, centz);
-				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
 
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, ul_ax2, ul_ax1);
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					//head_arr.push_back(**it);
 					forehand.at(i)->final_contour_points.push_back(**it);
 				}
 			}
