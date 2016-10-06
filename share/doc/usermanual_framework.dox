@@ -44,7 +44,7 @@ This dictionary is based on the <a href="http://sig.biostr.washington.edu/projec
 
 \subsubsection secFrameworkMetadataJoint Joint 
 
-An EntityJoint can be used to describe the articulation between two entities. An entity joint is defined by:
+An entity joint can be used to describe the articulation between two entities. An entity joint is defined by:
 - names of entities involved in the joint.
 - a coordinate system associated with each entity involved in the joint.
 - the definition of degree of freedom of the joint.

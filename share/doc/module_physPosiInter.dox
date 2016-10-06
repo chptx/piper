@@ -125,7 +125,7 @@ Several types of targets can be created in the application target list:
 
 \section secModulePhysPosiInterUpdate Model nodes update
 
-The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionnality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref modulecontourDeformation for this purpose.
+The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref modulecontourDeformation for this purpose.
 
 \section secModulePhysPosiInterHowTo How to...
 
@@ -133,7 +133,7 @@ The computation of model nodes must be activated first, then the PIPER model nod
 - If there is a robotic joint defined between the two bones, you can add a <em>joint controller</em> which constraints the relative bones position to stay the same
 - In the general case you can add a <em>frame controller</em> between both bones (either 3 rotations, or 3 translations or both) to achieve it
 
-\subsection secModulePhysPosiInterHowToSequence How to reach a complexe position ?
+\subsection secModulePhysPosiInterHowToSequence How to reach a complex position ?
 You can concentrate on positioning a sub part of the HBM, then fix the corresponding bones and continue the positioning task on an other sub part of the HBM.
 
 
