@@ -357,6 +357,11 @@ namespace piper {
         /// Returns the list of the selected actors
         /// </summary>
         Q_INVOKABLE std ::vector < std::string > GetSelectedActorNames();
+
+		/// <summary>
+		/// Returns the list of the selected actors
+		/// </summary>
+		Q_INVOKABLE QString getSelectedActorNameAsQString();
         
         /// <summary>
         /// Turns visualization of selection boxes on or off. Also changes the starting visibility of any boxes added in the future to the specified value.

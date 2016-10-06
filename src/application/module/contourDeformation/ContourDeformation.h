@@ -23,6 +23,7 @@ namespace piper {
 				ContourDeformation();
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
+				Q_INVOKABLE QString getSeletedContourCLElement();
                 Q_INVOKABLE void ui_skeletonDisplay(int visible);
                 Q_INVOKABLE void ui_contourDisplay(int visible);
 

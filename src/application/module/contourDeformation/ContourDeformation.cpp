@@ -190,6 +190,15 @@ namespace piper {
 			}
 		}
 
+		QString ContourDeformation::getSeletedContourCLElement(){
+			std::vector < std::string > string = Context::instance().display().GetSelectedActorNames();
+			std::cout << "\nSelected actors : ";
+			for (unsigned int i = 0; i < string.size(); i++)
+				std::cout << "\t" << string.at(i);
+			return QString::fromStdString(string.at(0));
+
+		}
+
 
 
         void ContourDeformation::ui_contourDisplay(int visible){
