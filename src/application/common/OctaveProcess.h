@@ -26,6 +26,7 @@ namespace piper {
 class PIPERCOMMON_EXPORT OctaveProcess : public QProcess
 {
 public:
+#define MAX_SCRIPT_RUNTIME 600000 // maximum amount of time piper will wait for an octave process to finish (in miliseconds)
 
         OctaveProcess();
 
@@ -52,9 +53,10 @@ public:
         QString version();
 
         /** execute the script
+         * \return True in case the script is finished, false in case the process took more than MAX_SCRIPT_RUNTIME ms - the process is still running in such a case!
          * \throw a std::runtime_error on failure including standard output and standard error in its message
          */
-        void executeScript();
+        bool executeScript();
 
     private:
         bool m_matlabCompatibleMode;

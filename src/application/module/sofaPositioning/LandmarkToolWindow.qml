@@ -61,6 +61,7 @@ ModuleToolWindow {
                 var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["landmark_ctrlp"]);
                 if(selectableParticle && selectableParticle.sofaComponent) {
                     sofaScene.selectedComponent = selectableParticle.sofaComponent;
+                    root.show();
                     root.currentLandmarkCtrlpName = selectableParticle.sofaComponent.name();
                 }
                 else {
@@ -329,6 +330,10 @@ ModuleToolWindow {
                 id: landmarkControllerParent
                 width: root.width
             }
+        }
+        MouseInteractorToolButton {
+            Layout.alignment: Qt.AlignLeft
+            action: interactor
         }
     }
 
