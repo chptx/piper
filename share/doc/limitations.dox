@@ -12,7 +12,6 @@
 
 \subsection secLimitationsPhysPosiDeform Physics based Positioning Deformation
 - This is a temporary module, it may produce bad quality elements
-- In batch mode, only fixed bones and joints target are considered
 
 
 */

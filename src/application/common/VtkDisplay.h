@@ -813,6 +813,7 @@ namespace piper {
         void frameBufferChanged();
         void optionVisualizeBoxesChanged();
         void actorSelectDeselect();
+        void displayModeChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;

@@ -113,7 +113,21 @@ ModuleToolWindow
                 role: "type"
                 title: "Type"
             }
-            onClicked:toggleDisplay(row);
+            Connections
+            {
+                target: tableView.selection
+                onSelectionChanged :
+                {
+                    var listNames = [];
+                    var listVisible = [];
+                    for (var i = 0; i < tableView.model.count; i++)
+                    {
+                        listNames.push(tableView.model.get(i).role);
+                        listVisible.push(tableView.selection.contains(i));
+                    }
+                    contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
+                }
+            }
 
             Component.onCompleted:
             {
@@ -132,37 +146,49 @@ ModuleToolWindow
 
     function invertSelection()
     {
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            if(tableView.selection.contains(i))
+            listNames.push(tableView.model.get(i).role);
+            if (tableView.selection.contains(i))
             {
+                listVisible.push(false);
                 tableView.selection.deselect(i)
-                contextMetaManager.landmarkDisplay(false, listModel.get(i).role, false);
             }
             else
             {
+                listVisible.push(true);
                 tableView.selection.select(i)
-                contextMetaManager.landmarkDisplay(true, listModel.get(i).role, false);
             }
         }
+        contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
     }
 
     function noneSelection()
     {
         tableView.selection.clear();
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            contextMetaManager.landmarkDisplay(0, listModel.get(i).role, false);
+            listNames.push(tableView.model.get(i).role);
+            listVisible.push(false);
         }
+        contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
     }
 
     function allSelection()
     {
         tableView.selection.selectAll();
         tableView.focus = true;
-        for(var i=0;i<nb;i++)
+        var listNames = [];
+        var listVisible = [];
+        for (var i = 0; i < tableView.model.count; i++)
         {
-            contextMetaManager.landmarkDisplay(1, listModel.get(i).role, false);
+            listNames.push(tableView.model.get(i).role);
+            listVisible.push(true);
         }
+        contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
     }
 }

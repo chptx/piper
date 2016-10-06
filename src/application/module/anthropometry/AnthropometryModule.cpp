@@ -25,10 +25,10 @@ using namespace std;
             : m_testOctaveComputeResult(0)
         {}
 
-        QList<QVariant> AnthropometryModule::getDataBaseMemberList(int index)
+        QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
         {
             //The user selected ANSUR Database
-            if (index == 0)
+            if (dbName == "ANSUR")
             {
                 //Open the corresponding database file
                 QFile file(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Ansur_1989/Reference_ansur_withBMI.csv");
@@ -118,8 +118,10 @@ using namespace std;
                 OctaveProcess & op = Context::instance().octaveProcess();
                 op.setMatlabCompatibleMode(false);
                 op.setScriptPath("/AnthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
-                //Octave console output
-                op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::ReadWrite);
+
+                //Octave console output 
+                op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::WriteOnly);
+
                 //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
                 op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")  << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
                 try {
@@ -136,5 +138,25 @@ using namespace std;
                 pWarning()  << "The input file was not found, no files generated!";
             }            
             pInfo() << DONE;
+        }
+
+        //Check if the result folder and his subfolders (/sample & /regression) exists in the anthropoPerso folder
+        //If not it creates these folders
+        void AnthropometryModule::checkIfResultFolderExists(QString folderPath)
+        {
+            QFileInfo folderPathFI(folderPath);
+
+            QString resultFolderPath = folderPathFI.absoluteFilePath();
+            QString sampleFolderPath = resultFolderPath + "/sample";
+            QString regressionFolderPath = resultFolderPath + "/regression";
+
+            if (QDir(resultFolderPath).exists() == false)
+                QDir().mkdir(resultFolderPath);
+
+            if (QDir(sampleFolderPath).exists() == false)
+                QDir().mkdir(sampleFolderPath);
+
+            if (QDir(regressionFolderPath).exists() == false)
+                QDir().mkdir(regressionFolderPath);
         }
 }
