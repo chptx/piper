@@ -24,7 +24,7 @@ public:
     /// \todo get the correct targetList by name
     void process(std::string const& targetListName);
 
-    Q_INVOKABLE void process(QString targetListName) {process(targetListName.toStdString());}
+    Q_INVOKABLE void process(QString targetListName) { process(targetListName.toStdString()); }
 
     void process(hbm::TargetList const& targetList);
 
@@ -35,6 +35,9 @@ signals:
     void newJointTarget(QString targetName, QString jointName, QVariantList value);
     void newFrameToFrameTarget(QString targetName, QString frameSource, QString frameTarget, QVariantList mask, QVariantList value);
     void finished();
+
+private:
+    void _process(hbm::TargetList const& targetList);
 
 };
 
