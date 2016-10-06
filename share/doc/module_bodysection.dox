@@ -1,0 +1,21 @@
+/*! \page modulebodysection BodySection Module
+
+\section secBodySectionOverview Overview
+
+
+
+
+- \b Parameters: None
+- \b Metadata: 
+  - Required: None
+  - Optional: None
+- \b Target Input: None
+- \b Target Output: None
+- \b Outputs:
+  - None.
+
+\image html bodysection_overview.png "Body Section Module GUI overview" 
+\image latex bodysection_overview.png "Body Section Module GUI overview" width=0.8\textwidth
+
+
+*/
