@@ -387,6 +387,41 @@ namespace piper {
 		}
 	}
 
+    void MetaViewManager::landmarkDisplayList(QVariantList landmarkNames, QVariantList landmarkVisibility,  bool visualizeAsPoints)
+    {
+        if (!Context::instance().project().model().empty()) {
+            FEModel& m_fem = Context::instance().project().model().fem();
+            Metadata& m_meta = Context::instance().project().model().metadata();
+            Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+
+            Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, visualizeAsPoints);
+            Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, !visualizeAsPoints);
+
+            auto itVisible = landmarkVisibility.begin();
+            for (auto itName = landmarkNames.begin(); itName != landmarkNames.end(); ++itName, ++itVisible)
+            {
+                if (m_meta.hasLandmark(itName->toString().toStdString()))
+                {
+                    if (visualizeAsPoints)
+                    {
+                        if (itVisible->toBool())
+                            m_fem.getFEModelVTK()->activateLandmarkPoints(itName->toString().toStdString());
+                        else
+                            m_fem.getFEModelVTK()->deactivateLandmarkPoints(itName->toString().toStdString());
+                    }
+                    else
+                    {
+                        if (itVisible->toBool())
+                            m_fem.getFEModelVTK()->activateLandmarkPositions(itName->toString().toStdString());
+                        else
+                            m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(itName->toString().toStdString());
+                    }
+                }
+            }
+            Context::instance().display().Render();
+        }
+    }
+    
     void MetaViewManager::frameDisplay(bool visible, int frameNo){
         std::stringstream name;
         name << "frame_" << frameNo;
@@ -435,6 +470,56 @@ namespace piper {
 		}
 	}
 
+    void MetaViewManager::frameDisplayList(QVariantList frameNumbers, QVariantList frameVisibility)
+    {
+        FEModel& m_fem = Context::instance().project().model().fem();
+        if (m_fem.getNbFrames() > 0) {
+            const Frames& coordframes = m_fem.getFrames();
+            auto itVisible = frameVisibility.begin();
+            for (auto it = frameNumbers.begin(); it != frameNumbers.end(); ++it, ++itVisible)
+            {
+                int id = it->toInt();
+                if (id < coordframes.getMaxId())
+                {
+                    std::stringstream name;
+                    name << "frame_" << id;
+                    if (itVisible->toBool())
+                    {
+                        // Show Frame if already created
+                        if (Context::instance().display().HasFrame(name.str())) {
+                            Context::instance().display().SetFrameVisible(name.str(), true);
+                            Context::instance().display().Render();
+                        }
+                        else{
+                            // Create Frame if it does not exist
+                            const FramePtr pFrame = coordframes.getEntity(id);
+
+                            //Get Origin
+                            const Id& originId = pFrame->getOriginId();
+                            Node const& nodeorigin = m_fem.getNode(originId);
+
+                            //Get First dir
+                            const Id& firstdirid = pFrame->getFirstDirectionId();
+                            Node const& nodefirstdir = m_fem.getNode(firstdirid);
+
+                            //Get Second point in plane
+                            const Id& seconddirid = pFrame->getPlaneId();
+                            Node const& nodeseconddir = m_fem.getNode(seconddirid);
+
+                            Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
+                            Context::instance().display().Refresh(false);
+                        }
+                    }
+                    else { // no need to check if it exists or not - if it doesnt, nothing will happen
+                        Context::instance().display().SetFrameVisible(name.str(), false);
+                    }
+                }
+            }
+            Context::instance().display().Render();
+        }
+    }
+
+
 	void MetaViewManager::jointDisplay(bool visible, QString name){
 		if (!Context::instance().project().model().empty()) {
 			FEModel& m_fem = Context::instance().project().model().fem();
@@ -447,6 +532,22 @@ namespace piper {
 			}
 		}
 	}
+
+    void MetaViewManager::jointDisplayList(QVariantList jointNames, QVariantList jointVisibility)
+    {
+        if (!Context::instance().project().model().empty()) {
+            FEModel& m_fem = Context::instance().project().model().fem();
+            Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
+            auto itVisible = jointVisibility.begin();
+            for (auto it = jointNames.begin(); it != jointNames.end(); ++it, ++itVisible) {
+                auto joint = joints.find(it->toString().toStdString());
+                if (joint != joints.end()){
+                    frameDisplay(itVisible->toBool(), joint->second.getEntity1FrameId());
+                    frameDisplay(itVisible->toBool(), joint->second.getEntity2FrameId());
+                }
+            }
+        }
+    }
 
     void MetaViewManager::genericMetadataDisplay(bool visible, QString name){
 		Context::instance().display().SetActorVisible(name.toStdString(), visible);
@@ -485,6 +586,39 @@ namespace piper {
 			}
 		}		
 	}
+
+    void MetaViewManager::targetDisplayList(QVariantList targetNames, QVariantList targetVisibility, QVariantList targetTypes)
+    {
+        if (!Context::instance().project().model().empty()) {
+            TargetList targetList = Context::instance().project().target();
+            auto itType = targetTypes.begin();
+            auto itVisible = targetVisibility.begin();
+            for (auto itNames = targetNames.begin(); itNames != targetNames.end(); itNames++, itVisible++, itType++)
+            {
+                if (itType->toString().toStdString() == "Landmark"){
+                    for (hbm::LandmarkTarget target : targetList.landmark){
+                        if (target.name() == itType->toString().toStdString()){
+                            if (itVisible->toBool()){
+                                Context::instance().display().SetActorVisible("T_" + itType->toString().toStdString(), false);
+                            }
+                            else{
+                                if (Context::instance().display().HasActor("T_" + itType->toString().toStdString())){
+                                    Context::instance().display().SetActorVisible("T_" + itType->toString().toStdString(), true);
+                                }
+                                else{
+                                    hbm::LandmarkTarget::ValueType value = target.value();
+                                    vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(value[0], value[1], value[2], 3);
+                                    Context::instance().display().AddActor(pointActor, "T_" + itType->toString().toStdString(), false, DISPLAY_MODE::POINTS, true, false);
+                                    Context::instance().display().Refresh();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Context::instance().display().Render();
+        }
+    }
 
 	/// <summary>
 	/// Show/hide a specific Contour Body Region
