@@ -23,6 +23,8 @@ The simulation model is built using the geometry defined in the PIPER model, the
 - the \ref secFrameworkMetadataJoint defined between bones are added as cinematic constrained
 - the \ref secFrameworkMetadataContact defined between bones are also simulated, the distance between the two contact surfaces tries to be maintained
 
+This simulation is run in the <a href="https://www.sofa-framework.org/">SOFA Framework</a>.
+
 \section secModulePhysPosiInterParam Parameters
 
 - <b>voxel size</b>: the input HBM geometry is rasterized in a 3D grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
