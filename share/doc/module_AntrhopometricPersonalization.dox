@@ -50,10 +50,3 @@ Populations are constructed by upsampling through the definition of some bins or
 
 
 */
-[LC1]I am not sure about the English/American spelling…  I am not worrying about this for now.
-[LC2]Two n’s?
-[LC3]We will need to decide which person we use (“you”, “we”, “the user”, etc..).  Fine to have a mix in this first version.
-[LC4]Note that the ‘results’ directory (in the input file) is only used if the regression or samples dirs are not specified.  We can leave this as is for now and update after feedback from the testers. 
-[LC5]Check?
-[LC6]We should check if the spelling, etc is correct (we can leave this for a beta version…)
-[LC7]Number?
