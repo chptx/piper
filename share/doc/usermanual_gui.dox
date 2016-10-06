@@ -1,17 +1,26 @@
 /*! \page pageGui 
 
+This page provides basic documentation on the Graphical User Interface (GUI) of the PIPER application.
+
 \tableofcontents
 
-This section provides basic help on the Graphical User Interface (GUI) of the Piper application.
-
-\section guiprincipal Piper main window
+\section guiprincipal PIPER main window
 
 The main window is composed of:
-- \ref secGuiMenuProject : to create from FE files, save and load a Piper model and update the FE model.
-- \ref secGuiMenuTarget : manage project targets
-- \ref modulselect : to available modules in the Piper application.
-- <b>Module area</b> : to display the current module user interface.
-- <b>Log message panel</b>: output status messages from the application and the modules (Log panel button: show/hide the log panel).
+- A <b>menu bar</b> which gives access to
+  - \ref secGuiMenuProject: to create from FE files, save and load a Piper model and update the FE model.
+  - \ref secGuiMenuTarget: manage project targets
+  - \ref secGuiMenuHistory
+- \ref secGuiModuleSelect to load a module
+- The <b>module area</b> displays the current module user interface which are built using the same layout:
+  - The center area of the main window is dedicated to the main module output, often a \ref secDisplay3D of the model with feedback of the modifications applied by the module
+  - The module functionalities are accessed through GUIs organized in \e toolbox windows
+  - The right side of the main window contains: 
+    - specific buttons to show and hide these \e toolbox, this can also be done using keyboard shortcuts, <tt>Ctrl + Shift + specific letter</tt>
+    - buttons to select the current mouse tool
+- The <b>Log panel</b> outputs status messages from the application and the modules (Log panel button: show/hide the log panel).
+
+The \e toolbox windows let the user organize his display, even on multi monitors setups, according to its current task. Moreover the size and position of the \e toolbox windows are persistent through executions of the application.
 
 \image html app_mainWindow.png "Piper main window" 
 \image latex app_mainWindow.png "Piper main window" width=0.8\textwidth
@@ -56,9 +65,13 @@ Replace the current target list with the list contained in a <tt>.ptt</tt> file.
 - <b>Target &rarr; Export targets:</b>
 Export the current target list to a <tt>.ptt</tt> file.
 
-\subsection modulselect Module Selection
+\subsection secGuiMenuHistory Model History menu
 
-Available modules integrated in the Piper application can be selected in the module selection panel, see \ref pageModules page for documentation on each module.
+TODO
+
+\subsection secGuiModuleSelect Module Selection
+
+Available modules integrated in the PIPER application can be selected in the module selection panel, see \ref pageModules page for documentation on each module. The application starts with the \ref modulecheck loaded.
 
 \section secGuimoduleParam Module parameters
 
@@ -66,11 +79,6 @@ Some modules have parameters which can be set in the <em>Module Parameters</em> 
 
 \image html app_moduleParameter.png "Set modules parameters"
 \image latex app_moduleParameter.png "Set modules parameters" width=0.5\textwidth
-
-\section guiModule Common GUI elements in modules
-
-Many modules follow the same layout. First, in the middle of the main window, they offer a \ref secDisplay3D of the model with feedback of the modifications applied by the module. Second they give access to the module functionalities through GUIs organized in \e toolbox windows. The main window right side contains specific buttons to show and hide these \e toolbox, this can also be done using keyboard shortcuts. It also contains buttons to select the current mouse tool.
-The \e toolbox windows let the user can organize his display, even on multi monitors setups, according to its current task. Moreover the size and position of the \e toolbox windows is persistent through executions of the application.
 
 \section secDisplay3D 3D Display
 
