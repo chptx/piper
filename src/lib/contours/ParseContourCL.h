@@ -16,6 +16,7 @@
 #include "hbm/contourCLj.h"
 #include "hbm/contourCLbr.h"
 #include "hbm/contourCL.h" 
+#include "ComputeTarget.h"
 #include <queue>
 namespace piper {
 	namespace contours {
@@ -33,8 +34,9 @@ namespace piper {
                 ParseContourCL();
                 ~ParseContourCL();
 
-				ProcessingFunc process_func;
 
+				ProcessingFunc process_func;
+				ComputeTarget comptargets;
                 bool readSkeletonXml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 
 				bool skeleParse(tinyxml2::XMLElement*, hbm::ContourCLj*, hbm::Metadata& c_meta);
