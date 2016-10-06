@@ -25,10 +25,10 @@ using namespace std;
             : m_testOctaveComputeResult(0)
         {}
 
-        QList<QVariant> AnthropometryModule::getDataBaseMemberList(int index)
+        QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
         {
             //The user selected ANSUR Database
-            if (index == 0)
+            if (dbName == "ANSUR")
             {
                 //Open the corresponding database file
                 QFile file(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Ansur_1989/Reference_ansur_withBMI.csv");

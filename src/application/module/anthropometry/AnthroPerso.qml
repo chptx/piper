@@ -141,11 +141,20 @@ Item
                 {
                     id: nbBinsCombo
                     currentIndex: -10
-                    model: [1,2,3]
+                    model: [" ",1,2,3]
                     anchors.left: nbBinsLabel.right
                     anchors.leftMargin: 10
+                    onCurrentIndexChanged:
+                    {
+                        if(openExistingRegFile.checked == true)
+                            currentIndex = 0
+                    }
+                    onActivated: 
+                    {
+                         if(openExistingRegFile.checked == true)
+                            context.logWarning("This option is disabled when loading existing regression file")
+                    }
                 }
-
                 Grid
                 {
                     rows: 1  
@@ -220,7 +229,7 @@ Item
                                 anchors.leftMargin: 10
                                 //Layout.column: 1
                                 currentIndex: -10
-                                model: [ "Male", "Female" ]
+                                model: [ " ", "Male", "Female" ]
                             }
                             Label 
                             {
@@ -239,7 +248,7 @@ Item
                                 anchors.left: popPorcentageLabel.right
                                 anchors.leftMargin: 10
                                 currentIndex: -10
-                                model: [ "Hispanic", "Black", "White", "Other" ]
+                                model: [ " ", "Hispanic", "Black", "White" /*, "Other"*/ ]
                             }
 
                             Label 
@@ -259,7 +268,7 @@ Item
                                 anchors.left: popPorcentageLabel.right
                                 anchors.leftMargin: 10
                                 currentIndex: -10
-                                model: [ "[17,24]","[25,34]","[35,44]","[45,51]"]
+                                model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
                             }
                         }
                     }
@@ -291,22 +300,31 @@ Item
                             Layout.column: 1
                             Layout.fillWidth: true
                             currentIndex: -10
-                            model: ["ANSUR"]
-                            /*Component.onCompleted:
-                            {
-                                if(currentIndex ==0)
-                                {
-                                    predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
-                                    measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
-                                }
-                            }*/
+                            model: [" ", "ANSUR"]
                             onCurrentIndexChanged:
                             {
-                                if(currentIndex ==0)
+                                if(openExistingRegFile.checked == true)
                                 {
-                                    predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
-                                    measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
+                                    //Force the index at 0 and clean the ansur tree lists
+                                    currentIndex = 0
+                                    predictorList.setDataList([])
+                                    measureOfInterestTree.setDataList([])
                                 }
+                                else if(currentText =="ANSUR")
+                                {
+                                    predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                    measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                }
+                                else if(currentIndex ==0)
+                                {
+                                    predictorList.setDataList([])
+                                    measureOfInterestTree.setDataList([])
+                                }
+                            }
+                            onActivated: 
+                            {
+                                 if(openExistingRegFile.checked == true)
+                                    context.logWarning("This option is disabled when loading existing regression file")
                             }
                         }
                     }
@@ -378,6 +396,9 @@ Item
                                 selectExistingRegFileLabel.visible= true
                                 selectExistingRegFileTextfield.visible= true
                                 selectExistingRegFileButton.visible= true
+
+                                nbBinsCombo.currentIndex= 0
+                                anthroDataCombo.currentIndex= 0
                             }
                         }
                     }
@@ -412,6 +433,8 @@ Item
                                     context.logWarning("Please set a name for the regression file.")
                                 else if(regressDirText.text == "")
                                     context.logWarning("Please select a regression folder.")
+                                else if(anthroDataCombo.currentIndex ==0)
+                                    context.logWarning("Please select an anthropometric dataset.")
                                 else
                                     sendInputDataToCpp()   
                             } 
@@ -881,12 +904,11 @@ Item
 
         if(generateNewRegFileTextfield.text != "" && selectExistingRegFileTextfield.text == "")
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+generateNewRegFileTextfield.text+".mat,,,,,,,,,"
-
         else if(selectExistingRegFileTextfield.text != "" && generateNewRegFileTextfield.text == "")
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+ basename(selectExistingRegFileTextfield.text)+",,,,,,,,,"
 
         
-        if(nbBinsCombo.currentIndex != -10)
+        if(nbBinsCombo.currentIndex != -10 && nbBinsCombo.currentIndex != 0)
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
 
         //Dealing with the criterias in one line
@@ -895,13 +917,18 @@ Item
             var nbCriterias =0;
             var subString = ""
 
-            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex != -10)
+            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex != -10 && rectNbBinsRepeat.itemAt(i).children[3].currentIndex != 0)
             {
-                subString += ",criteria,GENDER,value,"+(rectNbBinsRepeat.itemAt(i).children[3].currentIndex+1)
+                if(rectNbBinsRepeat.itemAt(i).children[3].currentText == "Male")
+                    subString += ",criteria,GENDER,value,1"               
+                
+                if(rectNbBinsRepeat.itemAt(i).children[3].currentText == "Female")
+                    subString += ",criteria,GENDER,value,2"
+                    
                 nbCriterias++
             }
-                  
-            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex != -10)
+
+            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex != -10 && rectNbBinsRepeat.itemAt(i).children[5].currentIndex != 0)
             {
                 if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Hispanic")
                     subString += ",criteria,RACE,value,H"
@@ -912,13 +939,13 @@ Item
                 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "White")
                     subString += ",criteria,RACE,value,W"
 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Other")
+               /* else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Other")
                     subString += ",criteria,RACE,value,O"
-
+                    */
                 nbCriterias++
             }
             //Add age criterias to substring
-            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex != -10)
+            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex != -10 && rectNbBinsRepeat.itemAt(i).children[7].currentIndex != 0)
             {
                     subString += ",criteria,AGE,value,"+rectNbBinsRepeat.itemAt(i).children[7].currentText
                     nbCriterias++

@@ -321,5 +321,5 @@ if isfield(Input,'SampleOutputType')
         %
     end
     %
-%end
+end
 %
