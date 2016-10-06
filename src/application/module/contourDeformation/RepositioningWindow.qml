@@ -13,12 +13,15 @@ ModuleToolWindow {
     minimumWidth : 250
 
     property  bool targetParametersGiven : false
-    property string selectedCLElement
+    property string selectedCLElement : ""
     property bool graphicalSelection : false
 
     onSelectedCLElementChanged: {
+        //console.log("onSelectedCLElementChanged part ! graphicalSelection = "+root.graphicalSelection)
         if(root.graphicalSelection==true){
+            //console.log("Calling root.selectBRForLandmarkTargetGraphically()")
             root.selectBRForLandmarkTargetGraphically()
+
         }
     }
 
@@ -420,23 +423,23 @@ ModuleToolWindow {
                                             angleInfoButton.joint = currentIndex+1;
                                             switch(currentText){
                                                 case "Knee":
-                                                    typeComboBox.model = [ "", "Flexion" ]
+                                                    typeComboBox.model = [ "Flexion" ]
                                                     break;
                                                 case "Ankle":
-                                                    typeComboBox.model = [ "", "Flexion", "Twisting" ]
+                                                    typeComboBox.model = [ "Flexion", "Twisting" ]
                                                     break;
                                                 case "Hip":
-                                                    typeComboBox.model = [ "", "Flexion", "Abduction","Twisting" ]
+                                                    typeComboBox.model = [ "Flexion", "Abduction","Twisting" ]
                                                     break;
                                                 case "Neck":
-                                                    typeComboBox.model = [ "", "Flexion", "Twisting", "Lateral Flexion" ]
+                                                    typeComboBox.model = [ "Flexion", "Twisting", "Lateral Flexion" ]
                                                     selectReposSide.enabled = false
                                                     break;
                                                 case "Elbow":
-                                                    typeComboBox.model = [ "", "Flexion", "Twisting" ]
+                                                    typeComboBox.model = [ "Flexion", "Twisting" ]
                                                     break;
                                                 case "Wrist":
-                                                    typeComboBox.model = [ "", "Flexion" ]
+                                                    typeComboBox.model = [ "Flexion" ]
                                                     break;
 
                                             }
@@ -540,9 +543,9 @@ ModuleToolWindow {
                                            str = str .split("_")
                                            str  = str[0]
                                            console.log("Selected bodyregion : "+str )
-                                           if(root.selectedCLElement == true)
+                                           if(root.graphicalSelection == true && str != ""){
                                                 root.selectedCLElement = str
-                                           root.selectBRForLandmarkTargetGraphically()
+                                           }
 
 
                                        }
@@ -574,14 +577,14 @@ ModuleToolWindow {
                                             tooltip: "Deform Contours"
                                             enabled: false
                                             onClicked: {
-                                                if(useTargetSwitch.checked==false){
-                                                     myContourDeformation.ui_deformContours()
+                                                myContourDeformation.ui_deformContours()
+//                                                if(useTargetSwitch.checked==false){
+//                                                     myContourDeformation.ui_deformContours()
 
+//                                                }else{
+//                                                    myContourDeformation.ui_deformContoursForLandmarkTarget(targetListModel.get(listView.currentRow).role)
 
-                                                }else{
-                                                    myContourDeformation.ui_deformContoursForLandmarkTarget(targetListModel.get(listView.currentRow).role)
-
-                                                }
+//                                                }
                                                 prePros.enabled = true
                                                 reposButton.enabled = true
                                                 deformContoursButton.enabled = false
@@ -629,6 +632,7 @@ ModuleToolWindow {
                                             myContourDeformation.ui_perfomDelaunnay();
                                             listView.selection.clear()
                                             listView.currentRow = -1
+                                            reposButton.enabled = false
                                             root.enableReposParameters(true)
 
 
@@ -872,19 +876,20 @@ ModuleToolWindow {
                         angleLabel.text = "Angle : "+angleValue
                 }
             }
-            function enableReposParameters(bool){
-                jointComboBox.enabled = bool
-                sideComboBox.enabled =bool
-                typeComboBox.enabled = bool
-                angle.enabled = bool
+
+            function enableReposParameters(flag){
+                jointComboBox.enabled = flag
+                sideComboBox.enabled =flag
+                typeComboBox.enabled = flag
+                angle.enabled = flag
             }
 
             function selectBRForLandmarkTargetGraphically(){
                 var list = [ "pelvis", "thorax", "neck", "upperarml", "forearml", "handl", "upperarmr", "forearmr", "handr", "thighl", "ankletocalfl", "footl", "thighr", "ankletocalfr", "footr", "pelvic_joint", "cervical_joint", "head", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" ]
                 for(var i=0; i< list.length; i++){
                     if(list[i] === root.selectedCLElement){
-                        console.log("Mapping "+targetListModel.get(listView.currentRow).role+" to "+root.selectedCLElement)
-                        //root.mapLandmarkTargetToBR(root.selectedCLElement)
+
+                        root.mapLandmarkTargetToBR(root.selectedCLElement)
                         bodyRegionLabel.text = "Body region = "+root.selectedCLElement
                         brChoices.visible = false
                         root.graphicalSelection = false
@@ -896,6 +901,7 @@ ModuleToolWindow {
 
             function mapLandmarkTargetToBR(bodyRegion){
                 if( bodyRegion != "pelvis" ){
+                    console.log("Mapping "+targetListModel.get(listView.currentRow).role+" to "+root.selectedCLElement)
                     var landmarkTarget = targetListModel.get(listView.currentRow).role
                     var selectedBR = bodyRegion
                     myContourDeformation.ui_mapBRToTargetLandmark(landmarkTarget,selectedBR)
