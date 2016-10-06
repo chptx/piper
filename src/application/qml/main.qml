@@ -731,8 +731,7 @@ ApplicationWindow {
             id: logPanelButton
             anchors.bottom: leftPanel.bottom
             anchors.right: leftPanel.right
-            anchors.left: leftPanel.left
-            //anchors.rightMargin: itemMargin
+            anchors.rightMargin: itemMargin
             action: showLogPanelAction	
         }
     }
