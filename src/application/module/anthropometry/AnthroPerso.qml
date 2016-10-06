@@ -145,13 +145,13 @@ Item
                     anchors.leftMargin: 10
                     onCurrentIndexChanged:
                     {
-                        if(openExistingRegFile.checked == true)
-                            currentIndex = 0
+                        //if(openExistingRegFile.checked == true)
+                           //currentIndex = 0
                     }
                     onActivated: 
                     {
-                         if(openExistingRegFile.checked == true)
-                            context.logWarning("This option is disabled when loading existing regression file")
+                         //if(openExistingRegFile.checked == true)
+                            //context.logWarning("This option is disabled when loading existing regression file")
                     }
                 }
                 Grid
@@ -367,7 +367,6 @@ Item
                             id: generateNewRegFile
                             text: "Generate new regression file"
                             exclusiveGroup: tabPositionGroup
-                            checked: true
                             onClicked:
                             {
                                 generateNewRegFileLabel.visible= true
@@ -392,7 +391,7 @@ Item
                                 selectExistingRegFileTextfield.visible= true
                                 selectExistingRegFileButton.visible= true
 
-                                nbBinsCombo.currentIndex= 0
+                                //nbBinsCombo.currentIndex= 0
                                 anthroDataCombo.currentIndex= 0
                             }
                         }
@@ -849,14 +848,14 @@ Item
         }
     } 
     property variant userInputArray: [[]]
-    property var ansurDataBasePath: "" 
-
 
     //Return an array to c++ with all the input setled in the GUI by the user
     //With the proper format to be easy to port to octave script
     function sendInputDataToCpp() 
     {    
+        //Reinitialize global variables
         var nbLines = 0;
+        userInputArray = [];
 
         userInputArray[nbLines++] =  "Parameter,"+"CodeDir," +rootPath+ "/../share/octave/anthropoPerso/script"
 
@@ -982,7 +981,6 @@ Item
                         userInputArray[nbLines] += fixedRepeat.itemAt(i).children[0].text+","+ fixedRepeat.itemAt(i).children[1].text+","
                     }
                 }
-                                
                 userInputArray[nbLines] +=",,,,,,,,,"
                 nbLines++
 
