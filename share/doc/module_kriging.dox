@@ -83,17 +83,4 @@ Once all association between targets and control points are defined, select "App
 \image html kriging_Preview.png "Deformation Preview" 
 \image latex kriging_Preview.png "Deformation Preview" width=0.8\textwidth
 
-\section secKrigingDisplay Display Options
-
-Option for model visualizaton, seelct/hide model components:
-- Entity
-- Landmarks
-- generic metadata
-- Frames
-- Joints
-- Contours
-
-\image html kriging_Display.png "Display options" 
-\image latex kriging_Display.png "Display options" width=0.8\textwidth
-
 */

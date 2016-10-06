@@ -69,24 +69,26 @@ Some modules have parameters which can be set in the <em>Module Parameters</em> 
 
 \section guiModule Common GUI elements in modules
 
-Many modules follow the same layout. First, in the middle of the main window, they offer a \ref display3DContext of the model with feedback of the modifications applied by the module. Second they give access to the module functionalities through GUIs organized in \e toolbox windows. The main window right side contains specific buttons to show and hide these \e toolbox, this can also be done using keyboard shortcuts. It also contains buttons to select the current mouse tool.
-The \e toolbox windows let the user can organize his display, even on multi monitors setups, according to its current task. Moreover the size and position of the \e toolbox windows is persistent through executions of the application. 
+Many modules follow the same layout. First, in the middle of the main window, they offer a \ref secDisplay3D of the model with feedback of the modifications applied by the module. Second they give access to the module functionalities through GUIs organized in \e toolbox windows. The main window right side contains specific buttons to show and hide these \e toolbox, this can also be done using keyboard shortcuts. It also contains buttons to select the current mouse tool.
+The \e toolbox windows let the user can organize his display, even on multi monitors setups, according to its current task. Moreover the size and position of the \e toolbox windows is persistent through executions of the application.
 
-TODO screenshots
-
-\section display3DContext 3D Display
+\section secDisplay3D 3D Display
 
 The interactive navigation is performed using the mouse :
 - \b rotate (yaw+pitch) : right click "press&hold"
 - \b rotate (roll) : right click "press&hold" while "holding" the "Ctrl" key
 - \b pan : middle click "press&hold"
 - \b zoom : the scroll wheel
-- <b>center view</b> : double left click on a displayed object
-- <b>align view on closest axis</b> : double right click any where on the view
+- <b>center view</b> : double left click on a displayed object (available only in 
+- <b>align view on closest axis</b> : double right click any where on the view (available only in 
 
 The left click is kept for interactive manipulation in the 3d view.
 
-\subsection secDisplay3dMultiview MultiView
+The application integrates two distinct viewer: The \ref secDisplay3DSofa available in physics based modules and the \ref secDisplay3DVtk in other modules.
+
+\subsection secDisplay3DSofa Physics simulation viewer
+
+\subsubsection secDisplay3dMultiview MultiView
 
 MultiView display is available by drag+dropping the very Top-Right corner of the 3D context towards the left hand side or towards the bottom. Alternatively, the bottom-left corner offers the same functionality in opposite directions.
 
@@ -94,13 +96,21 @@ In order to remove the Multiple views created, one has to operate backward, name
 
 The creation order should be reversely followed, for instance in the following image, one of the two vertically stacked 3D display context should be merged (removed) with the other one before trying to remove the remaining left or right 3D display context.
 \image html 3ddisplaymultiview.png "3D Display Module : Multiview"
-\image latex 3ddisplaymultiview.png "3D Display Module : Multiview" width=0.8\textwidth
+\image latex 3ddisplaymultiview.png "3D Display Module : Multiview" width=0.5\textwidth
 
-\subsection secDisplay3d Viewer configuration
+\subsection secDisplay3DVtk Generic viewer
 
-\image html 3ddisplayConfig.png "3D view configuration"
-\image latex 3ddisplayConfig.png "3D view configuration" width=0.8\textwidth
+\subsubsection secDisplay3DVtkOptions Display Options
 
-The current view can be configured using the right dynamic panel which appears when clicking on the + sign. The displayed component is \b viewer, selected by the bottom dynamic panel.
+Option for model visualizaton, seelct/hide model components:
+- Entity
+- Landmarks
+- generic metadata
+- Frames
+- Joints
+- Contours
+
+\image html 3dDisplayVtkOptions.png "Display options" 
+\image latex 3dDisplayVtkOptions.png "Display options" width=0.2\textwidth
 
 */

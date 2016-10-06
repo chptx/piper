@@ -33,7 +33,7 @@ These parameters let degrade the precision of the deformation field, which is of
 
 \section secModulePhysPosiInterGUI User interface
 
-This module UI is composed of a \ref display3DContext and several toolbox windows which are described in the following sections. On the left side a set of buttons let the user select the active mouse interaction, an other set to show/hide the different toolbox windows.
+This module UI is composed of a \ref secDisplay3D and several toolbox windows which are described in the following sections. On the left side a set of buttons let the user select the active mouse interaction, an other set to show/hide the different toolbox windows.
 
 \image html modulePhysPosi_overview.png "3D view, bone frames are displayed"
 \image latex modulePhysPosi_overview.png "3D view, bone frames are displayed" width=0.8\textwidth
