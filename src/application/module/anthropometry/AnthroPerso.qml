@@ -140,7 +140,6 @@ Item
                 ComboBox
                 {
                     id: nbBinsCombo
-                    currentIndex: -10
                     model: [" ",1,2,3]
                     anchors.left: nbBinsLabel.right
                     anchors.leftMargin: 10
@@ -227,8 +226,6 @@ Item
                                 anchors.topMargin: 8
                                 anchors.left: popPorcentageLabel.right
                                 anchors.leftMargin: 10
-                                //Layout.column: 1
-                                currentIndex: -10
                                 model: [ " ", "Male", "Female" ]
                             }
                             Label 
@@ -247,7 +244,6 @@ Item
                                 anchors.topMargin: 8
                                 anchors.left: popPorcentageLabel.right
                                 anchors.leftMargin: 10
-                                currentIndex: -10
                                 model: [ " ", "Hispanic", "Black", "White" /*, "Other"*/ ]
                             }
 
@@ -267,7 +263,6 @@ Item
                                 anchors.topMargin: 8
                                 anchors.left: popPorcentageLabel.right
                                 anchors.leftMargin: 10
-                                currentIndex: -10
                                 model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
                             }
                         }
@@ -299,7 +294,6 @@ Item
                             id: anthroDataCombo
                             Layout.column: 1
                             Layout.fillWidth: true
-                            currentIndex: -10
                             model: [" ", "ANSUR"]
                             onCurrentIndexChanged:
                             {
@@ -335,7 +329,7 @@ Item
                         {
                             id: predictorBox
                             Layout.column: 0
-                            title: "Predictor"   
+                            title: "Predictor"  
 
                             //AnthropometryTreeBrowser
                             EntityTreeBrowser
@@ -373,6 +367,7 @@ Item
                             id: generateNewRegFile
                             text: "Generate new regression file"
                             exclusiveGroup: tabPositionGroup
+                            checked: true
                             onClicked:
                             {
                                 generateNewRegFileLabel.visible= true
@@ -865,8 +860,7 @@ Item
 
         userInputArray[nbLines++] =  "Parameter,"+"CodeDir," +rootPath+ "/../share/octave/anthropoPerso/script"
 
-        //if(anthroDataCombo.currentIndex == 0 && anthroDataCombo.currentIndex != -10)
-            userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir," +rootPath+ "/../share/octave/anthropoPerso/dataBase"
+        userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir," +rootPath+ "/../share/octave/anthropoPerso/dataBase"
                 
         if(regressDirText.text != "")
             userInputArray[nbLines++] = "Parameter,RegressionDir,"+regressDirText.text;
@@ -874,7 +868,7 @@ Item
         if(sampleDirText.text != "")
             userInputArray[nbLines++] = "Parameter,SampleDir,"+ sampleDirText.text;
 
-        if(anthroDataCombo.currentIndex != -10)
+        if(anthroDataCombo.currentIndex != 0)
             userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText+",,,,,,,,,"
 
         //Get list of selected predictors
@@ -908,7 +902,7 @@ Item
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+ basename(selectExistingRegFileTextfield.text)+",,,,,,,,,"
 
         
-        if(nbBinsCombo.currentIndex != -10 && nbBinsCombo.currentIndex != 0)
+        if(nbBinsCombo.currentIndex != 0)
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
 
         //Dealing with the criterias in one line
@@ -917,7 +911,7 @@ Item
             var nbCriterias =0;
             var subString = ""
 
-            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex != -10 && rectNbBinsRepeat.itemAt(i).children[3].currentIndex != 0)
+            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex != 0)
             {
                 if(rectNbBinsRepeat.itemAt(i).children[3].currentText == "Male")
                     subString += ",criteria,GENDER,value,1"               
@@ -928,7 +922,7 @@ Item
                 nbCriterias++
             }
 
-            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex != -10 && rectNbBinsRepeat.itemAt(i).children[5].currentIndex != 0)
+            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex != 0)
             {
                 if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Hispanic")
                     subString += ",criteria,RACE,value,H"
@@ -945,7 +939,7 @@ Item
                 nbCriterias++
             }
             //Add age criterias to substring
-            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex != -10 && rectNbBinsRepeat.itemAt(i).children[7].currentIndex != 0)
+            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex != 0)
             {
                     subString += ",criteria,AGE,value,"+rectNbBinsRepeat.itemAt(i).children[7].currentText
                     nbCriterias++
