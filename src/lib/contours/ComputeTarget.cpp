@@ -57,7 +57,9 @@ namespace piper {
 			normal = computeNormalFromLandmarks(c_meta, c_fem, flexionaxes);
 			proja = conthbm.landmarkProjectionOnPlane(lmkname, c_fem, c_meta, normal, pointonplane);
 //			projb = targetlmk.getCoord();
+			std::cout << "stuck hetre?";
 			std::map<unsigned int, double> coordMap = targetlmk.value();
+			std::cout << "stuck hetre no";
 			projb[0] = coordMap[0];
 			projb[1] = coordMap[1];
 			projb[2] = coordMap[2];
@@ -84,14 +86,20 @@ namespace piper {
 			normal = computeNormalFromLandmarks(c_meta, c_fem, flexionaxes);
 			proja = conthbm.landmarkProjectionOnPlane(landmark_child, c_fem, c_meta, normal, pointonplane);
 			projb = conthbm.landmarkProjectionOnPlane(landmark_parent, c_fem, c_meta, normal, pointonplane);
+			std::cout << "1" << std::endl;
 			planepoints.push_back(jointcenter);
+			std::cout << "2" << std::endl;
 			planepoints.push_back(proja);
+			std::cout << "3" << std::endl;
 			planepoints.push_back(projb);
+			std::cout << "4" << std::endl;
 			return planepoints;
 		}
 
 		double ComputeTarget::angleTargetLandmark(vector<Coord> planepoints){
 			Coord a1, a2, a3;
+			std::cout << "6" << std::endl;
+
 			a1 = planepoints.at(0);
 			a2 = planepoints.at(1);
 			a3 = planepoints.at(2);
@@ -101,6 +109,8 @@ namespace piper {
 			a3[0] = a3[0] - a1[0];
 			a3[1] = a3[1] - a1[1];
 			a3[2] = a3[2] - a1[2];
+
+			std::cout << "7" << std::endl;
 
 			vectors vec1(a2[0], a2[1], a2[2]);
 			vectors vec2(a3[0], a3[1], a3[2]);
@@ -115,6 +125,8 @@ namespace piper {
 			angle = acos(angle);
 	*/		
 			angle = vec1.angle(vec2);
+			std::cout << "8" << std::endl;
+
 			return angle;
 		}
 
@@ -128,6 +140,8 @@ namespace piper {
 		double ComputeTarget::computeJointAngle(hbm::Metadata& c_meta, hbm::FEModel& c_fem, std::vector<std::string> landmarkvec, std::string landmark_parent, std::string landmark_child){
 			Coord jointcenter = computeJoinntCenter(c_meta, c_fem, landmarkvec);
 			std::vector<Coord> planepoints = projPointsOnPlane1(jointcenter, landmarkvec, landmark_parent, landmark_child, c_meta, c_fem);
+			std::cout << "5" << std::endl;
+
 			double angle = angleTargetLandmark(planepoints);
 			return angle;
 		}

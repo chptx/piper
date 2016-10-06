@@ -182,6 +182,9 @@ namespace piper {
 
 				DisplaySkeleton();
 				pInfo() << "after skeleton: " << fem1.getNbNode() << endl;
+
+
+
 			}
 			else{
 
@@ -1761,7 +1764,8 @@ namespace piper {
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "thighl_distal", "lowerleg_distal");
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
+							m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
 							pInfo() << angle;
 //							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
@@ -1852,8 +1856,10 @@ namespace piper {
 						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
 						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "thighr_distal", "ankletocalfr_distal");
+						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
+						m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
 						pInfo() << angle;
+						pInfo() << "parse angle" << m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle;
 						//							flexion_angle = 58.328 - flexion_angle;
 						double angle_limit = angle + flexion_angle;
 
@@ -1924,7 +1930,8 @@ namespace piper {
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "lowerleg_proximal", "footl_distal");
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet2);
+							m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointangle = angle;
 							pInfo() << "Absolute angle" << angle;
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
@@ -1980,7 +1987,8 @@ namespace piper {
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "ankletocalfr_proximal", "footr_distal");
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet2);
+							m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointangle;
 							pInfo() << "Absolute angle" << angle;
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
@@ -2135,7 +2143,9 @@ namespace piper {
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
 							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighl_distal");
+//							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighl_distal");
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
+							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;;
 							pInfo() << "Absolute angle" << angle;
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
@@ -2191,7 +2201,9 @@ namespace piper {
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
 							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
+//							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
+							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;;
 							pInfo() << "Absolute angle" << angle;
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
@@ -2403,6 +2415,7 @@ namespace piper {
 					}
 					else{
 						//					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
+
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;

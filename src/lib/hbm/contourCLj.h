@@ -59,6 +59,7 @@ namespace piper {
             std::array<bool, 6> c_dof;
             std::array<double, 3> c_max_angle;
             std::array<double, 3> c_min_angle;
+			std::vector<double> absoluteangle;
             Frame jointframeparent;
             Frame jointframechild;
             // Spline jointspline
@@ -71,6 +72,7 @@ namespace piper {
 			std::vector<std::string> special_landmarks_vec_info;
 			std::vector<std::string> spline_vec_info;
 			std::vector<std::string> flexionaxeslandmarks_info;
+
 
 
         public:

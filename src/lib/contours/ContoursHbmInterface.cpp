@@ -251,8 +251,7 @@ namespace piper {
 			
 			SId nid_content;
 			Coord projcoord;
-			nid_content = getLandmarkNodeids(fem, c_meta, landmarkname);
-			projcoord = fem.get<Node>(*nid_content.begin())->get();
+			projcoord = c_meta.landmark(landmarkname).position(fem);
 			std::vector<double> testpoint;
 			testpoint.push_back(projcoord[0]);
 			testpoint.push_back(projcoord[1]);

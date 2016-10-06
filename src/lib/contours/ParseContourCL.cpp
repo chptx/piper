@@ -1,5 +1,6 @@
 #include "ParseContourCL.h"
 
+
 #ifndef XMLCheckResult
 #define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult); return a_eResult; }
 #endif
@@ -304,8 +305,11 @@ namespace piper {
 					element2 = element2->NextSiblingElement("flexionaxis");
 				}
 
+
 				tempj->flexionaxeslandmarks = flexionaxes;
 				std::cout << "flexion axis landmarks size" << tempj->flexionaxeslandmarks.size() << std::endl;
+
+			
 
 				tempj->joint_circum_vec = j_circumferences;
 				tempj->joint_circum_vec_info = j_circumferences_info;
@@ -512,8 +516,16 @@ namespace piper {
 						tempj->spline_vec_info.push_back(spline_info);
 					}
 				}
-
-
+				//ABSOLUTE ANGLE
+/*				std::vector<std::string> landmarkvec;
+				if (tempj->flexionaxeslandmarks.size() == 2){
+					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
+					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
+					std::cout << "joint angle computation" << std::endl;
+					double angle = comptargets.computeJointAngle(c_meta, c_fem, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
+					tempj->jointangle = angle;
+				}
+*/
 				element2 = element1->FirstChildElement("bodyregion");
 				if (element2 == nullptr){
 					return XML_ERROR_PARSING_ELEMENT;
