@@ -1,3 +1,61 @@
-/*! \page modulecontourDeformation Contour deformation
+/*! \page moduleContourDeformation Contour Deformation Module
 
 */
+
+ 
+
+This module implements a Contour based approach to position the Human Body Model. The GBP method of mesh modification is based on the use of contours that envelop the body. The module has primarily five aspects: (1) enhancing model visualization features (2) graphical toolbox, (3) contourCL definition and management module, (4) positioning and (5) personalization. 
+
+- \b Metadata: 
+  - Required: contourCL, Landmarks needed to define contourCL
+  - Optional: entity, genericmetada
+    - FMA landmarks
+- \b Target Input
+  - any user defined target (landmark), see also \ref secFrameworkTarget
+  - Repos type of motion(flexion, extenion, abduction, aduction, lateral rotation, twisting, etc..)
+  - Repos side(left or right part of the body)
+  - Repos angle 
+- \b Target Output
+  - all landmarks position
+  - contourCL 
+
+
+\section secContourDeformationMetadata Metadata
+
+- contourCL : contour control line is formed from the DMA landmarks. It contains the body region and joint information.
+- Contours : Contours are typically closed curves like circle, ellipse, polyline or cubic splines. The contour modification routines shall modify them accordingly. 
+- Landmarks (defined to create contourCL)
+- The bones entities (as defined in \ref pageAppendixEntity) 
+- Genericmetadata
+
+
+\section secModuleContourDeformationUI UI
+
+
+
+
+\subsection REPOS Tab
+
+Allows the user to carry out the positioning process. The UI of the REPOS Tab consists of the following features :
+- \b The REPOS tab : Features:
+ - Create/Clear contourCL
+ - Load/Save Contours
+ - Use Targets
+ - Joint selection for Human Body Model Positioning
+ - Deform Contours Button
+ - Option for using the preprocessed information for positioning
+ - Mesh Deformation button
+ 
+\subsection Edit ContourCL Tab
+
+Allows the user to change the landmark information of the ContourCl. The UI of the Edit ContourCL Tab consists of the following features :
+- \b The Edit ContourCL tab  : Features:
+ - Create/Clear contourCL
+ - Load/Save Contours
+ - Use Targets
+
+
+\subsection Personalization Tab
+
+ 
+\subsection Display Tab 

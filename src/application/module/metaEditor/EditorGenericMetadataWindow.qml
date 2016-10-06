@@ -67,6 +67,7 @@ ModuleToolWindow
                         tooltip: "Element Picker"
                         checkable: true
                         iconSource: "qrc:///icon/picker-element.png"
+                        exclusiveGroup: group
                         onClicked:
                         {
                             if (checked)
@@ -89,6 +90,7 @@ ModuleToolWindow
                         tooltip: "Rubberband Element Picker"
                         checkable: true
                         iconSource: "qrc:///icon/rubberband-element.png"
+                        exclusiveGroup: group
                         onClicked:
                         {
                             if (checked)
@@ -109,6 +111,7 @@ ModuleToolWindow
                     {
                         tooltip: "Box Element Picker"
                         checkable: true
+                        exclusiveGroup: group
                         iconSource: "qrc:///icon/box-element.png"
                         onClicked:
                         {
@@ -141,6 +144,7 @@ ModuleToolWindow
                         Layout.column : 2
                         tooltip: "Node Picker"
                         checkable: true
+                        exclusiveGroup: group
                         iconSource: "qrc:///icon/picker-node.png"
                         onClicked:
                         {
@@ -165,6 +169,7 @@ ModuleToolWindow
                         Layout.column : 2
                         tooltip: "Box Node Picker"
                         checkable: true
+                        exclusiveGroup: group
                         iconSource: "qrc:///icon/rubberband-element.png"
                         onClicked:
                         {
@@ -189,6 +194,7 @@ ModuleToolWindow
 
 
         GroupBox{
+            visible: false
             title: "Select entities "
 
             ColumnLayout{
@@ -289,6 +295,7 @@ ModuleToolWindow
                     iconSource: "qrc:///icon/picker-entity.png"
                     tooltip: "Entity Picker"
                     checkable: true
+                    exclusiveGroup: group
                     onClicked:
                     {
                         if (checked)

@@ -900,6 +900,7 @@ ModuleToolWindow {
             }
 
             function mapLandmarkTargetToBR(bodyRegion){
+                console.log("mapLandmarkTargetToBR called for "+bodyRegion)
                 if( bodyRegion != "pelvis" ){
                     console.log("Mapping "+targetListModel.get(listView.currentRow).role+" to "+root.selectedCLElement)
                     var landmarkTarget = targetListModel.get(listView.currentRow).role
