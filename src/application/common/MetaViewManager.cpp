@@ -339,11 +339,6 @@ namespace piper {
         Context::instance().display().SetActorVisible(name.toStdString(), visible);
         if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::ENTITIES))
             Context::instance().display().Render();
-        else // if entities are not active, activate them and refresh the display
-        {
-            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::ENTITIES);
-            Context::instance().display().Refresh();
-        }
 	}
 
 	void MetaViewManager::landmarkDisplay(bool visible, QString name, bool visualizeAsPoints){
