@@ -883,12 +883,14 @@ namespace piper {
 						}
 						if (joint == "hipl" || joint == "hipr")
 							valueVec.push_back(3);//ui_setReposFunc(3);
-						if (joint == "neck")
+						if (joint == "cervical_joint"){
 							valueVec.push_back(4);//ui_setReposFunc(4);
+							valueVec.push_back(0);//ui_setReposSide(0);
+						}
 						if (joint == "elbowl" || joint == "elbowr"){
 							valueVec.push_back(5);//ui_setReposFunc(5);
 							 
-							 
+							
 						}
 						if (joint == "wristl" || joint == "wristr")
 							valueVec.push_back(6);//ui_setReposFunc(6);

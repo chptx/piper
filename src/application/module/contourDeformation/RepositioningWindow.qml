@@ -25,6 +25,14 @@ ModuleToolWindow {
         }
     }
 
+    BusyIndicator {
+            id: busyIndicator
+            anchors.centerIn: parent
+            width: 100
+            height: width
+            running: false
+
+   }
 
 
     ListModel {
@@ -113,6 +121,7 @@ ModuleToolWindow {
                                                 root.setReposSideLabel(0)
                                                 root.setReposTypeLabel(0)
                                                 root.setReposAngleLabel(0)
+
                                             }else{
                                                 listView.model = model1
                                                 tableViewColumn.title = "Repositioning : Select Joint "
@@ -129,6 +138,8 @@ ModuleToolWindow {
                                                 reposButton.enabled = false
                                                 deformContoursButton.enabled = true
                                                 root.enableReposParameters(true)
+                                                if(jointComboBox.model[0]=="Hip")
+                                                    jointComboBox.model = [ "Knee" , "Ankle" , "Hip" , "Neck" , "Elbow" , "Wrist"  ]
                                             }
                                         }
                                     }
@@ -210,9 +221,11 @@ ModuleToolWindow {
                                         contextMetaManager.openContour(openContourDialog.fileUrl);
                                         for(var i=1; i<35; i++)
                                             contextMetaManager.contourBodyRegionDisplay(0,i - 1)
-                                        listView.enabled = true;
-                                        listView.model = model2;
-                                        jointComboBox.model = ["Hip"]
+                                       // listView.enabled = true;
+                                        //listView.model = model2;
+                                        //jointComboBox.model = ["Hip"]
+                                        messageDialog.text = "Contour File Loaded."
+                                        messageDialog.visible= true
                                         root.contoursLoaded = true
                                     }
                                 }
@@ -544,7 +557,9 @@ ModuleToolWindow {
                                            str  = str[0]
                                            console.log("Selected bodyregion : "+str )
                                            if(root.graphicalSelection == true && str != ""){
-                                                root.selectedCLElement = str
+                                               if(str == "cervical")
+                                                   str = "cervical_joint"
+                                               root.selectedCLElement = str
                                            }
 
 
@@ -555,6 +570,7 @@ ModuleToolWindow {
                                         id: generateFullBodyContours
                                         text: qsTr("Generate contours")
                                         onClicked: {
+                                            setBusyIndicator(true)
                                             console.log("jointComboBox.currentIndex = "+jointComboBox.currentIndex)
                                             console.log("typeComboBox.currentIndex = "+typeComboBox.currentIndex)
                                             console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
@@ -564,8 +580,7 @@ ModuleToolWindow {
                                             }else if(root.targetParametersGiven == true){
                                                     deformContoursButton.enabled = true
                                             }
-
-
+                                           setBusyIndicator(false)
                                          }
                                     }
 
@@ -885,10 +900,10 @@ ModuleToolWindow {
             }
 
             function selectBRForLandmarkTargetGraphically(){
+                console.log("selectBRForLandmarkTargetGraphically called for "+root.selectedCLElement)
                 var list = [ "pelvis", "thorax", "neck", "upperarml", "forearml", "handl", "upperarmr", "forearmr", "handr", "thighl", "ankletocalfl", "footl", "thighr", "ankletocalfr", "footr", "pelvic_joint", "cervical_joint", "head", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" ]
                 for(var i=0; i< list.length; i++){
                     if(list[i] === root.selectedCLElement){
-
                         root.mapLandmarkTargetToBR(root.selectedCLElement)
                         bodyRegionLabel.text = "Body region = "+root.selectedCLElement
                         brChoices.visible = false
@@ -940,6 +955,10 @@ ModuleToolWindow {
                     root.targetParametersGiven = true
 
                 }
+            }
+
+            function setBusyIndicator(value){
+                busyIndicator.running = value
             }
 
 }
