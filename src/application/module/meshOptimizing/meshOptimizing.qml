@@ -302,7 +302,7 @@ ModuleLayout
                 }  
                 ModuleToolWindowButton 
                 {
-                    text:"\&Kriging in a box"
+                    text:"\&Smooth Transformation"
                     toolWindow: krigingBoxOptionWindow
                     shortcutChar: "K"
                     checkable: true

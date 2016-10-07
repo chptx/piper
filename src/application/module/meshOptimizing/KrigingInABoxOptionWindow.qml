@@ -10,7 +10,7 @@ import VtkQuick 1.0
 
 ModuleToolWindow 
 {
-    title: "Kriging in a box"
+    title: "Smooth Transformation"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
     property MeshOptimizing myMeshoptimizingSurfSmooth
