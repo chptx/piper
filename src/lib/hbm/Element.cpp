@@ -307,7 +307,7 @@ namespace piper {
             }
             numberClosePositiveSurface = surface_pos.size();
             numberCloseNegativeSurface = surface_neg.size();
-            std::cout << numberClosePositiveSurface << " - " << numberCloseNegativeSurface << std::endl;
+            //std::cout << numberClosePositiveSurface << " - " << numberCloseNegativeSurface << std::endl;
                 //if only surface negative
             if (surface_pos.size() == 0 && surface_neg.size() > 0) {
                 //std::cout << "inversion" << std::endl;
