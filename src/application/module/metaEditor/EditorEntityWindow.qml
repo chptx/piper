@@ -201,6 +201,7 @@ ModuleToolWindow
                                       entityEditor.map["Predefined"] = contextMetaManager.getEntityList();
                                       entityEditor.map["Group of entities"] = []
                                       buildTree()
+                                      adjustWindowSizeToContent(20, 20)
                                   }
                               }
 
