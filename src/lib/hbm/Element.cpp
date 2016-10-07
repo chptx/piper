@@ -4,7 +4,7 @@
 
 #include <iostream>
 #include <iomanip>
-
+#include <algorithm>
 
 using namespace std;
 namespace piper { 
@@ -307,9 +307,20 @@ namespace piper {
             }
             numberClosePositiveSurface = surface_pos.size();
             numberCloseNegativeSurface = surface_neg.size();
+            std::cout << numberClosePositiveSurface << " - " << numberCloseNegativeSurface << std::endl;
                 //if only surface negative
             if (surface_pos.size() == 0 && surface_neg.size() > 0) {
-                return false;
+                //std::cout << "inversion" << std::endl;
+                std::vector<ElemDef> elem2D_pos;
+                for (auto & cursurf : surface_neg) {
+                    for (auto & cur : cursurf) {
+                        std::reverse(cur.begin(), cur.end());
+                        elem2D_pos.push_back(cur);
+                    }
+                }
+                elem2d = elem2D_pos;
+                numberClosePositiveSurface = numberCloseNegativeSurface;
+                numberCloseNegativeSurface = 0;
             }
             else if (surface_pos.size() > 0 && surface_neg.size() == 0) {
                 return true;
@@ -329,6 +340,7 @@ namespace piper {
             else { //mix of negative and positive, undefined conclusion
                 return false;
             }
+            return true;
         }
 
         double Element2D::computeVolume(std::vector<ElemDef>const& elem2d, const FEModel& femodel) {
