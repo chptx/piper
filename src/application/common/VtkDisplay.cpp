@@ -568,6 +568,8 @@ namespace piper {
         {
             actors[name]->GetProperty()->SetOpacity(alpha);
             actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
+            if (alpha < 1 && (currentDisplayMode & actors[name]->GetDisplayMode()) != 0) // if this object is currently being rendered, turn on transparency handling
+                rw->hasTransparentObjects = true;
         }
     }
 
@@ -581,6 +583,8 @@ namespace piper {
                 it->second->GetBaseColor()->SetAlpha(value); // store the opacity
             }
         }
+        if (value < 1 && (currentDisplayMode & mode) != 0) // if this display mode is currently active, turn on transparency handling
+            rw->hasTransparentObjects = true;
     }
 
 	/// <summary>
