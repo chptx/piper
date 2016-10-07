@@ -176,7 +176,21 @@ ModuleToolWindow
     Action {
         id: applyMeshOptimAction
         text: qsTr("Apply Mesh Optimization")
-        onTriggered: myMeshoptimizingMes.optimMesh()
+        onTriggered :
+        {
+            if (optioninverted.checked && optionmeanratio.checked)
+                myModelValidator.text = "optimized inv. ele. and mean ratio"
+            else if (optionmeanratio.checked)
+                myModelValidator.text = "optimized mean ratio"
+            else if (optioninverted.checked)
+                myModelValidator.text = "optimized inv. ele."
+            myModelValidator.open()
+        }
+    }
+
+    ModelHistoryNameDialog{
+        id: myModelValidator
+        onAccepted : myMeshoptimizingMes.optimMesh(text)
     }
 
     Action {

@@ -298,9 +298,10 @@ namespace piper {
             return m_tablemodel;
         }
 
-        void MeshOptimizing::optimMesh() {
-            setOperationSignals(true, true, true); // TODO check signals to emit
-
+        void MeshOptimizing::optimMesh(QString historyName) {
+            setOperationSignals(true, true, true);
+            // create a new history node
+            Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().fem().getValidHistoryName(historyName.toStdString()));
             // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
             Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()),
                 false, true, false, false);
@@ -314,13 +315,6 @@ namespace piper {
             hbm::IdKey curid;
             std::string curkeyword;
             if (!myoptimizer->isOptimized()) {
-
-                // create a new history node
-                std::stringstream historyName;
-                historyName << "optimized " << (m_option[QUALITY_OPT::ElementInverted] ? "inv. ele. " : "")
-                    << (m_option[QUALITY_OPT::ElementMeaRation] ? (m_option[QUALITY_OPT::ElementInverted] ? " and mean ratio" : "mean ratio") : "");
-                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
-
                 VId vid;
                 for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
                     vid.push_back((*it)->m_id);
@@ -487,10 +481,13 @@ namespace piper {
             pInfo() << DONE;
 		}
 
-		void MeshOptimizing::smoothSurface()
+		void MeshOptimizing::smoothSurface(QString historyName)
         {
             if (Context::instance().hasModel())
             {
+                // create a new history node
+                Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().fem().getValidHistoryName(historyName.toStdString()));
+
                 setOperationSignals(false, true, false);
                 Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()),
                     false, true, false, false);
@@ -505,15 +502,11 @@ namespace piper {
 		/// <param name="hbm">The hbm mesh.</param>
 		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
             pInfo() << START << "Apply mesh surface smoothing...";
-            std::stringstream historyName;
             myoptimizer->initialize(hbm->fem());
             myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
             bool success = false;
-			if (optionTaubinFIR()) {
-				pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
-                historyName << "Skin smooth - Taubin FIR";
-                // create a new history node
-                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+            if (optionTaubinFIR()) {
+                pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
                 success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
 			}
 			else if (optionKrigBox()) 
@@ -546,9 +539,6 @@ namespace piper {
                     if (success)
                     {
                         pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
-                        historyName << "Smooth by kriging-in-box";
-                        // create a new history node
-                        hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
                         // concatenate the boxes created by the optmizer and those created in the context display by picking
                         vector<vtkOBBNodePtr> concat;
                         map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
@@ -594,9 +584,6 @@ namespace piper {
                 if (success)
                 {
                     pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
-                    historyName << "Remove inv. ele. by kriging-in-box";
-                    // create a new history node
-                    hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
 
                     // concatenate the boxes created by the optmizer and those created in the context display by picking
                     vector<vtkOBBNodePtr> concat;
