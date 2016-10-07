@@ -129,12 +129,11 @@ Item
                 id: criteriaBox
                 title: "Population Criterias"
                 anchors.top: paramBox.botom
-                anchors.topMargin: 10
-
+                anchors.topMargin: 20
                 Label 
                 {
                     id: nbBinsLabel
-                    anchors.leftMargin: 10        
+                    anchors.leftMargin: 10      
                     text: "Number of bins :"
                 }
                 ComboBox
@@ -143,15 +142,16 @@ Item
                     model: [" ",1,2,3]
                     anchors.left: nbBinsLabel.right
                     anchors.leftMargin: 10
+                    currentIndex: 0
                     onCurrentIndexChanged:
                     {
-                        //if(openExistingRegFile.checked == true)
-                           //currentIndex = 0
+                        if(openExistingRegFile.checked == true)
+                           currentIndex = 0
                     }
                     onActivated: 
                     {
-                         //if(openExistingRegFile.checked == true)
-                            //context.logWarning("This option is disabled when loading existing regression file")
+                         if(openExistingRegFile.checked == true)
+                            context.logWarning("This option is disabled when loading existing regression file")
                     }
                 }
                 Grid
@@ -391,7 +391,7 @@ Item
                                 selectExistingRegFileTextfield.visible= true
                                 selectExistingRegFileButton.visible= true
 
-                                //nbBinsCombo.currentIndex= 0
+                                nbBinsCombo.currentIndex= 0
                                 anthroDataCombo.currentIndex= 0
                             }
                         }
@@ -901,7 +901,7 @@ Item
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+ basename(selectExistingRegFileTextfield.text)+",,,,,,,,,"
 
         
-        if(nbBinsCombo.currentIndex != 0)
+        if(nbBinsCombo.currentIndex != -10 && nbBinsCombo.currentIndex != 0)
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
 
         //Dealing with the criterias in one line
