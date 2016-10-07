@@ -19,5 +19,9 @@
 \subsection secLimitationsAnthropo Anthropometry personalization
 - Most of the measurments accessible in the GUI actually cannot be processed right now. For example, BMI, STATURE, CHEST_DEPTH, NECK_CIRC-OVER_LARYNX are tested and working, but many others will likely lead to octave script error.
 
+\subsection secLimitationsMetaEditor Metadata editor
+- Missing documentation
+- Created joints are not appended to the existing ones
+
 
 */

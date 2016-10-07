@@ -1,7 +1,5 @@
 /*! \page moduleContourDeformation Contour Deformation Module
 
-*/
-
  
 
 This module implements a Contour based approach to position the Human Body Model. The GBP method of mesh modification is based on the use of contours that envelop the body. The module has primarily five aspects: (1) enhancing model visualization features (2) graphical toolbox, (3) contourCL definition and management module, (4) positioning and (5) personalization. 
@@ -34,7 +32,7 @@ This module implements a Contour based approach to position the Human Body Model
 
 
 
-\subsection REPOS Tab
+\subsection REPOS
 
 Allows the user to carry out the positioning process. The UI of the REPOS Tab consists of the following features :
 - \b The REPOS tab : Features:
@@ -46,7 +44,7 @@ Allows the user to carry out the positioning process. The UI of the REPOS Tab co
  - Option for using the preprocessed information for positioning
  - Mesh Deformation button
  
-\subsection Edit ContourCL Tab
+\subsection Edit ContourCL
 
 Allows the user to change the landmark information of the ContourCl. The UI of the Edit ContourCL Tab consists of the following features :
 - \b The Edit ContourCL tab  : Features:
@@ -55,7 +53,9 @@ Allows the user to change the landmark information of the ContourCl. The UI of t
  - Use Targets
 
 
-\subsection Personalization Tab
+\subsection Personalization
 
  
-\subsection Display Tab 
+\subsection Display 
+
+*/

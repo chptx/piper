@@ -1,0 +1,7 @@
+/*! \page moduleMetaEditor Metadata editor Module
+
+<b>OVERVIEW</b>
+
+This module serves for interactive creation and editing of metada, such as entities, joints, frames or landmarks. Many features are a work in progress, documentation coming soon.
+
+*/
