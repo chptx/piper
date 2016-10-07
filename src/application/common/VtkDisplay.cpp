@@ -655,6 +655,18 @@ namespace piper {
         return actor_names;
     }
 
+	QString VtkDisplay::getSelectedActorNameAsQString(){
+		//std::vector < std::string > actor_names;
+		QString str;
+		for (auto it = actors.begin(); it != actors.end(); it++)
+		{
+			if (it->second->GetIsSelected())
+				str = QString::fromStdString(it->second->GetName());
+		}
+		return str;
+
+	}
+
     void VtkDisplay::SelectAllActors()
     {
         for (auto it = actors.begin(); it != actors.end(); it++)

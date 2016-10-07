@@ -21,7 +21,7 @@ In this mode various information on the model and its metadata are displayed.
 \image latex check01.png "Diagnostic in the check module" width=0.8\textwidth
 
 - <b>search:</b> highlight a word in the diagnostic text
-- <b>Anatomical frame:</b> check for anatomical frames avalability (these frames are defined in \ref pageAppendixFrame)
+- <b>Anatomical frame:</b> check for anatomical frames availability (these frames are defined in \ref pageAppendixFrame)
 - <b>Verbose:</b> print even more information
 - <b>Refresh button:</b> click to run the check again and update output information.
 - <b>Landmarks:</b> export the coordinates of the landmarks defined on the model in a simple text file

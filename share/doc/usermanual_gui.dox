@@ -110,7 +110,7 @@ The creation order should be reversely followed, for instance in the following i
 
 \subsubsection secDisplay3DVtkOptions Display Options
 
-Option for model visualizaton, seelct/hide model components:
+Option for model visualization, seelct/hide model components:
 - Entity
 - Landmarks
 - generic metadata
