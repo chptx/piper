@@ -142,10 +142,9 @@ Item
                     model: [" ",1,2,3]
                     anchors.left: nbBinsLabel.right
                     anchors.leftMargin: 10
-                    currentIndex: 0
                     onCurrentIndexChanged:
                     {
-                        if(openExistingRegFile.checked == true)
+                        if(openExistingRegFile.checked== true)
                            currentIndex = 0
                     }
                     onActivated: 
@@ -190,7 +189,6 @@ Item
                                 anchors.leftMargin: 10
                                 placeholderText: qsTr("% of population")
                                 readOnly: false
-                                //inputMask : qsTr("99.9")
                                 Component.onCompleted:
                                 {
                                     if(nbBinsCombo.currentText ==1)
@@ -360,7 +358,6 @@ Item
                     RowLayout
                     {
                         Layout.row: 2
-
                         ExclusiveGroup { id: tabPositionGroup }
                         RadioButton 
                         {
@@ -499,14 +496,22 @@ Item
                             stepSize: 1.0
                             Layout.fillWidth: true
                             Layout.column: 1
-                            value: 1
                         }
-                        Label 
+                        TextInput 
                         {
                             id: nbSamplesFixedValueText
+                            cursorVisible: true
+                            cursorPosition: 0
                             text: nbSamplesFixedValueSlider.value
                             Layout.column: 2
-                            
+                            validator: IntValidator { bottom:0; top: 1000}  
+                            onTextChanged: 
+                            {
+                                if(nbSamplesFixedValueText.text =="")
+                                   nbSamplesFixedValueSlider.value = 0
+                                else
+                                    nbSamplesFixedValueSlider.value = nbSamplesFixedValueText.text
+                            }             
                         }
                     }
                     RowLayout
@@ -595,11 +600,21 @@ Item
                             value: 0
                             updateValueWhileDragging : true
                         }
-                        Label 
+                        TextInput 
                         {
                             id: nbSamplesSampledValueText
+                            cursorVisible: true
+                            cursorPosition: 0
                             text: nbSamplesSampledValueSlider.value
-                            Layout.column: 4
+                            Layout.column: 2
+                            validator: IntValidator { bottom:0; top: 1000}  
+                            onTextChanged: 
+                            {
+                                if(nbSamplesSampledValueText.text =="")
+                                    nbSamplesSampledValueSlider.value = 0
+                                else
+                                    nbSamplesSampledValueSlider.value = nbSamplesSampledValueText.text
+                            }
                         }
                     }
                     RowLayout 
@@ -669,7 +684,7 @@ Item
                                 {
                                     meanOnlyFileSelectRow.visible = true
                                     sampledOutputFileSelectRow.visible= false
-                                    rectNbSampleFixed.visible= false                    
+                                    rectNbSampleFixed.visible= false
                                 }
                                 if( currentIndex == 1)
                                 {
@@ -681,6 +696,10 @@ Item
                                     meanOnlyFileSelectRow.visible = true
                                     sampledOutputFileSelectRow.visible= true
                                 }
+                                if((currentIndex == 1 || currentIndex == 2) && sampleInputTypeCombo.currentText== "Fixed Predictor")
+                                    rectNbSampleFixed.visible =true
+                                else
+                                    rectNbSampleFixed.visible =false
                             }
                         }
                     }
@@ -984,10 +1003,8 @@ Item
                 userInputArray[nbLines] +=",,,,,,,,,"
                 nbLines++
 
-                if(sampleTypeCombo.currentIndex == 1)
-                {
+                if(sampleTypeCombo.currentIndex == 1 && nbSamplesFixedValueText.text != "")
                     userInputArray[nbLines++] = "SampleInformation,NbInputSamples,"+nbSamplesFixedValueText.text 
-                }
             }
             //Sampled Predictors
             if(sampleInputTypeCombo.currentIndex == 1)
@@ -1001,8 +1018,8 @@ Item
                 if(sampleInRefPopMatFileText.text !="")
                     userInputArray[nbLines++] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+basename(sampleInRefPopMatFileText.text)+",,,,,,,,,"
 
-                if(nbSamplesSampledValueSlider.value != 0)
-                    userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesSampledValueSlider.value 
+                if(nbSamplesSampledValueSlider.value != 0 && nbSamplesSampledValueText.text != "")
+                    userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesSampledValueText.text 
             }
         }
         if(sampleOutputCombo.currentIndex !=-10)
