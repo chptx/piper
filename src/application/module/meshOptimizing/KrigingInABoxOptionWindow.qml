@@ -206,8 +206,14 @@ ModuleToolWindow
 		id: smoothByKrigingAction
 		text : qsTr("Smooth by kriging")
 	    shortcut : StandardKey.Refresh
-		onTriggered : myMeshoptimizingSurfSmooth.smoothSurface()
-	}
+		onTriggered : myModelValidator.open()
+    }
+
+    ModelHistoryNameDialog{
+        id: myModelValidator
+        onAccepted : myMeshoptimizingSurfSmooth.smoothSurface(text)
+        Component.onCompleted : text = context.getValidHistoryName("Transformation smooth by kriging")
+    }
 }
 
 
