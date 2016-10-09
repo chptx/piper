@@ -44,7 +44,7 @@ protected:
 			kwgg.push_back("*SET_PART_LIST_TITLE");
 			nbgg=3;
 			// nb frame
-			nbfr=3;
+			nbfr=4;
 			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
@@ -70,7 +70,7 @@ protected:
 			kwgg.push_back("*SET_PART_LIST_TITLE");
 			nbgg=3;
 			// nb frame
-			nbfr=3;
+			nbfr=4;
 			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
