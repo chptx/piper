@@ -15,7 +15,7 @@ Item
 {
     id: root
     Layout.fillWidth: true
-    property var rootPath: ""
+    property string rootPath: ""
 
     //Selected items in predictor list
     property var selectedPredictorItemsArray: [] 
@@ -191,17 +191,17 @@ Item
                                 readOnly: false
                                 Component.onCompleted:
                                 {
-                                    if(nbBinsCombo.currentText ==1)
+                                    if(nbBinsCombo.currentText === 1)
                                     {
                                         text= 100
                                         readOnly= true
                                     }
-                                    if(nbBinsCombo.currentText ==2)
+                                    if(nbBinsCombo.currentText === 2)
                                     {
                                         text= 50
                                         readOnly= false
                                     }
-                                    if(nbBinsCombo.currentText ==3)
+                                    if(nbBinsCombo.currentText === 3)
                                     {
                                         text= 33.3
                                         readOnly= false
@@ -816,7 +816,7 @@ Item
                 iconSource: "qrc:///icon/arrow-right.png"
                 onClicked:
                 {
-                    if(openExistingRegFile.checked == false && generateNewRegFile == false)
+                    if(openExistingRegFile.checked == false && generateNewRegFile === false)
                         context.logWarning("Please either select a regression file or generate a new one")
                     else if(sampleTypeCombo.currentText == "")
                         context.logWarning("Please select a sample type.")
@@ -897,7 +897,7 @@ Item
         selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
         selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
 
-        if(selectedPredictorItemsList.length != 0)
+        if(selectedPredictorItemsList.length !== 0)
         {
             for(var i=0; i<selectedPredictorItemsList.length; ++i)
             {
@@ -906,7 +906,7 @@ Item
         }
         
         //Get list of selected measure of interest
-        if(selectedMoiItemsList.length!= 0)
+        if(selectedMoiItemsList.length !== 0)
         {
             for(var i=0; i<selectedMoiItemsList.length; ++i)
             {
@@ -929,26 +929,26 @@ Item
             var nbCriterias =0;
             var subString = ""
 
-            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex != 0)
+            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex !== 0)
             {
-                if(rectNbBinsRepeat.itemAt(i).children[3].currentText == "Male")
+                if(rectNbBinsRepeat.itemAt(i).children[3].currentText === "Male")
                     subString += ",criteria,GENDER,value,1"               
                 
-                if(rectNbBinsRepeat.itemAt(i).children[3].currentText == "Female")
+                if(rectNbBinsRepeat.itemAt(i).children[3].currentText === "Female")
                     subString += ",criteria,GENDER,value,2"
                     
                 nbCriterias++
             }
 
-            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex != 0)
+            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex !== 0)
             {
-                if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Hispanic")
+                if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Hispanic")
                     subString += ",criteria,RACE,value,H"
 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Black")
+                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Black")
                     subString += ",criteria,RACE,value,B"
                 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "White")
+                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
                     subString += ",criteria,RACE,value,W"
 
                /* else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Other")
@@ -957,7 +957,7 @@ Item
                 nbCriterias++
             }
             //Add age criterias to substring
-            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex != 0)
+            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0)
             {
                     subString += ",criteria,AGE,value,"+rectNbBinsRepeat.itemAt(i).children[7].currentText
                     nbCriterias++
@@ -995,7 +995,7 @@ Item
                 userInputArray[nbLines] ="SampleInformation,SampleInputValues,"
                 for(var i=0; i<fixedRepeat.count; ++i)
                 {
-                    if(fixedRepeat.itemAt(i).children != null)
+                    if(fixedRepeat.itemAt(i).children !== null)
                     {
                         userInputArray[nbLines] += fixedRepeat.itemAt(i).children[0].text+","+ fixedRepeat.itemAt(i).children[1].text+","
                     }
@@ -1042,7 +1042,7 @@ Item
         selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
         selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
 
-        if( currentIndex == 0) //fixedpred
+        if( currentIndex === 0) //fixedpred
         {
             fixedRepeat.model = selectedPredictorItemsList.length                      
 
@@ -1059,7 +1059,7 @@ Item
                 rectNbSampleFixed.visible= false
             }
         }
-        if( currentIndex == 1) //samplePred
+        if( currentIndex === 1) //samplePred
         {
             repeaterGroupBox.visible = true
             sampledPredictorInputRect.visible= true
