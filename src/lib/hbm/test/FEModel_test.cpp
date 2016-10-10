@@ -45,7 +45,8 @@ protected:
 			nbgg=3;
 			// nb frame
 			nbfr=4;
-			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+            kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+            kwframe.push_back("*DEFINE_COORDINATE_NODES");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
 			modelfile="model_01_separator.dyn";
@@ -71,7 +72,8 @@ protected:
 			nbgg=3;
 			// nb frame
 			nbfr=4;
-			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+            kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+            kwframe.push_back("*DEFINE_COORDINATE_NODES");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			modelfile="model_01.pc";
@@ -96,7 +98,8 @@ protected:
 			nbgg=12;
 			// nb frame
 			nbfr=5;
-			kwframe.push_back("FRAME");
+            kwframe.push_back("FRAME");
+            kwframe.push_back("FRAME");
 		}	
 
 		//~FEModel_test() {
@@ -122,7 +125,8 @@ protected:
 		Id tmp2[] = { 7048469, 17019074 };
 		elem1d.push_back( VId ( tmp2, tmp2+2 ));
 		//frame id to test
-		frameid.push_back(60010);
+        frameid.push_back(60010);
+        frameid.push_back(1992101);
 
 	}
 
@@ -233,6 +237,13 @@ protected:
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000013)->getId(), fr->getFirstDirectionId());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000014)->getId(), fr->getPlaneId());
 		EXPECT_EQ(AxisName::Y, fr->getSecondDirection());
+        fr = femodel.get<Frame>(kwframe[1], frameid[1]);
+        EXPECT_TRUE(fr != nullptr);
+        EXPECT_EQ(femodel.get<Node>(kwnode, 7048467)->getId(), fr->getOriginId());
+        EXPECT_EQ(AxisName::Z, fr->getFirstDirection());
+        EXPECT_EQ(femodel.get<Node>(kwnode, 7048788)->getId(), fr->getFirstDirectionId());
+        EXPECT_EQ(femodel.get<Node>(kwnode, 7048466)->getId(), fr->getPlaneId());
+        EXPECT_EQ(AxisName::X, fr->getSecondDirection());
 	}
 
 	void checkParameter() {

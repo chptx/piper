@@ -630,6 +630,14 @@
                     <setSecondDirection>Z</setSecondDirection>
                 </body>
             </doIf>
+            <doIf>
+                <condition>
+                    <equal value="Z"><variable name="Dir"/></equal>
+                </condition>
+                <body>
+                    <setSecondDirection>X</setSecondDirection>
+                </body>
+            </doIf>
             <setPlane type="nodeid"><variable name="N3"/></setPlane>
         </objectFrame> 
     </rule>
@@ -678,6 +686,14 @@
                 </condition>
                 <body>
                     <setSecondDirection>Z</setSecondDirection>
+                </body>
+            </doIf>
+            <doIf>
+                <condition>
+                    <equal value="Z"><variable name="Dir"/></equal>
+                </condition>
+                <body>
+                    <setSecondDirection>X</setSecondDirection>
                 </body>
             </doIf>
             <setPlane type="nodeid"><variable name="N3"/></setPlane>

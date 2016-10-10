@@ -514,7 +514,29 @@
 				</objectFrame>
 			</body>
 		</doIf>
-	</rule>
+		<doIf>
+			<condition>
+				<equal value="3"><variable name="FrameType"/></equal>
+			</condition>
+			<body>
+				<parseRule>
+					<parse format="UI" length="8" offset="8" repeat="1"><variableAssign name="FrameN1"/></parse>
+					<parse format="UI" length="8" offset="16" repeat="1"><variableAssign name="FrameN2"/></parse>
+					<parse format="UI" length="8" offset="24" repeat="1"><variableAssign name="FrameN3"/></parse>
+				</parseRule>	
+				<nextLine/>	
+				<objectFrame> 
+					<setId><variable name="FrameId"/></setId>
+					<setName><variable name="FrameName"/></setName>
+					<setOrigin type="nodeid"><variable name="FrameN1"/></setOrigin>
+					<setFirstDirection>Z</setFirstDirection>
+					<setFirstAxis type="nodeid"><variable name="FrameN2"/></setFirstAxis>
+					<setSecondDirection>X</setSecondDirection>
+					<setPlane type="nodeid"><variable name="FrameN3"/></setPlane>
+				</objectFrame>			
+			</body>
+		</doIf>	
+    </rule>
 
 
 
