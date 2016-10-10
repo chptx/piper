@@ -50,6 +50,7 @@ set(DATA_CSV_FILES
     data/entity_partOf_region.csv
     data/frames.csv
     data/joint_extra_info.csv
+    data/skin.csv
 )
 
 set(QRC_FILES
