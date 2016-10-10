@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE model_description SYSTEM "ModelRules.dtd">
+<model_description>
+	<!-- ENTITY -->
+	<entity name="Entity_1_2Douter">
+		<keyword kw="*SET_PART_LIST_TITLE">
+			<id>1</id>
+		</keyword>
+	</entity>
+	<entity name="Entity_2_2Dinner" innernormals="true">
+		<keyword kw="*SET_PART_LIST_TITLE">
+			<id>2</id>
+		</keyword>
+	</entity>
+	<entity name="Entity_3_3D">
+		<keyword kw="*SET_PART_LIST_TITLE">
+			<id>3</id>
+		</keyword>
+	</entity>
+</model_description>

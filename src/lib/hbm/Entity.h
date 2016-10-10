@@ -76,14 +76,16 @@ public:
     mutable int numberCloseNegativeSurface;
     mutable bool hasInvertedElements;
 
+    void setFlagNormalesInner(bool const& truefalse) { m_innernormal = truefalse; }
 
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
 private:
 
 
     /// fill a vector of element definition with 2D elements that constitute the envelopp of the entity
     void computeEntityEnvelop(const FEModel& femodel) const;
 
-
+    bool m_innernormal;
     mutable bool m_isEnvelopComputed;
     mutable VId m_envelopNodes;
     mutable std::map<Id, unsigned int> m_envelopNodesToIndex;
@@ -95,6 +97,7 @@ private:
     virtual bool has_groupElement3D() const { return true; }
     virtual bool has_groupGroup() const { return true; }
 
+    virtual void parseXml(tinyxml2::XMLElement* element);
 };
 
 }

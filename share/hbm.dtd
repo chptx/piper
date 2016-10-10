@@ -30,13 +30,14 @@
 
 <!ELEMENT genericmetadata (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 
-<!ELEMENT entity (name,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
+<!ELEMENT entity (name,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?,innerNormal?)>
 <!ELEMENT node (#PCDATA)>
 <!ELEMENT groupNode (#PCDATA)>
 <!ELEMENT groupElement1D (#PCDATA)>
 <!ELEMENT groupElement2D (#PCDATA)>
 <!ELEMENT groupElement3D (#PCDATA)>
 <!ELEMENT groupGroup (#PCDATA)>
+<!ELEMENT innerNormal (#PCDATA)>
 
 <!ELEMENT landmark (name,node?,groupNode?)>
 <!ATTLIST landmark type (point|sphere|barycenter|iitd_workaround_groupnode) #IMPLIED>

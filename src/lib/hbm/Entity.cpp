@@ -10,7 +10,14 @@
 namespace piper {
 namespace hbm {
 
-    Entity::Entity() : BaseMetadataGroup(), m_isEnvelopComputed(false), isEnvelopValid(false), numberClosePositiveSurface(0), numberCloseNegativeSurface(0), hasInvertedElements(false)
+    Entity::Entity() 
+        : BaseMetadataGroup()
+        , m_isEnvelopComputed(false)
+        , isEnvelopValid(false)
+        , numberClosePositiveSurface(0)
+        , numberCloseNegativeSurface(0)
+        , hasInvertedElements(false)
+        , m_innernormal(false)
 {}
 
 Entity::Entity(std::string const& name)
@@ -20,6 +27,7 @@ Entity::Entity(std::string const& name)
     , numberClosePositiveSurface(0)
     , numberCloseNegativeSurface(0)
     , hasInvertedElements(false)
+    , m_innernormal(false)
 {}
 
 Entity::Entity(tinyxml2::XMLElement* element)
@@ -28,6 +36,7 @@ Entity::Entity(tinyxml2::XMLElement* element)
     , hasInvertedElements(false)
     , numberCloseNegativeSurface(0)
     , isEnvelopValid(false)
+    , m_innernormal(false)
 {
     parseXml(element);
 }
@@ -92,8 +101,14 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
         //std::cout << "use 2D " << m_name << std::endl;
         for (auto it1 = groupElement2D.begin(); it1 != groupElement2D.end(); ++it1) {
             const VId& sid = femodel.getGroupElements2D(*it1).get();
-            for(auto it2=sid.begin(); it2!=sid.end(); ++it2) {
-                v2d.push_back( femodel.getElement2D(*it2).get());
+            for (auto it2 = sid.begin(); it2 != sid.end(); ++it2) {
+                if (m_innernormal) {
+                    ElemDef curelem = femodel.getElement2D(*it2).get();
+                    std::reverse(curelem.begin(), curelem.end());
+                    v2d.push_back(curelem);
+                }
+                else
+                    v2d.push_back(femodel.getElement2D(*it2).get());
             }
         }
         isEnvelopValid = Element2D::checkClosedSurface(v2d, femodel, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements); // true if 2D generate a closed surface
@@ -203,6 +218,28 @@ void Entity::getEntityElemDef(const FEModel& femodel, std::vector<ElemDef> & vec
 		for (auto it = sid.begin(); it != sid.end(); ++it)
 			vecElemDef.push_back(femodel.getElement1D(*it).get());
 	}
+}
+
+void Entity::serializeXml(tinyxml2::XMLElement* element) const {
+    BaseMetadataGroup::serializeXml(element);
+    if (m_innernormal) {
+        tinyxml2::XMLElement* xmlBool = element->GetDocument()->NewElement("innerNormal");
+        xmlBool->SetText("true");
+        element->InsertEndChild(xmlBool);
+    }
+
+}
+
+void Entity::parseXml(tinyxml2::XMLElement* element) {
+    BaseMetadataGroup::parseXml(element);
+    if (element->FirstChildElement("innerNormal")) {
+        std::string boolstr = element->FirstChildElement("innerNormal")->GetText();
+        if (boolstr == "true")
+            m_innernormal = true;
+        else
+            m_innernormal = false;
+    }
+
 }
 
 }

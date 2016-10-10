@@ -310,17 +310,18 @@ namespace piper {
             //std::cout << numberClosePositiveSurface << " - " << numberCloseNegativeSurface << std::endl;
                 //if only surface negative
             if (surface_pos.size() == 0 && surface_neg.size() > 0) {
+                return false;
                 //std::cout << "inversion" << std::endl;
-                std::vector<ElemDef> elem2D_pos;
-                for (auto & cursurf : surface_neg) {
-                    for (auto & cur : cursurf) {
-                        std::reverse(cur.begin(), cur.end());
-                        elem2D_pos.push_back(cur);
-                    }
-                }
-                elem2d = elem2D_pos;
-                numberClosePositiveSurface = numberCloseNegativeSurface;
-                numberCloseNegativeSurface = 0;
+                //std::vector<ElemDef> elem2D_pos;
+                //for (auto & cursurf : surface_neg) {
+                //    for (auto & cur : cursurf) {
+                //        std::reverse(cur.begin(), cur.end());
+                //        elem2D_pos.push_back(cur);
+                //    }
+                //}
+                //elem2d = elem2D_pos;
+                //numberClosePositiveSurface = numberCloseNegativeSurface;
+                //numberCloseNegativeSurface = 0;
             }
             else if (surface_pos.size() > 0 && surface_neg.size() == 0) {
                 return true;

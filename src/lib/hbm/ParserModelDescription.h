@@ -80,13 +80,14 @@ namespace piper {
             
             class AssociationEntity : public TermDescription {
 			public:
-				AssociationEntity(): m_auto(false) {}
+                AssociationEntity() : m_auto(false), m_innernormal(false) {}
 				bool parseXml( tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
                 TermDescription* Clone() const {return new AssociationEntity(*this);}
 				void setAuto() {m_auto=true;}
 				bool isAuto() const {return m_auto;}
 			protected:
+                bool m_innernormal;
 				bool m_auto; //for auto association with a dictionnaire
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
