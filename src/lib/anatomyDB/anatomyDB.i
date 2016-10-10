@@ -53,6 +53,7 @@ void init(std::string const& databaseFile="");
 
 unsigned int getEntityId(std::string const& name);
 std::string getReferenceName(std::string const& name);
+bool isSynonymOf(std::string const& name1, std::string const& name2);
 std::string getReferenceNameNoThrow(std::string const& name);
 std::string getEntityDescription(std::string const& name);
 
