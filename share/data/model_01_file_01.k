@@ -114,7 +114,7 @@ $#     cid        n1        n2        n3      flag       dir
      60011   6000011   6000014   6000013         1X
 *DEFINE_COORDINATE_NODES
 $#     cid        n1        n2        n3      flag       dir   
-   1992101   7048467   7048788   7048466         0X
+   1992101   7048467   7048788   7048466         0Z
 *DEFINE_COORDINATE_SYSTEM_TITLE
 coordinate_system
 $#     cid        xo        yo        zo        xl        yl        zl  
