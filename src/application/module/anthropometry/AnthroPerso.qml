@@ -191,21 +191,12 @@ Item
                                 readOnly: false
                                 Component.onCompleted:
                                 {
-                                    if(nbBinsCombo.currentText === 1)
-                                    {
-                                        text= 100
-                                        readOnly= true
-                                    }
-                                    if(nbBinsCombo.currentText === 2)
-                                    {
-                                        text= 50
-                                        readOnly= false
-                                    }
-                                    if(nbBinsCombo.currentText === 3)
-                                    {
-                                        text= 33.3
-                                        readOnly= false
-                                    }
+                                    if(nbBinsCombo.currentText === "1")
+                                        text= "100"
+                                    if(nbBinsCombo.currentText === "2")
+                                        text= "50"
+                                    if(nbBinsCombo.currentText === "3")
+                                        text= "33.3"
                                 }
                             }
                             Label
@@ -931,12 +922,7 @@ Item
 
             if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex !== 0)
             {
-                if(rectNbBinsRepeat.itemAt(i).children[3].currentText === "Male")
-                    subString += ",criteria,GENDER,value,1"               
-                
-                if(rectNbBinsRepeat.itemAt(i).children[3].currentText === "Female")
-                    subString += ",criteria,GENDER,value,2"
-                    
+                subString += ",criteria,GENDER,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
                 nbCriterias++
             }
 
@@ -959,7 +945,7 @@ Item
             //Add age criterias to substring
             if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0)
             {
-                    subString += ",criteria,AGE,value,"+rectNbBinsRepeat.itemAt(i).children[7].currentText
+                    subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'",,,'
                     nbCriterias++
             }
              userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString
