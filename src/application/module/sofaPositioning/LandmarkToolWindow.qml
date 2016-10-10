@@ -203,7 +203,6 @@ ModuleToolWindow {
     function init() {
         landmarkListModel.clear();
         var landmarkNames = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getLandmarkNames");
-//                console.log("FrameController "+frameNames);
         for (var i=0; i < landmarkNames.length; i++) {
             landmarkListModel.append({text: landmarkNames[i]});
         }
