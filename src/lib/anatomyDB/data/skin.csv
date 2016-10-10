@@ -1,6 +1,6 @@
 name,description,partOf,region_partOf,bibliography_00,synonym_01,bibliography_01
 Skin,skin parts of the body,,Body,,,
-Skin_of_body_proper,,Skin,Body,,,
+Skin_of_body_proper,,Skin,Body_proper,,,
 Skin_of_neck,,Skin_of_body_proper,Neck,,,
 Skin_of_trunk,,Skin_of_body_proper,Trunk,,,
 Skin_of_abdomen,,Skin_of_trunk,Trunk,,,
