@@ -227,14 +227,13 @@ ModuleToolWindow {
                     ComboBox {
                         id: frame1Combo
                         Layout.fillWidth: true
-                        //                tooltip: "Select frame1"
                         model: frameListModel
                         onCurrentIndexChanged : root.updateEnabled()
                     }
+                    Label {text: "to"}
                     ComboBox {
                         id: frame2Combo
                         Layout.fillWidth: true
-                        //                tooltip: "Select frame2"
                         model: frameListModel
                         onCurrentIndexChanged : root.updateEnabled()
                     }
