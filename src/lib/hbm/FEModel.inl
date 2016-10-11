@@ -42,48 +42,56 @@ namespace piper {
                 }
             }
             else {
-                // idPiper
-                tinyxml2::XMLElement* etlparse = element->FirstChildElement("idPiper");
-                std::stringstream elemValue(etlparse->GetText());
-                Id curid;
                 int repeat;
-                while (elemValue >> curid >> repeat) {
-                    vid.push_back(curid);
-                    if (repeat > 0)
-                        for (int n = 1; n <= repeat; n++)
-                            vid.push_back(curid+n);
+                // idPiper
+                {
+                    tinyxml2::XMLElement* etlparse = element->FirstChildElement("idPiper");
+                    std::stringstream elemValue(etlparse->GetText());
+                    Id curid;
+                    while (elemValue >> curid >> repeat) {
+                        vid.push_back(curid);
+                        if (repeat > 0)
+                            for (int n = 1; n <= repeat; n++)
+                                vid.push_back(curid+n);
+                    }
                 }
                 // idFormat
-                etlparse = element->FirstChildElement("idFormat");
-                elemValue = std::stringstream(etlparse->GetText());
-                Id curidformat;
-                while (elemValue >> curidformat >> repeat) {
-                    vidfe.push_back(curidformat);
-                    if (repeat > 0)
-                        for (int n = 1; n <= repeat; n++)
-                            vidfe.push_back(curidformat+n);
+                {
+                    tinyxml2::XMLElement* etlparse = element->FirstChildElement("idFormat");
+                    std::stringstream elemValue(etlparse->GetText());
+                    Id curidformat;
+                    while (elemValue >> curidformat >> repeat) {
+                        vidfe.push_back(curidformat);
+                        if (repeat > 0)
+                            for (int n = 1; n <= repeat; n++)
+                                vidfe.push_back(curidformat+n);
+                    }
                 }
                 // key
-                etlparse = element->FirstChildElement("key");
-                elemValue = std::stringstream(etlparse->GetText());
-                std::string curkey;
-                while (elemValue >> curkey >> repeat) {
-                    vkey.push_back(curkey);
-                    if (repeat > 0)
-                        for (int n = 0; n < repeat; n++)
-                            vkey.push_back(curkey);
+                {
+                    tinyxml2::XMLElement* etlparse = element->FirstChildElement("key");
+                    std::stringstream elemValue(etlparse->GetText());
+                    std::string curkey;
+                    while (elemValue >> curkey >> repeat) {
+                        vkey.push_back(curkey);
+                        if (repeat > 0)
+                            for (int n = 0; n < repeat; n++)
+                                vkey.push_back(curkey);
+                    }
                 }
                 // NameFormat
-                etlparse = element->FirstChildElement("NameFormat");
-                elemValue = std::stringstream(etlparse->GetText());
-                std::string curnameforamt;
-                while (elemValue >> curnameforamt >> repeat) {
-                    if (curnameforamt == "none")
-                        curnameforamt = "";
-                    vidstrvendor.push_back(curnameforamt);
-                    if (repeat > 0)
-                        for (int n = 0; n < repeat; n++)
-                            vidstrvendor.push_back(curnameforamt);
+                {
+                    tinyxml2::XMLElement* etlparse = element->FirstChildElement("NameFormat");
+                    std::stringstream elemValue(etlparse->GetText());
+                    std::string curnameforamt;
+                    while (elemValue >> curnameforamt >> repeat) {
+                        if (curnameforamt == "none")
+                            curnameforamt = "";
+                        vidstrvendor.push_back(curnameforamt);
+                        if (repeat > 0)
+                            for (int n = 0; n < repeat; n++)
+                                vidstrvendor.push_back(curnameforamt);
+                    }
                 }
             }
             //
