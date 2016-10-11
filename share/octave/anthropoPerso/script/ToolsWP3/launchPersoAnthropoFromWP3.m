@@ -83,7 +83,12 @@ if isfield(Input,'Predictor')
     sourceBin=targetBin;
     %   sourceBin=rmfield(sourceBin{:},'percentage');
     %
-    requestC=unique(sourceBin{:}.criteria(:));
+    requestC=sourceBin{1}.criteria(:);
+    for j=2:length(sourceBin)
+        requestC(end+1:end+length(sourceBin{j}.criteria(:)))=...
+            sourceBin{j}.criteria(:);
+    end
+    requestC=unique(requestC);
     %
     ANSURdir=paramPerso('ANSURdir');
     labelPRRun='PRRun';
@@ -92,11 +97,6 @@ if isfield(Input,'Predictor')
     regression=persoAnthropo_ANSUR_WP3(ANSURdir,...
         sourceBin,targetBin,requestX,requestY,requestC,...
         labelPRRun,saveResults,RegressionDir);
-    %
-    if isfield(Input,'RegressionMatFilename')
-        RegressionDir=paramPerso('RegressionDir');
-        save(strcat(RegressionDir,filesep,Input.RegressionMatFilename),'regression','-mat');
-    end
     %
 elseif isfield(Input,'RegressionMatFilename')
     RegressionDir=paramPerso('RegressionDir');
@@ -323,3 +323,4 @@ if isfield(Input,'SampleOutputType')
     %
 end
 %
+

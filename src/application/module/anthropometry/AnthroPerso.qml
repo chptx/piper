@@ -911,7 +911,7 @@ Item
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+ basename(selectExistingRegFileTextfield.text)+",,,,,,,,,"
 
         
-        if(nbBinsCombo.currentIndex != -10 && nbBinsCombo.currentIndex != 0)
+        if(nbBinsCombo.currentIndex !== -10 && nbBinsCombo.currentIndex !== 0)
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
 
         //Dealing with the criterias in one line
@@ -937,33 +937,33 @@ Item
                 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
                     subString += ",criteria,RACE,value,W"
 
-               /* else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Other")
+               /* else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Other")
                     subString += ",criteria,RACE,value,O"
                     */
                 nbCriterias++
             }
             //Add age criterias to substring
-            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0)
+            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR")
             {
-                    subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'",,,'
-                    nbCriterias++
+                subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
+                nbCriterias++
             }
-             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString
+             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
         }        
         
-        if(sampleTypeCombo.currentIndex != -10)
+        if(sampleTypeCombo.currentIndex !== -10)
         {
-            if(sampleTypeCombo.currentIndex == 0 && meanOnlyFileText.text!="")
+            if(sampleTypeCombo.currentIndex === 0 && meanOnlyFileText.text!="")
             {
                  userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"
                  userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
             }
-            if(sampleTypeCombo.currentIndex == 1 && sampledOutputFileText.text!="")
+            if(sampleTypeCombo.currentIndex === 1 && sampledOutputFileText.text!="")
             {           
                 userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"                                                        
                 userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".xml,,,,,,,,,"
             }
-            if(sampleTypeCombo.currentIndex == 2 && meanOnlyFileText.text!="" &&  sampledOutputFileText.text!="")
+            if(sampleTypeCombo.currentIndex === 2 && meanOnlyFileText.text!=="" &&  sampledOutputFileText.text!=="")
             {                                 
                 userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+'"'+sampleTypeCombo.currentText+'"'+",,,,,,,,,"                                 
                 userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
@@ -971,10 +971,10 @@ Item
             }
         }
         
-        if(sampleInputTypeCombo.currentIndex != -10)
+        if(sampleInputTypeCombo.currentIndex !== -10)
         {         
             //Fixed Predictors
-            if(sampleInputTypeCombo.currentIndex == 0)
+            if(sampleInputTypeCombo.currentIndex === 0)
             {
                 userInputArray[nbLines++] = "SampleInformation,SampleInputType,FixedPredictor,,,,,,,,,"
                     
@@ -989,26 +989,26 @@ Item
                 userInputArray[nbLines] +=",,,,,,,,,"
                 nbLines++
 
-                if(sampleTypeCombo.currentIndex == 1 && nbSamplesFixedValueText.text != "")
-                    userInputArray[nbLines++] = "SampleInformation,NbInputSamples,"+nbSamplesFixedValueText.text 
+                if(sampleTypeCombo.currentIndex === 1 && nbSamplesFixedValueText.text !== "")
+                    userInputArray[nbLines++] = "SampleInformation,NbInputSamples,"+nbSamplesFixedValueText.text+",,,,,,,,,"
             }
             //Sampled Predictors
-            if(sampleInputTypeCombo.currentIndex == 1)
+            if(sampleInputTypeCombo.currentIndex === 1)
             {
                 
                 userInputArray[nbLines++] = "SampleInformation,SampleInputType,SampledPredictor,,,,,,,,,"
 
-                if(sampleInputCombo.currentIndex !=-10)
+                if(sampleInputCombo.currentIndex !==-10)
                     userInputArray[nbLines++] = "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText+",,,,,,,,,"
 
-                if(sampleInRefPopMatFileText.text !="")
+                if(sampleInRefPopMatFileText.text !=="")
                     userInputArray[nbLines++] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+basename(sampleInRefPopMatFileText.text)+",,,,,,,,,"
 
-                if(nbSamplesSampledValueSlider.value != 0 && nbSamplesSampledValueText.text != "")
-                    userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesSampledValueText.text 
+                if(nbSamplesSampledValueSlider.value !== 0 && nbSamplesSampledValueText.text !== "")
+                    userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesSampledValueText.text+",,,,,,,,," 
             }
         }
-        if(sampleOutputCombo.currentIndex !=-10)
+        if(sampleOutputCombo.currentIndex !==-10)
             userInputArray[nbLines++] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText+",,,,,,,,," 
 
         //Send the full array to C++
@@ -1037,7 +1037,7 @@ Item
 
             sampledPredictorInputRect.visible= false
 
-            if(sampleTypeCombo.currentIndex == 1 ||sampleTypeCombo.currentIndex == 2) //SampledOutput or sampledOutput and meanOnly
+            if(sampleTypeCombo.currentIndex === 1 ||sampleTypeCombo.currentIndex === 2) //SampledOutput or sampledOutput and meanOnly
             {
                 rectNbSampleFixed.visible= true
             }else
