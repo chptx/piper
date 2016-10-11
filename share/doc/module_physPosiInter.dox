@@ -118,14 +118,14 @@ The display toolbox enables to show/hide (and even draw in wireframe) several it
 
 Several types of targets can be created in the application target list:
 - the currently defined <b>user targets</b>, the main interest interest is to replay the same positioning later, or on an other model, or using batch mode
-- all HBM \ref secFrameworkMetadataLandmark metadata, these targets can then be used in the \ref modulecontourDeformation
+- all HBM \ref secFrameworkMetadataLandmark metadata, these targets can then be used in the \ref moduleContourDeformation
 - all <b>bones</b> inertia frames absolute position, these targets can be used to deform the model in the \ref modulePhysPosiDeform
 \image html modulePhysPosi_targetController.png "Target creation and loading"
 \image latex modulePhysPosi_targetController.png "Target creation and loading" width=0.4\textwidth
 
 \section secModulePhysPosiInterUpdate Model nodes update
 
-The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref modulecontourDeformation for this purpose.
+The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref moduleContourDeformation for this purpose.
 
 \section secModulePhysPosiInterHowTo How to...
 
