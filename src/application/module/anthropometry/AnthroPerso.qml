@@ -22,7 +22,7 @@ Item
     property var selectedPredictorItemsList
 
     //Selected items in measureOfInterest list
-    property var selectedMoiItemsArray: [] 
+    property var selectedMoiItemsArray: []
     property var selectedMoiItemsList
     Component.onCompleted:
     {
@@ -224,7 +224,7 @@ Item
                                 anchors.topMargin: 14
                                 anchors.left: popCriteriasParams.left
                                 anchors.leftMargin: 10
-                                text: "Race :"
+                                text: "Ethnicity :"
                             }
                             ComboBox 
                             {
@@ -233,7 +233,7 @@ Item
                                 anchors.topMargin: 8
                                 anchors.left: popPorcentageLabel.right
                                 anchors.leftMargin: 10
-                                model: [ " ", "Hispanic", "Black", "White" /*, "Other"*/ ]
+                                model: [ " ", "Hispanic", "Black", "White" , "Asian" ]
                             }
 
                             Label 
@@ -360,9 +360,13 @@ Item
                                 generateNewRegFileLabel.visible= true
                                 generateNewRegFileTextfield.visible= true
                                 generateNewRegFileButton.visible= true
+
                                 selectExistingRegFileLabel.visible= false
                                 selectExistingRegFileTextfield.visible= false
                                 selectExistingRegFileButton.visible= false
+
+                                selectExistingRegFileSampled.visible= false
+
                             }
                         }
                         RadioButton 
@@ -375,9 +379,12 @@ Item
                                 generateNewRegFileLabel.visible= false
                                 generateNewRegFileTextfield.visible= false
                                 generateNewRegFileButton.visible= false
+
                                 selectExistingRegFileLabel.visible= true
                                 selectExistingRegFileTextfield.visible= true
                                 selectExistingRegFileButton.visible= true
+
+                                selectExistingRegFileSampled.visible= true
 
                                 nbBinsCombo.currentIndex= 0
                                 anthroDataCombo.currentIndex= 0
@@ -417,6 +424,10 @@ Item
                                     context.logWarning("Please select a regression folder.")
                                 else if(anthroDataCombo.currentIndex ==0)
                                     context.logWarning("Please select an anthropometric dataset.")
+                                else if(generateNewRegFile.checked === true && selectedPredictorItemsArray.length == 0)
+                                    context.logWarning("You must select some predictors in order to generate regression file")
+                                else if(generateNewRegFile.checked === true && selectedMoiItemsArray.length == 0)
+                                    context.logWarning("You must select some measure of interest in order to generate regression file")
                                 else
                                     sendInputDataToCpp()   
                             } 
@@ -462,7 +473,7 @@ Item
             GroupBox
             {
                 id: repeaterGroupBox
-                title: "Set predictors"
+                //title: "Set predictors"
                 Layout.column: 2
                 visible: false
                 GridLayout
@@ -610,6 +621,8 @@ Item
                     }
                     RowLayout 
                     { 
+                        id: selectExistingRegFileSampled
+                        visible: true
                         Layout.row: 2
                         Label 
                         {
@@ -799,7 +812,7 @@ Item
                         }
                     }
                 }   
-            }
+            } 
             Button
             {
                 id: generateData
@@ -807,12 +820,18 @@ Item
                 iconSource: "qrc:///icon/arrow-right.png"
                 onClicked:
                 {
-                    if(openExistingRegFile.checked == false && generateNewRegFile === false)
+                    if(openExistingRegFile.checked == false && generateNewRegFile.checked === false)
                         context.logWarning("Please either select a regression file or generate a new one")
+                    if(selectExistingRegFileTextfield.currentText === "" && generateNewRegFileTextfield.currentText === "")
+                        context.logWarning("Please either define a regression file name or select an existing one")
                     else if(sampleTypeCombo.currentText == "")
                         context.logWarning("Please select a sample type.")
                     else if(sampleInputTypeCombo.currentText == "")
                         context.logWarning("Please select a sample input type.")
+                    else if(generateNewRegFile.checked === true && selectedPredictorItemsArray.length == 0)
+                        context.logWarning("You must select some predictors in order to generate regression file")
+                    else if(generateNewRegFile.checked === true && selectedMoiItemsArray.length == 0)
+                        context.logWarning("You must select some measure of interest in order to generate regression file")
                     else
                         sendInputDataToCpp() 
                 }
@@ -926,20 +945,20 @@ Item
                 nbCriterias++
             }
 
-            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex !== 0)
+            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR" )
             {
                 if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Hispanic")
-                    subString += ",criteria,RACE,value,H"
+                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,3"
 
                 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Black")
-                    subString += ",criteria,RACE,value,B"
+                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,2"
                 
                 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
-                    subString += ",criteria,RACE,value,W"
+                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,1"
 
-               /* else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Other")
-                    subString += ",criteria,RACE,value,O"
-                    */
+                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Asian")
+                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,4"
+                    
                 nbCriterias++
             }
             //Add age criterias to substring
