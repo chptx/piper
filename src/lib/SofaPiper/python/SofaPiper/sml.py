@@ -19,7 +19,7 @@ class Model(SofaPython.sml.Model):
         # create solids from piper entities
         isSkinMultiEntities = False
         # if skin is defined in multiple entities, group them in body, left/right arms and left/right legs
-        skinEntitiesByRegion = {"Skin_of_body_proper":[], "Skin_of_left_free_upper_limb": [], "Skin_of_right_free_upper_limb": [], "Skin_of_left_free_lower_limb": [], "Skin_of_right_free_lower_limb": [] }
+        skinEntitiesByRegion = {"Skin_of_head":[], "Skin_of_body_proper":[], "Skin_of_left_free_upper_limb": [], "Skin_of_right_free_upper_limb": [], "Skin_of_left_free_lower_limb": [], "Skin_of_right_free_lower_limb": [] }
         for entityName in hbmModel.metadata().entities().keys():
             if piper.anatomyDB.isEntitySubClassOf(entityName,"Skin") and not piper.anatomyDB.isSynonymOf("Skin", entityName):
                 isSkinMultiEntities = True
