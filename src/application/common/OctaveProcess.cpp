@@ -75,7 +75,7 @@ namespace piper
             {
                 if (exitStatus()!=QProcess::NormalExit || exitCode()!=0) 
                 {
-                    QString message = "Octave script execution error \n"
+                    QString message = "Octave script " + m_scriptPath + " finished abnormally\n"
                             + readAllStandardOutput() + "\n"
                             + readAllStandardError();
                     throw std::runtime_error(message.toStdString());
