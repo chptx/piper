@@ -73,7 +73,7 @@ The cinematic joints defined in the HBM can be controlled (according to their de
 
 \subsection secPhysPosiInterFrame Frame to frame controller
 
-Any pair of frames can be selected and the translation or rotation from the first (left) frame \e to the second (right) frame can be controlled. The available frames are:
+Any pair of frames can be selected and the translation or rotation from the first (left) frame \e to the second (right) frame can be controlled. If \f$ target \f$ is the target transformation value, the objective is to get \f$ frame_1 \circ target = frame_2 \f$ The available frames are:
 - the bone inertia frames (automatically created), prefixed by \c B_
 - the anatomical frames defined by landmarks (automatically created when landmarks are defined on the ), prefixed by \c A_
 - the world origin frame, prefixed by \c W_
