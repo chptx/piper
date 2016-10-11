@@ -199,6 +199,7 @@ if(DOXYGEN_FOUND)
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch
             COMMENT "Generating user qtHelp documentation")
         add_dependencies(user-manual-qthelp user-manual)
+        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch/piper.qhc DESTINATION share/doc)
     endif()
 
 # upload targets (usefull en jenkins slaves)
