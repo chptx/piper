@@ -41,7 +41,9 @@ This module UI is composed of a \ref secDisplay3D and several toolbox windows wh
 \image html modulePhysPosi_overview.png "3D view, bone frames are displayed"
 \image latex modulePhysPosi_overview.png "3D view, bone frames are displayed" width=0.5\textwidth
 
-\subsection secPhysPosiInterControl Interactive positioning
+\section secModulePhysPosiInterPositioning Interactive positioning
+
+\subsection secPhysPosiInterControl Simulation control
 
 The positioning process can be started, stopped and reset. The \e Deformation button sends you directly to the \ref modulePhysPosiDeform executing the following sequence:
 -# the current user-defined targets are saved to the application target list
