@@ -231,5 +231,6 @@ ModuleLayout
             }
 
         }
+        Item {Layout.fillHeight: true}
     }
 }
