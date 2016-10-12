@@ -57,7 +57,7 @@ ModuleLayout {
         visible = true;
     }
     Component.onDestruction: {
-        sofaScene.source = "file:empty.scn";
+//        sofaScene.source = "file:empty.scn"; // TODO find a way to free sofa ressources
     }
 
     Connections {
