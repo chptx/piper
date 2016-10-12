@@ -98,6 +98,11 @@ if isfield(Input,'Predictor')
         sourceBin,targetBin,requestX,requestY,requestC,...
         labelPRRun,saveResults,RegressionDir);
     %
+    if isfield(Input,'RegressionMatFilename')
+        RegressionDir=paramPerso('RegressionDir');
+        save(strcat(RegressionDir,filesep,Input.RegressionMatFilename),'regression','-mat');
+    end
+    %
 elseif isfield(Input,'RegressionMatFilename')
     RegressionDir=paramPerso('RegressionDir');
     load(strcat(RegressionDir,filesep,Input.RegressionMatFilename),'regression','-mat');
@@ -323,4 +328,3 @@ if isfield(Input,'SampleOutputType')
     %
 end
 %
-
