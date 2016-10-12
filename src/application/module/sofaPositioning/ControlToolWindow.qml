@@ -13,7 +13,6 @@ ModuleToolWindow {
     property Action sofaSceneAnimateAction : Action {
         text: "Positioning"
         tooltip: "Start/Stop the positioning process (F4)"
-        shortcut: "F4"
         checkable: true
         onToggled: {
             if(sofaScene) {
