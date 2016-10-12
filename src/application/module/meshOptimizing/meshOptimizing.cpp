@@ -361,6 +361,14 @@ namespace piper {
         void MeshOptimizing::computeQuality() {
             if (Context::instance().hasModel())
             {
+                if (myoptimizer->getMetric() == METRIC_TYPE::CREASEDET) // for metrics for which entityToProcess is relevant, check if it is set correctly
+                {
+                    if (!Context::instance().project().model().metadata().hasEntity(entityToProcessName.toStdString()))
+                    {
+                        pInfo() << INFO << "No model loaded, quality not computed.";
+                        return;
+                    }
+                }
                 // clear the table and update view
                 m_tablemodel->clear();
                 modelChanged(); // TODO not sure about this signal, should it be sent *before* doComputeQuality() ?
@@ -485,12 +493,17 @@ namespace piper {
         {
             if (Context::instance().hasModel())
             {
-                // create a new history node
-                Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().fem().getValidHistoryName(historyName.toStdString()));
+                if (Context::instance().project().model().metadata().hasEntity(entityToProcessName.toStdString())) // must be set and existing
+                {
+                    // create a new history node
+                    Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().fem().getValidHistoryName(historyName.toStdString()));
 
-                setOperationSignals(false, true, false);
-                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()),
-                    false, true, false, false);
+                    setOperationSignals(false, true, false);
+                    Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()),
+                        false, true, false, false);
+                }
+                else
+                    pInfo() << INFO << "No entity to smooth was chosen, no smoothing performed.";
             }
             else
                 pInfo() << INFO << "No model loaded, no smoothing performed.";
@@ -504,6 +517,7 @@ namespace piper {
             pInfo() << START << "Apply mesh surface smoothing...";
             myoptimizer->initialize(hbm->fem());
             myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
+            
             bool success = false;
             if (optionTaubinFIR()) {
                 pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
