@@ -120,7 +120,6 @@ def createSceneAndController(rootNode):
         for solid in sceneCommon.model.solids.values():
             if not "bone" in solid.tags:
                 continue
-            print solid.id+"_allNodes"
 
             boneNode = sceneCommon.allNodes.createChild(solid.id+"_allNodes")
             SofaPiper.tools.meshLoader(boneNode, filename=solid.id, name="loader")
@@ -166,7 +165,6 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         piper.sofa.project().target().clear()
         for boneName, bone in sceneCommon.scene.rigids.iteritems():
             if not bone.fixedConstraint is None:
-                print "fixed bone",boneName
                 target = piper.hbm.FixedBoneTarget()
                 target.setName("fixed_"+boneName)
                 target.bone = boneName
@@ -175,7 +173,6 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         # landmarks
         piper.sofa.project().target().landmark.clear()
         for controllerName,controller in sceneCommon.landmarkControllers.iteritems():
-            print "landmark",controllerName
             target = piper.hbm.LandmarkTarget()
             target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(controllerName)
@@ -193,7 +190,6 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         # joints
         piper.sofa.project().target().joint.clear()
         for jointName,controller in sceneCommon.jointControllers.iteritems():
-            print "joint",jointName
             target = piper.hbm.JointTarget()
             target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(jointName)
@@ -210,7 +206,6 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         # frames
         piper.sofa.project().target().frameToFrame.clear()
         for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
-            print "frameToFrame", frameToFrameName
             target = piper.hbm.FrameToFrameTarget()
             target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(frameToFrameName)
