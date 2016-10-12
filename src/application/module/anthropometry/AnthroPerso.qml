@@ -386,6 +386,10 @@ Item
 
                                 selectExistingRegFileSampled.visible= true
 
+                                //selectedPredictorItemsArray.length = 0;
+                                //repeaterGroupBox.visible = false;
+                                //selectedPredictorItemsList.length = 0;
+
                                 nbBinsCombo.currentIndex= 0
                                 anthroDataCombo.currentIndex= 0
                             }
@@ -418,6 +422,8 @@ Item
                             text: "Generate Regression"
                             onClicked: 
                             {
+
+                               
                                 if(generateNewRegFileTextfield.text == "")
                                     context.logWarning("Please set a name for the regression file.")
                                 else if(regressDirText.text == "")
@@ -428,6 +434,10 @@ Item
                                     context.logWarning("You must select some predictors in order to generate regression file")
                                 else if(generateNewRegFile.checked === true && selectedMoiItemsArray.length == 0)
                                     context.logWarning("You must select some measure of interest in order to generate regression file")
+                                else if(nbBinsCombo.currentIndex == 0)
+                                    context.logWarning("Please define a population in order to generate a new regression file")
+                                else if(checkIfPopulationDefined() == false)
+                                    context.logWarning("Please define criterias for a population in order to generate a new regression file")
                                 else
                                     sendInputDataToCpp()   
                             } 
@@ -832,6 +842,10 @@ Item
                         context.logWarning("You must select some predictors in order to generate regression file")
                     else if(generateNewRegFile.checked === true && selectedMoiItemsArray.length == 0)
                         context.logWarning("You must select some measure of interest in order to generate regression file")
+                    else if(generateNewRegFile.checked === true  && nbBinsCombo.currentIndex == 0)
+                        context.logWarning("Please define a population in order to generate a new regression file")
+                    else if(generateNewRegFile.checked === true  && checkIfPopulationDefined())
+                        context.logWarning("Please define criterias for a population in order to generate a new regression file")
                     else
                         sendInputDataToCpp() 
                 }
@@ -884,6 +898,14 @@ Item
     {    
         //Reinitialize global variables
         var nbLines = 0;
+
+        //selectedPredictorItemsArray.length =0;
+        //selectedPredictorItemsList.length =0;
+
+
+        //selectedMoiItemsArray.length =0;
+        //selectedMoiItemsList.length =0;
+
         userInputArray = [];
 
         userInputArray[nbLines++] =  "Parameter,"+"CodeDir," +rootPath+ "/../share/octave/anthropoPerso/script"
@@ -932,7 +954,7 @@ Item
         
         if(nbBinsCombo.currentIndex !== -10 && nbBinsCombo.currentIndex !== 0)
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
-
+        
         //Dealing with the criterias in one line
         for(var i=0; i<rectNbBinsRepeat.count; ++i)
         {
@@ -967,9 +989,9 @@ Item
                 subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
                 nbCriterias++
             }
-             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
-        }        
-        
+                userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
+        } 
+            
         if(sampleTypeCombo.currentIndex !== -10)
         {
             if(sampleTypeCombo.currentIndex === 0 && meanOnlyFileText.text!="")
@@ -1073,4 +1095,16 @@ Item
             rectNbSampleFixed.visible= false
         }
     }    
+
+    function checkIfPopulationDefined()
+    {
+        for(var i=0; i<rectNbBinsRepeat.count; ++i)
+        {
+            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[3].currentIndex == 0)
+            {
+                return false;
+            }
+        }
+        return true
+    }
 }
