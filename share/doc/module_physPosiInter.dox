@@ -100,8 +100,8 @@ The predictors exploit <em>a priori</em> knowledge (statistical, bibliography st
 
 The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture.
 
-\image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters"
-\image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters" width=0.4\textwidth
+\image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green"
+\image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green" width=0.6\textwidth
 
 \section secModulePhysPosiInterDisplay Display settings
 
