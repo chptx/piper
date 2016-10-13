@@ -358,14 +358,26 @@ namespace piper {
             pInfo() << DONE;
         }
 
+        bool MeshOptimizing::validateEntitiesToProcess(hbm::HumanBodyModel* hbm)
+        {
+            for (auto it = entitiesToProcessNames.begin(); it != entitiesToProcessNames.end();)
+            {
+                if (!Context::instance().project().model().metadata().hasEntity(*it))
+                    it = entitiesToProcessNames.erase(it);
+                else
+                    it++; // do not advance the iterator if we were erasing
+            }
+            return entitiesToProcessNames.size() > 0;
+        }
+
         void MeshOptimizing::computeQuality() {
             if (Context::instance().hasModel())
             {
                 if (myoptimizer->getMetric() == METRIC_TYPE::CREASEDET) // for metrics for which entityToProcess is relevant, check if it is set correctly
                 {
-                    if (!Context::instance().project().model().metadata().hasEntity(entityToProcessName.toStdString()))
+                    if (!validateEntitiesToProcess(&Context::instance().project().model()))
                     {
-                        pInfo() << INFO << "No model loaded, quality not computed.";
+                        pInfo() << INFO << "No valid entities selected, quality not computed.";
                         return;
                     }
                 }
@@ -387,7 +399,7 @@ namespace piper {
             if (!myoptimizer->isQualityComputed()) {
                 myoptimizer->initialize(hbm->fem());
                 myoptimizer->setQualityUseBaselineModel(qualityUseBaseline);
-                myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
+                myoptimizer->setEntitiesToProcess(entitiesToProcessNames);
 
                 if (baselineModelFromHistory)
                 {
@@ -493,7 +505,7 @@ namespace piper {
         {
             if (Context::instance().hasModel())
             {
-                if (Context::instance().project().model().metadata().hasEntity(entityToProcessName.toStdString())) // must be set and existing
+                if (validateEntitiesToProcess(&Context::instance().project().model()))
                 {
                     // create a new history node
                     Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().fem().getValidHistoryName(historyName.toStdString()));
@@ -503,7 +515,7 @@ namespace piper {
                         false, true, false, false);
                 }
                 else
-                    pInfo() << INFO << "No entity to smooth was chosen, no smoothing performed.";
+                    pInfo() << INFO << "No valid entities to smooth were chosen, no smoothing performed.";
             }
             else
                 pInfo() << INFO << "No model loaded, no smoothing performed.";
@@ -516,7 +528,7 @@ namespace piper {
 		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
             pInfo() << START << "Apply mesh surface smoothing...";
             myoptimizer->initialize(hbm->fem());
-            myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
+            myoptimizer->setEntitiesToProcess(entitiesToProcessNames);
             
             bool success = false;
             if (optionTaubinFIR()) {
@@ -527,49 +539,43 @@ namespace piper {
             {
                 // load the reference points either from hbm_orig (loaded from file) or from history of current model
                 vtkSmartPointer<vtkPoints> referencePoints;
-                if (hbm->metadata().hasEntity("Skin"))
+                if (baselineModelFromHistory)
                 {
-                    myoptimizer->setEntityToProcess("Skin");
-                    if (baselineModelFromHistory)
+                    if (hbm->fem().isHistory(originalModelName.toStdString()))
                     {
-                        if (hbm->fem().isHistory(originalModelName.toStdString()))
-                        {
-                            referencePoints = vtkSmartPointer<vtkPoints>::New();
-                            std::string currHistory = hbm->fem().getcurrentModelId();
-                            hbm->fem().setCurrentModel(originalModelName.toStdString());
-                            referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
-                            hbm->fem().setCurrentModel(currHistory);
-                            success = true;
-                        }
-                        else
-                            pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
-                    }
-                    else
-                    {
-                        referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
+                        referencePoints = vtkSmartPointer<vtkPoints>::New();
+                        std::string currHistory = hbm->fem().getcurrentModelId();
+                        hbm->fem().setCurrentModel(originalModelName.toStdString());
+                        referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+                        hbm->fem().setCurrentModel(currHistory);
                         success = true;
                     }
-
-                    if (success)
-                    {
-                        pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
-                        // concatenate the boxes created by the optmizer and those created in the context display by picking
-                        vector<vtkOBBNodePtr> concat;
-                        map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
-                        for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
-                            concat.push_back(it->second);
-                        // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
-                        // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
-                        if (!boxesUpToDate)
-                            concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
-
-
-                        success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
-                            m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, referencePoints);
-                    }
+                    else
+                        pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
                 }
                 else
-                    pInfo() << WARNING << "No entity \"Skin\" detected, kriging not performed.";
+                {
+                    referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
+                    success = true;
+                }
+
+                if (success)
+                {
+                    pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
+                    // concatenate the boxes created by the optmizer and those created in the context display by picking
+                    vector<vtkOBBNodePtr> concat;
+                    map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                    for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
+                        concat.push_back(it->second);
+                    // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
+                    // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
+                    if (!boxesUpToDate)
+                        concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+
+
+                    success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
+                        m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, referencePoints);
+                }
 			}
 			else if (optionElementInvertedKriging()) 
             {
@@ -950,9 +956,15 @@ namespace piper {
             emit optionVisualizationOnChanged();
         }
 
-        void MeshOptimizing::setEntityToProcess(QString entityName)
+        void MeshOptimizing::setEntitiesToProcess(QVariantList entityNames)
         {
-            entityToProcessName = entityName;
+            entitiesToProcessNames.clear();
+            for (auto it = entityNames.begin(); it != entityNames.end(); it++)
+            {
+                std::cout << it->toString().toStdString() << " ";
+                entitiesToProcessNames.push_back(it->toString().toStdString());
+            }
+            std::cout << std::endl;
             myoptimizer->setIsQualityComputed(false);
             emit qualityStatusChanged();
         }
@@ -1305,10 +1317,6 @@ namespace piper {
 
         QString MeshOptimizing::origModelName() const {
             return originalModelName;
-        }
-
-        QString MeshOptimizing::entityToProcess() const {
-            return entityToProcessName;
         }
 
         tableQualityManager::tableQualityManager() : 

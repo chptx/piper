@@ -41,23 +41,8 @@ ModuleToolWindow
                 EntityTreeBrowser
                 {
                     id: entityBrowser
-                    selectMode:SelectionMode.SingleSelection 
                     defaultEntity: "Skin"
-                    treeViewTitle: "Choose entity to process"
-                    Connections{
-                        target: entityBrowser.treeView.selection
-                        onCurrentChanged : 
-                        {
-                            var validEntity = current
-                            var list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
-                            while (list.length > 0) // if it is not a leaf, get the first leaf child - only that can be a single valid entity
-                            {
-                                validEntity = list[0]
-                                list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
-                            }
-                            myMeshoptimizingSurfSmooth.entityToProcess = entityBrowser.treeView.selection.model.data(validEntity);
-                        }
-                    }
+                    treeViewTitle: "Choose entities to process"
                 }
                 RowLayout
                 {
@@ -123,7 +108,11 @@ ModuleToolWindow
 		text : qsTr("Smooth surface")
 	    shortcut : StandardKey.Refresh
         enabled: context.hasModel
-        onTriggered : myModelValidator.open()
+        onTriggered : 
+        {
+            myMeshoptimizingSurfSmooth.setEntitiesToProcess(entityBrowser.itemSelected)
+            myModelValidator.open()
+        }
 	}
 
     ModelHistoryNameDialog{

@@ -105,9 +105,9 @@ namespace piper {
             m_quality->setQualityUseBaselineModel(compareToBaseline);
         }
 
-        void meshOptimizerInterface::setEntityToProcess(std::string entityName)
+        void meshOptimizerInterface::setEntitiesToProcess(std::list<std::string> entityNames)
         {
-            m_quality->setEntityToProcess(entityName);
+            m_quality->setEntitiesToProcess(entityNames);
         }
 
         void meshOptimizerInterface::computeMeshQuality() {
@@ -423,8 +423,26 @@ namespace piper {
             std::map<std::string, int> &paramInt, std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool,
             boost::container::vector<vtkOBBNodePtr> &selectionBoxes, vtkSmartPointer<vtkPoints> referencePoints)
         {
-			meshOptimizer myoptimizer;
-            vtkSmartPointer<vtkPolyData> surfaceMesh = m_fem->getFEModelVTK()->getEntity2DElements(m_quality->getEntityToProcess());
+            meshOptimizer myoptimizer;
+            std::list<std::string> controlEnts = m_quality->getEntitiesToProcess();
+            // create the surface mesh as a aggregation of 2D elements of all entities that were selected
+            vtkSmartPointer<vtkPolyData> surfaceMesh = vtkPolyData::New();
+            surfaceMesh->SetPoints(m_fem->getFEModelVTK()->getVTKMesh()->GetPoints()); // the points are the same across all entities
+            surfaceMesh->GetPointData()->AddArray(m_fem->getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray(SELECTED_PRIMITIVES)); // copy the pointer to selection array
+            surfaceMesh->Allocate();
+            for (auto it = controlEnts.begin(); it != controlEnts.end(); it++)
+            {
+                vtkSmartPointer<vtkPolyData> ent = m_fem->getFEModelVTK()->getEntity2DElements(*it);
+                if (ent != NULL)
+                {
+                    // push back the cells of the entity to "deformed"
+                    for (vtkIdType i = 0; i < ent->GetNumberOfCells(); i++)
+                    {
+                        vtkCell *cell = ent->GetCell(i);
+                        surfaceMesh->InsertNextCell(cell->GetCellType(), cell->GetPointIds());
+                    }
+                }
+            }
             vtkSmartPointer<vtkUnstructuredGrid> wholeMesh = m_fem->getFEModelVTK()->getVTKMesh();
 
 			switch (alg)
@@ -462,8 +480,14 @@ namespace piper {
 				VId boneNodes = hbm->findBoneNodes();
 				// get nodes on skin and bone surface - use only those as control points
 				VId surfaceBoneNodes = hbm->findBoneNodes(true, false, true);
+                // create a list of control node candidates by concatenating node IDs of entities that were selected as "target" entites
 				VId controlNodesCandidates;
-				hbm->metadata().entity(m_quality->getEntityToProcess()).getEntityNodesIds(*m_fem, controlNodesCandidates);
+                for (auto it = controlEnts.begin(); it != controlEnts.end(); it++)
+                {
+                    VId temp;
+                    hbm->metadata().entity(*it).getEntityNodesIds(*m_fem, controlNodesCandidates);
+                    controlNodesCandidates.insert(controlNodesCandidates.end(), temp.begin(), temp.end());
+                }
 				// nuggets
 				vector<double> ctrlPtWeight;
 				ctrlPtWeight.resize(wholeMesh->GetNumberOfPoints());
