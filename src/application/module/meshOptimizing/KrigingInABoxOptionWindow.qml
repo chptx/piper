@@ -37,8 +37,9 @@ ModuleToolWindow
         GroupBox
         {
             id: chooseEntOpt
-            title: "Choose target entities to use as target"
+            title: "Choose entities to use as targets"
             Layout.fillWidth : true
+            Layout.fillHeight : true
             EntityTreeBrowser
             {
                 anchors.fill: parent

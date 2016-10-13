@@ -39,16 +39,14 @@ ModuleToolWindow
         {
 		    id: rectSurfDmgDet
             Layout.fillWidth: true
+            Layout.fillHeight: true
             title: "Crease detection options"
 
             ColumnLayout
             {
                 id: creaseDetOptions
-                anchors.left : parent.left
-                anchors.leftMargin : 10
-                anchors.rightMargin : 10
-                anchors.right : parent.right
-                Layout.fillWidth: true
+                anchors.fill : parent
+                anchors.margins : 10
                 EntityTreeBrowser
                 {
                     id: entityBrowser

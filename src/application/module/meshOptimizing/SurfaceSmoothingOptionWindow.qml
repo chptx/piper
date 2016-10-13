@@ -30,16 +30,16 @@ ModuleToolWindow
         {
 		    id: rectSurfSmoothOpt
 		    title: "Surface smoothing options"
-            Layout.fillWidth: true
+            Layout.fillWidth : true
+            Layout.fillHeight : true
 
             ColumnLayout
             {
                 id: smoothOptions
-                anchors.left : parent.left
-                anchors.right : parent.right
-                Layout.fillWidth: true
+                anchors.fill : parent
                 EntityTreeBrowser
                 {
+                    anchors.fill: parent
                     id: entityBrowser
                     defaultEntity: "Skin"
                     treeViewTitle: "Choose entities to process"
@@ -47,7 +47,6 @@ ModuleToolWindow
                 RowLayout
                 {
                     Layout.fillWidth: true
-                    Layout.fillHeight : true
     	            Text
                     {
     		            id: noOfIterations
@@ -79,7 +78,6 @@ ModuleToolWindow
                 CheckBox
                 {
                     Layout.fillWidth: true
-                    Layout.fillHeight : true
                     id: optionSmoothSelected
                     text : qsTr("Smooth only selected")
                     onClicked : myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("smoothSelectedOnly"), checked)
