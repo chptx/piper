@@ -86,7 +86,11 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
     - 11. Click on the "Reposition" button to re-position the model to the new position and wait for the re-positioning to be completed. 
     - 12. Repeat steps from 4 through 11 to reposition in any other way.
 
-- \b For Hip re-positioning copy the contour file "ContourInput.txt" in the bin folder and load this contour file after opening the "Repositioning" window.   
+- \b **For Hip re-positioning copy the contour file "ContourInput.txt" in the bin folder and load this contour file after opening the "Repositioning" window.   
+
+
+\image html moduleContourDeformationReposSteps.png "Repos UI with stepwise description to do repositioning"
+\image latex moduleContourDeformationReposSteps.png "Repos UI with stepwise description to do repositioning" width=0.5\textwidth
 
 - \b Steps to re-position the model using the contour deformation module using landmark targets:
 
@@ -103,8 +107,6 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
     - 10. Check the "Perform  pre-processing" check-box if pre-processed information is not present.
     - 11. Click on the "Reposition" button to re-position the model to the new position. 
 
-\image html moduleContourDeformationReposSteps.png "Repos UI with stepwise description to do repositioning"
-\image latex moduleContourDeformationReposSteps.png "Repos UI with stepwise description to do repositioning" width=0.5\textwidth
 
 
 */
