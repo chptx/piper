@@ -988,9 +988,12 @@ namespace piper {
         auto boxIt = highlights.GetSelectionBoxes()->find(highlights.selectedBoxID);
         if (boxIt != highlights.GetSelectionBoxes()->end() && boxIt->second)
         {
-            SelectByBox(boxIt->second->Corner, boxIt->second->Axes, deselect ? DESELECT_ACTOR : APPEND_ALL, activeSelectionTarget, false);
-            if ((activeSelectionTarget & SELECTION_TARGET::NODES) != 0 && !deselect) // if we are selecting nodes, new actors might have been added - we need to refresh
-                Refresh();
+            if (activeSelectionTarget != SELECTION_TARGET::NONE)
+            {
+                SelectByBox(boxIt->second->Corner, boxIt->second->Axes, deselect ? DESELECT_ACTOR : APPEND_ALL, activeSelectionTarget, false);
+                if ((activeSelectionTarget & SELECTION_TARGET::NODES) != 0 && !deselect) // if we are selecting nodes, new actors might have been added - we need to refresh
+                    Refresh();
+            }
             return true;
         }
         else return false;
