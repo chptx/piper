@@ -731,10 +731,10 @@ void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource,
                     VId vid = cur.second.getEnvelopNodes(m_hbm->fem());
                     size_t iter, step;
                     size_t max_iter = vid.size();
-                    if (vid.size() <= 10)
+                    if (vid.size() <= 20)
                         step = 2;
                     else {
-                        step = std::round(max_iter / 10);
+                        step = 20;
                     }
                     // add vid as control points source & targets
                     for (iter = 0; iter < max_iter; iter += step) {
