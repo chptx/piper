@@ -339,7 +339,7 @@ namespace piper {
             Q_INVOKABLE QString getHbmHeight() const;
 
             Q_INVOKABLE QString getValidControlPointName() const;
-            Q_INVOKABLE void saveKrigingControlPoints(const QString &name) const;
+            Q_INVOKABLE void saveKrigingControlPoints(const QString &name) ;
 
             Q_INVOKABLE void InitModuleData();
             void InitModuleDisplay();
@@ -436,7 +436,7 @@ private:
             void doInitpersonalizer();
             void doInitModuleData();
             void updateModuleGUI();
-
+            void doSaveKrigingControlPoints(std::string const &name);
 
 
 

@@ -1436,7 +1436,16 @@ namespace piper {
             return QString::fromStdString(trame);
         }
 
-        void BodySectionPersonalizing::saveKrigingControlPoints(const QString &name) const {
+        void BodySectionPersonalizing::saveKrigingControlPoints(const QString &name) {
+            setOperationSignals(true);
+            void(*saveKrigingControlPointsWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
+            Context::instance().performAsynchronousOperation(std::bind(saveKrigingControlPointsWrapper, this,
+                &BodySectionPersonalizing::doSaveKrigingControlPoints, name.toStdString()),
+                false, false, false, false);
+        }
+
+        void BodySectionPersonalizing::doSaveKrigingControlPoints(std::string const &name) {
             pInfo() << START << "Save Control points source and targets.";
             VCoord source, target;
             myBodySectionpersonalizer.getControlPoints(source, target);
@@ -1450,7 +1459,7 @@ namespace piper {
                 return;
             }
             //
-            InteractionControlPoint ctrlPt(name.toStdString());
+            InteractionControlPoint ctrlPt(name);
             ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
             for (auto const& cur : source) {
                 ctrlPt.getControlPt3dCont().push_back(cur);
@@ -1462,11 +1471,11 @@ namespace piper {
             //
             // define target
             ControlPoint addtarget;
-            addtarget.setName(name.toStdString());
+            addtarget.setName(name);
             addtarget.setValue(target);
             addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
             Context::instance().project().target().add(addtarget);
-            pInfo() << DONE;
+            pInfo() << DONE << "Saved " << source.size() << " Control points and " << target.size() << " target points.";
         }
 
         void BodySectionPersonalizing::setOperationSignals( bool moduleData) {
