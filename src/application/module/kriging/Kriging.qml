@@ -182,6 +182,7 @@ ModuleLayout
                     krigingAutoLoaControlPointsName="none"
                 }
             }
+        }
     }
 
 }
