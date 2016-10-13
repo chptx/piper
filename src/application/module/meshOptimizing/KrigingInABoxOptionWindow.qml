@@ -186,6 +186,8 @@ ModuleToolWindow
         } //rectSurfSmoothOpt
     }
     Component.onCompleted: {
+        entityBrowser.treeModel.updateEntityList();
+        entityBrowser.treeView.selection.selectSingleEntity("Skin");
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
