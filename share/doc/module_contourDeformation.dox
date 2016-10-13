@@ -59,3 +59,13 @@ Allows the user to change the landmark information of the ContourCl. The UI of t
 
  
 \subsection Display Tab 
+
+
+\section secModuleContourDeformationRequirements Requirements
+The current repositioning works for full GHBMC Model. So to proceed with the repositioniong one has to import the FULL GHBMC.
+- \b ContourCL.xml file 
+ - The ContourCL.xml file should be kept in the piper_install/bin folder. This file is kept in the piper_model/GHBM/metadata. Copy the file from that folder to the bin folder. 
+ - For beta release the file will be imported from the piper_model/GHBM/metadata folder instead of copying the file into the bin folder.
+- \b Repositioning by reading the contour file
+ - For repositioniong at pelvis joint one has to first load the ContourInput.txt file from the piper_model/GHBM/metadata folder. After loading the ContourInput.txt file the contours will be generated for the model.
+ - Hip repositioning will then require the basic inputs like type of movement(flexion/extension,internal/external rotation or abduction/aduction), angle and left/right side.
