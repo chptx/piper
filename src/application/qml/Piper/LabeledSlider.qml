@@ -14,7 +14,6 @@ ColumnLayout {
     RowLayout
     {
         Layout.fillWidth: true
-        Layout.fillHeight : true
         Text
         {
     	    id: sliderName
@@ -35,7 +34,6 @@ ColumnLayout {
     {
         id: theslider
         Layout.fillWidth: true
-        Layout.fillHeight : true
         stepSize : sliderStep
         maximumValue : sliderMaxValue
         minimumValue : sliderMinValue
@@ -43,7 +41,7 @@ ColumnLayout {
         updateValueWhileDragging : true
         onPressedChanged :
         {
-            if (pressed == false)
+            if (pressed === false)
             {
                 sliderValue = value;
                 parent.sliderValueModified();
