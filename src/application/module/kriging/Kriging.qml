@@ -164,7 +164,24 @@ ModuleLayout
         Component.onCompleted: {
             controlPoints._kriging = kriging
             targetPoints._kriging = kriging
+            kriging.InitModuleData(krigingAutoLoaControlPointsName);
+            if (krigingAutoLoaControlPointsName !== "none") {
+                controlPointsButton.checked=true
+                targetPointsButton.checked=true
+                krigingAutoLoaControlPointsName="none"
+            }
         }
+        Connections
+        {
+            target: context
+            onModelChanged: {
+                kriging.InitModuleData(krigingAutoLoaControlPointsName);
+                if (krigingAutoLoaControlPointsName !== "none") {
+                    controlPointsButton.checked=true
+                    targetPointsButton.checked=true
+                    krigingAutoLoaControlPointsName="none"
+                }
+            }
     }
 
 }

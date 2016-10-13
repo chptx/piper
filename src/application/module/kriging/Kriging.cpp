@@ -218,7 +218,6 @@ namespace piper {
             , m_currentTargetPoints("")
         {
             connect(&Context::instance(), &Context::targetChanged, this, &Kriging::updateTargets);
-            connect(&Context::instance(), &Context::modelChanged, this, &Kriging::InitModuleData);
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::currentListSourcePointsChanged);
@@ -227,7 +226,7 @@ namespace piper {
 
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 
-            InitModuleData();
+            //InitModuleData();
         }
 
         Kriging::~Kriging() {
@@ -245,17 +244,17 @@ namespace piper {
         }
 
 
-        void Kriging::InitModuleData() {
+        void Kriging::InitModuleData(QString const& initdata) {
             setOperationSignals(true);
-            void(*initModuleDataWrapper)(piper::kriging::Kriging*, void (Kriging::*)())
-                = &piper::wrapClassMethodCall < Kriging, void (Kriging::*)() > ;
+            void(*initModuleDataWrapper)(piper::kriging::Kriging*, void (Kriging::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall < Kriging, void (Kriging::*)(std::string const&), std::string const& >;
 
             Context::instance().performAsynchronousOperation(std::bind(initModuleDataWrapper,
-                this, &piper::kriging::Kriging::doInitModuleData),
+                this, &piper::kriging::Kriging::doInitModuleData, initdata.toStdString()),
                 false, false, false, false);
         }
 
-        void Kriging::doInitModuleData() {
+        void Kriging::doInitModuleData(std::string const& initdate) {
             pInfo() << START << "Module Kirging initialization ";
             Context::instance().display().RemoveNonpersistentActors();
             m_previewmodels.clear();

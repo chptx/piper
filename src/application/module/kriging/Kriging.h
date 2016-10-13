@@ -148,7 +148,7 @@ namespace kriging {
         Q_INVOKABLE void removeAssoSourceTarget(QString const& target);
 
         //Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
-        Q_INVOKABLE void InitModuleData();
+        Q_INVOKABLE void InitModuleData(QString const& initdata = "none");
         Q_INVOKABLE void generateTargetPoints(QUrl  scriptpath);
         void doGenerateTargetPoints(std::string const& scriptpath);
 
@@ -206,7 +206,7 @@ namespace kriging {
         void doGeneratePreview();
         void doKrige();
         void initModuleGUI();
-        void doInitModuleData();
+        void doInitModuleData(std::string const& initdate="none");
         void doSetResultinHistory(std::string const& historyName);
     };
 
