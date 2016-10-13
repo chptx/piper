@@ -108,5 +108,6 @@ TODO
 - <b>frame to frame</b> the 3d transformation, translation [x,y,z] and rotation vector [rx,ry,rz] between two frames, a subset only of [x,y,z,rx,ry,rz] can be specified
 - <b>landmark</b> the coordinates of a \ref secFrameworkMetadataLandmark, a subset only of [x,y,z] can be specified
 - <b>Control Point</b>the target coordinates of a \ref secFrameworkMetadataInteractiveControlPoint
+- <b>Body Section Dimension</b>the dimension of a body section (can be a width, a depth of a circumference). see \ ref modulebodysection.
 
 */

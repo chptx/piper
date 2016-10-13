@@ -201,6 +201,7 @@ ModuleToolWindow
                                       entityEditor.map["Predefined"] = contextMetaManager.getEntityList();
                                       entityEditor.map["Group of entities"] = []
                                       buildTree()
+                                      adjustWindowSizeToContent(20, 20)
                                   }
                               }
 
@@ -313,7 +314,7 @@ ModuleToolWindow
                                    if (checked)
                                    {
                                        hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
-                                       root.adjustWindowSizeToContent(20, 20)
+                                       adjustWindowSizeToContent(20, 20)
                                    }
                                }
                            }
@@ -325,7 +326,7 @@ ModuleToolWindow
                                Layout.fillWidth: true
                                onContentWidthChanged :
                                {
-                                   root.adjustWindowSizeToContent(20, 20)
+                                   adjustWindowSizeToContent(20, 20)
                                }
                            }
                        }

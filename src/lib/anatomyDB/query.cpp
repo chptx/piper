@@ -115,6 +115,11 @@ std::string getReferenceName(std::string const& name)
     throw std::runtime_error("anatomyDB: unknown name "+name);
 }
 
+bool isSynonymOf(std::string const& name1, std::string const& name2)
+{
+    return getEntityId(name1) == getEntityId(name2);
+}
+
 std::string getReferenceNameNoThrow(std::string const& name)
 {
     try {

@@ -17,11 +17,20 @@ class Model(SofaPython.sml.Model):
         hbmModel = piper.sofa.project().model()
         self.units["length"] = piper.hbm.unitToStr(hbmModel.metadata().lengthUnit())
         # create solids from piper entities
+        isSkinMultiEntities = False
+        # if skin is defined in multiple entities, group them in body, left/right arms and left/right legs
+        skinEntitiesByRegion = {"Skin_of_head":[], "Skin_of_body_proper":[], "Skin_of_left_free_upper_limb": [], "Skin_of_right_free_upper_limb": [], "Skin_of_left_free_lower_limb": [], "Skin_of_right_free_lower_limb": [] }
         for entityName in hbmModel.metadata().entities().keys():
-            entity = hbmModel.metadata().entity(entityName)
-            if not piper.anatomyDB.exists(entity.name()):
+            if piper.anatomyDB.isEntitySubClassOf(entityName,"Skin") and not piper.anatomyDB.isSynonymOf("Skin", entityName):
+                isSkinMultiEntities = True
+                for region in skinEntitiesByRegion.keys():
+                    if piper.anatomyDB.isSynonymOf(entityName, region) or piper.anatomyDB.isEntityPartOf(entityName, region, True):
+                        skinEntitiesByRegion[region].append(entityName)
                 continue
-            print "Entity:", entity.name()
+            if not piper.anatomyDB.exists(entityName):
+                piper.app.logDebug("Unknown entity {0} - ignored".format(entityName))
+                continue
+            entity = hbmModel.metadata().entity(entityName)
             # sml.Mesh
             mesh = SofaPython.sml.Model.Mesh()
             mesh.format = "piper"
@@ -49,12 +58,33 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("ligament")
-            elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Skin"):
+            elif piper.anatomyDB.isSynonymOf("Skin", entity.name()):
                 solid.tags.add("skin")
                 # solid.meshAttributes[mesh.id].collision = False # TODO optimization | modify oglmodel create so that it loads mesh using meshLoader...
             else:
                 piper.app.logWarning("Unknownn entity: "+entity.name()+" - ignored")
             self.solids[solid.id] = solid
+
+        if isSkinMultiEntities:
+            for region, piperEntities in skinEntitiesByRegion.iteritems():
+                solid = SofaPython.sml.Model.Solid()
+                solid.id = piper.anatomyDB.getReferenceName(region)
+                solid.name = piper.anatomyDB.getReferenceName(region)
+                solid.position = [0,0,0,0,0,0,1]
+                solid.tags.add("skin")
+                for meshName in piperEntities:
+                    # sml.Mesh
+                    mesh = SofaPython.sml.Model.Mesh()
+                    mesh.format = "piper"
+                    mesh.id = meshName+"_mesh"
+                    mesh.name = meshName
+                    mesh.source = meshName
+                    self.meshes[mesh.id] = mesh
+                    solid.addMesh(mesh)
+                self.solids[solid.id] = solid
+            piper.app.logDebug("Simulated skin defined in body parts: {0}".format(skinEntitiesByRegion))
+        else:
+            piper.app.logDebug("Simulated skin defined in a single Skin entity")
 
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():

@@ -371,7 +371,7 @@ ApplicationWindow {
 
             Keys.onPressed: {
 
-                if(event.key == Qt.Key_Left){
+                if(event.key === Qt.Key_Left){
                         //Go to previous matching index
 //                    console.log("Left key !")
                     var item = searchComponent.previous()
@@ -381,7 +381,7 @@ ApplicationWindow {
                     }
                 }
 
-                if(event.key == Qt.Key_Right){
+                if(event.key === Qt.Key_Right){
                         //Go to next matching index
 //                    console.log("Right key !")
                     var item = searchComponent.next()
@@ -678,7 +678,7 @@ ApplicationWindow {
         Keys.onPressed: {
             if(results.focus){
 
-                if(event.key == Qt.Key_Down){
+                if(event.key === Qt.Key_Down){
                     if(listSuggest.currentIndex !== listSuggest.model.rowCount()-1){
                         listSuggest.incrementCurrentIndex()
                     }else{
@@ -687,7 +687,7 @@ ApplicationWindow {
                     }
                 }
 
-                if(event.key == Qt.Key_Up){
+                if(event.key === Qt.Key_Up){
                     if(listSuggest.currentIndex !== 0){
                         listSuggest.decrementCurrentIndex()
                     }else{
@@ -696,13 +696,13 @@ ApplicationWindow {
                     }
                 }
 
-                if((event.key == Qt.Key_Left)||(event.key == Qt.Key_Right)){
+                if((event.key === Qt.Key_Left)||(event.key === Qt.Key_Right)){
                         searchComponent.forceActiveFocus()
                         listSuggest.currentIndex = -1
                 }
 
 
-                if(event.key == Qt.Key_Return){
+                if(event.key === Qt.Key_Return){
 //                    console.log("Return key pressed on results! ")
                     searchComponent.text = listSuggest.model.get(listSuggest.currentIndex).name
                     listSuggest.currentIndex = -1
@@ -711,20 +711,20 @@ ApplicationWindow {
 
             }
             else{
-                if(event.key == Qt.Key_Down){
+                if(event.key === Qt.Key_Down){
                     results.forceActiveFocus()
                     listSuggest.currentIndex = 0;
 //                    console.log("Down key pressed on searchField! current index is", listSuggest.currentIndex)
                 }
 
-                if(event.key == Qt.Key_Up){
+                if(event.key === Qt.Key_Up){
                     results.forceActiveFocus()
                     listSuggest.positionViewAtEnd()
                     listSuggest.currentIndex = listSuggest.model.rowCount() -1
 //                    console.log("Down key pressed on searchField! current index is", listSuggest.currentIndex)
                 }
 
-                if(event.key == Qt.Key_Return){
+                if(event.key === Qt.Key_Return){
                     views.forceActiveFocus()
 //                    console.log(" index 0 : ", searchComponent.current().index)
                     views.currentView.scrollTo(searchComponent.current().index)

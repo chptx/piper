@@ -963,7 +963,9 @@ ApplicationWindow {
         title: "About"
         text: "Piper application\n"
               +"version "+Qt.application.version+"\n"
-              +"licence GPL v3"
+//              +"licence GPL v2 or later \n"
+              +"The use of this beta version is restricted by the terms of the NDA that must be signed with the PIPER consortium.\n"
+              +"The software will be released under the GPLv2 on April 30, 2017 at the latest."
         standardButtons: StandardButton.Close
     }
 }

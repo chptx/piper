@@ -72,6 +72,7 @@ set(QML_FILES
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
     qml/Piper/MouseInteractorToolButton.qml
+    qml/Piper/DefaultVtkViewer.qml
     qml/Piper/LabeledSlider.qml
     qml/Piper/PickersOptionWindow.qml
     qml/Piper/DisplayGroupBox.qml
@@ -352,7 +353,10 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
     INSTALL(DIRECTORY "${PYTHON_DIR}" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime)      
     if (INSTALL_OCTAVE)
         INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/bin" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
+        INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/lib/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/lib/" COMPONENT Runtime)
         INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/share/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/" COMPONENT Runtime)
+        INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octavePathSetter.exe" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
+        INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octave_packages" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/octave/" COMPONENT Runtime)
     ENDIF()
 
     INSTALL(PROGRAMS "${CMAKE_SOURCE_DIR}/../script/RunPiper_windows.bat" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime RENAME "RunPiper.bat")

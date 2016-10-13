@@ -1,4 +1,4 @@
-import QtQuick 2.0
+import QtQuick 2.5
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
 import QtQuick.Controls 1.4
@@ -19,6 +19,11 @@ ModuleLayout {
 
     ExclusiveGroup {
         id: interactorExclusiveGroup
+    }
+
+    Shortcut {
+        sequence: "F4"
+        onActivated: controlToolWindow.sofaSceneAnimateAction.trigger()
     }
 
     Action {
@@ -57,7 +62,7 @@ ModuleLayout {
         visible = true;
     }
     Component.onDestruction: {
-        sofaScene.source = "file:empty.scn";
+//        sofaScene.source = "file:empty.scn"; // TODO find a way to free sofa ressources
     }
 
     Connections {

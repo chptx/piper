@@ -30,13 +30,14 @@
 
 <!ELEMENT genericmetadata (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 
-<!ELEMENT entity (name,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
+<!ELEMENT entity (name,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?,innerNormal?)>
 <!ELEMENT node (#PCDATA)>
 <!ELEMENT groupNode (#PCDATA)>
 <!ELEMENT groupElement1D (#PCDATA)>
 <!ELEMENT groupElement2D (#PCDATA)>
 <!ELEMENT groupElement3D (#PCDATA)>
 <!ELEMENT groupGroup (#PCDATA)>
+<!ELEMENT innerNormal (#PCDATA)>
 
 <!ELEMENT landmark (name,node?,groupNode?)>
 <!ATTLIST landmark type (point|sphere|barycenter|iitd_workaround_groupnode) #IMPLIED>
@@ -101,20 +102,33 @@
 
 
 <!ELEMENT conversionIdNode ((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdNode compress (true|false) #IMPLIED>
+
 <!ELEMENT idPiper (#PCDATA)>
 <!ELEMENT idFormat (#PCDATA)>
 <!ELEMENT NameFormat (#PCDATA)>
 <!ELEMENT key (#PCDATA)>
 <!ELEMENT conversionIdElement3D 	((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdElement3D     compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdElement2D 	((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdElement2D     compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdElement1D		((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdElement1D     compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdGroupNode 	((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdGroupNode     compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdGroupE1D 		((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdGroupE1D      compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdGroupE2D 		((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdGroupE2D      compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdGroupE3D 		((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdGroupE3D      compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdGroupGroup 	((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdGroupGroup    compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdParameters 	((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdParameters    compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdJoints 		((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdJoints        compress (true|false) #IMPLIED>
 <!ELEMENT conversionIdFrames		((idPiper,idFormat,NameFormat,key)*)>
+<!ATTLIST conversionIdFrames        compress (true|false) #IMPLIED>
 
 

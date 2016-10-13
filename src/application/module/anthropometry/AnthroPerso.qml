@@ -15,7 +15,7 @@ Item
 {
     id: root
     Layout.fillWidth: true
-    property var rootPath: ""
+    property string rootPath: ""
 
     //Selected items in predictor list
     property var selectedPredictorItemsArray: [] 
@@ -129,12 +129,11 @@ Item
                 id: criteriaBox
                 title: "Population Criterias"
                 anchors.top: paramBox.botom
-                anchors.topMargin: 10
-
+                anchors.topMargin: 20
                 Label 
                 {
                     id: nbBinsLabel
-                    anchors.leftMargin: 10        
+                    anchors.leftMargin: 10      
                     text: "Number of bins :"
                 }
                 ComboBox
@@ -145,13 +144,13 @@ Item
                     anchors.leftMargin: 10
                     onCurrentIndexChanged:
                     {
-                        //if(openExistingRegFile.checked == true)
-                           //currentIndex = 0
+                        if(openExistingRegFile.checked== true)
+                           currentIndex = 0
                     }
                     onActivated: 
                     {
-                         //if(openExistingRegFile.checked == true)
-                            //context.logWarning("This option is disabled when loading existing regression file")
+                         if(openExistingRegFile.checked == true)
+                            context.logWarning("This option is disabled when loading existing regression file")
                     }
                 }
                 Grid
@@ -190,24 +189,14 @@ Item
                                 anchors.leftMargin: 10
                                 placeholderText: qsTr("% of population")
                                 readOnly: false
-                                //inputMask : qsTr("99.9")
                                 Component.onCompleted:
                                 {
-                                    if(nbBinsCombo.currentText ==1)
-                                    {
-                                        text= 100
-                                        readOnly= true
-                                    }
-                                    if(nbBinsCombo.currentText ==2)
-                                    {
-                                        text= 50
-                                        readOnly= false
-                                    }
-                                    if(nbBinsCombo.currentText ==3)
-                                    {
-                                        text= 33.3
-                                        readOnly= false
-                                    }
+                                    if(nbBinsCombo.currentText === "1")
+                                        text= "100"
+                                    if(nbBinsCombo.currentText === "2")
+                                        text= "50"
+                                    if(nbBinsCombo.currentText === "3")
+                                        text= "33.3"
                                 }
                             }
                             Label
@@ -360,7 +349,6 @@ Item
                     RowLayout
                     {
                         Layout.row: 2
-
                         ExclusiveGroup { id: tabPositionGroup }
                         RadioButton 
                         {
@@ -391,7 +379,7 @@ Item
                                 selectExistingRegFileTextfield.visible= true
                                 selectExistingRegFileButton.visible= true
 
-                                //nbBinsCombo.currentIndex= 0
+                                nbBinsCombo.currentIndex= 0
                                 anthroDataCombo.currentIndex= 0
                             }
                         }
@@ -499,14 +487,22 @@ Item
                             stepSize: 1.0
                             Layout.fillWidth: true
                             Layout.column: 1
-                            value: 1
                         }
-                        Label 
+                        TextInput 
                         {
                             id: nbSamplesFixedValueText
+                            cursorVisible: true
+                            cursorPosition: 0
                             text: nbSamplesFixedValueSlider.value
                             Layout.column: 2
-                            
+                            validator: IntValidator { bottom:0; top: 1000}  
+                            onTextChanged: 
+                            {
+                                if(nbSamplesFixedValueText.text =="")
+                                   nbSamplesFixedValueSlider.value = 0
+                                else
+                                    nbSamplesFixedValueSlider.value = nbSamplesFixedValueText.text
+                            }             
                         }
                     }
                     RowLayout
@@ -595,11 +591,21 @@ Item
                             value: 0
                             updateValueWhileDragging : true
                         }
-                        Label 
+                        TextInput 
                         {
                             id: nbSamplesSampledValueText
+                            cursorVisible: true
+                            cursorPosition: 0
                             text: nbSamplesSampledValueSlider.value
-                            Layout.column: 4
+                            Layout.column: 2
+                            validator: IntValidator { bottom:0; top: 1000}  
+                            onTextChanged: 
+                            {
+                                if(nbSamplesSampledValueText.text =="")
+                                    nbSamplesSampledValueSlider.value = 0
+                                else
+                                    nbSamplesSampledValueSlider.value = nbSamplesSampledValueText.text
+                            }
                         }
                     }
                     RowLayout 
@@ -669,7 +675,7 @@ Item
                                 {
                                     meanOnlyFileSelectRow.visible = true
                                     sampledOutputFileSelectRow.visible= false
-                                    rectNbSampleFixed.visible= false                    
+                                    rectNbSampleFixed.visible= false
                                 }
                                 if( currentIndex == 1)
                                 {
@@ -681,6 +687,10 @@ Item
                                     meanOnlyFileSelectRow.visible = true
                                     sampledOutputFileSelectRow.visible= true
                                 }
+                                if((currentIndex == 1 || currentIndex == 2) && sampleInputTypeCombo.currentText== "Fixed Predictor")
+                                    rectNbSampleFixed.visible =true
+                                else
+                                    rectNbSampleFixed.visible =false
                             }
                         }
                     }
@@ -797,7 +807,7 @@ Item
                 iconSource: "qrc:///icon/arrow-right.png"
                 onClicked:
                 {
-                    if(openExistingRegFile.checked == false && generateNewRegFile == false)
+                    if(openExistingRegFile.checked == false && generateNewRegFile === false)
                         context.logWarning("Please either select a regression file or generate a new one")
                     else if(sampleTypeCombo.currentText == "")
                         context.logWarning("Please select a sample type.")
@@ -878,7 +888,7 @@ Item
         selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
         selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
 
-        if(selectedPredictorItemsList.length != 0)
+        if(selectedPredictorItemsList.length !== 0)
         {
             for(var i=0; i<selectedPredictorItemsList.length; ++i)
             {
@@ -887,7 +897,7 @@ Item
         }
         
         //Get list of selected measure of interest
-        if(selectedMoiItemsList.length!= 0)
+        if(selectedMoiItemsList.length !== 0)
         {
             for(var i=0; i<selectedMoiItemsList.length; ++i)
             {
@@ -901,7 +911,7 @@ Item
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+ basename(selectExistingRegFileTextfield.text)+",,,,,,,,,"
 
         
-        if(nbBinsCombo.currentIndex != 0)
+        if(nbBinsCombo.currentIndex != -10 && nbBinsCombo.currentIndex != 0)
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
 
         //Dealing with the criterias in one line
@@ -910,26 +920,21 @@ Item
             var nbCriterias =0;
             var subString = ""
 
-            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex != 0)
+            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex !== 0)
             {
-                if(rectNbBinsRepeat.itemAt(i).children[3].currentText == "Male")
-                    subString += ",criteria,GENDER,value,1"               
-                
-                if(rectNbBinsRepeat.itemAt(i).children[3].currentText == "Female")
-                    subString += ",criteria,GENDER,value,2"
-                    
+                subString += ",criteria,GENDER,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
                 nbCriterias++
             }
 
-            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex != 0)
+            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex !== 0)
             {
-                if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Hispanic")
+                if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Hispanic")
                     subString += ",criteria,RACE,value,H"
 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Black")
+                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Black")
                     subString += ",criteria,RACE,value,B"
                 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "White")
+                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
                     subString += ",criteria,RACE,value,W"
 
                /* else if(rectNbBinsRepeat.itemAt(i).children[5].currentText == "Other")
@@ -938,9 +943,9 @@ Item
                 nbCriterias++
             }
             //Add age criterias to substring
-            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex != 0)
+            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0)
             {
-                    subString += ",criteria,AGE,value,"+rectNbBinsRepeat.itemAt(i).children[7].currentText
+                    subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'",,,'
                     nbCriterias++
             }
              userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString
@@ -976,7 +981,7 @@ Item
                 userInputArray[nbLines] ="SampleInformation,SampleInputValues,"
                 for(var i=0; i<fixedRepeat.count; ++i)
                 {
-                    if(fixedRepeat.itemAt(i).children != null)
+                    if(fixedRepeat.itemAt(i).children !== null)
                     {
                         userInputArray[nbLines] += fixedRepeat.itemAt(i).children[0].text+","+ fixedRepeat.itemAt(i).children[1].text+","
                     }
@@ -984,10 +989,8 @@ Item
                 userInputArray[nbLines] +=",,,,,,,,,"
                 nbLines++
 
-                if(sampleTypeCombo.currentIndex == 1)
-                {
+                if(sampleTypeCombo.currentIndex == 1 && nbSamplesFixedValueText.text != "")
                     userInputArray[nbLines++] = "SampleInformation,NbInputSamples,"+nbSamplesFixedValueText.text 
-                }
             }
             //Sampled Predictors
             if(sampleInputTypeCombo.currentIndex == 1)
@@ -1001,8 +1004,8 @@ Item
                 if(sampleInRefPopMatFileText.text !="")
                     userInputArray[nbLines++] = "SampleInformation,SampleInputReferencePopulationMatFilename,"+basename(sampleInRefPopMatFileText.text)+",,,,,,,,,"
 
-                if(nbSamplesSampledValueSlider.value != 0)
-                    userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesSampledValueSlider.value 
+                if(nbSamplesSampledValueSlider.value != 0 && nbSamplesSampledValueText.text != "")
+                    userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesSampledValueText.text 
             }
         }
         if(sampleOutputCombo.currentIndex !=-10)
@@ -1025,7 +1028,7 @@ Item
         selectedMoiItemsArray = measureOfInterestTree.getSelectedItems()
         selectedMoiItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedMoiItemsArray)
 
-        if( currentIndex == 0) //fixedpred
+        if( currentIndex === 0) //fixedpred
         {
             fixedRepeat.model = selectedPredictorItemsList.length                      
 
@@ -1042,7 +1045,7 @@ Item
                 rectNbSampleFixed.visible= false
             }
         }
-        if( currentIndex == 1) //samplePred
+        if( currentIndex === 1) //samplePred
         {
             repeaterGroupBox.visible = true
             sampledPredictorInputRect.visible= true

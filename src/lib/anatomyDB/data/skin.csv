@@ -1,11 +1,11 @@
 name,description,partOf,region_partOf,bibliography_00,synonym_01,bibliography_01
 Skin,skin parts of the body,,Body,,,
-Skin_of_body_proper,,Skin,Body,,,
+Skin_of_body_proper,,Skin,Body_proper,,,
 Skin_of_neck,,Skin_of_body_proper,Neck,,,
 Skin_of_trunk,,Skin_of_body_proper,Trunk,,,
 Skin_of_abdomen,,Skin_of_trunk,Trunk,,,
 Skin_of_thorax,,Skin_of_trunk,Trunk,,,
-Skin_of_head,,Skin_of_body_proper,Head,,,
+Skin_of_head,,Skin,Head,,,
 Skin_of_left_lower_limb,,Skin,Body,,,
 Skin_of_left_free_lower_limb,,Skin_of_left_lower_limb,Left_free_lower_limb,,,
 Skin_of_left_foot,,Skin_of_left_free_lower_limb,Left_foot,,,

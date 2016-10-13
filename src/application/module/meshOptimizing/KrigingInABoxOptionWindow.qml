@@ -10,7 +10,7 @@ import VtkQuick 1.0
 
 ModuleToolWindow 
 {
-    title: "Kriging in a box"
+    title: "Smooth Transformation"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
     property MeshOptimizing myMeshoptimizingSurfSmooth
@@ -206,8 +206,14 @@ ModuleToolWindow
 		id: smoothByKrigingAction
 		text : qsTr("Smooth by kriging")
 	    shortcut : StandardKey.Refresh
-		onTriggered : myMeshoptimizingSurfSmooth.smoothSurface()
-	}
+		onTriggered : myModelValidator.open()
+    }
+
+    ModelHistoryNameDialog{
+        id: myModelValidator
+        onAccepted : myMeshoptimizingSurfSmooth.smoothSurface(text)
+        Component.onCompleted : text = context.getValidHistoryName("Transformation smooth by kriging")
+    }
 }
 
 

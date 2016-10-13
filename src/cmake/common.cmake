@@ -20,7 +20,7 @@ include_directories(${PIPER_SOURCE_DIR}/lib)
 
 # C++11 for unix
 if(NOT MSVC)
-    add_definitions(-std=c++11)
+    add_definitions(-std=c++11) # TODO update to modern cmake
 endif()
 
 find_package(OpenMP)

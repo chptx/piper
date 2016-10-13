@@ -124,7 +124,7 @@ Item {
     Keys.onPressed: {
         if(results.focus){
 
-            if(event.key == Qt.Key_Down){
+            if(event.key === Qt.Key_Down){
 //                console.log("current index of list : ", listSuggest.currentIndex, " current index of search : ", currentSearchIndex)
                 if(listSuggest.currentIndex !== listSuggest.model.rowCount()-1){
                     listSuggest.incrementCurrentIndex()
@@ -135,7 +135,7 @@ Item {
                 }
             }
 
-            if(event.key == Qt.Key_Up){
+            if(event.key === Qt.Key_Up){
 //                console.log("current index of list : ", listSuggest.currentIndex)
                 if(listSuggest.currentIndex !== 0){
                     listSuggest.decrementCurrentIndex()
@@ -147,13 +147,13 @@ Item {
 //                console.log("new current index of list : ", listSuggest.currentIndex)
             }
 
-            if((event.key == Qt.Key_Left)||(event.key == Qt.Key_Right)){
+            if((event.key === Qt.Key_Left)||(event.key === Qt.Key_Right)){
                 search.forceActiveFocus()
                 currentSearchIndex = 0
             }
 
 
-            if(event.key == Qt.Key_Return){
+            if(event.key === Qt.Key_Return){
 //                    console.log("Return key pressed on results! ")
                 search.forceActiveFocus()
                 search.text = listSuggest.model.get(listSuggest.currentIndex).name
@@ -161,36 +161,36 @@ Item {
 
         }else{
             if(search.focus){
-                if(event.key == Qt.Key_Down){
+                if(event.key === Qt.Key_Down){
                     results.forceActiveFocus()
                     listSuggest.currentIndex = 0;
 //                        console.log("Down key pressed on searchField! current index is", listSuggest.currentIndex)
                 }
 
-                if(event.key == Qt.Key_Up){
+                if(event.key === Qt.Key_Up){
                     results.forceActiveFocus()
                     listSuggest.positionViewAtEnd()
                     listSuggest.currentIndex = listSuggest.model.rowCount() -1
 //                        console.log("Up key pressed on searchField! current index is", listSuggest.currentIndex)
                 }
 
-                if(event.key == Qt.Key_Return){
+                if(event.key === Qt.Key_Return){
 //                    console.log("Return key pressed on searchField! current index is", listSuggest.currentIndex)
                     navigation.forceActiveFocus()
                 }
             }else{
                 if(navigation.focus){
-                    if(event.key == Qt.Key_Left){
+                    if(event.key === Qt.Key_Left){
                         //Trigger action previous
                         previous.trigger()
                     }
 
-                    if(event.key == Qt.Key_Right){
+                    if(event.key === Qt.Key_Right){
                         //Trigger action next
                         next.trigger()
                     }
 
-                    if(event.key == Qt.Key_S){
+                    if(event.key === Qt.Key_S){
                         resetCurrentSearchIndex()
                     }
                 }

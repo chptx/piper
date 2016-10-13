@@ -41,7 +41,9 @@ This module UI is composed of a \ref secDisplay3D and several toolbox windows wh
 \image html modulePhysPosi_overview.png "3D view, bone frames are displayed"
 \image latex modulePhysPosi_overview.png "3D view, bone frames are displayed" width=0.5\textwidth
 
-\subsection secPhysPosiInterControl Interactive positioning
+\section secModulePhysPosiInterPositioning Interactive positioning
+
+\subsection secPhysPosiInterControl Simulation control
 
 The positioning process can be started, stopped and reset. The \e Deformation button sends you directly to the \ref modulePhysPosiDeform executing the following sequence:
 -# the current user-defined targets are saved to the application target list
@@ -73,7 +75,7 @@ The cinematic joints defined in the HBM can be controlled (according to their de
 
 \subsection secPhysPosiInterFrame Frame to frame controller
 
-Any pair of frames can be selected and the translation or rotation from the first (left) frame \e to the second (right) frame can be controlled. The available frames are:
+Any pair of frames can be selected and the translation or rotation from the first (left) frame \e to the second (right) frame can be controlled. If \f$ target \f$ is the target transformation value, the objective is to get \f$ frame_1 \circ target = frame_2 \f$ The available frames are:
 - the bone inertia frames (automatically created), prefixed by \c B_
 - the anatomical frames defined by landmarks (automatically created when landmarks are defined on the ), prefixed by \c A_
 - the world origin frame, prefixed by \c W_
@@ -98,8 +100,8 @@ The predictors exploit <em>a priori</em> knowledge (statistical, bibliography st
 
 The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture.
 
-\image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters"
-\image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters" width=0.4\textwidth
+\image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green"
+\image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green" width=0.6\textwidth
 
 \section secModulePhysPosiInterDisplay Display settings
 
@@ -118,14 +120,14 @@ The display toolbox enables to show/hide (and even draw in wireframe) several it
 
 Several types of targets can be created in the application target list:
 - the currently defined <b>user targets</b>, the main interest interest is to replay the same positioning later, or on an other model, or using batch mode
-- all HBM \ref secFrameworkMetadataLandmark metadata, these targets can then be used in the \ref modulecontourDeformation
+- all HBM \ref secFrameworkMetadataLandmark metadata, these targets can then be used in the \ref moduleContourDeformation
 - all <b>bones</b> inertia frames absolute position, these targets can be used to deform the model in the \ref modulePhysPosiDeform
 \image html modulePhysPosi_targetController.png "Target creation and loading"
 \image latex modulePhysPosi_targetController.png "Target creation and loading" width=0.4\textwidth
 
 \section secModulePhysPosiInterUpdate Model nodes update
 
-The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref modulecontourDeformation for this purpose.
+The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref moduleContourDeformation for this purpose.
 
 \section secModulePhysPosiInterHowTo How to...
 

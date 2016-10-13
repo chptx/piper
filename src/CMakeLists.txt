@@ -17,7 +17,7 @@ set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
-set(Piper_VERSION_MINOR 6)
+set(Piper_VERSION_MINOR 7)
 configure_file (
     ${PROJECT_SOURCE_DIR}/version.h.in
     ${PROJECT_BINARY_DIR}/version.h
@@ -159,6 +159,8 @@ if(DOXYGEN_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating user manual with Doxygen"
     VERBATIM)
+    install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
+
     find_package(LATEX)
     if(PDFLATEX_COMPILER)
         add_custom_target(user-manual-pdf
@@ -188,7 +190,17 @@ if(DOXYGEN_FOUND)
         add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
 
-    install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
+    find_program(QCOLLECTIONGENERATOR_EXECUTABLE qcollectiongenerator "DOC path to qcollectiongenerator, part of the QtHelp tools")
+    if (QCOLLECTIONGENERATOR_EXECUTABLE)
+        file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch)
+        add_custom_target(user-manual-qthelp
+            COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
+            COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
+            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch
+            COMMENT "Generating user qtHelp documentation")
+        add_dependencies(user-manual-qthelp user-manual)
+        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch/piper.qhc DESTINATION share/doc)
+    endif()
 
 # upload targets (usefull en jenkins slaves)
     add_custom_target(doc-upload-gforge

@@ -76,6 +76,13 @@ ModuleToolWindow
             title: "Optimization options"
             Layout.fillWidth: true
             Layout.fillHeight : true
+            Component.onCompleted : rectOptim.enabled = myMeshoptimizingMes.qualityStatus
+            Connections{
+                target: myMeshoptimizingMes
+                onQualityStatusChanged : {
+                    rectOptim.enabled = myMeshoptimizingMes.qualityStatus
+                }
+            }
             ColumnLayout
             {
                 anchors.left : parent.left
@@ -85,13 +92,6 @@ ModuleToolWindow
                     id: applyMeshOptim
                     Layout.fillWidth: true
                     action: applyMeshOptimAction
-                    Component.onCompleted: applyMeshOptimAction.enabled = myMeshoptimizingMes.qualityStatus
-                    Connections {
-                        target: myMeshoptimizingMes
-                        onQualityStatusChanged: {
-                                applyMeshOptimAction.enabled = myMeshoptimizingMes.qualityStatus
-                        }
-                    }
 			    } // Button
                 LabeledSlider
                 {
@@ -115,7 +115,14 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     Layout.fillHeight : true
                     text: qsTr("Improve mean ratio")
-                    onClicked: myMeshoptimizingMes.optionElementMeanRatio = checked
+                    onClicked: 
+                    {
+                        myMeshoptimizingMes.optionElementMeanRatio = checked
+                        if (checked)
+                            applyMeshOptim.enabled = true
+                        else if (!optioninverted.checked) // if both are turned off, disable optimization - no criteria to optimize
+                            applyMeshOptim.enabled = false
+                    }
                     Component.onCompleted: checked = myMeshoptimizingMes.optionElementMeanRatio
                     Connections 
                     {
@@ -129,7 +136,15 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     Layout.fillHeight : true
                     text: qsTr("Remove inverted elements")
-                    onClicked: myMeshoptimizingMes.optionElementInv=checked
+                    onClicked: 
+                    {
+                        myMeshoptimizingMes.optionElementInv = checked
+                        if (checked)
+                            applyMeshOptim.enabled = true
+                        else if (!optionmeanratio.checked) // if both are turned off, disable optimization - no criteria to optimize
+                            applyMeshOptim.enabled = false
+
+                    }
                     Component.onCompleted: checked = myMeshoptimizingMes.optionElementInv
                     Connections 
                     {
@@ -176,7 +191,21 @@ ModuleToolWindow
     Action {
         id: applyMeshOptimAction
         text: qsTr("Apply Mesh Optimization")
-        onTriggered: myMeshoptimizingMes.optimMesh()
+        onTriggered :
+        {
+            if (optioninverted.checked && optionmeanratio.checked)
+                myModelValidator.text = "optimized inv. ele. and mean ratio"
+            else if (optionmeanratio.checked)
+                myModelValidator.text = "optimized mean ratio"
+            else if (optioninverted.checked)
+                myModelValidator.text = "optimized inv. ele."
+            myModelValidator.open()
+        }
+    }
+
+    ModelHistoryNameDialog{
+        id: myModelValidator
+        onAccepted : myMeshoptimizingMes.optimMesh(text)
     }
 
     Action {

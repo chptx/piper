@@ -74,7 +74,6 @@ void cleanup()
 {
     pDebug() << "Cleaning up Piper...";
     // Sofa cleanup
-    sofa::simulation::setSimulation(nullptr);
     sofa::simulation::graph::cleanup();
 
     // remove tmp directory

@@ -241,7 +241,7 @@ public:
 
 public slots:
     void reset();
-    void optimMesh();
+    void optimMesh(QString historyName);
 	void computeQuality();
     /// <summary>
     /// Loads the version of the mesh before deformation from a project file.
@@ -258,7 +258,7 @@ public slots:
     /// </summary>
     /// <param name="historyNodeName">The name of the context Model History "nod" that should be used as a baseline.</param>
     void loadBaselineMeshFromHistory(const QString historyNodeName);
-	void smoothSurface();
+    void smoothSurface(QString historyName);
     void resetQualityAndOptimStatus();
 
     void exportQuality(const QUrl& file);

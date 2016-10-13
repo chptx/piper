@@ -121,7 +121,7 @@ ColumnLayout
                 var list = model.getLeafIndexes()
                 for (var i = 0; i < list.length; i++)
                 {
-                    if (model.data(list[i]) == qsTr(entityName))
+                    if (model.data(list[i]) === qsTr(entityName))
                     {
                         setCurrentIndex(list[i], ItemSelectionModel.Select);
                         treeView.focus = true;
@@ -163,21 +163,17 @@ ColumnLayout
             }
         }
 
-
-            
-//        Connections
-//        {
-//            target: context
-//            onModelChanged : {
-//                entityTreeModel.updateEntityList();
-//                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
-//                    treeView.selection.selectAll();
-//                else if (selectMode == SelectionMode.SingleSelection)
-//                    treeView.selection.selectSingleEntity(defaultEntity);
-//            }
-//        }
-
-
+        Connections
+        {
+            target: context
+            onModelChanged : {
+                entityTreeModel.updateEntityList();
+                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
+                    treeView.selection.selectAll();
+                else if (selectMode == SelectionMode.SingleSelection)
+                    treeView.selection.selectSingleEntity(defaultEntity);
+            }
+        }
 
         itemDelegate: Label {
             font.bold: searchTree.matchIndex(styleData.index)

@@ -123,8 +123,15 @@ ModuleToolWindow
 		text : qsTr("Smooth surface")
 	    shortcut : StandardKey.Refresh
         enabled: context.hasModel
-		onTriggered : myMeshoptimizingSurfSmooth.smoothSurface()
+        onTriggered : myModelValidator.open()
 	}
+
+    ModelHistoryNameDialog{
+        id: myModelValidator
+        onAccepted : myMeshoptimizingSurfSmooth.smoothSurface(text)
+        Component.onCompleted : text = context.getValidHistoryName("Skin smooth - Taubin FIR")
+    }
+
 }
 
 

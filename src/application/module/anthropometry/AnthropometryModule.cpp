@@ -79,7 +79,7 @@ using namespace std;
             //Stream declaration to write in a csv file
             ofstream myfile;
             //create the csv input file in the piper temp folder
-            myfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv");
+            myfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::trunc);
 
             //Go through the array containing user input
             for (int j = 0; j < userInputArray.size(); j++)

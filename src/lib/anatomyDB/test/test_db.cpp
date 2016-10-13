@@ -24,14 +24,16 @@ TEST(AnatomyDB_test, TreePartOf) {
     EXPECT_TRUE( anatomydb::checkTreePartOf() );
 }
 
-TEST(AnatomyDB_test, sameReferenceName) {
+TEST(AnatomyDB_test, isSynonymOf) {
+    EXPECT_TRUE( anatomydb::isSynonymOf("Fifth_cervical_vertebra", "C5") );
+    EXPECT_FALSE( anatomydb::isSynonymOf("Fifth_cervical_vertebra", "T5") );
+}
+
+TEST(AnatomyDB_test, getEntityId) {
     EXPECT_NO_THROW( anatomydb::getEntityId("Skull") );
     EXPECT_NO_THROW( anatomydb::getEntityId("C5") );
     EXPECT_NO_THROW( anatomydb::getEntityId("C5_frame") );
     EXPECT_NO_THROW( anatomydb::getEntityId("T1") );
-}
-
-TEST(AnatomyDB_test, getEntityId) {
     EXPECT_NO_THROW( anatomydb::getEntityId("Bone") );
     EXPECT_NO_THROW( anatomydb::getEntityId("Left_femur") );
     EXPECT_THROW( anatomydb::getEntityId("blablabla"), std::runtime_error );

@@ -44,6 +44,11 @@ ANATOMYDB_EXPORT bool exists(std::string const& name);
  */
 ANATOMYDB_EXPORT std::string getReferenceName(std::string const& name);
 
+/** @return true if \a name1 and \a name2 are synonyms
+ * \throw runtime_error on unknown name
+ */
+ANATOMYDB_EXPORT bool isSynonymOf(std::string const& name1, std::string const& name2);
+
 /// @return get the reference name for \a name, return an empty string on failure
 ANATOMYDB_EXPORT std::string getReferenceNameNoThrow(std::string const& name);
 
