@@ -787,7 +787,6 @@ namespace piper {
                             for (size_t n = 0; n < n_points; n++) {
                                 list[0] = n;
                                 list[1] = n + n_source;
-                                std::cout << list[0] << " - " << list[1] << " - " << n_points << std::endl;
                                 assoMesh->InsertNextCell(VTK_LINE, 2, list);
                             }
                             m_TargetAssoMesh[m_currentTargetPoints] = assoMesh;
