@@ -299,19 +299,30 @@ namespace piper {
         }
 
         void MeshOptimizing::optimMesh(QString historyName) {
-            setOperationSignals(true, true, true);
-            // create a new history node
-            Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().fem().getValidHistoryName(historyName.toStdString()));
-            // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
-            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()),
-                false, true, false, false);
+            if (validateEntitiesToProcess(&Context::instance().project().model()))
+            {
+                setOperationSignals(true, true, true);
+                // create a new history node
+                Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().fem().getValidHistoryName(historyName.toStdString()));
+                // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
+                Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()),
+                    false, true, false, false);
+            }
+            else
+                pInfo() << INFO << "Skin entities not chosen, mesh not optimized.";
+
        }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
             pInfo() << START << QStringLiteral("Apply mesh optimization...");
             // determine node id of the skin
             hbm::VId vidSkin;
-            hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem(), vidSkin);
+            for (auto it = entitiesToProcessNames.begin(); it != entitiesToProcessNames.end(); it++)
+            {
+                hbm::VId temp;
+                hbm->metadata().entity(*it).getEntityNodesIds(hbm->fem(), temp);
+                vidSkin.insert(vidSkin.begin(), temp.begin(), temp.end());
+            }
             hbm::IdKey curid;
             std::string curkeyword;
             if (!myoptimizer->isOptimized()) {
@@ -960,11 +971,7 @@ namespace piper {
         {
             entitiesToProcessNames.clear();
             for (auto it = entityNames.begin(); it != entityNames.end(); it++)
-            {
-                std::cout << it->toString().toStdString() << " ";
                 entitiesToProcessNames.push_back(it->toString().toStdString());
-            }
-            std::cout << std::endl;
             myoptimizer->setIsQualityComputed(false);
             emit qualityStatusChanged();
         }
