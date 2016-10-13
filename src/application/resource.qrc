@@ -165,5 +165,6 @@
         <file>module/sofaPositioning/PredictorToolWindow.qml</file>
         <file>module/sofaPositioning/DeformationTargetToolWindow.qml</file>
         <file>icon/module_bodySection.png</file>
+        <file>qml/Piper/DefaultVtkViewer.qml</file>
     </qresource>
 </RCC>

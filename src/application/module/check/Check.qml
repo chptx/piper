@@ -83,6 +83,11 @@ ModuleLayout
             }
         }
     }
+
+    Component {
+        id: viewerContent
+        DefaultVtkViewer { }
+    }
              
     Component 
     {
@@ -155,7 +160,7 @@ ModuleLayout
                     {
                         if (checked) 
                         {
-                            root.content = defaultViewerContent
+                            root.content = viewerContent
                             subModuleControl.sourceComponent = viewerToolbox
                         }
                     }

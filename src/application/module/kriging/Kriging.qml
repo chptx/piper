@@ -14,7 +14,7 @@ ModuleLayout
     id: root
     anchors.fill: parent
 
-    content: defaultViewerContent
+    content: DefaultVtkViewer { }
 
     toolbar:
         ColumnLayout

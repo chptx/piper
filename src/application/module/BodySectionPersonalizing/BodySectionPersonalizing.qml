@@ -19,7 +19,7 @@ ModuleLayout
     property bool optionScaleSkeleton
 
 
-    content: defaultViewerContent
+    content: DefaultVtkViewer {}
     toolbar:ColumnLayout {
         anchors.fill: parent
         GroupBox

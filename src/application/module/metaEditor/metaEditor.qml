@@ -20,7 +20,7 @@ ModuleLayout
     {
         visible = true;
     }
-    content: defaultViewerContent
+    content: DefaultVtkViewer { }
     toolbar:
     ColumnLayout
     {
