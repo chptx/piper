@@ -195,18 +195,9 @@ namespace kriging {
         
         boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_previewmodels;
 
-
-        VtkDisplayHighlighters drawer;
-        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsSource;
-        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnTargetPoints;
-        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnAssoSourceTarget;
-
-
         boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_ControlPointsMesh;
         boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_TargetPointsMesh;
         boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_TargetAssoMesh;
-
-        void deleteModuleActors();
 
         void checkControlsourcePoints();
         void checkTargetPoints();

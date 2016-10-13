@@ -240,7 +240,8 @@ namespace piper {
                 model_targetPoints->clear();
                 delete model_targetPoints;
             }
-            deleteModuleActors();
+
+            Context::instance().display().RemoveNonpersistentActors();
         }
 
 
@@ -257,7 +258,6 @@ namespace piper {
         void Kriging::doInitModuleData() {
             pInfo() << START << "Module Kirging initialization ";
             Context::instance().display().RemoveNonpersistentActors();
-            //deleteModuleActors();
             m_previewmodels.clear();
             m_currentControlPointSource = "";
             m_currentTargetPoints = "";
@@ -278,7 +278,7 @@ namespace piper {
         void Kriging::checkControlsourcePoints() {
             if (!Context::instance().hasModel()) {
                 m_controlPointsSource.clear();
-                drawnControlPointsSource.clear();
+                m_ControlPointsMesh.clear();
                 return;
             }
             if (m_controlPointsSource.size() > 0) {
@@ -313,8 +313,8 @@ namespace piper {
         void Kriging::checkTargetPoints() {
             if (!Context::instance().hasModel()) {
                 m_targetPoints.clear();
-                drawnTargetPoints.clear();
-                drawnAssoSourceTarget.clear();
+                m_TargetPointsMesh.clear();
+                m_TargetAssoMesh.clear();
                 m_assoSourceTargetPoints.clear();
                 return;
             }
@@ -517,7 +517,7 @@ namespace piper {
             pInfo() << START << "Save model in history ";
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(QString::fromStdString(historyName));
-            deleteModuleActors();
+            Context::instance().display().RemoveNonpersistentActors();
             // copy new nodes coordinates in the current model in history
             if (m_nodes.size() > 0) {
                 for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
@@ -661,22 +661,9 @@ namespace piper {
             emit this->targetPointsChanged();
         }
 
-        void Kriging::deleteModuleActors() {
-            Context::instance().display().RemoveNonpersistentActors();
-            if (drawnControlPointsSource.size() > 0) {
-                drawnControlPointsSource.clear();
-            }
-            if (drawnTargetPoints.size() > 0) {
-                drawnTargetPoints.clear();
-            }
-            if (drawnAssoSourceTarget.size() > 0) {
-                drawnAssoSourceTarget.clear();
-            }
-        }
 
         void Kriging::updateDisplay() {
             Context::instance().display().RemoveNonpersistentActors();
-            //deleteModuleActors();
             Context::instance().display().Refresh();
             updateDisplayControlPointsSource();
             updateDisplayTargetPoints();
