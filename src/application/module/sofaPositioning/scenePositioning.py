@@ -221,7 +221,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
             piper.sofa.project().target().frameToFrame.append(target)
             nbSavedTargets += 1
-        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("{0} targets created".format(nbSavedTargets))
 
     def createAllBoneTargets(self):
         piper.sofa.project().target().clear()
@@ -239,7 +239,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
             piper.sofa.project().target().add(target)
             nbSavedTargets += 1
-        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("{0} targets created".format(nbSavedTargets))
 
     def createAllJointTargets(self):
         piper.sofa.project().target().clear()
@@ -256,7 +256,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
             piper.sofa.project().target().joint.append(target)
             nbSavedTargets += 1
-        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("{0} targets created".format(nbSavedTargets))
 
     def createAllLandmarkTargets(self):
         piper.sofa.project().target().clear()
@@ -272,5 +272,5 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.setValue(dofValue)
             piper.sofa.project().target().landmark.append(target)
             nbSavedTargets += 1
-        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("{0} targets created".format(nbSavedTargets))
 
