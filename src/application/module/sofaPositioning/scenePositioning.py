@@ -63,7 +63,7 @@ def createSceneAndController(rootNode):
     param.color["skin"]=[1.,0.75,0.75,0.7]
 
     param.collisionOffset = 0 # m
-    param.collisionNbClosestVertex = 5
+    param.collisionNbClosestVertex = None # hack to fix crash on bone collision activate / desactivate
 
     sceneCommon.scene.createScene()
 
