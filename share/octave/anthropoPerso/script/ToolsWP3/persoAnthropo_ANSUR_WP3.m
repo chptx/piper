@@ -249,7 +249,6 @@ function regression=persoAnthropo_ANSUR_WP3(ANSURdir,...
 %           loadANSURdata, XYCdataANSUR
 %
 %
-ANSURdir
 if nargin<1
 %   Seeks the address of the ANSUR directory among the PIPER parameters
    ANSURdir=paramPerso('ANSURdir');
@@ -272,12 +271,11 @@ end
 % 1) load source data
 % --------------------
 % load ANSUR data
-loadMat=1;
-[ANSURdata,ANSURheading]=loadANSURdata(ANSURdir,loadMat);
+firstRun=0;
+[ANSURdata,ANSURheading]=loadANSURdata(ANSURdir,firstRun);
 % format requested data in X, Y, C arrays (predictor, detailed
 %                                              measurements, criteria)
 %
-iscell(ANSURdata)
 % 2) extract the useful data for the chosen regression analysis
 % --------------------------------------------------------------
 % (1. select and extract requested data; 2. put it in "X,Y,C" format ,i.e.
