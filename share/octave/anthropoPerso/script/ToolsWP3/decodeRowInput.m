@@ -53,6 +53,12 @@ if length(rowInput)>=1
             end
             Input.RegressionMatFilename=rowInput{3};
             %
+        elseif strcmp(rowInput{2},'PopulationMatFilename')
+            if length(rowInput)~=3
+                error('Check PopulationMatFilename row of input file')
+            end
+            Input.PopulationMatFilename=rowInput{3};
+            %
         elseif strcmp(rowInput{2},'Predictor')
             if length(rowInput)~=3
                 error('Check Predictor row of input file')
@@ -207,6 +213,12 @@ if length(rowInput)>=1
                 error('Check SampleInputReferencePopulationMatFilename row of input file')
             end
             Input.SampleInputReferencePopulationMatFilename=rowInput{3};
+            %
+        elseif strcmp(rowInput{2},'PopulationMatFilename')
+            if length(rowInput)~=3
+                error('Check PopulationMatFilename row of input file')
+            end
+            Input.SamplePopulationMatFilename=rowInput{3};
             %
         elseif strcmp(rowInput{2},'NbInputSamples')
             if length(rowInput)~=3

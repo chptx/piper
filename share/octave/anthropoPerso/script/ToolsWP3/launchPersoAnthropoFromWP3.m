@@ -89,7 +89,7 @@ if isfield(Input,'Predictor')
             sourceBin{j}.criteria(:);
     end
     requestC=unique(requestC);
-    %
+    %    %
     ANSURdir=paramPerso('ANSURdir');
     labelPRRun='PRRun';
     saveResults=0;
@@ -101,6 +101,11 @@ if isfield(Input,'Predictor')
     if isfield(Input,'RegressionMatFilename')
         RegressionDir=paramPerso('RegressionDir');
         save(strcat(RegressionDir,filesep,Input.RegressionMatFilename),'regression','-mat');
+    end
+    %
+    if isfield(Input,'PopulationMatFilename')
+        RegressionDir=paramPerso('RegressionDir');
+        save(strcat(RegressionDir,filesep,Input.PopulationMatFilename),'regression','-mat');
     end
     %
 elseif isfield(Input,'RegressionMatFilename')
@@ -140,14 +145,19 @@ if isfield(Input,'SampleOutputType')
         %
     elseif strcmp(Input.SampleInputType,'SampledPredictor')
         sampledPredictor=1;
-        if ~isfield(Input,'SampleInputReferencePopulationMatFilename')
+        if (~isfield(Input,'SampleInputReferencePopulationMatFilename'))...
+           && (~isfield(Input,'SamplePopulationMatFilename'))            
             warning('A different reference population is not prescribed (using current regression population)')
             refRegression=regression;
         else
             % recuperate reference population from a previous analysis
             currentRegression=regression;
             RegressionDir=paramPerso('RegressionDir');
-            load(strcat(RegressionDir,filesep,Input.SampleInputReferencePopulationMatFilename),'regression');
+            if isfield(Input,'SamplePopulationMatFilename')
+                load(strcat(RegressionDir,filesep,Input.SamplePopulationMatFilename),'regression');
+            else
+                load(strcat(RegressionDir,filesep,Input.SampleInputReferencePopulationMatFilename),'regression');
+            end
             refRegression=regression;
             regression=currentRegression;
             clear currentRegression

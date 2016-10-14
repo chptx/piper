@@ -39,14 +39,19 @@ using namespace std;
                 //the output list
                 QList<QVariant> list;
                 //Go through the database file
-                while (!file.atEnd()) {
+                while (!file.atEnd()) 
+                {
                     //Read the current line
                     QByteArray line = file.readLine();
-                    //get content of the first column
-                    list.append(line.split(',').first());
+
+                    QString firstOfLine = QString::fromStdString(line.split(',').first().toStdString());
+                    QString lastOfLine = QString::fromStdString(line.split(',').last().toStdString());
+
+                    if (lastOfLine.contains("Numeric"))
+                    {
+                        list.append(firstOfLine);
+                    }
                 }
-                //delete first line (it's a label)
-                list.removeAt(0);
                 return list;
             }
         }
@@ -123,7 +128,7 @@ using namespace std;
                 op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::WriteOnly);
 
                 //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
-                op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv") << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
+                op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
                 try {
                     if (!op.executeScript())
                         pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
