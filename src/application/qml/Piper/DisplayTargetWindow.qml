@@ -13,7 +13,6 @@ ModuleToolWindow
     minimumHeight : 200
     minimumWidth : 350
     //Component.onCompleted: setCurrentWindowSizeFixed()
-    property int nb: 0;
     ColumnLayout
     {
         Layout.fillWidth: true
@@ -67,7 +66,6 @@ ModuleToolWindow
             headerVisible:true
             selectionMode:SelectionMode.MultiSelection
             model: listModel
-            property variant vals;
             onRowCountChanged:          //Every time the nb of elements in the list change
             {
                 allSelection()
@@ -76,13 +74,11 @@ ModuleToolWindow
             function getList()
             {
                 listModel.clear();
-                nb = 0;
-                vals = contextMetaManager.getTargetList();
+                var vals = contextMetaManager.getTargetList();
                 var types = contextMetaManager.getTargetTypeList();
                 for(var i =0; i<vals.length; i++)
                 {
                     listModel.append({target: vals[i], type: types[i]});
-                    nb++;
                 }
             }
             TableViewColumn
@@ -108,7 +104,7 @@ ModuleToolWindow
                     checkable: true
                     onClicked:
                     {
-                        if (checked == true){
+                        if (checked){
                             //contextMetaManager.targetApply((this.tableView.row).target, (this.tableView.row).type);
                         }
                     }
@@ -188,16 +184,19 @@ ModuleToolWindow
 
     function allSelection()
     {
-        tableView.selection.selectAll();
-        tableView.focus = true;
         var listNames = [];
         var listVisible = [];
         var listType = [];
-        for (var i = 0; i < tableView.model.count; i++)
+        if (tableView.model.count > 0)
         {
-            listNames.push(tableView.model.get(i).role);
-            listType.push(tableView.model.get(i).type);
-            listVisible.push(true);
+            tableView.selection.selectAll();
+            tableView.focus = true;
+            for (var i = 0; i < tableView.model.count; i++)
+            {
+                listNames.push(tableView.model.get(i).role);
+                listType.push(tableView.model.get(i).type);
+                listVisible.push(true);
+            }
         }
         contextMetaManager.targetDisplayList(listNames, listVisible, listType);
     }

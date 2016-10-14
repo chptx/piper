@@ -322,23 +322,23 @@ ModuleToolWindow
                                                 }
                                                 TableViewColumn 
                                                 {
-                                                        role: "enabled"
-                                                        width:20
-                                                        delegate: CheckBox 
+                                                    role: "enabled"
+                                                    width:20
+                                                    delegate: CheckBox 
+                                                    {
+                                                        checked:true
+                                                        onClicked: 
                                                         {
-                                                            checked:true
-                                                            onClicked: 
+                                                            if(checked)
                                                             {
-                                                                if(checked == true)
-                                                                {
-                                                                    contextMetaManager.contourBodyRegionDisplay(1,model.nb - 1)
-                                                                }
-                                                                else
-                                                                {
-                                                                    contextMetaManager.contourBodyRegionDisplay(0,model.nb - 1)
-                                                                }
+                                                                contextMetaManager.contourBodyRegionDisplay(1,model.nb - 1)
+                                                            }
+                                                            else
+                                                            {
+                                                                contextMetaManager.contourBodyRegionDisplay(0,model.nb - 1)
                                                             }
                                                         }
+                                                    }
                                                 }
                                                 TableViewColumn 
                                                 {
