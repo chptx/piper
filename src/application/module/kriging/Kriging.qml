@@ -29,17 +29,6 @@ ModuleLayout
         title: qsTr("Control Points")
         anchors.top: parent.top
 
-        function setUpModule( ) {
-            console.log("krigingAutoLoadControlPointsName : " + krigingAutoLoaControlPointsName)
-            if (krigingAutoLoaControlPointsName !== "none") {
-                controlPointsButton.checked=true
-                targetPointsButton.checked=true
-                kriging.addControlPointsSource( krigingAutoLoaControlPointsName)
-                kriging.addTargetPoints( krigingAutoLoaControlPointsName)
-            }
-
-        }
-
         Connections
         {
             target: context

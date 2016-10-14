@@ -254,7 +254,7 @@ namespace piper {
                 false, false, false, false);
         }
 
-        void Kriging::doInitModuleData(std::string const& initdate) {
+        void Kriging::doInitModuleData(std::string const& initdata) {
             pInfo() << START << "Module Kirging initialization ";
             Context::instance().display().RemoveNonpersistentActors();
             m_previewmodels.clear();
@@ -265,6 +265,10 @@ namespace piper {
             m_TargetAssoMesh.clear();
             checkControlsourcePoints();
             checkTargetPoints();
+            if (initdata != "none") {
+                addControlPointsSource(QString::fromStdString(initdata));
+                addTargetPoints(QString::fromStdString(initdata));
+            }
             updateDisplay();
             pInfo() << DONE;
         }
