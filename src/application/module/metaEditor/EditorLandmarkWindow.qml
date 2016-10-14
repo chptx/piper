@@ -41,11 +41,34 @@ ModuleToolWindow
                     text: "Select Database : "
                 }
                 ComboBox {
+                    id: comboBoxDatabase
                     width: parent.width
                     model: [ "Anatomy DB", "Ansur", "Any", "None"]
                     currentIndex: 0
+                }
+
+                CheckBox {
+                        text: qsTr("Description")
+                        checked: false
+                        onCheckedChanged: {
+                            if(checked)
+                               dbDescription.visible = true;
+                            else
+                               dbDescription.visible = false;
+                        }
+
+                }
+            }
+            Label{
+                id: dbDescription
+                visible: false
+                text: "This is Anatomy DB"
+                color:"blue"
+                Connections
+                {
+                    target: comboBoxDatabase
                     onCurrentIndexChanged: {
-                        switch(currentIndex){
+                        switch (comboBoxDatabase.currentIndex){
                             case 0: {
                                 dbDescription.text = "This is Anatomy DB";
                                 landmarkBrowser.database = "anatomyDB"
@@ -69,24 +92,6 @@ ModuleToolWindow
                         }
                     }
                 }
-
-                CheckBox {
-                        text: qsTr("Description")
-                        checked: false
-                        onCheckedChanged: {
-                            if(checked==false)
-                               dbDescription.visible = false;
-                            else
-                               dbDescription.visible = true;
-                        }
-
-                }
-            }
-            Label{
-                id: dbDescription
-                visible: false
-                text: "This is Anatomy DB"
-                color:"blue"
             }
 
         }
@@ -111,7 +116,7 @@ ModuleToolWindow
                     {
                         var vals = contextMetaManager.getLandmarkList();
                         for(var i =0; i<vals.length; i++)
-                            if(landmark==vals[i])
+                            if(landmark === vals[i])
                                 return true;
                         return false;
                     }
