@@ -447,8 +447,7 @@ namespace piper {
     void vtkMousePickStylePIPER::endBoxPicking()
     {
         RBP_active = false;
-
-        parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor2D(RBP_Actor);
+       // no need to remove RBP actor explicity, it will be removed in the refresh in the end of selection anyway
 
         Context::instance().performAsynchronousOperation(std::bind(&vtkMousePickStylePIPER::doSelectByBox, this),
             false, false, false, false);
