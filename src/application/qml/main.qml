@@ -518,7 +518,7 @@ ApplicationWindow {
 
             Menu {
                 id: menuRecentProjects
-                title: qsTr("Recent projects...")
+                title: qsTr("&Recent projects...")
             }
             MenuSeparator { }
             MenuItem { action: saveAction }
