@@ -298,7 +298,7 @@ namespace piper {
 
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
         vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-        mapper->SetInputDataObject((vtkPolyData *)Box_ActorData);
+        mapper->SetInputDataObject(Box_ActorData);
         actor->SetOriginalDataSet(Box_ActorData);
         actor->SetMapper(mapper);
         actor->SetName(boxName.str());

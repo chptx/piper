@@ -5,6 +5,8 @@ import Qt.labs.settings 1.0
 Window {
     id: root
     visible: false
+    modality: Qt.NonModal
+    flags: Qt.Tool | Qt.WindowCloseButtonHint | Qt.WindowMinMaxButtonsHint
     color: "lightgray"
     /** bind the window position to the moduleLoader position
      * so as to initialize the tool window in the top-left corner of the moduleLoader
