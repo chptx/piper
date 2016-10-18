@@ -32,18 +32,21 @@ def createSceneAndController(rootNode):
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
+    hardConstraintCompliance = 1e-12 # used for all hard constraints (joint, contact)
+
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
     param = sceneCommon.scene.param # shortcut
 
-    param.jointIsComplianceByTag["default"]=True
-    param.jointComplianceByTag["default"]=0
+    param.jointIsComplianceByTag["default"] = True
+    param.jointComplianceByTag["default"] = hardConstraintCompliance
     param.jointIsComplianceByTag["soft"]=False
     param.jointComplianceByTag["soft"]=1e-4
 
     param.contactCompliance = 1e-4 # s^2/kg
     param.slidingContactRejectBoundary = True
-    param.collisionIsSymmetric=True
 
+    param.collisionCompliance = hardConstraintCompliance
+    param.collisionIsSymmetric = True
 
     if True: # (sceneCommon.currentModule == "physPosiDeform"):
         param.loadShapeFunction = True
@@ -66,6 +69,7 @@ def createSceneAndController(rootNode):
     param.collisionNbClosestVertex = None # hack to fix crash on bone collision activate / desactivate
 
     sceneCommon.scene.createScene()
+    sceneCommon.scene.insertStabilizationInJointNodes()
 
     rootNode.createObject('PythonScriptController', name="simulationControlInteractor", filename="interactors.py",classname="SimulationControlInteractor")
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
@@ -85,8 +89,8 @@ def createSceneAndController(rootNode):
 
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
-#    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization="pre-stabilization", neglecting_compliance_forces_in_geometric_stiffness=False)
-    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, stabilization="pre-stabilization", neglecting_compliance_forces_in_geometric_stiffness=False)
+#    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization="post-stabilization assembly", neglecting_compliance_forces_in_geometric_stiffness=False)
+    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, stabilization="post-stabilization assembly", neglecting_compliance_forces_in_geometric_stiffness=False)
 #    rootNode.createObject('LDLTSolver', name='numsolver', regularization=1e-16)
 #    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
