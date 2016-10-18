@@ -16,7 +16,6 @@ ModuleToolWindow
     visible: false
     color: "white"
     title: "Dimensions Target"
-    modality: Qt.WindowModal
 
     property variant tablemodel
     property bool showtarget
@@ -82,8 +81,6 @@ ModuleToolWindow
 
     ColumnLayout {
         anchors.fill: parent
-
-
         TableView {
             id: sourcetargetTable
             Layout.fillWidth: true

@@ -15,11 +15,7 @@ ModuleToolWindow
     id: window
 
 
-    property PersoSourceTargetDialog _persoSourceTargetDialog
     property BodySectionPersonalizing _myBodySectionPersonalizing
-    property bool optionScaleSkeleton
-
-    onOptionScaleSkeletonChanged: heightscalingCheckBox.checked = optionScaleSkeleton
 
     ColumnLayout
     {
@@ -30,17 +26,12 @@ ModuleToolWindow
             Layout.fillWidth : true
             action: loadtargetAction
         }
-        Button {
-            id: targetbodydimButton
-            Layout.fillWidth : true
-            action: showtablesourcetargetDim
-        }
         CheckBox {
             id: heightscalingCheckBox
             Layout.fillWidth : true
             text: qsTr("Scale skeleton to the target height")
-            onClicked: optionScaleSkeleton=checked
-            Component.onCompleted: checked = optionScaleSkeleton
+            onClicked: _myBodySectionPersonalizing.optionScaleSkeleton=checked
+            Component.onCompleted: checked = _myBodySectionPersonalizing.optionScaleSkeleton
         }
         GridLayout {
             Layout.fillWidth : true
@@ -89,44 +80,38 @@ ModuleToolWindow
                     onTargetHeightChanged: targetHeightText.text = _myBodySectionPersonalizing.targetHeight
                 }
             }
-        }
-        Button {
-            id: savetargetButton
-            anchors.left: parent.left
-            anchors.right: parent.right
-            action: savetargetAction
-        }
-        CheckBox {
-            id: optionShowTargetCheck
-            Layout.fillWidth : true
-            text: qsTr("Show target dimensions")
-            onClicked: {
-                _myBodySectionPersonalizing.optionShowTarget=checked
+            Label {
+                id: heightControlPointText
+                Layout.fillWidth : true
+                enabled: heightscalingCheckBox.checked
+                text: "Set of control points"
+                horizontalAlignment: TextInput.AlignHCenter
+                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
             }
-            Component.onCompleted: checked = false
-        }
+            ComboBox {
+                id: heightControlPointCombo
+                Layout.fillWidth : true
+                enabled: heightscalingCheckBox.checked
+                model: _myBodySectionPersonalizing.hbmcontrolpoints
+                Connections {
+                    target: _myBodySectionPersonalizing
+                    onHeightcontrolPointsChanged: heightControlPointCombo.currentIndex = heightControlPointCombo.find(_myBodySectionPersonalizing.heightControlPoints)
+                }
+                onCurrentIndexChanged: {
+                    if (heightControlPointCombo.currentIndex>0)
+                        _myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
+                }
+                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
+            }
 
+        }
     }
     Action {
         id: loadtargetAction
         text: qsTr("Load Target")
-        onTriggered: _myBodySectionPersonalizing.loadTargets()
+        onTriggered: myBodySectionPersonalizing.loadTargets()
     }
 
-    Action {
-        id: showtablesourcetargetDim
-        text: qsTr("Target Dimension value")
-        onTriggered: {
-            _persoSourceTargetDialog.showtarget=true
-            _persoSourceTargetDialog.show()
-            _persoSourceTargetDialog.width= 850
-        }
-    }
-    Action {
-        id: savetargetAction
-        text: qsTr("Save Target")
-        onTriggered: _myBodySectionPersonalizing.saveTargets()
-    }
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
         setCurrentWindowSizeFixed()

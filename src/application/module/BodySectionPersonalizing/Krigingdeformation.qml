@@ -14,53 +14,14 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-    property bool optionScaleSkeleton
-
     property BodySectionPersonalizing _myBodySectionPersonalizing
 
-    onOptionScaleSkeletonChanged: {
-        heightControlPointText.enabled = optionScaleSkeleton
-        heightControlPointCombo.enabled = optionScaleSkeleton
-    }
 
     ColumnLayout
     {
         anchors.fill: parent
         anchors.margins : itemMargin
 
-        CheckBox {
-            id: optionShowTargetControlPointCheck
-            Layout.fillWidth : true
-            text: qsTr("Show target control points")
-            onClicked: _myBodySectionPersonalizing.optionShowTargetControlPoint=checked
-            Component.onCompleted: checked = false
-        }
-        RowLayout {
-            id: rowheightControlPoint
-            Label {
-                id: heightControlPointText
-                //enabled: _myBodySectionPersonalizing.optionScaleSkeleton
-                Layout.fillWidth : true
-                text: "Set of control points"
-                horizontalAlignment: TextInput.AlignHCenter
-                Component.onCompleted: enabled = optionScaleSkeleton
-            }
-            ComboBox {
-                id: heightControlPointCombo
-                //enabled: _myBodySectionPersonalizing.optionScaleSkeleton
-                Layout.fillWidth : true
-                model: _myBodySectionPersonalizing.hbmcontrolpoints
-                Connections {
-                    target: _myBodySectionPersonalizing
-                    onHeightcontrolPointsChanged: heightControlPointCombo.currentIndex = heightControlPointCombo.find(_myBodySectionPersonalizing.heightControlPoints)
-                }
-                onCurrentIndexChanged: {
-                    if (heightControlPointCombo.currentIndex>0)
-                        _myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
-                }
-                Component.onCompleted: enabled = optionScaleSkeleton
-            }
-        }
 
         Button
         {
@@ -88,7 +49,7 @@ ModuleToolWindow
             anchors.left: parent.left
             anchors.right: parent.right
             iconSource: "qrc:///icon/arrow-right.png"
-            text: "Apply Kriging"
+            text: "Go to Kriging Module"
             onClicked: krigingAction.trigger();
 
         }
