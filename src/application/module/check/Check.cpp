@@ -442,7 +442,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         //
         out << "fixedBone (" << targetList.fixedBone.size() << ") ";
         for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
-            out << " - " << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << ")";
+            out << " - " << QString::fromStdString(target.name());
         out << "] [";
         //
         out << "landmark (" << targetList.landmark.size() << ") ";
