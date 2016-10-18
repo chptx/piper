@@ -129,5 +129,21 @@ VId HumanBodyModel::findBoneNodes(bool skip1D, bool skip2D, bool skip3D)
 	return ret;
 }
 
+    void HumanBodyModel::exportModelCustom(std::string directory, std::vector<std::string> const& msg, FEModel fem, Metadata met)
+    {
+       
+        fem.restoreFrame();
+       
+        // apply scaling to parameter 
+        fem.updateFEModelParameters(met.hbmParameters());
+       
+        fem.update(met, directory, msg);
+       
+        fem.normalizedFrame(met.lengthUnit());
+       
+        // restore scaling to parameter 
+        fem.restoreFEModelParameters(met.hbmParameters());
+        
+    }
 }
 }

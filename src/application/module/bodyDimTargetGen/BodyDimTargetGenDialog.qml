@@ -69,7 +69,7 @@ Dialog {
             widget+='        RadioButton {id: subjectBtn'+String(index)+'\n';
             widget+='           text: "'+name+'"\n';
             widget+='           exclusiveGroup: radioGroup \n';
-            if(index==0){
+            if(index === 0){
                 widget+='           checked:true\n';
             }
             widget+='           onClicked:{\n';
@@ -101,7 +101,7 @@ Dialog {
 
             for(var j=0;j<equationsName.length;j++){
                 for(var i=0;i<variablesName.length;i++){
-                    if(myBodyDimTargetGen.equationHasVariable(name,equationsName[j],variablesName[i]) && myBodyDimTargetGen.equationNBVariables(name,equationsName[j])==1) {
+                    if(myBodyDimTargetGen.equationHasVariable(name,equationsName[j],variablesName[i]) && myBodyDimTargetGen.equationNBVariables(name,equationsName[j]) === 1) {
                         var range = myBodyDimTargetGen.variableRange(name,equationsName[j],variablesName[i]);
                         widget+='               varSlider'+String(i)+'.value='+String((range[1]+range[0])/2)+'\n';
                         widget+='               varSlider'+String(i)+'.minimumValue='+String(range[0])+'\n';
@@ -123,7 +123,7 @@ Dialog {
             widget+='       RowLayout{\n';
             widget+='           id:varLayout'+String(index)+'\n';
             widget+='           GroupBox{ title:" "\n id:varBox'+String(index)+'\n';
-            if(index==0){
+            if(index === 0){
                 widget+='           enabled:true\n';
             }
             else
@@ -142,7 +142,7 @@ Dialog {
             var equationsName = myBodyDimTargetGen.equationsName(myBodyDimTargetGen.SubjectsName()[0]);
             var unitLabel;
             for(var j=0;j<equationsName.length;j++){
-                if(myBodyDimTargetGen.equationHasVariable(myBodyDimTargetGen.SubjectsName()[0],equationsName[j],variablesName[index]) && myBodyDimTargetGen.equationNBVariables(myBodyDimTargetGen.SubjectsName()[0],equationsName[j])==1) {
+                if(myBodyDimTargetGen.equationHasVariable(myBodyDimTargetGen.SubjectsName()[0],equationsName[j],variablesName[index]) && myBodyDimTargetGen.equationNBVariables(myBodyDimTargetGen.SubjectsName()[0],equationsName[j]) === 1) {
                     var range = myBodyDimTargetGen.variableRange(myBodyDimTargetGen.SubjectsName()[0],equationsName[j],variablesName[index]);
                     widget+='                       value:'+String((range[1]+range[0])/2)+'\n';
                     widget+='                       minimumValue:'+String(range[0])+'\n';
@@ -182,12 +182,12 @@ Dialog {
             widget+='                   }\n';								
             widget+='               }\n';
             widget+='               RadioButton {id: varBtn'+String(index)+'; text: ""; exclusiveGroup: activeVariable ;\n';
-            if(index==0){
+            if(index === 0){
                 widget+='                   checked:true\n';
             }
             widget+='                   onClicked:{\n';
             for(var i=0 ; i<variablesName.length;i++){
-                if(i!=index)
+                if(i !== index)
                     widget+='                       varBox'+String(i)+'.enabled=false\n';
                 else
                     widget+='                       varBox'+String(i)+'.enabled=true\n';
@@ -304,7 +304,7 @@ Dialog {
                     widget+='           if(varBox'+String(i)+'.enabled){\n';
             
                     for(var k=0;k<equationsName.length;k++){
-                        if(myBodyDimTargetGen.equationHasVariable(subjectsName[j],equationsName[k],variablesName[i]) && myBodyDimTargetGen.equationNBVariables(subjectsName[j],equationsName[k])==1) {
+                        if(myBodyDimTargetGen.equationHasVariable(subjectsName[j],equationsName[k],variablesName[i]) && myBodyDimTargetGen.equationNBVariables(subjectsName[j],equationsName[k]) === 1) {
                             widget+='               equation = "'+equationsName[k]+'";\n';
                             widget+='               valuesName = ["'+variablesName[i]+'"];\n';
                             widget+='               values = [varSlider'+String(i)+'.value];\n';

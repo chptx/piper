@@ -43,12 +43,14 @@ set(QML_FILES
 set(DATA_CSV_FILES
     data/class.csv
     data/entity_mycf_doNotEdit.csv
+    data/entity_user.csv
     data/synonym.csv
     data/landmark.csv
     data/regions.csv
-    data/regional_part.csv
+    data/entity_partOf_region.csv
     data/frames.csv
     data/joint_extra_info.csv
+    data/skin.csv
 )
 
 set(QRC_FILES
@@ -112,7 +114,6 @@ install(FILES ${ANATOMYDB_FILE} DESTINATION bin)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.anatomyDB python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
-
     find_path(PYTHON_NUMPY_INCLUDE_PATH "numpy/numpyconfig.h" "${PYTHON_INCLUDE_PATH}" "${PYTHON_INCLUDE_PATH}/../Lib/site-packages/numpy/core/include" "/opt/local/Library/Frameworks/Python.framework/Versions/2.7/lib/python2.7/site-packages/numpy/core/include")
     if (DEFINED PYTHON_NUMPY_INCLUDE_PATH)
         message(STATUS "Found numpy headers in ${PYTHON_NUMPY_INCLUDE_PATH}")
@@ -138,7 +139,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
 endif()
 
 find_package(Octave)
-if(SWIG_FOUND AND OCTAVE_FOUND)
+if(FALSE AND SWIG_FOUND AND OCTAVE_FOUND)
     message(STATUS "Add anatomyDB octave package generation using SWIG")
     include_directories(${OCTAVE_INCLUDE_DIRS})
     include_directories("${OCTAVE_INCLUDE_DIRS}/../")
@@ -156,7 +157,6 @@ if(SWIG_FOUND AND OCTAVE_FOUND)
         set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
         set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
     endif()
-
 endif()
 
 add_subdirectory(test)

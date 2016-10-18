@@ -4,6 +4,7 @@
 #include "hbm/types.h"
 
 #include <array>
+#include <list>
 #include <boost/container/vector.hpp>
 #include <vtkOBBTree.h>
 #include <memory>
@@ -65,11 +66,11 @@ namespace piper {
             /// </summary>
             /// <param name="fem">The fem from which to extract all required data.</param>
             virtual void processBaselineMesh(hbm::FEModel& fem) {};
-            virtual void setEntityToProcess(std::string entityName) {
-                entityToProcess = entityName;
+            virtual void setEntitiesToProcess(std::list<std::string> entityNames) {
+                entitiesToProcess = entityNames;
             };
-            virtual std::string getEntityToProcess() {
-                return entityToProcess;
+            virtual std::list<std::string> getEntitiesToProcess() {
+                return entitiesToProcess;
             };
             virtual void computeQuality()=0;
             virtual void writeQualityResults(std::string const& filename)=0;
@@ -135,7 +136,7 @@ namespace piper {
             DIM m_dim;
             hbm::FEModel* m_fem; // the current mesh
             std::set<QualityMetrics> m_validmetrics;
-            std::string entityToProcess; // name of the entity to process if only one should be processed
+            std::list<std::string> entitiesToProcess; // names of entities to process if only some should be processed
             bool qualityCompareToBaseline = false; // whether quality should be computed relative to the baseline model or absolute
 
             bool isValidMetrics(QualityMetrics const& metric) const;

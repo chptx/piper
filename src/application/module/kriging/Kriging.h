@@ -7,7 +7,7 @@
 #include "common/VtkDisplay.h"
 #include "common/VtkDisplayHighlighters.h"
 
-#define SPHERE_SIZE 4
+#define SPHERE_SIZE_CP 10
 
 namespace piper {
 namespace kriging {
@@ -102,8 +102,6 @@ namespace kriging {
     class Kriging : public QObject
     {
         Q_OBJECT
-            Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
-
             Q_PROPERTY(QString currentControlPoints READ currentControlPoints NOTIFY currentControlPointsSourceChanged)
             Q_PROPERTY(QStringList availableControlPoints READ availableControlPoints NOTIFY availableControlPointsChanged)
             Q_PROPERTY(ModelTableSimple* controlPointsSource READ controlPointsSource NOTIFY controlPointsSourceChanged)
@@ -149,11 +147,12 @@ namespace kriging {
         Q_INVOKABLE void setAssoSourceTarget(QString const& target, QString const& source);
         Q_INVOKABLE void removeAssoSourceTarget(QString const& target);
 
-        Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
-        Q_INVOKABLE void InitModuleData();
-        void updateDisplay();
+        //Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
+        Q_INVOKABLE void InitModuleData(QString const& initdata = "none");
+        Q_INVOKABLE void generateTargetPoints(QUrl  scriptpath);
+        void doGenerateTargetPoints(std::string const& scriptpath);
 
-        void setOptionVisualizationOn(const QVariant &value);
+        void updateDisplay();
 
 
         void doLoadCtrlPtSrc(std::string const& filename, std::string const& name);
@@ -162,9 +161,6 @@ namespace kriging {
 
 
     public slots:
-        bool optionVisualizationOn() const;
-
-
         void updateDisplayControlPointsSource();
         void updateDisplayCurrentControlPointsSource();
         void updateDisplayTargetPoints();
@@ -172,10 +168,7 @@ namespace kriging {
         void updateTargets();
 
     signals:
-        void modelChanged();
         void deformed();
-
-        void optionVisualizationOnChanged();
 
         void availableControlPointsChanged();
         void controlPointsSourceChanged();
@@ -190,8 +183,6 @@ namespace kriging {
     private:
         piper::hbm::Nodes m_nodes;
         
-        bool visualizationOn;
-
         ModelTableSimple* model_controlPointsSource;
         std::map<std::string, int> m_controlPointsSource;
         std::string m_currentControlPointSource;
@@ -204,13 +195,9 @@ namespace kriging {
         
         boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_previewmodels;
 
-
-        VtkDisplayHighlighters drawer;
-        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsSource;
-        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnTargetPoints;
-        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnAssoSourceTarget;
-
-        void deleteModuleActors();
+        boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_ControlPointsMesh;
+        boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_TargetPointsMesh;
+        boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_TargetAssoMesh;
 
         void checkControlsourcePoints();
         void checkTargetPoints();
@@ -219,7 +206,8 @@ namespace kriging {
         void doGeneratePreview();
         void doKrige();
         void initModuleGUI();
-        void doInitModuleData();
+        void doInitModuleData(std::string const& initdate="none");
+        void doSetResultinHistory(std::string const& historyName);
     };
 
 

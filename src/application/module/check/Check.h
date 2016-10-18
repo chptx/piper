@@ -24,13 +24,14 @@ public slots:
     void exportLandmarks(QUrl filename);
     void setDirty() {m_isDirty=true;}
     void highlight(QString word);
-//    void executeOctaveScript();
-//    void doExecuteOctaveScript();
 
 signals:
     void infoChanged();
 
 private:
+
+    void doCheck(bool anatomicalFrameOption, bool verbose);
+
     QString m_rawInfo;
     QString m_info;
     QString m_searchedWord;

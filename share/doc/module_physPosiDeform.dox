@@ -1,19 +1,22 @@
 /*! \page modulePhysPosiDeform Physics-based Positioning Deformation Module
 
-This module implements a lightweight physics simulation dedicated to model deformation. Compared to the \ref modulePhysPosiInter much more degrees of freedom are added to simulate the soft tissue so as to get a high quality deformation of the model. As a consequence the simulation runs slower.
+This module implements a lightweight physics simulation dedicated to model deformation. Compared to the \ref modulePhysPosiInter much more degrees of freedom are added to simulate the soft tissue so as to get a high quality deformation of the model. As a consequence the simulation runs slower and is not interactive.
 
-\section secModulePhysPosiDeform3dView 3D View
-
-This module share its display with the Interactive Positioning module, please refer to this module \ref secModulePhysPosiInter3dView documentation for more information.
-When the <em>Compute all nodes</em> is activated, white dots are displayed to represent the model nodes.
-
-\section secPhysPosiDeformControl Deformation
-
-The positioning process can be started, stopped and reset. Once the simulation has reached the desired position, the new model nodes can then be computed and the human body model updated with these new positions.
-\image html modulePhysPosi_simulationController02.png
+- \b Parameters: voxelSize, affine density (voxelCoarsening is 1)
+- \b Metadata: same as \ref modulePhysPosiInter
+- <b>Target Input</b>: any user defined target (fixed bone, joint, frame to frame, landmark) can be loaded, however the standard workflow is to load bones inertia position created in the \ref modulePhysPosiInter.
+- <b>Target Output</b>: None
+- <b>Output</b>: updated model nodes
 
 \section secModulePhysPosiDeformParam Parameters
-- <b>voxel size</b>: the grid is the support for the computation of the weights used to deform the whole HBM volume. This value can be decreased if you encounter <em>aliasing</em> issue.
-- <b>affine density</b>: increase this value to get a better quality deformation.
+- <b>voxel size</b>: decrease this value to have more precise deformation field, increase it to have faster loading time
+- <b>affine density</b>: increase this value to get a better quality deformation, decrease it to have faster loading and faster simulation
+
+\section secModulePhysPosiDeformGUI User interface
+
+This module UI share is similar to the \ref modulePhysPosiInter UI, with less components since it does not provide user interaction with the model.
+
+\image html modulePhysPosiDeform_overview.png "3D view, model nodes are computed"
+\image latex modulePhysPosiDeform_overview.png "3D view, model nodes are computed" width=0.5\textwidth
 
 */

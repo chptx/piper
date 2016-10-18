@@ -37,6 +37,13 @@ def processQuery(query):
     answer = json.loads(urllib2.urlopen(request).read())
     return answerToList(answer)
 
+def search(arg):
+    return processQuery(
+    """
+    select distinct ?s ?o
+    where {{
+    FILTER (contains(str(?s), '{0}')) }}""".format(arg) )
+
 def searchAnatomicalEntity(arg):
     return processQuery(
     """

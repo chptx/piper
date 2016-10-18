@@ -502,7 +502,10 @@ bool Metadata::addHbmparameter(HbmParameter const& parameter) {
     return ret.second;
 	}
 	
-
+void Metadata::removeEntity(std::string entityName)
+{
+    m_entities.erase(entityName);
+}
 
 void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){
 

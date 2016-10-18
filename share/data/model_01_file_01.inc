@@ -70,7 +70,7 @@ END_PART
 FRAME /    60010       0       1
 NAMEframe by three nodes                                          
          6000011 6000013 6000014
-FRAME /  1992101       0       1
+FRAME /  1992101       0       3
 NAMEframe by three nodes                                          
          7048467 7048788 7048466
 FRAME /  1992102       0       0

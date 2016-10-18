@@ -48,9 +48,9 @@ public:
 	void setType(const std::string& type);
 
 	/// set the entity 2 of the contact and id of group of nodes involed in contact
-    void setEntity2(std::string const& name, const Id& id);
+    void setEntity2(std::string const& name, const Id& id=hbm::ID_UNDEFINED);
 	/// set the entity 1 of the contact and id of group of nodes involed in contact
-    void setEntity1(std::string const& name, const Id& id);
+    void setEntity1(std::string const& name, const Id& id=hbm::ID_UNDEFINED);
 
     std::string const& entity2() const {return m_entity2;}
     std::string const& entity1() const {return m_entity1;}

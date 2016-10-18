@@ -1,0 +1,47 @@
+v1.4 (10/06/2016)
+- adding the endplates up and down of each vertebra of reference model (+ adding transformation of it in TransformationParameters.m)
+- adding the acetabula surface of reference model (+ adding transformation of it in TransformationParameters.m)
+- adding ventral and dorsal landmarks in the .pp files for each vertebra of reference model
+- adding sacrum .pp file with ventral and dorsal landmarks of reference model (+ adding transformation of it in TransformationParameters.m)
+- adding hips .pp file with ASIS and PSIS landmarks of reference model (+ adding transformation of it in TransformationParameters.m)
+- adding output PositioningLandmarks.csv file
+
+
+v1.5 (24/06/2016)
+- adding the 'body' objects (see readme for description) allowing much more clarity and automation for the scripts
+- the scripts allow now more freedom for the user by implementing two major files :
+	Master files (see readme for description) with all the spine info in it
+	TransformationParameters file (see readme for description) with all the datas for posture regression
+- Major script added : InitialPosition_spineOnly.m (see readme for description) allowing the positioning of a random spine
+to a known posture (described by a spline)
+- Minor improvements in several function
+- Modification of the function stand2*.m, now regrouped in one function spineTransfo.m allowing regression from every posture to every posture
+- Modification of the TransformationParameters.m script so that it can work with the new 'body' objects
+- Improvement of the reference model 'standing erect'
+
+
+v1.6 (08/07/2016)
+- Bug correction regarding the landmarks files
+- Adding functions for axial rotation and lateral flexion based on literature
+- Adding an output file describing the local coordinate system of each vertebra
+- The initial positioning is now made so that the pelvis stay in the same position through the transformation
+
+v1.7 (25/07/2016)
+- Minor Bug fixing
+- Adding a function for best spine regarding a given orientaion of the head
+- Adding lighter scripts for Octave (to make them quicker)
+
+v1.8 (03/08/2016)
+- Removal of the pelvisHeadIK function from the main scripts (still usable and located in Scripts_release folder)
+- Adding a spline direct kinematic lateral flexion function (splineLatFlex.m)
+- Modified the comments to be a bit clearer/in agreement with the scripts' modifications
+- Modified a few functions' name to be clearer
+- Modified the way to obtain the spline's transformation parameters (readTransfoParamxls.m). The TransformationParameters.xlsx file is now the parameters of the splines corresponding to each posture.
+- Added support of Octave in fitSpline.m for quicker calculation (albeit less precise...)
+- Better management of the spline's length
+- Adding output file of sampled points of the spine's spline
+- Adding sample functions to resample the splines (used for implementing lateral flexion and the writing of the spine's curve to a file)
+
+v1.8.1 (24/08/2016)
+- Fixed a bug in splineLatFlex.m function
+- Implemented the execution of a python script used for PIPER loose integration to write an xml file of the Coordinate Systems

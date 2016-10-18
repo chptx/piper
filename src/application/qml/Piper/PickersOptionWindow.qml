@@ -1,6 +1,8 @@
 import QtQuick 2.0
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.0
+import QtQuick.Dialogs 1.1
+import QtQml 2.2
 
 ModuleToolWindow
 {
@@ -102,7 +104,7 @@ ModuleToolWindow
                         Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                         Layout.row: 1
                         Layout.column: 1
-                        iconSource: "qrc:///module/metaEditor/icon/picker-entity.png"
+                        iconSource: "qrc:///icon/picker-entity.png"
                         tooltip: "Entity Picker"
                         checkable: true
                         onClicked:
@@ -123,7 +125,7 @@ ModuleToolWindow
                         Layout.column : 2
                         tooltip: "Node Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/picker-node.png"
+                        iconSource: "qrc:///icon/picker-node.png"
                         onClicked:
                         {
                             if (checked)
@@ -142,7 +144,7 @@ ModuleToolWindow
                         Layout.column : 3
                         tooltip: "Element Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/picker-element.png"
+                        iconSource: "qrc:///icon/picker-element.png"
                         onClicked:
                         {
                             if (checked)
@@ -159,7 +161,7 @@ ModuleToolWindow
                         Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                         Layout.row: 1
                         Layout.column : 4
-                        iconSource: "qrc:///module/metaEditor/icon/picker-landmark.png"
+                        iconSource: "qrc:///icon/picker-landmark.png"
                         tooltip : "Landmark picker"
                         checkable : true
                         onClicked :
@@ -178,7 +180,7 @@ ModuleToolWindow
                         Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                         Layout.row: 1
                         Layout.column: 5
-                        iconSource: "qrc:///module/metaEditor/icon/picker-entity.png"
+                        iconSource: "qrc:///icon/picker-frame.png"
                         tooltip: "Frame Picker"
                         checkable: true
                         onClicked:
@@ -199,7 +201,7 @@ ModuleToolWindow
                         Layout.column : 3
                         tooltip: "Rubberband Element Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                        iconSource: "qrc:///icon/rubberband-element.png"
                         onClicked:
                         {
                             if (checked)
@@ -218,7 +220,7 @@ ModuleToolWindow
                         Layout.column : 2
                         tooltip: "Box Node Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                        iconSource: "qrc:///icon/box-node.png"
                         onClicked:
                         {
                             if (checked)
@@ -238,7 +240,7 @@ ModuleToolWindow
                         Layout.column : 3
                         tooltip: "Box Element Picker"
                         checkable: true
-                        iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                        iconSource: "qrc:///icon/box-element.png"
                         onClicked:
                         {
                             if (checked)
@@ -403,6 +405,7 @@ ModuleToolWindow
                                 text: "  Select inside of selected box  "
                                 onClicked:
                                 {
+                                    exportSelect.visible= true
                                     if (contextVtkDisplay.SelectBySelectedBox(false)) // is false in case the box is no longer valid
                                         contextVtkDisplay.Render()
                                     else
@@ -417,6 +420,7 @@ ModuleToolWindow
                                 text: "Deselect inside of selected box"
                                 onClicked:
                                 {
+                                    exportSelect.visible= false
                                     if (contextVtkDisplay.SelectBySelectedBox(true))
                                         contextVtkDisplay.Render()
                                     else
@@ -426,6 +430,14 @@ ModuleToolWindow
                                     }
                                 }
                             }
+                            Button
+                            {
+                                id: exportSelect
+                                text: "  Export selection  "
+                                visible: false
+                                onClicked: fileDialog.open()
+                            }
+                            
                         }
                     }
                 }
@@ -463,6 +475,23 @@ ModuleToolWindow
             }
         }
     }
+    
+    FileDialog 
+    {
+        id: fileDialog
+        title: "Please choose a file"
+        folder: shortcuts.home
+        onAccepted: {
+            console.log("You chose: " + fileDialog.fileUrls)
+            if(openUrlExternally(fileDialog.fileUrls)== false){
+            //TODO
+            }
+                
+        }
+        onRejected: {
+            console.log("Canceled")
+        }
+    }  
     Component.onCompleted:
     {
         adjustWindowSizeToContent(20, 20)

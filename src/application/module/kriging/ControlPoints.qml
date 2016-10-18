@@ -4,6 +4,9 @@ import QtQuick 2.3
 import QtQuick.Window 2.2
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
+
+import Qt.labs.folderlistmodel 2.1
+
 import Piper 1.0
 import piper.Kriging 1.0
 
@@ -17,6 +20,9 @@ ModuleToolWindow
     property Kriging _kriging
     property int sizeWidth
     property alias tableHeight: controlpoints.tableHeight
+
+    property var rootPath: ""
+
 
     ColumnLayout
     {
@@ -49,6 +55,41 @@ ModuleToolWindow
             }
         }
 
+        GroupBox {
+            id: octaveTargetpoints
+            anchors.margins: itemMargin
+            Layout.fillWidth: true
+            title: qsTr("Octave Target Points")
+            ColumnLayout
+            {
+                anchors.fill: parent
+//                anchors.margins : itemMargin
+                OctaveScriptChooser {
+                    id: myOctaveScriptChooser
+                    Layout.fillWidth : true
+                    folderUrl: rootPath+"/../share/kriging/"
+                }
+
+                Button
+                {
+                    id: buttonGenerateTargetPoints
+                    anchors.margins : itemMargin
+                    Layout.fillWidth : true
+                    tooltip: qsTr("Generate target points from with Octave script")
+                    action: generateTargetPoints
+
+                }
+                Connections {
+                    target: _kriging
+                    onCurrentControlPointsSourceChanged: {
+                        console.log("_kriging.currentControlPoints " + _kriging.currentControlPoints)
+                        octaveTargetpoints.enabled = (_kriging.currentControlPoints !== "")
+                        if (_kriging.currentControlPoints !== "")
+                            myOctaveScriptChooser.currentIndex = 0;
+                    }
+                }
+            }
+        }
 
     }
 
@@ -66,9 +107,17 @@ ModuleToolWindow
         onTriggered : importControlPointsDialog.open()
     }
 
+    Action{
+        id: generateTargetPoints
+        text: qsTr("Generate Target Points")
+        onTriggered : _kriging.generateTargetPoints( myOctaveScriptChooser.filePath)
+    }
+
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
         importControlPointsDialog._kriging = _kriging
+
+        rootPath = "file:/"+context.applicationDirPath
     }
 }
 

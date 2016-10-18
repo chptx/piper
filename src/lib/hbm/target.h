@@ -155,7 +155,13 @@ public:
     /// @return a string representation of the target type
     static std::string type() {return "Landmark";}
 
-    ValueType const& value() const {return m_value;}
+///iitd
+//    Coord const& value() const {return m_value;}
+//    void setValue(Coord const& value) {m_value=value;}
+//	Coord getCoord() { return m_value; }
+///iitd
+
+	ValueType const& value() const {return m_value;}
     void setValue(ValueType const& value);
 
     MaskType mask() const;
@@ -373,6 +379,9 @@ public:
     void add(ScalingParameterTarget const& t) {scalingparameter.push_back(t);}
     void add(AnthropometricBodySectiontarget const& t) { anthropometricBodySection.push_back(t); }
     void add(ControlPoint const& t) { controlPoint.push_back(t); }
+    void add(AgeTarget const& t) { age.push_back(t); }
+    void add(WeightTarget const& t) { weight.push_back(t); }
+    void add(HeightTarget const& t) { height.push_back(t); }
 
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;

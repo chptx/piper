@@ -165,7 +165,7 @@ namespace piper {
         // initialize mapper for point highlighting
         vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
         sphereSource->SetCenter(0, 0, 0);
-        sphereSource->SetRadius(POINTHIGHLIGHT_DEF_RADIUS);
+        sphereSource->SetRadius(radius);
         vtkSmartPointer<vtkGlyph3DMapper> pointHighlight = vtkSmartPointer<vtkGlyph3DMapper>::New();
         pointHighlight->OrientOff();
 

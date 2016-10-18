@@ -39,36 +39,19 @@ ModuleToolWindow
         {
 		    id: rectSurfDmgDet
             Layout.fillWidth: true
+            Layout.fillHeight: true
             title: "Crease detection options"
 
             ColumnLayout
             {
                 id: creaseDetOptions
-                anchors.left : parent.left
-                anchors.leftMargin : 10
-                anchors.rightMargin : 10
-                anchors.right : parent.right
-                Layout.fillWidth: true
+                anchors.fill : parent
+                anchors.margins : 10
                 EntityTreeBrowser
                 {
                     id: entityBrowser
-                    selectMode:SelectionMode.SingleSelection 
                     defaultEntity: "Skin"
-                    treeViewTitle: "Choose entity to process"
-                    Connections{
-                        target: entityBrowser.treeView.selection
-                        onCurrentChanged : 
-                        {
-                            var validEntity = current
-                            var list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
-                            while (list.length > 0) // if it is not a leaf, get the first leaf child - only that can be a single valid entity
-                            {
-                                validEntity = list[0]
-                                list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
-                            }
-                            myMeshoptimizingSurfSmooth.entityToProcess = entityBrowser.treeView.selection.model.data(validEntity);
-                        }
-                    }
+                    treeViewTitle: "Choose entities to process"
                 }
                 LabeledSlider
                 {
@@ -201,7 +184,11 @@ ModuleToolWindow
         id: computeQualityAction
         text: qsTr("Compute Quality")
         shortcut: StandardKey.Refresh
-        onTriggered: myMeshoptimizingSurfSmooth.computeQuality()
+        onTriggered: 
+        {
+            myMeshoptimizingSurfSmooth.setEntitiesToProcess(entityBrowser.itemSelected)
+            myMeshoptimizingSurfSmooth.computeQuality()
+        }
     }
 }
 

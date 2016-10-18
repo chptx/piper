@@ -3075,13 +3075,19 @@ void ModelDisplayGLWidget::repositioning(){
 				//Knee Left
 				m_meta.setids.clear();
 
-				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
+				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
                     pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle ;
 #ifdef TIMING_ANALYSIS
 					high_resolution_clock::time_point t1 = high_resolution_clock::now();
 #endif
+					main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 
-					main_repo.Left_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+//					main_repo.srrrLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+//					main_repo.srrfootLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+//					main_repo.srrankle2calfLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+//					main_repo.srrkneeLeft_Leg_Repositioning(flexion_angle, fem1, m_meta);
+
+					
 #ifdef TIMING_ANALYSIS
 					high_resolution_clock::time_point t2 = high_resolution_clock::now();
 					auto duration = duration_cast<microseconds>( t2 - t1 ).count();
@@ -3093,8 +3099,10 @@ void ModelDisplayGLWidget::repositioning(){
 #ifdef TIMING_ANALYSIS
              t1 = high_resolution_clock::now();
 #endif
+			 main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 
-					main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
+//					main_repo.srrrDelaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
+//			 main_repo.srrrfootDelaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 #ifdef TIMING_ANALYSIS
 					t2 = high_resolution_clock::now();
                duration = duration_cast<microseconds>( t2 - t1 ).count();
@@ -3594,7 +3602,7 @@ void ModelDisplayGLWidget::repositioning(){
 		//Knee Left
 		m_meta.setids.clear();
 
-		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
+		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
 			Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
 
 			main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
@@ -3674,6 +3682,261 @@ void ModelDisplayGLWidget::repositioning(){
 	}
 	case 5:{
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		//Right_Foot
+		//right_flesh_leg
+		std::ofstream logger("twist_elbow.txt");
+		double angle = flexion_angle;
+
+		std::set<hbm::Id> skin;
+		skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_neck_2d");
+		logger << "radius " << skin.size() << std::endl;
+
+		std::set<hbm::Id> oct;
+		oct = c_interface.getGenericMetadataNodeids(fem1, m_meta, "oct_3d");
+		logger << "radius " << oct.size() << std::endl;
+
+		std::set<hbm::Id> c1;
+		c1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c1_3d");
+		logger << "radius " << c1.size() << std::endl;
+
+		std::set<hbm::Id> c2;
+		c2 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c2_3d");
+		logger << "radius " << c2.size() << std::endl;
+
+		std::set<hbm::Id> c3;
+		c3 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c3_3d");
+		logger << "radius " << c3.size() << std::endl;
+
+		std::set<hbm::Id> c4;
+		c4 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c4_3d");
+		logger << "radius " << c4.size() << std::endl;
+
+		std::set<hbm::Id> c5;
+		c5 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c5_3d");
+		logger << "radius " << c5.size() << std::endl;
+
+		std::set<hbm::Id> c6;
+		c6 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c6_3d");
+		logger << "radius " << c6.size() << std::endl;
+
+		std::set<hbm::Id> c7;
+		c7 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c7_3d");
+		logger << "radius " << c7.size() << std::endl;
+
+		std::set<hbm::Id> t1;
+		t1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "t1_3d");
+		logger << "radius " << t1.size() << std::endl;
+
+		std::set<hbm::Id> head;
+		head = c_interface.getGenericMetadataNodeids(fem1, m_meta, "full_head_3d_2d");
+		logger << "head " << head.size() << std::endl;
+
+		std::set<hbm::Id> neck_fleshID;
+		neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
+		logger << "neck " << neck_fleshID.size() << std::endl;
+
+		head.insert(neck_fleshID.begin(), neck_fleshID.end());
+		logger << "head new" << head.size() << std::endl;
+
+
+		vector<NodePtr> octn;
+		vector<NodePtr> c1n;
+		vector<NodePtr> c2n;
+		vector<NodePtr> c3n;
+		vector<NodePtr> c4n;
+		vector<NodePtr> c5n;
+		vector<NodePtr> c6n;
+		vector<NodePtr> c7n;
+		vector<NodePtr> t1n;
+
+
+		vector<NodePtr > cstore;
+		// contains centroids of vertebrae
+		vector<NodePtr > neck_flesh;
+		vector<vector<NodePtr> > all_nodes;
+		// all vertebrae nodes
+		vector<NodePtr > cubicPart;
+
+		for (auto it = c1.begin(); it != c1.end(); it++)
+		{
+			c1n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c1n);
+//		cstore.push_back(main_repo.cent(c1n));
+//		std::cout << std::endl << "x: " << c1node->getCoordX() << "  y:" << c1node->getCoordY() << "  z:" << c1node->getCoordZ() << std::endl;
+
+
+
+		for (auto it = c2.begin(); it != c2.end(); it++)
+		{
+			c2n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c2n);
+/*		SId c2_cent = conthbmint.getLandmarkNodeids(fem1,m_meta,"c2_cent");
+		NodePtr c2node;
+		for (auto it = c2_cent.begin(); it != c2_cent.end(); it++)
+		{
+			c2node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c2node);
+		std::cout << std::endl << "x: " << c2node->getCoordX() << "  y:" << c2node->getCoordY() << "  z:" << c2node->getCoordZ() << std::endl;
+		*/
+		
+		
+		for (auto it = c3.begin(); it != c3.end(); it++)
+		{
+			c3n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c3n);
+/*		SId c3_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c3_cent");
+		NodePtr c3node;
+		for (auto it = c3_cent.begin(); it != c3_cent.end(); it++)
+		{
+			c3node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c3node);
+		std::cout << std::endl << "x: " << c3node->getCoordX() << "  y:" << c3node->getCoordY() << "  z:" << c3node->getCoordZ() << std::endl;
+		*/
+
+
+		for (auto it = c4.begin(); it != c4.end(); it++)
+		{
+			c4n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c4n);
+/*		SId c4_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c4_cent");
+		NodePtr c4node;
+		for (auto it = c4_cent.begin(); it != c4_cent.end(); it++)
+		{
+			c4node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c4node);
+		std::cout << std::endl << "x: " << c4node->getCoordX() << "  y:" << c4node->getCoordY() << "  z:" << c4node->getCoordZ() << std::endl;
+*/
+		for (auto it = c5.begin(); it != c5.end(); it++)
+		{
+			c5n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c5n);
+/*		SId c5_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c5_cent");
+		NodePtr c5node;
+		for (auto it = c5_cent.begin(); it != c5_cent.end(); it++)
+		{
+			c5node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c5node);
+		std::cout << std::endl << "x: " << c5node->getCoordX() << "  y:" << c5node->getCoordY() << "  z:" << c5node->getCoordZ() << std::endl;
+*/
+		for (auto it = c6.begin(); it != c6.end(); it++)
+		{
+			c6n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c6n);
+/*		SId c6_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c6_cent");
+		NodePtr c6node;
+		for (auto it = c6_cent.begin(); it != c6_cent.end(); it++)
+		{
+			c6node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c6node);
+		std::cout << std::endl << "x: " << c6node->getCoordX() << "  y:" << c6node->getCoordY() << "  z:" << c6node->getCoordZ() << std::endl;
+*/
+		for (auto it = c7.begin(); it != c7.end(); it++)
+		{
+			c7n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c7n);
+/*		SId c7_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c7_cent");
+		NodePtr c7node;
+		for (auto it = c7_cent.begin(); it != c7_cent.end(); it++)
+		{
+			c7node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c7node);
+		std::cout << std::endl << "x: " << c7node->getCoordX() << "  y:" << c7node->getCoordY() << "  z:" << c7node->getCoordZ() << std::endl;
+*/
+		for (auto it = t1.begin(); it != t1.end(); it++)
+		{
+			t1n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(t1n);
+/*		SId t1_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "t1_cent");
+		NodePtr t1node;
+		for (auto it = t1_cent.begin(); it != t1_cent.end(); it++)
+		{
+			t1node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(t1node);
+		std::cout << std::endl << "x: " << t1node->getCoordX() << "  y:" << t1node->getCoordY() << "  z:" << t1node->getCoordZ() << std::endl;
+*/
+		/*				std::set<hbm::Id> neck_skinID;
+		Entity const& entity = Context::instance().project().model().metadata().entity("Skin_Thorax");
+
+		neck_skinID = repo.getnodesbypart(entity, neck_skinID, fem);
+		logger << "head " << neck_skinID.size() << std::endl;
+		*/
+		//				main_repo.neck_lateral4(angle,  skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
+
+						std::cout << "head: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						std::cout << "neck: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name << std::endl;
+
+	main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
+
+
+////						main_repo.NeckLateralContourCL(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1,  fem1, m_meta,cstore,all_nodes);
+
+
+						std::vector<hbm::Contour*> heading;
+			//			m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						heading = m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << heading.size();
+
+
+						std::vector<hbm::Contour*> necking;
+						necking = m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << std::endl << necking.size();
+//		main_repo.neck_twist(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, fem, fem1, m_meta);
+
+
+
+
+//		main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+
+		//				main_repo.neck_lateral4(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
+
+		/*
+		if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
+		pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+		}
+		else{
+		pInfo() << ERRORMSG << "missing metadata name" << endl;
+
+
+		*/
+
+
+
+
+
+
+		/*************************************Left Knee Spline**********************************************/
+		/*
 		//Left Knee
 		//		main_repo.tetgenerationop();
 		FEModel const& fem = Context::instance().project().model().fem(); //shortcut
@@ -3693,7 +3956,7 @@ void ModelDisplayGLWidget::repositioning(){
 		//Knee Left
 		m_meta.setids.clear();
 
-		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
+		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
 		pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle << endl;
 
 		main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
@@ -3718,8 +3981,8 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		
 
-
-
+		*/
+		/*************************************Left Knee Spline*********************************/
 
 
 /*		cout << "Starting Left Knee Repositioning\n";
@@ -3727,7 +3990,7 @@ void ModelDisplayGLWidget::repositioning(){
 		//Knee Left
 		m_meta.setids.clear();
 
-		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
+		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
 			Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
 
 			main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
@@ -3766,7 +4029,79 @@ void ModelDisplayGLWidget::repositioning(){
 		
 		cout << z;
 
-		m_meta.ctrl_line.printSkele();
+//		m_meta.ctrl_line.printSkele();
+
+
+		std::ofstream abc("abc.txt");
+		ContourCLbr* temp = m_meta.ctrl_line.root;
+
+		std::queue<ContourCLbr*> local;
+		local.push(m_meta.ctrl_line.root);
+
+		while (local.size() != 0){
+			ContourCLbr* temp1 = local.front();
+			std::cout << std::endl << temp1->name;
+			for (int i = 0; i < temp1->cplandmarks.size(); i++){
+				std::cout << temp1->cplandmarks.at(i) << std::endl;
+				abc << temp1->cplandmarks.at(i) << std::endl;
+				SId nx = conthbmint.getLandmarkNodeids(fem1,m_meta,temp1->cplandmarks.at(i));
+
+				
+
+				for (auto it = nx.begin(); it != nx.end(); it++)
+				{
+					NodePtr ns;
+					ns = fem1.get<Node>(*it);
+					abc << temp1->cplandmarks.at(i) << " :  " << ns->getId() << "  : " << ns->getCoordX() << "  :  " << ns->getCoordY() << std::endl;
+
+				}
+			}
+
+			abc << "circum: " <<  temp1->circumf << std::endl;
+			abc << "genericmetada(entity): " << temp1->skingenericmetadata << std::endl;
+			local.pop();
+
+			for (int i = 0; i < temp1->childrenjts.size(); i++){
+				std::cout << temp1->childrenjts.size() << std::endl;
+				std::cout << std::endl << temp1->childrenjts.at(i)->name << std::endl;
+				abc << temp1->childrenjts.size() << std::endl;
+				abc << std::endl << temp1->childrenjts.at(i)->name << std::endl;
+
+				if (!temp1->childrenjts.at(i)->special_landmark1.empty()){
+					std::cout << temp1->childrenjts.at(i)->special_landmark1 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->special_landmark2.empty()){
+					std::cout << temp1->childrenjts.at(i)->special_landmark2 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->entityjointname.empty()){
+					std::cout << temp1->childrenjts.at(i)->entityjointname << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->joint_splinep0.empty()){
+					std::cout << temp1->childrenjts.at(i)->joint_splinep0 << std::endl;
+				}
+
+				if (!temp1->childrenjts.at(i)->joint_splinep1.empty()){
+					std::cout << temp1->childrenjts.at(i)->joint_splinep1 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->joint_splinet1.empty()){
+					std::cout << temp1->childrenjts.at(i)->joint_splinet1 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->joint_splinet2.empty()){
+					std::cout << temp1->childrenjts.at(i)->joint_splinet2 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->circum.empty()){
+					std::cout << temp1->childrenjts.at(i)->circum << std::endl;
+					abc << temp1->childrenjts.at(i)->circum << std::endl;
+				}
+
+
+				//					std::cout << std::endl << temp1->childrenjts.at(i)->childbodyregion->name << std::endl;
+				local.push(temp1->childrenjts.at(i)->childbodyregion);
+				//					std::cout << temp1->childrenjts.size() << "i" << i <<std::endl;
+			}
+		}
+
+		abc << m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont.size();
 
 
 		std::ofstream display_points("disp.k");
@@ -3789,8 +4124,100 @@ void ModelDisplayGLWidget::repositioning(){
 			display_points << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
 		}
 
-//		parser.xmlparser();
+		
+		FramePtr p;
+		std::cout << fem1.getNbFrames() << std::endl;
+//		p->setId(c_point.at(5).getId());
+//		p->setOrigin(0.00);
+		std::cout << std::endl << "1";
+		SId flexa;
+		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_a");
+		Coord coord = fem1.get<Node>(*flexa.begin())->get();
+		NodePtr flexnode;
+		std::cout << std::endl << "2";
+		flexnode->setCoord(coord[0], coord[1], coord[2]);
+//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+		Id flexid = flexnode->getId();
+		p->setOrigin(flexid);
+		std::cout << std::endl << "3";
 
+		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_b");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		NodePtr flexnode2;
+		flexnode2->setCoord(coord[0], coord[1], coord[2]);
+		std::cout << std::endl << "4";
+		//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+		flexid = flexnode2->getId();
+		p->setFirstDirection(flexid);
+//		p->setSecondDirection(c_point.at(1).getId());
+
+		flexa = repo.getLandmarks(fem1, m_meta, "thighl_proximal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		std::cout << std::endl << "5";
+		NodePtr thighlp;
+		thighlp->setCoord(coord[0], coord[1], coord[2]);
+
+		flexa = repo.getLandmarks(fem1, m_meta, "thighl_distal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		NodePtr thighld;
+		thighld->setCoord(coord[0], coord[1], coord[2]);
+		std::cout << std::endl << "6";
+
+		double x1, y1, z1;
+
+		x1 = thighlp->getCoordX() - thighld->getCoordX();
+		y1 = thighlp->getCoordY() - thighld->getCoordY();
+		z1 = thighlp->getCoordZ() - thighld->getCoordZ();
+//		Id orgid = p->getOriginId();
+//		NodePtr asd = fem1.get<Node>(orgid);
+		std::cout << std::endl << "7";
+		x1 = x1 + flexnode->getCoordX();
+		y1 = y1 + flexnode->getCoordY();
+		z1 = z1 + flexnode->getCoordZ();
+
+		std::cout << std::endl << "8";
+		NodePtr dir3;
+		coord[0] = x1;
+		coord[1] = y1;
+		coord[2] = z1;
+		dir3->setCoord(coord[0],coord[1],coord[2]);
+
+		Id dir3id = dir3->getId();
+		p->setSecondDirection(dir3id);
+
+
+		std::cout << std::endl << "9";
+		fem1.set<Frame>(p);
+		std::cout << fem1.getNbFrames();
+
+//		frames_vec.push_back(axis_id);
+//		parser.xmlparser();
+		Id ij = p->getId();
+		FramePtr x;
+		x = fem1.get<Frame>(ij);
+		std::cout << std::endl << "origin :" << x->getOriginId() << "  first dir " << x->getFirstDirectionId() << "  second dir" << p->getPlaneId();
+
+
+
+
+		std::ofstream axes("axes.txt");
+
+		flexa = repo.getLandmarks(fem1, m_meta, "lowerleg_proximal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "ankle2calfp " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+			 
+		flexa = repo.getLandmarks(fem1, m_meta, "lowerleg_distal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "ankle2calfd " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+
+		flexa = repo.getLandmarks(fem1, m_meta, "footl_proximal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "footl_p " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+
+		flexa = repo.getLandmarks(fem1, m_meta, "footl_distal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "footld " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+		
 		break;
 	}
 	}

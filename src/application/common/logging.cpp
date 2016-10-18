@@ -9,7 +9,7 @@
 #include <QDir>
 #include <QDateTime>
 
-#include "common/Context.h"
+#include <common/Context.h>
 
 Q_LOGGING_CATEGORY(piperApp, "piper.app")
 
@@ -67,7 +67,7 @@ void verboseCategoryFilter(QLoggingCategory * category)
 
 void veryVerboseCategoryFilter(QLoggingCategory * category)
 {
-    if (strcmp(category->categoryName(),"piper.app") == 0 || strcmp(category->categoryName(),"qml") == 0)
+    if (strcmp(category->categoryName(),"piper.app") == 0 || strcmp(category->categoryName(),"qml") == 0 || strcmp(category->categoryName(),"default") == 0)
         // enable piper.app and qml debug messages
         category->setEnabled(QtDebugMsg, true);
     else
@@ -229,5 +229,6 @@ void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, co
     logFile.write(QString('\n').toUtf8());
     logFile.close();
 }
+
 
 }

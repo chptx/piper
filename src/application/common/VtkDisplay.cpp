@@ -105,15 +105,19 @@ namespace piper {
 
 	void VtkDisplay::Refresh(bool resetCam)
 	{
-        this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
-        setupScene(); // make sure that the correct actors are loaded
-        rw->scenePickerUpToDate = false;
-		rw->Render();
+        if (rw && isInitialized)
+        {
+            this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
+            setupScene(); // make sure that the correct actors are loaded
+            rw->scenePickerUpToDate = false;
+            rw->Render();
+        }
 	}
 
     void VtkDisplay::Render()
     {
-        rw->Render();
+        if (rw && isInitialized)
+            rw->Render();
     }
 
     void VtkDisplay::RemoveActor(std::string const& name)
@@ -157,11 +161,13 @@ namespace piper {
 	void VtkDisplay::SetDisplayMode(DISPLAY_MODE type)
 	{
 		currentDisplayMode = (unsigned int)type;
+        emit displayModeChanged();
 	}
 
     void VtkDisplay::ActivateDisplayMode(unsigned int mode)
     {
         currentDisplayMode = currentDisplayMode | mode;
+        emit displayModeChanged();
     }
     /// <summary>
     /// Deactivates the specified display mode. If it is not active, nothing will change.
@@ -170,6 +176,7 @@ namespace piper {
     void VtkDisplay::DeactivateDisplayMode(unsigned int mode)
     {
         currentDisplayMode = currentDisplayMode & (0xFFFFFFFF ^ mode); // mask current mode by inverse of the mode that is supposed to be deactivated 
+        emit displayModeChanged();
     }
 
     bool VtkDisplay::IsDisplayModeActive(unsigned int mode)
@@ -358,7 +365,7 @@ namespace piper {
             vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
             scale->Scale(1, -1, 1);
             renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
-
+            renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
 			isInitialized = true;
 		}
 	}
@@ -561,6 +568,8 @@ namespace piper {
         {
             actors[name]->GetProperty()->SetOpacity(alpha);
             actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
+            if (alpha < 1 && (currentDisplayMode & actors[name]->GetDisplayMode()) != 0) // if this object is currently being rendered, turn on transparency handling
+                rw->hasTransparentObjects = true;
         }
     }
 
@@ -574,6 +583,8 @@ namespace piper {
                 it->second->GetBaseColor()->SetAlpha(value); // store the opacity
             }
         }
+        if (value < 1 && (currentDisplayMode & mode) != 0) // if this display mode is currently active, turn on transparency handling
+            rw->hasTransparentObjects = true;
     }
 
 	/// <summary>
@@ -623,10 +634,42 @@ namespace piper {
     {
         vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop);
         if (pickedActor)
+        {
             SelectActor(pickedActor, append);
+            emit actorSelectDeselect();
+        }
         else if (append != APPEND_ALL)
+        {
             DeselectAllActors(); // if the user clicked outside and the mode is not append_all, deselect all actors
+            emit actorSelectDeselect();
+        }
     }
+
+    std::vector < std::string > VtkDisplay::GetSelectedActorNames()
+    {
+        std::vector < std::string > actor_names;
+
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if (it->second->GetIsSelected())
+                actor_names.push_back(it->second->GetName());
+
+        }
+
+        return actor_names;
+    }
+
+	QString VtkDisplay::getSelectedActorNameAsQString(){
+		//std::vector < std::string > actor_names;
+		QString str;
+		for (auto it = actors.begin(); it != actors.end(); it++)
+		{
+			if (it->second->GetIsSelected())
+				str = QString::fromStdString(it->second->GetName());
+		}
+		return str;
+
+	}
 
     void VtkDisplay::SelectAllActors()
     {
@@ -945,9 +988,12 @@ namespace piper {
         auto boxIt = highlights.GetSelectionBoxes()->find(highlights.selectedBoxID);
         if (boxIt != highlights.GetSelectionBoxes()->end() && boxIt->second)
         {
-            SelectByBox(boxIt->second->Corner, boxIt->second->Axes, deselect ? DESELECT_ACTOR : APPEND_ALL, activeSelectionTarget, false);
-            if ((activeSelectionTarget & SELECTION_TARGET::NODES) != 0 && !deselect) // if we are selecting nodes, new actors might have been added - we need to refresh
-                Refresh();
+            if (activeSelectionTarget != SELECTION_TARGET::NONE)
+            {
+                SelectByBox(boxIt->second->Corner, boxIt->second->Axes, deselect ? DESELECT_ACTOR : APPEND_ALL, activeSelectionTarget, false);
+                if ((activeSelectionTarget & SELECTION_TARGET::NODES) != 0 && !deselect) // if we are selecting nodes, new actors might have been added - we need to refresh
+                    Refresh();
+            }
             return true;
         }
         else return false;
@@ -1604,7 +1650,7 @@ namespace piper {
     QString VtkDisplay::SetPickingType(int type)
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
-        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(currentProjection); // reset the projection type - might have been changed  by some picking modes
+        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection); // reset the projection type - might have been changed  by some picking modes
         ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
         switch (type){
         case 0:

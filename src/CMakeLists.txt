@@ -6,21 +6,22 @@ ENDIF(WIN32)
 
 project(Piper)
 
+## Default build type
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Release")
+endif()
+
 # define our DEBUG macro ## TODO this is not enougn for multi config generator as MSVC
 if(CMAKE_BUILD_TYPE MATCHES "Debug")
     add_definitions(-DDEBUG)
-endif(CMAKE_BUILD_TYPE MATCHES "Debug")
-
-find_package(SWIG 3 REQUIRED)
-find_package(PythonLibs REQUIRED)
+endif()
 
 set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
 set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
-include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
-set(Piper_VERSION_MINOR 6)
+set(Piper_VERSION_MINOR 7)
 configure_file (
     ${PROJECT_SOURCE_DIR}/version.h.in
     ${PROJECT_BINARY_DIR}/version.h
@@ -28,26 +29,29 @@ configure_file (
 include_directories(${PROJECT_BINARY_DIR})
 
 if(WIN32)
+    # not sure if this is the "correct" solution, but I want to be able to add the folder with all octave's .exe into environment
+    set(OCTAVE_ROOT_DIR "" CACHE PATH "Directory containing Octave")
+    option(INSTALL_OCTAVE "If on, entire Octave will be copied to the installation directory when INSTALL bundle is built. If off, Octave must be in PATH to work" ON)
     # on windows help cmake to find all dependencies included in the pre-compiled package
     set(PIPER_PACKAGE_DIR "" CACHE PATH "Directory containing the pre-compiled Piper dependencies, leave it empty if you wish to manually specify which libraries to use")
 	if(PIPER_PACKAGE_DIR STREQUAL "")
 	    message("To use pre-compiled libraries from the piper package, set the PIPER_PACKAGE_DIR")
 	    set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     else()
-	message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
-	set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
-	set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
-    set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
-	set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
-	set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
-	set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
-	set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
-	set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64/lib/cmake/vtk-7.0")
-	set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64")
-	set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
-	set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
-	set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
-    set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swigwin-3.0.8/swig.exe")
+		message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
+		set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
+		set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
+		set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
+		set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
+		set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
+		set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
+		set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64/lib/cmake/vtk-7.0")
+		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64")
+		set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
+		set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
+		set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
+		set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swigwin-3.0.8/swig.exe")
+		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa")
     endif()
 
 	# trick to have dynamic linking of boost on windows
@@ -57,7 +61,7 @@ else(LINUX)
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     # update sofa package on jenkins linux compilation slave
     add_custom_target(sofa-upload-ci
-        COMMAND rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/sofa
+        COMMAND sshpass -p "ci" rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/sofa
         COMMENT "copy sofa binary package to jenkins linux slave"
     )
     add_custom_target(sofa-make-binary-package
@@ -65,6 +69,8 @@ else(LINUX)
         COMMENT "make sofa binary package archive"
     ) # TODO transform ${SOFA_ROOT} to have the correct transform sed expression...
 endif()
+
+include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
 
 # Sofa cmake
 list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}/lib/cmake")
@@ -134,6 +140,9 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_FILE_PATTERNS "*.h test.py *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
+    set(DOXYGEN_GENERATE_TODOLIST "YES")
+    set(DOXYGEN_SHOW_NAMESPACES "YES")
+    set(DOXYGEN_SHOW_FILES "YES")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
     ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
@@ -142,15 +151,20 @@ if(DOXYGEN_FOUND)
     VERBATIM)
 
 # user manual only
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/application/common/batch.h ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
     set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "userManual/")
+    set(DOXYGEN_GENERATE_TODOLIST "NO")
+    set(DOXYGEN_SHOW_NAMESPACES "NO")
+    set(DOXYGEN_SHOW_FILES "NO")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
     add_custom_target(user-manual
     COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating user manual with Doxygen"
     VERBATIM)
+    install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
+
     find_package(LATEX)
     if(PDFLATEX_COMPILER)
         add_custom_target(user-manual-pdf
@@ -180,7 +194,17 @@ if(DOXYGEN_FOUND)
         add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
 
-    install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
+    find_program(QCOLLECTIONGENERATOR_EXECUTABLE qcollectiongenerator "DOC path to qcollectiongenerator, part of the QtHelp tools")
+    if (QCOLLECTIONGENERATOR_EXECUTABLE)
+        file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch)
+        add_custom_target(user-manual-qthelp
+            COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
+            COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
+            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch
+            COMMENT "Generating user qtHelp documentation")
+        add_dependencies(user-manual-qthelp user-manual)
+        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch/piper.qhc DESTINATION share/doc)
+    endif()
 
 # upload targets (usefull en jenkins slaves)
     add_custom_target(doc-upload-gforge

@@ -1,3 +1,10 @@
+#ifndef PIPER_METAEDITOR_H
+#define PIPER_METAEDITOR_H
+
+#include "lib/hbm/Metadata.h"
+
+#include "common/Context.h"
+
 #include "common/VtkDisplay.h"
 #include <boost/container/map.hpp>
 
@@ -13,67 +20,50 @@ namespace piper {
 
 		public:
 			MetaEditor();
-			~MetaEditor();					
+			~MetaEditor();
 
-		public slots:
-                    
-            /// <summary>
-            /// Turns on or off rendering of frames.
-            /// </summary>
-            /// <param name="activateFrames">If set to <c>true</c>, all frames will be rendered in the display.</param>
-            void FramesActive(bool activateFrames);
+			public slots:
+			/// <summary>
+			/// Turns on or off rendering of frames.
+			/// </summary>
+			/// <param name="activateFrames">If set to <c>true</c>, all frames will be rendered in the display.</param>
+			void FramesActive(bool activateFrames);
 
 			//DISPLAY --
 			void modelDisplay(int type);
-			void elementSetDisplay(int index);
 
-			void addElementSet(QString name);
-            
-            /// <summary>
-            /// I am not sure how is this supposed to work...currently used by the landmark editor, 
-            /// but it does not work with points but instead with cells and their points while the user interface does work with points...
-            /// it is quite confusing and probably does not do what its supposed to do, I am guessing it is a work in progress.
-            /// This was originally the addElementSet method, which is succesfully used for entity editor, but I have changed it,
-            /// so I kept the original version in this method, it is still called by the Landmark editor. Do whatever you want with it.
-            /// </summary>
-            /// <param name="name">The name.</param>
-            void addElementSet_LegacyForLandmarkEditor(QString name);
+			void addEntity(QString name);
+			void addLandmark(QString name, QString type);
+			void addJoint(QString name, QString entity1, int entity1Frame, QString entity2, int entity2Frame);
+			void getCentroid(QString name, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
+			void addGenericMetadata(QString name);
 
-			void clip();
-			void makeContour();            
-            /// <summary>
-            /// For each actor, if it has at least three selected points, it takes the first three selected points and creates a frame from them.
-            /// </summary>
-            void makeFrame();
-			void selectBoxWidget(QString state);
-			void boundSelector();
+			/// <summary>
+			/// For each actor, if it has at least three selected points, it takes the first three selected points and creates a frame from them.
+			/// </summary>
+			void makeFrame();
 
-			//TABLES --
-			QList<QString> getElementSetList();
+			void openMetadata(const QUrl& modelFile) { openMetadata(modelFile.toLocalFile().toStdString()); }
+			void saveMetadata(const QUrl& modelFile) { saveMetadata(modelFile.toLocalFile().toStdString()); }		
 
 		private:
+			VtkDisplayHighlighters draw;
+			std::vector<std::string> new_entities;
+			std::vector<std::string> new_landmarks;
+			std::vector<std::string> new_genericmetadatas;
+			std::vector<std::string> new_joints;
 
-			struct point{
-				double cords[3];
-			};
+			void openMetadata(std::string const& modelFile);
+			void saveMetadata(std::string const& modelFile);
 
-			struct element {
-				int Type;
-				std::vector <point> Points;
-			};
-
-			struct elementSet {
-				std::string Name;
-				std::vector <element> Elements;
-			};
-
-			std::vector<elementSet> activeElementSets;
-
-            VtkDisplayHighlighters draw;
-
-			vtkSmartPointer<vtkBoxWidget2> boxWidget;
+			void loadEntity(std::string name, piper::hbm::VId g1D, piper::hbm::VId g2D, piper::hbm::VId g3D);
+			void loadLandmark(std::string name, std::string type, piper::hbm::VId gNode);
+			void loadGenericMetadata(std::string name, piper::hbm::VId gNode, piper::hbm::VId g1D, piper::hbm::VId g2D, piper::hbm::VId g3D);
+			void loadCentroid(std::string name, piper::hbm::VId gNode, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
 
 		};
 
 	}
 }
+
+#endif

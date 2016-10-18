@@ -14,13 +14,7 @@ ModuleLayout
     id: root
     anchors.fill: parent
 
-
-    Component.onCompleted:
-    {
-        visible = true;
-    }
-
-    content: defaultViewerContent
+    content: DefaultVtkViewer { }
 
     toolbar:
         ColumnLayout
@@ -35,36 +29,12 @@ ModuleLayout
         title: qsTr("Control Points")
         anchors.top: parent.top
 
-        function setUpModule( ) {
-            console.log("krigingAutoLoaControlPointsName : " + krigingAutoLoaControlPointsName)
-            if (krigingAutoLoaControlPointsName !== "none") {
-                controlPointsButton.checked=true
-                targetPointsButton.checked=true
-                kriging.addControlPointsSource( krigingAutoLoaControlPointsName)
-                kriging.addTargetPoints( krigingAutoLoaControlPointsName)
-            }
-
-        }
-
         Connections
         {
             target: context
-            onVisDataLoaded:
-            {
-                kriging.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
-                moduletools.setUpModule()
-            }
+            onModelUpdated: contextVtkDisplay.Refresh();
         }
-        Connections
-        {
-            target: context
-            onModelChanged:
-            {
-                kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
-                kriging.InitModuleData()
-                moduletools.setUpModule()
-            }
-        }
+
 
         ColumnLayout
         {
@@ -183,6 +153,24 @@ ModuleLayout
         Component.onCompleted: {
             controlPoints._kriging = kriging
             targetPoints._kriging = kriging
+            kriging.InitModuleData(krigingAutoLoaControlPointsName);
+            if (krigingAutoLoaControlPointsName !== "none") {
+                controlPointsButton.checked=true
+                targetPointsButton.checked=true
+                krigingAutoLoaControlPointsName="none"
+            }
+        }
+        Connections
+        {
+            target: context
+            onModelChanged: {
+                kriging.InitModuleData(krigingAutoLoaControlPointsName);
+                if (krigingAutoLoaControlPointsName !== "none") {
+                    controlPointsButton.checked=true
+                    targetPointsButton.checked=true
+                    krigingAutoLoaControlPointsName="none"
+                }
+            }
         }
     }
 

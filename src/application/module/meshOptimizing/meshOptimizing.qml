@@ -143,6 +143,11 @@ ModuleLayout
 
         }
     }
+    Component {
+        id: viewerContent
+        DefaultVtkViewer { }
+    }
+
     Component
     {
         id: viewerToolbox
@@ -227,7 +232,7 @@ ModuleLayout
                     {
                         if (checked) 
                         {
-                            root.content = defaultViewerContent
+                            root.content = viewerContent
                             subModuleControl.sourceComponent = viewerToolbox
                         }
                     }
@@ -302,7 +307,7 @@ ModuleLayout
                 }  
                 ModuleToolWindowButton 
                 {
-                    text:"\&Kriging in a box"
+                    text:"\&Smooth Transformation"
                     toolWindow: krigingBoxOptionWindow
                     shortcutChar: "K"
                     checkable: true

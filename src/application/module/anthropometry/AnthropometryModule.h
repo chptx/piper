@@ -12,12 +12,19 @@ public:
     int testOctaveComputeResult() const { return m_testOctaveComputeResult; }
 
 public slots:
-    void testOctaveCompute(QString a, QString b);
+    /// \returns return a list containing reference codes of an anthropometric database
+    QList<QVariant> getDataBaseMemberList(QString dbName);
+    //void checkSelection(QList<QString> liste);
+    QList<QString> getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray);
+    void CreateTargets(QStringList userInputArray);
+    void checkIfResultFolderExists(QString folderPath);
 
 signals:
     void testOctaveComputeResultChanged(int result);
 
 private:
+    void doCreateTargets(QStringList userInputArray);
+    void generateTargetFileFromCsvFile();
     int m_testOctaveComputeResult;
 
 };

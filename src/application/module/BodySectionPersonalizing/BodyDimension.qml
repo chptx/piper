@@ -130,7 +130,7 @@ ModuleToolWindow
                 title: "Ref Body Section"
                 resizable: false
                 movable: false
-                width: 120
+                width: 140
                 delegate: Item {
                     ComboBox {
                         id: typeComboRef
@@ -152,6 +152,15 @@ ModuleToolWindow
                         Connections {
                             target: bodydimTableView
                             onCurrentRowChanged: {
+                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
+                                    typeComboRef.enabled=true
+                                else
+                                    typeComboRef.enabled=false
+                            }
+                        }
+                        Connections {
+                            target: bodydimTableView
+                            onModelChanged: {
                                 if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
                                     typeComboRef.enabled=true
                                 else
@@ -378,7 +387,7 @@ ModuleToolWindow
         standardButtons: StandardButton.Ok
     }
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 220)
+        adjustWindowSizeToContent(20, 260)
         setCurrentWindowSizeFixed()
     }
 }

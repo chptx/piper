@@ -47,6 +47,7 @@ Following PIPER components can be described:
 \li \ref entity
 \li \ref joint
 \li \ref landmark
+\li \ref controlpoints
 \li \ref parameter
 
 Structure of the model description file:
@@ -66,6 +67,11 @@ Structure of the model description file:
 	<landmarks name="landmarkname" type="landmark type">
 	...
 	</landmarks>
+
+	<-- define a set control point: repeat for each joint in the model -->
+    <controlPoint name="control_point_0" role="source">
+    ...
+    </controlPoint>
 
 	<-- define joint: repeat for each joint in the model -->
 	<joint name="jointname"> 
@@ -208,7 +214,7 @@ To be able to use the auto mode, the group name must be parsed in the descriptio
 
 \subsection parameter "parameter" element
 
-The "hbm_parameter" element allows to gather parameters parsed with keyword format rules (\ref piperparam) in a set. The /p parameternamesource corresponds to the name of the parameter defined in the rule to parse each keywords.
+The "hbm_parameter" element allows to gather parameters parsed with keyword format rules (\ref piperparam) in a set. The \p parameternamesource corresponds to the name of the parameter defined in the rule to parse each keywords.
  
 
 \code{.xml}	
@@ -222,7 +228,22 @@ The "hbm_parameter" element allows to gather parameters parsed with keyword form
 </hbm_parameter>
 \endcode
 
+\subsection controlpoints "Control Points" element
 
+To define an ordered set of control points to be used as source control points in \ref modulekriging
+.
+\code{.xml}	
+<controlPoint name="control_point_0" role="source">
+    <keyword kw="*NODE">
+        <id>5207268 33002334 33003064</id>
+    </keyword>
+</controlPoint>
+<controlPoint name="control_point_1" role="source">
+    <keyword kw="*NODE">
+        <id>6120127 5106751 5106946 35000357</id>
+    </keyword>
+</controlPoint> 
+\endcode
 
 
 

@@ -1,0 +1,72 @@
+function [Adata,Aheading]=loadANSURdata(ANSURdir,loadMat,withBMI)
+% loadANSURdata - Load the ANSUR data for men.
+%
+% [AMdata,AMheading]=loadANSURdata(ANSURdir);
+% [AMdata,AMheading]=loadANSURdata(ANSURdir,loadMat);
+%
+% Input: - ANSURdir, location of the ANSUR directory.
+%        - loadMat, optional argument.  If loadMat, the data is loaded from 
+%           a binary (Matlab) file that has the same name as the ASCII 
+%           CSV file, except for the extension '.mat' instead of '.csv'.
+% Output: - ANSURdata, actual array of data, one row per subject, one column
+%           per data type.
+%         - ANSURheading, label (data type description) of each column.
+%
+% The data has been "extracted the data from public files
+%    available from the DTIC, which are in a somewhat cumbersome format" 
+%    by Matthew Reed from The University of Michigan.
+%    (see http://mreed.umtri.umich.edu/mreed/downloads.html#amvo)
+% 
+% Information about the measurements and the codes used in the dataset 
+%    can be found within the ANSUR reports.
+% 
+% Christophe Lecomte, 2015
+% University of Southampton
+% Work funded by the FP7 PIPER project
+%
+% Ref: Gordon, C.C., Bradtmiller, B., Clausen, C.E., Churchill, T., 
+%         McConville, J.T., Tebbetts, I., Walker, R.A., 1989. 
+%         1987-1988 Anthropometric survey of US Army personnel. 
+%         Methods & summary statistics. Natick/TR-89-044. 
+%         US Army Natick Research Development and Engineering Center, 
+%         Natick, MA. Available from the National Technical Information 
+%         Service website, http://www.ntis.gov. ("ANSUR data")
+%
+
+if nargin<1
+%   Seeks the address of the ANSUR directory among the PIPER parameters
+   ANSURdir=paramPerso('ANSURdir');
+   printf("path: '%s'", ANSURdir);
+end
+%
+strrep(ANSURdir,'\',filesep);
+%
+if nargin<2
+    loadMat=0;
+end
+%
+if nargin<3
+    withBMI=1;
+end
+%
+% Note that the name (and location) of the  
+if withBMI
+    filenameCSV='ansur_withBMI.csv';
+else
+    filenameCSV='ansur.csv';
+end
+%
+printf("path: '%s'", ANSURdir);
+if loadMat
+    %
+    filenameMAT=regexprep(filenameCSV,'.csv$','.mat');
+    load([ANSURdir,filesep,filenameMAT]);
+%
+else
+    nHeadRows=1;     % number of heading rows
+    separator=',';   % separator between items
+    alphaBnd='"';    % delimitor of string values
+    isnumData=1;     % data is numeric
+    [Adata,Aheading]=myCSVread([ANSURdir,filesep,filenameCSV],...
+                    nHeadRows,separator,alphaBnd,isnumData);
+end

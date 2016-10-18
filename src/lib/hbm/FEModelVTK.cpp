@@ -374,8 +374,8 @@ namespace piper {
                 m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
             }
 
-            // create the point selection array
-            vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, true);
+            // create the point selection array if it does not exist
+            vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
             m_2DElementMesh = NULL;
             m_mesh2Drep = NULL;
         }

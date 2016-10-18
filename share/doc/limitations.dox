@@ -5,6 +5,9 @@
 \section secLimitationsApp Application
 - There is a single list of targets in the application
 
+\section secLimitationsDisplay Visualization
+- There is currently no tool to cut the model or "blank" specific elements
+
 \section secLimitationsModules Modules
 
 \subsection secLimitationsPhysPosiInter Physics based Interactive Positioning
@@ -12,7 +15,13 @@
 
 \subsection secLimitationsPhysPosiDeform Physics based Positioning Deformation
 - This is a temporary module, it may produce bad quality elements
-- In batch mode, only fixed bones and joints target are considered
+
+\subsection secLimitationsAnthropo Anthropometry personalization
+- Most of the measurments accessible in the GUI actually cannot be processed right now. For example, BMI, STATURE, CHEST_DEPTH, NECK_CIRC-OVER_LARYNX are tested and working, but many others will likely lead to octave script error.
+
+\subsection secLimitationsMetaEditor Metadata editor
+- Missing documentation
+- Created joints are not appended to the existing ones
 
 
 */

@@ -7,6 +7,7 @@
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
+#include "gtest/gtest-param-test.h"
 
 #include "TestHelper.h"
 
@@ -43,8 +44,9 @@ protected:
 			kwgg.push_back("*SET_PART_LIST_TITLE");
 			nbgg=3;
 			// nb frame
-			nbfr=3;
-			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+			nbfr=4;
+            kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+            kwframe.push_back("*DEFINE_COORDINATE_NODES");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
 			modelfile="model_01_separator.dyn";
@@ -69,8 +71,9 @@ protected:
 			kwgg.push_back("*SET_PART_LIST_TITLE");
 			nbgg=3;
 			// nb frame
-			nbfr=3;
-			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+			nbfr=4;
+            kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+            kwframe.push_back("*DEFINE_COORDINATE_NODES");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			modelfile="model_01.pc";
@@ -95,7 +98,8 @@ protected:
 			nbgg=12;
 			// nb frame
 			nbfr=5;
-			kwframe.push_back("FRAME");
+            kwframe.push_back("FRAME");
+            kwframe.push_back("FRAME");
 		}	
 
 		//~FEModel_test() {
@@ -121,7 +125,8 @@ protected:
 		Id tmp2[] = { 7048469, 17019074 };
 		elem1d.push_back( VId ( tmp2, tmp2+2 ));
 		//frame id to test
-		frameid.push_back(60010);
+        frameid.push_back(60010);
+        frameid.push_back(1992101);
 
 	}
 
@@ -232,6 +237,13 @@ protected:
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000013)->getId(), fr->getFirstDirectionId());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000014)->getId(), fr->getPlaneId());
 		EXPECT_EQ(AxisName::Y, fr->getSecondDirection());
+        fr = femodel.get<Frame>(kwframe[1], frameid[1]);
+        EXPECT_TRUE(fr != nullptr);
+        EXPECT_EQ(femodel.get<Node>(kwnode, 7048467)->getId(), fr->getOriginId());
+        EXPECT_EQ(AxisName::Z, fr->getFirstDirection());
+        EXPECT_EQ(femodel.get<Node>(kwnode, 7048788)->getId(), fr->getFirstDirectionId());
+        EXPECT_EQ(femodel.get<Node>(kwnode, 7048466)->getId(), fr->getPlaneId());
+        EXPECT_EQ(AxisName::X, fr->getSecondDirection());
 	}
 
 	void checkParameter() {
@@ -566,3 +578,37 @@ TEST(FEModel_test, parse_meshonly) {
     femodel.clear();
 }
 
+TEST(FEModel_test, checkClosedSurface) {
+    FEModel surface_ok, surface_invertedelem;
+    parser::ParserModelFile* p;
+    p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Fixed.pfr", "hbm_cube_entity.pmr");
+    surface_ok.parse(p, "hbm_cube_entity.dyn");
+    std::vector<ElemDef> e2D;
+    bool isEnvelopValid = false;;
+    int numberClosePositiveSurface = 0;
+    int numberCloseNegativeSurface = 0;
+    bool hasInvertedElements = false;
+    for (auto it_e2D = surface_ok.getElements2D().begin(); it_e2D != surface_ok.getElements2D().end(); ++it_e2D)
+        e2D.push_back(it_e2D->get()->get());
+    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
+    EXPECT_TRUE(isEnvelopValid);
+    EXPECT_TRUE(numberClosePositiveSurface == 1.0);
+    EXPECT_TRUE(numberCloseNegativeSurface == 0.0);
+    EXPECT_FALSE(hasInvertedElements);
+
+    surface_invertedelem.parse(p, "hbm_cube_entity_inverted.dyn");
+    e2D.clear();
+    isEnvelopValid = false;;
+    numberClosePositiveSurface = 0;
+    numberCloseNegativeSurface = 0;
+    hasInvertedElements = false;
+    for (auto it_e2D = surface_invertedelem.getElements2D().begin(); it_e2D != surface_invertedelem.getElements2D().end(); ++it_e2D)
+        e2D.push_back(it_e2D->get()->get());
+    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
+    EXPECT_FALSE(isEnvelopValid);
+    EXPECT_TRUE(numberClosePositiveSurface == 0.0);
+    EXPECT_TRUE(numberCloseNegativeSurface == 0.0);
+    EXPECT_TRUE(hasInvertedElements);
+
+
+}

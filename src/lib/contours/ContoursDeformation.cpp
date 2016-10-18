@@ -332,12 +332,12 @@ namespace piper {
 			plane_temp = cont.plane_points;	/// member function of Contours class returns a vector of pointer to three nodes
 			///\todo have another eigen vector conversion function for pointer to nodes
 			/*
-			for (std::vector<Node*>::iterator it = plane_temp.begin(); it != plane_temp.end(); ++it) {
+			for (std::vector<NodePtr>::iterator it = plane_temp.begin(); it != plane_temp.end(); ++it) {
 				c_hbm_interface.NodeCoordEigenVector(it);
 			}
 			*/
 			Eigen::MatrixXd node_matrix(3, 3);
-			for (std::vector<Node*>::size_type i = 0; i != plane_temp.size(); i++) {
+			for (std::vector<NodePtr>::size_type i = 0; i != plane_temp.size(); i++) {
 				Eigen::Vector3d node_vec;
 				node_vec = c_hbm_interface.NodeCoordEigenVector(*plane_temp[i]);
 				///\todo make it more simpler in just one step

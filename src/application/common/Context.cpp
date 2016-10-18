@@ -10,6 +10,7 @@
 
 #include <vtkMath.h>
 
+#include "helper.h"
 #include "memoryUsage.h"
 #include "version.h"
 
@@ -17,7 +18,7 @@
 
 #include <hbm/Helper.h>
 #include <hbm/FEModelVTK.h>
-
+#include <functional>
 
 
 
@@ -25,7 +26,7 @@ namespace piper {
 
 using namespace hbm;
 
-// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
+// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic piper::wrapClassMethodCall solution)
 void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
     try {
         project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
@@ -70,10 +71,29 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return context;
     }
 
-    void Context::performAsynchronousOperation(QFuture<void> &operation)
+    void Context::performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool target, bool environment)
     {
-        m_display.PrepareRenderBlockingAction(Context::instance().operationWatcher());
-        Context::instance().operationWatcher().setFuture(operation);
+        m_opWatcherLock.lock();
+        if (m_operationWatcher.future().isRunning())
+        {
+            m_opWatcherLock.unlock();
+            qDebug() << WARNING << "operationWatcher already has a task, the new task will be now handled sequentially."
+                << "If this task is being invoked by the task currently observed by the operationWatcher, it will run within that \"parent\" task's thread, but consider refactoring your code to avoid this anyway."
+                << "But if this task is being invoked from a completely different, parallel thread, it is very likely it will cause data corruption and crashes - refactor your code if that is the case.";
+            operation();
+            if (modelChanged) emit this->modelChanged();
+            if (modelUpdated) emit this->modelUpdated();
+            if (target) emit this->targetChanged();
+            if (environment) emit this->envChanged();
+            qDebug() << WARNING << "Sequential task done.";
+        }
+        else
+        {
+            setOperationSignals(modelChanged, modelUpdated, target, environment);
+            m_display.PrepareRenderBlockingAction(m_operationWatcher);
+            m_operationWatcher.setFuture(QtConcurrent::run(operation));
+            m_opWatcherLock.unlock();
+        }
     }
 
     Context::Context()
@@ -82,9 +102,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
+        connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
+        connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
+        connect(this, &Context::modelUpdated, this, &Context::historyListChanged); 
         connect(&m_octaveProcess, SIGNAL(started()),  this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
-        setOperationSignals(true, true, true);
         // regular update of memory usage
         QTimer *timer = new QTimer(this);
         connect(timer, SIGNAL(timeout()), this, SLOT(updateMemoryUsage()));
@@ -96,15 +118,17 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return m_isBusy;
     }
 
-    void Context::setOperationSignals(bool model, bool target, bool environment)
+    void Context::setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment)
     {
         // disconect all
         disconnect(&m_operationWatcher, &QFutureWatcher<void>::finished, 0, 0);
         // internal method
         connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::onOperationWatcherFinished);
         // select correct signals
-        if (model)
+        if (modelChanged)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::modelChanged);
+        if (modelUpdated)
+            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::modelUpdated);
         if (target)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::targetChanged);
         if (environment)
@@ -134,6 +158,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
        return QString::fromStdString(units::LengthUnit::unitToStr(project().model().metadata().lengthUnit()));
     }
 
+    QString Context::tempDirectoryPath(QString module, bool doCreate)
+    {
+        return QString::fromStdString(piper::tempDirectoryPath(module.toStdString(), doCreate));
+    }
+
     void Context::clearProject()
     {
         m_project.clear();
@@ -157,6 +186,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
     void Context::logInfo(QString const& message) {
         pInfo() << piper::INFO << message;
+    }
+    void Context::logDebug(QString const& message) {
+        pDebug() << message;
     }
     void Context::logStart(QString const& message) {
         pInfo() << piper::START << message;
@@ -183,18 +215,20 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
     {
-        setOperationSignals(true, false, false);
-        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())));
+        performAsynchronousOperation(std::bind(&wrap_Project_importModel, &m_project,
+            formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), 
+            sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
+            true, false, false, false);
     }
 
     void Context::openProject(const QUrl& projectFile) {
         setProjectFile(projectFile);
 
-        setOperationSignals(true, true, true);
         void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const&)
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
+        performAsynchronousOperation(std::bind(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()),
+            true, false, true, true);
     }
 
     QString const Context::currentModel() {
@@ -213,11 +247,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     void Context::reloadFEMesh() {
-	    setOperationSignals(true, false, false);
 	    void(*reloadFEMeshWrapper)(piper::Project*, void (Project::*)())
-		    = &wrapClassMethodCall<Project, void (Project::*)()>;
+            = &piper::wrapClassMethodCall<Project, void (Project::*)()>;
 
-	    operationWatcher().setFuture(QtConcurrent::run(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh));
+	    performAsynchronousOperation(std::bind(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh),
+            true, false, false, false);
     }
 
 
@@ -249,6 +283,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         m_project.model().fem().addNewHistory(
                     m_project.model().fem().getValidHistoryName(historyName.toStdString())
                 );
+        emit historyListChanged();
     }
 
     void Context::renameCurrentModel(QString const& proposal) {
@@ -259,14 +294,17 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		    pCritical() << e.what();
 		    return;
 	    }
-	    emit modelChanged();
+        emit historyListChanged();
     }
 
 
     void Context::updateModelVTKRepresentation()
     {
         if (!project().model().empty())
+        {
             project().model().fem().updateVTKRepresentation();
+            m_display.Render();
+        }
     }
 
     void Context::saveProject(const QUrl& projectFile)
@@ -278,19 +316,19 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         setProjectFile(QUrl::fromLocalFile(_projectFile));
 
         void (*writeProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        setOperationSignals(false, false, false);
-        performAsynchronousOperation(QtConcurrent::run(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()));
+        performAsynchronousOperation(std::bind(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()),
+            false, false, false, false);
     }
 
     void Context::loadModel(const QUrl& modelFile)
     {
         void (*loadModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        setOperationSignals(true, false, false);
-        performAsynchronousOperation(QtConcurrent::run(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()));
+        performAsynchronousOperation(std::bind(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()),
+            true, false, false, false);
     }
 
     void Context::saveModel(const QUrl& modelFile)
@@ -300,29 +338,29 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             _modelFile += ".pmd";
 
         void (*saveModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        setOperationSignals(false, false, false);
-        performAsynchronousOperation(QtConcurrent::run(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()));
+        performAsynchronousOperation(std::bind(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()),
+            false, false, false, false);
     }
 
     void Context::exportModel(const QUrl& modelDirectory)
     {
-        setOperationSignals(false, false, false);
         void(*exportModelWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
-        performAsynchronousOperation(QtConcurrent::run(
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+        performAsynchronousOperation(std::bind(
             exportModelWrapper,
-            &m_project, &Project::exportModel, modelDirectory.toLocalFile().toStdString()));
+            &m_project, &Project::exportModel, modelDirectory.toLocalFile().toStdString()),
+            false, false, false, false);
     }
 
     void Context::loadTarget(const QUrl& targetFile)
     {
-        setOperationSignals(false, true, false);
         void(*loadTargetWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
         performAsynchronousOperation(
-                    QtConcurrent::run(loadTargetWrapper, &m_project, &Project::loadTarget, targetFile.toLocalFile().toStdString()));
+            std::bind(loadTargetWrapper, &m_project, &Project::loadTarget, targetFile.toLocalFile().toStdString()),
+            false, false, true, false);
     }
 
     void Context::saveTarget(const QUrl& targetFile)
@@ -331,17 +369,18 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (QFileInfo(_targetFile).suffix() != "ptt")
             _targetFile += ".ptt";
 
-        setOperationSignals(false, false, false);
         void(*saveTargetWrapper)(Project*, void (Project::*)(std::string const&) const, std::string const&)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&) const, std::string const&>;
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&) const, std::string const&>;
         performAsynchronousOperation(
-                    QtConcurrent::run(saveTargetWrapper, &m_project, &Project::saveTarget, _targetFile.toStdString()));
+            std::bind(saveTargetWrapper, &m_project, &Project::saveTarget, _targetFile.toStdString()),
+            false, false, false, false);
     }
 
     void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
     {
-        setOperationSignals(false, false, true);
-        performAsynchronousOperation(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())));
+        performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name.toStdString(),
+            envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
+            false, false, false, true);
     }
 
     void Context::clearTarget()
@@ -350,6 +389,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         m_project.target().clear();
         pInfo() << INFO << "Cleared " << s << " target(s)" ;
         emit targetChanged();
+        emit operationFinished();
     }
 
     void Context::setProjectFile(QUrl const& projectFile)
@@ -382,11 +422,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             loadGenericMetadatas = loadGenericMetadatas &&
                 (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size());
 
-
-            m_operationWatcher.waitForFinished();
-            m_operationWatcher.finished(); // without this, the signals bound to onOperationFinished are not send on Windows...which is quite strange
-            setOperationSignals(false, false, false);
-            performAsynchronousOperation(QtConcurrent::run(this, &Context::doLoadDataIntoDisplay, loadFullMesh, loadEntities, loadLandmarks, loadGenericMetadatas));
+            performAsynchronousOperation(std::bind(&Context::doLoadDataIntoDisplay, this, loadFullMesh, loadEntities, loadLandmarks, loadGenericMetadatas),
+                false, false, false, false);
         }
         else
         {
@@ -396,6 +433,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             entitiesLoadedInDisplay = loadEntities;
             landmarksLoadedInDisplay = loadLandmarks;
             genericMetadatasLoadedInDisplay = loadGenericMetadatas;
+            emit visDataLoaded();
         }
     }
 
@@ -504,6 +542,58 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             genericMetadatasLoadedInDisplay = false;
 			loadDataIntoDisplay(oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false);
         }
+    }
+
+    bool Context::isSomethingSelected()
+    {
+        bool result = false;
+        auto map = m_display.GetDisplayActors();
+
+        //Create a copy of the humanbodymodel displayed in the scene
+        piper::hbm::HumanBodyModel tempModelSelection = m_project.model();
+
+        //For every entity composing this copy of the model
+        for (auto it = map->begin(); it != map->end(); it++)
+        {
+            //If current entity have some cells selected, do things + return true.
+            if (it->second->GetNoSelectedCells() > 0)    
+            {
+                std::cout << "actors ID = " << it->second->GetName() << std::endl;
+                std::cout << "nbSelectedCells = " << it->second->GetNoSelectedCells() << std::endl;
+                result = true;
+            }
+            //If the current entity is fully selected, do things + return true
+            else if (it->second->GetIsSelected())   
+            {
+                std::cout << "actors ID = " << it->second->GetName() << std::endl;
+                result = true;
+            }
+            //else remove this entity from the copy of the model.
+            else
+            {
+                tempModelSelection.metadata().removeEntity(it->second->GetName());
+            }
+        }
+
+        /*
+        const piper::hbm::Metadata::EntityCont entityList = tempModelSelection.metadata().entities();
+        for (auto it2 = entityList.begin(); it2 != entityList.end(); it2++)
+        {
+            std::cout << "actors IDFINAL = " << it2->second.name() << std::endl;
+        }
+        */
+
+        //If some scene elements have been selected
+        if (result == true)
+        {
+            std::string dirPath = "D:/mear/Music/exportTest2/";
+            const std::vector<std::string>  vs;
+            tempModelSelection.exportModel(dirPath, vs);
+            //tempModelSelection.exportModelCustom(dirPath, vs, tempModelSelection.fem(),tempModelSelection.metadata());
+        }
+        else
+            pInfo() << WARNING << QStringLiteral("No element displayed");
+        return result;
     }
 
 #pragma endregion

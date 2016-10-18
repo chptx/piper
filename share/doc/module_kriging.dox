@@ -1,19 +1,39 @@
 /*! \page modulekriging Kriging Module
 
-\tableofcontents
+\section secKrigingOverview Overview
 
 The kriging module allows to deform the PIPER model according to a set of source and associated target control points.
 
 The deformation proposed is based on Dual Krigging formulation with generalized covariance (3D Euclidian distance) as detailed by Trochu (F. Trochu, “A contouring program based on Dual Kriging interpolation”, Engineering With Computers, Vol.
 9, pp. 160-177, 1993).
 
-The first version of the module is now limited but will be further extended with other Gaussian process covariance functions reported in litterature (Gaussian, linear, cubic, thin-plate spline, multiquadric...), as well as with configuration options an menus.
 
-Krigin menu:
+- \b Parameters: None
+- \b Metadata: 
+  - Required: None
+  - Optional: Control points defined on HBM
+- \b Target Input: target of type ControlPoint
+- \b Target Output: target of type ControlPoint
+- \b Outputs:
+  - a deformed model according to control point and associated target points using Dual Kriging.
 
-\li <b>load CtrlPtSrc:</b> selects the source control points file
-\li <b>load CtrlPtDest:</b> selects the destination control points file
-\li <b>load CtrlPtNugget:</b> (optional) selects nugget file
+Next figure illustrates the Kriging Module GUI, composed of three set of tools:
+-# Control points tools to define \ref secKrigingControlPoints and  \ref secKrigingTargetPoints
+-# \ref secKrigingDeformation
+-# \ref secKrigingDisplay
+  
+\image html kriging_Overview.png "Kriging Module GUI Overview" 
+\image latex kriging_Overview.png "Kriging Module GUI Overview" width=0.8\textwidth
+
+
+\section secKrigingControlPoints Control Points
+
+Select set of \ref secFrameworkMetadataInteractiveControlPoint to be used for the Dual Kriging deformation. The name of the Control Points st is displayed and the number of control points for this set.
+
+\image html kriging_Controlpoints.png "Control Points module tool" 
+\image latex kriging_Controlpoints.png "Control Points module tool" width=0.8\textwidth
+
+A set of control point coordinates can be imported from a text file:
 
 Example of control points file:
 \verbatim
@@ -26,10 +46,41 @@ Example of control points file:
 ....
 \endverbatim
 
-<b>Button "ApplyKriging":</b> apply the kriging method with source and destination control points. In output panel, the number of control points and the number of nodes deformed during kriging are displayed.
+To generate target points associated with the current set of control points, a octave cript an be defined (TODO: describe octave API for script)
 
-\n The number of source and target control points should match, otherwise an error occurs. Source control points should as well not be duplicated, otherwise an error occurs. A later version of the module will integrate an option to automatically remove control points duplication as well as specify the precision needed for control points to be considered as duplicates.
-\n Control Points can as well be displayed in the \ref module3ddisplay .
-\n Once the deformation as been performed using the "ApplyKriging" button, the deformed model can be displayed in the \ref module3ddisplay and quality of the elements can be evaluated.
-\n Note that both source and target control points are enrolled with the model nodes during deformation performed by any deformation module, including kriging module, and will themselves be deformed. It would therefore make no sense in applying the deformation several times without reloading a new set of target control points.
+\section secKrigingTargetPoints Target Points
+
+Select target points existing in the project and define the association with a set of control points.
+
+\image html kriging_Targetpoints.png "Target Points module tool" 
+\image latex kriging_Targetpoints.png "Target Points module tool" width=0.8\textwidth
+
+A set of target point coordinates can be imported from a text file:
+
+Example of target points file:
+\verbatim
+-163.87512 -188.34157 -497.91904
+-163.87512 188.34157 -497.91904
+-249.919373518425 0 -231.471675832181
+-48.5283182585665 0 -325.381867183739
+-168.1071016685 -170.31156382101 -269.621364726814
+-168.1071016685 170.31156382101 -269.621364726814
+....
+\endverbatim
+
+For each target point set, select the control point set to define the deformation.
+The number of control and target points  should match, otherwise an error occurs during Dual Kriging deformation. Control points should as well not be duplicated.
+
+\image html kriging_TargetpointsAssociation.png "Associate Target Points with Control Points" 
+\image latex kriging_TargetpointsAssociation.png "Associate Target Points with Control Points" width=0.8\textwidth
+
+
+\section secKrigingDeformation Deformation Tools
+
+A preview of the result of the Dual Kirging deformation can be activated. Only skin entities defined in the model are deformed.
+Once all association between targets and control points are defined, select "Apply" to deform the whole model and add the result in the model history.
+
+\image html kriging_Preview.png "Deformation Preview" 
+\image latex kriging_Preview.png "Deformation Preview" width=0.8\textwidth
+
 */

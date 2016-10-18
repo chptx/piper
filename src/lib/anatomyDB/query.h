@@ -44,6 +44,11 @@ ANATOMYDB_EXPORT bool exists(std::string const& name);
  */
 ANATOMYDB_EXPORT std::string getReferenceName(std::string const& name);
 
+/** @return true if \a name1 and \a name2 are synonyms
+ * \throw runtime_error on unknown name
+ */
+ANATOMYDB_EXPORT bool isSynonymOf(std::string const& name1, std::string const& name2);
+
 /// @return get the reference name for \a name, return an empty string on failure
 ANATOMYDB_EXPORT std::string getReferenceNameNoThrow(std::string const& name);
 
@@ -68,6 +73,9 @@ ANATOMYDB_EXPORT bool isAnatomicalEntity(std::string const& name);
 /// Is \a name a bone ?
 ANATOMYDB_EXPORT bool isBone(std::string const& name);
 
+/// Is \a name skin ?
+ANATOMYDB_EXPORT bool isSkin(std::string const& name);
+
 /// Is \a name a landmark ?
 ANATOMYDB_EXPORT bool isLandmark(std::string const& name);
 
@@ -76,6 +84,14 @@ ANATOMYDB_EXPORT std::vector<std::string> getParentClassList(std::string const& 
 
 /// @return entities sub class of \a className
 ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfList(std::string const& className);
+
+/// @return true if \a entity is partOf \a parent, will search recursively if \param recursive is true
+ANATOMYDB_EXPORT bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive=false);
+
+/** @return entities which \a name is part of
+ * \sa getPartOfList(std::string const& name, std::string const& className)
+ */
+ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name);
 
 /// @return entities which \a name is part of and are of class \a className
 ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
@@ -104,6 +120,7 @@ ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 
 /** get entities that are subClass of \a className and from \a bibliography
+ * \todo subClassOf relation could be defined between classes, either update subClass queries or implement a database "saturation" to add implicit relations
  */
 ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 

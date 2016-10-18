@@ -1,6 +1,7 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+#include <limits>
 #include <vector>
 #include <set>
 
@@ -18,6 +19,7 @@ namespace hbm {
  */
 
 typedef unsigned int Id;
+const Id ID_UNDEFINED = std::numeric_limits<Id>::max();
 typedef std::vector<Id> VId;
 typedef std::set<Id> SId;
 

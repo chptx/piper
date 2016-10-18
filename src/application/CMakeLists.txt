@@ -35,7 +35,7 @@ set(HEADER_FILES
     module/iitd/LandmarksTable.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
-    module/contourDeformation/VtkSkeleton.h
+    module/contourDeformation/ContourGen.h
 	module/metaEditor/MetaEditor.h
 )
 
@@ -58,7 +58,7 @@ set(SOURCE_FILES
 	module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
-    module/contourDeformation/VtkSkeleton.cpp
+    module/contourDeformation/ContourGen.cpp
 	module/metaEditor/MetaEditor.cpp
 )
 
@@ -72,6 +72,7 @@ set(QML_FILES
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
     qml/Piper/MouseInteractorToolButton.qml
+    qml/Piper/DefaultVtkViewer.qml
     qml/Piper/LabeledSlider.qml
     qml/Piper/PickersOptionWindow.qml
     qml/Piper/DisplayGroupBox.qml
@@ -80,24 +81,41 @@ set(QML_FILES
     qml/Piper/DisplayFrameWindow.qml
     qml/Piper/DisplayGenericMetadataWindow.qml
     qml/Piper/DisplayLandmarkWindow.qml
+    qml/Piper/DisplayJointWindow.qml
+    qml/Piper/DisplayTargetWindow.qml
+	qml/Piper/DisplayConfigurationsWindow.qml
+	qml/Piper/ColorPicker.qml
     qml/Piper/QualityColorationWindow.qml
-    qml/Piper/DisplayToolWindow.qml
     qml/Piper/EntityTreeBrowser.qml
-    qml/Piper/LandmarksTreeBrowser.qml
+    qml/Piper/LandmarkTreeBrowser.qml
+    qml/Piper/OctaveScriptChooser.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
+    module/vtkDisplay/vtkDisplay.qml
     module/anthropometry/Anthropometry.qml
+#
+# physics positioning
+#   
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
-    module/sofaPositioning/FixedBoneController.qml
+    module/sofaPositioning/FixedBoneToolWindow.qml
+    module/sofaPositioning/dof.js
     module/sofaPositioning/DofController.qml
-    module/sofaPositioning/JointController.qml
-    module/sofaPositioning/FrameController.qml
-    module/sofaPositioning/SimuController.qml
-    module/sofaPositioning/Visualization.qml
+    module/sofaPositioning/JointToolWindow.qml
+    module/sofaPositioning/LandmarkToolWindow.qml
+    module/sofaPositioning/FrameToolWindow.qml
+    module/sofaPositioning/SpineToolWindow.qml
+    module/sofaPositioning/SpineToolWindowForm.ui.qml
+    module/sofaPositioning/ControlToolWindow.qml
+    module/sofaPositioning/VisualizationToolWindow.qml
+    module/sofaPositioning/TargetToolWindow.qml
+    module/sofaPositioning/DeformationTargetToolWindow.qml
     module/sofaPositioning/TargetLoad.qml
+    module/sofaPositioning/UpdateModel.qml
+    module/sofaPositioning/PredictorToolWindow.qml
+
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml
@@ -122,11 +140,9 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
 	module/contourDeformation/contourDeformation.qml
-	module/contourDeformation/PersonalizeTab.qml
-	module/contourDeformation/ReposTab.qml
+	module/contourDeformation/PersonalizationWindow.qml
+	module/contourDeformation/RepositioningWindow.qml
 	module/metaEditor/metaEditor.qml
-	module/metaEditor/DisplayTab.qml
-	module/metaEditor/EditorTab.qml
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
@@ -137,6 +153,7 @@ set(QML_FILES
     module/metaEditor/EditorFrameWindow.qml
     module/metaEditor/EditorGenericMetadataWindow.qml
     module/metaEditor/EditorLandmarkWindow.qml
+    module/anthropometry/AnthroPerso.qml
 )
 
 set(SOFA_SCENES
@@ -186,7 +203,7 @@ else()
     file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/share/octave")
 endif()
 # install octave scripts
-install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share)
+install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share/octave)
 
 if(NOT MSVC_IDE)
     # sofa scene: copy to build tree
@@ -271,16 +288,20 @@ if(WIN32)
     if(MSVC_IDE)
         foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
             file(COPY "${XMLLINT_DIR}/xmllint.exe" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/")
+            set (PATH_WINDOWS $ENV{PATH})
+            STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+            set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${SOFA_ROOT}/bin/;${OCTAVE_ROOT_DIR}/bin/;${PATH_WINDOWS};") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
         endforeach()
-        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
-        QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-        QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-        SOFA_ROOT=${SOFA_ROOT}
-        PYTHONPATH=${PYTHON_DIR}
-        PYTHONHOME=${PYTHON_DIR}
-        PYTHONUSERBASE=${PYTHON_DIR}")
+        SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;
+            QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+            QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+            QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms
+            QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+            SOFA_ROOT=${SOFA_ROOT}
+            PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/
+            PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/
+            PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
+
         # Configure the template file
         SET(USER_FILE piper.vcxproj.user)
         SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
@@ -326,7 +347,19 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQuick" DESTINATION bin COMPONENT Runtime)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/Qt" DESTINATION bin COMPONENT Runtime)
 	INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtGraphicalEffects" DESTINATION bin COMPONENT Runtime)
+    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQml" DESTINATION bin COMPONENT Runtime)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/plugins/sqldrivers" DESTINATION bin COMPONENT Runtime)
+    INSTALL(DIRECTORY "${SOFA_ROOT}/share/sofa/shaders/orderIndependentTransparency" DESTINATION "${CMAKE_INSTALL_PREFIX}/share/sofa/shaders/" COMPONENT Runtime)
+    INSTALL(DIRECTORY "${PYTHON_DIR}" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime)      
+    if (INSTALL_OCTAVE)
+        INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/bin" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
+        INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/lib/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/lib/" COMPONENT Runtime)
+        INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/share/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/" COMPONENT Runtime)
+        INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octavePathSetter.exe" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
+        INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octave_packages" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/octave/" COMPONENT Runtime)
+    ENDIF()
+
+    INSTALL(PROGRAMS "${CMAKE_SOURCE_DIR}/../script/RunPiper_windows.bat" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime RENAME "RunPiper.bat")
 	
 	IF(EXISTS ${systemRoot}/System32/python27.dll)
 		INSTALL(PROGRAMS ${systemRoot}/System32/python27.dll DESTINATION bin COMPONENT Runtime)
@@ -335,7 +368,7 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
 	ENDIF()
 	
     # directories to look for dependencies
-   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${Piper_BINARY_DIR}/bin/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR})
+   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${OCTAVE_ROOT_DIR}/bin ${Piper_BINARY_DIR}/bin/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR})
 
     # looking for dependencies and installing files
     INSTALL(CODE "

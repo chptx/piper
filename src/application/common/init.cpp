@@ -8,8 +8,8 @@
 
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/FileRepository.h>
-#include <sofa/simulation/graph/init.h>
-#include <sofa/simulation/graph/DAGSimulation.h>
+#include <SofaSimulationGraph/init.h>
+#include <SofaSimulationGraph/DAGSimulation.h>
 #include <SofaComponentCommon/initComponentCommon.h>
 #include <SofaComponentBase/initComponentBase.h>
 #include <SofaComponentGeneral/initComponentGeneral.h>
@@ -58,6 +58,7 @@ void init()
     sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
 #endif
     sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+    sofa::helper::system::DataRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/share/sofa");
 
     // Octave
     OctaveProcess op;
@@ -73,7 +74,6 @@ void cleanup()
 {
     pDebug() << "Cleaning up Piper...";
     // Sofa cleanup
-    sofa::simulation::setSimulation(nullptr);
     sofa::simulation::graph::cleanup();
 
     // remove tmp directory

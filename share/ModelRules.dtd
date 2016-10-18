@@ -34,6 +34,7 @@
 <!ELEMENT entity				(keyword*)>
 <!ATTLIST entity
 		  name					CDATA			#REQUIRED
+          innernormals        (true|false)    #IMPLIED
 >
 
 <!-- ************************************* -->
@@ -102,11 +103,11 @@
 		  name					CDATA				#REQUIRED
 		  type					(attached|sliding)	#REQUIRED
 >
-<!ELEMENT entity_contact_1		(setGroup)>
+<!ELEMENT entity_contact_1		(setGroup?)>
 <!ATTLIST entity_contact_1
 		  name					CDATA			#REQUIRED
 >
-<!ELEMENT entity_contact_2		(setGroup)>
+<!ELEMENT entity_contact_2		(setGroup?)>
 <!ATTLIST entity_contact_2
 		  name					CDATA			#REQUIRED
 >

@@ -34,7 +34,7 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-	enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 5, GEBOD = 6, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -306,6 +306,7 @@ namespace piper {
         /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
         /// If no actor is specified, deselects all actors.</param>
         void SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append);
+
         
         /// <summary>
         /// Selects all active actors, i.e. only those that are being rendered.
@@ -351,6 +352,16 @@ namespace piper {
         /// Removes all selection boxes from the scene.
         /// </summary>
         void ClearSelectionBoxes();
+
+        /// <summary>
+        /// Returns the list of the selected actors
+        /// </summary>
+        Q_INVOKABLE std ::vector < std::string > GetSelectedActorNames();
+
+		/// <summary>
+		/// Returns the list of the selected actors
+		/// </summary>
+		Q_INVOKABLE QString getSelectedActorNameAsQString();
         
         /// <summary>
         /// Turns visualization of selection boxes on or off. Also changes the starting visibility of any boxes added in the future to the specified value.
@@ -801,6 +812,8 @@ namespace piper {
 	signals:
         void frameBufferChanged();
         void optionVisualizeBoxesChanged();
+        void actorSelectDeselect();
+        void displayModeChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
@@ -811,7 +824,7 @@ namespace piper {
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
-        bool currentProjection = false; // type of projection currently used by the default renderer, false for perspective, true for parallel
+        bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering

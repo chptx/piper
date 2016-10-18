@@ -1,0 +1,61 @@
+/*! \page moduleAnthropometricPersonalization Anthropometric personalization Module 
+
+<b>OVERVIEW</b>
+
+The Anthropometric Personalization module allows to generate personalized anthropometric targets based on data from an anthropometric dataset.  
+
+A regression between selected predictors, such as weight, and measurements of interest, such as thigh circumference, is first evaluated for a chosen population.  A set of targets is then sampled from this regressionmeasurements that can be used in other modules to personalize a model.
+
+Targets can be sampled from the regression by including the regression error or not (sampledOutput or meanOnly).  Similarly, the values of the predictors can either be forced to a given value or sampled from a statistical distribution (Fixed Predictor/Sampled Predictor).  That statistical distribution is estimated from a population that can be the same as the one used to generate the regression or from a different one. 
+
+Populations are constructed by upsampling through the definition of some bins or subsets of population they consist of.  Each bin is defined by a set of criteria.  For example, a population could contain a single bin consisting of female subjects between the ages of 20 and 35, or it could consist of two bins of female subjects respectively between the ages of 18 and 35, and the ages of 36 and 65.
+
+- <b>Parameters :</b>\n
+    Optional: none\n
+    \n
+- <b>Inputs :</b>\n
+    The purpose of this module is for the user to enter his data in the GUI subparts. The set of targets for a personalized model are then generated and saved in the results directory  by clicking on the "generate" button.\n
+    \n
+- <b>Parameters :</b> \n
+     Select the folders where the regression and targets you generated will be saved. A default folder has been assigned in PIPER to host these results.\n
+     \n
+- <b>Population Criteria: </b> \n
+    Determine  the population you want to base the target generation on.  First we need to determine how many bins/subsets of population we want to work with.
+    Once you have defined the number of bins, each bin can be defined with this optional set of criterias: % of population, gender, race, age \n
+    \n
+    - <b>% of population :</b> \n 
+        Set the percentage of the population described by this bin.\n
+    - <b>Gender :</b> \n 
+        Set the gender of this bin of population. \n
+    - <b>Race :</b> \n 
+        Set the race of this bin of population. \n
+    - <b>Age :</b> \n 
+        Set the age range of this bin of population. \n
+\n
+- <b>Regression Infomation :</b> \n
+    Here, the user can select an anthropometric dataset, and choose which anthropometric measurements (predictor and measurements of interest) the target generation will be based upon.\n
+\n
+    - <b>Anthropometric dataset :</b> \n Select the dataset you want to work with. Only the ANSUR Database is availlable for now.
+    - <b>Predictor :</b> \n Select the predictors you want the personalization to be based upon
+    - <b>Measure of interest :</b> \n Select the measure of interest you want the personalization to be based upon
+    - <b>Warning ! :</b> \n Only some predictors and measurements of interest are understandable by the  PIPER application
+    - <b>Regression mat file :</b> \n Define the *.mat file where the regression data is stored\n
+\n
+- <b>Sample Information</b>\n
+    - <b>Sample Type: </b> \n Here you can select if you want the sample type to be meanOnly type, sampledOutput type or both. Depending on the sample type you have chosen, you will have to define the name of the target files for sampledOutput and/or meanOnly\n
+\n
+    - <b>Sample input type: </b> \n Here you decide if the values of the predictors you previsously selected in the regression definition, will be sampled or fixed predictor.\n
+    \n
+        - <b>Fixed Predictor</b> \n The choice of Fixed Predicators allow you to  determine a value for each one of the predictors you selected from the predictor list. If you chose "sampledOutput" as sample type, you will have to determine the number of samples of sets of targets you desire.\n
+        \n
+        
+        - <b>Sampled Predictor</b> \n
+            - <b>Sample input type</b> Select the type of sample input, only "normal" available 
+            - <b>Number of samples</b> Define the number of sampled predictors that will be used for the target generation
+            - <b>sample Input reference population Mat file</b> Define the input reference population mat file that may be used when the statistical distribution is estimated from a population different from the one used in the current regression (upsampled populations are saved in the regression *.mat files together with the regression information). \n
+\n
+
+- <b>Sample Output type</b> \n
+     Select the type of sample output, only "normal" available\n
+
+*/

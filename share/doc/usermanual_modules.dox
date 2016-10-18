@@ -5,9 +5,13 @@
 The following modules are available in the application:
 
 - \subpage modulecheck
+- \subpage moduleMetaEditor
+- \subpage moduleAnthropometricPersonalization
+- \subpage modulebodysection
 - \subpage modulekriging
 - \subpage modulePhysPosiInter
 - \subpage modulePhysPosiDeform
-- \subpage modulescalingparameter
+- \subpage moduleContourDeformation
 - \subpage modulemeshoptim
+- \subpage modulescalingparameter
 */

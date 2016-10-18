@@ -10,7 +10,7 @@ import VtkQuick 1.0
 
 ModuleToolWindow 
 {
-    title: "Kriging in a box"
+    title: "Smooth Transformation"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
     property MeshOptimizing myMeshoptimizingSurfSmooth
@@ -32,6 +32,21 @@ ModuleToolWindow
             onBaseModelChanged:
             {
                 adjustWindowSizeToContent(20, 20)
+            }
+        }
+        GroupBox
+        {
+            id: chooseEntOpt
+            title: "Choose entities to use as targets"
+            Layout.fillWidth : true
+            Layout.fillHeight : true
+            EntityTreeBrowser
+            {
+                anchors.fill: parent
+                anchors.margins : 10
+                id: entityBrowser
+                defaultEntity : "Skin"
+                treeViewTitle : "Select target entities (bones are used as targets regardless of selection)"
             }
         }
         GroupBox
@@ -172,6 +187,8 @@ ModuleToolWindow
         } //rectSurfSmoothOpt
     }
     Component.onCompleted: {
+        entityBrowser.treeModel.updateEntityList();
+        entityBrowser.treeView.selection.selectSingleEntity("Skin");
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
@@ -206,8 +223,18 @@ ModuleToolWindow
 		id: smoothByKrigingAction
 		text : qsTr("Smooth by kriging")
 	    shortcut : StandardKey.Refresh
-		onTriggered : myMeshoptimizingSurfSmooth.smoothSurface()
-	}
+		onTriggered :
+        {
+            myMeshoptimizingSurfSmooth.setEntitiesToProcess(entityBrowser.itemSelected)
+            myModelValidator.open()
+        }
+    }
+
+    ModelHistoryNameDialog{
+        id: myModelValidator
+        onAccepted : myMeshoptimizingSurfSmooth.smoothSurface(text)
+        Component.onCompleted : text = context.getValidHistoryName("Transformation smooth by kriging")
+    }
 }
 
 

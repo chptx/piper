@@ -86,10 +86,10 @@ namespace piper {
             void setQualityUseBaselineModel(bool compareToBaseline);
 
             /// <summary>
-            /// Sets the name of the entity that should be processed for the cases when only one entity is being used.
+            /// Sets the names of the entities that should be processed for the cases when only a subset of entities is being used.
             /// </summary>
-            /// <param name="entityName">Name of the entity.</param>
-            void setEntityToProcess(std::string entityName);                     
+            /// <param name="entityNames">List of names of the entities.</param>
+            void setEntitiesToProcess(std::list<std::string> entityNames);                     
             
             /// <summary>
             /// Generates the selection boxes based on the computed quality. If quality was not computed yet, does nothing.

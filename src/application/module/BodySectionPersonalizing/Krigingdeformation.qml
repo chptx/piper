@@ -62,6 +62,19 @@ ModuleToolWindow
             }
         }
 
+        Button
+        {
+            id: previewButton
+            action: previewAction
+            Layout.fillWidth: true
+        }
+        Button
+        {
+            id: applyKrigingButton
+            action: applyKrigingAction
+            Layout.fillWidth: true
+        }
+
         Button {
             id: saveControlPointsButton
             anchors.left: parent.left
@@ -105,10 +118,35 @@ ModuleToolWindow
         }
     }
 
+    Action {
+        id: applyKrigingAction
+        text: "Apply"
+        shortcut: StandardKey.Refresh
+        onTriggered: {
+            _myBodySectionPersonalizing.krige()
+        }
+    }
+
+    Action {
+        id: previewAction
+        text: "Preview"
+        onTriggered: _myBodySectionPersonalizing.generatePreview()
+    }
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
         setCurrentWindowSizeFixed()
+    }
+
+    Connections {
+        target: _myBodySectionPersonalizing
+        onDeformed: myModelValidator.open()
+    }
+
+    ModelHistoryNameDialog {
+        id: myModelValidator
+        onAccepted: _myBodySectionPersonalizing.setResultinHistory(text)
+        Component.onCompleted: text = context.getValidHistoryName("Model_Scaling")
     }
 }
 

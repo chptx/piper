@@ -80,6 +80,9 @@ public:
 	/// <returns>IDs of all nodes belonging to a bone.</returns>
 	VId findBoneNodes(bool skip1D = false, bool skip2D = false, bool skip3D = false);
 
+    void exportModelCustom(std::string directory, std::vector<std::string> const& msg, FEModel fem, Metadata met);
+
+
 private:
 
     Metadata m_metadata;

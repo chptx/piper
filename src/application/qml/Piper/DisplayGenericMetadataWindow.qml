@@ -45,6 +45,13 @@ ModuleToolWindow
                 tooltip: "Invert Selection"
                 onClicked: invertSelection();
             }
+            Button
+            {
+                id: refreshBtn
+                text: "Refresh"
+                tooltip: "Refreash"
+                onClicked: tableView.getList();
+            }
         }
         ListModel
         {
@@ -136,12 +143,15 @@ ModuleToolWindow
 
     function allSelection()
     {
-        tableView.selection.selectAll();
-        tableView.focus = true;
-
-        for(var i=0;i<nb;i++)
+        if (tableView.model.count > 0)
         {
-            contextMetaManager.genericMetadataDisplay(1, listModel.get(i).role);
+            tableView.selection.selectAll();
+            tableView.focus = true;
+
+            for (var i = 0; i < nb; i++)
+            {
+                contextMetaManager.genericMetadataDisplay(1, listModel.get(i).role);
+            }
         }
     }
 }

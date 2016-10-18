@@ -1,16 +1,49 @@
 #include "contourCL.h"
 
+ 
 using namespace std;
 namespace piper {
 	namespace hbm {
 
 		ContourCL::ContourCL() {
+            root = nullptr;
 		}
 
 		ContourCL::~ContourCL()
 		{
 		}
 
+		
+
+		ContourCLj* ContourCL::findparentJoint(std::string name){
+			ContourCLbr* temp = root;
+			std::queue<ContourCLbr*> local;
+			local.push(root);
+			ContourCLj* joint;
+			joint = nullptr;
+			while (local.size() != 0){
+				ContourCLbr* temp1 = local.front();
+				local.pop();
+				for (int i = 0; i < temp1->childrenjts.size(); i++){
+					joint = temp1->childrenjts.at(i);
+					if (joint->name == name){
+						std::cout << std::endl << "found the name: " << joint->name;
+						std::cout << std::endl << joint->flexionaxeslandmarks.at(0);
+						std::cout << std::endl << joint->flexionaxeslandmarks.at(1);
+						return joint;
+					}
+					if (temp1->childrenjts.at(i)->childbodyregion->name == name){
+						joint = temp1->childrenjts.at(i);
+						std::cout << std::endl << "found the name: " << joint->name;
+						std::cout << std::endl << joint->flexionaxeslandmarks.at(0);
+						std::cout << std::endl << joint->flexionaxeslandmarks.at(1);
+						return joint;
+					}
+					local.push(temp1->childrenjts.at(i)->childbodyregion);
+				}
+			}
+			return joint;
+		}
 
 		void ContourCL::printSkele(){
 
@@ -38,19 +71,71 @@ namespace piper {
 			while (local.size() != 0){
 				ContourCLbr* temp1 = local.front();
 				std::cout << endl << temp1->name;
+				if (!temp1->description.empty()){
+					std::cout << endl << temp1->description;
+				}
+				for (int i = 0; i < temp1->cplandmarks.size(); i++){
+					std::cout << temp1->cplandmarks.at(i) << endl;
+					std::cout << endl << temp1->cplandmarks_info.size();
+					if (temp1->cplandmarks_info.size() != 0){
+						if (!temp1->cplandmarks_info.at(i).empty()){
+							std::cout << endl << "hey hey" << temp1->cplandmarks_info.at(i);
+						}
+					}
+				}
+				for (int i = 0; i < temp1->circumfvec.size(); i++){
+					std::cout << temp1->circumfvec.at(i) << endl;
+					std::cout << endl << temp1->circumfvec_info.size();
+					if (temp1->circumfvec_info.size() != 0){
+						if (!temp1->circumfvec_info.at(i).empty()){
+							std::cout << endl << "hey hey" << temp1->circumfvec_info.at(i);
+						}
+					}
+				}
 				local.pop();
 
 				for (int i = 0; i < temp1->childrenjts.size(); i++){
 					std::cout << temp1->childrenjts.size() << endl;
 					std::cout << endl << temp1->childrenjts.at(i)->name << endl;
-					std::cout << endl << temp1->childrenjts.at(i)->childbodyregion->name << endl;
+					if (!temp1->childrenjts.at(i)->joint_description.empty()){
+						std::cout << endl << temp1->childrenjts.at(i)->joint_description;
+					}
+					if (!temp1->childrenjts.at(i)->special_landmark1.empty()){
+						std::cout << temp1->childrenjts.at(i)->special_landmark1 << endl;
+					}
+					if (!temp1->childrenjts.at(i)->special_landmark2.empty()){
+						std::cout << temp1->childrenjts.at(i)->special_landmark2 << endl;
+					}
+					if (!temp1->childrenjts.at(i)->entityjointname.empty()){
+						std::cout << temp1->childrenjts.at(i)->entityjointname << endl;
+					}
+					if (!temp1->childrenjts.at(i)->joint_splinep0.empty()){
+						std::cout << temp1->childrenjts.at(i)->joint_splinep0 << endl;
+					}
+
+					if (!temp1->childrenjts.at(i)->joint_splinep1.empty()){
+						std::cout << temp1->childrenjts.at(i)->joint_splinep1 << endl;
+					}
+					if (!temp1->childrenjts.at(i)->joint_splinet1.empty()){
+						std::cout << temp1->childrenjts.at(i)->joint_splinet1 << endl;
+					}
+					if (!temp1->childrenjts.at(i)->joint_splinet2.empty()){
+						std::cout << temp1->childrenjts.at(i)->joint_splinet2 << endl;
+					}
+					if (!temp1->childrenjts.at(i)->circum.empty()){
+						std::cout << temp1->childrenjts.at(i)->circum << endl;
+					}
+
+
+//					std::cout << endl << temp1->childrenjts.at(i)->childbodyregion->name << endl;
 					local.push(temp1->childrenjts.at(i)->childbodyregion);
-					std::cout << temp1->childrenjts.size() << "i" << i <<endl;
+//					std::cout << temp1->childrenjts.size() << "i" << i <<endl;
 				}
 			}
 
 		
 		}
+
 
 
 	}

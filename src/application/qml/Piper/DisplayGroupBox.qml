@@ -12,28 +12,21 @@ GroupBox
         {
             Layout.row: 0
             Layout.column : 0
-            iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
+            iconSource: "qrc:///icon/display-entity.png"
             tooltip: "Entity Display"
             toolWindow: displayEntityWindow
-            onClicked: {
-                if(checked)
-                {
-                    toolWindow.initialize();
-                }
-            }
         }
         ModuleToolWindowButton
         {
             Layout.row: 0
             Layout.column : 1
-            iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
+            iconSource: "qrc:///icon/display-landmark.png"
             tooltip: "Landmark Display"
             toolWindow: displayLandmarkWindow
             onClicked: {
                 if(checked)
                 {
                     contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
-                    toolWindow.initialize();
                 }
                 else
                 {
@@ -43,20 +36,37 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 1
-            Layout.column : 0
-            iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
+            Layout.row: 0
+            Layout.column : 2
+            iconSource: "qrc:///icon/display-genericmetadata.png"
             tooltip: "GenericMetadata Display"
             toolWindow: displayGenericMetadataWindow
             onClicked: {
                 if(checked)
                 {
-                    // display mode 5 is Full_mesh + landmarks...is that really what should be turned on/off when clicking this button?
-            //         contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
+                    contextMetaManager.setDisplayModeActive(8, true); // turn on genericMetadata display
                 }
                 else
                 {
-                //       contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
+                    contextMetaManager.setDisplayModeActive(8, false); // turn off genericMetadata display
+                }
+            }
+        }
+        ModuleToolWindowButton
+        {
+            Layout.row: 1
+            Layout.column : 0
+            iconSource: "qrc:///icon/display-frame.png"
+            tooltip: "Frame Display"
+            toolWindow: displayFrameWindow
+            onClicked: {
+                if(checked)
+                {
+                    contextMetaManager.setDisplayModeActive(64, true); // turn on axes display
+                }
+                else
+                {
+                    contextMetaManager.setDisplayModeActive(64, false); // turn off axes display
                 }
             }
         }
@@ -64,27 +74,53 @@ GroupBox
         {
             Layout.row: 1
             Layout.column : 1
-            iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
-            tooltip: "Frame Display"
-            toolWindow: displayFrameWindow
+            iconSource: "qrc:///icon/display-joint.png"
+            tooltip: "Joint Display"
+            toolWindow: displayJointWindow
             onClicked: {
                 if(checked)
                 {
-                    contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                    contextMetaManager.setDisplayModeActive(64, true); // turn on axes display
                 }
                 else
                 {
-                    contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                    contextMetaManager.setDisplayModeActive(64, false); // turn off axes display
+                }
+            }
+        }
+        ModuleToolWindowButton
+        {
+            Layout.row: 1
+            Layout.column : 2
+            iconSource: "qrc:///icon/display-contour.png"
+            tooltip: "Contour Display"
+            toolWindow: displayContourWindow
+        }
+        ModuleToolWindowButton
+        {
+            Layout.row: 2
+            Layout.column : 0
+            iconSource: "qrc:///icon/display-target.png"
+            tooltip: "Target Display"
+            toolWindow: displayTargetWindow
+            onClicked: {
+                if(checked)
+                {
+                    contextMetaManager.setDisplayModeActive(32, true); // turn on point display
+                }
+                else
+                {
+                    contextMetaManager.setDisplayModeActive(32, false); // turn off point display
                 }
             }
         }
         ModuleToolWindowButton
         {
             Layout.row: 2
-            Layout.column : 0
-            iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
-            tooltip: "Contour Display"
-            toolWindow: displayContourWindow
+            Layout.column : 1
+            iconSource: "qrc:///icon/display-config.png"
+            tooltip: "Display Configurations"
+            toolWindow: displayConfigurationsWindow
         }
     } 
 
@@ -105,9 +141,21 @@ GroupBox
     {
         id: displayFrameWindow
     }
+    DisplayJointWindow
+    {
+        id: displayJointWindow
+    }
     DisplayContourWindow
     {
         id: displayContourWindow
+    }
+    DisplayTargetWindow
+    {
+        id: displayTargetWindow
+    }
+    DisplayConfigurationsWindow
+    {
+        id: displayConfigurationsWindow
     }
 }
 
