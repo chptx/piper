@@ -86,8 +86,11 @@ ModuleToolWindow {
             }
         }
         RowLayout {
-            Switch {
-        //                            tooltip: "Enable/Disable bone collision"
+            Button {
+                id: boneCollisionButton
+                text: "Bone collision"
+                tooltip: "Enable/Disable bone collision"
+                checkable: true
                 Component.onCompleted: {
                     checked = moduleParameter.PhysPosi_boneCollision;
                     enabled = moduleParameter.PhysPosi_boneCollision;
@@ -98,8 +101,10 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
                 }
             }
-            Label {
-                text: "Bone collision"
+            Button {
+                enabled: boneCollisionButton.checked
+                text: "Check collision"
+                onClicked: sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkBoneCollision");
             }
         }
     }

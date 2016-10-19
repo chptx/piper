@@ -20,6 +20,26 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         for contact in sceneCommon.scene.collisionContacts.values():
             contact.node.activated = activated
 
+    def checkBoneCollision(self):
+        violated = dict()
+        for contact in sceneCommon.scene.collisionContacts.values():
+            for d in contact.dofs.position:
+                if d[0] < 0:
+                    nameSplit = contact.node.name.split("__")
+                    name = nameSplit[1]+"/"+nameSplit[2]
+                    if not name in violated:
+                        violated[name] = 0
+                    if d[0] < violated[name]:
+                        violated[name] = d[0]
+        if len(violated) > 0:
+            message = "Violated collisions: "
+            unitStr = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit())
+            for name, d in violated.iteritems():
+                message += "{0} ({1:.2f} {2}), ".format(name, math.fabs(d), unitStr)
+            piper.app.logInfo(message)
+        else:
+            piper.app.logInfo("No violated collision")
+
     def setAllNodesActivated(self,activated):
         sceneCommon.allNodes.activated = activated
 
