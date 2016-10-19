@@ -32,7 +32,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
-    hardConstraintCompliance = 1e-12 # used for all hard constraints (joint, contact)
+    hardConstraintCompliance = 1e-9 # used for all hard constraints (joint, contact)
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
     param = sceneCommon.scene.param # shortcut
@@ -44,9 +44,6 @@ def createSceneAndController(rootNode):
 
     param.contactCompliance = 1e-4 # s^2/kg
     param.slidingContactRejectBoundary = True
-
-    param.collisionCompliance = hardConstraintCompliance
-    param.collisionIsSymmetric = True
 
     if True: # (sceneCommon.currentModule == "physPosiDeform"):
         param.loadShapeFunction = True
@@ -65,6 +62,8 @@ def createSceneAndController(rootNode):
 
     param.color["skin"]=[1.,0.75,0.75,0.7]
 
+    param.collisionCompliance = hardConstraintCompliance
+    param.collisionIsSymmetric = True
     param.collisionOffset = 0 # m
     param.collisionNbClosestVertex = None # hack to fix crash on bone collision activate / desactivate
 
