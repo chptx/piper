@@ -14,6 +14,8 @@ import piper.sofa
 
 import sceneCommon
 
+userTargetCompliance = 1e-8
+
 class SimulationControlInteractor(Sofa.PythonScriptController) :
 
 #    def onLoaded(self, rootNode): # looks like it is never called...
@@ -206,7 +208,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         if not jointName in sceneCommon.scene.joints:
             piper.app.logWarning("Joint {0} does not exist - ignored".format(jointName))
             return False
-        sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=1e-9, isCompliance=False)
+        sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=userTargetCompliance, isCompliance=False)
         sceneCommon.jointControllers[jointName].progressiveTarget.step = math.radians(5) # TODO these are value for controlled angles
         return True
 
@@ -242,7 +244,7 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def addController(self, name, landmarkName, mask):
         # TODO check if the requested controller already exists !
-        sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=1e-9, isCompliance=False, progressive=True)
+        sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=userTargetCompliance, isCompliance=False, progressive=True)
         sceneCommon.landmarkControllers[name].landmarkName = landmarkName
         sceneCommon.landmarkControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.005) # translation step 5mm
 
@@ -301,7 +303,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         controller = Anatomy.Constraint.RigidRigidTransformation(
                        name, sceneCommon.controllableFrames[frame1],
                        sceneCommon.controllableFrames[frame2], mask,
-                       compliance=1e-9, isCompliance=False, progressive=True)
+                       compliance=userTargetCompliance, isCompliance=False, progressive=True)
         controller.frame1Name = frame1
         controller.frame2Name = frame2
         controller.progressiveTarget.step = SofaPython.Tools.listToStr([SofaPython.units.length_from_SI(0.005), math.radians(5)]) # translation step 5mm, rotation 5deg
