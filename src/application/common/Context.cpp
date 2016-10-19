@@ -206,6 +206,20 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         pInfo() << piper::FAILEDMSG << message;
     }
 
+    void Context::showUserGuide() {
+        if (QProcess::NotRunning == m_qtAssistantProcess.state()) {
+            // let's start
+            m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
+            QString qhcFilePath = QCoreApplication::applicationDirPath() + "/../share/doc/piper.qhc";
+            m_qtAssistantProcess.setArguments(
+                        QStringList() << "-collectionFile" << qhcFilePath
+                        << "-enableRemoteControl" );
+            m_qtAssistantProcess.start();
+            if (!m_qtAssistantProcess.waitForStarted())
+                pWarning() << "The documentation browser cannot be started";
+        }
+    }
+
     void Context::newEmptyProject()
     {
         clearLog();
