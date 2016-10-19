@@ -28,11 +28,14 @@ This simulation is run in the <a href="https://www.sofa-framework.org/">SOFA Fra
 
 \section secModulePhysPosiInterParam Parameters
 
-- <b>voxel size</b>: the input HBM geometry is rasterized in a 3D grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
-- <b>voxel coarsening</b>: after the rasterization, various computations can be run on a coarser grid to speed up even ore the module loading. A value of n means 2^n times less voxels, so 1 means no coarsening.
-- <b>affine density</b>: this parameter controls the density of \e affine (deformable) degrees of freedom in the flesh. For this Interactive module it can be kept to 0.
+These parameters let degrade the precision of the deformation field, which is not of first interest in this module, in favor of loading time and interactivity.
 
-These parameters let degrade the precision of the deformation field, which is of first interest in this module, in favor of loading time and interactivity.
+\subsection secModulePhysPosiInterParamVoxelSize voxel size
+The input HBM geometry is rasterized in a 3D grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
+\subsection secModulePhysPosiInterParamVoxelCoarsening voxel coarsening
+After the rasterization, various computations can be run on a coarser grid to speed up even ore the module loading. A value of n means 2^n times less voxels, so 1 means no coarsening.
+\subsection secModulePhysPosiInterParamAffineDensity affine density
+This parameter controls the density of \e affine (deformable) degrees of freedom in the flesh. For this Interactive module it can be kept to 0.
 
 \section secModulePhysPosiInterGUI User interface
 
