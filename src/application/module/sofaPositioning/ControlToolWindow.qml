@@ -38,34 +38,6 @@ ModuleToolWindow {
             Button {
                 action: sofaSceneAnimateAction
             }
-            CheckBox {
-                id: positioningAutoStop
-                checked: false
-                enabled: !sofaScene.animate
-                text: "auto stop"
-                onCheckedChanged: {
-                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
-                }
-            }
-            Connections {
-                target: sofaScene
-                onAnimateChanged: {
-                    if (positioningAutoStop.checked && sofaScene.animate)
-                        context.logStart("Positioning");
-                    if (positioningAutoStop.checked && !sofaScene.animate)
-                        context.logDone(" - iterations: "
-                                        + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getNbIteration")
-                                        + " - max dof velocity: "
-                                        + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getMaxCartesianVelocity")
-                                        + "m/s"
-                                        );
-                }
-    //            onStepEnd: {
-    //                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
-    //                    sofaScene.animate = false;
-    //            }
-            }
-
             FPSItem {
                 id: fpsDisplay
                 Layout.fillWidth: true
@@ -86,11 +58,48 @@ ModuleToolWindow {
             }
         }
         RowLayout {
-            Button {
-                id: boneCollisionButton
-                text: "Bone collision"
-                tooltip: "Enable/Disable bone collision"
-                checkable: true
+            Switch {
+                id: positioningAutoStop
+                checked: false
+                enabled: !sofaScene.animate
+                onCheckedChanged: {
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
+                }
+            }
+            Label { text: "auto stop" }
+            Connections {
+                target: sofaScene
+                onAnimateChanged: {
+                    if (positioningAutoStop.checked && sofaScene.animate)
+                        context.logStart("Positioning");
+                    if (positioningAutoStop.checked && !sofaScene.animate)
+                        context.logDone(" - iterations: "
+                                        + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getNbIteration")
+                                        + " - max dof velocity: "
+                                        + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getMaxCartesianVelocity")
+                                        + "m/s"
+                                        );
+                }
+    //            onStepEnd: {
+    //                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
+    //                    sofaScene.animate = false;
+    //            }
+            }
+        }
+        RowLayout {
+            Switch {
+                checked: true
+                onCheckedChanged: {
+                    if (sofaScene.ready)
+                        sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setSolverStabilization", checked);
+                }
+            }
+            Label { text: "Stabilization" }
+        }
+        RowLayout {
+            Switch {
+                id: boneCollisionSwitch
+//                tooltip: "Enable/Disable bone collision"
                 Component.onCompleted: {
                     checked = moduleParameter.PhysPosi_boneCollision;
                     enabled = moduleParameter.PhysPosi_boneCollision;
@@ -101,9 +110,11 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
                 }
             }
+            Label { text: "Bone collision" }
             Button {
-                enabled: boneCollisionButton.checked
-                text: "Check collision"
+                enabled: boneCollisionSwitch.checked
+                text: "Check"
+                tooltip: "Check collision"
                 onClicked: sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkBoneCollision");
             }
         }

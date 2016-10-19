@@ -16,6 +16,9 @@ import sceneCommon
 
 class SimulationControlInteractor(Sofa.PythonScriptController) :
 
+#    def onLoaded(self, rootNode): # looks like it is never called...
+#        self.node = rootNode
+
     def setBoneCollision(self, activated):
         for contact in sceneCommon.scene.collisionContacts.values():
             contact.node.activated = activated
@@ -39,6 +42,12 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
             piper.app.logInfo(message)
         else:
             piper.app.logInfo("No violated collision")
+
+    def setSolverStabilization(self, activated):
+        if (activated):
+            sceneCommon.scene.root.getObject("odesolver").stabilization="post-stabilization assembly"
+        else:
+            sceneCommon.scene.root.getObject("odesolver").stabilization="no stabilization"
 
     def setAllNodesActivated(self,activated):
         sceneCommon.allNodes.activated = activated
