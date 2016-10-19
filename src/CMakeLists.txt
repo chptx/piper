@@ -194,7 +194,8 @@ if(DOXYGEN_FOUND)
         add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
 
-    find_program(QCOLLECTIONGENERATOR_EXECUTABLE NAMES qcollectiongenerator DOC "path to qcollectiongenerator, part of the QtHelp tools")
+    find_package(Qt5 COMPONENTS Core)
+    find_program(QCOLLECTIONGENERATOR_EXECUTABLE NAMES qcollectiongenerator HINTS "${Qt5_DIR}/../../../bin" DOC "path to qcollectiongenerator, part of the QtHelp tools")
     if (QCOLLECTIONGENERATOR_EXECUTABLE)
         file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc)
         add_custom_target(user-manual-qthelp
@@ -204,6 +205,12 @@ if(DOXYGEN_FOUND)
             COMMENT "Generating user QtHelp documentation")
         add_dependencies(user-manual-qthelp user-manual)
         install(FILES ${CMAKE_CURRENT_BINARY_DIR}/share/doc/piper.qhc DESTINATION share/doc)
+    endif()
+
+    find_program(QASSISTANT_EXECUTABLE NAMES assistant HINTS "${Qt5_DIR}/../../../bin" DOC "path to assistant, part of the QtHelp tools")
+    if (QASSISTANT_EXECUTABLE)
+        file(COPY ${QASSISTANT_EXECUTABLE} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+        install(FILES ${QASSISTANT_EXECUTABLE} DESTINATION bin)
     endif()
 
 # upload targets (usefull en jenkins slaves)

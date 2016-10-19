@@ -339,21 +339,11 @@ ApplicationWindow {
         }
     }
 
-    //Open the User manual
     Action {
-        id: openUserManualAction
-        text: qsTr("User Manual")
+        id: showUserGuideAction
+        text: qsTr("User Guide")
         shortcut: "F1"
-        onTriggered:{
-            //If the file doesn't exist
-            if(context.htmlDocFound === false){
-                //Print warning in log panel
-                context.logWarning("No documentation found !");
-            }else{
-                //Open the documentation file
-                Qt.openUrlExternally(context.applicationDirPath+"/../share/doc/piper/html/index.html"); 
-            }   			
-         }
+        onTriggered: context.showUserGuide()
     }
 
     Action {
@@ -602,7 +592,7 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
-            MenuItem { action: openUserManualAction }
+            MenuItem { action: showUserGuideAction }
         }
     }
 
