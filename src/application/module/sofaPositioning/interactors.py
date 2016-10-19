@@ -18,12 +18,24 @@ userTargetCompliance = 1e-8
 
 class SimulationControlInteractor(Sofa.PythonScriptController) :
 
-#    def onLoaded(self, rootNode): # looks like it is never called...
-#        self.node = rootNode
+#    doUpdateBoneCollisionActivation = False # TODO : make those instance variables
+#    boneCollisionActivated = None
+
+#    def onLoaded(self,node): # looks like it is never called...
+#        piper.app.logDebug("loaded")
+#        return 0
+
+#    def onBeginAnimationStep(self, dt):
+#        if SimulationControlInteractor.doUpdateBoneCollisionActivation:
+#            for contact in sceneCommon.scene.collisionContacts.values():
+#                contact.node.activated = SimulationControlInteractor.boneCollisionActivated
+#            SimulationControlInteractor.doUpdateBoneCollisionActivation = False
 
     def setBoneCollision(self, activated):
         for contact in sceneCommon.scene.collisionContacts.values():
             contact.node.activated = activated
+#        SimulationControlInteractor.doUpdateBoneCollisionActivation = True
+#        SimulationControlInteractor.boneCollisionActivated = activated
 
     def checkBoneCollision(self):
         violated = dict()
