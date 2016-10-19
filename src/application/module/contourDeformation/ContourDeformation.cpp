@@ -1718,7 +1718,7 @@ namespace piper {
 				switch (reposSide){
 					// Left
 				case 0:{
-					pInfo() << "Left " << endl;
+					pInfo() << "Left knee " << endl;
 				
 						if (!m_meta.hasLandmark("femur_flexion_axis_a"))
 						{
