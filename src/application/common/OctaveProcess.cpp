@@ -58,8 +58,8 @@ namespace piper
         args << "--silent";
         if (m_matlabCompatibleMode)
             args << "--traditional";
-    if (m_persist)
-        args << "--persist";
+        if (m_persist)
+            args << "--persist";
         args << scriptFileInfo.fileName();
         args << m_scriptArguments;
         setArguments(args);
