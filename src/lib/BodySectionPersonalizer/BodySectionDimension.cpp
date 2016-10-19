@@ -367,8 +367,8 @@ namespace piper {
                         index_second = index + 1;
                     }
                     index2 = (angulardistance(angle(index_first), curangle) >= 0 && angulardistance(angle(index), curangle)<=0) ? index_first : index_second;
-                    weight = std::abs(angulardistance(angle(index2), curangle) / angulardistance(angle(index) , angle(index2)));
-                    weight2 = std::abs(angulardistance(angle(index), curangle) / angulardistance(angle(index), angle(index2)));
+                    weight = fabs(angulardistance(angle(index2), curangle) / angulardistance(angle(index) , angle(index2)));
+                    weight2 = fabs(angulardistance(angle(index), curangle) / angulardistance(angle(index), angle(index2)));
                     hbm::Coord new_pos1, new_pos2;
                     new_pos1(indaxeDepth) = radius(index) * std::cos(angle(index) * M_PI / 180.0);
                     new_pos1(indaxeWidth) = radius(index) * std::sin(angle(index) * M_PI / 180.0);
