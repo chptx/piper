@@ -63,25 +63,25 @@ namespace piper {
     
     void VtkDisplay::setupScene()
 	{
-		initialize(); // just in case someone forgets to call initialize themselves
-		rw->GetDefaultRenderer()->RemoveAllViewProps(); // remove all actors
-        rw->GetPickingRenderer()->RemoveAllViewProps(); // remove all actors
+        initialize(); // just in case someone forgets to call initialize themselves
 
         rw->hasTransparentObjects = false;
         boost::container::list<vtkSmartPointer<VtkDisplayActor>> highlightersToRemove;
+        boost::container::list<vtkSmartPointer<VtkDisplayActor>> defaultRendererActors;
+        boost::container::list<vtkSmartPointer<VtkDisplayActor>> pickingRendererActors;
 		// activate actors based on current display mode
 		for (auto it = actors.begin(); it != actors.end(); it++)
 		{
 			// add it to the scene if it fits at least one of the display modes, otherwise remove it from the scene
             if (((it->second->GetDisplayMode() & currentDisplayMode) != 0))
             {
-                rw->GetDefaultRenderer()->AddActor(it->second);
+                defaultRendererActors.push_back(it->second);
                 if (it->second->GetPickable() && (it->second->GetDisplayMode() & pickableMode) != 0) // if it is pickable and at least one of it's modes is set as a pickable mode
-                    rw->GetPickingRenderer()->AddActor(it->second);
+                    pickingRendererActors.push_back(it->second);
                 if (it->second->GetProperty()->GetOpacity() < 1)
                     rw->hasTransparentObjects = true;
             }
-            else // if it is not added, make sure that the dependent actors are not added as well
+            else // if it is not added, make sure that the dependent actors are not added as well - remove it from the list of actors to add
             {
                 if (it->second->GetPointHighlights() && (it->second->GetPointHighlights()->GetDisplayMode() & currentDisplayMode) != 0)
                     highlightersToRemove.push_back(it->second->GetPointHighlights());
@@ -89,16 +89,41 @@ namespace piper {
                     highlightersToRemove.push_back(it->second->GetSelectedPointHighlights());
             }
 		}
+        // remove the highlighters of the unused actors before sending the lists to render window
         for (auto it = highlightersToRemove.begin(); it != highlightersToRemove.end(); it++)
         {
-            if (rw->GetDefaultRenderer()->HasViewProp(*it))
-                rw->GetDefaultRenderer()->RemoveActor(*it);
-            if (rw->GetPickingRenderer()->HasViewProp(*it))
-                rw->GetPickingRenderer()->RemoveActor(*it);
+            vtkSmartPointer<vtkProp> highlighter = *it;
+            for (auto iter = defaultRendererActors.begin(); iter != defaultRendererActors.end(); iter++)
+            {
+                if ((*iter) == highlighter) // if this is the same prop, remove it from the list
+                {
+                    defaultRendererActors.erase(iter);
+                    for (auto iterp = pickingRendererActors.begin(); iterp != pickingRendererActors.end(); iterp++) //it can be in picking only if it is also in default
+                    {
+                        if ((*iterp) == highlighter) // if this is the same prop, remove it from the list
+                        {
+                            pickingRendererActors.erase(iterp);
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
         }
+        // finally, reset the scene
+        vtkSmartPointer<vtkRenderer> defRenderer = rw->GetDefaultRenderer();
+        vtkSmartPointer<vtkRenderer> pickRenderer = rw->GetPickingRenderer();
+
+        defRenderer->RemoveAllViewProps(); // remove all actors
+        pickRenderer->RemoveAllViewProps();
+        for (auto it = defaultRendererActors.begin(); it != defaultRendererActors.end(); it++)
+            defRenderer->AddActor(*it);
+        for (auto it = pickingRendererActors.begin(); it != pickingRendererActors.end(); it++)
+            pickRenderer->AddActor(*it);
+
         if (resetCamera)
         {
-            rw->GetDefaultRenderer()->ResetCamera();
+            defRenderer->ResetCamera();
             resetCamera = false;
         }
 	}
@@ -107,10 +132,16 @@ namespace piper {
 	{
         if (rw && isInitialized)
         {
-            this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
-            setupScene(); // make sure that the correct actors are loaded
-            rw->scenePickerUpToDate = false;
-            rw->Render();
+            if (rw->IsRenderingBlocked())
+                refreshRequested = true;
+            else
+            {
+                this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
+                setupScene(); // make sure that the correct actors are loaded
+                rw->scenePickerUpToDate = false;
+                rw->Render();
+                refreshRequested = false;
+            }
         }
 	}
 
@@ -123,14 +154,7 @@ namespace piper {
     void VtkDisplay::RemoveActor(std::string const& name)
     {
         if (actors.find(name) != actors.end()) // if there is such object
-        {
-            vtkSmartPointer<VtkDisplayActor> actor = actors[name];
-            if (rw->GetDefaultRenderer()->HasViewProp(actor))
-                rw->GetDefaultRenderer()->RemoveActor(actor);
-            if (rw->GetPickingRenderer()->HasViewProp(actor))
-                rw->GetPickingRenderer()->RemoveActor(actor);
             actors.erase(actors.find(name));
-        }
         else if (actors.find(name + axisPartsNameSuffix[0]) != actors.end()) // if there is an axes with this name
         {
             vtkSmartPointer<VtkDisplayActor> axesActor = actors[name + axisPartsNameSuffix[0]];
@@ -144,8 +168,6 @@ namespace piper {
     void VtkDisplay::RemoveAllActors()
     {
         actors.clear();
-        rw->GetDefaultRenderer()->RemoveAllViewProps();
-        rw->GetPickingRenderer()->RemoveAllViewProps();
         ClearSelectionBoxes();
     }
 
@@ -733,15 +755,13 @@ namespace piper {
 
     void VtkDisplay::RemoveCellPixelHitArrays()
     {
-        auto activeActors = rw->GetDefaultRenderer()->GetActors();
-        activeActors->InitTraversal();
-        for (int i = 0; i < activeActors->GetNumberOfItems(); i++)
+        for (auto it = actors.begin(); it != actors.end(); it++)
         {
-            vtkActor *actor = activeActors->GetNextActor();
-            VtkDisplayActor *dispActor = VtkDisplayActor::SafeDownCast(actor);
-            if (dispActor)
-                dispActor->GetOriginalDataSet()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT); // if it is a "mapped" dataset, the pick array will be here instead of on the mappers input
-            actor->GetMapper()->GetInput()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT);
+            if ((it->second->GetDisplayMode() & currentDisplayMode) != 0)
+            {
+                it->second->GetOriginalDataSet()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT); // if it is a "mapped" dataset, the pick array will be here instead of on the mappers input
+                it->second->GetMapper()->GetInput()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT);
+            }
         }
     }
 
@@ -988,9 +1008,12 @@ namespace piper {
         auto boxIt = highlights.GetSelectionBoxes()->find(highlights.selectedBoxID);
         if (boxIt != highlights.GetSelectionBoxes()->end() && boxIt->second)
         {
-            SelectByBox(boxIt->second->Corner, boxIt->second->Axes, deselect ? DESELECT_ACTOR : APPEND_ALL, activeSelectionTarget, false);
-            if ((activeSelectionTarget & SELECTION_TARGET::NODES) != 0 && !deselect) // if we are selecting nodes, new actors might have been added - we need to refresh
-                Refresh();
+            if (activeSelectionTarget != SELECTION_TARGET::NONE)
+            {
+                SelectByBox(boxIt->second->Corner, boxIt->second->Axes, deselect ? DESELECT_ACTOR : APPEND_ALL, activeSelectionTarget, false);
+                if ((activeSelectionTarget & SELECTION_TARGET::NODES) != 0 && !deselect) // if we are selecting nodes, new actors might have been added - we need to refresh
+                    Refresh();
+            }
             return true;
         }
         else return false;
@@ -1624,15 +1647,18 @@ namespace piper {
     {
         if (rw)
         {
-            rw->blockRendering = false;
-            Render();
+            rw->BlockRendering(false);
+            if (refreshRequested)
+                Refresh();
+            else
+                Render();
         }
     }
 
     void VtkDisplay::PrepareRenderBlockingAction(QFutureWatcher<void>& futureWatcher)
     {
         if (rw)
-            rw->blockRendering = true;
+            rw->BlockRendering(true);
         futureWatcher.connect(&futureWatcher, &QFutureWatcher<void>::finished, this, &VtkDisplay::UnblockRendering);
     }
 

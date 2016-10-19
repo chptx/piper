@@ -154,14 +154,17 @@ ModuleToolWindow
 
     function allSelection()
     {
-        tableView.selection.selectAll();
-        tableView.focus = true;
         var listNames = [];
         var listVisible = [];
-        for (var i = 0; i < tableView.model.count; i++)
+        if (tableView.model.count > 0)
         {
-            listNames.push(tableView.model.get(i).role);
-            listVisible.push(true);
+            tableView.selection.selectAll();
+            tableView.focus = true;
+            for (var i = 0; i < tableView.model.count; i++)
+            {
+                listNames.push(tableView.model.get(i).role);
+                listVisible.push(true);
+            }
         }
         contextMetaManager.frameDisplayList(listNames, listVisible);
     }

@@ -25,7 +25,6 @@ ModuleToolWindow
             id: rectMES
             title: "Quality options"
             Layout.fillWidth: true
-            Layout.fillHeight : true
             ColumnLayout
             {
                 anchors.left : parent.left
@@ -85,14 +84,27 @@ ModuleToolWindow
             }
             ColumnLayout
             {
-                anchors.left : parent.left
+                anchors.fill: parent
                 anchors.margins : 10
-                anchors.right : parent.right
                 Button {
                     id: applyMeshOptim
                     Layout.fillWidth: true
                     action: applyMeshOptimAction
-			    } // Button
+                } // Button
+                GroupBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    title : "Select skin entities"
+                    EntityTreeBrowser
+                    {
+                        anchors.fill: parent
+                        anchors.margins : 10
+                        id : entityBrowser
+                        defaultEntity : "Skin"
+                        treeViewTitle : "Select skin entities"
+                    }
+                }
                 LabeledSlider
                 {
                     id: meanRatioSlider
@@ -113,7 +125,6 @@ ModuleToolWindow
                 {
                     id: optionmeanratio
                     Layout.fillWidth: true
-                    Layout.fillHeight : true
                     text: qsTr("Improve mean ratio")
                     onClicked: 
                     {
@@ -134,7 +145,6 @@ ModuleToolWindow
                 {
                     id: optioninverted
                     Layout.fillWidth: true
-                    Layout.fillHeight : true
                     text: qsTr("Remove inverted elements")
                     onClicked: 
                     {
@@ -175,6 +185,8 @@ ModuleToolWindow
         }
     }
     Component.onCompleted: {
+        entityBrowser.treeModel.updateEntityList();
+        entityBrowser.treeView.selection.selectSingleEntity("Skin");
         myMeshoptimizingMes.metric = qsTr("Mesquite")
         myMeshoptimizingMes.setThreshold(qsTr("meanratio"), meanRatioSlider.sliderValue)
         adjustWindowSizeToContent(40, 40)
@@ -193,6 +205,7 @@ ModuleToolWindow
         text: qsTr("Apply Mesh Optimization")
         onTriggered :
         {
+            myMeshoptimizingMes.setEntitiesToProcess(entityBrowser.itemSelected)
             if (optioninverted.checked && optionmeanratio.checked)
                 myModelValidator.text = "optimized inv. ele. and mean ratio"
             else if (optionmeanratio.checked)

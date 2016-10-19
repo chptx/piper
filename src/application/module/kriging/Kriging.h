@@ -7,7 +7,7 @@
 #include "common/VtkDisplay.h"
 #include "common/VtkDisplayHighlighters.h"
 
-#define SPHERE_SIZE 4
+#define SPHERE_SIZE_CP 10
 
 namespace piper {
 namespace kriging {
@@ -148,7 +148,7 @@ namespace kriging {
         Q_INVOKABLE void removeAssoSourceTarget(QString const& target);
 
         //Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
-        Q_INVOKABLE void InitModuleData();
+        Q_INVOKABLE void InitModuleData(QString const& initdata = "none");
         Q_INVOKABLE void generateTargetPoints(QUrl  scriptpath);
         void doGenerateTargetPoints(std::string const& scriptpath);
 
@@ -195,13 +195,9 @@ namespace kriging {
         
         boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_previewmodels;
 
-
-        VtkDisplayHighlighters drawer;
-        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsSource;
-        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnTargetPoints;
-        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnAssoSourceTarget;
-
-        void deleteModuleActors();
+        boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_ControlPointsMesh;
+        boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_TargetPointsMesh;
+        boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_TargetAssoMesh;
 
         void checkControlsourcePoints();
         void checkTargetPoints();
@@ -210,7 +206,7 @@ namespace kriging {
         void doGeneratePreview();
         void doKrige();
         void initModuleGUI();
-        void doInitModuleData();
+        void doInitModuleData(std::string const& initdate="none");
         void doSetResultinHistory(std::string const& historyName);
     };
 

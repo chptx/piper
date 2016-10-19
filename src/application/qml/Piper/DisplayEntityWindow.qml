@@ -31,7 +31,7 @@ ModuleToolWindow
                 checked: contextVtkDisplay.IsDisplayModeActive(2)
                 onClicked: 
                 {
-                    if (checked == true)
+                    if (checked)
                     {
                         contextMetaManager.setEntitiesOpacity(entityOpacity.value);
                         entityOpacity.enabled = true
@@ -66,7 +66,7 @@ ModuleToolWindow
                 checked: contextVtkDisplay.IsDisplayModeActive(1)
                 onClicked: 
                 {
-                    if (checked == true)
+                    if (checked)
                     {
                         contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
                         fullModelOpacity.enabled = true
@@ -103,15 +103,6 @@ ModuleToolWindow
                 entityOpacity.enabled = contextVtkDisplay.IsDisplayModeActive(2);
                 checkVisEnt.checked = contextVtkDisplay.IsDisplayModeActive(2);
             }
-        }
-    }
-
-    function initialize() {
-        if (!isInited)
-        {
-            entityBrowser.treeModel.updateEntityList();
-            entityBrowser.treeView.selection.selectAll();
-            isInited = true
         }
     }
 

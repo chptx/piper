@@ -264,6 +264,7 @@ namespace piper {
             ~BodySectionPersonalizing();
 
             //Q_INVOKABLE void init();
+            Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
 
 			// get PROPERTY RELATED TO HBM in CONTEXT
@@ -331,17 +332,19 @@ namespace piper {
             Q_INVOKABLE void saveTargets() const;
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
 
-            //Q_INVOKABLE void kriging();
-            //Q_INVOKABLE void setResultinHistory(QString const& historyName);
             Q_INVOKABLE void setHeightcontrolPoints(const QString &value);
             Q_INVOKABLE void setTargetHeight(const QString &value);
             
             Q_INVOKABLE QString getHbmHeight() const;
 
             Q_INVOKABLE QString getValidControlPointName() const;
-            Q_INVOKABLE void saveKrigingControlPoints(const QString &name) const;
+            Q_INVOKABLE void saveKrigingControlPoints(const QString &name) ;
 
             Q_INVOKABLE void InitModuleData();
+
+            Q_INVOKABLE void generatePreview();
+            Q_INVOKABLE void krige();
+
             void InitModuleDisplay();
             void setOperationSignals( bool moduleData);
 
@@ -368,6 +371,7 @@ namespace piper {
             QString targetHeight() const;
 
         signals:
+            void deformed();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmskinentitiesChanged();
@@ -404,6 +408,7 @@ namespace piper {
 private:
             bool visualizationOn;
 			BodySectionPersonalizer& myBodySectionpersonalizer;
+            piper::hbm::Nodes m_nodes;
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
@@ -436,15 +441,17 @@ private:
             void doInitpersonalizer();
             void doInitModuleData();
             void updateModuleGUI();
-
+            void doSaveKrigingControlPoints(std::string const &name);
+            void doGeneratePreview();
+            void doKrige();
 
 
 
 			void doImportBodySectionfile(std::string const& filename);
             void doExportBodySection(std::string const& filename) const;
             void validateXml(std::string const& file);
-            //void doKriging();
-            
+            void doSetResultinHistory(std::string const& historyName);
+
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
@@ -463,6 +470,8 @@ private:
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnDistLand;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightSource;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightTarget;
+            boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_previewmodels;
+
 
         };
 

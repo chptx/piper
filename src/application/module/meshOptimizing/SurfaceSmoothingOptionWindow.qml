@@ -30,39 +30,23 @@ ModuleToolWindow
         {
 		    id: rectSurfSmoothOpt
 		    title: "Surface smoothing options"
-            Layout.fillWidth: true
+            Layout.fillWidth : true
+            Layout.fillHeight : true
 
             ColumnLayout
             {
                 id: smoothOptions
-                anchors.left : parent.left
-                anchors.right : parent.right
-                Layout.fillWidth: true
+                anchors.fill : parent
                 EntityTreeBrowser
                 {
+                    anchors.fill: parent
                     id: entityBrowser
-                    selectMode:SelectionMode.SingleSelection 
                     defaultEntity: "Skin"
-                    treeViewTitle: "Choose entity to process"
-                    Connections{
-                        target: entityBrowser.treeView.selection
-                        onCurrentChanged : 
-                        {
-                            var validEntity = current
-                            var list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
-                            while (list.length > 0) // if it is not a leaf, get the first leaf child - only that can be a single valid entity
-                            {
-                                validEntity = list[0]
-                                list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
-                            }
-                            myMeshoptimizingSurfSmooth.entityToProcess = entityBrowser.treeView.selection.model.data(validEntity);
-                        }
-                    }
+                    treeViewTitle: "Choose entities to process"
                 }
                 RowLayout
                 {
                     Layout.fillWidth: true
-                    Layout.fillHeight : true
     	            Text
                     {
     		            id: noOfIterations
@@ -94,7 +78,6 @@ ModuleToolWindow
                 CheckBox
                 {
                     Layout.fillWidth: true
-                    Layout.fillHeight : true
                     id: optionSmoothSelected
                     text : qsTr("Smooth only selected")
                     onClicked : myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("smoothSelectedOnly"), checked)
@@ -123,7 +106,11 @@ ModuleToolWindow
 		text : qsTr("Smooth surface")
 	    shortcut : StandardKey.Refresh
         enabled: context.hasModel
-        onTriggered : myModelValidator.open()
+        onTriggered : 
+        {
+            myMeshoptimizingSurfSmooth.setEntitiesToProcess(entityBrowser.itemSelected)
+            myModelValidator.open()
+        }
 	}
 
     ModelHistoryNameDialog{
