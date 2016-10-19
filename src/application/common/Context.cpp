@@ -211,12 +211,15 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             // let's start
             m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
             QString qhcFilePath = QCoreApplication::applicationDirPath() + "/../share/doc/piper.qhc";
-            m_qtAssistantProcess.setArguments(
-                        QStringList() << "-collectionFile" << qhcFilePath
-                        << "-enableRemoteControl" );
+            m_qtAssistantProcess.setArguments(QStringList() << "-collectionFile" << qhcFilePath);
             m_qtAssistantProcess.start();
-            if (!m_qtAssistantProcess.waitForStarted())
+            if (!m_qtAssistantProcess.waitForStarted()) {
                 pWarning() << "The documentation browser cannot be started";
+                return;
+            }
+        }
+        else {
+            // TODO find a way to ask the windowing system to raise the assistant window above other windows
         }
     }
 
