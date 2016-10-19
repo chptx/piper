@@ -23,6 +23,9 @@ PIPERCOMMON_EXPORT std::string tempDirectoryPath(std::string const& module = "",
 /// @return the path to octave scripts
 PIPERCOMMON_EXPORT QString octaveScriptDirectoryPath();
 
+/// @return the path to Qt Help piper file
+PIPERCOMMON_EXPORT QString qtHelpFilePath();
+
 }
 
 #endif // PIPER_HELPER_H

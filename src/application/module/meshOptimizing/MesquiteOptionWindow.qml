@@ -112,8 +112,11 @@ ModuleToolWindow
                     sliderText : "Mean Ratio Threshold: "
                     enabled: myMeshoptimizingMes.qualityStatus
                     onSliderValueModified : 
-                    {
-                        myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
+                    {                     
+                        if (myMeshoptimizingMes)
+                        {
+                            myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
+                        }
                     }
                 } 
                 Button

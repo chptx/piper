@@ -75,8 +75,11 @@ ModuleToolWindow
                     sliderText : "Cluster percentage: "
                     onSliderValueModified : 
                     {
-                        myMeshoptimizingSurfSmooth.setThreshold(qsTr("clusterSizePerc"), sliderValue)
-                        myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        if (myMeshoptimizingSurfSmooth)
+                        {
+                            myMeshoptimizingSurfSmooth.setThreshold(qsTr("clusterSizePerc"), sliderValue)
+                            myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        }
                     }
                 } 
                 CheckBox

@@ -241,8 +241,8 @@ namespace piper {
 			//if (deformed->GetCellData()->GetNormals() == nullptr)
 				computeNormalizedNormalsInPlace(deformed);
 
-			vtkDoubleArray *defNormals = (vtkDoubleArray *)deformed->GetCellData()->GetNormals();
-			int noOfElem = deformed->GetNumberOfPolys();
+            vtkSmartPointer<vtkDoubleArray> defNormals = vtkDoubleArray::SafeDownCast(deformed->GetCellData()->GetNormals());
+            int noOfElem = deformed->GetNumberOfCells();
 
 			// build adjacency information
 			deformed->BuildLinks();
@@ -325,18 +325,18 @@ namespace piper {
 						// if this element was already processed or assigned to the same cluster, no point in processing it again 
 						// (this will happen when two neighbours on the boundary of two clusters meet)
 						if (!processedEleMap[neiID] && !assignedEleMap[neiID])
-						{ // if it was not proceesed yet, do it
-							defNormals->GetTupleValue(currCellID, n1);
-							defNormals->GetTupleValue(neiID, n2);
+                        { // if it was not proceesed yet, do it
 
-							double origDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
+                            origNormals->GetTupleValue(currCellID, n1);
+                            origNormals->GetTupleValue(neiID, n2);
+                            double origDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
 
-							origNormals->GetTupleValue(currCellID, n1);
-							origNormals->GetTupleValue(neiID, n2);
-							double defDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
-								
-							if (abs((acos(origDihedralAngle) - acos(defDihedralAngle))) > dihedralAngleDifThreshold)
-							{ // difference is bigger than tolerated, put it new cluster
+                            defNormals->GetTupleValue(currCellID, n1);
+                            defNormals->GetTupleValue(neiID, n2);
+                            double defDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
+
+                            if (fabs((acos(origDihedralAngle) - acos(defDihedralAngle))) > dihedralAngleDifThreshold)
+                            { // difference is bigger than tolerated, put it new cluster
 								newCluster.clear();
 								newCluster.push_back(neiID);
 								clusters.push_back(newCluster);
@@ -496,7 +496,7 @@ namespace piper {
 #define VTK_FEATURE_EDGE_VERTEX 2
 #define VTK_BOUNDARY_EDGE_VERTEX 3
 
-		vtkStandardNewMacro(vtkWindowedSincPolyDataFilterSelective);
+        vtkStandardNewMacro(vtkWindowedSincPolyDataFilterSelective);
 
 		// Special structure for marking vertices
 		typedef struct _vtkMeshVertex

@@ -14067,13 +14067,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -14103,13 +14103,13 @@ namespace piper {
 			{
 				NodePtr it(new Node);
 				it = fem1.get<Node>(*iter);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 			for (auto iter = sidnodes2.begin(); iter != sidnodes2.end(); iter++)
 			{
 				NodePtr it(new Node);
 				it = fem1.get<Node>(*iter);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 			set<Id> tempnodes3, tempnodes4;
 			//tempnode3 for left leg
@@ -14118,7 +14118,7 @@ namespace piper {
 			{
 				NodePtr m(new Node);
 				m = fem1.get<Node>(*iter);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.1*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.1*plane_disl)
 				{
 					tempnodes3.insert(*iter);
 				}
@@ -14127,7 +14127,7 @@ namespace piper {
 			{
 				NodePtr m(new Node);
 				m = fem1.get<Node>(*iter);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.1*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.1*plane_disr)
 				{
 					tempnodes4.insert(*iter);
 				}
@@ -14526,13 +14526,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -14563,21 +14563,21 @@ namespace piper {
 				NodePtr it(new Node);
 				it = lead_hip[i];
 				if (it->getCoordY() >= 0)
-					plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+					plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 			for (int i = 0; i<lead_hip.size(); i++)
 			{
 				NodePtr it(new Node);
 				it = lead_hip[i];
 				if (it->getCoordY()<=0)
-					plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+					plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 			set<Id> tempnodes3, tempnodes4;
 			for (int i = 0; i<lead_hip.size(); i++)
 			{
 				NodePtr m(new Node);
 				m = lead_hip[i];
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.3*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.3*plane_disl)
 				{
 					tempnodes3.insert(*iter);
 				}
@@ -14586,7 +14586,7 @@ namespace piper {
 			{
 				NodePtr m(new Node);
 				m = lead_hip[i];
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.3*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.3*plane_disr)
 				{
 					tempnodes4.insert(*iter);
 				}
@@ -15005,13 +15005,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -15051,7 +15051,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 /*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -15069,7 +15069,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 /*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -15092,7 +15092,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.05*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.05*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -15121,7 +15121,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.05*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.05*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -15702,13 +15702,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -15750,7 +15750,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -15768,7 +15768,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -15791,7 +15791,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -15820,7 +15820,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -16383,23 +16383,17 @@ namespace piper {
 
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 
-
-
-
-
-
-
 			std::vector<double> maprd, mapld;
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -16441,7 +16435,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -16459,7 +16453,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -16482,7 +16476,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -16511,7 +16505,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -17084,13 +17078,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -17132,7 +17126,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -17150,7 +17144,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -17173,7 +17167,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -17202,7 +17196,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -17775,13 +17769,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -17823,7 +17817,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -17841,7 +17835,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -17864,7 +17858,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -17893,7 +17887,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -18467,13 +18461,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -18515,7 +18509,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -18533,7 +18527,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -18556,7 +18550,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -18585,7 +18579,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -19159,13 +19153,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -19207,7 +19201,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -19225,7 +19219,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -19248,7 +19242,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -19277,7 +19271,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -19849,13 +19843,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -19897,7 +19891,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -19915,7 +19909,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -19938,7 +19932,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -19966,7 +19960,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -23308,31 +23302,21 @@ namespace piper {
 					distance = distance / modn;
 					//					distance = abs(distance);
 					dist_op << j << "   " << i << "   " << distance << endl;
-					if (abs(distance) > -10 && distance <= 0){
+					if (fabs(distance) > -10 && distance <= 0){
 						dist_op << "selected   :" << distance << endl;
 						NodePtr newnode(new Node);
 						double projx, projy, projz;
-						projx = leg_skin_nodes.at(i)->getCoordX() - distance*abs(wunit(0, 0));
-						projy = leg_skin_nodes.at(i)->getCoordY() - distance*abs(wunit(1, 0));
-						projz = leg_skin_nodes.at(i)->getCoordZ() - distance*abs(wunit(2, 0));
+						projx = leg_skin_nodes.at(i)->getCoordX() - distance*fabs(wunit(0, 0));
+						projy = leg_skin_nodes.at(i)->getCoordY() - distance*fabs(wunit(1, 0));
+						projz = leg_skin_nodes.at(i)->getCoordZ() - distance*fabs(wunit(2, 0));
 						newnode->setCoord(projx, projy, projz);
 						projected_nodes.push_back(newnode);
 					}
-
 				}
-
-
-
-
-
-
 
 				ut = ut + 0.0625;
 
-
-
 			}
-
 
 
 			/*			for (int j = 0; j<knee_spline.size(); j++)
@@ -23469,8 +23453,6 @@ namespace piper {
 
 
 
-
-
 			double y0, y1, y2, y3;
 			y0 = -68.875;
 			y3 = -51.689;
@@ -23550,8 +23532,6 @@ namespace piper {
 			int	m = 0;
 			*/
 
-
-
 		}
 
 
@@ -23629,7 +23609,7 @@ namespace piper {
 
 		STEP5:
 			l = bu0 - au0;
-			if (abs(l) < .000625){
+			if (fabs(l) < .000625){
 				shakku << "step5: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
 				goto OUT;
 			}else{
@@ -23714,7 +23694,7 @@ namespace piper {
 			//Step5
 		STEP5:
 			l0 = bu0 - au0;
-			if (abs(l0) < e){
+			if (fabs(l0) < e){
 				goto OUT;
 			}
 			else{
@@ -23814,7 +23794,7 @@ namespace piper {
 
 		STEP5:
 			l = bu0 - au0;
-			if (abs(l) < .000625){
+			if (fabs(l) < .000625){
 				shakku << "step5: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
 				goto OUT;
 			}
@@ -24465,7 +24445,7 @@ namespace piper {
 				}
 				if (dis1<dis2)
 				{
-					tin = repo.perform_rotation(tin, angle*std::min(1.0, abs((vectors(tin).operator-(ul_ax2)).dot((vectors(ul_ax1).operator-(ul_ax2)).unit()) / (vectors(ul_ax1).operator-(ul_ax2)).mod())), ul_ax2, ul_ax1);
+					tin = repo.perform_rotation(tin, angle*std::min(1.0, fabs((vectors(tin).operator-(ul_ax2)).dot((vectors(ul_ax1).operator-(ul_ax2)).unit()) / (vectors(ul_ax1).operator-(ul_ax2)).mod())), ul_ax2, ul_ax1);
 					//std::cout << "Skin rotation \n";
 					//hipcont_node[i] = repo.perform_rotation(hipcont_node[i], (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
@@ -25050,9 +25030,9 @@ namespace piper {
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<head.size(); i++)
 				{
-					if (abs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+					if (fabs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
 					{
-						dis = abs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+						dis = fabs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
 						mini->setCoord(head[i]->getCoordX(), head[i]->getCoordY(), head[i]->getCoordZ());
 					}
 
@@ -25069,9 +25049,9 @@ namespace piper {
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<head.size(); i++)
 				{
-					if (abs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+					if (fabs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
 					{
-						dis = abs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+						dis = fabs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
 						mini = head[i];
 					}
 
@@ -25212,9 +25192,9 @@ namespace piper {
 				double dis = 1e6;
 				NodePtr mini(new Node);
 				mini->setCoord(dis, dis, dis);
-				if (abs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+				if (fabs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
 				{
-					dis = abs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+					dis = fabs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
 					mini->setCoord(head[i]->getCoordX(), head[i]->getCoordY(), head[i]->getCoordZ());
 				}
 
@@ -25225,7 +25205,7 @@ namespace piper {
 			{
 				NodePtr tin(new Node);
 				tin = fem1.get<Node>(*(skin.begin()));
-				if (abs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<low_dis / 13)
+				if (fabs(vectors(head[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<low_dis / 13)
 				{
 					smaller.push_back(head[i]);
 				}
@@ -25241,9 +25221,9 @@ namespace piper {
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<smaller.size(); i++)
 				{
-					if (abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+					if (fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
 					{
-						dis = abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+						dis = fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
 						mini = smaller[i];
 					}
 
@@ -25393,7 +25373,7 @@ namespace piper {
 			{
 				//NodePtr tin = fem1.get<Node>(*(skin.begin()));
 				exists.insert(std::pair<int, bool>(head[i]->getId(), true));
-				if (abs(tmaxz - tminz)*0.3 - abs(tmaxz - head[i]->getCoordZ()) >= 1e-6)
+				if (fabs(tmaxz - tminz)*0.3 - fabs(tmaxz - head[i]->getCoordZ()) >= 1e-6)
 				{
 					smaller.push_back(head[i]);
 				}
@@ -25412,9 +25392,9 @@ namespace piper {
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<smaller.size(); i++)
 				{
-					if (abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+					if (fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
 					{
-						dis = abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+						dis = fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
 						mini->setCoord(smaller[i]->getCoordX(), smaller[i]->getCoordY(), smaller[i]->getCoordZ());
 					}
 
@@ -25444,9 +25424,9 @@ namespace piper {
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<smaller.size(); i++)
 				{
-					if (abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+					if (fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
 					{
-						dis = abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+						dis = fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
 						mini = smaller[i];
 					}
 
@@ -25609,7 +25589,7 @@ namespace piper {
 			{
 				//NodePtr tin = fem1.get<Node>(*(skin.begin()));
 				exists.insert(std::pair<int, bool>(head[i]->getId(), true));
-				if (abs(tmaxz - tminz)*0.3 - abs(tmaxz - head[i]->getCoordZ()) >= 1e-6)
+				if (fabs(tmaxz - tminz)*0.3 - fabs(tmaxz - head[i]->getCoordZ()) >= 1e-6)
 				{
 					smaller.push_back(head[i]);
 				}
@@ -25628,9 +25608,9 @@ namespace piper {
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<smaller.size(); i++)
 				{
-					if (abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+					if (fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
 					{
-						dis = abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+						dis = fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
 						mini->setCoord(smaller[i]->getCoordX(), smaller[i]->getCoordY(), smaller[i]->getCoordZ());
 					}
 
@@ -25660,9 +25640,9 @@ namespace piper {
 				mini->setCoord(dis, dis, dis);
 				for (int i = 0; i<smaller.size(); i++)
 				{
-					if (abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+					if (fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
 					{
-						dis = abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+						dis = fabs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
 						mini = smaller[i];
 					}
 
@@ -26811,23 +26791,17 @@ namespace piper {
 
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 
-
-
-
-
-
-
 			std::vector<double> maprd, mapld;
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -26869,7 +26843,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -26886,7 +26860,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -26908,7 +26882,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -26936,7 +26910,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -27006,16 +26980,16 @@ namespace piper {
 
 
 					lselector[i] = repo.perform_rotation(lselector[i], angle*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
 					lselector[i] = repo.perform_rotation(lselector[i], -angle*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
 				}
 				else
 				{
 					lselector[i] = repo.perform_rotation(lselector[i], angle + 23, flexion_axis_hip_a, flexion_axis_hip_b);
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
 					lselector[i] = repo.perform_rotation(lselector[i], -angle - 23, flexion_axis_hip_a, flexion_axis_hip_b);
 
 				}
@@ -27071,7 +27045,7 @@ namespace piper {
 
 					rselector[i] = repo.perform_rotation(rselector[i], (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 
-					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
+					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
 
 					rselector[i] = repo.perform_rotation(rselector[i], -1 * (angle)*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//selector[i]=processor.perform_rotation(selector[i],(angle*2/5)*final*(1-selector[i].y/185)*(1-selector[i].y/185)*(1-selector[i].y/185), vectors(25.86021,-87.9648,-23.32712),vectors(205.86021,-87.9648,-23.32712));
@@ -27080,7 +27054,7 @@ namespace piper {
 				else
 				{
 					rselector[i] = repo.perform_rotation(rselector[i], angle + 23, flexion_axis_hip_a, flexion_axis_hip_b);
-					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
+					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
 					rselector[i] = repo.perform_rotation(rselector[i], -angle - 23, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
 
@@ -27117,15 +27091,15 @@ namespace piper {
 
 				if (hipn.at(i)->getCoordY()>0){
 					a = repo.perform_rotation(a, (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					a = repo.perform_rotation(a, (temp_angle * 2 / 5)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
+					a = repo.perform_rotation(a, (temp_angle * 2 / 5)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
 					a = repo.perform_rotation(a, -(angle)*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, flexion_axis_hip_b);//parallelization
 
 				}
 				else{
 					a = repo.perform_rotation(a, (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					a = repo.perform_rotation(a, (temp_angle)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
-					a = repo.perform_rotation(a, (temp_angle * 3 / 5)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
+					a = repo.perform_rotation(a, (temp_angle)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
+					a = repo.perform_rotation(a, (temp_angle * 3 / 5)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
 					a = repo.perform_rotation(a, -(angle)*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_b, flexion_axis_hip_a);//parallilization
 				}
@@ -27405,14 +27379,14 @@ namespace piper {
 			// projection of point : distance of left plane from any point
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
 			// projection of point : distance of right plane from any point
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 			};
 
@@ -27454,7 +27428,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 			
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -27472,7 +27446,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 			
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -27494,7 +27468,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -27522,7 +27496,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -27592,16 +27566,16 @@ namespace piper {
 
 
 					lselector[i] = repo.perform_rotation(lselector[i], angle*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
 					lselector[i] = repo.perform_rotation(lselector[i], -angle*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
 				}
 				else
 				{
 					lselector[i] = repo.perform_rotation(lselector[i], angle + 23, flexion_axis_hip_a, flexion_axis_hip_b);
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
 					lselector[i] = repo.perform_rotation(lselector[i], -angle - 23, flexion_axis_hip_a, flexion_axis_hip_b);
 
 				}
@@ -27657,7 +27631,7 @@ namespace piper {
 
 					rselector[i] = repo.perform_rotation(rselector[i], (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 
-					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
+					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
 
 					rselector[i] = repo.perform_rotation(rselector[i], -1 * (angle)*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//selector[i]=processor.perform_rotation(selector[i],(angle*2/5)*final*(1-selector[i].y/185)*(1-selector[i].y/185)*(1-selector[i].y/185), vectors(25.86021,-87.9648,-23.32712),vectors(205.86021,-87.9648,-23.32712));
@@ -27666,7 +27640,7 @@ namespace piper {
 				else
 				{
 					rselector[i] = repo.perform_rotation(rselector[i], angle + 23, flexion_axis_hip_a, flexion_axis_hip_b);
-					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
+					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
 					rselector[i] = repo.perform_rotation(rselector[i], -angle - 23, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
 
@@ -27703,15 +27677,15 @@ namespace piper {
 
 				if (hipn.at(i)->getCoordY()>0){
 					a = repo.perform_rotation(a, (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					a = repo.perform_rotation(a, (temp_angle * 2 / 5)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
+					a = repo.perform_rotation(a, (temp_angle * 2 / 5)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
 					a = repo.perform_rotation(a, -(angle)*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, flexion_axis_hip_b);//parallelization
 
 				}
 				else{
 					a = repo.perform_rotation(a, (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					a = repo.perform_rotation(a, (temp_angle)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
-					a = repo.perform_rotation(a, (temp_angle * 3 / 5)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
+					a = repo.perform_rotation(a, (temp_angle)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
+					a = repo.perform_rotation(a, (temp_angle * 3 / 5)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
 					a = repo.perform_rotation(a, -(angle)*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_b, flexion_axis_hip_a);//parallilization
 				}
@@ -28011,15 +27985,13 @@ namespace piper {
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
-				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
-
-			};
+				mapld.push_back(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+}
 
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
-				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
-
-			};
+				maprd.push_back(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+            }
 
 
 
@@ -28059,7 +28031,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+				plane_disr = max(fabs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -28076,7 +28048,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
 				it = hipn.at(i);
-				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+				plane_disl = max(fabs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
@@ -28098,7 +28070,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
+				if (fabs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.026*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -28126,7 +28098,7 @@ namespace piper {
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
+				if (fabs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.026*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -28196,16 +28168,16 @@ namespace piper {
 
 
 					lselector[i] = repo.perform_rotation(lselector[i], angle*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
 					lselector[i] = repo.perform_rotation(lselector[i], -angle*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
 				}
 				else
 				{
 					lselector[i] = repo.perform_rotation(lselector[i], angle + 23, flexion_axis_hip_a, flexion_axis_hip_b);
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
-					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y))*(1 - abs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
+					lselector[i] = repo.perform_rotation(lselector[i], (temp_angle * 3 / 5)*final*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y))*(1 - fabs(lselector[i]->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
 					lselector[i] = repo.perform_rotation(lselector[i], -angle - 23, flexion_axis_hip_a, flexion_axis_hip_b);
 
 				}
@@ -28263,7 +28235,7 @@ namespace piper {
 
 					rselector[i] = repo.perform_rotation(rselector[i], (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 
-					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
+					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
 
 					rselector[i] = repo.perform_rotation(rselector[i], -1 * (angle)*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					//selector[i]=processor.perform_rotation(selector[i],(angle*2/5)*final*(1-selector[i].y/185)*(1-selector[i].y/185)*(1-selector[i].y/185), vectors(25.86021,-87.9648,-23.32712),vectors(205.86021,-87.9648,-23.32712));
@@ -28272,7 +28244,7 @@ namespace piper {
 				else
 				{
 					rselector[i] = repo.perform_rotation(rselector[i], angle + 23, flexion_axis_hip_a, flexion_axis_hip_b);
-					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y))*(1 - abs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
+					rselector[i] = repo.perform_rotation(rselector[i], (temp_angle * 2 / 5)*final*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y))*(1 - fabs(rselector[i]->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
 					rselector[i] = repo.perform_rotation(rselector[i], -angle - 23, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
 
@@ -28312,20 +28284,20 @@ namespace piper {
 
 				if (hipn.at(i)->getCoordY()>0){
 					a = repo.perform_rotation(a, (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					a = repo.perform_rotation(a, (temp_angle * 2 / 5)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
+					a = repo.perform_rotation(a, (temp_angle * 2 / 5)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)), flexion_axis_hip_a, flexion_axis_hip_a.operator+(twentyfive));
 					a = repo.perform_rotation(a, -(angle)*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 
-					max_angle_l = max(max_angle_l, (temp_angle * 2 / 5)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)));
+					max_angle_l = max(max_angle_l, (temp_angle * 2 / 5)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)));
 					//a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, flexion_axis_hip_b);//parallelization
 
 				}
 				else{
 					a = repo.perform_rotation(a, (angle)*final + 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					a = repo.perform_rotation(a, (temp_angle)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
-					a = repo.perform_rotation(a, (temp_angle * 3 / 5)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
+					a = repo.perform_rotation(a, (temp_angle)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)), flexion_axis_hip_b, flexion_axis_hip_b.operator+(twentyfive));
+					a = repo.perform_rotation(a, (temp_angle * 3 / 5)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)), flexion_axis_hip_b.operator+(twentyfive), flexion_axis_hip_b);
 					a = repo.perform_rotation(a, -(angle)*final - 23, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 
-					max_angle_r = max(max_angle_r, (temp_angle)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)) - (temp_angle * 3 / 5)*final*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y))*(1 - abs(a->getCoordY() / max_y)));
+					max_angle_r = max(max_angle_r, (temp_angle)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)) - (temp_angle * 3 / 5)*final*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y))*(1 - fabs(a->getCoordY() / max_y)));
 					//a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_b, flexion_axis_hip_a);//parallilization
 				}
 
