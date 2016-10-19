@@ -88,7 +88,6 @@ class Model(SofaPython.sml.Model):
 
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():
-            print "Joint: ", entityJoint.name()
             joint = SofaPython.sml.Model.JointGeneric()
             joint.id = entityJoint.name()
             joint.name = entityJoint.name()
@@ -122,7 +121,6 @@ class Model(SofaPython.sml.Model):
 
         # create contacts from piper entities contact
         for entityContact in hbmModel.metadata().contacts().values():
-            print "Contact: ", entityContact.name(), entityContact.typeStr()
             if not ( piper.anatomyDB.getReferenceName(entityContact.entity1()) in self.solids and piper.anatomyDB.getReferenceName(entityContact.entity2()) in self.solids ):
                 piper.app.logWarning("missing entity in contact " + entityContact.name() + " - ignored")
                 continue
