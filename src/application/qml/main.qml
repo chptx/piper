@@ -518,7 +518,7 @@ ApplicationWindow {
 
             Menu {
                 id: menuRecentProjects
-                title: qsTr("Recent projects...")
+                title: qsTr("&Recent projects...")
             }
             MenuSeparator { }
             MenuItem { action: saveAction }
@@ -547,7 +547,7 @@ ApplicationWindow {
         }
         Menu {
             enabled: !context.isBusy
-            title: "Target"
+            title: "&Target"
             MenuItem { action: clearTargetAction }
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
@@ -566,13 +566,9 @@ ApplicationWindow {
         Menu {
             id: menuHistory
             enabled: !context.isBusy && context.hasModel
-            title: qsTr("Model History")
-            Menu {
-                id: menuHistoryAction
-                title: qsTr("History action...")
-                MenuItem { action: renameCurrentModelAction }
-                MenuItem { action: reloadFEmeshAction }
-            }
+            title: qsTr("Model &History")
+            MenuItem { action: renameCurrentModelAction }
+            MenuItem { action: reloadFEmeshAction }
             MenuSeparator { }
             Instantiator {
                 id: instHistory

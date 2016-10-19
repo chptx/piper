@@ -100,10 +100,10 @@ QtParentRenderer(0)
 
 void vtkInternalOpenGLRenderWindow::OpenGLInitState()
 {
+    this->MakeCurrent();
     vtkOpenGLRenderWindow::OpenGLInitState();
     // Before any of the gl* functions in QOpenGLFunctions are called for a
     // given OpenGL context, an initialization must be run within that context
-    this->MakeCurrent();
     initializeOpenGLFunctions();
     // use depth peeling for rendering transluscent objects
     if (hasTransparentObjects && this->GetContextSupportsOpenGL32())
@@ -116,9 +116,9 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
         this->defaultRenderer->SetUseDepthPeeling(1);
         this->defaultRenderer->SetMaximumNumberOfPeels(10);
         this->defaultRenderer->SetOcclusionRatio(0.01);
-        this->pickingRender->SetUseDepthPeeling(1);
-        this->pickingRender->SetMaximumNumberOfPeels(10);
-        this->pickingRender->SetOcclusionRatio(0.01);
+        this->pickingRenderer->SetUseDepthPeeling(1);
+        this->pickingRenderer->SetMaximumNumberOfPeels(10);
+        this->pickingRenderer->SetOcclusionRatio(0.01);
     }
 
     glFrontFace(GL_CW); // to compensate for the switched Y axis
@@ -134,8 +134,8 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
             // switch active renderer
             defaultRenderer->DrawOff();
             defaultRenderer->EraseOff();
-            pickingRender->DrawOn();
-            pickingRender->EraseOn();
+            pickingRenderer->DrawOn();
+            pickingRenderer->EraseOn();
 
             scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
             scenePicker->CaptureBuffers();
@@ -143,8 +143,8 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
             // switch renderers back
             defaultRenderer->DrawOn();
             defaultRenderer->EraseOn();
-            pickingRender->DrawOff();
-            pickingRender->EraseOff();
+            pickingRenderer->DrawOff();
+            pickingRenderer->EraseOff();
             pickerRenderPass = false;
         }
         vtkOpenGLRenderWindow::Render();
@@ -153,16 +153,16 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
 
 void vtkInternalOpenGLRenderWindow::SetPickingRenderer(vtkSmartPointer<vtkRenderer> renderer)
 {
-    pickingRender = renderer;
+    pickingRenderer = renderer;
     scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
     scenePicker->SetRenderer(renderer);
     vtkRenderWindow::AddRenderer(renderer);
 
     // make both renderers share the same camera of the default renderer
     if (defaultRenderer)
-        pickingRender->SetActiveCamera(defaultRenderer->GetActiveCamera());
-    pickingRender->DrawOff();
-    pickingRender->EraseOff();
+        pickingRenderer->SetActiveCamera(defaultRenderer->GetActiveCamera());
+    pickingRenderer->DrawOff();
+    pickingRenderer->EraseOff();
 }
 
 void vtkInternalOpenGLRenderWindow::SetDefaultRenderer(vtkSmartPointer<vtkRenderer> renderer)
@@ -170,8 +170,8 @@ void vtkInternalOpenGLRenderWindow::SetDefaultRenderer(vtkSmartPointer<vtkRender
     defaultRenderer = renderer;
     vtkRenderWindow::AddRenderer(renderer);
     // make both renderers share the same camera of the default renderer
-    if (pickingRender)
-        pickingRender->SetActiveCamera(defaultRenderer->GetActiveCamera());
+    if (pickingRenderer)
+        pickingRenderer->SetActiveCamera(defaultRenderer->GetActiveCamera());
 }
 
 void vtkInternalOpenGLRenderWindow::AddRenderer(vtkRenderer *renderer)

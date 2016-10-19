@@ -58,7 +58,7 @@ ModuleToolWindow {
     ColumnLayout {
         GroupBox {
             Layout.fillWidth: true
-            title: "Save"
+            title: "Create"
             GridLayout {
                 width: parent.width
                 columns: 2

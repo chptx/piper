@@ -15,12 +15,6 @@ GroupBox
             iconSource: "qrc:///icon/display-entity.png"
             tooltip: "Entity Display"
             toolWindow: displayEntityWindow
-            onClicked: {
-                if(checked)
-                {
-                    toolWindow.initialize();
-                }
-            }
         }
         ModuleToolWindowButton
         {
@@ -33,7 +27,6 @@ GroupBox
                 if(checked)
                 {
                     contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
-                    toolWindow.initialize();
                 }
                 else
                 {

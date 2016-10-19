@@ -63,7 +63,7 @@ def createSceneAndController(rootNode):
     param.color["skin"]=[1.,0.75,0.75,0.7]
 
     param.collisionOffset = 0 # m
-    param.collisionNbClosestVertex = 5
+    param.collisionNbClosestVertex = None # hack to fix crash on bone collision activate / desactivate
 
     sceneCommon.scene.createScene()
 
@@ -85,8 +85,8 @@ def createSceneAndController(rootNode):
 
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
-#    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
-    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, neglecting_compliance_forces_in_geometric_stiffness=False)
+#    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization="pre-stabilization", neglecting_compliance_forces_in_geometric_stiffness=False)
+    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, stabilization="pre-stabilization", neglecting_compliance_forces_in_geometric_stiffness=False)
 #    rootNode.createObject('LDLTSolver', name='numsolver', regularization=1e-16)
 #    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
@@ -221,7 +221,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
             piper.sofa.project().target().frameToFrame.append(target)
             nbSavedTargets += 1
-        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("{0} targets created".format(nbSavedTargets))
 
     def createAllBoneTargets(self):
         piper.sofa.project().target().clear()
@@ -239,7 +239,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
             piper.sofa.project().target().add(target)
             nbSavedTargets += 1
-        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("{0} targets created".format(nbSavedTargets))
 
     def createAllJointTargets(self):
         piper.sofa.project().target().clear()
@@ -256,7 +256,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
             piper.sofa.project().target().joint.append(target)
             nbSavedTargets += 1
-        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("{0} targets created".format(nbSavedTargets))
 
     def createAllLandmarkTargets(self):
         piper.sofa.project().target().clear()
@@ -272,5 +272,5 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.setValue(dofValue)
             piper.sofa.project().target().landmark.append(target)
             nbSavedTargets += 1
-        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("{0} targets created".format(nbSavedTargets))
 

@@ -15,7 +15,6 @@ ColumnLayout
     property int selectMode : SelectionMode.MultiSelection
     property int nbSelected : 0
     property var itemSelected : []
-    property var listeFinale: []
     property var indexNewList: 0
     property bool visualizeSelected : false // setting this to true will make the treeview toggle visibility of selected entities in the contextMetaManager
     property string defaultEntity : "" // entity that will be selected upon (re)loading the data if single selection is turned on (selectMode == SelectionMode.SingleSelection
@@ -156,8 +155,12 @@ ColumnLayout
 
                     for(var u =0; u<nbSelected; ++u)
                     {
-                        if(model.data(deselected[i].topLeft) == itemSelected[u])
-                                itemSelected[u] = "";
+                        if (model.data(deselected[i].topLeft) === itemSelected[u])
+                        {
+                            itemSelected.splice(u, 1); // remove 1 object at location 'u' from itemSelected
+                            nbSelected--; // decrease counter of selected elements
+                            break;
+                        }
                     }
                 }
             }
@@ -167,11 +170,14 @@ ColumnLayout
         {
             target: context
             onModelChanged : {
+                // reset selection
+                nbSelected = 0;
+                itemSelected = [];
                 entityTreeModel.updateEntityList();
-                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
-                    treeView.selection.selectAll();
-                else if (selectMode == SelectionMode.SingleSelection)
+                if (selectMode === SelectionMode.SingleSelection || defaultEntity !== "")
                     treeView.selection.selectSingleEntity(defaultEntity);
+                else if (selectMode !== SelectionMode.SingleSelection && selectMode !== SelectionMode.NoSelection)
+                    treeView.selection.selectAll();
             }
         }
 

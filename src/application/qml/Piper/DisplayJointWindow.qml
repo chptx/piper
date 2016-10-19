@@ -76,11 +76,6 @@ ModuleToolWindow
             headerVisible:true
             selectionMode:SelectionMode.MultiSelection
             model: listModel
-            property variant vals;
-            property variant e1;
-            property variant e2;
-            property variant e1f;
-            property variant e2f;
             onRowCountChanged:          //Every time the nb of elements in the list change
             {
                 allSelection()
@@ -90,11 +85,11 @@ ModuleToolWindow
             {
                 listModel.clear();
                 nb = 0;
-                vals = contextMetaManager.getJointList();
-                e1 = contextMetaManager.getJointEntity1List();
-                e2 = contextMetaManager.getJointEntity2List();
-                e1f = contextMetaManager.getJointEntity1FrameList();
-                e2f = contextMetaManager.getJointEntity2FrameList();
+                var vals = contextMetaManager.getJointList();
+                var e1 = contextMetaManager.getJointEntity1List();
+                var e2 = contextMetaManager.getJointEntity2List();
+                var e1f = contextMetaManager.getJointEntity1FrameList();
+                var e2f = contextMetaManager.getJointEntity2FrameList();
                 for(var i =0; i<vals.length; i++)
                 {
                     listModel.append({role: vals[i], entity1: e1[i], frame1: e1f[i], entity2: e2[i], frame2: e2f[i]});
@@ -196,14 +191,17 @@ ModuleToolWindow
 
     function allSelection()
     {
-        tableView.selection.selectAll();
-        tableView.focus = true;
         var listNames = [];
         var listVisible = [];
-        for (var i = 0; i < tableView.model.count; i++)
+        if (tableView.model.count > 0)
         {
-            listNames.push(tableView.model.get(i).role);
-            listVisible.push(true);
+            tableView.selection.selectAll();
+            tableView.focus = true;
+            for (var i = 0; i < tableView.model.count; i++)
+            {
+                listNames.push(tableView.model.get(i).role);
+                listVisible.push(true);
+            }
         }
         contextMetaManager.jointDisplayList(listNames, listVisible);
     }

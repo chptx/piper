@@ -37,6 +37,8 @@
 #include <vtkSphereSource.h>
 #include <vtkPointData.h>
 
+#include "kriging/KrigingPiperInterface.h"
+
 
 
 namespace piper {
@@ -730,6 +732,8 @@ namespace piper {
                 Context::instance().display().RemoveActor(cur.second->GetName());
             for (auto const& cur : drawnControlPointsHeightTarget)
                 Context::instance().display().RemoveActor(cur.second->GetName());
+            Context::instance().display().RemoveNonpersistentActors();
+            m_previewmodels.clear();
         }
 
         void BodySectionPersonalizing::updateCurrentBodysectionDisplay() {
@@ -1436,7 +1440,16 @@ namespace piper {
             return QString::fromStdString(trame);
         }
 
-        void BodySectionPersonalizing::saveKrigingControlPoints(const QString &name) const {
+        void BodySectionPersonalizing::saveKrigingControlPoints(const QString &name) {
+            setOperationSignals(true);
+            void(*saveKrigingControlPointsWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
+            Context::instance().performAsynchronousOperation(std::bind(saveKrigingControlPointsWrapper, this,
+                &BodySectionPersonalizing::doSaveKrigingControlPoints, name.toStdString()),
+                false, false, false, false);
+        }
+
+        void BodySectionPersonalizing::doSaveKrigingControlPoints(std::string const &name) {
             pInfo() << START << "Save Control points source and targets.";
             VCoord source, target;
             myBodySectionpersonalizer.getControlPoints(source, target);
@@ -1450,7 +1463,7 @@ namespace piper {
                 return;
             }
             //
-            InteractionControlPoint ctrlPt(name.toStdString());
+            InteractionControlPoint ctrlPt(name);
             ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
             for (auto const& cur : source) {
                 ctrlPt.getControlPt3dCont().push_back(cur);
@@ -1462,11 +1475,11 @@ namespace piper {
             //
             // define target
             ControlPoint addtarget;
-            addtarget.setName(name.toStdString());
+            addtarget.setName(name);
             addtarget.setValue(target);
             addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
             Context::instance().project().target().add(addtarget);
-            pInfo() << DONE;
+            pInfo() << DONE << "Saved " << source.size() << " Control points and " << target.size() << " target points.";
         }
 
         void BodySectionPersonalizing::setOperationSignals( bool moduleData) {
@@ -1494,6 +1507,157 @@ namespace piper {
         QString BodySectionPersonalizing::getCurrentBodyDim() const {
             return QString::fromStdString(m_currentBodydim);
         }
+
+        void BodySectionPersonalizing::generatePreview() {
+            setOperationSignals(false);
+            void(*generatePreviewWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (piper::BodySectionPersonalizing::BodySectionPersonalizing::*)())
+                = &piper::wrapClassMethodCall < piper::BodySectionPersonalizing::BodySectionPersonalizing, void (piper::BodySectionPersonalizing::BodySectionPersonalizing::*)() >;
+            Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::BodySectionPersonalizing::BodySectionPersonalizing::doGeneratePreview),
+                false, false, false, false);
+        }
+
+        void BodySectionPersonalizing::doGeneratePreview() {
+            pInfo() << START << "generation of the preview: only skin entity is deformed.";
+
+            FEModel femodel = Context::instance().project().model().fem();
+
+            bool checkIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
+            //look for entity skin(s)
+            std::vector<std::string> listskins;
+            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
+            if (entities.size() > 0) {
+                for (auto const& cur : entities) {
+                    if (cur.first.substr(0, 4) == "Skin")
+                        listskins.push_back(cur.first);
+                }
+            }
+            if (listskins.size() == 0) {
+                pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
+                return;
+            }
+
+            // get nodes ids
+            VId skinnodeids;
+            for (auto const& cur : listskins) {
+                VId curskinnodeids;
+                Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem(), curskinnodeids);
+                skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
+            }
+            //get unique node ids
+            SId s(skinnodeids.begin(), skinnodeids.end());
+            skinnodeids.assign(s.begin(), s.end());
+            Nodes nodes_before, nodes_after;
+            // get copy of nodes that define entities skin(s)
+            for (auto const& cur : skinnodeids) {
+                NodePtr nd(new Node(*femodel.get<Node>(cur)));
+                nodes_before.setEntity(NodePtr(nd));
+            }
+
+            //// check if VTK rep for entitites has been already generated
+            //if (!Context::instance().display().HasActor(listskins[0]))
+            //    Context::instance().display().s
+
+            // extract VTK mesh entities to display them
+            for (auto const& cur : listskins) {
+                vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
+                curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
+                if (curentity == nullptr)
+                    pWarning() << "Missing mesh display for entity: " << cur << ".";
+                m_previewmodels[cur] = curentity;
+            }
+
+            // Kriging on skins entities for preview
+            VCoord coord_source, coord_target;
+            myBodySectionpersonalizer.getControlPoints(coord_source, coord_target);
+            KrigingPiperInterface m_kriging;
+            m_kriging.clearSystemMatrix();
+            m_kriging.setControlPoints(coord_source, coord_target);
+            m_kriging.compute();
+            nodes_after = nodes_before;
+            m_kriging.applyDeformation(nodes_before, &nodes_after);
+            // update m_previewmodels
+            for (auto & cur : m_previewmodels) {
+                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
+                bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
+                double coord[3];
+                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+                {
+                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
+                    if (nodes_after.getEntity(feNodeId) != nullptr) {
+                        cur.second->GetPoints()->SetPoint(i, nodes_after.getEntity(feNodeId)->getCoordX(), nodes_after.getEntity(feNodeId)->getCoordY(), nodes_after.getEntity(feNodeId)->getCoordZ());
+                    }
+                }
+                // add preview models as non persistent actors
+                std::string name("preview_" + cur.first);
+                Context::instance().display().AddVtkPointSet(cur.second, name, false, DISPLAY_MODE::ALL, false, true);
+                // change coor and opacity
+                Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
+            }
+            Context::instance().display().Refresh();
+            pInfo() << DONE;
+        }
+
+        void BodySectionPersonalizing::krige() {
+            setOperationSignals(true);
+            void(*krigeWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (piper::BodySectionPersonalizing::BodySectionPersonalizing::*)())
+                = &piper::wrapClassMethodCall < piper::BodySectionPersonalizing::BodySectionPersonalizing, void (piper::BodySectionPersonalizing::BodySectionPersonalizing::*)() >;
+            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::BodySectionPersonalizing::BodySectionPersonalizing::doKrige),
+                false, false, false, false);
+        }
+
+
+        void BodySectionPersonalizing::doKrige() {
+            pInfo() << START << "Applying kriging to the model.";
+
+            if (Context::instance().project().model().empty()){
+                pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.");
+            }
+            HumanBodyModel& hbmref = Context::instance().project().model();
+            Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+
+
+            // collect source & target control points coord and prepare matrix 
+            VCoord coord_source, coord_target;
+            myBodySectionpersonalizer.getControlPoints(coord_source, coord_target);
+            KrigingPiperInterface m_kriging;
+            m_kriging.clearSystemMatrix();
+            m_kriging.setControlPoints(coord_source, coord_target);
+            m_kriging.compute();
+
+            // copy fem nodes
+            m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
+            m_kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
+
+            pInfo() << DONE;
+            emit this->deformed();
+        }
+
+        void BodySectionPersonalizing::doSetResultinHistory(std::string const& historyName) {
+            pInfo() << START << "Save model in history ";
+            FEModel& femodel = Context::instance().project().model().fem(); //shortcut
+            Context::instance().addNewHistory(QString::fromStdString(historyName));
+            Context::instance().display().RemoveNonpersistentActors();
+            // copy new nodes coordinates in the current model in history
+            if (m_nodes.size() > 0) {
+                for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
+                    femodel.getNode((*it)->getId()).set((*it)->get());
+            }
+            femodel.updateVTKRepresentation();
+            std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
+            pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
+            emit Context::instance().modelUpdated();
+        }
+
+        void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {
+            setOperationSignals(true);
+            void(*setResultinHistoryWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (piper::BodySectionPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall < piper::BodySectionPersonalizing::BodySectionPersonalizing, void(piper::BodySectionPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const& >;
+
+            Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
+                this, &piper::BodySectionPersonalizing::BodySectionPersonalizing::doSetResultinHistory, historyName.toStdString()),
+                false, false, false, false);
+        }
+
 
     }
 

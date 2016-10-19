@@ -36,6 +36,21 @@ ModuleToolWindow
         }
         GroupBox
         {
+            id: chooseEntOpt
+            title: "Choose entities to use as targets"
+            Layout.fillWidth : true
+            Layout.fillHeight : true
+            EntityTreeBrowser
+            {
+                anchors.fill: parent
+                anchors.margins : 10
+                id: entityBrowser
+                defaultEntity : "Skin"
+                treeViewTitle : "Select target entities (bones are used as targets regardless of selection)"
+            }
+        }
+        GroupBox
+        {
 		    id: rectKrigingOpt
             Layout.fillWidth: true
             title: "Kriging in a box options"
@@ -172,6 +187,8 @@ ModuleToolWindow
         } //rectSurfSmoothOpt
     }
     Component.onCompleted: {
+        entityBrowser.treeModel.updateEntityList();
+        entityBrowser.treeView.selection.selectSingleEntity("Skin");
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
@@ -206,7 +223,11 @@ ModuleToolWindow
 		id: smoothByKrigingAction
 		text : qsTr("Smooth by kriging")
 	    shortcut : StandardKey.Refresh
-		onTriggered : myModelValidator.open()
+		onTriggered :
+        {
+            myMeshoptimizingSurfSmooth.setEntitiesToProcess(entityBrowser.itemSelected)
+            myModelValidator.open()
+        }
     }
 
     ModelHistoryNameDialog{

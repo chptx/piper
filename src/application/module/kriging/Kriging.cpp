@@ -31,6 +31,7 @@
 #include <vtkPolyDataMapper.h>
 #include <vtkIntArray.h>
 #include <vtkPointData.h>
+#include <vtkAppendFilter.h>
 
 
 #include "anatomyDB/query.h"
@@ -217,7 +218,6 @@ namespace piper {
             , m_currentTargetPoints("")
         {
             connect(&Context::instance(), &Context::targetChanged, this, &Kriging::updateTargets);
-            connect(&Context::instance(), &Context::modelChanged, this, &Kriging::InitModuleData);
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::currentListSourcePointsChanged);
@@ -226,7 +226,7 @@ namespace piper {
 
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 
-            InitModuleData();
+            //InitModuleData();
         }
 
         Kriging::~Kriging() {
@@ -239,28 +239,36 @@ namespace piper {
                 model_targetPoints->clear();
                 delete model_targetPoints;
             }
-            deleteModuleActors();
+
+            Context::instance().display().RemoveNonpersistentActors();
         }
 
 
-        void Kriging::InitModuleData() {
+        void Kriging::InitModuleData(QString const& initdata) {
             setOperationSignals(true);
-            void(*initModuleDataWrapper)(piper::kriging::Kriging*, void (Kriging::*)())
-                = &piper::wrapClassMethodCall < Kriging, void (Kriging::*)() > ;
+            void(*initModuleDataWrapper)(piper::kriging::Kriging*, void (Kriging::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall < Kriging, void (Kriging::*)(std::string const&), std::string const& >;
 
             Context::instance().performAsynchronousOperation(std::bind(initModuleDataWrapper,
-                this, &piper::kriging::Kriging::doInitModuleData),
+                this, &piper::kriging::Kriging::doInitModuleData, initdata.toStdString()),
                 false, false, false, false);
         }
 
-        void Kriging::doInitModuleData() {
+        void Kriging::doInitModuleData(std::string const& initdata) {
             pInfo() << START << "Module Kirging initialization ";
-            deleteModuleActors();
+            Context::instance().display().RemoveNonpersistentActors();
             m_previewmodels.clear();
             m_currentControlPointSource = "";
             m_currentTargetPoints = "";
+            m_ControlPointsMesh.clear();
+            m_TargetPointsMesh.clear();
+            m_TargetAssoMesh.clear();
             checkControlsourcePoints();
             checkTargetPoints();
+            if (initdata != "none") {
+                addControlPointsSource(QString::fromStdString(initdata));
+                addTargetPoints(QString::fromStdString(initdata));
+            }
             updateDisplay();
             pInfo() << DONE;
         }
@@ -273,7 +281,7 @@ namespace piper {
         void Kriging::checkControlsourcePoints() {
             if (!Context::instance().hasModel()) {
                 m_controlPointsSource.clear();
-                drawnControlPointsSource.clear();
+                m_ControlPointsMesh.clear();
                 return;
             }
             if (m_controlPointsSource.size() > 0) {
@@ -308,8 +316,8 @@ namespace piper {
         void Kriging::checkTargetPoints() {
             if (!Context::instance().hasModel()) {
                 m_targetPoints.clear();
-                drawnTargetPoints.clear();
-                drawnAssoSourceTarget.clear();
+                m_TargetPointsMesh.clear();
+                m_TargetAssoMesh.clear();
                 m_assoSourceTargetPoints.clear();
                 return;
             }
@@ -512,7 +520,7 @@ namespace piper {
             pInfo() << START << "Save model in history ";
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(QString::fromStdString(historyName));
-            deleteModuleActors();
+            Context::instance().display().RemoveNonpersistentActors();
             // copy new nodes coordinates in the current model in history
             if (m_nodes.size() > 0) {
                 for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
@@ -656,21 +664,9 @@ namespace piper {
             emit this->targetPointsChanged();
         }
 
-        void Kriging::deleteModuleActors() {
-            Context::instance().display().RemoveNonpersistentActors();
-            if (drawnControlPointsSource.size() > 0) {
-                drawnControlPointsSource.clear();
-            }
-            if (drawnTargetPoints.size() > 0) {
-                drawnTargetPoints.clear();
-            }
-            if (drawnAssoSourceTarget.size() > 0) {
-                drawnAssoSourceTarget.clear();
-            }
-        }
 
         void Kriging::updateDisplay() {
-            deleteModuleActors();
+            Context::instance().display().RemoveNonpersistentActors();
             Context::instance().display().Refresh();
             updateDisplayControlPointsSource();
             updateDisplayTargetPoints();
@@ -686,20 +682,22 @@ namespace piper {
                 piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
                 //
                 for (auto const& curset : m_controlPointsSource)  {
-                    std::vector<Coord> curvcoord;
-                    metadata.interactionControlPoint(curset.first).getCoordControlPoint(fem, curvcoord);
-                    //
-                    if (curvcoord.size() > 0) {
-                        int n = 0;
-                        for (auto const& curcoord : curvcoord) {
-                            vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
-                            pointActor->SetName("source_" + curset.first + "_" + std::to_string(n));
-                            drawnControlPointsSource[curset.first].push_back(pointActor);
-                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                            Context::instance().display().SetObjectColor(pointActor->GetName(), 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
-                            n++;
-                        }
+                    if (m_ControlPointsMesh.find(curset.first) == m_ControlPointsMesh.end()) {
+                        std::vector<Coord> curvcoord;
+                        metadata.interactionControlPoint(curset.first).getCoordControlPoint(fem, curvcoord);
+                        // create a vtk polydata for cotrol points
+                        vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
+                        vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
+                        controlPointPoints->Allocate(curvcoord.size());
+                        controlPointMesh->SetPoints(controlPointPoints);
+                        for (auto const& cur : curvcoord)
+                            controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
+
+                        m_ControlPointsMesh[curset.first] = controlPointMesh;
                     }
+                    Context::instance().display().AddGroupOfPoints(m_ControlPointsMesh[curset.first], "source_" + curset.first, false, "", DISPLAY_MODE::ALL,
+                        SPHERE_SIZE_CP, false, false);
+                    Context::instance().display().SetObjectColor("source_" + curset.first, 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
                 }
             }
         }
@@ -709,13 +707,11 @@ namespace piper {
             if (m_controlPointsSource.size() > 0) {
                 piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
                 for (auto const& curset : m_controlPointsSource)  {
-                    for (auto const& cur : drawnControlPointsSource[curset.first])
-                        Context::instance().display().SetObjectColor(cur->GetName(), 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
+                    Context::instance().display().SetObjectColor("source_" + curset.first, 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
                 }
                 //set curretn in red
                 if (m_currentControlPointSource.size() > 0) {
-                    for (auto const& cur : drawnControlPointsSource[m_currentControlPointSource])
-                        Context::instance().display().SetObjectColor(cur->GetName(), 1, 0, 0);
+                    Context::instance().display().SetObjectColor("source_" + m_currentControlPointSource, 1, 0, 0);
                 }
             }
         }
@@ -727,21 +723,23 @@ namespace piper {
             if (target.controlPoint.size() > 0) {
                 for (auto const& curset : target.controlPoint)  {
                     if (m_targetPoints.find(curset.name()) != m_targetPoints.end()) {
-                        //std::cout << "draw target points " << curset.name() << std::endl;
-                        std::vector<Coord> const& curvcoord = curset.value();
-                        //
-                        if (curvcoord.size() > 0) {
-                            int n = 0;
-                            for (auto const& curcoord : curvcoord) {
-                                vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
-                                pointActor->SetName("target_" + curset.name() + "_" + std::to_string(n));
-                                drawnTargetPoints[curset.name()].push_back(pointActor);
-                                Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                                Context::instance().display().SetObjectColor(pointActor->GetName(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
-                                n++;
-                            }
-                        }
+                        if (m_TargetPointsMesh.find(curset.name()) == m_TargetPointsMesh.end()) {
 
+                            std::vector<Coord> const& curvcoord = curset.value();
+                            //
+                            // create a vtk polydata for cotrol points
+                            vtkSmartPointer<vtkPolyData> targetPointMesh = vtkSmartPointer<vtkPolyData>::New();
+                            vtkSmartPointer<vtkPoints> targetPointPoints = vtkSmartPointer<vtkPoints>::New();
+                            targetPointPoints->Allocate(curvcoord.size());
+                            targetPointMesh->SetPoints(targetPointPoints);
+                            for (auto const& cur : curvcoord)
+                                targetPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
+
+                            m_TargetPointsMesh[curset.name()] = targetPointMesh;
+                        }
+                        Context::instance().display().AddGroupOfPoints(m_TargetPointsMesh[curset.name()], "target_" + curset.name(), false, "", DISPLAY_MODE::ALL,
+                            SPHERE_SIZE_CP, false, false);
+                        Context::instance().display().SetObjectColor("target_" + curset.name(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
                     }
                 }
             }
@@ -751,35 +749,41 @@ namespace piper {
             // reset color
             if (m_targetPoints.size() > 0) {
                 for (auto const& curset : m_targetPoints)  {
-                    for (auto const& cur : drawnTargetPoints[curset.first])
-                        Context::instance().display().SetObjectColor(cur->GetName(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
+                    Context::instance().display().SetObjectColor("target_" + curset.first, 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
                 }
                 //set curretn in red
                 if (m_currentTargetPoints.size() > 0) {
-                    for (auto const& cur : drawnTargetPoints[m_currentTargetPoints])
-                        Context::instance().display().SetObjectColor(cur->GetName(), 0, 1, 0);
+                    Context::instance().display().SetObjectColor("target_" + m_currentTargetPoints, 0, 1, 0);
                     if (m_assoSourceTargetPoints.find(m_currentTargetPoints) != m_assoSourceTargetPoints.end()) {
-                        std::string assosource = m_assoSourceTargetPoints[m_currentTargetPoints];
-                        size_t n_target, n_source;
-                        n_target = m_targetPoints[m_currentTargetPoints];
-                        n_source = m_controlPointsSource[assosource];
-                        if (n_target < n_source)
-                            pWarning() << "the number of target points is inferior to the number of source points.";
-                        else if (n_source > n_target)
-                            pWarning() << "the number of source points is inferior to the number of target points.";
-                        size_t n_points = std::min(n_target, n_source);
-                        for (size_t n = 0; n < n_points; n++) {
-                            double* centertarget = drawnTargetPoints[m_currentTargetPoints].at(n)->GetCenter();
-                            double* centersource = drawnControlPointsSource[assosource].at(n)->GetCenter();
-                            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-                            points->InsertNextPoint(centertarget);
-                            points->InsertNextPoint(centersource);
-                            vtkSmartPointer<VtkDisplayActor> actor = drawer.polyLine(points);
-                            actor->SetName("Asso_" + m_currentTargetPoints + "_" + std::to_string(n));
-                            drawnAssoSourceTarget[m_currentTargetPoints].push_back(actor);
-                            Context::instance().display().AddActor(actor, actor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                            Context::instance().display().SetObjectColor(actor->GetName(), 255.0 / 255.0, 255.0 / 255.0, 0.0 / 255.0);
+                        if (m_TargetAssoMesh.find(m_currentTargetPoints) == m_TargetAssoMesh.end()) {
+                            std::string assosource = m_assoSourceTargetPoints[m_currentTargetPoints];
+                            size_t n_target, n_source;
+                            n_target = m_targetPoints[m_currentTargetPoints];
+                            n_source = m_controlPointsSource[assosource];
+                            if (n_target < n_source)
+                                pWarning() << "the number of target points is inferior to the number of source points.";
+                            else if (n_source > n_target)
+                                pWarning() << "the number of source points is inferior to the number of target points.";
+                            size_t n_points = std::min(n_target, n_source);
+
+                            vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
+
+                            appendFilter->AddInputData(m_ControlPointsMesh[m_assoSourceTargetPoints[m_currentTargetPoints]]);
+                            appendFilter->AddInputData(m_TargetPointsMesh[m_currentTargetPoints]);
+                            appendFilter->Update();
+
+                            vtkSmartPointer<vtkUnstructuredGrid> assoMesh = appendFilter->GetOutput();
+                            vtkIdType list[8];
+                            for (size_t n = 0; n < n_points; n++) {
+                                list[0] = n;
+                                list[1] = n + n_source;
+                                assoMesh->InsertNextCell(VTK_LINE, 2, list);
+                            }
+                            m_TargetAssoMesh[m_currentTargetPoints] = assoMesh;
                         }
+                        Context::instance().display().AddVtkPointSet(m_TargetAssoMesh[m_currentTargetPoints], "Asso_" + m_currentTargetPoints,
+                            false, DISPLAY_MODE::ALL, false, false);
+                        Context::instance().display().SetObjectColor("Asso_" + m_currentTargetPoints, 255.0 / 255.0, 255.0 / 255.0, 0.0 / 255.0);
                     }
                 }
             }
@@ -814,6 +818,7 @@ namespace piper {
         void Kriging::removeAssoSourceTarget(QString const& target) {
             if (m_assoSourceTargetPoints.find(target.toStdString()) != m_assoSourceTargetPoints.end()) {
                 m_assoSourceTargetPoints.erase(target.toStdString());
+                m_TargetAssoMesh.erase(target.toStdString());
                 updateDisplay();
             }
             emit this->targetPointsChanged();

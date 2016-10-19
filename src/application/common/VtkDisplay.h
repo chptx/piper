@@ -536,14 +536,17 @@ namespace piper {
         
         /// <summary>
         /// Removes an actor from the VtkDisplay completely - this does not just hide it, it removes it!.
+        /// Do not forget to call Refresh after you are done with removing to make the changes visible.
         /// </summary>
         /// <param name="name">The name of the actor. If actor with the name is non-existent, nothing will happen.</param>
         void RemoveActor(std::string const& name);
         
         /// <summary>
         /// Removes all actors from the display - not just hide, it removes!.
+        /// Only cleans the internal storage, does not touch the renderer - call Refresh to make the changes visible
         /// </summary>
         void RemoveAllActors();
+
         /// <summary>
         /// Sets a flag
         /// </summary>
@@ -825,6 +828,8 @@ namespace piper {
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
         bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
+
+        bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering

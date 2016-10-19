@@ -729,11 +729,17 @@ void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource,
                 // check if it is a bone entities
                 if (anatomydb::isBone(cur.first)) {
                     VId vid = cur.second.getEnvelopNodes(m_hbm->fem());
+                    size_t iter, step;
+                    size_t max_iter = vid.size();
+                    if (vid.size() <= 20)
+                        step = 2;
+                    else {
+                        step = 20;
+                    }
                     // add vid as control points source & targets
-                    for (VId::const_iterator it = vid.begin(); it != vid.end() - 1; ++it) {
-                        controlPointsSource.push_back(m_hbm->fem().getNode(*it).get());
-                        controlPointsTarget.push_back(m_hbm->fem().getNode(*it).get());
-                        ++it;
+                    for (iter = 0; iter < max_iter; iter += step) {
+                        controlPointsSource.push_back(m_hbm->fem().getNode(vid[iter]).get());
+                        controlPointsTarget.push_back(m_hbm->fem().getNode(vid[iter]).get());
                     }
                 }
             }

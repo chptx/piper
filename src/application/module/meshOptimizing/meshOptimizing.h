@@ -184,7 +184,6 @@ class MeshOptimizing : public QObject
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
     Q_PROPERTY(bool optionQualUseBase READ optionQualUseBase WRITE setOptionQualUseBase NOTIFY optionQualUseBaseChanged)
     Q_PROPERTY(QString origModelName READ origModelName NOTIFY origModelNameChanged)
-    Q_PROPERTY(QString entityToProcess READ entityToProcess WRITE setEntityToProcess NOTIFY entityToProcessChanged)
 
 public:
     MeshOptimizing();
@@ -213,6 +212,8 @@ public:
     Q_INVOKABLE void SelectByQuality(QVariantList  userInputArray);
     
     Q_INVOKABLE void optionMesqSelectLowQuality();
+    
+    Q_INVOKABLE void setEntitiesToProcess(QVariantList entityNames);
 
 
     void exportQualityfile(std::string const& file) const;
@@ -229,7 +230,6 @@ public:
     void setOptionMergeBoxes(const QVariant &value);
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
-    void setEntityToProcess(QString entityName);
     void setOptionQualUseBase(const QVariant &value);
     
     /// <summary>
@@ -280,7 +280,6 @@ public slots:
     bool optionQualUseBase() const;
     QString origModelName() const;
     TableQualityModel* getModel();
-    QString entityToProcess() const;
 
 signals:
     void modelChanged();
@@ -300,7 +299,6 @@ signals:
 	void origModelLoadedChanged();
     void optionQualUseBaseChanged();
     void origModelNameChanged();
-    void entityToProcessChanged();
 
 private:
        
@@ -328,6 +326,14 @@ private:
     /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
     void doExportQualityFile(std::string const& filePath, int indexMetricUsed);
 
+    /// <summary>
+    /// Checks if all entities, that were specified through setEntitesToProcess are valid for the specified HBM
+    /// and clears those that are not valid from the entitiesToProcess list.
+    /// </summary>
+    /// <param name="hbm">The model that should contain the entities</param>
+    /// <return><c>True</c> if at least one valid entity exists, <c>false</c> otherwise.</return>
+    bool validateEntitiesToProcess(hbm::HumanBodyModel* hbm);
+
 
     TableQualityModel* m_tablemodel;
     tableQualityManager m_tablemanager;
@@ -352,7 +358,7 @@ private:
     std::map<std::string, bool> m_smoothOptionBool;
 
     meshoptimizer::METRIC_TYPE m_metric;
-    QString entityToProcessName = "Skin"; // used by meshDamageDetector
+    std::list<std::string> entitiesToProcessNames; 
     QString originalModelName = "none"; // contains either an QUrl-format string of a file or a name of a Model History
     bool baselineModelFromHistory = false; // if set to true, will read the baseline model from history instead from the hbm_orig. the history name must be set in the originalModelName
 
