@@ -143,6 +143,7 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_GENERATE_TODOLIST "YES")
     set(DOXYGEN_SHOW_NAMESPACES "YES")
     set(DOXYGEN_SHOW_FILES "YES")
+    set(DOXYGEN_SEARCHENGINE "YES")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
     ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
@@ -157,6 +158,7 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_GENERATE_TODOLIST "NO")
     set(DOXYGEN_SHOW_NAMESPACES "NO")
     set(DOXYGEN_SHOW_FILES "NO")
+    set(DOXYGEN_SEARCHENGINE "NO")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
     add_custom_target(user-manual
     COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual
@@ -194,16 +196,23 @@ if(DOXYGEN_FOUND)
         add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
 
-    find_program(QCOLLECTIONGENERATOR_EXECUTABLE qcollectiongenerator "DOC path to qcollectiongenerator, part of the QtHelp tools")
+    find_package(Qt5 COMPONENTS Core)
+    find_program(QCOLLECTIONGENERATOR_EXECUTABLE NAMES qcollectiongenerator HINTS "${Qt5_DIR}/../../../bin" DOC "path to qcollectiongenerator, part of the QtHelp tools")
     if (QCOLLECTIONGENERATOR_EXECUTABLE)
-        file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch)
+        file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc)
         add_custom_target(user-manual-qthelp
             COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
             COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
-            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch
-            COMMENT "Generating user qtHelp documentation")
+            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc
+            COMMENT "Generating user QtHelp documentation")
         add_dependencies(user-manual-qthelp user-manual)
-        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch/piper.qhc DESTINATION share/doc)
+        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/share/doc/piper.qhc DESTINATION share/doc)
+    endif()
+
+    find_program(QASSISTANT_EXECUTABLE NAMES assistant HINTS "${Qt5_DIR}/../../../bin" DOC "path to assistant, part of the QtHelp tools")
+    if (QASSISTANT_EXECUTABLE)
+        file(COPY ${QASSISTANT_EXECUTABLE} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+        install(FILES ${QASSISTANT_EXECUTABLE} DESTINATION bin)
     endif()
 
 # upload targets (usefull en jenkins slaves)

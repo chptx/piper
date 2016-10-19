@@ -113,7 +113,8 @@ namespace piper {
             const std::shared_ptr<T> get(const std::string& key, const IdKey& id) const;
             /** @brief defines a FE Id information for a component of type T identifed by its id
             *
-            *  \return string with id information
+            *  \param[out] key FE code keyword which defines this \a idpiper
+            *  \param[out] id FE code id which defines this \a idpiper
             */
             template< typename T>
             void getInfoId(const Id& idpiper, std::string& key, IdKey& id) const { assert(sizeof(T) == 0); }

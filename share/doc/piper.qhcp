@@ -4,11 +4,14 @@
         <title>PIPER User Guide</title>
         <homePage>qthelp://eu.piper-project.piper/doc/index.html</homePage>
         <startPage>qthelp://eu.piper-project.piper/doc/index.html</startPage>
+        <enableFilterFunctionality>false</enableFilterFunctionality>
+        <enableDocumentationManager>false</enableDocumentationManager>
+        <enableAddressBar>false</enableAddressBar>
     </assistant>
     <docFiles>
         <generate>
             <file>
-                <input>../html/index.qhp</input>
+                <input>../../userManual/html/index.qhp</input>
                 <output>piper.qch</output>
             </file>
         </generate>
