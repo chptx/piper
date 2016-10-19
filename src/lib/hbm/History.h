@@ -103,7 +103,7 @@ namespace piper {
             /// \brief from a proposed name,generate a history name with duplication in history
             /// 
             /// \param trame: The trame to construct available  history string identifier
-            std::string makeAvailableHistoryName(std::string const& trame);
+            std::string makeAvailableHistoryName(std::string trame);
 
         private:
             std::unordered_map<std::string, std::shared_ptr<T>> m_maphistory;
