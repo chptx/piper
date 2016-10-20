@@ -32,7 +32,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
-    hardConstraintCompliance = 1e-9 # used for all hard constraints (joint, contact)
+    hardConstraintCompliance = 0 # used for all hard constraints (joint, contact)
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
     param = sceneCommon.scene.param # shortcut
