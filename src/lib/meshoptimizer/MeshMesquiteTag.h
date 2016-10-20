@@ -3,7 +3,13 @@
 
 #pragma warning(disable:4251) // to suppress warnings from mesquite
 
+// disable compilation warnings coming from mesquite
+#pragma warning(push)
+#pragma warning(disable:4267)
+#pragma warning(disable:4005)
+#pragma warning(disable:4309)
 #include "Mesquite_all_headers.hpp"
+#pragma warning(pop)
 
 
 
