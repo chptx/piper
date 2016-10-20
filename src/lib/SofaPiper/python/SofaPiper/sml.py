@@ -49,10 +49,6 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")
-                    rigidInfo = piper.sofa.generateRigid(hbmModel, entity.name(), SofaPython.units.density_from_SI(1000.))
-                    solid.mass = rigidInfo[0]
-                    solid.com = rigidInfo[1:4]
-                    solid.inertia = rigidInfo[11:18]
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Articular_capsule"):
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
