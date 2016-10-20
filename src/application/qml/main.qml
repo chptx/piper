@@ -590,6 +590,23 @@ ApplicationWindow {
         }
         Menu {
             enabled: !context.isBusy
+            title: qsTr("&Modules")
+            MenuItem { action: checkAction }
+            MenuItem { action: metaEditorAction }
+            MenuSeparator { }
+            MenuItem { action: anthroPersoAction }
+            MenuItem { action: bodysectionModuleAction }
+            MenuItem { action: krigingAction }
+            MenuSeparator { }
+            MenuItem { action: physPositioningInteractiveAction }
+            MenuItem { action: physPositioningDeformationAction }
+            MenuItem { action: contourDeformationAction }
+            MenuSeparator { }
+            MenuItem { action: meshoptimizingAction }
+            MenuItem { action: scalingParameterAction }
+        }
+        Menu {
+            enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
             MenuItem { action: showUserGuideAction }
