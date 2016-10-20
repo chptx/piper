@@ -175,37 +175,36 @@ namespace piper {
 
 
         template<class T>
-        std::string History<T>::makeAvailableHistoryName(std::string const& trame) {
+        std::string History<T>::makeAvailableHistoryName(std::string trame) {
             // find history name that starts with trame
-            std::vector<unsigned int> storenumber;
-            for (auto const& hist : m_orderhistory) {
-                if (trame == hist)
-                    storenumber.push_back(0);
-                else {
-                    std::size_t pos = hist.find_last_of("_");
-                    if (pos != std::string::npos && trame == hist.substr(0, pos)) {// possibliy an auto increment name
-                        std::string check = hist.substr(pos + 1, std::string::npos);
-                        bool poscheck1 = check.find_last_not_of("0123456789") == std::string::npos;
-                        bool poscheck2 = check.find_first_of("0123456789") == 0;
-                        if (poscheck1 && poscheck2) {
-                            int number;
-                            std::stringstream os(check);
-                            os >> number;
-                            storenumber.push_back(number);
+            unsigned int appendNumber = 0;
+            while (true) // for overflow protection
+            {
+                for (auto const& hist : m_orderhistory) {
+                    if (trame == hist)
+                        appendNumber = appendNumber == 0 ? 1 : appendNumber; // if no number was appended yet, use 1, otherwise keep the highest
+                    else {
+                        std::size_t pos = hist.find_last_of("_");
+                        if (pos != std::string::npos && trame == hist.substr(0, pos)) {// possibliy an auto increment name
+                            std::string check = hist.substr(pos + 1);
+                            if (check.find_last_not_of("0123456789") == std::string::npos)// check that it has only numbers
+                            {
+                                if (check.size() > 9) // to prevent overflow, add another "_" until a valid appendnumber can be set
+                                {
+                                    trame += "_";
+                                    continue;
+                                }
+                                int number = stoi(check); // no need to check for exceptions - we know check has only numbers. only exception can be 
+                                if (number >= appendNumber)
+                                    appendNumber = number + 1; // set what should be appended -> 1 higher
+                            }
                         }
                     }
                 }
+                break;
             }
-            if (storenumber.size() > 0) {
-                std::sort(storenumber.begin(), storenumber.end());
-                unsigned int number = storenumber.back();
-                std::stringstream ss;
-                number += 1;
-                ss << number;
-                std::string newnumber;
-                ss >> newnumber;
-                std::string newname = trame + "_" + newnumber;
-                return newname;
+            if (appendNumber > 0) {
+                return trame + "_" + std::to_string(appendNumber);
             }
             else
                 return trame;

@@ -226,6 +226,7 @@ ModuleToolWindow
 		onTriggered :
         {
             myMeshoptimizingSurfSmooth.setEntitiesToProcess(entityBrowser.itemSelected)
+            myModelValidator.text = context.getValidHistoryName("Transformation smooth by kriging")
             myModelValidator.open()
         }
     }
@@ -233,7 +234,6 @@ ModuleToolWindow
     ModelHistoryNameDialog{
         id: myModelValidator
         onAccepted : myMeshoptimizingSurfSmooth.smoothSurface(text)
-        Component.onCompleted : text = context.getValidHistoryName("Transformation smooth by kriging")
     }
 }
 

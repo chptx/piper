@@ -81,7 +81,7 @@ A module provides a functionality in the PIPER application. And has a well defin
 - whether it can modify the model, only the nodes coordinates or the full geometry
 - the other \b input/output it can deal with (
 
-The specific \ref FIXME metadata editor module can also update the model metadata.
+The specific \ref moduleMetaEditor metadata editor module can also update the model metadata.
 
 \subsection secFrameworkModuleWorkflow Workflow
 
@@ -90,11 +90,11 @@ To perform a complete task the user can run several modules in sequence, save in
 A typical workflow is:
 -# import a HBM from its vendor format files (see \ref secGuiMenuProject)
 -# check and explore the imported model with the \ref modulecheck
--# produce some anthropometric targets using the \ref FIXME
--# personalize the HBM according to these targets using the \ref FIXME
+-# produce some anthropometric targets using the \ref moduleAnthropometricPersonalization
+-# personalize the HBM according to these targets using the \ref modulekriging
 -# position the HBM in an environment using the \ref modulePhysPosiInter and produce bone positions and landmarks targets
 -# deform the HBM using the \ref modulePhysPosiDeform using the bone positions targets and update the model nodes position
--# or deform the HBM using the \ref FIXME contour using the landmarks targets and update the model nodes position
+-# or deform the HBM using the \ref moduleContourDeformation using the landmarks targets and update the model nodes position
 -# export the HBM to its original vendor format files (see \ref secGuiMenuProject)
 
 \section secFrameworkHistory Model history
