@@ -68,7 +68,6 @@ def createSceneAndController(rootNode):
     param.collisionNbClosestVertex = None # hack to fix crash on bone collision activate / desactivate
 
     sceneCommon.scene.createScene()
-    sceneCommon.scene.insertStabilizationInJointNodes()
 
     rootNode.createObject('PythonScriptController', name="simulationControlInteractor", filename="interactors.py",classname="SimulationControlInteractor")
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
