@@ -1,3 +1,4 @@
+#include <ctime>
 #include "ParserModelFile.h"
 
 #include "FEModel.h"
@@ -151,11 +152,13 @@ namespace piper {
                     }
                     // add local time
                     time_t rawtime;
-                    struct tm * timeinfo;
+                    tm timeinfo;
                     time(&rawtime);
-                    timeinfo = localtime(&rawtime);
+                    localtime_s(&timeinfo, &rawtime);
                     std::stringstream headertime;
-                    headertime  << (char)(m_context.getParserFormatRule().m_format.commcar[0]) << " " << std::asctime(timeinfo);
+                    char timeAsText[26];
+                    asctime_s(timeAsText, sizeof timeAsText, &timeinfo);
+                    headertime  << (char)(m_context.getParserFormatRule().m_format.commcar[0]) << " " << timeAsText;
                     m_context.getFileRessourceUpdate().write(headertime.str());
                 }
 

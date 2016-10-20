@@ -334,8 +334,7 @@ namespace piper {
                                 ret = new char[lengthchar + 1];
                                 lengthprevious = lengthchar;
                             }
-                            strncpy(ret, &ss[start], lengthchar);
-                            ret[lengthchar] = '\0';
+                            strncpy_s(ret, lengthchar + 1, &ss[start], lengthchar);
                             this->pushValue(it->varname, ret);
                         }
                         else
