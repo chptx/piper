@@ -1,6 +1,8 @@
 #ifndef MESHMESQUITETAG_PIPER_H
 #define MESHMESQUITETAG_PIPER_H
 
+#pragma warning(disable:4251) // to suppress warnings from mesquite
+
 #include "Mesquite_all_headers.hpp"
 
 

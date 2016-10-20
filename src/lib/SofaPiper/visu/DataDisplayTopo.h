@@ -25,6 +25,8 @@
 #ifndef SOFA_COMPONENT_VISUALMODEL_DATADISPLAYTOPO_H
 #define SOFA_COMPONENT_VISUALMODEL_DATADISPLAYTOPO_H
 
+#pragma warning(disable:4251) // to suppress warnings coming from sofa
+
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/core/topology/BaseMeshTopology.h>

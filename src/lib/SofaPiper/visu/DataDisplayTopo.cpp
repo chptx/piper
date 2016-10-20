@@ -31,11 +31,11 @@
 # define isnan(x) (std::isnan(x))
 #endif
 
+#include "DataDisplayTopo.h"
 #include "../initPlugin.h"
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/defaulttype/VecTypes.h>
 
-#include "DataDisplayTopo.h"
 
 #include <SofaBaseTopology/TriangleSetTopologyContainer.h>
 

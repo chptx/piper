@@ -1,6 +1,8 @@
 #ifndef MESHCOMPONENT__H
 #define MESHCOMPONENT__H
 
+#pragma warning(disable:4251) // this should eventually be removed and dealt with properly through pImpl or other means
+
 #ifdef WIN32
 #	ifdef hbm_EXPORTS
 #		define HBM_EXPORT __declspec( dllexport )

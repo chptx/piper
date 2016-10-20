@@ -23,6 +23,7 @@
 * Contact information: contact@sofa-framework.org                             *
 ******************************************************************************/
 
+#include "tools.h"
 #include "PiperMeshLoader.h"
 
 #include <sofa/core/ObjectFactory.h>
@@ -31,7 +32,6 @@
 #include <hbm/FEModel.h>
 #include <hbm/EnvironmentModels.h>
 
-#include "tools.h"
 
 namespace sofa
 {

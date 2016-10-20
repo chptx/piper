@@ -9,11 +9,7 @@
 //#endif
 
 #include <cstdio>
-#include <sofa/helper/Utils.h>
-#include <sofa/helper/system/PluginManager.h>
-#include <sofa/helper/logging/MessageDispatcher.h>
-#include <SofaPiper/tools.h>
-#include <sofa/gui/BaseGUI.h>
+
 
 #include "version.h"
 
@@ -37,7 +33,6 @@
 #include <module/iitd/FrameDisplay.h>
 #include <module/iitd/EntityDisplay.h>
 #include <module/iitd/LandmarksTable.h>
-//#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/iitd/ContourDisplay.h>
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/contourDeformation/ContourDeformation.h>
@@ -47,6 +42,11 @@
 #include "QTargetLoader.h"
 #include "pathHelper.h"
 
+#include <sofa/helper/Utils.h>
+#include <sofa/helper/system/PluginManager.h>
+#include <sofa/helper/logging/MessageDispatcher.h>
+#include <SofaPiper/tools.h>
+#include <sofa/gui/BaseGUI.h>
 
 #include <QtDebug>
 #include <QString>

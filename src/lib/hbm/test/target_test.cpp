@@ -1,9 +1,9 @@
 #include <boost/filesystem.hpp>
 
+#include "hbm/target.h"
 #include "gtest/gtest.h"
 
 #include "units/units.h"
-#include "hbm/target.h"
 
 using namespace piper;
 using namespace piper::hbm;
