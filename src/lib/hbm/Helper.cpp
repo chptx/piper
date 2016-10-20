@@ -114,12 +114,12 @@ namespace piper {
 unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations)
 {
     typedef double Real;
-    unsigned int numPoints = points.size();
+    size_t numPoints = points.size();
 
     // Compute the average of the data points.
-    Coord average = points[0];
-    for (int i = 1; i < points.size(); ++i)
-        average += points[i];
+    Coord average;
+    for (Coord point : points)
+        average += point;
     Real invNumPoints = 1./static_cast<Real>(numPoints);
     average *= invNumPoints;
     // The initial guess for the center.
@@ -133,8 +133,8 @@ unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsi
         // Compute average L, dL/da, dL/db, dL/dc.
         double lenAverage = 0.;
         Coord derLenAverage = Coord::Zero();
-        for (unsigned int i = 0; i < numPoints; ++i) {
-            Coord diff = points[i] - center;
+        for (Coord point : points) {
+            Coord diff = point - center;
             Real length = diff.norm();
             if (length > 0.){
                 lenAverage += length;

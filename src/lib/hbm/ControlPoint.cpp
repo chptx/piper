@@ -63,9 +63,9 @@ std::vector<Coord> const& GenericControlPoint::getControlPt3dCont() const
     return point3dCont;
 }
 
-int GenericControlPoint::getNbControlPt() const
+size_t GenericControlPoint::getNbControlPt() const
 {
-    return groupNodeId.size()>0?groupNodeId.size():point3dCont.size();
+    return groupNodeId.size() > 0 ? groupNodeId.size() : point3dCont.size();
 }
 
  VId const& GenericControlPoint::getGroupNodeId() const {

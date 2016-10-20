@@ -45,7 +45,7 @@ public:
    void setName(std::string const& name);
    std::vector<Coord> const& getControlPt3dCont() const;
    VId const& getGroupNodeId() const;
-   int getNbControlPt() const;
+   size_t getNbControlPt() const;
    void addNodeId(Id& id);
    void getCoordControlPoint(hbm::FEModel const& femModel, std::vector<Coord>& vcoord) const;
 
