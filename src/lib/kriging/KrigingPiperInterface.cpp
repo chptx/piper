@@ -1,13 +1,4 @@
 #include "KrigingPiperInterface.h"
-#include <ctime>
-#include <cstdlib>
-#include <sstream>
-#include <memory>
-
-
-#ifdef _OPENMP
-#include "omp.h"
-#endif
 
 #ifdef WIN32
 #ifndef __func__
@@ -262,13 +253,13 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
-    size_t chunk_size= srcNodes.size() / max_threads;
+    int chunk_size = (int)(srcNodes.size() / max_threads); // chunk size cant be over the size of int anyway
     auto cur_iter = srcNodes.begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
         auto last_iter = cur_iter;
         std::advance(cur_iter, chunk_size);
-        chunks.push_back(std::make_tuple(last_iter, cur_iter,i*chunk_size));
+        chunks.push_back(std::make_tuple(last_iter, cur_iter, i*chunk_size));
     }
     chunks.push_back(std::make_tuple(cur_iter, srcNodes.end(),(max_threads - 1)*chunk_size));
 
@@ -300,7 +291,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
 #ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     chunks.clear();
     chunks.reserve(max_threads); 
-    chunk_size= outputNodes->size() / max_threads;
+    chunk_size = (int)(outputNodes->size() / max_threads);
     cur_iter = outputNodes->begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
@@ -366,13 +357,13 @@ double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
-    size_t chunk_size= nodesToCompareWith.size() / max_threads;
+    int chunk_size = (int)(nodesToCompareWith.size() / max_threads); // chunk size cant be over the size of int anyway
     auto cur_iter = nodesToCompareWith.begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
         auto last_iter = cur_iter;
         std::advance(cur_iter, chunk_size);
-        chunks.push_back(std::make_tuple(last_iter, cur_iter,i*chunk_size));
+        chunks.push_back(std::make_tuple(last_iter, cur_iter, i*chunk_size));
     }
     chunks.push_back(std::make_tuple(cur_iter, nodesToCompareWith.end(),(max_threads - 1)*chunk_size));
 
