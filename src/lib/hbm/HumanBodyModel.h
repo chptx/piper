@@ -64,6 +64,11 @@ public:
      * \returns the number of exported landmarks
      */
     std::size_t exportLandmarks(std::string const& filename);
+
+    /** Export entities nodes coordinates along with their original id into \a directory.
+     *  Each entity nodes are exported in a separate file.
+     */
+    void exportEntityNodes(std::string const& directory);
 	
 	/// <summary>
 	/// Finds all elements that belong to any bone.

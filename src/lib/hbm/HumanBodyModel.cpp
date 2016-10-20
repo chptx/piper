@@ -89,6 +89,26 @@ std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
     return nb;
 }
 
+void HumanBodyModel::exportEntityNodes(std::string const& directory)
+{
+    hbm::VId entityIds;
+    std::string key;
+    hbm::IdKey idKey;
+    hbm::Node node;
+    for(auto const& name_entity : metadata().entities()) {
+        std::ofstream data;
+        data.open(directory+"/"+name_entity.first+".dat");
+        data << "# Entity: " << name_entity.first << std::endl;
+        data << "# nodeId x y z" << std::endl;
+        name_entity.second.getEntityNodesIds(fem(), entityIds);
+        for (hbm::Id id: entityIds) {
+            node = fem().getNode(id);
+            fem().getInfoId<Node>(id, key, idKey);
+            data << idKey.id << " " << node.getCoordX() << " " << node.getCoordY() << " " << node.getCoordZ() << std::endl;
+        }
+    }
+}
+
 VId HumanBodyModel::findBoneElements()
 {
 	hbm::VId ret;

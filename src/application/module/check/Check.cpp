@@ -511,4 +511,12 @@ void Check::exportLandmarks(const QUrl &filename)
     pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
 }
 
+void Check::exportEntityNodes(const QUrl &directory)
+{
+    Context::instance().performAsynchronousOperation(
+                std::bind( &HumanBodyModel::exportEntityNodes, &Context::instance().project().model(),
+                           directory.toLocalFile().toStdString() ),
+                false, false, false, false);
+}
+
 }
