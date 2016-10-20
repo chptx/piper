@@ -6,7 +6,7 @@
 
 namespace piper {
 
-/** @brief Info module.
+/** @brief Check module.
  *
  * @author Thomas Lemaire @date 2014
  */
