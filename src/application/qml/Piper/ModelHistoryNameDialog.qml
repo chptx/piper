@@ -13,11 +13,6 @@ Dialog {
         width=500;
     }
 
-    onVisibleChanged: {
-        if (visible)
-            text=context.getValidHistoryName(text);
-    }
-
     property alias text: modelname.text
 
     GridLayout {
@@ -39,6 +34,7 @@ Dialog {
             height:  parent.height
             anchors.bottom: parent.bottom
             action: validAction
+            tooltip: "Checks if this name is not used yet and suggests a new one if it is"
         }
 
         TextField {
@@ -46,8 +42,6 @@ Dialog {
             Layout.fillWidth: true
             focus: true
         }
-
-
 
         Action {
             id: validAction

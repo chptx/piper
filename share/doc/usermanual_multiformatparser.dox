@@ -88,8 +88,8 @@ Example of \p formatInformation element for LS-Dyna using comma as separator.\n
 	
 \subsection meshcomponent "meshComponent" element
 
-The \p meshComponent element defines relation between keywords of the FEM format and a \ref pipercomp. For each keyword defined in this element, a \ref rule must be defined.\n
-\ref pipercomp defined in this element are:
+The \p meshComponent element defines relation between keywords of the FEM format and a piper component. For each keyword defined in this element, a \ref rule must be defined.\n
+Components defined in this element are:
 \li <b>"componentNode" element:</b> Piper node
 \li <b>"componentElement1D" element:</b> Piper one-dimensional element
 \li <b>"componentElement2D" element:</b> Piper two-dimensional element
@@ -181,7 +181,7 @@ In addition, the element ordering has to be specified in case the one in the con
 \subsection rule "rule" element
 
 The "rule" element is used to define all operations to be performed when a previously registered \p keyword is found. For each keyword registered  in \ref meshcomponent,
- parsing actions are defined and parsed data are stored in variables (\ref varmanip). These variables are used to create and manipulate \ref pipercomp of the model with \ref pipercompop.
+ parsing actions are defined and parsed data are stored in variables (\ref varmanip). These variables are used to create and manipulate \link meshcomponent PIPER components\endlink of the model with \ref pipercompop.
 
 \code{.xml}					
 <rule keyword="kw">
@@ -475,9 +475,9 @@ the "generateId" element generates an id comprised between a start and an end va
 <hr>
 \subsection pipercompop Piper Component operation
 
-This section is related to the operations that can be performed on a of \ref pipercomp. Each PIPER component created during the parsing of files can 
+This section is related to the operations that can be performed on a \link meshcomponent PIPER component\endlink. Each PIPER component created during the parsing of files can 
 be identified by its Id (or name) and the keyword defined in \p keyword defined in the \ref rule element used to create it.
-For each \ref pipercomp, methods are available to create it and assign to it parsed data stored in variables.
+For each \link meshcomponent PIPER component\endlink, methods are available to create it and assign to it parsed data stored in variables.
 
 \li \ref modelfile
 \li \ref pipernode

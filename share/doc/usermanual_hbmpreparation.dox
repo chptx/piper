@@ -13,7 +13,7 @@ To be able to import a Finite Element Human Body model in the PIPER application,
 \section preparation Describing the Human Body Model structure
 
 In order to load the Finite Element Model in the PIPER application, the model needs to be prepared such that anatomical structures and their relationships can be found during the import process.
- This can be achieved by defining association rules between groups defined in the Finite Element Model and \ref pipercomp. 
+This can be achieved by defining association rules between groups defined in the Finite Element Model and \link meshcomponent PIPER component pipercomp\endlink. 
 This approach was selected such that the users can define groups (in the FE model sense) in their favorite model pre-processor.
 In most cases, groups should also be able to be carried with the model without affecting the computation. 
 Once the groups are defined, the associations (\ref modeldescr) are stored in a XML file called the Parser File (\ref genstruct).
@@ -42,7 +42,7 @@ To define a landmark, the user has to define a group of nodes in the Finite Elem
 <hr>
 \section modeldescr Model description file
 
-The Model description file (xml based format with extension .pmr) is defined to describe the structure of the Human Body Model according to the description of the \ref metadata of the model.\n
+The Model description file (xml based format with extension .pmr) is defined to describe the structure of the Human Body Model according to the description of the \ref secFrameworkMetadata of the model.\n
 Following PIPER components can be described:
 \li \ref entity
 \li \ref joint
@@ -111,7 +111,7 @@ In the second one, the FE component corresponding to the keyword GROUP (a group 
 
 \subsection entity "entity" element
 
-The "entity" element defines association between group(s) of elements (or group(s) of part) in the FE Human Body Model (see \ref pageHbmPreparation) and a \ref metadataentity identified by \p name.
+The "entity" element defines association between group(s) of elements (or group(s) of part) in the FE Human Body Model (see \ref pageHbmPreparation) and a \ref secFrameworkMetadataEntity identified by \p name.
 
 Example of "entity" element, the "entity" named Entity_1 is associated with FE components identified by:
 \li the keyword "kw_for_group_of_element3d" and Id 10 and 101
@@ -132,7 +132,7 @@ If the original Finite Element format allows to define a group name, association
 To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pageMultiformatParser).
 
 Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and ids 10 and 101 are considered and the name defined for each group is used to identified 
- \ref metadataentity to be associated with. If the group name identified by  keyword "kw_for_group_of_element3d" and ids 10 is Left_femur, then this group is associated with \ref metadataentity left femur.
+ \ref secFrameworkMetadataEntity to be associated with. If the group name identified by  keyword "kw_for_group_of_element3d" and ids 10 is Left_femur, then this group is associated with \ref secFrameworkMetadataEntity left femur.
 
 \code{.xml}
 <entity name="auto">
@@ -145,7 +145,7 @@ Example of "entity" element with "auto" mode: In this example, two FE group comp
 
 \subsection joint "joint" element
 
-To define a joint between two \ref pipercomp, a frame is associated with each entity involved. This can be achieved using the "setFrame" element that 
+To define a joint between two \link meshcomponent piper components\endlink, a frame is associated with each entity involved. This can be achieved using the "setFrame" element that 
 identify the proper FE frame component using the "keyword" element. The "setDof" element is defined to specify degrees of freedom of the joint (relatively to frame defined for entity_1 of the frame).
 
 <b>Example 1:</b> 
@@ -169,7 +169,7 @@ identify the proper FE frame component using the "keyword" element. The "setDof"
 </joint>
 \endcode
 
-In example, a \ref metadatajoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
+In example, a \ref secFrameworkMetadataJoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
 The degree of freedom of the joint are rotation relative to the X axis of the \p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
 
 The global frame axis of the FE model can be used to define a joint frame (see example 2)\n.
@@ -194,7 +194,7 @@ The global frame axis of the FE model can be used to define a joint frame (see e
 </joint>
 \endcode
 
-In example, a \ref metadatajoint named \p Joint_1 is defined between entity /p Entiyname1 and /p Entiyname2. Frame defined in the keyword "kw_frame" and its orientation are identical to the global model frame (/p type="global"). The origin of the joint frame is defined by setting a node id.
+In example, a \ref secFrameworkMetadataJoint named \p Joint_1 is defined between entity /p Entiyname1 and /p Entiyname2. Frame defined in the keyword "kw_frame" and its orientation are identical to the global model frame (/p type="global"). The origin of the joint frame is defined by setting a node id.
 The degree of freedom of the joint are rotation relative to the X axis of the /p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
 
 \subsection landmark "landmark" element
@@ -230,8 +230,7 @@ The "hbm_parameter" element allows to gather parameters parsed with keyword form
 
 \subsection controlpoints "Control Points" element
 
-To define an ordered set of control points to be used as source control points in \ref modulekriging
-.
+To define an ordered set of control points to be used as source control points in \ref modulekriging.
 \code{.xml}	
 <controlPoint name="control_point_0" role="source">
     <keyword kw="*NODE">

@@ -109,7 +109,11 @@ ModuleLayout
 
     Connections {
         target: kriging
-        onDeformed: myModelValidator.open()
+        onDeformed: 
+        {
+            myModelValidator.text = context.getValidHistoryName("Model_Kriging")
+            myModelValidator.open()
+        }
     }
 
     MessageDialog {
@@ -127,7 +131,6 @@ ModuleLayout
 //        text: context.getValidHistoryName("Model_Kriging")
 //        onAccepted: warningDialog.open()
         onAccepted: kriging.setResultinHistory(text)
-        Component.onCompleted: text = context.getValidHistoryName("Model_Kriging")
     }
 
     TargetPoints
