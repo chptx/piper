@@ -6,9 +6,11 @@
 
 namespace piper {
 
-/** @brief Info module.
+/** @brief Check module.
  *
  * @author Thomas Lemaire @date 2014
+ * \todo check for duplicated landmarks and entities (synonym)
+ * \todo check for duplicated entities (part of)
  */
 class Check : public QObject
 {
