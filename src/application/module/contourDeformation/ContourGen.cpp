@@ -118,9 +118,8 @@ namespace piper {
         if(m_meta.ctrl_line.root == nullptr)
         {
 			std::cout << "parsing starts" << std::endl;
-//            bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
-//			std::cout << "parsing ends " << status << std::endl;
-//            pInfo() << INFO << "Parsing status "  << status;
+            bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
+            pInfo() << INFO << "Parsing status "  << status;
         }
 
         //parser.parseHbmSkeleton(m_fem, m_meta);

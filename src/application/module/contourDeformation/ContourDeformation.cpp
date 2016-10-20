@@ -3907,9 +3907,7 @@ namespace piper {
         {
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
-			std::cout << "heyaa" << std::endl;
 			pskeleton->ComputeSkeleton();
-			std::cout << "yes:::";
         }
 
 ///Hide vtk based skeleton
