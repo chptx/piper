@@ -21,7 +21,7 @@ public:
 
 public slots:
     void check(bool anatomicalFrameOption, bool verbose);
-    void exportLandmarks(QUrl filename);
+    void exportLandmarks(const QUrl &filename);
     void setDirty() {m_isDirty=true;}
     void highlight(QString word);
 

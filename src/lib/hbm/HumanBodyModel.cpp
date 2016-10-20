@@ -83,7 +83,7 @@ std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
         data << vcoord.size() << " ";
         for (Coord const& c: vcoord)
             data << c[0] << " " << c[1] << " " << c[2] << " ";
-        data << ::endl;
+        data << std::endl;
         ++nb;
     }
     return nb;
