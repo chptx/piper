@@ -42,7 +42,7 @@ namespace piper {
             unsigned int stringToUnsignedInt(const char *str);
 
             class ParserContext;
-            template <class T> class Prototype
+            template <class T> class HBM_EXPORT Prototype
             {
             public:
                 virtual ~Prototype(){}

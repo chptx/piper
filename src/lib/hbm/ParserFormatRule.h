@@ -47,7 +47,7 @@ namespace piper {
 
             class ParserFormatRule;
 
-            class TermParserFormatRule : public Prototype<TermParserFormatRule> {
+            class HBM_EXPORT TermParserFormatRule : public Prototype<TermParserFormatRule> {
             public:
                 TermParserFormatRule() {}
                 virtual ~TermParserFormatRule();
