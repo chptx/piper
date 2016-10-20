@@ -15,146 +15,146 @@
 #include <string>
 
 namespace piper {
-namespace units {
+    namespace units {
 
-/** length units
- * \warning make sure you have initialized the units before using it
- * \sa UnitTraits::defaultUnit()
- */
-enum class UNITS_EXPORT Length { m, dm, cm, mm };
+    /** length units
+     * \warning make sure you have initialized the units before using it
+     * \sa UnitTraits::defaultUnit()
+     */
+    enum class UNITS_EXPORT Length { m, dm, cm, mm };
 
-/** mass units
- * \warning make sure you have initialized the units before using it
- * \sa UnitTraits::defaultUnit()
- */
-enum class UNITS_EXPORT Mass { kg, dg, cg, mg };
-/** age units
- * \warning make sure you have initialized the units before using it
- * \sa UnitTraits::defaultUnit()
- */
-enum class UNITS_EXPORT Age { year, month };
+    /** mass units
+     * \warning make sure you have initialized the units before using it
+     * \sa UnitTraits::defaultUnit()
+     */
+    enum class UNITS_EXPORT Mass { kg, dg, cg, mg };
+    /** age units
+     * \warning make sure you have initialized the units before using it
+     * \sa UnitTraits::defaultUnit()
+     */
+    enum class UNITS_EXPORT Age { year, month };
 
 
-/** Unit type traits class
- * \authors Erwan Jolivet, Thomas Lemaire \date 2016
- */
-template <typename UnitType>
-class UNITS_EXPORT UnitTraits {
-public:
+    template<typename UnitType>
+    class ConvertMaps
+    {
+    public:
+        /// string to unit map to convert a string into a unit
+        static std::map<std::string, UnitType> strToUnitMap;
+        /// unit to string map to convert a unit into a string
+        static std::map<UnitType, std::string> unitToStrMap;
+        /// values for different units, used for convertion
+        static std::map<UnitType, double> unitValue;
+    };
+    
+    /** Unit type traits class
+     * \authors Erwan Jolivet, Thomas Lemaire \date 2016
+     */
+    template <typename UnitType>
+    class UNITS_EXPORT UnitTraits {
+    public:
 
-    static UnitType defaultUnit();
+        static UnitType defaultUnit();
 
-    /// \return the string representation of this unit
-    static std::string type();
+        /// \return the string representation of this unit
+        static std::string type();
 
-    static UnitType strToUnit(std::string const& unitstr) {
-        checkStringUnit(unitstr);
-        return strToUnitMap.at(unitstr);
-    }
+        static UnitType strToUnit(std::string const& unitstr);
 
-    static std::string unitToStr(UnitType const& unit) {
-        return unitToStrMap.at(unit);
-    }
+        static std::string unitToStr(UnitType const& unit);
 
-    static void checkStringUnit(std::string const& unit) {
-        if (strToUnitMap.find(unit) == strToUnitMap.end())
-            throw std::runtime_error(type() + " invalid unit: " + unit);
-    }
+        static void checkStringUnit(std::string const& unit);
+
+        /// @return \a value converted from \a sourceUnit to \a targetUnit
+        template <typename DataType>
+        static double convert(DataType const& value, UnitType sourceUnit, UnitType targetUnit) {
+            DataType result = value;
+            convert(sourceUnit, targetUnit, result);
+            return result;
+        }
+
+        /// convert l \a value from \a sourceUnit to \a targetUnit for Length (inplace convertion)
+        template <typename DataType>
+        static void convert(UnitType sourceUnit, UnitType targetUnit, DataType& value) {
+            value *= getValueAt(sourceUnit) / getValueAt(targetUnit);
+        }
+
+    protected:
+
+        static double getValueAt(UnitType valKey);
+
+    };
+
+    /*
+     * utility functions
+     */
 
     /// @return \a value converted from \a sourceUnit to \a targetUnit
-    template <typename DataType>
-    static DataType convert(DataType const& value, UnitType sourceUnit, UnitType targetUnit) {
-        DataType result = value;
-        convert(sourceUnit, targetUnit, result);
-        return result;
+    template <typename UnitType, typename DataType>
+    double convert(DataType const& value, UnitType sourceUnit, UnitType targetUnit)
+    {
+        return UnitTraits<UnitType>::convert(value, sourceUnit, targetUnit);
     }
 
     /// convert l \a value from \a sourceUnit to \a targetUnit for Length (inplace convertion)
-    template <typename DataType>
-    static void convert(UnitType sourceUnit, UnitType targetUnit, DataType& value) {
-        value *= unitValue.at(sourceUnit) / unitValue.at(targetUnit);
+    template <typename UnitType, typename DataType>
+    void convert(UnitType sourceUnit, UnitType targetUnit, DataType& value)
+    {
+        UnitTraits<UnitType>::convert(sourceUnit, targetUnit, value);
     }
 
-private:
+    /*
+     * specialization for Length
+     */
 
-    /// string to unit map to convert a string into a unit
-    static std::map<std::string, UnitType> strToUnitMap;
-    /// unit to string map to convert a unit into a string
-    static std::map<UnitType, std::string> unitToStrMap;
-    /// values for different units, used for convertion
-    static std::map<UnitType, double> unitValue;
+    template<>
+    inline Length UnitTraits<Length>::defaultUnit() {
+        return Length::m;
+    }
 
-};
+    template<>
+    inline std::string UnitTraits<Length>::type() {
+        return "length";
+    }
 
-/*
- * utility functions
- */
+    /*
+     * specialization for Mass
+     */
 
-/// @return \a value converted from \a sourceUnit to \a targetUnit
-template <typename DataType, typename UnitType>
-DataType convert(DataType const& value, UnitType sourceUnit, UnitType targetUnit)
-{
-    return UnitTraits<UnitType>::convert(value, sourceUnit, targetUnit);
-}
+    template<>
+    inline Mass UnitTraits<Mass>::defaultUnit() {
+        return Mass::kg;
+    }
 
-/// convert l \a value from \a sourceUnit to \a targetUnit for Length (inplace convertion)
-template <typename DataType, typename UnitType>
-void convert(UnitType sourceUnit, UnitType targetUnit, DataType& value)
-{
-    UnitTraits<UnitType>::convert(sourceUnit, targetUnit, value);
-}
+    template<>
+    inline std::string UnitTraits<Mass>::type() {
+        return "mass";
+    }
 
-/*
- * specialization for Length
- */
+    /*
+     * specialization for Age
+     */
 
-template<>
-inline Length UnitTraits<Length>::defaultUnit() {
-    return Length::m;
-}
+    template<>
+    inline Age UnitTraits<Age>::defaultUnit() {
+        return Age::year;
+    }
 
-template<>
-inline std::string UnitTraits<Length>::type() {
-    return "length";
-}
+    template<>
+    inline std::string UnitTraits<Age>::type() {
+        return "age";
+    }
 
-/*
- * specialization for Mass
- */
+    /*
+     * typesdefs and extern templates
+     */
 
-template<>
-inline Mass UnitTraits<Mass>::defaultUnit() {
-    return Mass::kg;
-}
+    typedef UnitTraits< Length > LengthUnit;
+    typedef UnitTraits< Mass > MassUnit;
+    typedef UnitTraits< Age > AgeUnit;
 
-template<>
-inline std::string UnitTraits<Mass>::type() {
-    return "mass";
-}
 
-/*
- * specialization for Age
- */
-
-template<>
-inline Age UnitTraits<Age>::defaultUnit() {
-    return Age::year;
-}
-
-template<>
-inline std::string UnitTraits<Age>::type() {
-    return "age";
-}
-
-/*
- * typesdefs and extern templates
- */
-
-typedef UnitTraits< Length > LengthUnit;
-typedef UnitTraits< Mass > MassUnit;
-typedef UnitTraits< Age > AgeUnit;
-
-}
+    }
 }
 
 #endif
