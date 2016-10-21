@@ -181,9 +181,6 @@ namespace piper {
 					// rotation of centroids
 					for (size_t i = cstore.size() - 1; i>0; i--)
 					{
-						Eigen::Vector3d ApplyRotation3d(Eigen::Vector3d coordinate, double angle, Eigen::MatrixXd axis);
-						Eigen::Vector3d centcord = cstore.at(i);
-
 						modcstore.at(i) = trans.ApplyRotation3d(cstore.at(i),rel_rotation, axis);
 						spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)(0, 0) << setw(16) << cstore.at(i)(1, 0) << setw(16) << cstore.at(i)(2, 0);
 					}
