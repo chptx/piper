@@ -35,12 +35,6 @@ namespace piper {
 			head = temp;
 		}
 
-		void HbmSkeleton::insertbodyregion(string nodename){
-			BodyRegion* temp;
-			temp->b_name = nodename;
-
-		}
-
 		void HbmSkeleton::insertFirstNode(std::string nodename){
 			BodyRegion* temp;
 			temp->b_name = nodename;
