@@ -3,7 +3,7 @@
 
 namespace piper {
 /// \returns the process memory usage in bytes
-unsigned int getMemoryUsage();
+size_t getMemoryUsage();
 }
 
 #endif
