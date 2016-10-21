@@ -646,13 +646,13 @@ namespace piper {
 
 						VId group = it->second.get_groupNode();
 						tinyxml2::XMLElement* gElement = model.NewElement("gNodes");
-						for (auto it = group.begin(); it != group.end(); ++it) {
+                        for (auto itGroup = group.begin(); itGroup != group.end(); ++itGroup) {
 							tinyxml2::XMLElement* ele = model.NewElement("n");
-							Node const& elem = m_fem.getNode(*it);
+                            Node const& elem = m_fem.getNode(*itGroup);
 
 							hbm::IdKey idfe;
 							std::string key;
-							m_fem.getInfoId<hbm::Node>(*it, key, idfe);
+                            m_fem.getInfoId<hbm::Node>(*itGroup, key, idfe);
 
 							ele->SetAttribute("id", idfe.infoId().c_str());
 							ele->SetAttribute("key", key.c_str());
@@ -662,13 +662,13 @@ namespace piper {
 
 						group = it->second.get_groupElement1D();
 						gElement = model.NewElement("g1D");
-						for (auto it = group.begin(); it != group.end(); ++it) {
+                        for (auto itGroup = group.begin(); itGroup != group.end(); ++itGroup) {
 							tinyxml2::XMLElement* ele = model.NewElement("e");
-							Element1D const& elem = m_fem.getElement1D(*it);
+                            Element1D const& elem = m_fem.getElement1D(*itGroup);
 
 							hbm::IdKey idfe;
 							std::string key;
-							m_fem.getInfoId<hbm::Element1D>(*it, key, idfe);
+                            m_fem.getInfoId<hbm::Element1D>(*itGroup, key, idfe);
 
 							ele->SetAttribute("id", idfe.infoId().c_str());
 							ele->SetAttribute("key", key.c_str());
@@ -678,12 +678,12 @@ namespace piper {
 
 						group = it->second.get_groupElement2D();
 						gElement = model.NewElement("g2D");
-						for (auto it = group.begin(); it != group.end(); ++it) {
+                        for (auto itGroup = group.begin(); itGroup != group.end(); ++itGroup) {
 							tinyxml2::XMLElement* ele = model.NewElement("e");
-							Element2D const& elem = m_fem.getElement2D(*it);
+                            Element2D const& elem = m_fem.getElement2D(*itGroup);
 							hbm::IdKey idfe;
 							std::string key;
-							m_fem.getInfoId<hbm::Element2D>(*it, key, idfe);
+                            m_fem.getInfoId<hbm::Element2D>(*itGroup, key, idfe);
 							ele->SetAttribute("id", idfe.infoId().c_str());
 							ele->SetAttribute("key", key.c_str());
 							gElement->InsertEndChild(ele);
@@ -692,12 +692,12 @@ namespace piper {
 
 						group = it->second.get_groupElement3D();
 						gElement = model.NewElement("g3D");
-						for (auto it = group.begin(); it != group.end(); ++it) {
+                        for (auto itGroup = group.begin(); itGroup != group.end(); ++itGroup) {
 							tinyxml2::XMLElement* ele = model.NewElement("e");
-							Element3D const& elem = m_fem.getElement3D(*it);
+                            Element3D const& elem = m_fem.getElement3D(*itGroup);
 							hbm::IdKey idfe;
 							std::string key;
-							m_fem.getInfoId<hbm::Element3D>(*it, key, idfe);
+                            m_fem.getInfoId<hbm::Element3D>(*itGroup, key, idfe);
 
 							ele->SetAttribute("id", idfe.infoId().c_str());
 							ele->SetAttribute("key", key.c_str());
