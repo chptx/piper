@@ -3,11 +3,14 @@
 
 #include "FEModel.h"
 #include "Helper.h"
-
-
 #include <stack>
 
 #include <boost/filesystem.hpp>
+
+// to disable warning about using localtime - localtime_s is not yet standardized and we don't actually care about localtime not being thread-safe -
+// if slightly different times are written in the header of the exported files it's no problem
+#pragma warning(push)
+#pragma warning(disable:4996)
 
 using namespace std;
 namespace piper {
@@ -152,13 +155,12 @@ namespace piper {
                     }
                     // add local time
                     time_t rawtime;
-                    tm timeinfo;
                     time(&rawtime);
-                    localtime_s(&timeinfo, &rawtime);
+                    tm *timeinfo = localtime(&rawtime);
                     std::stringstream headertime;
-                    char timeAsText[26];
-                    asctime_s(timeAsText, sizeof timeAsText, &timeinfo);
-                    headertime  << (char)(m_context.getParserFormatRule().m_format.commcar[0]) << " " << timeAsText;
+                    char timeAsText[100];
+                    std::strftime(timeAsText, sizeof timeAsText, "%c", timeinfo);
+                    headertime << (char)(m_context.getParserFormatRule().m_format.commcar[0]) << " " << timeAsText << std::endl;
                     m_context.getFileRessourceUpdate().write(headertime.str());
                 }
 
@@ -186,3 +188,5 @@ namespace piper {
 		}//parser
 	}//hbm
 }//piper
+
+#pragma warning(pop)
