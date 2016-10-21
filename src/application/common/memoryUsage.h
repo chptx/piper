@@ -1,9 +1,11 @@
 #ifndef MEMORYUSAGE_H
 #define MEMORYUSAGE_H
 
+#include <cstdlib>
+
 namespace piper {
 /// \returns the process memory usage in bytes
-size_t getMemoryUsage();
+std::size_t getMemoryUsage();
 }
 
 #endif
