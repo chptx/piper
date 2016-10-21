@@ -1,10 +1,7 @@
 #ifndef MESHOPTIMIZER_PIPER_INTERFACE_H
 #define MESHOPTIMIZER_PIPER_INTERFACE_H
 
-#include "hbm/FEModel.h"
-#include "meshQualityAbstract.h"
 #include "meshDamageDetector.h"
-#include <boost/container/vector.hpp>
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS

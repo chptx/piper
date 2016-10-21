@@ -19,8 +19,6 @@
 #include <hbm/FEModelVTK.h>
 #include <functional>
 
-
-
 namespace piper {
 
 using namespace hbm;

@@ -13,7 +13,6 @@
 #endif
 
 #include "ParserHelper.h"
-#include "Helper.h"
 
 #include <string>
 

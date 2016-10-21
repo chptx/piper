@@ -7,11 +7,6 @@
 
 #include <string>
 #include <assert.h>
-#include <vector>
-#include <map>
-#include <algorithm>
-
-#include <iostream>
 
 
 namespace piper {

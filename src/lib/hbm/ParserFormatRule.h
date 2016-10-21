@@ -2,12 +2,6 @@
 #define PARSERFORMATRULE__H
 
 #include "ParserHelper.h"
-#include "Helper.h"
-
-
-#include <map>
-#include <set>
-#include <string>
 
 #ifdef WIN32
 #	ifdef hbm_EXPORTS

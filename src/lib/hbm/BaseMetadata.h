@@ -13,7 +13,6 @@
 #	define HBM_EXPORT
 #endif
 
-#include <vector>
 #include <tinyxml/tinyxml2.h>
 
 #include "types.h"

@@ -1,14 +1,7 @@
-#include "ParserHelper.h"
-
 #include "ParserContext.h"
-#include "ParserFormatRule.h"
-#include "FEModel.h"
 #include "Metadata.h"
 
 #include <stdlib.h>
-
-#include "ParserFormatRule.h"
-#include "ParserModelDescription.h"
 
 using namespace std;
 namespace piper {

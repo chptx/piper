@@ -6,13 +6,6 @@
 #include "MeshComponentContainer.h"
 #include "xmlTools.h"
 
-#include <sstream>
-
-#include <set>
-#include <string>
-
-
-
 namespace piper {
 	namespace hbm {
 

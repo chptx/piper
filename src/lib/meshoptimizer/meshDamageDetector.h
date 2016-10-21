@@ -2,8 +2,6 @@
 #define MESHDAMAGEDETECTOR_PIPER_H
 
 #include "hbm/FEModel.h"
-#include "vtkPolyData.h"
-#include <boost/container/vector.hpp>
 #include "meshQualityAbstract.h"
 #include "hbm/FEModelVTK.h"
 #include <vtkWindowedSincPolyDataFilter.h>

@@ -11,10 +11,6 @@
 #endif
 
 #include "Node.h"
-#include "MeshComponent.h"
-
-#include <vector>
-#include <memory>
 
 namespace piper {
 	namespace hbm {

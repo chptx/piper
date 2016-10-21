@@ -16,10 +16,7 @@
 #include<map>
 #include<iostream>
 
-#include "types.h"
 #include "IdGenerator.h"
-
-#include <map>
 
 namespace piper { 
 	namespace hbm {

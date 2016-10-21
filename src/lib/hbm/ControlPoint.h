@@ -12,13 +12,8 @@
 #endif
 
 #include <string>
-#include <set>
-
 #include <tinyxml/tinyxml2.h>
-#include "types.h"
-//#include "MeshComponent.h"
 #include "Node.h"
-//#include "FEModel.h"
 
 namespace piper {
 namespace hbm {

@@ -15,8 +15,6 @@
 
 #include "Helper.h"
 #include "FEModel.h"
-#include "IdRegistrator.h"
-#include "tinyxml/tinyxml2.h"
 
 #include <vector>
 #include <map>
@@ -26,8 +24,6 @@
 #include <iostream>
 #include <iomanip>
 #include <sstream>
-
-
 
 
 namespace piper {
