@@ -10,19 +10,22 @@
 
 #include <cstdio>
 
-
 #include "version.h"
+
+#pragma warning(push, 0)
+#include <sofa/helper/Utils.h>
+#include <sofa/helper/system/PluginManager.h>
+#include <sofa/helper/logging/MessageDispatcher.h>
+#include <sofa/gui/BaseGUI.h>
+#pragma warning(pop)
+#include <SofaPiper/tools.h>
+#include "pathHelper.h"
 
 #include <anatomyDB/anatomictreemodel.h>
 
 #include <common/init.h>
 #include <common/batch.h>
-#include <common/logging.h>
-#include <common/Context.h>
 #include <common/helper.h>
-#include <common/QVTKFramebufferObjectItem.h>
-#include <common/VtkDisplay.h>
-#include <common/OctaveProcess.h>
 #include <common/SpinePredictor.h>
 
 #include <module/check/Check.h>
@@ -35,7 +38,6 @@
 #include <module/scalingParameter/ScalingParameter.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
-#include "pathHelper.h"
 
 /*#include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
@@ -43,15 +45,7 @@
 #include <module/iitd/LandmarksTable.h>
 #include <module/iitd/ContourDisplay.h>*/
 
-#include <sofa/helper/Utils.h>
-#include <sofa/helper/system/PluginManager.h>
-#include <sofa/helper/logging/MessageDispatcher.h>
-#include <SofaPiper/tools.h>
-#include <sofa/gui/BaseGUI.h>
-
 #include <QtDebug>
-#include <QString>
-#include <QApplication>
 #include <QCommandLineParser>
 #include <QtQml>
 #include <QQmlApplicationEngine>

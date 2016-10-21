@@ -1,14 +1,13 @@
+#include "hbm/HumanBodyModel.h"
+#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
+#include "common/VtkDisplay.h"
+
+#include <vtkAxesActor.h>
+
 #include <QObject>
 #include <QString>
 #include <QUrl>
 #include <QtCore>
-
-#include "hbm/HumanBodyModel.h"
-#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
-#include "common/VtkDisplay.h"
-#include "common/VtkDisplayHighlighters.h"
-
-#include <vtkAxesActor.h>
 
 #define SPHERE_SIZE 4
 

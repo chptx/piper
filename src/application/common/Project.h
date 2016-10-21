@@ -13,8 +13,8 @@
 
 #include <string>
 
-#include <hbm/HumanBodyModel.h>
-#include <hbm/EnvironmentModels.h>
+#include "hbm/HumanBodyModel.h"
+#include "hbm/EnvironmentModels.h"
 #include "hbm/target.h"
 #include "ModuleParameter.h"
 #include "BodySectionPersonalizer/BodySectionPersonalizer.h"
