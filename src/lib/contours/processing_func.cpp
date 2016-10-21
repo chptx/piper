@@ -236,20 +236,16 @@ namespace piper {
 			std::cout << "size" << cont_map.size();
 
 			map<int, piper::hbm::Contour*> cmap = cont_map;
-			int total_points = cmap[cont_id]->contour_points.size();
+			size_t total_points = cmap[cont_id]->contour_points.size();
 			std::cout << "total_points" << total_points << std::endl;
-
 			std::cout << "12" << std::endl;
 
-			for (int i = 0; i < total_points; i++){
+			for (size_t i = 0; i < total_points; i++){
 				NodePtr t(new Node);
 				t = cmap[cont_id]->contour_points.at(i);
 				std::cout << t->getCoordX() << std::endl;
 				translate1(t, a, b, distance);
 			}
-
-
-
 		}
 
 		double ProcessingFunc::lagrangeInterpolatingPolynomial(double pos[], double val[], int degree, double desiredPos)
@@ -1046,7 +1042,7 @@ namespace piper {
 
 		vector<Node> ProcessingFunc::convexHull(std::vector<Node> convnodes){
 
-			int n = convnodes.size();
+			size_t n = convnodes.size();
 				// There must be at least 3 points
 			if (n < 3){
 				std::cout << "no of points are less than 3" << std::endl;
@@ -1062,8 +1058,8 @@ namespace piper {
 			vector<Node> hull;
 
 			// Find the leftmost point
-			int l = 0;
-			for (int i = 1; i < n; i++){
+			size_t l = 0;
+			for (size_t i = 1; i < n; i++){
 				if (convnodes[i].getCoordX() < convnodes[l].getCoordX()){
 					l = i;
 				}
@@ -1071,7 +1067,7 @@ namespace piper {
 			// Start from leftmost point, keep moving counterclockwise
 			// until reach the start point again.  This loop runs O(h)
 			// times where h is number of points in result or output.
-			int p = l, q;
+			size_t p = l, q;
 			do
 			{
 				// Add current point to result
@@ -1083,7 +1079,7 @@ namespace piper {
 				// wise point in q. If any point 'i' is more counterclock-
 				// wise than q, then update q.
 				q = (p + 1) % n;
-				for (int i = 0; i < n; i++)
+				for (size_t i = 0; i < n; i++)
 				{
 					// If i is more counterclockwise than current q, then
 					// update q
@@ -1096,14 +1092,13 @@ namespace piper {
 				// result 'hull'
 				p = q;
 
-				} while (p != l);  // While we don't come to first point
+			} while (p != l);  // While we don't come to first point
 
 				// Print Result
-				for (int i = 0; i < hull.size(); i++)
-					cout << "(" << hull[i].getCoordX() << ", "
-					<< hull[i].getCoordY() << ")\n";
-				return hull;
+            for (hbm::Node node : hull)
+                cout << "(" << node.getCoordX() << ", " << node.getCoordY() << ")\n";
 
+			return hull;
 		}
 
 

@@ -174,12 +174,12 @@ namespace piper {
 
 					int knum = 0;
 					//original
-					for (int i = cstore.size() - 1; i>0; i--)
+					for (size_t i = cstore.size() - 1; i>0; i--)
 					{
 						spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)(0,0) << setw(16) << cstore.at(i)(1,0) << setw(16) << cstore.at(i)(2,0);
 					}
 					// rotation of centroids
-					for (int i = cstore.size() - 1; i>0; i--)
+					for (size_t i = cstore.size() - 1; i>0; i--)
 					{
 						Eigen::Vector3d ApplyRotation3d(Eigen::Vector3d coordinate, double angle, Eigen::MatrixXd axis);
 						Eigen::Vector3d centcord = cstore.at(i);
