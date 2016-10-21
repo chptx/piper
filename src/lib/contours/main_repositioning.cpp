@@ -3296,7 +3296,6 @@ namespace piper {
 			flexion_angle = 58.328 - flexion_angle;
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
-			Id id;
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;
 			std::vector<Node> all_bones_initial;
@@ -6042,7 +6041,6 @@ namespace piper {
 			//			ax1;
 			//			ax2;
 			Id id = ax1->getId(); //piper id attributed to the new node
-			double axx, axy, axz;
 			Coord flexa = meta_ent.landmark("wrist_flexion_axis_a_left").position(fem1);
 			ax1->setCoord(flexa[0],flexa[1],flexa[2]);
 			Coord flexb = meta_ent.landmark("wrist_flexion_axis_b_left").position(fem1);
@@ -6542,7 +6540,6 @@ namespace piper {
 			//			ax1;
 			//			ax2;
 			Id id = ax1->getId(); //piper id attributed to the new node
-			double axx, axy, axz;
 			Coord flexa = meta_ent.landmark("wrist_flexion_axis_a_right").position(fem1);
 			ax1->setCoord(flexa[0], flexa[1], flexa[2]);
 			Coord flexb = meta_ent.landmark("wrist_flexion_axis_b_right").position(fem1);
@@ -7033,7 +7030,6 @@ namespace piper {
 
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
-			double axx, axy, axz;
 
 			Coord flexa = meta_ent.landmark("wrist_flexion_axis_a_left").position(fem);
 			Coord flexb = meta_ent.landmark("wrist_flexion_axis_b_left").position(fem);
@@ -7561,7 +7557,6 @@ namespace piper {
 
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
-			double axx, axy, axz;
 
 			Coord flexa = meta_ent.landmark("wrist_flexion_axis_a_right").position(fem);
 			Coord flexb = meta_ent.landmark("wrist_flexion_axis_b_right").position(fem);

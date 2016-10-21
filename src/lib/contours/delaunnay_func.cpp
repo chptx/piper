@@ -1659,7 +1659,7 @@ namespace piper {
 
 		void DelaunnayFunc::MappingNodeshashtetserr(vector<NodePtr> &nodes_for_mapping)
 		{
-			clock_t t1, t2, t3, t4, t5, t6;
+			clock_t t1, t2, t3, t4;
 
 			float c1 = 0, c2 = 0;
 			t1 = clock();
