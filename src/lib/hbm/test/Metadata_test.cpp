@@ -8,8 +8,6 @@
 #include "TestHelper.h"
 #include "units/units.h"
 
-#include "gtest/gtest.h"
-
 using namespace piper::hbm;
 
 class Metadata_test : public ::testing::Test {

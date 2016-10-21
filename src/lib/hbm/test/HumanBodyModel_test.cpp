@@ -2,7 +2,6 @@
 
 #include <boost/filesystem.hpp>
 
-#include "gtest/gtest.h"
 #include "TestHelper.h"
 
 using namespace piper::hbm;

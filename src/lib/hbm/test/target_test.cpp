@@ -1,7 +1,7 @@
 #include <boost/filesystem.hpp>
 
 #include "hbm/target.h"
-#include "gtest/gtest.h"
+#include "TestHelper.h"
 
 #include "units/units.h"
 
