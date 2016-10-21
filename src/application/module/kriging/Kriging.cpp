@@ -625,7 +625,7 @@ namespace piper {
         }
 
         void Kriging::addControlPointsSource(QString const& name) {
-            m_controlPointsSource[name.toStdString()] = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
+            m_controlPointsSource[name.toStdString()] = (int)Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
             setCurrentControlPointSource(name);
             emit this->controlPointsSourceChanged();
         }
