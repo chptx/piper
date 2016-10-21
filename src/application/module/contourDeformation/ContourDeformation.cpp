@@ -1716,7 +1716,7 @@ namespace piper {
 				switch (reposSide){
 					// Left
 				case 0:{
-					pInfo() << "Left " << endl;
+					pInfo() << "Left knee " << endl;
 				
 						if (!m_meta.hasLandmark("femur_flexion_axis_a"))
 						{
@@ -3905,7 +3905,7 @@ namespace piper {
         {
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
-            pskeleton->ComputeSkeleton();
+			pskeleton->ComputeSkeleton();
         }
 
 ///Hide vtk based skeleton

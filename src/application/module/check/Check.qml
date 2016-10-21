@@ -201,7 +201,6 @@ ModuleLayout
             anchors.margins: itemMargin
             Layout.fillWidth: true
             title: qsTr("Export")
-            id: exportLandmarksGroupBox
             ColumnLayout 
             {
                 width: parent.width
@@ -210,6 +209,13 @@ ModuleLayout
                     Layout.fillWidth: true
                     text: "Landmarks..."
                     onClicked: exportLandmarks.open()
+                }
+                Button
+                {
+                    Layout.fillWidth: true
+                    text: "Entity nodes..."
+                    tooltip: "Export entity nodes coordinate"
+                    onClicked: exportNodes.open()
                 }
             }
         }
@@ -222,6 +228,16 @@ ModuleLayout
         nameFilters: ["Landmark files (*.txt)"]
         onAccepted: {
             myCheck.exportLandmarks(exportLandmarks.fileUrl);
+        }
+    }
+
+    FileDialog {
+        id: exportNodes
+        title: qsTr("Export entities nodes - Select output folder")
+        selectExisting: false
+        selectFolder : true
+        onAccepted: {
+            myCheck.exportEntityNodes(exportNodes.folder);
         }
     }
     

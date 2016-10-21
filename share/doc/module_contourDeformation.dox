@@ -49,16 +49,21 @@ Allows the user to carry out the positioning process. The UI of the REPOS Tab co
 
 Allows the user to change the landmark information of the ContourCl. The UI of the Edit ContourCL Tab consists of the following features :
 - \b The Edit ContourCL tab  : Features:
- - Create/Clear contourCL
- - Load/Save Contours
- - Use Targets
+ - Add/Remove control point landmarks
+ - Add/Remove flexion axis landmarks
+ - Add/Remove circumference landmarks
+ - Add/Remove spline landmarks  
 
 
 \subsection Personalization
-
+Allows the user personalize the model using a number of parameters :
+- \b The Personalization tab  : Features:
+ - Choose among 5th,50th, 75th, 95th percentile values
+ - Change thigh, calf and forearm circumference
+ 
  
 \subsection Display Tab 
-
+Allows the user to selectively display of entities, landmarks, generic metadatas, frames, joints, contours and targets.
 
 \section secModuleContourDeformationRequirements Requirements
 The current repositioning works for full GHBMC Model. So to proceed with the repositioniong one has to import the FULL GHBMC.
@@ -106,7 +111,20 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
     - 9. Click on the "Deform Contours" button to deform the contours.
     - 10. Check the "Perform  pre-processing" check-box if pre-processed information is not present.
     - 11. Click on the "Reposition" button to re-position the model to the new position. 
+    
+- \b Steps to personalize the model using the contour deformation module :
 
+    - 1. Copy the BodyData.txt in the bin folder from piper_model/GHBM/metadata/BodyData folder. 
+	- 2. Open up PIPER & load the GHBMC model.
+	- 2. Open Re-positioning window by clicking on the "Repos" button on the right panel.
+	- 3. Click on the button with the "File icon" and load the piper_model\GHBM\metadata\contour_input_for_personalization/Personalization_Contours.txt contour file.
+	- 4. Open Personalization window by clicking on the "Personalize" button on the right panel.
+	- 5. Choose a percentile from the option tab.
+	- 6. Check the "pre-processing" check-box if pre-processed information is not present. 
+	- 7. Click on the start button to personalize the model. 
+
+\image html moduleContourDeformationPersonalizationSteps.png "Personalization UI with steps to perform personalization"
+\image latex moduleContourDeformationPersonalizationSteps.png "Personalization UI with steps to perform personalization" width=0.5\textwidth
 
 
 */
