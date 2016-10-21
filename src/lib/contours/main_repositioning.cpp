@@ -11479,25 +11479,25 @@ namespace piper {
 			fracAngle.push_back(1);
 
 
-			for (int i = 0; i < cstore->size(); i++)
+            for (size_t i = 0; i < cstore->size(); i++)
 			{
 				double y = 0;
 				cstore->at(i)->setCoord(cstore->at(i)->getCoordX(), y, cstore->at(i)->getCoordZ());
 			}
 			double disfrac = 0;
 
-			for (int i = 0; i<fracAngle.size(); i++)
+            for (size_t i = 0; i<fracAngle.size(); i++)
 			{
 				disfrac += fracAngle[i];
 			}
 			double rel_rotation = angle / disfrac;
 
 
-			for (int i = cstore->size() - 1; i>0; i--)
+			for (size_t i = cstore->size() - 1; i>0; i--)
 			{
-				for (int j = i - 1; j >= 0; j--)
+                for (size_t j = i - 1; j >= 0; j--)
 				{
-					for (int k = 0; k<all_nodes->at(j).size(); k++)
+                    for (size_t k = 0; k<all_nodes->at(j).size(); k++)
 					{
 						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i], vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(2, 0, 0))); // comment here
 						
@@ -11840,7 +11840,7 @@ namespace piper {
 			// disfrac was just used for testing purposes
 			double disfrac = 0;
 
-			for (int i = 0; i<fracAngle.size(); i++)
+            for (size_t i = 0; i<fracAngle.size(); i++)
 			{
 				disfrac += fracAngle[i];
 			}
@@ -11848,11 +11848,11 @@ namespace piper {
 			double rel_rotation = angle / disfrac;
 
 			// rotation of bones
-			for (int i = cstore->size() - 1; i>0; i--)
+            for (size_t i = cstore->size() - 1; i>0; i--)
 			{
-				for (int j = i - 1; j >= 0; j--)
+                for (size_t j = i - 1; j >= 0; j--)
 				{
-					for (int k = 0; k<all_nodes->at(j).size(); k++)
+                    for (size_t k = 0; k<all_nodes->at(j).size(); k++)
 					{
 						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i], vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0))); // comment here
 					}
