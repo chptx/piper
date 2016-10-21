@@ -25,16 +25,14 @@
 #ifndef SOFA_COMPONENT_VISUALMODEL_DATADISPLAYTOPO_H
 #define SOFA_COMPONENT_VISUALMODEL_DATADISPLAYTOPO_H
 
-#pragma warning(disable:4251) // to suppress warnings coming from sofa
-
+#pragma warning(push, 0)
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/core/topology/BaseMeshTopology.h>
 #include <sofa/helper/ColorMap.h>
 #include <SofaBaseVisual/VisualModelImpl.h>
+#pragma warning(pop)
 #include "../PiperMeshLoader.h"
-
-#include "../initPlugin.h"
 
 using namespace sofa::defaulttype;
 

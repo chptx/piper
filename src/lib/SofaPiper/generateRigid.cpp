@@ -1,7 +1,9 @@
 #include "generateRigid.h"
 
+#pragma warning(push, 0)
 #include <sofa/defaulttype/Vec.h>
 #include <sofa/helper/GenerateRigid.h>
+#pragma warning(pop)
 
 #include "MeshPiper.h"
 

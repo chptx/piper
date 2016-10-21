@@ -30,8 +30,9 @@
 #include <hbm/FEModel.h>
 #include <hbm/Node.h>
 
+#pragma warning(push, 0)
 #include <sofa/core/objectmodel/GUIEvent.h>
-
+#pragma warning(pop)
 
 namespace sofa {
 namespace component {

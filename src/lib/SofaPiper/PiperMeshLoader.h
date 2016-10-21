@@ -29,12 +29,13 @@
 
 #include "initPlugin.h"
 
+#pragma warning(push, 0)
 #include <sofa/core/loader/MeshLoader.h>
 #include <sofa/defaulttype/VecTypes.h>
 #include <sofa/core/topology/Topology.h>
 #include <sofa/helper/map.h>
 #include <sofa/defaulttype/Vec3Types.h>
-
+#pragma warning(pop)
 #include <hbm/Node.h>
 #include <hbm/Element.h>
 

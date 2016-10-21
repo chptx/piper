@@ -32,13 +32,11 @@
 #endif
 
 #include "DataDisplayTopo.h"
-#include "../initPlugin.h"
+
+#pragma warning(push, 0)
 #include <sofa/core/ObjectFactory.h>
-#include <sofa/defaulttype/VecTypes.h>
-
-
 #include <SofaBaseTopology/TriangleSetTopologyContainer.h>
-
+#pragma warning(pop)
 
 namespace sofa
 {

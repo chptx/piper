@@ -25,13 +25,13 @@
 
 #include "tools.h"
 #include "PiperMeshLoader.h"
-
-#include <sofa/core/ObjectFactory.h>
-#include <sofa/core/topology/Topology.h>
 #include <hbm/HumanBodyModel.h>
 #include <hbm/FEModel.h>
 #include <hbm/EnvironmentModels.h>
 
+#pragma warning(push, 0)
+#include <sofa/core/ObjectFactory.h>
+#pragma warning(pop)
 
 namespace sofa
 {
