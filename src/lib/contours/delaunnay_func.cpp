@@ -354,17 +354,14 @@ namespace piper {
 
 		std::vector<point> DelaunnayFunc::call_delaunay(string tetGen_file, string final_tet_file, vector<NodePtr>& mapping_nodes){
 
-			char fname[512];
-			const char * c = tetGen_file.c_str();
-			strcpy(fname, c);
-			char *pch;
-			pch = strtok(fname, ".");
+            size_t lastDot = tetGen_file.find_last_of('.');
+            string filenameNoExt = tetGen_file.substr(0, lastDot);
 
-			tetNodeListInputFileName = string(pch) + ".1." + "node";
-			tetListInputFileName = string(pch) + ".1." + "ele";
-			mapNode2TetOutputFileName = string(pch) + ".map." + "node";
+            tetNodeListInputFileName = filenameNoExt + ".1." + "node";
+            tetListInputFileName = filenameNoExt + ".1." + "ele";
+            mapNode2TetOutputFileName = filenameNoExt + ".map." + "node";
 			delaunayInputFileName = tetGen_file;
-			keywordFileName = string(pch) + "_transformed.k";
+            keywordFileName = filenameNoExt + "_transformed.k";
 			/***comments removed***/
 			//				std::cout << "Calling Delaunay...";
 			/***comments removed***/
@@ -453,17 +450,14 @@ namespace piper {
 
 		void DelaunnayFunc::tetgentesting(string tetGen_file){
 
-			char fname[512];
-			const char * c = tetGen_file.c_str();
-			strcpy(fname, c);
-			char *pch;
-			pch = strtok(fname, ".");
+            size_t lastDot = tetGen_file.find_last_of('.');
+            string filenameNoExt = tetGen_file.substr(0, lastDot) + ".node";
 
-			tetNodeListInputFileName = string(pch) + ".1." + "node";
-			tetListInputFileName = string(pch) + ".1." + "ele";
-			mapNode2TetOutputFileName = string(pch) + ".map." + "node";
+            tetNodeListInputFileName = filenameNoExt + ".1." + "node";
+            tetListInputFileName = filenameNoExt + ".1." + "ele";
+            mapNode2TetOutputFileName = filenameNoExt + ".map." + "node";
 			delaunayInputFileName = tetGen_file;
-			keywordFileName = string(pch) + "_transformed.k";
+            keywordFileName = filenameNoExt + "_transformed.k";
 			/***comments removed***/
 			//				std::cout << "Calling Delaunay...";
 			/***comments removed***/
@@ -509,16 +503,13 @@ namespace piper {
 
 		std::vector<point> DelaunnayFunc::call_delaunay_2(string tetGen_file, string final_tet_file, vector<NodePtr>& mapping_nodes){
 
-			char fname[512];
-			const char * c = tetGen_file.c_str();
-			strcpy(fname, c);
-			char *pch;
-			pch = strtok(fname, ".");
+            size_t lastDot = tetGen_file.find_last_of('.');
+            string filenameNoExt = tetGen_file.substr(0, lastDot);
 
-			tetNodeListInputFileName = string(pch) + ".1." + "node";
-			tetListInputFileName = string(pch) + ".1." + "ele";
-			mapNode2TetOutputFileName = string(pch) + ".map." + "node";
-			keywordFileName = string(pch) + "_transformed.k";
+            tetNodeListInputFileName = filenameNoExt + ".1." + "node";
+            tetListInputFileName = filenameNoExt + ".1." + "ele";
+            mapNode2TetOutputFileName = filenameNoExt + ".map." + "node";
+            keywordFileName = filenameNoExt + "_transformed.k";
 
 			txTetNodeListInputFileName = final_tet_file;
 			/***comments removed***/
@@ -1770,10 +1761,6 @@ namespace piper {
 				Sortedtet_list.push_back(tet_list[tet_listInt[i].first]);
 			}
 
-
-
-
-
 			vector< pair<int, double> > tetzmin(tet_list.size()), tetzmax(tet_list.size());
 			vector< pair<int, double> > tetymin(tet_list.size()), tetymax(tet_list.size());
 			vector< pair<int, double> > tetxmin(tet_list.size()), tetxmax(tet_list.size());
@@ -1925,10 +1912,6 @@ namespace piper {
 					c1 = c1 + (float)t2 - (float)t1;
 
 				}
-
-
-
-
 
 
 				//when the list is searched completely.. new tets are added from Sortedtet_list

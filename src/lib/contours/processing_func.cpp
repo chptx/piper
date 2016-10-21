@@ -364,12 +364,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 
 
 			int num = 0;
@@ -440,12 +438,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file_contourCL(string filename, bool k_file, bool modify, std::vector<hbm::Contour*> vectcont, vector<Node> all_bones)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 			VtkDelaunay vtkdelaunay;
 
 			int num = 0;
@@ -547,12 +543,10 @@ namespace piper {
 		/// Write Delaunnay For left Knee Contours
 		void ProcessingFunc::write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node> all_bones)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
             VtkDelaunay vtkdelaunay;
 
 			int num = 0;
@@ -651,12 +645,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file_3(string filename, bool k_file, vector<Node> all_cont)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 
 
 			int num = 0;
@@ -737,12 +729,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file_hip(string filename, bool k_file, vector<Node> c_point)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 
 
 			int num = 0;
@@ -823,12 +813,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<NodePtr> all_bones)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 
 
 			int num = 0;

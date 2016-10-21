@@ -25,8 +25,7 @@ namespace piper {
 
 
 		tet_element::tet_element(int l, vector<int> vertices){
-			int size = vertices.size();
-			if (size != 4)
+            if (vertices.size() != 4)
 			{
 				cout << "Invalid Mesh";
 				exit(0);
@@ -41,22 +40,17 @@ namespace piper {
 		}
 
 		volume_cordinates::volume_cordinates(int l, int t_id, vector<double> ratios){
+            if (ratios.size() != 4)
 			{
-				int size = ratios.size();
-				if (size != 4)
-				{
-					cout << "Invalid Mesh";
-					exit(0);
-				}
-				node_label = l;
-				tet_id = t_id;
-				for (int i = 0; i<4; i++)
-				{
-					v_ratio.push_back(ratios[i]);
-				}
+				cout << "Invalid Mesh";
+				exit(0);
 			}
-
+			node_label = l;
+			tet_id = t_id;
+			for (int i = 0; i<4; i++)
+			{
+				v_ratio.push_back(ratios[i]);
+			}
 		}
-
-}
+    }
 }
