@@ -238,8 +238,6 @@ namespace piper {
 			map<int, piper::hbm::Contour*> cmap = cont_map;
 			int total_points = cmap[cont_id]->contour_points.size();
 			std::cout << "total_points" << total_points << std::endl;
-			if (cmap[cont_id]->body_region == 9){
-			}
 
 			std::cout << "12" << std::endl;
 
@@ -1378,12 +1376,12 @@ namespace piper {
 
 
 		double ProcessingFunc::tvalforflexaxis(hbm::Metadata& meta){
-			int size_jointcont = meta.m_hbm_contours.joint_contours.size();
+/*			int size_jointcont = meta.m_hbm_contours.joint_contours.size();
 			for (int j = 0; j < size_jointcont; j++){
 
 			}
-			double x = 0;
-			return x;
+			double x = 0;*/
+			return 0;
 		}
 
 		double ProcessingFunc::shortest_distance(double u, Eigen::MatrixXd P, std::vector<double> p0){
