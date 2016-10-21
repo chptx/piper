@@ -23552,7 +23552,7 @@ namespace piper {
 			std::ofstream shakku("shakku.txt");
 			
 			//Step1 um=0.5
-		STEP1:
+//		STEP1:
 
 			au0 = 0;
 			bu0 = 1;
@@ -23574,7 +23574,7 @@ namespace piper {
 			shakku << "step2: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um  << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
 
 			//Step3
-		STEP3:
+//		STEP3:
 
 			if (dist1 < distm){
 				bu0 = um;
@@ -23585,7 +23585,7 @@ namespace piper {
 			}
 
 			// Step3
-		STEP4:
+//		STEP4:
 			if (dist2 < distm){
 				au0 = um;
 				um = u2;
@@ -23658,7 +23658,7 @@ namespace piper {
 			dist2 = shortest_distance_of_point_from_spline(meta_ent, pointext, t2);
 
 			//Step 3
-		STEP3:
+//		STEP3:
 			if (dist1 < distm){
 				bu0 = tm;
 				tm = t1;
@@ -23738,7 +23738,7 @@ namespace piper {
 			std::ofstream shakku("shakku.txt");
 
 			//Step1 um=0.5
-		STEP1:
+//		STEP1:
 
 			au0 = 0;
 			bu0 = 1;
@@ -23758,7 +23758,7 @@ namespace piper {
 			shakku << "step2: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
 
 			//Step3
-		STEP3:
+//		STEP3:
 
 			if (dist1 < distm){
 				bu0 = um;
@@ -23769,13 +23769,13 @@ namespace piper {
 			}
 
 			// Step3
-		STEP4:
+//		STEP4:
 			if (dist2 < distm){
 				au0 = um;
 				um = u2;
 				distm = repo.shortest_distance(um, P, pointext);
 				shakku << "step4: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
-				goto STEP5;
+				//goto STEP5; it will go to STEP5 anyway...
 			}
 			else{
 				au0 = u1;
