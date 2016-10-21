@@ -197,7 +197,7 @@ namespace piper {
 
                 void initVar(ParseParam const& parseparam);
                 void initVar(Type& type);
-                void pushValue(std::string const& varname, const char *str);
+                void pushValue(std::string const& varname, std::string const& str);
                 void clearVar();
                 size_t size() const;
                 var const* getLast() const;
@@ -247,7 +247,7 @@ namespace piper {
                 void setVar(const std::string& varname, Type type, std::vector<T> const& value);
                 void initVar(const std::string& varname, ParseParam const& parseparam);
                 void initVar(const std::string& varname, Type type);
-                void pushValue(std::string const& varname, const char *str);
+                void pushValue(std::string const& varname, std::string const& str);
                 void catchValues(std::string& ss, paramParseCont const& paramparse, catchParamCont const& catchparam);
                 vectorVar const* getVar(std::string const& varname) const;
             private:
