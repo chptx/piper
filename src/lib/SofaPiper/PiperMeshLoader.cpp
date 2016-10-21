@@ -365,7 +365,7 @@ bool PiperMeshLoader::load()
         }
         else  {
             m_piperIdToIndex = _extPiperMeshLoaderPtr->getPiperIdToIndex(); //m_piperIdToIndex2.beginEdit();
-            m_lastNodeIndex = m_piperIdToIndex->size(); //TODOThomas : reverifier que c'est bien ca ce qu'il faut faire ?
+            m_lastNodeIndex = (unsigned int) m_piperIdToIndex->size(); //TODOThomas : reverifier que c'est bien ca ce qu'il faut faire ?
         }
 
         if (d_entityName.isSet())
