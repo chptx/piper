@@ -23,8 +23,6 @@
 #include <QQmlApplicationEngine>
 #include <QFutureWatcher>
 
-#include <vtkSmartPointer.h>
-
 class vtkPointSet;
 class vtkScalarsToColors;
 

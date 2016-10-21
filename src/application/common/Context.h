@@ -21,12 +21,11 @@
 #include <QTextStream>
 #include <QCoreApplication>
 #include <QFileInfo>
-#include <QProcess>
-
 #include <QFutureWatcher>
 
+#pragma warning(push, 0)
 #include <sofa/simulation/Simulation.h>
-
+#pragma warning(pop)
 #include "logging.h"
 #include "Project.h"
 #include "VtkDisplay.h"
