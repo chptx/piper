@@ -1870,7 +1870,8 @@ namespace piper {
 
 				bool flag;
 
-				while( j < atl.size()){
+                while (j < atl.size()){
+                    t3 = clock();
 
 					flag = false;       //if zmax of tet is less than z coordinate of node p then it is deleted from atl otherwise the node is checked in atl
 					if (tetzmax[atl.at(j)].second < p.p_z){
@@ -1903,13 +1904,12 @@ namespace piper {
 						}
 
 					}
-					t3 = clock();
 					if (flag != true) //j updated only when zmax of tet is not less than z coordinate of node
 					{
 						j++;
 					}
 					t4 = clock();
-					c1 = c1 + (float)t2 - (float)t1;
+					c1 = c1 + (float)t3 - (float)t4;
 
 				}
 
