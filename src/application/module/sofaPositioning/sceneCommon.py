@@ -129,7 +129,10 @@ def addAnatomicalFrames():
     # fill landmarks
     ff = piper.anatomyDB.FrameFactory.instance()
     for landmark in piper.sofa.project().model().metadata().landmarks().values():
-        ff.landmark().add(landmark.name(), landmark.position(piper.sofa.project().model().fem()))
+        try:
+            ff.landmark().add(landmark.name(), landmark.position(piper.sofa.project().model().fem()))
+        except BaseException, e:
+            piper.app.logWarning(str(e)+" - ignored")
 
     # create anatomical bone frames
     # get ISB Bone Coordinate System frames only
