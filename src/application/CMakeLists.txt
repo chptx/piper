@@ -27,12 +27,6 @@ set(HEADER_FILES
 #    module/bodyDimTargetGen/BodyDimTargetGen.h
     EnvManager.h
     QTargetLoader.h
-#	module/iitd/iitd.h
-#	module/iitd/ModelDisplayGLWidget.h
-#	module/iitd/FrameDisplay.h
-#	module/iitd/EntityDisplay.h
-#	module/iitd/ContourDisplay.h
-#    module/iitd/LandmarksTable.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
@@ -46,15 +40,9 @@ set(SOURCE_FILES
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
-#	module/iitd/iitd.cpp
 #    module/bodyDimTargetGen/BodyDimTargetGen.cpp
     EnvManager.cpp
     QTargetLoader.cpp
-#	module/iitd/ModelDisplayGLWidget.cpp
-#	module/iitd/FrameDisplay.cpp
-#	module/iitd/EntityDisplay.cpp
-#	module/iitd/ContourDisplay.cpp
-#   module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
@@ -118,16 +106,9 @@ set(QML_FILES
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml
-#	module/iitd/iitd.qml
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
-#	module/iitd/DisplayTab.qml
-#	module/iitd/ToolsTab.qml
-#	module/iitd/ContoursTab.qml
-#	module/iitd/ReposTab.qml
-#	module/iitd/PersonalizeTab.qml
-#	module/iitd/LandmarksTab.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml

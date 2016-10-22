@@ -39,11 +39,6 @@
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 
-/*#include <module/iitd/iitd.h>
-#include <module/iitd/FrameDisplay.h>
-#include <module/iitd/EntityDisplay.h>
-#include <module/iitd/LandmarksTable.h>
-#include <module/iitd/ContourDisplay.h>*/
 
 #include <QtDebug>
 #include <QCommandLineParser>
@@ -182,7 +177,6 @@ int main(int argc, char *argv[])
 		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
 
 //        qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
-	//	qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
 		qmlRegisterType<piper::contourdeformation::ContourDeformation>("piper.ContourDeformation", 1, 0, "ContourDeformation");
 		qmlRegisterType<piper::metaeditor::MetaEditor>("piper.MetaEditor", 1, 0, "MetaEditor");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
