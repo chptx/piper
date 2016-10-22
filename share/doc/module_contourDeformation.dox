@@ -114,14 +114,14 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
     
 - \b Steps to personalize the model using the contour deformation module :
 
-    - 1. Copy the Personalization_Contours.xml & BodyData.txt in the bin folder. 
-    - 2. Open up PIPER & load the GHBMC model.
-    - 2. Open Re-positioning window by clicking on the "Repos" button on the right panel.
-    - 3. Click on the button with the "File icon" and select the Personalization_Contours.xml contour file.
-    - 4. Open Personalization window by clicking on the "Personalize" button on the right panel.
-    - 5. Choose a percentile from the option tab.
-    - 6. Check the "pre-processing" check-box if pre-processed information is not present.  
-    - 7. Click on the start button to personalize the model. 
+    - 1. Copy the BodyData.txt in the bin folder from piper_model/GHBM/metadata/BodyData folder. 
+	- 2. Open up PIPER & load the GHBMC model.
+	- 2. Open Re-positioning window by clicking on the "Repos" button on the right panel.
+	- 3. Click on the button with the "File icon" and load the piper_model\GHBM\metadata\contour_input_for_personalization/Personalization_Contours.txt contour file.
+	- 4. Open Personalization window by clicking on the "Personalize" button on the right panel.
+	- 5. Choose a percentile from the option tab.
+	- 6. Check the "pre-processing" check-box if pre-processed information is not present. 
+	- 7. Click on the start button to personalize the model. 
 
 \image html moduleContourDeformationPersonalizationSteps.png "Personalization UI with steps to perform personalization"
 \image latex moduleContourDeformationPersonalizationSteps.png "Personalization UI with steps to perform personalization" width=0.5\textwidth

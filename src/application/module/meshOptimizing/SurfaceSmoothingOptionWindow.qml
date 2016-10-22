@@ -109,6 +109,7 @@ ModuleToolWindow
         onTriggered : 
         {
             myMeshoptimizingSurfSmooth.setEntitiesToProcess(entityBrowser.itemSelected)
+            myModelValidator.text = context.getValidHistoryName("Skin smooth - Taubin FIR")
             myModelValidator.open()
         }
 	}
@@ -116,7 +117,6 @@ ModuleToolWindow
     ModelHistoryNameDialog{
         id: myModelValidator
         onAccepted : myMeshoptimizingSurfSmooth.smoothSurface(text)
-        Component.onCompleted : text = context.getValidHistoryName("Skin smooth - Taubin FIR")
     }
 
 }

@@ -8,8 +8,8 @@ This page provides basic documentation on the Graphical User Interface (GUI) of 
 
 The main window is composed of:
 - A <b>menu bar</b> which gives access to
-  - \ref secGuiMenuProject: to create from FE files, save and load a Piper model and update the FE model.
-  - \ref secGuiMenuTarget: manage project targets
+  - \ref secGuiMenuProject : to create from FE files, save and load a Piper model and update the FE model.
+  - \ref secGuiMenuTarget : manage project targets
   - \ref secGuiMenuHistory
 - \ref secGuiModuleSelect to load a module
 - The <b>module area</b> displays the current module user interface which are built using the same layout:

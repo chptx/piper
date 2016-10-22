@@ -44,7 +44,7 @@ if(WIN32)
 		set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
 		set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
 		set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
-		set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
+		set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.6/msvc2013_64/lib/cmake/Qt5")
 		set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64/lib/cmake/vtk-7.0")
 		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64")
 		set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
@@ -243,7 +243,7 @@ endif()
     # SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;
         # QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
         # QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        # QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
+        # QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms/
         # QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
         # SOFA_ROOT=${SOFA_ROOT}
         # PYTHONPATH=${PYTHON_DIR}/

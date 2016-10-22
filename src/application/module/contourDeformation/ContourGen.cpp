@@ -117,6 +117,7 @@ namespace piper {
         //Parse the control
         if(m_meta.ctrl_line.root == nullptr)
         {
+			std::cout << "parsing starts" << std::endl;
             bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
             pInfo() << INFO << "Parsing status "  << status;
         }
@@ -124,6 +125,8 @@ namespace piper {
         //parser.parseHbmSkeleton(m_fem, m_meta);
         
         //Populate the VTK DS from the intitalized hierarchy
+		std::cout << "populate vtk constructs" << std::endl;
+
         PopulateVTKConstructs(m_fem,m_meta);
         
         //Refresh the display
