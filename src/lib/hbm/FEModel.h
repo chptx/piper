@@ -13,21 +13,17 @@
 #endif
 
 #include <iostream>
-#include <map>
 #include <array>
-#include <string>
 #include <set>
 
 #include <units/units.h>
 
 #include "MeshDefState.h"
-#include "Node.h"
 #include "Element.h"
 #include "Group.h"
 #include "Frame.h"
 #include "FEModelParameter.h"
 #include "IdRegistrator.h"
-#include "types.h"
 #include "target.h"
 #include "FEModelVTK.h"
 #include "History.inl"

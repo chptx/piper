@@ -2,11 +2,6 @@
 
 #include "ParserModelFile.h"
 
-#include "units/units.h"
-
-#define BOOST_FILESYSTEM_NO_DEPRECATED
-#include <boost/filesystem.hpp>
-
 namespace piper { 
 	namespace hbm {
 

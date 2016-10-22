@@ -23,15 +23,16 @@
 * Contact information: contact@sofa-framework.org                             *
 ******************************************************************************/
 
+#include "tools.h"
 #include "PiperExporter.h"
 
 #include <hbm/HumanBodyModel.h>
 #include <hbm/FEModel.h>
 #include <hbm/Node.h>
 
+#pragma warning(push, 0)
 #include <sofa/core/objectmodel/GUIEvent.h>
-
-#include "tools.h"
+#pragma warning(pop)
 
 namespace sofa {
 namespace component {

@@ -25,8 +25,10 @@
 #ifndef SOFA_HELPER_IO_MESHPIPER_H
 #define SOFA_HELPER_IO_MESHPIPER_H
 
+#pragma warning(push, 0)
 #include <sofa/helper/io/Mesh.h>
 #include <sofa/helper/helper.h>
+#pragma warning(pop)
 
 #include <hbm/Node.h>
 #include <hbm/Element.h>

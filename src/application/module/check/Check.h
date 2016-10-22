@@ -1,8 +1,8 @@
-#include <QObject>
-#include <QString>
-
 #include "common/Context.h"
 #include "hbm/Metadata.h"
+
+#include <QObject>
+#include <QString>
 
 namespace piper {
 

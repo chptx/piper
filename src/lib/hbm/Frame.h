@@ -11,8 +11,6 @@
 #	define HBM_EXPORT
 #endif
 
-#include <string>
-#include <set>
 #include <array>
 
 #include <Eigen/Dense>

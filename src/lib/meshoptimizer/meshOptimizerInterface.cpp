@@ -1,19 +1,17 @@
 #include "meshOptimizerInterface.h"
-
 #include "meshQualityMesquite.h"
-#include "meshDamageDetector.h"
 #include "hbm/VtkSelectionTools.h"
-#include "vtkPolyData.h"
-#include "vtkUnstructuredGrid.h"
-#include "vtkCellData.h"
-#include "vtkCharArray.h"
-#include "vtkPointData.h"
-#include "vtkIdList.h"
-#include "vtkCell.h"
-#include "vtkCellQuality.h"
-#include "vtkDoubleArray.h"
-#include "vtkKdTreePointLocator.h"
-#include "vtkMath.h"
+
+#include <vtkUnstructuredGrid.h>
+#include <vtkCellData.h>
+#include <vtkCharArray.h>
+#include <vtkPointData.h>
+#include <vtkIdList.h>
+#include <vtkCell.h>
+#include <vtkCellQuality.h>
+#include <vtkDoubleArray.h>
+#include <vtkKdTreePointLocator.h>
+#include <vtkMath.h>
 
 #include "meshOptimizer.h"
 
@@ -182,7 +180,7 @@ namespace piper {
                             std::vector<int> newv(threshold.size(), 0);
                             vgroupeId[*itg] = newv;
                         }
-                        vgroupeId[*itg][count] = intersect.size();
+                        vgroupeId[*itg][count] = (int)intersect.size();
                         VId vintersect(intersect.begin(), intersect.end());
                         m_lowQualityElements[*itg][it->first] = vintersect;
                         intersect.clear();

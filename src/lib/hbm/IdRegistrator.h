@@ -12,7 +12,6 @@
 #endif
 
 #include "xmlTools.h"
-#include "types.h"
 
 #include <iostream>
 #include <string>

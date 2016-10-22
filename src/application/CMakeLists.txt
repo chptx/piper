@@ -27,12 +27,12 @@ set(HEADER_FILES
 #    module/bodyDimTargetGen/BodyDimTargetGen.h
     EnvManager.h
     QTargetLoader.h
-	module/iitd/iitd.h
-	module/iitd/ModelDisplayGLWidget.h
-	module/iitd/FrameDisplay.h
-	module/iitd/EntityDisplay.h
-	module/iitd/ContourDisplay.h
-    module/iitd/LandmarksTable.h
+#	module/iitd/iitd.h
+#	module/iitd/ModelDisplayGLWidget.h
+#	module/iitd/FrameDisplay.h
+#	module/iitd/EntityDisplay.h
+#	module/iitd/ContourDisplay.h
+#    module/iitd/LandmarksTable.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
@@ -46,16 +46,15 @@ set(SOURCE_FILES
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
-	module/iitd/iitd.cpp
+#	module/iitd/iitd.cpp
 #    module/bodyDimTargetGen/BodyDimTargetGen.cpp
     EnvManager.cpp
     QTargetLoader.cpp
-	module/iitd/ModelDisplayGLWidget.cpp
-	module/iitd/FrameDisplay.cpp
-	module/iitd/EntityDisplay.cpp
-	module/iitd/ContourDisplay.cpp
-    module/iitd/LandmarksTable.cpp
-	module/iitd/LandmarksTable.cpp
+#	module/iitd/ModelDisplayGLWidget.cpp
+#	module/iitd/FrameDisplay.cpp
+#	module/iitd/EntityDisplay.cpp
+#	module/iitd/ContourDisplay.cpp
+#   module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
@@ -119,16 +118,16 @@ set(QML_FILES
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml
-	module/iitd/iitd.qml
+#	module/iitd/iitd.qml
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
-	module/iitd/DisplayTab.qml
-	module/iitd/ToolsTab.qml
-	module/iitd/ContoursTab.qml
-	module/iitd/ReposTab.qml
-	module/iitd/PersonalizeTab.qml
-	module/iitd/LandmarksTab.qml
+#	module/iitd/DisplayTab.qml
+#	module/iitd/ToolsTab.qml
+#	module/iitd/ContoursTab.qml
+#	module/iitd/ReposTab.qml
+#	module/iitd/PersonalizeTab.qml
+#	module/iitd/LandmarksTab.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
@@ -356,7 +355,7 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
         INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/lib/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/lib/" COMPONENT Runtime)
         INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/share/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/" COMPONENT Runtime)
         INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octavePathSetter.exe" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
-        INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octave_packages" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/octave/" COMPONENT Runtime)
+        INSTALL(FILES  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/template_octave_packages" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/octave/" COMPONENT Runtime)
     ENDIF()
 
     INSTALL(PROGRAMS "${CMAKE_SOURCE_DIR}/../script/RunPiper_windows.bat" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime RENAME "RunPiper.bat")

@@ -10,7 +10,6 @@
 #include "vtkIntArray.h"
 #include "vtkCellData.h"
 #include "vtkPointData.h"
-#include "vtkPoints.h"
 #include "vtkCell.h"
 #include "FEModel.h"
 

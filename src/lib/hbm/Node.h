@@ -15,8 +15,6 @@
 
 
 #include "MeshComponentContainer.h"
-#include "types.h"
-#include <memory>
 
 namespace piper {
 	namespace hbm {

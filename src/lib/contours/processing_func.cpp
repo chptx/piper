@@ -236,22 +236,16 @@ namespace piper {
 			std::cout << "size" << cont_map.size();
 
 			map<int, piper::hbm::Contour*> cmap = cont_map;
-			int total_points = cmap[cont_id]->contour_points.size();
+			size_t total_points = cmap[cont_id]->contour_points.size();
 			std::cout << "total_points" << total_points << std::endl;
-			if (cmap[cont_id]->body_region == 9){
-			}
-
 			std::cout << "12" << std::endl;
 
-			for (int i = 0; i < total_points; i++){
+			for (size_t i = 0; i < total_points; i++){
 				NodePtr t(new Node);
 				t = cmap[cont_id]->contour_points.at(i);
 				std::cout << t->getCoordX() << std::endl;
 				translate1(t, a, b, distance);
 			}
-
-
-
 		}
 
 		double ProcessingFunc::lagrangeInterpolatingPolynomial(double pos[], double val[], int degree, double desiredPos)
@@ -364,12 +358,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 
 
 			int num = 0;
@@ -440,12 +432,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file_contourCL(string filename, bool k_file, bool modify, std::vector<hbm::Contour*> vectcont, vector<Node> all_bones)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 			VtkDelaunay vtkdelaunay;
 
 			int num = 0;
@@ -505,8 +495,6 @@ namespace piper {
 				const int MAXLEN = 512;
 				char line[MAXLEN];
 				data.getline(line, MAXLEN, '\n');
-				int nid;
-				double x, y, z;
 
 				for (int i = 0; i<c_point.size(); i++)
 				{
@@ -547,12 +535,10 @@ namespace piper {
 		/// Write Delaunnay For left Knee Contours
 		void ProcessingFunc::write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node> all_bones)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
             VtkDelaunay vtkdelaunay;
 
 			int num = 0;
@@ -651,12 +637,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file_3(string filename, bool k_file, vector<Node> all_cont)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 
 
 			int num = 0;
@@ -737,12 +721,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file_hip(string filename, bool k_file, vector<Node> c_point)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 
 
 			int num = 0;
@@ -823,12 +805,10 @@ namespace piper {
 
 		void ProcessingFunc::write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<NodePtr> all_bones)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string filenameNoExt = filename.substr(0, lastDot);
+            string delaunay_file = filenameNoExt + ".node";
+            string key_file = filenameNoExt + ".k";
 
 
 			int num = 0;
@@ -1062,7 +1042,7 @@ namespace piper {
 
 		vector<Node> ProcessingFunc::convexHull(std::vector<Node> convnodes){
 
-			int n = convnodes.size();
+			size_t n = convnodes.size();
 				// There must be at least 3 points
 			if (n < 3){
 				std::cout << "no of points are less than 3" << std::endl;
@@ -1078,8 +1058,8 @@ namespace piper {
 			vector<Node> hull;
 
 			// Find the leftmost point
-			int l = 0;
-			for (int i = 1; i < n; i++){
+			size_t l = 0;
+			for (size_t i = 1; i < n; i++){
 				if (convnodes[i].getCoordX() < convnodes[l].getCoordX()){
 					l = i;
 				}
@@ -1087,7 +1067,7 @@ namespace piper {
 			// Start from leftmost point, keep moving counterclockwise
 			// until reach the start point again.  This loop runs O(h)
 			// times where h is number of points in result or output.
-			int p = l, q;
+			size_t p = l, q;
 			do
 			{
 				// Add current point to result
@@ -1099,7 +1079,7 @@ namespace piper {
 				// wise point in q. If any point 'i' is more counterclock-
 				// wise than q, then update q.
 				q = (p + 1) % n;
-				for (int i = 0; i < n; i++)
+				for (size_t i = 0; i < n; i++)
 				{
 					// If i is more counterclockwise than current q, then
 					// update q
@@ -1112,14 +1092,13 @@ namespace piper {
 				// result 'hull'
 				p = q;
 
-				} while (p != l);  // While we don't come to first point
+			} while (p != l);  // While we don't come to first point
 
 				// Print Result
-				for (int i = 0; i < hull.size(); i++)
-					cout << "(" << hull[i].getCoordX() << ", "
-					<< hull[i].getCoordY() << ")\n";
-				return hull;
+            for (hbm::Node node : hull)
+                cout << "(" << node.getCoordX() << ", " << node.getCoordY() << ")\n";
 
+			return hull;
 		}
 
 
@@ -1392,12 +1371,12 @@ namespace piper {
 
 
 		double ProcessingFunc::tvalforflexaxis(hbm::Metadata& meta){
-			int size_jointcont = meta.m_hbm_contours.joint_contours.size();
+/*			int size_jointcont = meta.m_hbm_contours.joint_contours.size();
 			for (int j = 0; j < size_jointcont; j++){
 
 			}
-			double x = 0;
-			return x;
+			double x = 0;*/
+			return 0;
 		}
 
 		double ProcessingFunc::shortest_distance(double u, Eigen::MatrixXd P, std::vector<double> p0){

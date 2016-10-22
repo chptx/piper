@@ -137,13 +137,12 @@ namespace piper {
 
 		void DelaunnayFunc::readTets(vector<tet_element> vtk_tet_list, int calc_volume)
 		{
-			int number_of_tets = vtk_tet_list.size();
-			int tet_id;
 			std::vector<int> vertices;
-			for (int i = 0; i < number_of_tets; i++)
+            int i = 0;
+            for (tet_element tE: vtk_tet_list)
 			{
-				tet_id = vtk_tet_list[i].id_label;
-				vertices = vtk_tet_list[i].v_label;
+				int tet_id = tE.id_label;
+				vertices = tE.v_label;
 				tet_element new_tet(tet_id, vertices);
 				vertices.clear();
 				if (calc_volume == 0)
@@ -151,7 +150,7 @@ namespace piper {
 					new_tet.volume = tet_volume(new_tet);
 				}
 				tet_list.push_back(new_tet);
-				hash_tet.insert(pair<int, int>(tet_list.at(i).id_label, i));
+				hash_tet.insert(pair<int, int>(tet_list.at(i).id_label, i++));
 			}
 		}
 
@@ -354,17 +353,14 @@ namespace piper {
 
 		std::vector<point> DelaunnayFunc::call_delaunay(string tetGen_file, string final_tet_file, vector<NodePtr>& mapping_nodes){
 
-			char fname[512];
-			const char * c = tetGen_file.c_str();
-			strcpy(fname, c);
-			char *pch;
-			pch = strtok(fname, ".");
+            size_t lastDot = tetGen_file.find_last_of('.');
+            string filenameNoExt = tetGen_file.substr(0, lastDot);
 
-			tetNodeListInputFileName = string(pch) + ".1." + "node";
-			tetListInputFileName = string(pch) + ".1." + "ele";
-			mapNode2TetOutputFileName = string(pch) + ".map." + "node";
+            tetNodeListInputFileName = filenameNoExt + ".1." + "node";
+            tetListInputFileName = filenameNoExt + ".1." + "ele";
+            mapNode2TetOutputFileName = filenameNoExt + ".map." + "node";
 			delaunayInputFileName = tetGen_file;
-			keywordFileName = string(pch) + "_transformed.k";
+            keywordFileName = filenameNoExt + "_transformed.k";
 			/***comments removed***/
 			//				std::cout << "Calling Delaunay...";
 			/***comments removed***/
@@ -453,17 +449,14 @@ namespace piper {
 
 		void DelaunnayFunc::tetgentesting(string tetGen_file){
 
-			char fname[512];
-			const char * c = tetGen_file.c_str();
-			strcpy(fname, c);
-			char *pch;
-			pch = strtok(fname, ".");
+            size_t lastDot = tetGen_file.find_last_of('.');
+            string filenameNoExt = tetGen_file.substr(0, lastDot) + ".node";
 
-			tetNodeListInputFileName = string(pch) + ".1." + "node";
-			tetListInputFileName = string(pch) + ".1." + "ele";
-			mapNode2TetOutputFileName = string(pch) + ".map." + "node";
+            tetNodeListInputFileName = filenameNoExt + ".1." + "node";
+            tetListInputFileName = filenameNoExt + ".1." + "ele";
+            mapNode2TetOutputFileName = filenameNoExt + ".map." + "node";
 			delaunayInputFileName = tetGen_file;
-			keywordFileName = string(pch) + "_transformed.k";
+            keywordFileName = filenameNoExt + "_transformed.k";
 			/***comments removed***/
 			//				std::cout << "Calling Delaunay...";
 			/***comments removed***/
@@ -509,16 +502,13 @@ namespace piper {
 
 		std::vector<point> DelaunnayFunc::call_delaunay_2(string tetGen_file, string final_tet_file, vector<NodePtr>& mapping_nodes){
 
-			char fname[512];
-			const char * c = tetGen_file.c_str();
-			strcpy(fname, c);
-			char *pch;
-			pch = strtok(fname, ".");
+            size_t lastDot = tetGen_file.find_last_of('.');
+            string filenameNoExt = tetGen_file.substr(0, lastDot);
 
-			tetNodeListInputFileName = string(pch) + ".1." + "node";
-			tetListInputFileName = string(pch) + ".1." + "ele";
-			mapNode2TetOutputFileName = string(pch) + ".map." + "node";
-			keywordFileName = string(pch) + "_transformed.k";
+            tetNodeListInputFileName = filenameNoExt + ".1." + "node";
+            tetListInputFileName = filenameNoExt + ".1." + "ele";
+            mapNode2TetOutputFileName = filenameNoExt + ".map." + "node";
+            keywordFileName = filenameNoExt + "_transformed.k";
 
 			txTetNodeListInputFileName = final_tet_file;
 			/***comments removed***/
@@ -901,11 +891,7 @@ namespace piper {
 
 				if (j == atl.end())		// exhaustively searched ATL, now proceed to search in remaining part of sorted_tet_list
 				{
-
-
-
-
-					int k = tetlist_next;
+					size_t k = tetlist_next;
 					for (; k < sorted_tet_list.size(); ++k)				// phase 2
 					{
 						const tet_element& next_tet = sorted_tet_list[k];
@@ -964,13 +950,6 @@ namespace piper {
 
 									break;
 								}
-
-
-
-
-
-
-
 								//---------------------------------------
 							}
 						}
@@ -1256,7 +1235,7 @@ namespace piper {
 				if (j == atl.end())
 				{
 
-					int k = tetnext;
+					size_t k = tetnext;
 
 					for (; k< Sortedtet_list.size(); k++)
 					{
@@ -1590,15 +1569,11 @@ namespace piper {
 				}
 				
 
-
-			
-
-
 				//when the list is searched completely.. new tets are added from Sortedtet_list
 				if (j == atl.end())
 				{
 
-					int k = tetnext;
+					size_t k = tetnext;
 
 					for (; k< Sortedtet_list.size(); k++)
 					{
@@ -1668,7 +1643,7 @@ namespace piper {
 
 		void DelaunnayFunc::MappingNodeshashtetserr(vector<NodePtr> &nodes_for_mapping)
 		{
-			clock_t t1, t2, t3, t4, t5, t6;
+			clock_t t1, t2, t3, t4;
 
 			float c1 = 0, c2 = 0;
 			t1 = clock();
@@ -1769,10 +1744,6 @@ namespace piper {
 
 				Sortedtet_list.push_back(tet_list[tet_listInt[i].first]);
 			}
-
-
-
-
 
 			vector< pair<int, double> > tetzmin(tet_list.size()), tetzmax(tet_list.size());
 			vector< pair<int, double> > tetymin(tet_list.size()), tetymax(tet_list.size());
@@ -1883,7 +1854,8 @@ namespace piper {
 
 				bool flag;
 
-				while( j < atl.size()){
+                while (j < atl.size()){
+                    t3 = clock();
 
 					flag = false;       //if zmax of tet is less than z coordinate of node p then it is deleted from atl otherwise the node is checked in atl
 					if (tetzmax[atl.at(j)].second < p.p_z){
@@ -1916,32 +1888,25 @@ namespace piper {
 						}
 
 					}
-					t3 = clock();
 					if (flag != true) //j updated only when zmax of tet is not less than z coordinate of node
 					{
 						j++;
 					}
 					t4 = clock();
-					c1 = c1 + (float)t2 - (float)t1;
+					c1 = c1 + (float)t3 - (float)t4;
 
 				}
-
-
-
-
 
 
 				//when the list is searched completely.. new tets are added from Sortedtet_list
 				if (j == atl.size())
 				{
 
-					int k = tetnext;
+					size_t k = tetnext;
 
 					for (; k< Sortedtet_list.size(); k++)
 					{
 						tet_element & t = Sortedtet_list[k];
-
-
 
 						if (tetzmin[k].second>p.p_z) //As the zmin of the tet is greater than z of node ...eventually all the following tets will have zmin larger than this,
 							//therefore it becomes a skipped node

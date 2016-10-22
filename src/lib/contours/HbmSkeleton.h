@@ -14,7 +14,6 @@
 #include "ContoursHbmInterface.h"
 #include "Joint.h"
 #include "BodyRegion.h"
-#include"Joint.h"
 #include <queue>
 namespace piper {
 	namespace contours {
@@ -70,7 +69,6 @@ namespace piper {
 			void insertskeleton(std::string jointname);
 			void insertjoint(std::string nodename);
 			void printSkeleton();
-			void insertbodyregion(std::string nodename);
 			void insertFirstNode(std::string nodename);
 			void printnode();
 			void insertHbmSkelHead(std::string jname);

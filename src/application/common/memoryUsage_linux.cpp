@@ -16,7 +16,7 @@ unsigned int parseLine(char* line){
     return i;
 }
 
-unsigned int getMemoryUsage() {
+std::size_t getMemoryUsage() {
     FILE* file = fopen("/proc/self/status", "r");
     unsigned int result = 0;
     char line[128];

@@ -158,8 +158,10 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
     for (auto it = m_envelopElements.begin(); it != m_envelopElements.end(); ++it)
         envelopNodesUnique.insert(it->begin(), it->end());
     std::move(envelopNodesUnique.begin(), envelopNodesUnique.end(), std::back_inserter(m_envelopNodes));
-    for (std::size_t i=0; i<m_envelopNodes.size(); ++i)
-        m_envelopNodesToIndex[m_envelopNodes[i]]=i;
+
+    int i = 0;
+    for (Id envelopNode : m_envelopNodes)
+        m_envelopNodesToIndex[envelopNode] = i++;
 
     m_isEnvelopComputed = true;
 }

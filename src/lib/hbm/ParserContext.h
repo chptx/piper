@@ -12,7 +12,6 @@
 #	define HBM_EXPORT
 #endif
 
-#include "ParserHelper.h"
 #include "ParserFormatRule.h"
 #include "ParserModelDescription.h"
 

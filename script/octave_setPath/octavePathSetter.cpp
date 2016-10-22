@@ -13,8 +13,8 @@ int main(int argc, char *argv[])
 {
     ifstream input;
     stringstream output;
-    input.open(argv[1]); // the path to the octave file
-    string replace = argv[2];
+    input.open(argv[1]); // the path to the template octave file
+    string replace = argv[3];
     if (input.is_open())
     {
         string line;        
@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
         input.close();
         // now rewrite the file by the changed lines
         ofstream outFile;
-        outFile.open(argv[1]);
+        outFile.open(argv[2]); // path to the output file
         if (outFile.is_open())
         {
             outFile << output.str();
@@ -50,7 +50,7 @@ int main(int argc, char *argv[])
         }
         else
         {
-            std::cout << "Octave package list file - " << argv[1] << " - could not be open for writing. Octave-dependent modules will likely not work!";
+            std::cout << "Octave package list file - " << argv[2] << " - could not be open for writing. Octave-dependent modules will likely not work!";
         }
 
     }

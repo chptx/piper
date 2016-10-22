@@ -6,8 +6,9 @@
 
 #include <boost/filesystem.hpp>
 
-#include "gtest/gtest.h"
+#pragma warning(push, 0) // disable all warnings from gtest
 #include "gtest/gtest-param-test.h"
+#pragma warning(pop)
 
 #include "TestHelper.h"
 
