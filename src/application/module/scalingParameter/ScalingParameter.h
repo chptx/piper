@@ -10,9 +10,6 @@
 namespace piper {
 namespace scalingparameter {
 
-
-
-
 struct ModelParameterItem {
     ModelParameterItem(QString name, double scalefactor): m_name(name), m_scalefactor(scalefactor) {}
     QString m_name;

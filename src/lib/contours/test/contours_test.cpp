@@ -20,40 +20,40 @@ class ContoursTest : public::testing::Test{
 		MainRepositioning repo;
 		ContoursDeformation cont_deform;
 		ContoursHbmInterface c_test_hbm_interface;
-		int size_RightFoot;                   /// body_region = 1
-		int size_LeftFoot;                    /// body_region = 2
-		int	size_Right_Ankle_to_Calf;		  /// body_region = 3
-		int	size_Left_Ankle_to_Calf;	      /// body_region = 4
-		int	size_Right_Knee_lower;			  /// body_region = 5
-		int	size_Left_Knee_lower;			  /// body_region = 6
-		int	size_Right_Knee_upper;			  /// body_region = 7
-		int	size_Left_Knee_upper;			  /// body_region = 8
-		int	size_Right_Thigh;				  /// body_region = 9
-		int	size_Left_Thigh;				  /// body_region = 10
-		int	size_Hip;						  /// body_region = 11
-		int	size_Abdomen;					  /// body_region = 12
-		int	size_Thorax;				      /// body_region = 13
-		int	size_Neck;						  /// body_region = 14
-		int size_Head;						  /// body_region = 15
-		int	size_Right_Palm;				  /// body_region = 16
-		int	size_Left_Palm;					  /// body_region = 17
-		int	size_Right_Forearm;				  /// body_region = 18
-		int	size_Left_Forearm;				  /// body_region = 19
-		int	size_Right_Elbow_lower;			  /// body_region = 20
-		int	size_Left_Elbow_lower;			  /// body_region = 21
-		int	size_Right_Elbow_upper;			  /// body_region = 22
-		int	size_Left_Elbow_upper;			  /// body_region = 23
-		int	size_Right_Biceps;				  /// body_region = 24
-		int	size_Left_Biceps;				  /// body_region = 25
-		int	size_Right_biceps_to_shoulder;	  /// body_region = 26
-		int	size_Left_biceps_to_shoulder;	  /// body_region = 27
-		int	size_Hip_right;   				  /// body_region = 28
-		int	size_Hip_left;   				  /// body_region = 29
-		int	size_Keypoints;   				  /// body_region = 30
-		int	size_Right_Abdomen;   		      /// body_region = 31
-		int	size_Left_Abdomen;   			  /// body_region = 32
-		int	size_Right_Thorax;   			  /// body_region = 33
-		int	size_Left_Thorax;   			  /// body_region = 34
+		size_t size_RightFoot;                   /// body_region = 1
+		size_t size_LeftFoot;                    /// body_region = 2
+		size_t	size_Right_Ankle_to_Calf;		  /// body_region = 3
+		size_t	size_Left_Ankle_to_Calf;	      /// body_region = 4
+		size_t	size_Right_Knee_lower;			  /// body_region = 5
+		size_t	size_Left_Knee_lower;			  /// body_region = 6
+		size_t	size_Right_Knee_upper;			  /// body_region = 7
+		size_t	size_Left_Knee_upper;			  /// body_region = 8
+		size_t	size_Right_Thigh;				  /// body_region = 9
+		size_t	size_Left_Thigh;				  /// body_region = 10
+		size_t	size_Hip;						  /// body_region = 11
+		size_t	size_Abdomen;					  /// body_region = 12
+		size_t	size_Thorax;				      /// body_region = 13
+		size_t	size_Neck;						  /// body_region = 14
+		size_t size_Head;						  /// body_region = 15
+		size_t	size_Right_Palm;				  /// body_region = 16
+		size_t	size_Left_Palm;					  /// body_region = 17
+		size_t	size_Right_Forearm;				  /// body_region = 18
+		size_t	size_Left_Forearm;				  /// body_region = 19
+		size_t	size_Right_Elbow_lower;			  /// body_region = 20
+		size_t	size_Left_Elbow_lower;			  /// body_region = 21
+		size_t	size_Right_Elbow_upper;			  /// body_region = 22
+		size_t	size_Left_Elbow_upper;			  /// body_region = 23
+		size_t	size_Right_Biceps;				  /// body_region = 24
+		size_t	size_Left_Biceps;				  /// body_region = 25
+		size_t	size_Right_biceps_to_shoulder;	  /// body_region = 26
+		size_t	size_Left_biceps_to_shoulder;	  /// body_region = 27
+		size_t	size_Hip_right;   				  /// body_region = 28
+		size_t	size_Hip_left;   				  /// body_region = 29
+		size_t	size_Keypoints;   				  /// body_region = 30
+		size_t	size_Right_Abdomen;   		      /// body_region = 31
+		size_t	size_Left_Abdomen;   			  /// body_region = 32
+		size_t	size_Right_Thorax;   			  /// body_region = 33
+		size_t	size_Left_Thorax;   			  /// body_region = 34
 		std::vector<double> c_test_abcd;
 		Eigen::Vector3d node_vec;
 		virtual void SetUp() {

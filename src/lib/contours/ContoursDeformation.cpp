@@ -29,6 +29,9 @@ namespace piper {
 			Eigen::MatrixXd pointy(3, 1);
 			Eigen::MatrixXd pointz(3, 1);
 			bezier_cont_pts = c_transform.convertSplineToBezier(spline_matrix);
+            delete rotated_cont;
+            delete current_cont;
+            return true; // TODO Implement the rest of the function and return correct value
 		}
 
 		void ContoursDeformation::prePopulateHingeJointContours(std::vector<Contour*> A, std::vector<Contour*> B, std::vector<Contour*> J1, std::vector<Contour*> J2, hbm::Metadata& c_meta){

@@ -39,7 +39,6 @@ protected:
         std::vector<Mesquite2::EntityTopology> topologies;
         topologies.resize(myOptimizer.getNumberElements());
         Mesquite2::EntityTopology  topology;
-        const int size(myOptimizer.getNumberElements());
         std::vector<Mesquite2::Mesh::ElementHandle> velth;
         myOptimizer.get_all_elements(velth, err);
         EXPECT_EQ(velth.size(), femodel.getNbElement2D() + femodel.getNbElement3D());
@@ -92,7 +91,9 @@ protected:
                     EXPECT_TRUE(topology == Mesquite2::EntityTopology::HEXAHEDRON);
             }
             // check elemdef
-            hbm::ElemDef cureltdef(curelt.begin(), curelt.end());
+            hbm::ElemDef cureltdef;
+            for (size_t id : curelt)
+                cureltdef.push_back((hbm::Id)id);
             EXPECT_TRUE(VectorMatch(curelem, cureltdef));
         }
     }

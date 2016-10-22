@@ -1,7 +1,6 @@
 #include "hbm/HumanBodyModel.h"
 #include "kriging/KrigingPiperInterface.h"
 
-#include <memory>
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
@@ -13,10 +12,10 @@ std::unique_ptr<HumanBodyModel> hbm_ptr;
 TEST(Kriging_test, testMove3DPointsToFEModel){
     std::string modelFile = "model_01.pmd";
     HumanBodyModel hbmCOPY(modelFile);
-	int initialnbnode = hbmCOPY.fem().getNbNode();
+	size_t initialnbnode = hbmCOPY.fem().getNbNode();
 	int lastid = Node::getLastId();
-    int nbnodeSrc = hbmCOPY.metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont().size();
-    int nbnodeTarget = hbmCOPY.metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont().size();
+    size_t nbnodeSrc = hbmCOPY.metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont().size();
+    size_t nbnodeTarget = hbmCOPY.metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont().size();
 
     hbmCOPY.metadata().interactionControlPoints().at("controlpoint_0").move3DPointsToFEModel(hbmCOPY.fem());
     hbmCOPY.metadata().interactionControlPoints().at("controlpoint_1").move3DPointsToFEModel(hbmCOPY.fem());

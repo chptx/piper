@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QCoreApplication>
 
+#pragma warning(push, 0)
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <SofaSimulationGraph/init.h>
@@ -16,6 +17,7 @@
 #include <SofaComponentAdvanced/initComponentAdvanced.h>
 #include <SofaComponentMisc/initComponentMisc.h>
 #include <sofa/helper/system/PluginManager.h>
+#pragma warning(pop)
 
 #include <anatomyDB/query.h>
 

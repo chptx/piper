@@ -15,9 +15,6 @@
 #include "tinyxml/tinyxml2.h"
 
 #include <string>
-#include <set>
-
-
 
 namespace piper {
 	namespace hbm {

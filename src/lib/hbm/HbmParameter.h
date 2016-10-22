@@ -12,7 +12,6 @@
 #endif
 
 #include "BaseMetadata.h"
-#include "types.h"
 
 namespace piper {
 	namespace hbm {

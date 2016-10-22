@@ -3,8 +3,8 @@
 
 #include "hbm/FEModel.h"
 #include "MeshMesquiteTag.h"
-#include "vtkPolyData.h"
-#include "vtkBitArray.h"
+#include <vtkPolyData.h>
+#include <vtkBitArray.h>
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS

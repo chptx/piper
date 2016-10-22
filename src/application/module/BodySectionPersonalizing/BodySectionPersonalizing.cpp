@@ -1400,8 +1400,7 @@ namespace piper {
         QString BodySectionPersonalizing::heightcontrolPoints() const {
             if (myBodySectionpersonalizer.heightcontrolPointsDefined())
                 return QString::fromStdString(myBodySectionpersonalizer.heightcontrolPoints());
-            else
-                QString("");
+            return QString("");
         }
 
         QString BodySectionPersonalizing::getHbmHeight() const {
@@ -1579,7 +1578,6 @@ namespace piper {
             for (auto & cur : m_previewmodels) {
                 vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
                 bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
-                double coord[3];
                 for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
                 {
                     int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);

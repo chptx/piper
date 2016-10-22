@@ -1,10 +1,9 @@
  
 #include "PiperExporter.inl"
-
-#include "initPlugin.h"
-
+#pragma warning(push, 0)
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/defaulttype/VecTypes.h>
+#pragma warning(pop)
 
 namespace sofa {
 namespace component {

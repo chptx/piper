@@ -5,7 +5,6 @@
 #include "MeshComponent.h"
 
 #include <string>
-#include <iostream>
 
 namespace piper { 
 	namespace hbm {

@@ -1,7 +1,9 @@
 #include "generateRigid.h"
 
+#pragma warning(push, 0)
 #include <sofa/defaulttype/Vec.h>
 #include <sofa/helper/GenerateRigid.h>
+#pragma warning(pop)
 
 #include "MeshPiper.h"
 
@@ -16,7 +18,8 @@ std::vector<double> generateRigid(piper::hbm::HumanBodyModel const& model, std::
     std::vector<double> result;
 
     result.push_back(rigid.mass);
-    std::size_t i,j; for (i=0;i<3;++i)
+    int i,j;
+    for (i=0;i<3;++i)
         result.push_back(rigid.com[i]);
     for (i=0;i<3;++i)
         result.push_back(rigid.inertia_diagonal[i]);

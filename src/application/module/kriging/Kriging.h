@@ -1,11 +1,10 @@
+#include "hbm/HumanBodyModel.h"
+#include "common/VtkDisplay.h"
+
 #include <QObject>
 #include <QString>
 #include <QUrl>
 #include <QtCore>
-
-#include "hbm/HumanBodyModel.h"
-#include "common/VtkDisplay.h"
-#include "common/VtkDisplayHighlighters.h"
 
 #define SPHERE_SIZE_CP 10
 

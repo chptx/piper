@@ -1,10 +1,6 @@
 #include "common/Context.h"
 #include "meshoptimizer/meshOptimizerInterface.h"
-#include "common/VtkDisplay.h"
 
-#include <QObject>
-#include <QString>
-#include <QUrl>
 #include <QtCore>
 #include <QtWidgets>
 

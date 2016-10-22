@@ -2,12 +2,11 @@
 #define PIPER_QTARGETLOADER_H
 
 #include <string>
+#include <hbm/target.h>
 
 #include <QObject>
 #include <QString>
 #include <QVariantList>
-
-#include <hbm/target.h>
 
 namespace piper {
 

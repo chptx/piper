@@ -111,12 +111,9 @@ namespace piper {
 
 		void ContoursHbmInterface::writeDelaunayInput(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node> all_bones)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string delaunay_file = filename.substr(0, lastDot) + ".node";
+            string key_file = filename.substr(0, lastDot) + ".k";
 
 			int num = 0;
 			vector<Node> c_point;

@@ -26,8 +26,9 @@
 #define SOFA_COMPONENT_LOADER_PIPEREXPORTER_H
 
 #include <string>
-
+#pragma warning(push, 0)
 #include <sofa/core/objectmodel/BaseObject.h>
+#pragma warning(pop)
 
 namespace sofa
 {
