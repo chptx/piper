@@ -280,6 +280,8 @@ namespace piper {
 
 			void CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent);
 
+
+			bool is_file_exist(const char *fileName);
 		};
 
 

@@ -28373,6 +28373,12 @@ namespace piper {
 
 		}
 
+		bool MainRepositioning::is_file_exist(const char *fileName)
+		{
+			std::ifstream infile(fileName);
+			return infile.good();
+		}
+
 
     }
 }

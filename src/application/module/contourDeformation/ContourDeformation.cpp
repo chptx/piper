@@ -3892,7 +3892,12 @@ namespace piper {
         {
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
-			pskeleton->ComputeSkeleton();
+			if (main_repo.is_file_exist("ContourCl.xml")){
+				pskeleton->ComputeSkeleton();
+			}
+			else{
+				std::cout << "file does not exist" << std::endl;
+			}
         }
 
 ///Hide vtk based skeleton
