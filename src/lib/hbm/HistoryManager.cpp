@@ -53,6 +53,7 @@ namespace piper {
 
         std::string HistoryManager::getValidHistoryName(std::string trame) {
             getValidName(trame, getHistoryList());
+            return trame;
         }
 
 

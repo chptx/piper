@@ -183,13 +183,13 @@ void getValidName(std::string& name, std::vector<std::string> const& listnames) 
                 appendNumber = appendNumber == 0 ? 1 : appendNumber; // if no number was appended yet, use 1, otherwise keep the highest
             else {
                 std::size_t pos = cur.find_last_of("_");
-                if (pos != std::string::npos && trame == cur.substr(0, pos)) {// possibliy an auto increment name
+                if (pos != std::string::npos && name == cur.substr(0, pos)) {// possibliy an auto increment name
                     std::string check = cur.substr(pos + 1);
                     if (check.find_last_not_of("0123456789") == std::string::npos)// check that it has only numbers
                     {
                         if (check.size() > 9) // to prevent overflow, add another "_" until a valid appendnumber can be set
                         {
-                            trame += "_";
+                            name += "_";
                             continue;
                         }
                         int number = stoi(check); // no need to check for exceptions - we know check has only numbers. only exception can be 
