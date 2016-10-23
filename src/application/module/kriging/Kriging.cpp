@@ -529,7 +529,7 @@ namespace piper {
             femodel.updateVTKRepresentation();
             std::string curmodel = Context::instance().currentModel().toStdString();
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
-            emit Context::instance().modelUpdated();
+            //emit Context::instance().modelUpdated();
         }
 
         void Kriging::setResultinHistory(QString const& historyName) {
@@ -539,7 +539,7 @@ namespace piper {
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::kriging::Kriging::doSetResultinHistory, historyName.toStdString()),
-                false, false, false, false);
+                false, true, false, false);
         }
 
 
