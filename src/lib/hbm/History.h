@@ -20,11 +20,36 @@
 namespace piper {
     namespace hbm {
 
+        class HistoryBase {
+        public:
+
+            /// \brief rename active history
+            /// 
+            /// \param stringID: new string to identify active history 
+            virtual void renameActiveHistory(std::string const& stringID) = 0;
+
+            /// \brief erase history 
+            /// 
+            /// \param vnames: vector of history names to be erased
+            virtual void  deleteHistory(std::vector<std::string> const& vnames) = 0;
+
+            /// \brief set active a new node history with string identifier. It copies the top history in the new one.
+            /// 
+            /// \param stringID: The string that identifies the history 
+            virtual void addNewHistory(std::string const& stringID) = 0;
+
+            /// \brief set active the node history identified by a string identifier.
+            /// 
+            /// \param stringID: The string that identifies the node history to set active 
+            virtual void setActive(std::string const& stringID) = 0;
+
+        };
+
         /**
          * \todo add a textual description of an item in the history
          */
         template<class T>
-        class History {
+        class History : public HistoryBase {
         public:
 
             History();
@@ -34,42 +59,26 @@ namespace piper {
 
             void clear();
 
-            /// \brief Returns the all history string identifiers
-            /// 
-            /// \return vector of string identifier 
-            std::vector<std::string> const getHistoryList() const;
-
-            /// \brief Returns the string identifier to the active of the history
-            /// 
-            /// \return The string identifier 
-            std::string const& getActiveStringId() const { return m_id; }
-
-            /// \brief Returns the string identifier to the current active history
-            /// 
-            /// \param stringID: The string that identifies the node history
-            /// \return returns true if history identified by stringID exists 
-            bool isHistoryId(std::string const& stringID) const;
-
             /// \brief set active a new node history with string identifier. It copies the top history in the new one.
             /// 
             /// \param stringID: The string that identifies the new node history 
             void addNewHistory(std::string const& stringID);
 
-            /// \brief set active the node history identified by a string identifier. it delete all history after this one
+            /// \brief erase history 
             /// 
-            /// \param stringID: The string that identifies the node history to set active 
-            /// \return returns true if the resquested history is set active 
-            bool resetHistoryTo(std::string const& stringID);
+            /// \param vnames: vector of history names to be erased
+            virtual void deleteHistory(std::vector<std::string> const& vnames);
+
 
             /// \brief set active the node history identified by a string identifier.
             /// 
             /// \param stringID: The string that identifies the node history to set active 
-            void setActive(std::string const& stringID);
+            virtual void setActive(std::string const& stringID);
 
             /// \brief rename active history
             /// 
             /// \param stringID: new string to identify active history 
-            void renameActiveHistory(std::string const& stringID);
+            virtual void renameActiveHistory(std::string const& stringID);
 
             /// \brief get pointer to active history
             ///  
@@ -92,29 +101,21 @@ namespace piper {
             /// \return pointer to active history
             std::shared_ptr<T> const getHistory(std::string const& stringID) const;
 
-            ///// <summary>
-            ///// move actual top history to history identified by stringID and delete all histoties between both.
-            ///// </summary>
-            ///// <param name="stringID">The string that identifies the target history</param>
-            ///// <returns>returns true if the resquested history is set active<returns>
-            //bool moveTopHistoryTo(std::string const& stringID);
-
-
-            /// \brief from a proposed name,generate a history name with duplication in history
-            /// 
-            /// \param trame: The trame to construct available  history string identifier
-            std::string makeAvailableHistoryName(std::string const& trame);
+            /// \brief Returns the current model identifier
+            ///  
+            /// \return string identifier 
+            std::string const& getCurrent() const { return m_activestr; }
 
         private:
             std::unordered_map<std::string, std::shared_ptr<T>> m_maphistory;
-            std::vector<std::string> m_orderhistory;
             std::shared_ptr<T> m_active;
-            std::string m_id;
-
+            std::string m_activestr;
             void init();
         };
 
+
     }
 }
+#include "History.inl"
 
 #endif // PIPER_HISTORY_H

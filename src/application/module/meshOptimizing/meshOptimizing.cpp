@@ -303,7 +303,7 @@ namespace piper {
             {
                 setOperationSignals(true, true, true);
                 // create a new history node
-                Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().fem().getValidHistoryName(historyName.toStdString()));
+                Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().history().getValidHistoryName(historyName.toStdString()));
                 // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
                 Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()),
                     false, true, false, false);
@@ -414,12 +414,12 @@ namespace piper {
 
                 if (baselineModelFromHistory)
                 {
-                    if (hbm->fem().isHistory(originalModelName.toStdString()))
+                    if (hbm->history().isHistory(originalModelName.toStdString()))
                     {
-                        std::string currHistory = hbm->fem().getcurrentModelId();
-                        hbm->fem().setCurrentModel(originalModelName.toStdString());
+                        std::string currHistory = hbm->history().getCurrent();
+                        hbm->history().setCurrentModel(originalModelName.toStdString());
                         myoptimizer->processBaselineMesh(hbm->fem());
-                        hbm->fem().setCurrentModel(currHistory);
+                        hbm->history().setCurrentModel(currHistory);
                     }
                     else
                         myoptimizer->processBaselineMesh(hbm->fem()); // if the model history does not exist, just use current - a reasonable default for methods that don't care about the baseline mesh
@@ -477,7 +477,7 @@ namespace piper {
         void MeshOptimizing::loadBaselineMeshFromHistory(const QString historyNodeName) {
             if (Context::instance().hasModel())
             {
-                if (Context::instance().project().model().fem().isHistory(historyNodeName.toStdString()))
+                if (Context::instance().project().model().history().isHistory(historyNodeName.toStdString()))
                 {
                     originalModelName = historyNodeName;
                     emit origModelNameChanged();
@@ -519,7 +519,7 @@ namespace piper {
                 if (validateEntitiesToProcess(&Context::instance().project().model()))
                 {
                     // create a new history node
-                    Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().fem().getValidHistoryName(historyName.toStdString()));
+                    Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().history().getValidHistoryName(historyName.toStdString()));
 
                     setOperationSignals(false, true, false);
                     Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()),
@@ -552,13 +552,13 @@ namespace piper {
                 vtkSmartPointer<vtkPoints> referencePoints;
                 if (baselineModelFromHistory)
                 {
-                    if (hbm->fem().isHistory(originalModelName.toStdString()))
+                    if (hbm->history().isHistory(originalModelName.toStdString()))
                     {
                         referencePoints = vtkSmartPointer<vtkPoints>::New();
-                        std::string currHistory = hbm->fem().getcurrentModelId();
-                        hbm->fem().setCurrentModel(originalModelName.toStdString());
+                        std::string currHistory = hbm->history().getCurrent();
+                        hbm->history().setCurrentModel(originalModelName.toStdString());
                         referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
-                        hbm->fem().setCurrentModel(currHistory);
+                        hbm->history().setCurrentModel(currHistory);
                         success = true;
                     }
                     else
@@ -595,13 +595,13 @@ namespace piper {
 
                 if (baselineModelFromHistory)
                 {
-                    if (hbm->fem().isHistory(originalModelName.toStdString()))
+                    if (hbm->history().isHistory(originalModelName.toStdString()))
                     {
                         referencePoints = vtkSmartPointer<vtkPoints>::New();
-                        std::string currHistory = hbm->fem().getcurrentModelId();
-                        hbm->fem().setCurrentModel(originalModelName.toStdString());
+                        std::string currHistory = hbm->history().getCurrent();
+                        hbm->history().setCurrentModel(originalModelName.toStdString());
                         referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
-                        hbm->fem().setCurrentModel(currHistory);
+                        hbm->history().setCurrentModel(currHistory);
                         success = true;
                     }
                     else
@@ -1138,6 +1138,7 @@ namespace piper {
 
                     // Get the fem models in the scene and browse through them 
                     FEModel& fem = Context::instance().project().model().fem();
+                    HumanBodyModel& hbm = Context::instance().project().model();
 
                     std::string name = objectName().toStdString();
                     if (name == "")
@@ -1150,14 +1151,14 @@ namespace piper {
                         {
                             if (baselineModelFromHistory)
                             {
-                                if (fem.isHistory(originalModelName.toStdString()))
+                                if (hbm.history().isHistory(originalModelName.toStdString()))
                                 {
-                                    std::string currHistory = fem.getcurrentModelId();
-                                    fem.setCurrentModel(originalModelName.toStdString());
+                                    std::string currHistory = hbm.history().getCurrent();
+                                    hbm.history().setCurrentModel(originalModelName.toStdString());
                                     FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, fem.getFEModelVTK()->getVTKMesh());
                                     refQuality = vtkSmartPointer<vtkDoubleArray>::New();
                                     refQuality->DeepCopy(vtkDoubleArray::SafeDownCast(fem.getFEModelVTK()->getVTKMesh()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY)));
-                                    fem.setCurrentModel(currHistory);
+                                    hbm.history().setCurrentModel(currHistory);
                                     
                                 }
                                 else
@@ -1192,10 +1193,10 @@ namespace piper {
                         {
                             if (baselineModelFromHistory)
                             {
-                                if (fem.isHistory(originalModelName.toStdString()))
+                                if (hbm.history().isHistory(originalModelName.toStdString()))
                                 {
-                                    std::string currHistory = fem.getcurrentModelId();
-                                    fem.setCurrentModel(originalModelName.toStdString());
+                                    std::string currHistory = hbm.history().getCurrent();
+                                    hbm.history().setCurrentModel(originalModelName.toStdString());
                                     for (auto it = map->begin(); it != map->end(); it++)
                                     {
                                         //Compute quality for current mesh
@@ -1204,7 +1205,7 @@ namespace piper {
                                         refQuality->DeepCopy(vtkDoubleArray::SafeDownCast(it->second->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY)));
                                         refQualityMap[it->first] = refQuality;
                                     }
-                                    fem.setCurrentModel(currHistory);
+                                    hbm.history().setCurrentModel(currHistory);
                                 }
                                 else
                                 {

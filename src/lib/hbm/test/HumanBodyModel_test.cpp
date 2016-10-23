@@ -146,14 +146,65 @@ TEST(HumanBodyModel_test, write) {
 	HumanBodyModel hbm01("model_01.pmd");
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "piper_hbm_test_HumanBodyModel.pmd";
+    hbm01.history().renameCurrentModel("hist_01");
+    EXPECT_TRUE(hbm01.history().getCurrent() == "hist_01");
 	hbm01.write(tmp.string());
 	hbm01.clear();
 
-	HumanBodyModel hbm02(tmp.string());
-	EXPECT_EQ(36, hbm02.fem().getNbNode());
-	EXPECT_EQ(4, hbm02.metadata().entities().size());
-	EXPECT_EQ(5, hbm02.metadata().landmarks().size());
-	EXPECT_EQ(3, hbm02.metadata().joints().size());
+    HumanBodyModel hbm02(tmp.string());
+    EXPECT_TRUE(hbm02.history().getCurrent() == "hist_01");
+    hbm02.history().addNewHistory("hist_02");
+    hbm02.history().addNewHistory("hist_03");
+    std::vector<std::string> check_history = hbm02.history().getHistoryList();
+    EXPECT_TRUE(check_history[0] == "hist_01");
+    EXPECT_TRUE(check_history[1] == "hist_02");
+    EXPECT_TRUE(check_history[2] == "hist_03");
+    EXPECT_TRUE(check_history.size() == 3);
+    hbm02.history().setCurrentModel("hist_01");
+    hbm02.history().addNewHistory("hist_04");
+    check_history = hbm02.history().getHistoryList();
+    EXPECT_TRUE(check_history[0] == "hist_01");
+    EXPECT_TRUE(check_history[1] == "hist_04");
+    EXPECT_TRUE(check_history.size() == 2);
+
+    // modify a node in current history
+    hbm02.history().setCurrentModel("hist_01");
+    VId nidlist = hbm02.fem().getNodes().listId();
+    double value_test_before = hbm02.fem().getNode(nidlist[0]).get()[2];
+    hbm02.fem().getNode(nidlist[0]).get()[2] += 10.0;
+    double value_test_after = hbm02.fem().getNode(nidlist[0]).get()[2];
+    // modify height metadata
+    double age_before = hbm02.metadata().anthropometry().height.value();
+    double age_after = 2150;
+    hbm02.metadata().anthropometry().height.setValue(age_after);
+    // 
+    EXPECT_EQ(hbm02.fem().getNodes("hist_04").getEntity(nidlist[0])->get()[2], value_test_before);
+    EXPECT_EQ(hbm02.fem().getNodes("hist_01").getEntity(nidlist[0])->get()[2], value_test_after);
+    EXPECT_EQ(hbm02.metadata().anthropometry("hist_04").height.value(), age_before);
+    EXPECT_EQ(hbm02.metadata().anthropometry("hist_01").height.value(), age_after);
+    //
+    hbm02.history().setCurrentModel("hist_01");
+    boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
+    tmp01 /= "piper_hbm_test_HumanBodyModel_hist_01.pmd";
+    hbm02.write(tmp01.string());
+    //
+    hbm02.history().setCurrentModel("hist_04");
+    boost::filesystem::path tmp04 = boost::filesystem::temp_directory_path();
+    tmp04 /= "piper_hbm_test_HumanBodyModel_hist_04.pmd";
+    hbm02.write(tmp04.string());
+    hbm02.clear();
+    //
+    HumanBodyModel hbm_hist01(tmp01.string());
+    EXPECT_EQ(hbm_hist01.history().getCurrent() , "hist_01");
+    EXPECT_NEAR(hbm_hist01.fem().getNodes().getEntity(nidlist[0])->get()[2], value_test_after, 1e-4);
+    EXPECT_EQ(hbm_hist01.metadata().anthropometry().height.value(), age_after);
+    //
+    HumanBodyModel hbm_hist04(tmp04.string());
+    EXPECT_EQ(hbm_hist04.history().getCurrent() , "hist_04");
+    EXPECT_NEAR(hbm_hist04.fem().getNodes().getEntity(nidlist[0])->get()[2], value_test_before, 1e-4);
+    EXPECT_EQ(hbm_hist04.metadata().anthropometry().height.value(), age_before);
+
+
 }
 
 // test to check that a newly created model from a vendor file is equivalent to its saved version in the piper format
@@ -343,13 +394,13 @@ TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
 	hbm.read(tmp.string());
 	hbm.reloadFEMesh();
     // check history
-    std::vector<std::string> history = hbm.fem().getHistoryList();
+    std::vector<std::string> history = hbm.history().getHistoryList();
     EXPECT_EQ(2, history.size());
     EXPECT_EQ("*root", history[0]);
     // 
-    hbm.fem().setCurrentModel("*root");
+    hbm.history().setCurrentModel("*root");
     NodePtr noderoot = hbm.fem().get<Node>(key, idkey);
-    hbm.fem().setCurrentModel(history[1]);
+    hbm.history().setCurrentModel(history[1]);
     NodePtr nodemodif = hbm.fem().get<Node>(key, idkey);
     EXPECT_NEAR(noderoot->getCoordX() + 10.0, nodemodif->getCoordX(),1e-5);
     EXPECT_NEAR(noderoot->getCoordY() + 20.0, nodemodif->getCoordY(),1e-5);
@@ -408,4 +459,32 @@ TEST(EntityEnvelop, HumanBodyModel_test) {
     EXPECT_TRUE(entity_3.isEnvelopValid);
     vol_env3 = Element2D::computeVolume(elem_entity_3, hbm.fem());
     EXPECT_NEAR(vol_env3, 8.0, 1e-4);
+}
+
+TEST(HumanBodyModel_test, history) {
+    HumanBodyModel hbm;
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
+    EXPECT_TRUE(hbm.history().getCurrent() == "import_model");
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_hbm_test_HumanBodyModel_history.pmd";
+    hbm.write(tmp.string());
+    hbm.clear();
+    EXPECT_TRUE(hbm.history().getCurrent() == "init");
+    EXPECT_TRUE(hbm.history().getHistoryList().size() == 1);
+
+
+
+}
+
+TEST(HumanBodyModel_test, history_unicity) {
+    HumanBodyModel hbm;
+    hbm.read("model_01.pmd");
+    hbm.history().addNewHistory("test_10");
+    hbm.history().addNewHistory("test_1b");
+    hbm.history().addNewHistory("test");
+    hbm.history().addNewHistory("test_123");
+    hbm.history().addNewHistory("test_test_124");
+    std::string newhistoryname = hbm.history().getValidHistoryName("test");
+    EXPECT_TRUE(newhistoryname == "test_124");
+    hbm.history().clear();
 }

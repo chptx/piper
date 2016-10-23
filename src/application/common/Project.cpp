@@ -190,13 +190,13 @@ void Project::saveModel(std::string const& modelFile)
 
 void Project::renameCurrentModel(std::string const& modelName) {
 	pInfo() << START << "Rename current model into : " << modelName << ".";
-	model().fem().renameCurrentModel(modelName);
+    model().history().renameCurrentModel(modelName);
 	pInfo() << DONE;
 }
 
 void Project::setCurrentModel(std::string const& historyname) {
 	pInfo() << START << "Set current model : " << historyname << ".";
-	model().fem().setCurrentModel(historyname);
+	model().history().setCurrentModel(historyname);
 	pInfo() << DONE;
 }
 

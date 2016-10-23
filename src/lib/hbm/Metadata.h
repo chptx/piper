@@ -31,6 +31,7 @@
 #include "contourCL.h"
 #include "Group.h"
 #include "apriorKnowledge.h"
+#include "History.h"
 
 namespace piper {
 namespace hbm {
@@ -172,9 +173,11 @@ public:
 	bool hasHbmParameter(const std::string& parametername) const;
 	bool addHbmparameter(HbmParameter const& parameter);
 
-    Anthropometry const& anthropometry() const { return m_anthropometry; }
-    Anthropometry& anthropometry() { return m_anthropometry; }
-
+    Anthropometry const& anthropometry() const { return *m_anthropometry.getActive(); }
+    Anthropometry& anthropometry() { return *m_anthropometry.getActive(); }
+    HistoryBase& anthropometryHistory() { return m_anthropometry; }
+    Anthropometry const& anthropometry(std::string const& historyName) const { return *m_anthropometry.getHistory(historyName); }
+    Anthropometry& anthropometry(std::string const& historyName) { return *m_anthropometry.getHistory(historyName); }
 
 
 	/**
@@ -208,7 +211,7 @@ private:
 	HbmParameterCont m_hbmparameters;
     GenericMetadataCont m_genmetadatas;
 	
-    Anthropometry m_anthropometry;
+    History<Anthropometry> m_anthropometry;
 };
 
 }

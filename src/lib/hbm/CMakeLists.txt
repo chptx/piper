@@ -53,6 +53,7 @@ set(HEADER_FILES
 	ModCoord.h
 	BaseMetadata.h
     GenericMetadata.h
+    HistoryManager.h
     History.h
     History.inl
     AnthropoMetadata.h
@@ -95,6 +96,7 @@ set(SOURCE_FILES
     ModCoord.cpp
     BaseMetadata.cpp
     GenericMetadata.cpp
+    HistoryManager.cpp
     IdGenerator.cpp
     AnthropoMetadata.cpp
     contourCLbr.cpp

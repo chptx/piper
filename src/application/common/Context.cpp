@@ -232,7 +232,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     QString const Context::currentModel() {
-        return QString::fromStdString(m_project.model().fem().getcurrentModelId());
+        return QString::fromStdString(m_project.model().history().getCurrent());
     }
 
     void Context::setCurrentModel(QString const& historyname) {
@@ -244,6 +244,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		    return;
 	    }
 	    emit modelChanged();
+        emit metadataUpdated();
     }
 
     void Context::reloadFEMesh() {
@@ -258,7 +259,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     QStringList const Context::getHistory() {
         QStringList Qhistory;
-        std::vector<std::string> const history = m_project.model().fem().getHistoryList();
+        std::vector<std::string> const history = m_project.model().history().getHistoryList();
         for (std::string const& hist : history)
             Qhistory.push_back(QString::fromStdString(hist));
         return Qhistory;
@@ -267,7 +268,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     QStringList Context::getHistoryList()
     {
         QStringList Qhistory;
-        std::vector<std::string> const history = m_project.model().fem().getHistoryList();
+        std::vector<std::string> const history = m_project.model().history().getHistoryList();
         for (std::string hist : history)
             Qhistory.push_back(QString::fromStdString(hist));
         return Qhistory;
@@ -275,20 +276,20 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     QString Context::getValidHistoryName(QString const& historyName)
     {
-        return QString::fromStdString(m_project.model().fem().getValidHistoryName(historyName.toStdString()));
+        return QString::fromStdString(m_project.model().history().getValidHistoryName(historyName.toStdString()));
     }
 
     void Context::addNewHistory(QString const& historyName)
     {
-        m_project.model().fem().addNewHistory(
-                    m_project.model().fem().getValidHistoryName(historyName.toStdString())
+        m_project.model().history().addNewHistory(
+            m_project.model().history().getValidHistoryName(historyName.toStdString())
                 );
         emit historyListChanged();
     }
 
     void Context::renameCurrentModel(QString const& proposal) {
 	    try{
-		    project().model().fem().renameCurrentModel(proposal.toStdString());
+            project().model().history().renameCurrentModel(proposal.toStdString());
 	    }
 	    catch (std::exception e){
 		    pCritical() << e.what();

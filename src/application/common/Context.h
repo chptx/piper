@@ -197,6 +197,11 @@ signals:
      * \sa Context::setOperationSignals
      */
     void modelUpdated();
+    /** This signal is emitted when the metadata in history change.
+    * \sa Context::modelChanged()
+    * \sa Context::setOperationSignals
+    */
+    void metadataUpdated();
     void targetChanged();
     void envChanged();
     /** This signal is emitted when an operation is finished

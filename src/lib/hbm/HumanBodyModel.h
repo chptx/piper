@@ -15,6 +15,7 @@
 
 #include "Metadata.h"
 #include "FEModel.h"
+#include "HistoryManager.h"
 
 namespace piper {
 namespace hbm {
@@ -52,6 +53,8 @@ public:
     Metadata const& metadata() const {return m_metadata;}
     FEModel& fem() {return m_fem;}
     FEModel const& fem() const {return m_fem;}
+    HistoryManager& history() { return m_historydata; }
+    HistoryManager const& history() const { return m_historydata; }
 
 
     /// write the current model to @param file
@@ -87,6 +90,8 @@ private:
 
     Metadata m_metadata;
     FEModel m_fem;
+    HistoryManager m_historydata;
+
 };
 
 }

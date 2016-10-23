@@ -162,12 +162,8 @@ namespace piper {
 		}
 
         void FEModel::reloadFEmesh(string const& formatrulesFile, string const& modelrulesFile, string const& sourceModelFile) {
-            string modelname = getcurrentModelId();
-            m_nodes.renameActiveHistory("*root");
-            addNewHistory(modelname);
-            setCurrentModel("*root");
 			this->parseMesh(formatrulesFile, modelrulesFile, sourceModelFile, PARSER_OPTION::NODES_ONLY);
-
+            
             //FEModel reloaded;
             //// update node coord in root history
             //Nodes const& nodereloaded = reloaded.getNodes();
@@ -178,7 +174,6 @@ namespace piper {
             //    this->get<Node>(key, id)->setCoord((*it)->get());
             //}
             //reloaded.clear();
-            setCurrentModel(modelname);
         }
         
         void FEModel::readGeomMesh(Metadata& metadata) {
@@ -290,7 +285,6 @@ namespace piper {
             p->doParsing(this, filename, option);
 			// init vtk representation
 			if (option != PARSER_OPTION::NODES_ONLY) {//we have parsed sufficient info to generate a VTKrepresentation
-				renameCurrentModel("import model");
 				vtk_representation = FEModelVTK(*this);
 			}
 		}
@@ -964,15 +958,6 @@ namespace piper {
 
             tinyxml2::XMLElement* element;
 
-            // write name of the current model in history
-            element = model.NewElement("model_name");
-            string modelname = getcurrentModelId().c_str();
-            if (modelname.substr(0,1) == "*")
-                modelname = modelname.substr(1, string::npos);
-            element->SetText(modelname.c_str());
-            tinyxml2::XMLElement* preced = xmlPiper->FirstChildElement("units");
-            xmlPiper->InsertAfterChild(preced, element);
-
 			// group nodes
 			for (ContGroupNodes::const_iterator it=m_gnodes.begin(); it!=m_gnodes.end(); ++it) {
 				element = model.NewElement("GroupNode");
@@ -1092,11 +1077,6 @@ namespace piper {
 
 
 			tinyxml2::XMLElement* element;
-
-            // model name in history
-            element = model.FirstChildElement("piper")->FirstChildElement("model_name");
-            m_nodes.renameActiveHistory(element->GetText());
-
 
 			//GroupNode
 			element = model.FirstChildElement("piper")->FirstChildElement("GroupNode");
@@ -1563,25 +1543,15 @@ namespace piper {
             else return nullptr;
         }
 
-        vector<string> const FEModel::getHistoryList() const {
-            return m_nodes.getHistoryList();
-        }
-
-        string const& FEModel::getcurrentModelId() const {
-            return m_nodes.getActiveStringId();
+        void FEModel::deleteHistory(std::vector<std::string> const& vnames) {
+            m_nodes.deleteHistory(vnames);
         }
 
         void FEModel::addNewHistory(string const& stringID) {
-            // delete all histries after the current one
-            m_nodes.resetHistoryTo(m_nodes.getActiveStringId());
             m_nodes.addNewHistory(stringID);
         }
 
-        string FEModel::getValidHistoryName(string const& historyName) {
-            return m_nodes.makeAvailableHistoryName(historyName);
-        }
-
-        void FEModel::setCurrentModel(string const& stringID) {
+        void FEModel::setActive(string const& stringID) {
 			m_meshdefstate->setActive(this, stringID);
 			updateVTKRepresentation();
 		}
@@ -1590,12 +1560,12 @@ namespace piper {
             return *m_nodes.getHistory(historyName);
         }
 
-        bool FEModel::isHistory(string historyID) {
-            return m_nodes.isHistoryId(historyID);
-        }
-
         Nodes& FEModel::getNodes(string const& historyName) {
             return *m_nodes.getHistory(historyName);
+        }
+
+        void FEModel::renameActiveHistory(std::string const& stringID) {
+            m_nodes.renameActiveHistory(stringID);
         }
 
 	}
