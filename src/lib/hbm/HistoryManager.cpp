@@ -1,5 +1,6 @@
 #include "HistoryManager.h"
 
+#include "Helper.h"
 #include "xmlTools.h"
 
 #include <sstream>
@@ -50,41 +51,12 @@ namespace piper {
             return m_orderhistory;
         }
 
-        std::string HistoryManager::getValidHistoryName(std::string const& trame) {
-            // find history name that starts with trame
-            std::vector<unsigned int> storenumber;
-            for (auto const& hist : m_orderhistory) {
-                if (trame == hist)
-                    storenumber.push_back(0);
-                else {
-                    std::size_t pos = hist.find_last_of("_");
-                    if (pos != std::string::npos && trame == hist.substr(0, pos)) {// possibliy an auto increment name
-                        std::string check = hist.substr(pos + 1, std::string::npos);
-                        bool poscheck1 = check.find_last_not_of("0123456789") == std::string::npos;
-                        bool poscheck2 = check.find_first_of("0123456789") == 0;
-                        if (poscheck1 && poscheck2) {
-                            int number;
-                            std::stringstream os(check);
-                            os >> number;
-                            storenumber.push_back(number);
-                        }
-                    }
-                }
-            }
-            if (storenumber.size() > 0) {
-                std::sort(storenumber.begin(), storenumber.end());
-                unsigned int number = storenumber.back();
-                std::stringstream ss;
-                number += 1;
-                ss << number;
-                std::string newnumber;
-                ss >> newnumber;
-                std::string newname = trame + "_" + newnumber;
-                return newname;
-            }
-            else
-                return trame;
+        std::string HistoryManager::getValidHistoryName(std::string trame) {
+            getValidName(trame, getHistoryList());
         }
+
+
+
 
         void HistoryManager::addNewHistory(std::string const& stringID) {
             // reset top history to the current data

@@ -44,7 +44,7 @@ namespace piper {
             /// \brief from a proposed name,generate a history name with duplication in history
             /// 
             /// \param trame: The trame to construct available  history string identifier
-            std::string getValidHistoryName(std::string const& trame);
+            std::string getValidHistoryName(std::string trame);
 
             /// \brief set active the model history identified by a string identifier.
             /// 
