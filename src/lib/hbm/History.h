@@ -16,6 +16,7 @@
 #include <unordered_map>
 #include <algorithm>
 #include <memory>
+#include <sstream>
 
 namespace piper {
     namespace hbm {
