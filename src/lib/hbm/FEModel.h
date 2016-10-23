@@ -13,21 +13,17 @@
 #endif
 
 #include <iostream>
-#include <map>
 #include <array>
-#include <string>
 #include <set>
 
 #include <units/units.h>
 
 #include "MeshDefState.h"
-#include "Node.h"
 #include "Element.h"
 #include "Group.h"
 #include "Frame.h"
 #include "FEModelParameter.h"
 #include "IdRegistrator.h"
-#include "types.h"
 #include "target.h"
 #include "FEModelVTK.h"
 #include "History.h"
@@ -113,7 +109,8 @@ namespace piper {
             const std::shared_ptr<T> get(const std::string& key, const IdKey& id) const;
             /** @brief defines a FE Id information for a component of type T identifed by its id
             *
-            *  \return string with id information
+            *  \param[out] key FE code keyword which defines this \a idpiper
+            *  \param[out] id FE code id which defines this \a idpiper
             */
             template< typename T>
             void getInfoId(const Id& idpiper, std::string& key, IdKey& id) const { assert(sizeof(T) == 0); }

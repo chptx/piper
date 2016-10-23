@@ -44,7 +44,7 @@ if(WIN32)
 		set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
 		set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
 		set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
-		set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
+		set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.6/msvc2013_64/lib/cmake/Qt5")
 		set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64/lib/cmake/vtk-7.0")
 		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64")
 		set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
@@ -143,6 +143,7 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_GENERATE_TODOLIST "YES")
     set(DOXYGEN_SHOW_NAMESPACES "YES")
     set(DOXYGEN_SHOW_FILES "YES")
+    set(DOXYGEN_SEARCHENGINE "YES")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
     ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
@@ -157,6 +158,7 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_GENERATE_TODOLIST "NO")
     set(DOXYGEN_SHOW_NAMESPACES "NO")
     set(DOXYGEN_SHOW_FILES "NO")
+    set(DOXYGEN_SEARCHENGINE "NO")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
     add_custom_target(user-manual
     COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual
@@ -194,16 +196,23 @@ if(DOXYGEN_FOUND)
         add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
 
-    find_program(QCOLLECTIONGENERATOR_EXECUTABLE qcollectiongenerator "DOC path to qcollectiongenerator, part of the QtHelp tools")
+    find_package(Qt5 COMPONENTS Core)
+    find_program(QCOLLECTIONGENERATOR_EXECUTABLE NAMES qcollectiongenerator HINTS "${Qt5_DIR}/../../../bin" DOC "path to qcollectiongenerator, part of the QtHelp tools")
     if (QCOLLECTIONGENERATOR_EXECUTABLE)
-        file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch)
+        file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc)
         add_custom_target(user-manual-qthelp
             COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
             COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
-            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch
-            COMMENT "Generating user qtHelp documentation")
+            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc
+            COMMENT "Generating user QtHelp documentation")
         add_dependencies(user-manual-qthelp user-manual)
-        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/userManual/qch/piper.qhc DESTINATION share/doc)
+        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/share/doc/piper.qhc DESTINATION share/doc)
+    endif()
+
+    find_program(QASSISTANT_EXECUTABLE NAMES assistant HINTS "${Qt5_DIR}/../../../bin" DOC "path to assistant, part of the QtHelp tools")
+    if (QASSISTANT_EXECUTABLE)
+        file(COPY ${QASSISTANT_EXECUTABLE} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+        install(FILES ${QASSISTANT_EXECUTABLE} DESTINATION bin)
     endif()
 
 # upload targets (usefull en jenkins slaves)
@@ -234,7 +243,7 @@ endif()
     # SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;
         # QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
         # QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        # QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
+        # QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms/
         # QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
         # SOFA_ROOT=${SOFA_ROOT}
         # PYTHONPATH=${PYTHON_DIR}/

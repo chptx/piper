@@ -625,7 +625,7 @@ namespace piper {
         }
 
         void Kriging::addControlPointsSource(QString const& name) {
-            m_controlPointsSource[name.toStdString()] = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
+            m_controlPointsSource[name.toStdString()] = (int)Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
             setCurrentControlPointSource(name);
             emit this->controlPointsSourceChanged();
         }
@@ -900,7 +900,6 @@ namespace piper {
             for (auto & cur : m_previewmodels) {
                 vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
                 bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
-                double coord[3];
                 for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
                 {
                     int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);

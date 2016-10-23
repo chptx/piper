@@ -26,4 +26,9 @@ QString octaveScriptDirectoryPath()
     return QCoreApplication::applicationDirPath()+"/../share/octave";
 }
 
+QString qtHelpFilePath()
+{
+    return QCoreApplication::applicationDirPath()+"/../share/doc/piper.qhc";
+}
+
 }

@@ -2,7 +2,6 @@
 
 #include <boost/filesystem.hpp>
 
-#include "gtest/gtest.h"
 #include "TestHelper.h"
 
 using namespace piper::hbm;
@@ -315,7 +314,7 @@ TEST(HumanBodyModel_test, updated_model)
     hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
 
 	//read ls-dyna
-	unsigned int nbNode = hbm.fem().getNbNode();
+	size_t nbNode = hbm.fem().getNbNode();
 	double coordX = hbm.fem().get<Node>( "*NODE",7020563)->getCoordX();
 	double coordY = hbm.fem().get<Node>( "*NODE",7020563)->getCoordY();
 	double coordZ = hbm.fem().get<Node>( "*NODE",7020563)->getCoordZ();

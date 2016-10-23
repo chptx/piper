@@ -2,7 +2,7 @@
 #define PIPER_CONTOURS_COMPUTETARGET_H
 
 #ifdef WIN32
-#	ifdef CONTOURS_EXPORTS
+#	ifdef contours_EXPORTS
 #		define CONTOURS_EXPORT __declspec( dllexport )
 #	else
 #		define CONTOURS_EXPORT __declspec( dllimport )

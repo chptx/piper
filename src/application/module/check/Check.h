@@ -1,14 +1,16 @@
-#include <QObject>
-#include <QString>
-
 #include "common/Context.h"
 #include "hbm/Metadata.h"
 
+#include <QObject>
+#include <QString>
+
 namespace piper {
 
-/** @brief Info module.
+/** @brief Check module.
  *
  * @author Thomas Lemaire @date 2014
+ * \todo check for duplicated landmarks and entities (synonym)
+ * \todo check for duplicated entities (part of)
  */
 class Check : public QObject
 {
@@ -21,7 +23,8 @@ public:
 
 public slots:
     void check(bool anatomicalFrameOption, bool verbose);
-    void exportLandmarks(QUrl filename);
+    void exportLandmarks(const QUrl &filename);
+    void exportEntityNodes(const QUrl &directory);
     void setDirty() {m_isDirty=true;}
     void highlight(QString word);
 

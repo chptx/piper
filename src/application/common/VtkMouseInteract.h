@@ -18,7 +18,6 @@
 
 #include <vtkInteractorStyleRubberBandPick.h>
 
-#include <QVTKInteractor.h>
 
 // For vtkBoxWidget2:
 #include <vtkBoxWidget2.h>
@@ -26,6 +25,7 @@
 #include <vtkCommand.h>
 #include <vtkTransform.h>
 #include <vtkActorCollection.h>
+#include <QVTKInteractor.h>
 
 class vtkDataSetMapper;
 class vtkActor2D;

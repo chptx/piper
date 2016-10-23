@@ -1,9 +1,8 @@
 ﻿#include "meshOptimizer.h"
 
 #include <Eigen/Dense>
-#include "vtkSmoothPolyDataFilter.h"
-#include "vtkWindowedSincPolyDataFilter.h"
-#include "vtkCellData.h"
+#include <vtkSmoothPolyDataFilter.h>
+#include <vtkCellData.h>
 #include "meshDamageDetector.h"
 #include "kriging/KrigingPiperInterface.h"
 
@@ -155,7 +154,7 @@ namespace piper {
         void meshOptimizer::setMesh2D(hbm::Elements2D const& elem2D) {
 
 
-            int count = eid.size();
+            size_t count = eid.size();
             for (hbm::Elements2D::const_iterator it = elem2D.begin(); it != elem2D.end(); ++it) {
                 hbm::ElemDef& elem = elem2D.curDef(it)->get(); //elem = vertex IDs
                 std::vector<size_t> elemconv(elem.begin(), elem.end());
@@ -177,7 +176,7 @@ namespace piper {
 
         void meshOptimizer::setMesh3D(hbm::Elements3D const& elem3D) {
 
-            int count = eid.size();
+            size_t count = eid.size();
             for (hbm::Elements3D::const_iterator it = elem3D.begin(); it != elem3D.end(); ++it) {
                 hbm::ElemDef& elem = elem3D.curDef(it)->get();
                 std::vector<size_t> elemconv(elem.begin(), elem.end());
@@ -579,7 +578,7 @@ namespace piper {
                 unsigned dim = Mesquite2::TopologyInfo::dimension(type);
                 int sides = Mesquite2::TopologyInfo::adjacent(type, dim - 1);
                 bool midedge, midface, midvol;
-                Mesquite2::TopologyInfo::higher_order(type, verts.size(), midedge, midface, midvol, err);
+                Mesquite2::TopologyInfo::higher_order(type, (unsigned int)verts.size(), midedge, midface, midvol, err);
                 MSQ_ERRRTN(err);
                 const bool midside = (dim == 2 && midedge) || (dim == 3 && midface);
                 const bool midsubside = dim == 3 && midedge;

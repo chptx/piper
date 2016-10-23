@@ -339,21 +339,11 @@ ApplicationWindow {
         }
     }
 
-    //Open the User manual
     Action {
-        id: openUserManualAction
-        text: qsTr("User Manual")
+        id: showUserGuideAction
+        text: qsTr("User Guide")
         shortcut: "F1"
-        onTriggered:{
-            //If the file doesn't exist
-            if(context.htmlDocFound === false){
-                //Print warning in log panel
-                context.logWarning("No documentation found !");
-            }else{
-                //Open the documentation file
-                Qt.openUrlExternally(context.applicationDirPath+"/../share/doc/piper/html/index.html"); 
-            }   			
-         }
+        onTriggered: context.showUserGuide()
     }
 
     Action {
@@ -600,9 +590,26 @@ ApplicationWindow {
         }
         Menu {
             enabled: !context.isBusy
+            title: qsTr("&Modules")
+            MenuItem { action: checkAction }
+            MenuItem { action: metaEditorAction }
+            MenuSeparator { }
+            MenuItem { action: anthroPersoAction }
+            MenuItem { action: bodysectionModuleAction }
+            MenuItem { action: krigingAction }
+            MenuSeparator { }
+            MenuItem { action: physPositioningInteractiveAction }
+            MenuItem { action: physPositioningDeformationAction }
+            MenuItem { action: contourDeformationAction }
+            MenuSeparator { }
+            MenuItem { action: meshoptimizingAction }
+            MenuItem { action: scalingParameterAction }
+        }
+        Menu {
+            enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
-            MenuItem { action: openUserManualAction }
+            MenuItem { action: showUserGuideAction }
         }
     }
 
@@ -662,31 +669,26 @@ ApplicationWindow {
                ColumnLayout {
                     spacing: 0
                     Button {
-                        id: infoButton
                         action: checkAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: metaEditorButton
                         action: metaEditorAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: anthroPersoButton
                         action: anthroPersoAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: bodysectionButton
                         action: bodysectionModuleAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: krigingButton
                         action: krigingAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
@@ -702,19 +704,16 @@ ApplicationWindow {
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: contourDeformationButton
                         action: contourDeformationAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: meshoptimizingButton
                         action: meshoptimizingAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: scalingparameterButton
                         action: scalingParameterAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle

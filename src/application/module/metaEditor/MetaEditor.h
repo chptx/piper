@@ -5,9 +5,6 @@
 
 #include "common/Context.h"
 
-#include "common/VtkDisplay.h"
-#include <boost/container/map.hpp>
-
 namespace piper {
 	namespace metaeditor {
 		/** @brief 	A class for Metadata Editing Module.

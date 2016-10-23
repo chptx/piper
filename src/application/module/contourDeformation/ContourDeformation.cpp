@@ -412,7 +412,6 @@ namespace piper {
 			//std::cout << "\n getJoint called for " + name;
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			ContourCLbr* br = m_meta.ctrl_line.root;
-			ContourCLj* joint;
 			stack<ContourCLbr*> bodyRegions;
 			bodyRegions.push(br);
 			while (!bodyRegions.empty()){
@@ -1707,7 +1706,6 @@ namespace piper {
 //			MAPPING_REPOSITIONING = true;
 
 			pInfo() << INFO << "Angle : " << reposAngle << endl;
-			enum  RepositioningType { flexion, abduction, twisting, lateral} reptype;
 			switch (reposFunc){
 
 				// Knee 
@@ -1718,7 +1716,7 @@ namespace piper {
 				switch (reposSide){
 					// Left
 				case 0:{
-					pInfo() << "Left " << endl;
+					pInfo() << "Left knee " << endl;
 				
 						if (!m_meta.hasLandmark("femur_flexion_axis_a"))
 						{
@@ -3907,7 +3905,7 @@ namespace piper {
         {
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
-            pskeleton->ComputeSkeleton();
+			pskeleton->ComputeSkeleton();
         }
 
 ///Hide vtk based skeleton

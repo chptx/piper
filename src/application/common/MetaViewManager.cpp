@@ -457,7 +457,7 @@ namespace piper {
             auto itVisible = frameVisibility.begin();
             for (auto it = frameNumbers.begin(); it != frameNumbers.end(); ++it, ++itVisible)
             {
-                int id = it->toInt();
+                unsigned int id = it->toUInt();
                 if (id < coordframes.getMaxId())
                 {
                     std::stringstream name;

@@ -65,6 +65,7 @@ namespace piper {
 		EnvironmentModel& EnvironmentModels::getEnvironmentModel(std::string const& name) const {
 			if (isExistingName( name))
 				return *(m_models.at(name));
+            return *m_models.begin()->second; // if the model with the name does not exist, return the first - perhaps print a warning? also does not solve the issue if there is no model at all...
 		}
 
 		std::vector<std::string> EnvironmentModels::getListNames() const {

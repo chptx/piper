@@ -9,7 +9,7 @@
 - \b Target Input: Target of type Body Section Dimension, target height, target weight
 - \b Target Output: Target of type Body Section Dimension, target height, target weight
 - \b Outputs:
-  - A set of control points (added in metadata) and target points (added in target) to perform deformation in \lref modulekriging.
+  - A set of control points (added in metadata) and target points (added in target) to perform deformation in \ref modulekriging.
 
   
 This module deals with target of type Body Section Dimension, height and weight. It is composed of:

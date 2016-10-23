@@ -12,13 +12,8 @@
 #endif
 
 #include <string>
-#include <set>
-
 #include <tinyxml/tinyxml2.h>
-#include "types.h"
-//#include "MeshComponent.h"
 #include "Node.h"
-//#include "FEModel.h"
 
 namespace piper {
 namespace hbm {
@@ -45,7 +40,7 @@ public:
    void setName(std::string const& name);
    std::vector<Coord> const& getControlPt3dCont() const;
    VId const& getGroupNodeId() const;
-   int getNbControlPt() const;
+   size_t getNbControlPt() const;
    void addNodeId(Id& id);
    void getCoordControlPoint(hbm::FEModel const& femModel, std::vector<Coord>& vcoord) const;
 

@@ -1,6 +1,6 @@
+#include <hbm/FEModel.h>
 #include "MeshPiper.h"
 
-#include <hbm/FEModel.h>
 
 namespace sofa {
 namespace helper {

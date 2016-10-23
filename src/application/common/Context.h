@@ -13,6 +13,14 @@
 
 
 #include <mutex>
+#pragma warning(push, 0)
+#include <sofa/simulation/Simulation.h>
+#pragma warning(pop)
+#include "logging.h"
+#include "Project.h"
+#include "VtkDisplay.h"
+#include "MetaViewManager.h"
+#include "OctaveProcess.h"
 
 #include <QObject>
 #include <QList>
@@ -21,16 +29,8 @@
 #include <QTextStream>
 #include <QCoreApplication>
 #include <QFileInfo>
-
 #include <QFutureWatcher>
 
-#include <sofa/simulation/Simulation.h>
-
-#include "logging.h"
-#include "Project.h"
-#include "VtkDisplay.h"
-#include "MetaViewManager.h"
-#include "OctaveProcess.h"
 
 #define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
 #define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
@@ -53,7 +53,6 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY historyListChanged)
     Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelUpdated)
-	Q_PROPERTY(bool htmlDocFound READ htmlDocFound)
     Q_PROPERTY(unsigned int memoryUsage READ memoryUsage NOTIFY memoryUsageChanged)
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
@@ -97,12 +96,6 @@ public:
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
     Q_INVOKABLE QString tempDirectoryPath(QString module = "", bool doCreate=false);
-
-	// Tells us if the html doc files are found on user's computer
-	bool htmlDocFound() const{
-		QFileInfo userDocHtmlFile(Context::applicationDirPath() + "/../share/doc/piper/html/index.html");
-		return userDocHtmlFile.exists();
-	}
 
     Q_INVOKABLE piper::OctaveProcess* octaveProcessPtr() {return &m_octaveProcess;} // only OctaveProcess* fit the QMetaType system
     OctaveProcess & octaveProcess() {return m_octaveProcess;}
@@ -180,6 +173,9 @@ public slots:
     /// </summary>
     /// <returns>Return true if something has been selected by the user </returns>
     bool isSomethingSelected();
+
+    /// Start the Qt assitant process or promote the window if already started
+    void showUserGuide();
 
 signals:
     void busyChanged(bool isBusy);
@@ -270,6 +266,9 @@ private:
     bool fullModelLoadedInDisplay = false;
     bool landmarksLoadedInDisplay = false;
 	bool genericMetadatasLoadedInDisplay = false;
+
+    /// qt assistant process to browse the user guide
+    QProcess m_qtAssistantProcess;
 
 
 private slots:

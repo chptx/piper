@@ -31,14 +31,12 @@
 # define isnan(x) (std::isnan(x))
 #endif
 
-#include "../initPlugin.h"
-#include <sofa/core/ObjectFactory.h>
-#include <sofa/defaulttype/VecTypes.h>
-
 #include "DataDisplayTopo.h"
 
+#pragma warning(push, 0)
+#include <sofa/core/ObjectFactory.h>
 #include <SofaBaseTopology/TriangleSetTopologyContainer.h>
-
+#pragma warning(pop)
 
 namespace sofa
 {
@@ -806,13 +804,13 @@ void DataDisplayTopo::computeNormals()
 	if ((tetraTopo && (int)f_cellData.getValue().size() == tetraTopo->getNbTetrahedra())
         || (_extPiperMeshLoaderPtr && selectedElementType==ElementType::TETRA_Elem && (int)f_cellData.getValue().size() == _extPiperMeshLoaderPtr->getNbTetrahedra()) )
     { 
-		    if(!_extPiperMeshLoaderPtr)
-                m_normals.resize(tetraTopo->getNbTetrahedra()*4,Vec3f(0,0,0));
-            else
-                m_normals.resize(_extPiperMeshLoaderPtr->getNbTetrahedra()*4,Vec3f(0,0,0));
+		if(!_extPiperMeshLoaderPtr)
+            m_normals.resize(tetraTopo->getNbTetrahedra()*4,Vec3f(0,0,0));
+        else
+            m_normals.resize(_extPiperMeshLoaderPtr->getNbTetrahedra()*4,Vec3f(0,0,0));
 
-            for (int i=0; i<nbTopoElem; ++i)
-		    {
+        for (int i=0; i<nbTopoElem; ++i)
+		{
             Tetra t;
             if(!_extPiperMeshLoaderPtr)
                 t = topology->getTetrahedron(i);
@@ -842,7 +840,7 @@ void DataDisplayTopo::computeNormals()
 		     m_normals[4*i+2] = triangleNormal3;
 		     m_normals[4*i+3] = triangleNormal4;
         }
-		}
+	}
     else if ((hexaTopo && (int)f_cellData.getValue().size() == hexaTopo->getNbHexas())
         || (_extPiperMeshLoaderPtr && selectedElementType==ElementType::HEXA_Elem && (int)f_cellData.getValue().size() == _extPiperMeshLoaderPtr->getNbHexahedra()) )
     { 
@@ -897,95 +895,90 @@ void DataDisplayTopo::computeNormals()
              m_normals[6*i+4] = triangleNormal5;
              m_normals[6*i+5] = triangleNormal6;
         }
-		}
-        else if ((triangleTopo && (int)f_cellData.getValue().size() == triangleTopo->getNbTriangles())
-            || (_extPiperMeshLoaderPtr && selectedElementType==ElementType::TRI_Elem && (int)f_cellData.getValue().size() == _extPiperMeshLoaderPtr->getNbTriangles()) )
-        { 
+	}
+    else if ((triangleTopo && (int)f_cellData.getValue().size() == triangleTopo->getNbTriangles())
+        || (_extPiperMeshLoaderPtr && selectedElementType==ElementType::TRI_Elem && (int)f_cellData.getValue().size() == _extPiperMeshLoaderPtr->getNbTriangles()) )
+    { 
+        if(!_extPiperMeshLoaderPtr)
+            m_normals.resize(triangleTopo->getNbTriangles(),Vec3f(0,0,0));
+        else
+            m_normals.resize(_extPiperMeshLoaderPtr->getNbTriangles(),Vec3f(0,0,0));
+
+        for (int i=0; i<nbTopoElem; ++i)
+		{
+            Triangle t;
             if(!_extPiperMeshLoaderPtr)
-                m_normals.resize(triangleTopo->getNbTriangles(),Vec3f(0,0,0));
+                t = topology->getTriangle(i);
             else
-                m_normals.resize(_extPiperMeshLoaderPtr->getNbTriangles(),Vec3f(0,0,0));
+                t = _extPiperMeshLoaderPtr->getTriangles()[i];
 
-            for (int i=0; i<nbTopoElem; ++i)
-		    {
-                Triangle t;
-                if(!_extPiperMeshLoaderPtr)
-                    t = topology->getTriangle(i);
-                else
-                    t = _extPiperMeshLoaderPtr->getTriangles()[i];
+            Coord edge0 = ((*x)[t[1]]-(*x)[t[0]]);// edge0.normalize();
+            Coord edge1 = ((*x)[t[2]]-(*x)[t[0]]);// edge1.normalize();
+            Vec3f triangleNormal = cross( edge0, edge1 ) ;
+            triangleNormal.normalize();
+            m_normals[i] = triangleNormal;     
+        }
+	}
+    else if ((quadTopo && (int)f_cellData.getValue().size() == quadTopo->getNbQuads())
+        || (_extPiperMeshLoaderPtr && selectedElementType==ElementType::QUAD_Elem && (int)f_cellData.getValue().size() == _extPiperMeshLoaderPtr->getNbQuads()) )
+    { 
+        if(!_extPiperMeshLoaderPtr)
+		    m_normals.resize( quadTopo->getNbQuads(),Vec3f(0,0,0));
+        else
+            m_normals.resize( _extPiperMeshLoaderPtr->getNbQuads(),Vec3f(0,0,0));
 
-                Coord edge0 = ((*x)[t[1]]-(*x)[t[0]]);// edge0.normalize();
-                Coord edge1 = ((*x)[t[2]]-(*x)[t[0]]);// edge1.normalize();
-                Vec3f triangleNormal = cross( edge0, edge1 ) ;
-                triangleNormal.normalize();
-                m_normals[i] = triangleNormal;     
-            }
-		}
-        else if ((quadTopo && (int)f_cellData.getValue().size() == quadTopo->getNbQuads())
-            || (_extPiperMeshLoaderPtr && selectedElementType==ElementType::QUAD_Elem && (int)f_cellData.getValue().size() == _extPiperMeshLoaderPtr->getNbQuads()) )
-        { 
+        for (int i=0; i<nbTopoElem; ++i)
+		{
+            Quad t;
             if(!_extPiperMeshLoaderPtr)
-		        m_normals.resize( quadTopo->getNbQuads(),Vec3f(0,0,0));
+                t = topology->getQuad(i);
             else
-                m_normals.resize( _extPiperMeshLoaderPtr->getNbQuads(),Vec3f(0,0,0));
-
-            for (int i=0; i<nbTopoElem; ++i)
-		    {
-                Quad t;
-                if(!_extPiperMeshLoaderPtr)
-                    t = topology->getQuad(i);
-                else
-                    t = _extPiperMeshLoaderPtr->getQuads()[i];
-                Coord edge0 = ((*x)[t[1]]-(*x)[t[0]]); //edge0.normalize();
-                Coord edge1 = ((*x)[t[2]]-(*x)[t[1]]); //edge1.normalize();
-                Vec3f triangleNormal = cross( edge0, edge1 ) ;
-                triangleNormal.normalize();
-                m_normals[i] = triangleNormal;     
-            }
-		}
-
-	else if(!_extPiperMeshLoaderPtr){
+                t = _extPiperMeshLoaderPtr->getQuads()[i];
+            Coord edge0 = ((*x)[t[1]]-(*x)[t[0]]); //edge0.normalize();
+            Coord edge1 = ((*x)[t[2]]-(*x)[t[1]]); //edge1.normalize();
+            Vec3f triangleNormal = cross( edge0, edge1 ) ;
+            triangleNormal.normalize();
+            m_normals[i] = triangleNormal;     
+        }
+	}
+	else if(!_extPiperMeshLoaderPtr) // computing vertex normals
+    {
 		m_normals.resize(x->size(),Vec3f(0,0,0));
 
-    for (int i=0; i<topology->getNbTriangles(); ++i)
-    {
-        const Triangle &t = topology->getTriangle(i);
-
-        Coord edge0 = ((*x)[t[1]]-(*x)[t[0]]); edge0.normalize();
-        Coord edge1 = ((*x)[t[2]]-(*x)[t[0]]); edge1.normalize();
-        Real triangleSurface = edge0*edge1*0.5;
-        Vec3f triangleNormal = cross( edge0, edge1 ) * triangleSurface;
-
-        for( int i=0 ; i<3 ; ++i )
+        for (int i=0; i<topology->getNbTriangles(); ++i)
         {
-            m_normals[t[i]] += triangleNormal;
-        }
-    }
+            const Triangle &t = topology->getTriangle(i);
 
+            Coord edge0 = ((*x)[t[1]]-(*x)[t[0]]); edge0.normalize();
+            Coord edge1 = ((*x)[t[2]]-(*x)[t[0]]); edge1.normalize();
+            Real triangleSurface = edge0*edge1; // *0.5; - that is not necessary - it is done for each contributing normal and then the result is normalized anyway
+            Vec3f triangleNormal = cross( edge0, edge1 ) * triangleSurface;
+
+            for( int j=0 ; j<3 ; ++j )
+            {
+                m_normals[t[j]] += triangleNormal;
+            }
+        }
 	
-    for (int i=0; i<topology->getNbQuads(); ++i)
-    {
-        const Quad &q = topology->getQuad(i);
-
-        for( int i=0 ; i<4 ; ++i )
+        for (int i=0; i<topology->getNbQuads(); ++i)
         {
-            Coord edge0 = ((*x)[q[(i+1)%3]]-(*x)[q[i]]); edge0.normalize();
-            Coord edge1 = ((*x)[q[(i+2)%3]]-(*x)[q[i]]); edge1.normalize();
-            Real triangleSurface = edge0*edge1*0.5;
-            Vec3f quadNormal = cross( edge0, edge1 ) * triangleSurface;
+            const Quad &q = topology->getQuad(i);
 
-            m_normals[q[i]] += quadNormal;
+            for( int j=0 ; j<4 ; ++j )
+            {
+                Coord edge0 = ((*x)[q[(j+1)%3]]-(*x)[q[j]]); edge0.normalize();
+                Coord edge1 = ((*x)[q[(j+2)%3]]-(*x)[q[j]]); edge1.normalize();
+                Real triangleSurface = edge0*edge1; // *0.5; - that is not necessary - it is done for each contributing normal and then the result is normalized anyway
+                Vec3f quadNormal = cross( edge0, edge1 ) * triangleSurface;
+
+                m_normals[q[j]] += quadNormal;
+            }
         }
-    }
 		
-    // normalization
-    for (size_t i=0; i<x->size(); ++i)
-    {
-        m_normals[i].normalize();
-    }
+        // normalization
+        for (size_t i=0; i<x->size(); ++i)
+            m_normals[i].normalize();
 	}
-
-
 }
 
 void DataDisplayTopo::updateMinMax()

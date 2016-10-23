@@ -1,7 +1,9 @@
 #ifndef TESTHELPER_H
 #define TESTHELPER_H
 
+#pragma warning(push, 0) // disable all warnings from gtest
 #include "gtest/gtest.h"
+#pragma warning(pop)
 
 #include <vector>
 

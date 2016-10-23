@@ -11,11 +11,7 @@
 #	define HBM_EXPORT
 #endif
 
-#include <string>
-#include <map>
-
-
-#include <units/units.h>
+#include "units/units.h"
 
 #include "GenericMetadata.h"
 #include "Landmark.h"
@@ -26,7 +22,6 @@
 #include "ModCoord.h"
 #include "HbmParameter.h"
 #include "Plane.h"
-#include "Contour.h"
 #include "AnthropoMetadata.h"
 #include "contourCL.h"
 #include "Group.h"

@@ -18,6 +18,8 @@ public slots:
     QList<QString> getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray);
     void CreateTargets(QStringList userInputArray);
     void checkIfResultFolderExists(QString folderPath);
+    void extractPredictorsFromRegressionFile(QUrl pathToRegressionFile);
+    QList<QVariant> getPredictorListFromCSV();
 
 signals:
     void testOctaveComputeResultChanged(int result);

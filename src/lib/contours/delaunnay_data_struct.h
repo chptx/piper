@@ -1,6 +1,8 @@
 #ifndef PIPER_delaunnay_data_struct_H
 #define PIPER_delaunnay_data_struct_H
 
+#pragma warning(disable:4251) // this should eventually be removed and dealt with properly through pImpl or other means
+
 //#define CONTOURS_EXPORT __declspec( dllexport )
 
 #ifdef WIN32

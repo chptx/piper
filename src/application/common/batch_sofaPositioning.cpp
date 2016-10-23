@@ -1,11 +1,12 @@
 #include "batch.h"
 
+#pragma warning(push, 0)
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/simulation/Simulation.h>
 #include <sofa/simulation/Node.h>
 #include <sofa/core/objectmodel/GUIEvent.h>
-
 #include <SofaPython/PythonScriptControllerHelper.h>
+#pragma warning(pop)
 #include <SofaPiper/tools.h>
 
 #include "logging.h"

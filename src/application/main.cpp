@@ -9,48 +9,38 @@
 //#endif
 
 #include <cstdio>
+
+#include "version.h"
+
+#pragma warning(push, 0)
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <sofa/helper/logging/MessageDispatcher.h>
-#include <SofaPiper/tools.h>
 #include <sofa/gui/BaseGUI.h>
-
-#include "version.h"
+#pragma warning(pop)
+#include <SofaPiper/tools.h>
+#include "pathHelper.h"
 
 #include <anatomyDB/anatomictreemodel.h>
 
 #include <common/init.h>
 #include <common/batch.h>
-#include <common/logging.h>
-#include <common/Context.h>
 #include <common/helper.h>
-#include <common/QVTKFramebufferObjectItem.h>
-#include <common/VtkDisplay.h>
-#include <common/OctaveProcess.h>
 #include <common/SpinePredictor.h>
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
 #include <module/kriging/Kriging.h>
 #include <module/meshOptimizing/meshOptimizing.h>
-#include <module/iitd/iitd.h>
-#include <module/iitd/FrameDisplay.h>
-#include <module/iitd/EntityDisplay.h>
-#include <module/iitd/LandmarksTable.h>
-//#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
-#include <module/iitd/ContourDisplay.h>
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
-#include "pathHelper.h"
 
 
 #include <QtDebug>
-#include <QString>
-#include <QApplication>
 #include <QCommandLineParser>
 #include <QtQml>
 #include <QQmlApplicationEngine>
@@ -187,10 +177,8 @@ int main(int argc, char *argv[])
 		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
 
 //        qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
-		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
 		qmlRegisterType<piper::contourdeformation::ContourDeformation>("piper.ContourDeformation", 1, 0, "ContourDeformation");
 		qmlRegisterType<piper::metaeditor::MetaEditor>("piper.MetaEditor", 1, 0, "MetaEditor");
-		qmlRegisterType<piper::Webbed::FrameDisplay>("piper.Webbed",1,0,"Webbed");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
         qmlRegisterType<piper::meshoptimizing::MeshOptimizing>("piper.meshOptimizing", 1, 0, "MeshOptimizing");
@@ -200,15 +188,16 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
 		qRegisterMetaType<piper::MetaViewManager*>("MetaViewManager*");
 
-		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
-		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
-		qRegisterMetaType<piper::Web::TableEntityDisplayModel*>("TableEntityDisplayModel*");
-		qmlRegisterType<piper::Contour::ContourDisplay>("piper.Contour",1,0,"Contour");
-		qRegisterMetaType<piper::Contour::ContourDisplay*>("TableContourDisplayModel*");
-        qmlRegisterType<piper::Contour::ContourPointsDisplay>("piper.ContourPoints", 1, 0, "ContourPoints");
-		qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
-		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
-		qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
+        //qmlRegisterType<piper::Webbed::FrameDisplay>("piper.Webbed", 1, 0, "Webbed");
+	//	qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
+	//	qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
+	//	qRegisterMetaType<piper::Web::TableEntityDisplayModel*>("TableEntityDisplayModel*");
+	//	qmlRegisterType<piper::Contour::ContourDisplay>("piper.Contour",1,0,"Contour");
+		//qRegisterMetaType<piper::Contour::ContourDisplay*>("TableContourDisplayModel*");
+       // qmlRegisterType<piper::Contour::ContourPointsDisplay>("piper.ContourPoints", 1, 0, "ContourPoints");
+	//	qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
+//		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
+	//	qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
 
         qRegisterMetaType<piper::OctaveProcess*>();
         qmlRegisterType<piper::SpinePredictor>("piper.predictors", 1,0, "SpinePredictor");

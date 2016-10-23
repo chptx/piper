@@ -4,7 +4,6 @@
 
 #include <QDebug>
 #include <QTimer>
-#include <QFileInfo>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
@@ -19,8 +18,6 @@
 #include <hbm/Helper.h>
 #include <hbm/FEModelVTK.h>
 #include <functional>
-
-
 
 namespace piper {
 
@@ -204,6 +201,22 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
     void Context::logFailed(QString const& message) {
         pInfo() << piper::FAILEDMSG << message;
+    }
+
+    void Context::showUserGuide() {
+        if (QProcess::NotRunning == m_qtAssistantProcess.state()) {
+            // let's start
+            m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
+            m_qtAssistantProcess.setArguments(QStringList() << "-collectionFile" << qtHelpFilePath());
+            m_qtAssistantProcess.start();
+            if (!m_qtAssistantProcess.waitForStarted()) {
+                pWarning() << "The documentation browser cannot be started";
+                return;
+            }
+        }
+        else {
+            // TODO find a way to ask the windowing system to raise the assistant window above other windows
+        }
     }
 
     void Context::newEmptyProject()
@@ -406,7 +419,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::updateMemoryUsage()
     {
-        m_memoryUsage = getMemoryUsage();
+        m_memoryUsage = (unsigned int) getMemoryUsage();
         emit memoryUsageChanged();
     }
 

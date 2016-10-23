@@ -112,8 +112,11 @@ ModuleToolWindow
                     sliderText : "Mean Ratio Threshold: "
                     enabled: myMeshoptimizingMes.qualityStatus
                     onSliderValueModified : 
-                    {
-                        myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
+                    {                     
+                        if (myMeshoptimizingMes)
+                        {
+                            myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
+                        }
                     }
                 } 
                 Button
@@ -212,6 +215,7 @@ ModuleToolWindow
                 myModelValidator.text = "optimized mean ratio"
             else if (optioninverted.checked)
                 myModelValidator.text = "optimized inv. ele."
+            myModelValidator.text = context.getValidHistoryName(myModelValidator.text)
             myModelValidator.open()
         }
     }

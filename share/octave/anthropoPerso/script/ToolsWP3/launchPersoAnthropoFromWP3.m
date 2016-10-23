@@ -2,9 +2,9 @@
 %
 % % Please uncomment the lines below and comment the first line of this
 % %       file if the script is called from the PIPER application
- arg_list = argv();
- inputFile=arg_list{1};
- CodeDir=arg_list{2};
+arg_list = argv();
+inputFile=arg_list{1};
+CodeDir=arg_list{2};
 %
 %
 if nargin>=2
@@ -67,7 +67,7 @@ if isfield(Input,'Predictor')
     requestY=Input.MeasurementOfInterest;
     %
     if ~isfield(Input,'Population')
-        error('Unspecified population for the regression')
+        error('Unspecified population for generating the regression')
     end
     %
     targetBin=cell(Input.Population.NBins,1);
@@ -101,6 +101,11 @@ if isfield(Input,'Predictor')
     if isfield(Input,'RegressionMatFilename')
         RegressionDir=paramPerso('RegressionDir');
         save(strcat(RegressionDir,filesep,Input.RegressionMatFilename),'regression','-mat');
+    end
+    %
+    if isfield(Input,'PopulationMatFilename')
+        RegressionDir=paramPerso('RegressionDir');
+        save(strcat(RegressionDir,filesep,Input.PopulationMatFilename),'regression','-mat');
     end
     %
 elseif isfield(Input,'RegressionMatFilename')
@@ -140,14 +145,19 @@ if isfield(Input,'SampleOutputType')
         %
     elseif strcmp(Input.SampleInputType,'SampledPredictor')
         sampledPredictor=1;
-        if ~isfield(Input,'SampleInputReferencePopulationMatFilename')
+        if (~isfield(Input,'SampleInputReferencePopulationMatFilename'))...
+           && (~isfield(Input,'SamplePopulationMatFilename'))            
             warning('A different reference population is not prescribed (using current regression population)')
             refRegression=regression;
         else
             % recuperate reference population from a previous analysis
             currentRegression=regression;
             RegressionDir=paramPerso('RegressionDir');
-            load(strcat(RegressionDir,filesep,Input.SampleInputReferencePopulationMatFilename),'regression');
+            if isfield(Input,'SamplePopulationMatFilename')
+                load(strcat(RegressionDir,filesep,Input.SamplePopulationMatFilename),'regression');
+            else
+                load(strcat(RegressionDir,filesep,Input.SampleInputReferencePopulationMatFilename),'regression');
+            end
             refRegression=regression;
             regression=currentRegression;
             clear currentRegression
@@ -235,7 +245,6 @@ if isfield(Input,'SampleOutputType')
             %
             NbOutputSamples=str2double(Input.NbOutputSamples);
             %
-            Uheadings=[XNames,Ysheadings];
             referenceFilename=[paramPerso('ANSURdir'),filesep,...
                 'Reference_ansur_withBMI.csv'];
             referenceHeading='Reference Code, ANSUR88';
@@ -244,7 +253,8 @@ if isfield(Input,'SampleOutputType')
                 ones(NbOutputSamples,1)*Xs,0);
             % Predictors and samples regrouped in a single set of
             %     measurements
-            U=[Xs,Ys];
+            U=[ones(NbOutputSamples,1)*Xs,Ys];
+            Uheadings=[XNames,Ysheadings];
             %
             if NbOutputSamples>1
                 for j=1:NbOutputSamples

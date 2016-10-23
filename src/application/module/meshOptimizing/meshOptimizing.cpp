@@ -1328,7 +1328,7 @@ namespace piper {
         }
 
         tableQualityManager::tableQualityManager() : 
-			m_mes(new TableQualityModelMES()), m_surfsmooth(new TableQualityModelSurfSmooth()) {};
+            m_mes(new TableQualityModelMES()), m_surfsmooth(new TableQualityModelSurfSmooth()) {}
 
         tableQualityManager::~tableQualityManager() {
             if (m_mes != nullptr)

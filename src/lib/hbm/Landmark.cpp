@@ -53,33 +53,34 @@ Coord Landmark::position(FEModel const& fem) const
     VCoord allCoord;
     gatherNodesCoord(fem, allCoord);
     switch(type()) {
-    case Type::POINT: {
-        if (allCoord.size()!=1)
-            throw std::runtime_error("Cannot compute position - landmark: "+name());
-        return allCoord[0];
+        case Type::POINT: {
+            if (allCoord.size()!=1)
+                throw std::runtime_error("Cannot compute position - landmark: "+name());
+            return allCoord[0];
+        }
+        case Type::SPHERE: {
+            if (allCoord.size()<4)
+                throw std::runtime_error("Cannot compute position - landmark: "+name());
+            Coord position; double radius;
+            fitSphere(allCoord, position, radius);
+            return position;
+        }
+        case Type::BARYCENTER: {
+            if (allCoord.empty())
+                throw std::runtime_error("Cannot compute position - landmark: "+name());
+            Coord position = allCoord[0];
+            for (unsigned int i=1; i<allCoord.size(); ++i)
+                position += allCoord[i];
+            position /= allCoord.size();
+            return position;
+        }
+        case Type::IITD_WORKAROUND_GOUPNODE: {
+            if (allCoord.empty())
+                throw std::runtime_error("Cannot compute position - landmark: " + name());
+            return allCoord[0];
+        }
     }
-    case Type::SPHERE: {
-        if (allCoord.size()<4)
-            throw std::runtime_error("Cannot compute position - landmark: "+name());
-        Coord position; double radius;
-        fitSphere(allCoord, position, radius);
-        return position;
-    }
-    case Type::BARYCENTER: {
-        if (allCoord.empty())
-            throw std::runtime_error("Cannot compute position - landmark: "+name());
-        Coord position = allCoord[0];
-        for (unsigned int i=1; i<allCoord.size(); ++i)
-            position += allCoord[i];
-        position /= allCoord.size();
-        return position;
-    }
-    case Type::IITD_WORKAROUND_GOUPNODE: {
-        if (allCoord.empty())
-            throw std::runtime_error("Cannot compute position - landmark: " + name());
-        return allCoord[0];
-    }
-    }
+    throw std::runtime_error("Unknown Landmark type");
 }
 
 bool Landmark::getLandmarkTypeString(std::string& iLandmarkType) const{
@@ -97,6 +98,7 @@ bool Landmark::getLandmarkTypeString(std::string& iLandmarkType) const{
             iLandmarkType = "iitd_workaround_groupnode";
             return true; }
     }
+    return false; // if it unkonwn type, return false - not throw an exception as with setLandmarkType?
 }
 
 void Landmark::setLandmarkType(const char* type){

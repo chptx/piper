@@ -2,8 +2,6 @@
 #define MESHDAMAGEDETECTOR_PIPER_H
 
 #include "hbm/FEModel.h"
-#include "vtkPolyData.h"
-#include <boost/container/vector.hpp>
 #include "meshQualityAbstract.h"
 #include "hbm/FEModelVTK.h"
 #include <vtkWindowedSincPolyDataFilter.h>
@@ -128,21 +126,21 @@ namespace piper {
 
 			void reset();
 			// None of these is used - perhaps remove them from the abstract class as pure virtual??
-			void writeQualityResults(std::string const& filename)  { return; };
-            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue)  override { return false; };
-            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) override  { return false; };
-            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) override  { return false; };
-            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) override  { return false; };
-            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, std::vector<double>& metricvalue) override  { return false; };
-            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue)override  { return false; };
-            virtual double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) override   { return false; };
-            virtual double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) override { return false; };
+            void writeQualityResults(std::string const& filename)  { return; }
+            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue)  override { return false; }
+            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) override  { return false; }
+            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) override  { return false; }
+            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) override  { return false; }
+            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, std::vector<double>& metricvalue) override  { return false; }
+            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue)override  { return false; }
+            virtual double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) override   { return false; }
+            virtual double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) override { return false; }
 			/// Finds all 3D elements E for which [(E.metric (compareOperation) threshold) == true]. used by the user functions findmetricbelow/equal/above etc.
             virtual bool findmetrics_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
-				std::function<bool(double, double)> compareOperation)  { return false;	};
+                std::function<bool(double, double)> compareOperation)  { return false;	}
 			/// Finds all 2D elements E for which [(E.metric (compareOperation) threshold) == true]. used by the user functions findmetricbelow/equal/above etc.
             virtual bool findmetrics_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
-				std::function<bool(double, double)> compareOperation) { return false;	};
+                std::function<bool(double, double)> compareOperation) { return false;	}
             
             /// <summary>
             /// Computes the normals of the specified mesh and stores them for future reference. The entityToProcess MUST be set before calling this.
