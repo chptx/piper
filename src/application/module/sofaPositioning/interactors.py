@@ -61,7 +61,7 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         if (activated):
             sceneCommon.scene.root.getObject("odesolver").stabilization="post-stabilization assembly"
         else:
-            sceneCommon.scene.root.getObject("odesolver").stabilization="no stabilization"
+            sceneCommon.scene.root.getObject("odesolver").stabilization="pre-stabilization"
 
     def setAllNodesActivated(self,activated):
         sceneCommon.allNodes.activated = activated
