@@ -38,12 +38,12 @@ unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string
     return value.toUInt();
 }
 
-double ModuleParameter::getFloat(std::string const& moduleName, std::string const& parameterName)
+double ModuleParameter::getDouble(std::string const& moduleName, std::string const& parameterName)
 {
     QVariant value = m_parameter.value(checkKey(moduleName, parameterName));
-    if (!value.canConvert(QMetaType::Float))
-        throw std::runtime_error("ModuleParameter: cannot get parameter as float module: "+moduleName+" parameter: "+parameterName);
-    return value.toFloat();
+    if (!value.canConvert(QMetaType::Double))
+        throw std::runtime_error("ModuleParameter: cannot get parameter as double - module: "+moduleName+" parameter: "+parameterName);
+    return value.toDouble();
 }
 
 void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)

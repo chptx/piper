@@ -88,17 +88,13 @@ namespace piper {
         }
 
 		void ContourDeformation::ui_deformContours(){
-			cout << "ui_deformContours called\n";
+			pInfo() << START << "Contour Deformation starts";
 			deformContours();
 			pskeleton->UpdateContoursListForBR();
-//			refreshDisplay();
-//			DisplaySkeleton();
-			
-
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
-			cout << "ui_perfomDelaunnay called\n";
+			pInfo() << START << "Perform Delaunnay";
 			performDelaunnay();	
  
 			refreshDisplay();
@@ -107,10 +103,7 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
 				m_meta.m_hbm_contours.sort_all();
-
 				//Draw All Contours		
-			
-
 			}
 		}
 
@@ -176,13 +169,11 @@ namespace piper {
 
         bool ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
-
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
-                return(DisplaySkeleton());
+                		return(DisplaySkeleton());
 
 			}
 			else{
-
 				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;
                 HideSkeleton();
 			}
