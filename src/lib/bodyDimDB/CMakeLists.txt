@@ -11,11 +11,9 @@ SET(DATA_DB_FILES
                 Data/gebod_dimdata.xml
                 )
 
-IF(MSVC)
-    ADD_DEFINITIONS(/arch:SSE2)
-else(NOT MSVC)
+IF(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
-ENDIF(MSVC)
+ENDIF(NOT MSVC)
 
 # RPATH for unix, used at install time to set rpath of executable
 if(UNIX)
