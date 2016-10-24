@@ -22,6 +22,12 @@ set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
 set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
 set(PIPER_DATA_PATH "${PIPER_SHARE_DIR}/data/")
 set(PIPER_OCTAVE_SCRIPT_PATH "${PIPER_SHARE_DIR}/octave/")
+# the share folder in build tree
+if(MSVC_IDE)
+    set(PIPER_BUILD_SHARE_DIR "${CMAKE_BINARY_DIR}/bin/share") # hack to have correct relative path from piper executable
+else()
+    set(PIPER_BUILD_SHARE_DIR "${CMAKE_BINARY_DIR}/share")
+endif()
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
@@ -204,10 +210,10 @@ if(DOXYGEN_FOUND)
         add_custom_target(user-manual-qthelp
             COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
             COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
-            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc
+            WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc
             COMMENT "Generating user QtHelp documentation")
         add_dependencies(user-manual-qthelp user-manual)
-        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/share/doc/piper.qhc DESTINATION share/doc)
+        install(FILES ${PIPER_BUILD_SHARE_DIR}/doc/piper.qhc DESTINATION share/doc)
     else()
         message(WARNING "Without QCOLLECTIONGENERATOR the integrated help cannot be generated")
     endif()
