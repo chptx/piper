@@ -38,7 +38,7 @@ unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string
     return value.toUInt();
 }
 
-double ModuleParameter::getFloat(std::string const& moduleName, std::string const& parameterName)
+double ModuleParameter::getDouble(std::string const& moduleName, std::string const& parameterName)
 {
     QVariant value = m_parameter.value(checkKey(moduleName, parameterName));
     if (!value.canConvert(QMetaType::Double))
