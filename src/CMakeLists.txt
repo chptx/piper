@@ -206,7 +206,7 @@ if(DOXYGEN_FOUND)
     find_package(Qt5 COMPONENTS Core)
     find_program(QCOLLECTIONGENERATOR_EXECUTABLE NAMES qcollectiongenerator HINTS "${Qt5_DIR}/../../../bin" DOC "path to qcollectiongenerator, part of the QtHelp tools")
     if (QCOLLECTIONGENERATOR_EXECUTABLE)
-        file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc)
+        file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc)
         add_custom_target(user-manual-qthelp
             COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
             COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
