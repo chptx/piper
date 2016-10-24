@@ -13,6 +13,14 @@
 
 
 #include <mutex>
+#pragma warning(push, 0)
+#include <sofa/simulation/Simulation.h>
+#pragma warning(pop)
+#include "logging.h"
+#include "Project.h"
+#include "VtkDisplay.h"
+#include "MetaViewManager.h"
+#include "OctaveProcess.h"
 
 #include <QObject>
 #include <QList>
@@ -21,17 +29,8 @@
 #include <QTextStream>
 #include <QCoreApplication>
 #include <QFileInfo>
-#include <QProcess>
-
 #include <QFutureWatcher>
 
-#include <sofa/simulation/Simulation.h>
-
-#include "logging.h"
-#include "Project.h"
-#include "VtkDisplay.h"
-#include "MetaViewManager.h"
-#include "OctaveProcess.h"
 
 #define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
 #define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"

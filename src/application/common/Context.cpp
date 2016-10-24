@@ -4,7 +4,6 @@
 
 #include <QDebug>
 #include <QTimer>
-#include <QFileInfo>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
@@ -19,8 +18,6 @@
 #include <hbm/Helper.h>
 #include <hbm/FEModelVTK.h>
 #include <functional>
-
-
 
 namespace piper {
 
@@ -421,7 +418,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::updateMemoryUsage()
     {
-        m_memoryUsage = getMemoryUsage();
+        m_memoryUsage = (unsigned int) getMemoryUsage();
         emit memoryUsageChanged();
     }
 

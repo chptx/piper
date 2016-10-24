@@ -1895,8 +1895,6 @@ std::cout << __LINE__ << std::endl;
 
     void ContourGen::ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br)
 	{
-		double proximal[3], distal[3];
-
 		std::vector<NodePtr> lctrlpts;
 
 		for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){

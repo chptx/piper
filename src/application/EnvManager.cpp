@@ -41,7 +41,9 @@ int TableEnvModel::rowCount(const QModelIndex &parent) const {
 QVariant TableEnvModel::data(const QModelIndex &index, int role) const {
     switch (role) {
         case NameRole: return items[index.row()]->m_name;
-        case ValueRole: return items[index.row()]->m_file;
+        case ValueRole:
+        default:
+            return items[index.row()]->m_file;
     }
 }
 

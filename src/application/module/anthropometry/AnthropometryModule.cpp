@@ -27,6 +27,8 @@ using namespace std;
 
         QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
         {
+            //the output list
+            QList<QVariant> list;
             //The user selected ANSUR Database
             if (dbName == "ANSUR")
             {
@@ -36,8 +38,6 @@ using namespace std;
                 if (!file.open(QIODevice::ReadOnly)) {
                     pInfo() << file.errorString();
                 }
-                //the output list
-                QList<QVariant> list;
                 //Go through the database file
                 while (!file.atEnd()) 
                 {
@@ -52,8 +52,8 @@ using namespace std;
                         list.append(firstOfLine);
                     }
                 }
-                return list;
             }
+            return list;
         }
 
         //Transforms a list of QVariants in a list of QStrings and get rid of the empty elements

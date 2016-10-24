@@ -234,6 +234,8 @@ std::string UnitConverter::getCorrespondingOutputUnit(std::string dbUnit) {
     else if (_unitType == unitType::age){
         return outputAgeUnit;
     }
+
+    return "undefined";
 }
 
 void UnitConverter::evaluateDbUnit(std::string dbUnit){
@@ -398,7 +400,7 @@ double UnitConverter::convertWithOutputUnit(std::string dbUnit, double data, boo
 			return data * outputConversionAgeUnit / dbConversionAgeUnit;
 	}
 
-
+    return data; // if unit type is not defined, make no conversions
 }
 
 /*

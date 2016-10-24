@@ -23,15 +23,15 @@
 * Contact information: contact@sofa-framework.org                             *
 ******************************************************************************/
 
+#include "tools.h"
 #include "PiperMeshLoader.h"
-
-#include <sofa/core/ObjectFactory.h>
-#include <sofa/core/topology/Topology.h>
 #include <hbm/HumanBodyModel.h>
 #include <hbm/FEModel.h>
 #include <hbm/EnvironmentModels.h>
 
-#include "tools.h"
+#pragma warning(push, 0)
+#include <sofa/core/ObjectFactory.h>
+#pragma warning(pop)
 
 namespace sofa
 {
@@ -365,7 +365,7 @@ bool PiperMeshLoader::load()
         }
         else  {
             m_piperIdToIndex = _extPiperMeshLoaderPtr->getPiperIdToIndex(); //m_piperIdToIndex2.beginEdit();
-            m_lastNodeIndex = m_piperIdToIndex->size(); //TODOThomas : reverifier que c'est bien ca ce qu'il faut faire ?
+            m_lastNodeIndex = (unsigned int) m_piperIdToIndex->size(); //TODOThomas : reverifier que c'est bien ca ce qu'il faut faire ?
         }
 
         if (d_entityName.isSet())

@@ -177,7 +177,7 @@ namespace piper {
         template<class T>
         std::string History<T>::makeAvailableHistoryName(std::string trame) {
             // find history name that starts with trame
-            unsigned int appendNumber = 0;
+            int appendNumber = 0;
             while (true) // for overflow protection
             {
                 for (auto const& hist : m_orderhistory) {

@@ -6,18 +6,6 @@
 #include <iostream>
 #include <iomanip> 
 #include <limits>
-#include <Eigen/Dense>
-#include <Eigen/Sparse>
-#include <memory>
-
-//#include "timer.h"
-//#include <tclap/CmdLine.h>
-//#include "offIO.h"
-
-
-#include <Eigen/Dense>
-#include <Eigen/Sparse>
-#include <memory>
 
 #ifdef _OPENMP
 #include "omp.h"

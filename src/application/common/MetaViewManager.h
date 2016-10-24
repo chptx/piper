@@ -13,8 +13,6 @@
 
 #include "VtkDisplay.h"
 
-#include <boost/container/map.hpp>
-
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>

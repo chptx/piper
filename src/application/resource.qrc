@@ -33,11 +33,6 @@
         <file>icon/module_smoothing_clicked.png</file>
         <file>qml/ImportFEModelDialog.qml</file>
         <file>qml/ImportGeomModelDialog.qml</file>
-        <file>module/iitd/iitd.qml</file>
-        <file>module/iitd/ToolsTab.qml</file>
-        <file>module/iitd/DisplayTab.qml</file>
-        <file>module/iitd/ContoursTab.qml</file>
-        <file>module/iitd/ReposTab.qml</file>
         <file>qml/FormatRulesChooser.qml</file>
         <file>qml/ImportEnvModelDialog.qml</file>
         <file>qml/LengthUnitChooser.qml</file>
@@ -45,8 +40,6 @@
         <file>icon/list-remove.png</file>
         <file>qml/ModuleParameter.qml</file>
         <file>module/sofaPositioning/sofaPositioningFEM.qml</file>
-        <file>module/iitd/PersonalizeTab.qml</file>
-        <file>module/iitd/LandmarksTab.qml</file>
         <file>icon/module_iitd.png</file>
         <file>icon/module_check_clicked.png</file>
         <file>icon/module_display_clicked.png</file>

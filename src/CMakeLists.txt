@@ -16,8 +16,18 @@ if(CMAKE_BUILD_TYPE MATCHES "Debug")
     add_definitions(-DDEBUG)
 endif()
 
+# just a shortcut
 set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
+# the share folder in source tree
 set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
+set(PIPER_DATA_PATH "${PIPER_SHARE_DIR}/data/")
+set(PIPER_OCTAVE_SCRIPT_PATH "${PIPER_SHARE_DIR}/octave/")
+# the share folder in build tree
+if(MSVC_IDE)
+    set(PIPER_BUILD_SHARE_DIR "${CMAKE_BINARY_DIR}/bin/share") # hack to have correct relative path from piper executable
+else()
+    set(PIPER_BUILD_SHARE_DIR "${CMAKE_BINARY_DIR}/share")
+endif()
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
@@ -105,9 +115,6 @@ add_subdirectory(extlibs/tet)
 include_directories(extlibs/eigen-3.2.3)
 include_directories(extlibs/glm)
 include_directories(extlibs)
-
-set(PIPER_DATA_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/data/")
-set(PIPER_OCTAVE_SCRIPT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/octave/")
 
 # piper libraries
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
@@ -203,16 +210,20 @@ if(DOXYGEN_FOUND)
         add_custom_target(user-manual-qthelp
             COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
             COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
-            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc
+            WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc
             COMMENT "Generating user QtHelp documentation")
         add_dependencies(user-manual-qthelp user-manual)
-        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/share/doc/piper.qhc DESTINATION share/doc)
+        install(FILES ${PIPER_BUILD_SHARE_DIR}/doc/piper.qhc DESTINATION share/doc)
+    else()
+        message(WARNING "Without QCOLLECTIONGENERATOR the integrated help cannot be generated")
     endif()
 
     find_program(QASSISTANT_EXECUTABLE NAMES assistant HINTS "${Qt5_DIR}/../../../bin" DOC "path to assistant, part of the QtHelp tools")
     if (QASSISTANT_EXECUTABLE)
         file(COPY ${QASSISTANT_EXECUTABLE} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
         install(FILES ${QASSISTANT_EXECUTABLE} DESTINATION bin)
+    else()
+        message(WARNING "Without QASSISTANT the integrated help cannot be browsed")
     endif()
 
 # upload targets (usefull en jenkins slaves)
@@ -227,31 +238,5 @@ if(DOXYGEN_FOUND)
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")
 endif() 
-
-# IF(WIN32)
-    # set (PATH_WINDOWS $ENV{PATH})
-    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
-    # STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
-    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
-	# set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(CONFIGURATION)/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS}" CACHE STRING "PathWindows" FORCE) #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
-    # MESSAGE("PATH_WINDOWS " ${PATH_WINDOWS})
-# ENDIF(WIN32)
-
-
-
-# IF(MSVC_IDE)
-    # SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PATH_WINDOWS}/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;
-        # QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        # QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        # QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms/
-        # QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-        # SOFA_ROOT=${SOFA_ROOT}
-        # PYTHONPATH=${PYTHON_DIR}/
-        # PYTHONHOME=${PYTHON_DIR}/
-        # PYTHONUSERBASE=${PYTHON_DIR}/" CACHE STRING "userfile_environment" FORCE)
-    
-    # SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}"  CACHE STRING "userfile_working" FORCE)
-# ENDIF(MSVC_IDE)
-
 
 

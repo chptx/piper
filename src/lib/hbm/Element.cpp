@@ -305,8 +305,8 @@ namespace piper {
                     list_e2D_open.insert(add_e2D.begin(), add_e2D.end());
                 }
             }
-            numberClosePositiveSurface = surface_pos.size();
-            numberCloseNegativeSurface = surface_neg.size();
+            numberClosePositiveSurface = (int)surface_pos.size();
+            numberCloseNegativeSurface = (int)surface_neg.size();
             //std::cout << numberClosePositiveSurface << " - " << numberCloseNegativeSurface << std::endl;
                 //if only surface negative
             if (surface_pos.size() == 0 && surface_neg.size() > 0) {

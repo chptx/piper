@@ -7,6 +7,7 @@ if(MSVC)
     endif()
 endif()
 
+
 SET(HEADER_FILES krigingdeformation.h 
 		KrigingPiperInterface.h
 		CtrlPtLoader.h)
@@ -14,13 +15,11 @@ SET(HEADER_FILES krigingdeformation.h
 SET(SOURCE_FILES krigingdeformation.cpp 
 		KrigingPiperInterface.cpp
 		CtrlPtLoader.cpp)
-
-IF(MSVC)
-    ADD_DEFINITIONS(/arch:SSE2)
-else(NOT MSVC)
+        
+IF(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2 -fPIC")
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
-ENDIF(MSVC)
+ENDIF(NOT MSVC)
 
 find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})

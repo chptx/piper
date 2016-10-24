@@ -412,7 +412,6 @@ namespace piper {
 			//std::cout << "\n getJoint called for " + name;
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			ContourCLbr* br = m_meta.ctrl_line.root;
-			ContourCLj* joint;
 			stack<ContourCLbr*> bodyRegions;
 			bodyRegions.push(br);
 			while (!bodyRegions.empty()){
@@ -1707,7 +1706,6 @@ namespace piper {
 //			MAPPING_REPOSITIONING = true;
 
 			pInfo() << INFO << "Angle : " << reposAngle << endl;
-			enum  RepositioningType { flexion, abduction, twisting, lateral} reptype;
 			switch (reposFunc){
 
 				// Knee 
