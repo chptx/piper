@@ -111,26 +111,36 @@ namespace piper {
     }
 
  
-    void ContourGen::ComputeSkeleton()
+    bool ContourGen::ComputeSkeleton()
 	{
+        bool status = true;
 
-        //Parse the control
+        //Parse the control line xml
         if(m_meta.ctrl_line.root == nullptr)
         {
-			std::cout << "parsing starts" << std::endl;
-            bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
+            pInfo() << INFO << "ContourCL Parsing starts";
+            //TODO: remove this when file menu is implemented.
+            status = parsecontcl.readContourCLxml(m_fem, m_meta);
             pInfo() << INFO << "Parsing status "  << status;
         }
-
-        //parser.parseHbmSkeleton(m_fem, m_meta);
         
-        //Populate the VTK DS from the intitalized hierarchy
-		std::cout << "populate vtk constructs" << std::endl;
+        if(status == true)
+        {
+            //Populate the VTK DS from the intitalized hierarchy
+            pDebug() << "Populate VTK constructs for contourCL";
 
-        PopulateVTKConstructs(m_fem,m_meta);
-        
-        //Refresh the display
-        Context::instance().display().Refresh();
+            PopulateVTKConstructs(m_fem,m_meta);
+
+            //Refresh the display
+            Context::instance().display().Refresh();
+        }
+        else
+        {
+             pCritical() << " Parsing Error or File not prseent";
+        }
+
+        return status;
+
 	}
 
 

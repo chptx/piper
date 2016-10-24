@@ -24,10 +24,10 @@ namespace piper {
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
 				Q_INVOKABLE QString getSeletedContourCLElement();
-                Q_INVOKABLE void ui_skeletonDisplay(int visible);
+                Q_INVOKABLE bool ui_skeletonDisplay(int visible);
                 Q_INVOKABLE void ui_contourDisplay(int visible);
 
-                void DisplaySkeleton();
+                bool DisplaySkeleton();
                 void HideSkeleton();
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer

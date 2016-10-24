@@ -167,10 +167,11 @@ namespace piper {
 			pInfo() << INFO << QStringLiteral("Personalization complete !") << endl;
 		}
 
-		void ContourDeformation::ui_skeletonDisplay(int visible){
+        bool ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
-				DisplaySkeleton();
+                		return(DisplaySkeleton());
+
 			}
 			else{
 				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;
@@ -3886,16 +3887,13 @@ namespace piper {
 
 
 ///Parse and Display vtk based skeleton
-        void ContourDeformation::DisplaySkeleton()
+        bool ContourDeformation::DisplaySkeleton()
         {
+            bool ret_status = false;
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
-			if (main_repo.is_file_exist("ContourCl.xml")){
-				pskeleton->ComputeSkeleton();
-			}
-			else{
-				std::cout << "file does not exist" << std::endl;
-			}
+            ret_status = pskeleton->ComputeSkeleton();
+            return ret_status;
         }
 
 ///Hide vtk based skeleton
