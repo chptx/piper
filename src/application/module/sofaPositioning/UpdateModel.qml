@@ -40,7 +40,7 @@ GroupBox {
             sofaScene.sendGUIEvent("","exportEntities","");
             context.updateModelVTKRepresentation();
             context.modelUpdated();
-            context.logInfo("Model nodes"+context.currentModel+" updated");
+            context.logInfo("Model nodes updated in \""+context.currentModel+"\"");
         }
     }
 }
