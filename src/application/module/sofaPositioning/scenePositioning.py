@@ -10,7 +10,9 @@ import Anatomy.sml.rigidAffine
 import Anatomy.Constraint
 import Flexible.API
 import Compliant.StructuralAPI
+import Compliant.sml
 import ContactMapping.StructuralAPI
+import ContactMapping.sml
 
 import piper.app
 import piper.hbm
@@ -19,6 +21,10 @@ import piper.sofa
 import sceneCommon
 
 Compliant.StructuralAPI.geometric_stiffness = 2
+Compliant.sml.printLog = False
+ContactMapping.sml.printLog = False
+Anatomy.sml.rigidAffine.printLog = False
+
 
 def createSceneAndController(rootNode):
     piper.app.logDebug("Loading simulation...")
