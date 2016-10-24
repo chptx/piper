@@ -178,7 +178,7 @@ if(DOXYGEN_FOUND)
     if(PDFLATEX_COMPILER)
         add_custom_target(user-guide-pdf
             COMMAND make pdf
-            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
+            WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc/latex
             COMMENT "Generating user manual pdf with LaTeX")
         add_dependencies(user-guide-pdf user-guide)
 #        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc/piper)
