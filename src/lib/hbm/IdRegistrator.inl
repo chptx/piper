@@ -58,7 +58,25 @@ namespace piper {
 		}
 
 
-		template <typename T, typename TT>
+        template <typename T, typename TT>
+        void IdRegistrator<T, TT>::getId_FE(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const {
+            key.clear();
+            key.resize(idpiper.size());
+            id.clear();
+            id.resize(idpiper.size());
+            for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
+                for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
+                    auto itsearch = std::find(idpiper.begin(), idpiper.end(), itv->second);
+                    if (itsearch != idpiper.end()) {
+                        size_t idx = itsearch - idpiper.begin();
+                        key[idx] = it->first;
+                        id[idx] = itv->second;
+                    }
+                }
+            }
+        }
+        
+        template <typename T, typename TT>
 		VId IdRegistrator<T,TT>::getIdfromIdFormat(const std::string& key) {
 			std::vector<Id> vid;
 			typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
