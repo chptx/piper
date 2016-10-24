@@ -53,7 +53,7 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         self.autoStopNbIteration = 0
         self.autoStopLastNbIteration = 0
         self.autoStopNbIterationMax = piper.sofa.project().moduleParameter().getUInt("PhysPosi","autoStopNbIterationMax")
-        self.setAutoStopMaxCartesianVelocity(piper.sofa.project().moduleParameter().getFloat("PhysPosi","autoStopVelocity"))
+        self.setAutoStopMaxCartesianVelocity(piper.sofa.project().moduleParameter().getDouble("PhysPosi","autoStopVelocity"))
 
     def onEndAnimationStep(self,dt):
         if not self.autoStop:

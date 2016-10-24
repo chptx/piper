@@ -37,9 +37,7 @@ endif()
 
 install(FILES ${HEADER_FILES} DESTINATION include/piper/tetgen)
 
-IF(MSVC)
-    ADD_DEFINITIONS(/arch:SSE2)
-else(NOT MSVC)
+IF(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
-ENDIF(MSVC)
+ENDIF(NOT MSVC)
 

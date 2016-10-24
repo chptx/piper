@@ -157,11 +157,9 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     endif()
 endif()
 
-if(MSVC)
-    add_definitions(/arch:SSE2)
-else()
+if(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
-endif()
+endif(NOT MSVC)
 
 add_subdirectory(test)
 
