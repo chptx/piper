@@ -11731,8 +11731,6 @@ namespace piper {
 
 		void MainRepositioning::CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent){
 
-			std::ofstream logger("entty_list.txt");
-
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID;
 			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
 			meta_ent.entity("Axis").getEntityNodesIds(fem,	c2ID);
@@ -11822,23 +11820,14 @@ namespace piper {
 			fracAngle.push_back(0.12);
 			fracAngle.push_back(0.17);
 
-			logger << "size " << c1ID.size() << std::endl;
-			logger << "size " << c2ID.size() << std::endl;
-			logger << "size " << c3ID.size() << std::endl;
-			logger << "size " << c4ID.size() << std::endl;
-			logger << "size " << c5ID.size() << std::endl;
-			logger << "size " << c6ID.size() << std::endl;
-			logger << "size " << c7ID.size() << std::endl;
 
 
-			std::cout << "a";
 			//setting the y coordinate as zero
 			for (int i = 0; i < cstore->size(); i++)
 			{
 				double y = 0;
 				cstore->at(i)->setCoord(cstore->at(i)->getCoordX(), y, cstore->at(i)->getCoordZ());
 			}
-			std::cout << "b";
 
 			// disfrac was just used for testing purposes
 			double disfrac = 0;
@@ -11849,7 +11838,6 @@ namespace piper {
 			}
 			// rel_rot is fraction of angle to be distributed to different rotation
 			double rel_rotation = angle / disfrac;
-			std::cout << "c";
 
 			// rotation of bones
             for (int i = cstore->size() - 1; i>0; i--)
@@ -11862,7 +11850,6 @@ namespace piper {
 					}
 				}
 			}
-			std::cout << "d";
 
 		}
 
