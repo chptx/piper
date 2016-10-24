@@ -16,8 +16,12 @@ if(CMAKE_BUILD_TYPE MATCHES "Debug")
     add_definitions(-DDEBUG)
 endif()
 
+# just a shortcut
 set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
+# the share folder in source tree
 set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
+set(PIPER_DATA_PATH "${PIPER_SHARE_DIR}/data/")
+set(PIPER_OCTAVE_SCRIPT_PATH "${PIPER_SHARE_DIR}/octave/")
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
@@ -105,9 +109,6 @@ add_subdirectory(extlibs/tet)
 include_directories(extlibs/eigen-3.2.3)
 include_directories(extlibs/glm)
 include_directories(extlibs)
-
-set(PIPER_DATA_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/data/")
-set(PIPER_OCTAVE_SCRIPT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/octave/")
 
 # piper libraries
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
