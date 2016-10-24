@@ -1695,7 +1695,7 @@ namespace piper {
 
 				// Knee 
 			case 1:{
-				pInfo() << INFO << " Knee ";
+				pInfo() << INFO << " Knee main jo bhi ho";
 				// Flexion
 				pInfo() << "Flexion";
 				switch (reposSide){
