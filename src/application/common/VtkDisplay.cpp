@@ -151,6 +151,31 @@ namespace piper {
             rw->Render();
     }
 
+    void VtkDisplay::ResetCamera()
+    {
+        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        {
+            rw->GetDefaultRenderer()->ResetCamera();
+            rw->Render();
+        }
+    }
+
+    void VtkDisplay::SetUseParallelProjection(const QVariant &value)
+    {
+        this->useParallelProjection = value.toBool();
+        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        {
+            rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection);
+            rw->Render();
+        }
+        emit useParallelProjectionChanged();
+    }
+
+    bool VtkDisplay::GetUseParallelProjection()
+    {
+        return this->useParallelProjection;
+    }
+
     void VtkDisplay::RemoveActor(std::string const& name)
     {
         if (actors.find(name) != actors.end()) // if there is such object
@@ -389,6 +414,7 @@ namespace piper {
             renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
             renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
 			isInitialized = true;
+            emit useParallelProjectionChanged();
 		}
 	}
 
@@ -609,13 +635,6 @@ namespace piper {
             rw->hasTransparentObjects = true;
     }
 
-	/// <summary>
-	/// Set the width of a line,contour,frames 
-	/// Note that the default VTK width is 1.0
-	/// </summary>
-	/// <param name="name">The name of the actor. If not found in this VtkDisplay, nothing will happen.</param>
-	/// <param name="width"> Width in float,expressed in screen units. The default is 1.0
-	/// </param>
 	void VtkDisplay::SetObjectWidth(std::string name, float width)
 	{
 		if (actors.find(name) != actors.end()) // if there is such object
@@ -623,6 +642,14 @@ namespace piper {
 			actors[name]->GetProperty()->SetLineWidth(width);
 		}
 	}
+        
+    void VtkDisplay::SetRenderEdges(bool renderEdges)
+    {
+        for (auto actor : actors)
+            actor.second->GetProperty()->SetEdgeVisibility(renderEdges);
+        Render();
+    }
+
 
     void VtkDisplay::SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append, bool forceSelect)
     {
@@ -1673,7 +1700,6 @@ namespace piper {
     QString VtkDisplay::SetPickingType(int type)
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
-        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection); // reset the projection type - might have been changed  by some picking modes
         ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
         switch (type){
         case 0:
@@ -1691,10 +1717,13 @@ namespace piper {
         case 6:
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false, false));
         case 7:
-            rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
+            if (!useParallelProjection)
+                SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, true));
         case 8:
             rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
+            if (!useParallelProjection)
+                SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));
         case -1:
         default:
