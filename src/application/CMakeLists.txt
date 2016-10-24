@@ -271,6 +271,9 @@ if(WIN32)
             set (PATH_WINDOWS $ENV{PATH})
             STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
             set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${SOFA_ROOT}/bin/;${OCTAVE_ROOT_DIR}/bin/;${PATH_WINDOWS};") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+            if (QASSISTANT_EXECUTABLE)
+                file(COPY ${QASSISTANT_EXECUTABLE} DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/")
+            endif (QASSISTANT_EXECUTABLE)
         endforeach()
         SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;
             QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/

@@ -11830,34 +11830,39 @@ namespace piper {
 			logger << "size " << c6ID.size() << std::endl;
 			logger << "size " << c7ID.size() << std::endl;
 
+
+			std::cout << "a";
 			//setting the y coordinate as zero
 			for (int i = 0; i < cstore->size(); i++)
 			{
 				double y = 0;
 				cstore->at(i)->setCoord(cstore->at(i)->getCoordX(), y, cstore->at(i)->getCoordZ());
 			}
+			std::cout << "b";
 
 			// disfrac was just used for testing purposes
 			double disfrac = 0;
 
-            for (size_t i = 0; i<fracAngle.size(); i++)
+            for (int i = 0; i<fracAngle.size(); i++)
 			{
 				disfrac += fracAngle[i];
 			}
 			// rel_rot is fraction of angle to be distributed to different rotation
 			double rel_rotation = angle / disfrac;
+			std::cout << "c";
 
 			// rotation of bones
-            for (size_t i = cstore->size() - 1; i>0; i--)
+            for (int i = cstore->size() - 1; i>0; i--)
 			{
-                for (size_t j = i - 1; j >= 0; j--)
+                for (int j = i - 1; j >= 0; j--)
 				{
-                    for (size_t k = 0; k<all_nodes->at(j).size(); k++)
+                    for (int k = 0; k<all_nodes->at(j).size(); k++)
 					{
 						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i], vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0))); // comment here
 					}
 				}
 			}
+			std::cout << "d";
 
 		}
 
