@@ -111,7 +111,7 @@ namespace piper {
     }
 
  
-    void ContourGen::ComputeSkeleton()
+    bool ContourGen::ComputeSkeleton()
 	{
         bool status = true;
 
@@ -138,6 +138,8 @@ namespace piper {
         {
              pCritical() << " Parsing Error or File not prseent";
         }
+
+        return status;
 
 	}
 

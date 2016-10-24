@@ -93,7 +93,6 @@ namespace piper {
 			pskeleton->UpdateContoursListForBR();
 //			refreshDisplay();
 //			DisplaySkeleton();
-			std::cout << __FUNCTION__  << "  " << __LINE__ << std::endl;
 			
 
 		}
@@ -175,15 +174,11 @@ namespace piper {
 			pInfo() << INFO << QStringLiteral("Personalization complete !") << endl;
 		}
 
-		void ContourDeformation::ui_skeletonDisplay(int visible){
+        bool ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
-				pInfo() << "before skeleton: " << fem1.getNbNode() << endl;
+
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
-
-				DisplaySkeleton();
-				pInfo() << "after skeleton: " << fem1.getNbNode() << endl;
-
-
+                return(DisplaySkeleton());
 
 			}
 			else{
@@ -3901,11 +3896,13 @@ namespace piper {
 
 
 ///Parse and Display vtk based skeleton
-        void ContourDeformation::DisplaySkeleton()
+        bool ContourDeformation::DisplaySkeleton()
         {
+            bool ret_status = false;
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
-			pskeleton->ComputeSkeleton();
+            ret_status = pskeleton->ComputeSkeleton();
+            return ret_status;
         }
 
 ///Hide vtk based skeleton

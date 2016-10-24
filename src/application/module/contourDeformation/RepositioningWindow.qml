@@ -86,13 +86,15 @@ ModuleToolWindow {
                                         onClicked: {
                                              if(checked == true){
                                                  root.contoursLoaded = false
-                                                 listView.enabled = true
-                                                 useTargets.enabled = true
-                                                 myContourDeformation.ui_skeletonDisplay(1);
-                                                 fullModelOpacity.value = 0.2
-                                                 typeBox.enabled = true
-                                                 myContourDeformation.ui_setReposAngle(0.0);
-                                                 angle.value = 0.0
+                                                 if(myContourDeformation.ui_skeletonDisplay(1))
+                                                 {
+                                                    listView.enabled = true
+                                                    useTargets.enabled = true
+                                                    fullModelOpacity.value = 0.2
+                                                    typeBox.enabled = true
+                                                    myContourDeformation.ui_setReposAngle(0.0);
+                                                    angle.value = 0.0
+                                                 }
                                              }else{
                                                  myContourDeformation.ui_skeletonDisplay(0);
                                                  fullModelOpacity.value = 1
