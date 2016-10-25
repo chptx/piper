@@ -143,7 +143,6 @@ ModuleToolWindow {
         }
 
         function setDefaultVertebraSelection() {
-            console.log("setDefaultVertebraSelection",vertebraList.count)
             vertebraTableView.selection.clear();
             vertebraTableView.selection.select(0);
             vertebraTableView.selection.select(13);
