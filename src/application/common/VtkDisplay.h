@@ -93,6 +93,7 @@ namespace piper {
 		Q_OBJECT
         Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
         Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
+        Q_PROPERTY(bool useParallelProjection READ GetUseParallelProjection WRITE SetUseParallelProjection NOTIFY useParallelProjectionChanged)
 
 	public:
 		VtkDisplay();	
@@ -279,7 +280,20 @@ namespace piper {
         /// <param name="value">The value between 0 and 1 - 0 = transparent, 1 = solid.</param>
         void SetDisplayModeOpacity(DISPLAY_MODE mode, float value) { SetDisplayModeOpacity((unsigned int)mode, value); }
 
+        /// <summary>
+        /// Set the width of a line,contour,frames 
+        /// Note that the default VTK width is 1.0
+        /// </summary>
+        /// <param name="name">The name of the actor. If not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="width"> Width in float,expressed in screen units. The default is 1.0
+        /// </param>
         void SetObjectWidth(std::string name, float width);
+
+        /// <summary>
+        /// Toggles rendering of element edges of all actors.
+        /// </summary>
+        /// <param name="renderEdges">If set to <c>true</c>, edges will be rendered.</param>
+        Q_INVOKABLE void SetRenderEdges(bool renderEdges);
         
         /// <summary>
         /// Marks the specified actor as selected. Then re-renders the display so that the actor is properly highlighted.
@@ -749,6 +763,11 @@ namespace piper {
         /// you need to call <c>Refresh</c> instead.
         /// </summary>
         void Render();
+                
+        /// <summary>
+        /// Resets the camera of the display - whole scene becomes visible, focus point gets reset to (0,0,0).
+        /// </summary>
+        Q_INVOKABLE void ResetCamera();
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
@@ -795,6 +814,14 @@ namespace piper {
         bool optionVisualizeBoxes() const;
 
         void setOptionVisualizeBoxes(const QVariant &value);
+
+        bool GetUseParallelProjection();
+
+        /// <summary>
+        /// Toggles perspective and parallel projection of camera.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, parallel projection will be used.</param>
+        void SetUseParallelProjection(const QVariant &value);
         
         /// <summary>
         /// Blocks all rendering by the current RenderWindow and registers the UnblockRendering to be called
@@ -813,6 +840,7 @@ namespace piper {
 	signals:
         void frameBufferChanged();
         void optionVisualizeBoxesChanged();
+        void useParallelProjectionChanged();
         void actorSelectDeselect();
         void displayModeChanged();
 	

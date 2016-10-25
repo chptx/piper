@@ -231,6 +231,12 @@ ModuleLayout
             }
 
         }
+        DispSettingsGroupBox
+        {
+            anchors.bottom: parent.bottom
+            anchors.margins : itemMargin
+            Layout.fillWidth : true
+        }
         Item {Layout.fillHeight: true}
     }
 }

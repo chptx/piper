@@ -93,6 +93,13 @@ ModuleLayout
             anchors.left: parent.left
             anchors.right: parent.right
         }
+
+        DispSettingsGroupBox
+        {
+            anchors.bottom: parent.bottom
+            anchors.margins : itemMargin
+            Layout.fillWidth : true
+        }
         Listmodeldimensiontype {
             id: mylistetype
         }

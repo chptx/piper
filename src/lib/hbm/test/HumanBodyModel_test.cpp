@@ -408,3 +408,20 @@ TEST(EntityEnvelop, HumanBodyModel_test) {
     vol_env3 = Element2D::computeVolume(elem_entity_3, hbm.fem());
     EXPECT_NEAR(vol_env3, 8.0, 1e-4);
 }
+
+TEST(EntityEnvelop, getInfoId_NodeEntity) {
+    HumanBodyModel hbm;
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
+
+    Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
+    VId vid;
+    entity.getEntityNodesIds(hbm.fem(), vid);
+
+    std::vector<std::string> key;
+    std::vector<IdKey> id;
+    hbm.fem().getInfoId<Node>(vid, key, id);
+    int check=0;
+    for (auto const& cur : id)
+        check += cur.id;
+    EXPECT_TRUE(check == 350);
+}

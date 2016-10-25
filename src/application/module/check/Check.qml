@@ -104,7 +104,12 @@ ModuleLayout
                 text:"Compute \&Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
-            }  
+            }
+            DispSettingsGroupBox
+            {
+                anchors.bottom: parent.bottom
+                Layout.fillWidth : true
+            }
         }
     }
      

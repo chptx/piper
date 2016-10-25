@@ -6,6 +6,11 @@ namespace piper {
 
 ModuleParameter::ModuleParameter()
 {
+    setDefault();
+}
+
+void ModuleParameter::setDefault()
+{
     // Physics Positioning common parameter
     init("PhysPosi","boneCollision", false);
     init("PhysPosi","autoStopNbIterationMax", (unsigned int)50);

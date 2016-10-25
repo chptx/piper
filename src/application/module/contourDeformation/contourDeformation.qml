@@ -70,6 +70,11 @@ ModuleLayout
         ContourCLWindow{
             id:contourCLWindow
         }
-
+        DispSettingsGroupBox
+        {
+            anchors.bottom: parent.bottom
+            anchors.margins : itemMargin
+            Layout.fillWidth : true
+        }
     }
 }

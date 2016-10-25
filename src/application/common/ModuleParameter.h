@@ -36,6 +36,9 @@ public:
      */
     ModuleParameter();
 
+    /// set parameters default values
+    void setDefault();
+
     ModuleParameterType const& parameter() const { return m_parameter; }
     ModuleParameterType & parameter() { return m_parameter; }
 

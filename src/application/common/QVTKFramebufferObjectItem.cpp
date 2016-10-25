@@ -11,6 +11,7 @@
 #include <vtkSmartPointer.h>
 #include <vtkRendererCollection.h>
 #include <vtkCamera.h>
+#include <vtkProperty.h>
 
 #include <qglfunctions.h>
 
@@ -128,7 +129,7 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
 {
     if (!blockRendering)
     {
-        if (!blockScenePicker && !scenePickerUpToDate) // if we want scene picking and the picker is not up to date, do a scenePicker render pass
+        if (!blockScenePicker && !scenePickerUpToDate && pickingRenderer->GetActors()->GetNumberOfItems() > 0) // if we want scene picking and the picker is not up to date, do a scenePicker render pass
         {
             pickerRenderPass = true;
             // switch active renderer
@@ -136,6 +137,19 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
             defaultRenderer->EraseOff();
             pickingRenderer->DrawOn();
             pickingRenderer->EraseOn();
+            // if edge rendering is on, we have to disable it as it creates artifacts in nodes picking when exactly the edge is clicked
+            // note - this assumes that if it is turned on, it is turned on for all actors. If the would API enables selective on/off of edge visibility,
+            // we would have to create a mask for each actor and turn it on/off selectively
+            bool renderEdgesOn = false;
+            vtkActorCollection *actors = pickingRenderer->GetActors();
+            if (actors->GetLastItem()->GetProperty()->GetEdgeVisibility())
+            {
+                renderEdgesOn = true;
+                actors->InitTraversal();
+                vtkActor *actor;
+                while ((actor = actors->GetNextActor()) != NULL)
+                    actor->GetProperty()->SetEdgeVisibility(false);
+            }
 
             scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
             scenePicker->CaptureBuffers();
@@ -146,6 +160,13 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
             pickingRenderer->DrawOff();
             pickingRenderer->EraseOff();
             pickerRenderPass = false;
+            if (renderEdgesOn) // set back edge rendering if it was disabled
+            {
+                actors->InitTraversal();
+                vtkActor *actor;
+                while ((actor = actors->GetNextActor()) != NULL)
+                    actor->GetProperty()->SetEdgeVisibility(true);
+            }
         }
         vtkOpenGLRenderWindow::Render();
     }
