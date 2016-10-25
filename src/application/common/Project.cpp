@@ -32,6 +32,7 @@ void Project::clear()
     m_env.clear();
     m_target.clear();
     m_bodysectionpersonalizer.clear();
+    m_moduleParameter.setDefault();
 }
 
 void Project::read(std::string const& projectFile)
