@@ -143,8 +143,8 @@ if(DOXYGEN_FOUND)
         message(WARNING "Dot not found, Doxygen will not use it to generate graph")
     endif()
 
-    file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc)
 # full documentation, user manual and API
+    file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc_api)
     set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_FILE_PATTERNS "*.h test.py *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "${PIPER_BUILD_SHARE_DIR}/doc_api/")
@@ -160,6 +160,7 @@ if(DOXYGEN_FOUND)
     VERBATIM)
 
 # user manual only
+    file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc)
     set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/application/common/batch.h ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
     set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "${PIPER_BUILD_SHARE_DIR}/doc/")
