@@ -326,7 +326,14 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
                        compliance=userTargetCompliance, isCompliance=False, progressive=True)
         controller.frame1Name = frame1
         controller.frame2Name = frame2
-        controller.progressiveTarget.step = SofaPython.Tools.listToStr([SofaPython.units.length_from_SI(0.005), math.radians(5)]) # translation step 5mm, rotation 5deg
+        step = []
+        for i,m in enumerate(mask):
+            if 1 == m: # translation step 5mm, rotation 5deg
+                if i <3:
+                    step.append(SofaPython.units.length_from_SI(0.001))
+                else :
+                    step.append(math.radians(1))
+        controller.progressiveTarget.step = SofaPython.Tools.listToStr(step)
         sceneCommon.frameControllers[name] = controller
         return True
 
