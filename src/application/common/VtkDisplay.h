@@ -23,6 +23,8 @@
 #include <QQmlApplicationEngine>
 #include <QFutureWatcher>
 
+#include <vtkCamera.h>
+
 class vtkPointSet;
 class vtkScalarsToColors;
 
@@ -863,6 +865,7 @@ namespace piper {
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
+        vtkSmartPointer<vtkCamera> activeCamera = NULL; // the camera that is being used (and shared) by the default and picking renderer
 
         hbm::SELECTION_TARGET activeSelectionTarget = hbm::SELECTION_TARGET::NONE;
 

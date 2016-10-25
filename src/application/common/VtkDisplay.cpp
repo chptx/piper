@@ -23,7 +23,6 @@
 #include <vtkGlyph3DMapper.h>
 
 #include <vtkCell.h>
-#include <vtkCamera.h>
 #include <vtkRenderer.h>
 
 #include <vtkDataSetSurfaceFilter.h>
@@ -407,6 +406,20 @@ namespace piper {
 			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
             vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
 
+            // Qt and VTK use different Y-axis coordinates - make the tranformation
+            vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
+            scale->Scale(1, -1, 1);
+
+            // if some camera was already used before, use it's settings to maintain the position and lookat even when switching modules
+            if (activeCamera != NULL)
+                renderer->SetActiveCamera(activeCamera);
+            else
+            {
+                renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
+                renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
+                activeCamera = renderer->GetActiveCamera();
+            }
+
             rw->SetDefaultRenderer(renderer);
             rw->SetPickingRenderer(pickingRenderer);
 
@@ -422,11 +435,6 @@ namespace piper {
 			iren->SetInteractorStyle(style);
             rw->SetInteractor(iren);
 
-            // Qt and VTK use different Y-axis coordinates - make the tranformation
-            vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
-            scale->Scale(1, -1, 1);
-            renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
-            renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
 			isInitialized = true;
             emit useParallelProjectionChanged();
 		}
@@ -439,7 +447,6 @@ namespace piper {
         // invalidate initialization
         rw = nullptr;
         isInitialized = false;
-        resetCamera = true;
         initialize();
     }
     
