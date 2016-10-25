@@ -88,7 +88,7 @@ ModuleToolWindow {
         }
         RowLayout {
             Switch {
-                checked: true
+                checked: false
                 onCheckedChanged: {
                     if (sofaScene.ready)
                         sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setSolverStabilization", checked);
