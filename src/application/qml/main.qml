@@ -426,7 +426,7 @@ ApplicationWindow {
         Action {
             id: physPositioningInteractiveAction
             checkable: true
-            text: qsTr("Positioning")
+            text: "Positioning"
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             onTriggered: {
@@ -438,7 +438,7 @@ ApplicationWindow {
         Action {
             id: physPositioningDeformationAction
             checkable: true
-            text: qsTr("Deformation")
+            text: "Deformation"
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             onTriggered: {
