@@ -58,6 +58,26 @@ ModuleToolWindow {
             }
         }
         RowLayout {
+            SpinBox {
+                id: dtSpinBox
+                decimals: 3
+                minimumValue: 0.001
+                maximumValue: 1
+                stepSize: 0.001
+                suffix: "s"
+                value: 0.01
+                onValueChanged: {
+                    if(sofaScene) sofaScene.dt = value;
+                }
+            }
+            Label { text: "Time step" }
+            Button {
+                text: "Default"
+                onClicked: dtSpinBox.value = 0.01
+            }
+        }
+
+        RowLayout {
             Switch {
                 id: positioningAutoStop
                 checked: false
@@ -66,7 +86,7 @@ ModuleToolWindow {
                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
                 }
             }
-            Label { text: "auto stop" }
+            Label { text: "Auto stop" }
             Connections {
                 target: sofaScene
                 onAnimateChanged: {
