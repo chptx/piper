@@ -170,10 +170,24 @@ namespace piper {
         }
         emit useParallelProjectionChanged();
     }
+        
+    void VtkDisplay::SetRenderEdges(const QVariant &value)
+    {
+        renderEdges = value.toBool();
+        for (auto actor : actors)
+            actor.second->GetProperty()->SetEdgeVisibility(renderEdges);
+        Render();
+        emit renderEdgesChanged();
+    }
 
     bool VtkDisplay::GetUseParallelProjection()
     {
         return this->useParallelProjection;
+    }
+
+    bool VtkDisplay::GetRenderEdges()
+    {
+        return this->renderEdges;
     }
 
     void VtkDisplay::RemoveActor(std::string const& name)
@@ -531,6 +545,7 @@ namespace piper {
             actor->SetOriginalDataSet(vtkPointSet::SafeDownCast(actor->GetMapper()->GetInput()));
         actor->SetPickable(isPickable);
         actor->SetIsPersistent(persistent);
+        actor->GetProperty()->SetEdgeVisibility(renderEdges);
         // register the actor
         actors[name] = actor;
 
@@ -642,13 +657,6 @@ namespace piper {
 			actors[name]->GetProperty()->SetLineWidth(width);
 		}
 	}
-        
-    void VtkDisplay::SetRenderEdges(bool renderEdges)
-    {
-        for (auto actor : actors)
-            actor.second->GetProperty()->SetEdgeVisibility(renderEdges);
-        Render();
-    }
 
 
     void VtkDisplay::SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append, bool forceSelect)
