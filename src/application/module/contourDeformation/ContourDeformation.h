@@ -2,7 +2,7 @@
 #define PIPER_CONTOURDEFORMATION_H
 
 #include "common/Context.h"
-
+#include "common/helper.h"
 #include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
 #include "contours/ContoursHbmInterface.h"

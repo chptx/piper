@@ -2842,11 +2842,14 @@ namespace piper {
 							// Flexion
 							switch (reposSide){
 
-								case 0:{
+                                case 0:{
 									if (m_meta.hasEntity("Left_full_leg")){
 										pInfo() << "Perform Delaunnay : Flexion of left Knee";
 										pInfo() << "BOOL " << MAPPING_REPOSITIONING;
-										main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+                                        string tmpPath = tempDirectoryPath("contourdeform", true);
+                                        pDebug() << "Contour temp dir path " << tmpPath;
+                                        main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,
+                                                                                  MAPPING_REPOSITIONING,tmpPath );
 									}
 									else{
 										pCritical() << "Left_full_leg entity is not prsent ";
@@ -2855,7 +2858,7 @@ namespace piper {
 									break;
 								}
 
-								case 1:{
+                                case 1:{
 									pInfo() << "Flexion of right Knee";
 									if (m_meta.hasEntity("Right_full_leg")){
 										pInfo() << "Perform Delaunnay : Flexion of right Knee";
