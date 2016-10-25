@@ -61,7 +61,10 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
         std::string module = xmlValue->Attribute("module");
         std::string parameter = xmlValue->Attribute("parameter");
         QVariant value(QString::fromStdString(xmlValue->GetText()));
-        init(module, parameter, value);
+        if (m_parameter.contains(key(module, parameter)))
+            init(module, parameter, value);
+        // silently ignore the parameter if it does not exist, it is safe, the default value is used
+        // but avoid creating ghost parameter
         xmlValue = xmlValue->NextSiblingElement("parameterValue");
     }
 }
