@@ -29,8 +29,7 @@ def createSceneAndController(rootNode):
     # print "CHECK Left_femur", "Left_femur" in hbmModel.metadata().entities(), CHECK.name(), len(CHECK.groupElement2D)
     # CHECK.printInfo()
 
-    sceneCommon.init()
-    sceneCommon.currentModule = "physPosiInter"
+    sceneCommon.init("PhysPosiInter")
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 

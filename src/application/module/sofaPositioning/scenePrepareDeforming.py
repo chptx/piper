@@ -19,8 +19,7 @@ import sceneCommon
 def createSceneAndController(rootNode):
     piper.app.logStart("Loading physics based deformation...")
     
-    sceneCommon.init()
-    sceneCommon.currentModule = "physPosiDeform"
+    sceneCommon.init("PhysPosiDefo")
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 

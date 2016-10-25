@@ -12,16 +12,17 @@ ModuleParameter::ModuleParameter()
 void ModuleParameter::setDefault()
 {
     // Physics Positioning common parameter
-    init("PhysPosi","boneCollision", false);
     init("PhysPosi","autoStopNbIterationMax", (unsigned int)50);
     init("PhysPosi","autoStopVelocity", (double)1e-6);
 
     // Physics based interactive positioning module
+    init("PhysPosiInter","boneCollision", true);
     init("PhysPosiInter","affineDensity", (unsigned int)0);
     init("PhysPosiInter","voxelSize", (double)8e-3);
     init("PhysPosiInter","voxelCoarsening", (unsigned int)2);
 
     // Physics based positioning module deformation
+    init("PhysPosiDefo","boneCollision", false);
     init("PhysPosiDefo","affineDensity", (unsigned int)1000);
     init("PhysPosiDefo","voxelSize", (double)5e-3);
 //    add("PhysPosiDefo","hexahedronSize", 30e-3);

@@ -32,7 +32,7 @@ spine = None # to constrain the shape of the spine
 spineReferencePoints=dict() # reference point mapped under vertebra
 allNodes = None # sofa node which contains all nodes from model
 
-currentModule = None # physPosiInter or physPosiDeform
+currentModule = None # PhysPosiInter or PhysPosiDefo
 
 def dofToTargetIndex(dofIndex, mask):
     """from a dofIndex and the mask, get the target index
@@ -46,7 +46,9 @@ def dofToTargetIndex(dofIndex, mask):
         if dofCurrentIndex==dofIndex: return targetIndex
     return None
 
-def init() :
+def init(moduleName) :
+    global currentModule
+    currentModule = moduleName
     jointControllers.clear()
     frameControllers.clear()
     controllableFrames.clear()
@@ -54,6 +56,8 @@ def init() :
     piper.anatomyDB.FrameFactory.instance().landmark().clear()
     global model
     model = SofaPiper.sml.Model()
+    if piper.sofa.project().moduleParameter().getBool(currentModule, "boneCollision"):
+        model.addBoneCollision()
     global scene
     scene = None
     global allNodes

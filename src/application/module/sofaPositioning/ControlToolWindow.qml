@@ -101,8 +101,11 @@ ModuleToolWindow {
                 id: boneCollisionSwitch
 //                tooltip: "Enable/Disable bone collision"
                 Component.onCompleted: {
-                    checked = moduleParameter.PhysPosi_boneCollision;
-                    enabled = moduleParameter.PhysPosi_boneCollision;
+                    if ("Positioning" === currentModuleName)
+                        checked = moduleParameter.PhysPosiInter_boneCollision;
+                    else
+                        checked = moduleParameter.PhysPosiDefo_boneCollision;
+                    enabled = checked;
                 }
 
                 onCheckedChanged: {
