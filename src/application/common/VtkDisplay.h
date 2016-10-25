@@ -450,6 +450,14 @@ namespace piper {
         /// Removes the cell pixel hit arrays for each actor (see SelectCellPixel).
         /// </summary>
         void RemoveCellPixelHitArrays();
+        
+        /// <summary>
+        /// Computes the coordinates of a point that is beneath the picked screen coordinates.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="returnCoordinates">Upon returning, this will contain the coordinates the picked point. This 
+        /// is effectively an intersection of the displayed mesh and the ray casted from the screen through the specified pickPosition.</param>
+        bool GetPickedPointOnMesh(int pickPosition[2], double returnCoordinates[3]);
 
         /// <summary>
         /// Selects a node of some mesh that has been rendered near a given screen space coordinates.
@@ -807,6 +815,12 @@ namespace piper {
         ///</param>
         /// <returns>A text with a hint for user on how to use the given picking type.</returns>
         QString SetPickingType(int pickType = 0);
+        
+        /// <summary>
+        /// Initializes picking of camera focus points - provides the vtkMousePicker the pointer to the focus point 
+        /// to fill it with the new coordinates on next click.
+        /// </summary>
+        Q_INVOKABLE void PickCameraFocus();
 
         bool optionVisualizeBoxes() const;
 
@@ -849,6 +863,7 @@ namespace piper {
         void renderEdgesChanged();
         void actorSelectDeselect();
         void displayModeChanged();
+        void pickTargetChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
