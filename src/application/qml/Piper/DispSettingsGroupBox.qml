@@ -21,30 +21,34 @@ GroupBox
         }
         Button
         {
-            id: useParallel
+            id: buttonUseParallel
             Layout.row: 0
             Layout.column : 1
             iconSource: "qrc:///icon/display-config.png"
             tooltip: "Use parallel projection"
             checkable: true
-            onClicked :  contextVtkDisplay.useParallelProjection = useParallel.checked
+            onClicked :  contextVtkDisplay.useParallelProjection = buttonUseParallel.checked
             Component.onCompleted : checked = contextVtkDisplay.useParallelProjection
             Connections
             {
                 target: contextVtkDisplay
-                onUseParallelProjectionChanged : useParallel.checked = contextVtkDisplay.useParallelProjection
+                onUseParallelProjectionChanged : buttonUseParallel.checked = contextVtkDisplay.useParallelProjection
             }
         }
         Button
         {
+            id: buttonRenderEdges
             Layout.row: 1
             Layout.column : 0
             iconSource: "qrc:///icon/display-config.png"
             tooltip: "See element edges"
             checkable: true
-            onCheckedChanged:
+            onClicked :  contextVtkDisplay.renderEdges = buttonRenderEdges.checked
+            Component.onCompleted : checked = contextVtkDisplay.renderEdges
+            Connections
             {
-                contextVtkDisplay.SetRenderEdges(checked);
+                target: contextVtkDisplay
+                onRenderEdgesChanged : buttonRenderEdges.checked = contextVtkDisplay.renderEdges
             }
         }
     }

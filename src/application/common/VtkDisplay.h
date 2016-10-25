@@ -23,6 +23,8 @@
 #include <QQmlApplicationEngine>
 #include <QFutureWatcher>
 
+#include <vtkCamera.h>
+
 class vtkPointSet;
 class vtkScalarsToColors;
 
@@ -94,6 +96,7 @@ namespace piper {
         Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
         Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
         Q_PROPERTY(bool useParallelProjection READ GetUseParallelProjection WRITE SetUseParallelProjection NOTIFY useParallelProjectionChanged)
+        Q_PROPERTY(bool renderEdges READ GetRenderEdges WRITE SetRenderEdges NOTIFY renderEdgesChanged)
 
 	public:
 		VtkDisplay();	
@@ -288,13 +291,7 @@ namespace piper {
         /// <param name="width"> Width in float,expressed in screen units. The default is 1.0
         /// </param>
         void SetObjectWidth(std::string name, float width);
-
-        /// <summary>
-        /// Toggles rendering of element edges of all actors.
-        /// </summary>
-        /// <param name="renderEdges">If set to <c>true</c>, edges will be rendered.</param>
-        Q_INVOKABLE void SetRenderEdges(bool renderEdges);
-        
+                
         /// <summary>
         /// Marks the specified actor as selected. Then re-renders the display so that the actor is properly highlighted.
         /// </summary>
@@ -816,12 +813,20 @@ namespace piper {
         void setOptionVisualizeBoxes(const QVariant &value);
 
         bool GetUseParallelProjection();
+        
+        bool GetRenderEdges();
 
         /// <summary>
         /// Toggles perspective and parallel projection of camera.
         /// </summary>
         /// <param name="value">If set to <c>true</c>, parallel projection will be used.</param>
         void SetUseParallelProjection(const QVariant &value);
+
+        /// <summary>
+        /// Toggles rendering of element edges of all actors.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, edges will be rendered.</param>
+        void SetRenderEdges(const QVariant &value);
         
         /// <summary>
         /// Blocks all rendering by the current RenderWindow and registers the UnblockRendering to be called
@@ -841,6 +846,7 @@ namespace piper {
         void frameBufferChanged();
         void optionVisualizeBoxesChanged();
         void useParallelProjectionChanged();
+        void renderEdgesChanged();
         void actorSelectDeselect();
         void displayModeChanged();
 	
@@ -854,11 +860,12 @@ namespace piper {
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
         bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
-
+        bool renderEdges = false; // if set to true, edges of cells will be rendered as visible
         bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
+        vtkSmartPointer<vtkCamera> activeCamera = NULL; // the camera that is being used (and shared) by the default and picking renderer
 
         hbm::SELECTION_TARGET activeSelectionTarget = hbm::SELECTION_TARGET::NONE;
 
