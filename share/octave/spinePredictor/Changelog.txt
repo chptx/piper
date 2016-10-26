@@ -45,3 +45,13 @@ v1.8 (03/08/2016)
 v1.8.1 (24/08/2016)
 - Fixed a bug in splineLatFlex.m function
 - Implemented the execution of a python script used for PIPER loose integration to write an xml file of the Coordinate Systems
+
+v1.8.3 (21/10/2016)
+- Modified and checked initialPositioning_light_wp3.m and spineTransformationcs_wp3.m to account for Sacrum and C0 (see below).
+- Modified/added support for Sacrum and C0 in associated subfunctions: csfile2system.m, systemwrite.m. Current quick and dirty debugging solution was to add two different systems, but C0 and Sacrum could be integrated as part of the generic bodysystem as a next step.
+
+v1.8.4 (25/10/2016)
+- Modified spinePredictor.m and spineTransformationcs_wp3.m to account for a user-defined flag (alignChoice = arglist{6} / boolean) to align the spine to the gravity vector (gravVector = arglist{7} / [x,y,z] array)
+
+
+
