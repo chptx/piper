@@ -1,3 +1,4 @@
+#include <QFileInfo>
 #include <QFile>
 
 #include "gtest/gtest.h"
@@ -21,4 +22,6 @@ TEST(SpinePredictor_test, compute) {
                                        5, // forward flexed
                                        0.5,
                                        tmpDir+"/") );
+    EXPECT_TRUE( QFileInfo::exists(tmpDir+"/CS.dat") );
+    EXPECT_TRUE( QFileInfo::exists(tmpDir+"/splinePoints.dat") );
 }
