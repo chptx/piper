@@ -188,19 +188,24 @@ namespace piper {
 
         if (renderNormals)
         {
-            // AddActor would break the iteration through it, so put all actors to a list and then add them all at once
-            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> toAdd;
-            for (auto actor : actors)
+            if (rw->GetContextSupportsOpenGL32())
             {
-                if (((unsigned int)(DISPLAY_MODE::FULL_MESH) & actor.second->GetDisplayMode()) != 0
-                    || ((unsigned int)(DISPLAY_MODE::ENTITIES) & actor.second->GetDisplayMode()) != 0)
+                // AddActor would break the iteration through it, so put all actors to a list and then add them all at once
+                boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> toAdd;
+                for (auto actor : actors)
                 {
-                    renderActorsNormal(actor.second);
-                    toAdd[actor.second->GetNormalHighlights()->GetName()] = actor.second->GetNormalHighlights();
+                    if (((unsigned int)(DISPLAY_MODE::FULL_MESH) & actor.second->GetDisplayMode()) != 0
+                        || ((unsigned int)(DISPLAY_MODE::ENTITIES) & actor.second->GetDisplayMode()) != 0)
+                    {
+                        renderActorsNormal(actor.second);
+                        toAdd[actor.second->GetNormalHighlights()->GetName()] = actor.second->GetNormalHighlights();
+                    }
                 }
+                for (auto actor : toAdd)
+                    AddActor(actor.second, actor.first, actor.second->GetIsPersistent(), DISPLAY_MODE::HIGHLIGHTERS, false, false);
             }
-            for (auto actor : toAdd)
-                AddActor(actor.second, actor.first, actor.second->GetIsPersistent(), DISPLAY_MODE::HIGHLIGHTERS, false, false);
+            else
+                renderNormals = false;
         }
         else
         {

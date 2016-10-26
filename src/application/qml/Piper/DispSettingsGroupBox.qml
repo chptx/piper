@@ -79,12 +79,19 @@ GroupBox
             tooltip: "Toggle see element normals"
             checkable: true
             checked: buttonRenderNormals.checked = contextVtkDisplay.renderNormals
-            onClicked :  contextVtkDisplay.renderNormals = buttonRenderNormals.checked
+            onClicked :  
+            {
+                var checkedBefore = checked;
+                contextVtkDisplay.renderNormals = buttonRenderNormals.checked
+                if (checkedBefore != contextVtkDisplay.renderNormals) // this means setting normals was unsuccessful
+                    context.logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the incovenience.")
+
+            }
             Component.onCompleted : checked = contextVtkDisplay.renderNormals
             Connections
             {
                 target: contextVtkDisplay
-                onRenderEdgesChanged : buttonRenderNormals.checked = contextVtkDisplay.renderNormals
+                onRenderNormalsChanged : buttonRenderNormals.checked = contextVtkDisplay.renderNormals
             }
         }
     }
