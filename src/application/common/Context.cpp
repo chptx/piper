@@ -100,9 +100,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
         connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
-        connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
-        connect(this, &Context::modelUpdated, this, &Context::historyListChanged); 
-        connect(&m_octaveProcess, SIGNAL(started()),  this, SLOT(setBusy()));
+        connect(this, &Context::modelChanged, this, &Context::currentModelChanged); // whenever model changes or updates, update the history list in GUI
+        connect(this, &Context::modelUpdated, this, &Context::currentModelChanged);
+        connect(this, &Context::modelChanged, this, &Context::currentModelChanged); // whenever model changes,  update current model name
+        connect(this, &Context::currentModelChanged, this, &Context::historyListChanged); // whenever model changes,  update current model name
+        connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         // regular update of memory usage
         QTimer *timer = new QTimer(this);
@@ -256,7 +258,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		    pCritical() << e.what();
 		    return;
 	    }
-	    emit modelChanged();
+	    emit modelUpdated();
         emit metadataUpdated();
     }
 
@@ -289,6 +291,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     QString Context::getValidHistoryName(QString const& historyName)
     {
+        std::cout << " current :" << m_project.model().history().getCurrent() << std::endl;
+        std::cout << " test :" << historyName.toStdString() << std::endl;
+        std::cout << " result :" << m_project.model().history().getValidHistoryName(historyName.toStdString()) << std::endl;
         return QString::fromStdString(m_project.model().history().getValidHistoryName(historyName.toStdString()));
     }
 
@@ -308,7 +313,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		    pCritical() << e.what();
 		    return;
 	    }
-        emit historyListChanged();
+        emit currentModelChanged();
     }
 
 

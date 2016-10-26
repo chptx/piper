@@ -52,7 +52,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY historyListChanged)
-    Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelUpdated)
+    Q_PROPERTY(QString currentModel READ currentModel NOTIFY currentModelChanged)
     Q_PROPERTY(unsigned int memoryUsage READ memoryUsage NOTIFY memoryUsageChanged)
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
@@ -208,6 +208,7 @@ signals:
     void importantMessageReceived();
     void memoryUsageChanged();
     void historyListChanged();
+    void currentModelChanged();
 
     // signals for visualization
     void visDataLoaded();
