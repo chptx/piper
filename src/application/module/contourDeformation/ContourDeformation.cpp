@@ -2415,7 +2415,7 @@ namespace piper {
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
 						std::cout << "deformation statrts";
-						main_repo.NeckFlexionExtensionContourCl(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+//						main_repo.NeckFlexionExtensionContourCl(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
 
 
 					}
