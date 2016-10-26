@@ -7,7 +7,6 @@
 #include <QQmlContext>
 
 #include <vtkIdTypeArray.h>
-#include <vtkPointSet.h>
 
 #include <vtkSphereSource.h>
 #include <vtkAppendPolyData.h>
@@ -978,6 +977,7 @@ namespace piper {
     void VtkDisplay::SelectByBox(double boxOrigin[3], double boxAxes[3][3],
         PICK_APPENDING_STYLE append, SELECTION_TARGET target, bool createBoxVisualization)
     {
+        st->Reset();
         st->SetInverseSelection(append == DESELECT_ACTOR);
         st->UseSelectByOrientedBox(boxOrigin, boxAxes);
         st->SetSelectionTargetType(target);
@@ -1003,7 +1003,6 @@ namespace piper {
             vtkSmartPointer<VtkDisplayActor>  actor = it->second;
             if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable()) // if it is active and pickable, perform the selection on it
             {
-                
                 if (selectPoints) // if only points are to be selected, we can avoid doing the selection if the points array is shared with some other dataset that has already been processed
                 {
                     bool pointsAlreadyProcessed = false;
@@ -1485,6 +1484,79 @@ namespace piper {
         return pickedPointID;
     }
 
+    void VtkDisplay::BlankSelectedElements()
+    {
+        st->Reset(); // reset to have selection tool set to NONE - do not perform any selection, only blanking
+        st->SetBlankSelected(true);
+        st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS);
+        boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> setsToReplace;
+        for (auto actor : actors)
+        {
+            if ((actor.second->GetDisplayMode() & currentDisplayMode) != 0 && actor.second->GetVisibility() && actor.second->HasSelectedCells())
+            {
+                vtkSmartPointer<vtkPointSet> origDataSet = actor.second->GetOriginalDataSet();
+                vtkSmartPointer<vtkBitArray> sel_primitives = st->ObtainSelectionArrayCells(origDataSet, false);
+                sel_primitives->Modified(); // to make sure it is updated before calling the update
+                st->SetInputData(origDataSet);
+                st->Update();
+
+                vtkSmartPointer<vtkUnstructuredGrid> blankedDataSet = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                blankedDataSet->DeepCopy(st->GetUnstructuredGridOutput());
+                setsToReplace[actor.second->GetName()] = blankedDataSet;
+            }
+        }
+        for (auto dataset : setsToReplace)
+        {
+            vtkSmartPointer<VtkDisplayActor> parent = actors[dataset.first];
+            vtkSmartPointer<vtkProperty> blankedProperty = vtkSmartPointer<vtkProperty>::New();
+            blankedProperty->DeepCopy(parent->GetProperty());
+            RemoveActor(dataset.first, false);
+            AddVtkPointSet(dataset.second, dataset.first, parent->GetIsPersistent(), parent->GetDisplayMode(), parent->GetPickable(), false); // replace the parent actor
+            vtkSmartPointer<VtkDisplayActor> blankedActor = actors[dataset.first];
+            blankedActor->SetProperty(blankedProperty); // copy the visual settings from the parent
+            blankedActor->SetParent(parent);
+            // create the various highlighters if they were present for the parent as well
+            if (parent->GetPointHighlights())
+                HighlightPoints(blankedActor->GetName(), blankedActor->GetIsPersistent(), false);
+            if (parent->GetSelectedPointHighlights())
+                HighlightSelectedPoints(blankedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS, true);
+            // normals will be computed during add actor, no need to do it explicitly
+        }
+        st->Reset();
+        Refresh();
+    }
+
+    void VtkDisplay::Unblank(bool unblankAll)
+    {
+        boost::container::list<vtkSmartPointer<VtkDisplayActor>> actorsReplace;
+        for (auto actor : actors)
+        {
+            vtkSmartPointer<VtkDisplayActor> parent = actor.second->GetParent();
+            if (parent != NULL)
+            {
+                if (unblankAll)
+                {
+                    while (parent->GetParent() != NULL)
+                        parent = parent->GetParent();
+                }
+                actorsReplace.push_back(parent);
+            }
+        }
+        for (auto parent: actorsReplace)
+        {
+            RemoveActor(parent->GetName(), true); // remove the original one with all the highlights as well
+            AddActor(parent, parent->GetName(), parent->GetIsPersistent(), parent->GetDisplayMode(), parent->GetPickable(), false);
+            // restore dependent actors if there are any
+            if (parent->GetPointHighlights())
+                AddActor(parent->GetPointHighlights(), parent->GetPointHighlights()->GetName(), 
+                    parent->GetPointHighlights()->GetIsPersistent(), parent->GetPointHighlights()->GetDisplayMode(), parent->GetPointHighlights()->GetPickable(), false);
+            if (parent->GetSelectedPointHighlights())
+                AddActor(parent->GetSelectedPointHighlights(), parent->GetSelectedPointHighlights()->GetName(),
+                    parent->GetSelectedPointHighlights()->GetIsPersistent(), parent->GetSelectedPointHighlights()->GetDisplayMode(), parent->GetSelectedPointHighlights()->GetPickable(), false);
+            // normals will be re-computed during the addActor anyway, no need to restore those
+        }
+        Refresh();
+    }
 
     int VtkDisplay::selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append, bool forceValue, int value)
     {

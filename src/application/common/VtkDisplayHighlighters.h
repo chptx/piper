@@ -26,13 +26,13 @@
 #include <vtkAxesActor.h>
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
+#include <vtkPointSet.h>
 
 #include <memory>
 
 
 class vtkOBBNode;
 class vtkLookupTable;
-class vtkPointSet;
 class vtkGlyph3DMapper;
 class vtkFloatArray;
 
@@ -162,6 +162,14 @@ namespace piper {
         void SetNormalHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->normalHighlights = actor; }
         
         /// <summary>
+        /// Parent actor - used for blanking of elements. This actor shares the same name and original dataset,
+        /// basically it is a derived copy of the parent actor.
+        /// </summary>
+        /// <returns>The actor that was used as a base for this actor.</returns>
+        vtkSmartPointer<VtkDisplayActor> GetParent() { return this->parentActor; }
+        void SetParent(vtkSmartPointer<VtkDisplayActor> actor) { this->parentActor = actor; }
+        
+        /// <summary>
         /// If it is not NULL, this model has been used to create this actor.
         /// </summary>
         /// <returns>The FE model that was used to create this actor.</returns>
@@ -176,7 +184,12 @@ namespace piper {
 
     protected:
 
-        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; originalDataSet == NULL; parentAxesActor = NULL; modelContainingLandmarkInfo = NULL; }
+        VtkDisplayActor() 
+        {
+            pointHighlights = NULL; selectedPointHighlights = NULL;
+            originalDataSet == NULL; parentAxesActor = NULL;
+            modelContainingLandmarkInfo = NULL; parentActor = NULL;
+        }
         ~VtkDisplayActor(){}
 
         std::string Name;
@@ -197,6 +210,8 @@ namespace piper {
         vtkSmartPointer<VtkDisplayActor> pointHighlights;
         vtkSmartPointer<VtkDisplayActor> selectedPointHighlights;
         vtkSmartPointer<VtkDisplayActor> normalHighlights;
+
+        vtkSmartPointer<VtkDisplayActor> parentActor;
     };
 
     /// <summary>

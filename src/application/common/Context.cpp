@@ -321,6 +321,18 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         }
     }
 
+    void Context::BlankSelectedElements()
+    {
+        performAsynchronousOperation(std::bind(&VtkDisplay::BlankSelectedElements, &this->m_display),
+            false, false, false, false, false);
+    }
+
+    void Context::Unblank(bool unblankAll)
+    {
+        performAsynchronousOperation(std::bind(&VtkDisplay::Unblank, &this->m_display, unblankAll),
+            false, false, false, false, false);
+    }
+
     void Context::saveProject(const QUrl& projectFile)
     {
         QString _projectFile(projectFile.toLocalFile());

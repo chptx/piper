@@ -479,6 +479,20 @@ namespace piper {
         /// <param name="pickOnlyThisName">If this string is non-empty (empty by default), the picking will be processed only if the picked actor has the specified name.</param>
         /// <returns>The ID of the picked point, -1 if nothing was picked. -1 is also returned if pickOnlyThisName is specified but the picked actor has a different name.</returns>
         int SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append, std::string pickOnlyThisName = "");
+        
+        /// <summary>
+        /// For all actors that are currently visible, removes selected elements from the parent dataset and creates a new actor
+        /// based on this data that share the name with original actor. The original actor is removed from the actor list and is 
+        /// replace with the blanked one. Reference to the original actor is kept by the new actor so that it can be reversed.
+        /// </summary>
+        void BlankSelectedElements();
+
+        /// <summary>
+        /// For all actors that were created by blanking, restores their parent.
+        /// </summary>
+        /// <param name="UnblankAll">If set to <c>true</c>, restores the very original state of the actor.
+        /// If set to <c>false</c>, restores only to the state before the last blank.</param>
+        void Unblank(bool unblankAll);
 
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
