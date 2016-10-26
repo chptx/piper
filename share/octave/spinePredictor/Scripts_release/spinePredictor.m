@@ -9,7 +9,6 @@ alignChoice = arg_list{6}; % 0 or 1
 gravVector = arg_list{7}; % [x,y,z] format
 
 pkg load io
-printf (" %s\n", arglist{7});
 
 %% Uncomment for GUI checking
 % close all
