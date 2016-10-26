@@ -311,10 +311,10 @@ namespace piper {
             Q_INVOKABLE void setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight = 1.0);
             Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection, const QVariant &weight=1.0);
 			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
-			Q_INVOKABLE void setProxLandmark(QString const& nameBodysection, QString const& nameLand);
-			Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
-			Q_INVOKABLE void setDistLandmark(QString const& nameBodysection, QString const& nameLand);
-			Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void setProxLandmark(QString const& nameBodysegment, QString const& nameLand);
+            Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysegment, QString const& nameLand);
+            Q_INVOKABLE void setDistLandmark(QString const& nameBodysegment, QString const& nameLand);
+            Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysegment, QString const& nameLand);
             Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE QString getCurrentBodySectionDim() const;

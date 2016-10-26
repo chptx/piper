@@ -1,5 +1,7 @@
 #include "ContourDeformation.h"
 #include "lib/hbm/VtkSelectionTools.h"
+#include "anatomyDB/query.h"
+
 #define LEFT_KNEE_FLEXION_MIN 
 #define LEFT_KNEE_FLEXION_MAX
 #define RIGHT_KNEE_FLEXION_MIN

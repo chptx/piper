@@ -767,8 +767,8 @@ namespace piper {
                     }
                     // display prox/Dist landmarks
                     std::vector<std::string> proxL, distL;
-                    proxL = current.getProxLandmarks();
-                    distL = current.getDistLandmarks();
+                    proxL = myBodySectionpersonalizer.getBodySegment(current.bodysegment()).getProxLandmarks();
+                    distL = myBodySectionpersonalizer.getBodySegment(current.bodysegment()).getDistLandmarks();
                     if (proxL.size() > 0) {
                         for (auto const& cur : proxL) {
                             Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
@@ -861,17 +861,27 @@ namespace piper {
             validateXml(filename);
 
             myBodySectionpersonalizer.importBodySection(filename);
-            std::vector<std::string> listing = myBodySectionpersonalizer.getListBodySection();
+            std::vector<std::string> listbodysect = myBodySectionpersonalizer.getListBodySection();
+            std::vector<std::string> listbodyseg = myBodySectionpersonalizer.getListBodySegment();
             myBodySectionpersonalizer.check();
 
             std::string msg;
-            if (listing.size() > 0) {
-                msg = listing[0];
-                for (size_t n = 1; n < listing.size(); ++n)
-                    msg = msg + " - " + listing[n];
+            if (listbodyseg.size() > 0) {
+                msg = listbodyseg[0];
+                for (size_t n = 1; n < listbodyseg.size(); ++n)
+                    msg = msg + " - " + listbodyseg[n];
+            }
+            else msg = " No body segment defined.";
+            pInfo() << INFO << "Body Segments : " << msg;
+
+            msg.clear();
+            if (listbodysect.size() > 0) {
+                msg = listbodysect[0];
+                for (size_t n = 1; n < listbodysect.size(); ++n)
+                    msg = msg + " - " + listbodysect[n];
             }
             else msg = " No body section defined.";
-            pInfo() << INFO << "Body Sections : " << msg;
+            pInfo() << INFO << "Body Section : " << msg;
 
             //determine value of ANSUR dim
             std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListBodySectionDimension();
@@ -884,7 +894,9 @@ namespace piper {
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
             pInfo() << DONE;
+
             doInitpersonalizer();
+
         }
 
 
@@ -898,14 +910,16 @@ namespace piper {
         ModelTable* BodySectionPersonalizing::lislandmarkprox() const {
             m_lislandmarkprox->clear();
 			if (m_currentBodysection.size() > 0)
-				m_lislandmarkprox->construct(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks());
+                m_lislandmarkprox->construct(myBodySectionpersonalizer.getBodySegment(
+                myBodySectionpersonalizer.getBodySection(m_currentBodysection).bodysegment()).getProxLandmarks());
             return m_lislandmarkprox;
         }
 
         ModelTable* BodySectionPersonalizing::lislandmarkdist() const {
             m_lislandmarkdist->clear();
 			if (m_currentBodysection.size() > 0)
-				m_lislandmarkdist->construct(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks());
+                m_lislandmarkdist->construct(myBodySectionpersonalizer.getBodySegment(
+                myBodySectionpersonalizer.getBodySection(m_currentBodysection).bodysegment()).getDistLandmarks());
             return m_lislandmarkdist;
         }
 
@@ -1257,26 +1271,26 @@ namespace piper {
             emit modelBodysectiondimChanged();
 		}
 
-		void BodySectionPersonalizing::setProxLandmark(QString const& nameBodysection, QString const& nameLand) {
-            myBodySectionpersonalizer.BodySection_setProxLandmark(nameBodysection.toStdString(), nameLand.toStdString());
+		void BodySectionPersonalizing::setProxLandmark(QString const& nameBodysegment, QString const& nameLand) {
+            myBodySectionpersonalizer.getBodySegment(nameBodysegment.toStdString()).addProxLandmarks(nameLand.toStdString());
             emit this->currentBodysectionChanged();
             emit lislandmarkproxChanged();
 		}
 
-		void BodySectionPersonalizing::removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand) {
-            myBodySectionpersonalizer.BodySection_removeProxLandmark(nameBodysection.toStdString(), nameLand.toStdString());
+        void BodySectionPersonalizing::removeProxLandBodySection(QString const& nameBodysegment, QString const& nameLand) {
+            myBodySectionpersonalizer.getBodySegment(nameBodysegment.toStdString()).removeProxLandmarks(nameLand.toStdString());
             emit this->currentBodysectionChanged();
             emit lislandmarkproxChanged();
 		}
 
-		void BodySectionPersonalizing::setDistLandmark(QString const& nameBodysection, QString const& nameLand) {
-            myBodySectionpersonalizer.BodySection_setDistLandmark(nameBodysection.toStdString(), nameLand.toStdString());
+        void BodySectionPersonalizing::setDistLandmark(QString const& nameBodysegment, QString const& nameLand) {
+            myBodySectionpersonalizer.getBodySegment(nameBodysegment.toStdString()).addDistLandmarks(nameLand.toStdString());
             emit this->currentBodysectionChanged();
             emit lislandmarkdistChanged();
 		}
 
-		void BodySectionPersonalizing::removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand) {
-            myBodySectionpersonalizer.BodySection_removeDistLandmark(nameBodysection.toStdString(), nameLand.toStdString());
+        void BodySectionPersonalizing::removeDistLandBodySection(QString const& nameBodysegment, QString const& nameLand) {
+            myBodySectionpersonalizer.getBodySegment(nameBodysegment.toStdString()).removeDistLandmarks(nameLand.toStdString());
             emit this->currentBodysectionChanged();
             emit lislandmarkdistChanged();
 		}

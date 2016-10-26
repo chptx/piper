@@ -217,14 +217,9 @@ namespace piper {
         xmlSection->SetAttribute("name", m_name.c_str());
         parentElement->InsertEndChild(xmlSection);
         //segment
-        if (!m_prox_axis.empty() || !m_dist_axis.empty()){
-            tinyxml2::XMLElement* xmlseg = parentElement->GetDocument()->NewElement("segment");
-            tinyxml2::XMLElement* xmlsegprox = parentElement->GetDocument()->NewElement("proximalLandmark");
-            hbm::serializeValueCont(xmlsegprox, m_prox_axis);
-            xmlseg->InsertEndChild(xmlsegprox);
-            tinyxml2::XMLElement* xmlsegdixt = parentElement->GetDocument()->NewElement("distalLandmark");
-            hbm::serializeValueCont(xmlsegdixt, m_dist_axis);
-            xmlseg->InsertEndChild(xmlsegdixt);
+        if (!m_segment.empty()){
+            tinyxml2::XMLElement* xmlseg = parentElement->GetDocument()->NewElement("segmentsupport");
+            xmlseg->SetAttribute("name", m_segment.c_str());
             tinyxml2::XMLElement* xmlsegpos = parentElement->GetDocument()->NewElement("position");
             xmlsegpos->SetText(m_position);
             xmlseg->InsertEndChild(xmlsegpos);
@@ -266,10 +261,9 @@ namespace piper {
         //}
         //else
         //    m_nameframe = "global";
-        if (element->FirstChildElement("segment") != nullptr) {
-            hbm::parseValueCont(m_prox_axis, element->FirstChildElement("segment")->FirstChildElement("proximalLandmark"));
-            hbm::parseValueCont(m_dist_axis, element->FirstChildElement("segment")->FirstChildElement("distalLandmark"));
-            std::stringstream elemValue(element->FirstChildElement("segment")->FirstChildElement("position")->GetText());
+        if (element->FirstChildElement("segmentsupport") != nullptr) {
+            m_segment = element->FirstChildElement("segmentsupport")->Attribute("name");
+            std::stringstream elemValue(element->FirstChildElement("segmentsupport")->FirstChildElement("position")->GetText());
             elemValue >> m_position;
         }
         hbm::parseValueCont(m_skinregion, element->FirstChildElement("skinRegion"));
@@ -414,131 +408,34 @@ namespace piper {
         }
     }
 
-    void BodySection::ComputeFrameSection(piper::hbm::HumanBodyModel* model) {
-        hbm::Coord sectioncenter;
-        if (m_prox_axis.size() > 0 && m_dist_axis.size() > 0) {
-            // define segment axis from landmarks
-            prox.resize(3, m_prox_axis.size());
-            for (size_t n = 0; n < m_prox_axis.size(); ++n)
-                prox.col(n) = model->metadata().landmark(m_prox_axis[n]).position(model->fem());
-            proxcenter = prox.rowwise().sum().array() / m_prox_axis.size();
-            //
-            dist.resize(3, m_dist_axis.size());
-            for (size_t n = 0; n < m_dist_axis.size(); ++n)
-                dist.col(n) = model->metadata().landmark(m_dist_axis[n]).position(model->fem());
-            distcenter = dist.rowwise().sum().array() / m_dist_axis.size();
-            //
-            hbm::Coord normalsection = distcenter - proxcenter;
-            double axisnorm = normalsection.norm();
-            normalsection.normalize();
-            // Define position along axis to define section
-            m_sectionentity.translation() = proxcenter + normalsection * axisnorm * m_position;
-            // re align
-            // move entity frame to position on axis
-            hbm::Coord origin = m_sectionentity.translation();
-            m_sectionentity.translation() = hbm::Coord(0, 0, 0);
-            // re-orient entityFrame Z with axis 
-            size_t indaxeref = getAxisIndex(m_axisNormal);
-            Eigen::Vector3d axisref = normalsection.cross(m_sectionentity.linear().col(indaxeref));
-            axisref.normalize();
-            double angle = acos(normalsection.dot(m_sectionentity.linear().col(indaxeref)));
-            Eigen::AngleAxisd realign(-angle, axisref);
-            Eigen::Isometry3d transformation;
-            transformation.setIdentity();
-            transformation = realign * transformation;
-            m_sectionentity = transformation * m_sectionentity;
-            m_sectionentity.translation() = origin;
-        }
-        else if (m_prox_axis.size() == 0 && m_dist_axis.size() > 0) {
-            //
-            dist.resize(3, m_dist_axis.size());
-            for (size_t n = 0; n < m_dist_axis.size(); ++n)
-                dist.col(n) = model->metadata().landmark(m_dist_axis[n]).position(model->fem());
-            distcenter = dist.rowwise().sum().array() / m_dist_axis.size();
-            m_sectionentity.translation() = distcenter;
-        }
-        else if (m_prox_axis.size() > 0 && m_dist_axis.size() == 0) {
-            //
-            prox.resize(3, m_prox_axis.size());
-            for (size_t n = 0; n < m_prox_axis.size(); ++n)
-                prox.col(n) = model->metadata().landmark(m_prox_axis[n]).position(model->fem());
-            proxcenter = prox.rowwise().sum().array() / m_prox_axis.size();
-            m_sectionentity.translation() = proxcenter;
-
-        }
+    void BodySection::ComputeFrameSection(piper::hbm::HumanBodyModel* model, BodySegment const& bodysegment) {
+        hbm::Coord proxcenter = bodysegment.getProxCenterCoord(model);
+        hbm::Coord distcenter = bodysegment.getDistCenterCoord(model);
+        //
+        hbm::Coord normalsection = distcenter - proxcenter;
+        double axisnorm = normalsection.norm();
+        normalsection.normalize();
+        // Define position along axis to define section
+        m_sectionentity.translation() = proxcenter + normalsection * axisnorm * m_position;
+        // re align
+        // move entity frame to position on axis
+        hbm::Coord origin = m_sectionentity.translation();
+        m_sectionentity.translation() = hbm::Coord(0, 0, 0);
+        // re-orient entityFrame Z with axis 
+        size_t indaxeref = getAxisIndex(m_axisNormal);
+        Eigen::Vector3d axisref = normalsection.cross(m_sectionentity.linear().col(indaxeref));
+        axisref.normalize();
+        double angle = acos(normalsection.dot(m_sectionentity.linear().col(indaxeref)));
+        Eigen::AngleAxisd realign(-angle, axisref);
+        Eigen::Isometry3d transformation;
+        transformation.setIdentity();
+        transformation = realign * transformation;
+        m_sectionentity = transformation * m_sectionentity;
+        m_sectionentity.translation() = origin;
     }
 
 
-    void BodySection::checkmetadata(piper::hbm::HumanBodyModel* model) {
-        // landmarks
-        std::vector<std::string> m_dist_axis_old = m_dist_axis;
-        m_dist_axis.clear();
-        for (auto const& landmark : m_dist_axis_old) {
-            std::vector<std::string> syn;
-            if (anatomydb::isLandmark(landmark))
-                syn = anatomydb::getSynonymList(landmark);
-            else
-                syn.push_back(landmark);
-            for (auto const& cur : syn) {
-                if (model->metadata().hasLandmark(cur)) {
-                    m_dist_axis.push_back(cur);
-                    break;
-                }
-                std::stringstream str;
-                str << "[FAILED] Definition of Body section: " << std::endl;
-                str << "For Body section " << m_name << ": Landmark " << cur << " or synonym is not defined." << endl;
-                throw std::runtime_error(str.str().c_str());
-                return;
-            }
-        }
-        std::vector<std::string> m_prox_axis_old = m_prox_axis;
-        m_prox_axis.clear();
-        for (auto const& landmark : m_dist_axis_old) {
-            std::vector<std::string> syn;
-            if (anatomydb::isLandmark(landmark))
-                syn = anatomydb::getSynonymList(landmark);
-            else
-                syn.push_back(landmark);
-            for (auto const& cur : syn) {
-                if (model->metadata().hasLandmark(cur)) {
-                    m_prox_axis.push_back(cur);
-                    break;
-                }
-                std::stringstream str;
-                str << "[FAILED] Definition of Body section: " << std::endl;
-                str << "For Body section " << m_name << ": Landmark " << cur << " or synonym is not defined." << endl;
-                throw std::runtime_error(str.str().c_str());
-                return;
-            }
-        }
-        // skin entity
-        if (m_skinregion.size() > 0) {
-            for (auto const& cur : m_skinregion) {
-                if (!model->metadata().hasEntity(cur)) {
-                    std::stringstream str;
-                    str << "[FAILED] Definition of Body section section: " << std::endl;
-                    str << "For Body section " << m_name << ": Entity " << cur << " is not defined." << endl;
-                    throw std::runtime_error(str.str().c_str());
-                    return;
-                }
-            }
-        }
-        //// frame entity
-        //anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-        //std::vector<std::string> listframeentity;
-        //listframeentity.push_back(m_nameframe);
-        //for (auto const& cur : listframeentity) {
-        //    if (cur != "global") {
-        //        if (!ff.isFrameRegistered(cur)) {
-        //            std::stringstream str;
-        //            str << "[FAILED] Definition of Body section: " << std::endl;
-        //            str << "For Body section " << m_name << ": Entity frame " << cur << " is not defined." << endl;
-        //            throw std::runtime_error(str.str().c_str());
-        //            return;
-        //        }
-        //    }
-        //}
-    }
+
 
     double BodySection::getValue(BodyDimensionType const& type) const {
         double value = 0;
@@ -594,7 +491,7 @@ namespace piper {
         m_cutter->Update();
     }
 
-    void BodySection::defineBodySection(piper::hbm::HumanBodyModel* model) {
+    void BodySection::defineBodySection(piper::hbm::HumanBodyModel* model, BodySegment const& segment) {
         //anatomydb::Frame sectionFrame;
         m_sectionentity.setIdentity();
         if (/*m_nameframe.size() == 0 ||*/ m_skinregion.size() == 0)
@@ -605,7 +502,7 @@ namespace piper {
         //    ff.computeFrameNoThrow(m_nameframe, m_sectionentity);
         //}
         //
-        ComputeFrameSection(model);
+        ComputeFrameSection(model, segment);
         // position of center and axis of the section
         orientFrameSection();
         // compute intersection betwee skin region entity and plan section
@@ -749,36 +646,6 @@ namespace piper {
         m_rotY = value;
     }
 
-    std::vector<std::string> const& BodySection::getProxLandmarks() const {
-        return m_prox_axis;
-    }
-
-    Eigen::Matrix3Xd BodySection::getProxLandmarksCoord() const {
-        return prox;
-    }
-
-    hbm::Coord BodySection::getProxCenterCoord() const {
-        if (m_prox_axis.size() > 0)
-            return proxcenter;
-        else return hbm::Coord(0, 0, 0);
-    }
-
-
-    std::vector<std::string> const& BodySection::getDistLandmarks() const {
-        return m_dist_axis;
-    }
-
-    Eigen::Matrix3Xd BodySection::getDistLandmarksCoord() const {
-        return dist;
-    }
-
-    hbm::Coord BodySection::getDistCenterCoord() const {
-        if (m_dist_axis.size() > 0)
-            return distcenter;
-        else return hbm::Coord(0, 0, 0);
-
-    }
-
     double BodySection::getPosition() const {
         return m_position;
     }
@@ -787,28 +654,20 @@ namespace piper {
         m_position = value;
     }
 
-    void BodySection::addProxLandmarks(std::string const& name) {
-        m_prox_axis.push_back(name);
-        std::sort(m_prox_axis.begin(), m_prox_axis.end());
-        auto it = std::unique(m_prox_axis.begin(), m_prox_axis.end());
-        m_prox_axis.erase(it, m_prox_axis.end());
+    void BodySection::checkmetadata(piper::hbm::HumanBodyModel const * const model) {
+        // skin entity
+        if (m_skinregion.size() > 0) {
+            for (auto const& cur : m_skinregion) {
+                if (!model->metadata().hasEntity(cur)) {
+                    std::stringstream str;
+                    str << "[FAILED] Definition of Body section section: " << std::endl;
+                    str << "For Body section " << m_name << ": Entity " << cur << " is not defined." << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
+            }
+        }
     }
-
-    void BodySection::removeProxLandmarks(std::string const& name) {
-        m_prox_axis.erase(std::remove(m_prox_axis.begin(), m_prox_axis.end(), name), m_prox_axis.end());
-    }
-
-    void BodySection::addDistLandmarks(std::string const& name) {
-        m_dist_axis.push_back(name);
-        std::sort(m_dist_axis.begin(), m_dist_axis.end());
-        auto it = std::unique(m_dist_axis.begin(), m_dist_axis.end());
-        m_dist_axis.erase(it, m_dist_axis.end());
-    }
-
-    void BodySection::removeDistLandmarks(std::string const& name) {
-        m_dist_axis.erase(std::remove(m_dist_axis.begin(), m_dist_axis.end(), name), m_dist_axis.end());
-    }
-
     //std::string BodySection::getRefFrameName() const {
     //    return m_nameframe;
     //}

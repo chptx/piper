@@ -1,6 +1,26 @@
+<!ELEMENT BodySectionDimension (segment*,section*,dimension*)>
 
-<!ELEMENT BodySectionDimension (dimension*,section*)>
+<!ELEMENT segment (proximalLandmark,distalLandmark)>
+<!ATTLIST segment name CDATA #REQUIRED>
+<!ELEMENT proximalLandmark (#PCDATA)>
+<!ELEMENT distalLandmark (#PCDATA)>
 
+<!ELEMENT section (segmentsupport?,skinRegion,controlPoint,orient?,rotaxis?)>
+<!ATTLIST section name CDATA #REQUIRED>
+
+<!ELEMENT segmentsupport (position)>
+<!ATTLIST segmentsupport name CDATA #REQUIRED>
+<!ELEMENT position (#PCDATA)>
+
+<!ELEMENT skinRegion (#PCDATA)>
+
+<!ELEMENT controlPoint (#PCDATA)>
+<!ATTLIST controlPoint center CDATA #REQUIRED>
+<!ATTLIST controlPoint minmaxWidth CDATA #REQUIRED>
+<!ATTLIST controlPoint minmaxDepth CDATA #REQUIRED>
+
+<!ELEMENT orient (#PCDATA)>
+<!ELEMENT rotaxis (#PCDATA)>
 
 <!ELEMENT dimension (referencesection,sectiondimension*)>
 <!ATTLIST dimension name CDATA #REQUIRED>
@@ -11,26 +31,3 @@
 
 <!ELEMENT sectiondimension (#PCDATA)>
 <!ATTLIST sectiondimension name CDATA #REQUIRED>
-
-
-<!ELEMENT section (segment?,frame?,skinRegion,controlPoint,orient?,rotaxis?)>
-<!ATTLIST section name CDATA #REQUIRED>
-
-<!ELEMENT segment (proximalLandmark,distalLandmark,position)>
-<!ELEMENT proximalLandmark (#PCDATA)>
-<!ELEMENT distalLandmark (#PCDATA)>
-<!ELEMENT position (#PCDATA)>
-
-<!ELEMENT frame EMPTY>
-<!ATTLIST frame name CDATA #REQUIRED>
-
-<!ELEMENT skinRegion (#PCDATA)>
-
-<!ELEMENT controlPoint (#PCDATA)>
-<!ATTLIST controlPoint center CDATA #REQUIRED>
-<!ATTLIST controlPoint minmaxWidth CDATA #REQUIRED>
-<!ATTLIST controlPoint minmaxDepth CDATA #REQUIRED>
-
-
-<!ELEMENT orient (#PCDATA)>
-<!ELEMENT rotaxis (#PCDATA)>

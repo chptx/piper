@@ -14,6 +14,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "hbm/target.h"
 #include "BodySectionDimension.h"
+#include "BodySegmentDimension.h"
 
 
 namespace piper {
@@ -30,7 +31,18 @@ namespace piper {
         void serialize(tinyxml2::XMLElement* parentElement) const;
         void parseXml(tinyxml2::XMLElement* parentElement);
 
+        /*!
+        *  \brief get list of body setion name 
+        *
+        * \return: vector of names
+        */
         std::vector<std::string> getListBodySection() const;
+        /*!
+        *  \brief get list of body segment name 
+        *
+        * \return: vector of names
+        */
+        std::vector<std::string> getListBodySegment() const;
 
 
 
@@ -47,11 +59,7 @@ namespace piper {
         void BodySection_setPosition(std::string const& sectionname, const double &value);
         //void BodySection_setRefFrame(std::string const& sectionname, std::string const& framename);
         void BodySection_setSkinRegion(std::string const& sectionname, std::string const& regionname);
-        void BodySection_setProxLandmark(std::string const& sectionname, std::string const& landname);
-        void BodySection_setDistLandmark(std::string const& sectionname, std::string const& landname);
         void BodySection_removeSkinRegion(std::string const& sectionname, std::string const& regionname);
-        void BodySection_removeProxLandmark(std::string const& sectionname, std::string const& landname);
-        void BodySection_removeDistLandmark(std::string const& sectionname, std::string const& landname);
 
         double getBodySectionValue(std::string const& sectionname, BodyDimensionType) const;
         BodySection& getBodySection(std::string const& sectionname);
@@ -147,6 +155,40 @@ namespace piper {
 
         void getControlPoints(hbm::VCoord& controlPointsSource, hbm::VCoord& controlPointsTarget);
 
+
+
+        /*!
+        *  \brief get body segment using its name
+        *
+        * \param name: name of the body segment
+        */
+        BodySegment const& getBodySegment(std::string const& name) const;
+        /*!
+        *  \brief get body segment using its name
+        *
+        * \param name: name of the body segment
+        */
+        BodySegment& getBodySegment(std::string const& name);
+        /*!
+        *  \brief delete body segment identified by its name
+        *
+        * \param name: name of the body segment to be delete
+        */
+        void deleteBodySegment(std::string const& name);
+        /*!
+        *  \brief rename a body segment identified by its name
+        *
+        * \param oldname: current name of the body segment 
+        * \param name: new name of the body segment 
+        */
+        bool renameBodySegment(std::string const& oldname, std::string const& newname);
+        /*!
+        *  \brief add a body segment 
+        *
+        * \param name: new name of the new body segment
+        */
+        bool addNewBodySegment(std::string const& name);
+
     private:
 
         hbm::HumanBodyModel* m_hbm;
@@ -157,6 +199,7 @@ namespace piper {
         double m_targetHeight;
         double m_scalefactorHeight;
 
+        BodySegmentCont m_bodysegment;
         BodySectionCont m_bodysection;
         BodySectionDimensionCont m_bodydimension;
         BodySectionTargetCont m_bodysectiontarget;

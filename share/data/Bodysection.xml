@@ -1,37 +1,46 @@
-<?xml version="1.0"?>
-<piper-bodysection version="0.5">
-<BodySectionDimension>
-    <dimension name="CALF_CIRC_UP"  type="circ">
-        <referencesection name="CALF_CIRC_L1"/>
-        <sectiondimension name="CALF_CIRC_L1">1.0</sectiondimension> 
-        <sectiondimension name="CALF_CIRC_L2">0.6</sectiondimension> 
-    </dimension>
-    <dimension name="CALF_CIRC_DOWN"  type="width">
-        <referencesection name="CALF_CIRC_L2"/>
-        <sectiondimension name="CALF_CIRC_L2">0.4</sectiondimension> 
-    </dimension>    
-    <section name="CALF_CIRC_L1">
-        <segment>
-            <proximalLandmark>landmark1</proximalLandmark>
-            <distalLandmark>landmark2</distalLandmark>
-            <position>0.48</position>
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-bodysection version="0.6">
+    <BodySectionDimension>
+        <segment name="shoulder_elbow">
+            <proximalLandmark>Tip_Left_acromion</proximalLandmark>
+            <distalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus</distalLandmark>
         </segment>
-        <frame name="global"/>            
-        <skinRegion>Skin_left_arm</skinRegion>
-        <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 225 315</controlPoint>
-        <orient>20</orient>
-        <rotaxis>90</rotaxis>
-    </section> 
-    <section name="CALF_CIRC_L2">
-        <segment>
-            <proximalLandmark>landmark1</proximalLandmark>
-            <distalLandmark>landmark2</distalLandmark>
-            <position>0.52</position>
+        <segment name="forearm">
+            <proximalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus </proximalLandmark>
+            <distalLandmark>Styloid_process_of_left_radius Styloid_process_of_left_ulna</distalLandmark>
         </segment>
-        <frame name="global"/>            
-        <skinRegion>Skin_left_arm</skinRegion>
-        <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 225 315</controlPoint>
-        <orient>0</orient>
-    </section> 
-</BodySectionDimension>
+        <segment name="hand">
+            <proximalLandmark>Styloid_process_of_left_radius Styloid_process_of_left_ulna </proximalLandmark>
+            <distalLandmark>Hand_DM3_L Hand_DL3_L</distalLandmark>
+        </segment>
+
+        <section name="section_1">
+            <segmentsupport name="shoulder_elbow">
+                <position>0.69999999999999996</position>
+            </segmentsupport>
+            <skinRegion>Skin_of_left_free_upper_limb </skinRegion>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </section>
+        <section name="section_2">
+            <segmentsupport name="forearm">
+                <position>0.5</position>
+            </segmentsupport>
+            <skinRegion>Skin_of_left_free_upper_limb </skinRegion>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </section>        
+
+        <dimension name="dim_1" type="circ">
+            <referencesection name="section_1"/>
+            <sectiondimension name="section_1">1</sectiondimension>
+            <sectiondimension name="section_2">0.7</sectiondimension>
+        </dimension>
+        <dimension name="dim_2" type="width">
+            <referencesection name="section_2"/>
+            <sectiondimension name="section_2">0.7</sectiondimension>
+        </dimension>       
+    </BodySectionDimension>
 </piper-bodysection>

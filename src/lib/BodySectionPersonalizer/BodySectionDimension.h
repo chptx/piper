@@ -15,8 +15,8 @@
 #include "hbm/HumanBodyModel.h"
 #include <hbm/types.h>
 #include <hbm/xmlTools.h>
+#include "BodySegmentDimension.h"
 
-#include "anatomyDB/query.h"
 #include "anatomyDB/FrameFactory.h"
 
 #include <vtkCutter.h>
@@ -226,7 +226,12 @@ namespace piper {
 
 
         void setName(std::string const& newname);
-
+        /*!
+        *  \brief get name of the body segment that support the body section
+        *
+        * \return: The string that identifies the name of the body segment
+        */
+        std::string const& bodysegment() const { return m_segment; }
         /*!
         *  \brief get control points defined on the body section
         *
@@ -309,56 +314,28 @@ namespace piper {
         std::string getRefFrameName() const;
 		void setRefFrameName(std::string const& value);
 
-        /*!
-        *  \brief get names used to defines the proximal extremity of the body section segment
-        *
-        * \return: vector fo landmarks names
-        */
-        std::vector<std::string> const& getProxLandmarks() const;
-        Eigen::Matrix3Xd getProxLandmarksCoord() const;
-		void addProxLandmarks(std::string const& name);
-		void removeProxLandmarks(std::string const& name);
-
-        /*!
-        *  \brief get coordinates of the proximal points computed from proximal landmarks
-        *
-        * \return: Coord of proximal extremitiy of the segment
-        */
-        hbm::Coord getProxCenterCoord() const;
-        /*!
-        *  \brief get coordinates of the distal points computed from proximal landmarks
-        *
-        * \return: Coord of distal extremitiy of the segment
-        */
-        hbm::Coord getDistCenterCoord() const;
-
-        /*!
-        *  \brief get names used to defines the distal extremity of the body section segment
-        *
-        * \return: vector fo landmarks names
-        */
-        std::vector<std::string> const& getDistLandmarks() const;
-        Eigen::Matrix3Xd getDistLandmarksCoord() const;
-		void addDistLandmarks(std::string const& name);
-		void removeDistLandmarks(std::string const& name);
-
         vtkSmartPointer<vtkCutter>& getBodySectionCutters();
 
-		void defineBodySection(piper::hbm::HumanBodyModel* model);
+		void defineBodySection(piper::hbm::HumanBodyModel* model, BodySegment const& segment);
 
 		double const* getMatrix() const;
 
-		void checkmetadata(piper::hbm::HumanBodyModel* model);
 
         double getValue(BodyDimensionType const& type) const;
 
         void setBodyDimension(std::string const& nameBodydim, double const& scale = 1.0);
         void removeBodyDimension(std::string const& nameBodydim);
         std::map<std::string, double> const& getBodyDimensions() const;
-
+        /*!
+        *  \brief check if metadata that support body segment definition are defined
+        *
+        * \param model: pointer to human body model
+        */
+        void checkmetadata(piper::hbm::HumanBodyModel const * const model);
 	private:
 		// body section description
-		std::string m_name;
+        std::string m_name;
+        std::string m_segment;
 		std::vector<hbm::Coord> m_controlpoints;
 		vtkSmartPointer<vtkCutter> m_cutter;
         vtkSmartPointer<vtkUnstructuredGrid> m_skinregionVTK;
@@ -376,10 +353,6 @@ namespace piper {
 		bool m_minmaxWidth, m_minmaxDepth, m_center;
 		std::vector<double> m_pos_controlpoints;
 		//
-		std::vector<std::string> m_prox_axis;
-		std::vector<std::string> m_dist_axis;
-        Eigen::Matrix3Xd prox, dist;
-        hbm::Coord proxcenter, distcenter;
 		double m_position;
 		AxisName m_axeWidth;
 		AxisName m_axeDepth;
@@ -400,7 +373,7 @@ namespace piper {
 
 		static AxisName getAxisName(const std::string& dir);
 		static size_t getAxisIndex(AxisName const& axisname);
-		void ComputeFrameSection(piper::hbm::HumanBodyModel* model);
+		void ComputeFrameSection(piper::hbm::HumanBodyModel* model, BodySegment const& bodysegment);
 		void orientFrameSection();
 
 

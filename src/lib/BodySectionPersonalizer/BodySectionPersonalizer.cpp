@@ -25,6 +25,10 @@ BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel* hbmref)
 void BodySectionPersonalizer::serialize(tinyxml2::XMLElement* parentElement) const {
     tinyxml2::XMLElement* xmlBodySection = parentElement->GetDocument()->NewElement("BodySectionDimension");
     parentElement->InsertEndChild(xmlBodySection);
+    if (m_bodysegment.size() > 0) {
+        for (auto const& cur : m_bodysegment)
+            cur.second.serialize(xmlBodySection);
+    }
     if (m_bodydimension.size() > 0) {
         for (auto const& cur : m_bodydimension)
             cur.second.serialize(xmlBodySection);
@@ -39,11 +43,22 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
     if (parentElement->FirstChildElement("BodySectionDimension") == nullptr)
         return;
 
+    m_bodysegment.clear();
     m_bodysection.clear();
     m_bodydimension.clear();
     m_bodysectiontarget.clear();
 
     tinyxml2::XMLElement* element;
+    // segment definition
+    element = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("segment");
+    while (element != nullptr) {
+        BodySegment seg(element);
+        std::pair<BodySegmentCont::iterator, bool> ret = m_bodysegment.insert(std::make_pair(seg.name(), seg));
+        if (!ret.second)
+            std::cerr << "[WARNING] Duplicated Body segment ignored: " << seg.name() << std::endl;
+        element = element->NextSiblingElement("segment");
+    }
+
     // section definition
     element = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("section");
     while (element != nullptr) {
@@ -142,8 +157,10 @@ void BodySectionPersonalizer::importBodySection(std::string file) {
 }
 
 void BodySectionPersonalizer::check() {
-    // for each section, check metadata
-    for (auto const& curdim : m_bodysection)
+    // for each section & segment, check metadata
+    for (auto & curdim : m_bodysection)
+        curdim.second.checkmetadata(m_hbm);
+    for (auto & curdim : m_bodysegment)
         curdim.second.checkmetadata(m_hbm);
 }
 
@@ -159,7 +176,7 @@ bool BodySectionPersonalizer::checkHeightMetadata() {
 void BodySectionPersonalizer::computeBodySection() {
     // determine points to support dimensions
     for (auto & curdim : m_bodysection)
-        curdim.second.defineBodySection(m_hbm);
+        curdim.second.defineBodySection(m_hbm, m_bodysegment.at(curdim.second.bodysegment()));
 }
 
 void BodySectionPersonalizer::computeControlPoints() {
@@ -180,6 +197,14 @@ std::vector<std::string> BodySectionPersonalizer::getListBodySection() const {
         listbodysections.push_back(cur.first);
     return listbodysections;
 }
+
+std::vector<std::string> BodySectionPersonalizer::getListBodySegment() const {
+    std::vector<std::string> list;
+    for (auto const& cur : m_bodysegment)
+        list.push_back(cur.first);
+    return list;
+}
+
 
 std::vector<std::pair<std::string, BodyDimensionType>> BodySectionPersonalizer::getListBodySectionDimension() const {
     std::vector<std::pair<std::string, BodyDimensionType>> listbodydimensions;
@@ -245,7 +270,7 @@ BodySectionDimension const& BodySectionPersonalizer::getBodyDimension(std::strin
 
 
 void BodySectionPersonalizer::computeBodySection(std::string const& sectionname) {
-    m_bodysection.at(sectionname).defineBodySection(m_hbm);
+    m_bodysection.at(sectionname).defineBodySection(m_hbm, m_bodysegment.at(m_bodysection.at(sectionname).bodysegment()));
     computeControlPoints(sectionname);
 }
 
@@ -293,31 +318,10 @@ void BodySectionPersonalizer::BodySection_setSkinRegion(std::string const& secti
 //    computeBodySection(sectionname);
 //}
 
-void BodySectionPersonalizer::BodySection_setProxLandmark(std::string const& sectionname, std::string const& landname) {
-    m_bodysection.at(sectionname).addProxLandmarks(landname);
-    computeBodySection(sectionname);
-}
-
-void BodySectionPersonalizer::BodySection_setDistLandmark(std::string const& sectionname, std::string const& landname) {
-    m_bodysection.at(sectionname).addDistLandmarks(landname);
-    computeBodySection(sectionname);
-}
-
 void BodySectionPersonalizer::BodySection_removeSkinRegion(std::string const& sectionname, std::string const& regionname) {
     m_bodysection.at(sectionname).removeSkinRegion(regionname);
     computeBodySection(sectionname);
 }
-
-void BodySectionPersonalizer::BodySection_removeProxLandmark(std::string const& sectionname, std::string const& landname) {
-    m_bodysection.at(sectionname).removeProxLandmarks(landname);
-    computeBodySection(sectionname);
-}
-
-void BodySectionPersonalizer::BodySection_removeDistLandmark(std::string const& sectionname, std::string const& landname) {
-    m_bodysection.at(sectionname).removeDistLandmarks(landname);
-    computeBodySection(sectionname);
-}
-
 
 void BodySectionPersonalizer::clear() {
     m_bodysection.clear();
@@ -747,4 +751,50 @@ void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource,
 
 
     }
+}
+
+
+BodySegment const& BodySectionPersonalizer::getBodySegment(std::string const& name) const {
+    if (m_bodysegment.find(name) != m_bodysegment.end())
+        return m_bodysegment.at(name);
+    else
+        throw std::runtime_error("Unknown body segment: " + name);
+
+}
+
+BodySegment& BodySectionPersonalizer::getBodySegment(std::string const& name) {
+    if (m_bodysegment.find(name) != m_bodysegment.end())
+        return m_bodysegment.at(name);
+    else
+        throw std::runtime_error("Unknown body segment: " + name);
+
+}
+
+void BodySectionPersonalizer::deleteBodySegment(std::string const& name) {
+    if (m_bodysegment.find(name) != m_bodysegment.end()) {
+        m_bodysegment.erase(name);
+    }
+}
+
+bool BodySectionPersonalizer::renameBodySegment(std::string const& oldname, std::string const& newname) {
+    if (m_bodysegment.find(newname) != m_bodysegment.end())
+        return false;
+    if (m_bodysegment.find(oldname) == m_bodysegment.end())
+        return false;
+    else {
+        // rename body section
+        addNewBodySegment(newname);
+        m_bodysegment.at(newname) = m_bodysegment.at(oldname);
+        m_bodysegment.at(newname).setName(newname);
+        m_bodysegment.erase(oldname);
+    }
+    return true;
+}
+
+bool BodySectionPersonalizer::addNewBodySegment(std::string const& name) {
+    if (m_bodysegment.find(name) == m_bodysegment.end()) {
+        m_bodysegment.insert(std::pair<std::string, BodySegment>(name, BodySegment(name)));
+        return true;
+    }
+    else return false;
 }

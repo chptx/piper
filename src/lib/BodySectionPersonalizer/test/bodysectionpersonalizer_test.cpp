@@ -20,15 +20,15 @@ protected:
 
     void checkBodysection() {
         EXPECT_EQ(2, mypersonalizer.getListBodySection().size());
-        EXPECT_EQ("CALF_CIRC_L1", mypersonalizer.getListBodySection()[0]);
-        EXPECT_EQ("CALF_CIRC_L2", mypersonalizer.getListBodySection()[1]);
+        EXPECT_EQ("section_1", mypersonalizer.getListBodySection()[0]);
+        EXPECT_EQ("section_2", mypersonalizer.getListBodySection()[1]);
         EXPECT_EQ(2, mypersonalizer.getListBodySectionDimension().size());
-        EXPECT_EQ("CALF_CIRC_DOWN", mypersonalizer.getListBodySectionDimension()[0].first);
-        EXPECT_EQ("CALF_CIRC_UP", mypersonalizer.getListBodySectionDimension()[1].first);
-        EXPECT_EQ("CALF_CIRC_L1", mypersonalizer.getBodyDimension("CALF_CIRC_UP").getReferenceBodysection());
-        EXPECT_EQ("CALF_CIRC_L2", mypersonalizer.getBodyDimension("CALF_CIRC_DOWN").getReferenceBodysection());
-        EXPECT_EQ(BodyDimensionType::CIRC, mypersonalizer.BodyDimension_getType("CALF_CIRC_UP"));
-        EXPECT_EQ(BodyDimensionType::WIDTH, mypersonalizer.BodyDimension_getType("CALF_CIRC_DOWN"));
+        EXPECT_EQ("dim_1", mypersonalizer.getListBodySectionDimension()[0].first);
+        EXPECT_EQ("dim_2", mypersonalizer.getListBodySectionDimension()[1].first);
+        EXPECT_EQ("section_1", mypersonalizer.getBodyDimension("dim_1").getReferenceBodysection());
+        EXPECT_EQ("section_2", mypersonalizer.getBodyDimension("dim_2").getReferenceBodysection());
+        EXPECT_EQ(BodyDimensionType::CIRC, mypersonalizer.BodyDimension_getType("dim_1"));
+        EXPECT_EQ(BodyDimensionType::WIDTH, mypersonalizer.BodyDimension_getType("dim_2"));
     }
 
     BodySectionPersonalizer mypersonalizer;
@@ -64,12 +64,6 @@ TEST(BodySection_test, initBodySection) {
     EXPECT_TRUE(0==bodysection.getRotationAngleAxial());
     EXPECT_TRUE(0==bodysection.getTiltangle());
     EXPECT_TRUE(0.0==bodysection.getPosition());
-    //EXPECT_TRUE(0==bodysection.getRefFrameName().size());
-    EXPECT_TRUE(0==bodysection.getProxLandmarks().size());
-    EXPECT_TRUE(0==bodysection.getDistLandmarks().size());
-    EXPECT_TRUE(hbm::Coord(0, 0, 0)==bodysection.getProxCenterCoord());
-    EXPECT_TRUE(hbm::Coord(0, 0, 0)==bodysection.getDistCenterCoord());
-
 }
 
 
