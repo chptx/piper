@@ -429,6 +429,7 @@ ApplicationWindow {
             text: "Positioning"
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
+            shortcut: "Ctrl+Alt+P"
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
@@ -556,7 +557,7 @@ ApplicationWindow {
         Menu {
             id: menuHistory
             enabled: !context.isBusy && context.hasModel
-            title: qsTr("Model &History")
+            title: qsTr("Model H&istory")
             MenuItem { action: renameCurrentModelAction }
             MenuItem { action: reloadFEmeshAction }
             MenuSeparator { }
