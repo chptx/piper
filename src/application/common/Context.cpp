@@ -291,10 +291,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     QString Context::getValidHistoryName(QString const& historyName)
     {
-        std::cout << " current :" << m_project.model().history().getCurrent() << std::endl;
-        std::cout << " test :" << historyName.toStdString() << std::endl;
-        std::cout << " result :" << m_project.model().history().getValidHistoryName(historyName.toStdString()) << std::endl;
-        return QString::fromStdString(m_project.model().history().getValidHistoryName(historyName.toStdString()));
+       return QString::fromStdString(m_project.model().history().getValidHistoryName(historyName.toStdString()));
     }
 
     void Context::addNewHistory(QString const& historyName)
