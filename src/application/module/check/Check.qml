@@ -99,6 +99,20 @@ ModuleLayout
             {
                 Layout.fillWidth: true
             } 
+            ModuleToolWindowButton
+            {
+                id: pickButton
+                text:"\&Picking"
+                toolWindow: pickingWindow
+                shortcutChar: "P"
+            }
+            ModuleToolWindowButton
+            {
+                id: blankButton
+                text:"\&Blank elements"
+                toolWindow: blankingWindow
+                shortcutChar: "B"
+            }
             ModuleToolWindowButton 
             {
                 text:"Compute \&Quality"
@@ -250,7 +264,14 @@ ModuleLayout
     {
         id: qualityColorationWindow
     }
-    
+    PickersOptionWindow
+    {
+        id: pickingWindow
+    }
+    BlankingOptionWindow
+    {
+        id: blankingWindow
+    }
     SetOctaveFilesWindow
     {
         id: setOctaveFilesWindow
