@@ -777,14 +777,13 @@ namespace piper {
             return true;
         }
 
-
-        vtkIdType vtkSelectionTools::FindClosestCellPointToRay(vtkPointSet *data, vtkIdType cellID, double ray1World[3], double ray2World[3])
+        bool vtkSelectionTools::ComputeCellRayIntersection(vtkPointSet *data, vtkIdType cellID, double ray1World[3], double ray2World[3], double intersection[3])
         {
             vtkCell *cell = data->GetCell(cellID);
             // process the cell only if it is planar...this condition in its current form might not be exhaustive...
             if (cell->GetNumberOfPoints() < 3 || (cell->GetCellType() != VTKCellType::VTK_TRIANGLE
                 && cell->GetCellType() != VTKCellType::VTK_QUAD && cell->GetCellType() != VTKCellType::VTK_POLYGON))
-                return -1;
+                return false;
             //compute intersection of the ray and the plane in which the cell lies
             double pointInPlane[3];
             double normal[3];
@@ -795,16 +794,20 @@ namespace piper {
             vtkMath::Subtract(pointInPlane, data->GetPoint(cell->GetPointId(2)), cellEdge2);
             vtkMath::Cross(cellEdge1, cellEdge2, normal);
             // compute the intersection
-            double intersection[3];
             double t = 0; // we don't care about it, just to shut up compiler warnings about uninitialized variable
             vtkPlane::IntersectWithLine(ray1World, ray2World, normal, pointInPlane, t, intersection);
+            return true;
+        }
 
+        vtkIdType vtkSelectionTools::FindClosestCellPointToPoint(vtkPointSet *data, vtkIdType cellID, double searchPoint[3])
+        {
             // finally, find the closest point of the cell to the intersection
             double minDistance = VTK_DOUBLE_MAX;
+            vtkCell *cell = data->GetCell(cellID);
             vtkIdType closestPointID = 0;
             for (vtkIdType i = 0; i < cell->GetNumberOfPoints(); i++)
             {
-                double distance = vtkMath::Distance2BetweenPoints(intersection, data->GetPoint(cell->GetPointId(i)));
+                double distance = vtkMath::Distance2BetweenPoints(searchPoint, data->GetPoint(cell->GetPointId(i)));
                 if (distance < minDistance)
                 {
                     minDistance = distance;

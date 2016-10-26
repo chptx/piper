@@ -717,7 +717,7 @@ void TargetList::write(std::string const& filename) const
 
     tinyxml2::XMLElement* xmlTarget = xmlDocument.NewElement("piper-target");
     std::ostringstream version;
-    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
     xmlTarget->SetAttribute("version", version.str().c_str());
     xmlDocument.InsertEndChild(xmlTarget);
 

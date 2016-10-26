@@ -363,7 +363,8 @@ namespace piper {
             rw->blockScenePicker = false;
             break;
         case SELECTION_TARGET::CREATE_POINTS:
-            rw->blockScenePicker = true;
+            rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
+            rw->blockScenePicker = false;
             break;
         case SELECTION_TARGET::NONE:
         default:
@@ -1264,7 +1265,7 @@ namespace piper {
         actor->AllCellsDeselected();
     }
 
-    void VtkDisplay::SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append)
+    bool VtkDisplay::GetPickedPointOnMesh(int pickPosition[2], double returnCoordinates[3])
     {
         vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
         if (pickedCellID != -1) // is -1 in case of nothing being picked
@@ -1274,11 +1275,29 @@ namespace piper {
             vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
 
             // find the ray intersection with the cell that was hit, then find which of those cells points is closest
-            double ray1World[3];
-            double ray2World[3];
-            st->ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer()->GetActiveCamera()->GetParallelProjection(),
-                rw->GetDefaultRenderer(), ray1World, ray2World);
-            vtkIdType pickedPointID = st->FindClosestCellPointToRay(renderedData, pickedCellID, ray1World, ray2World);
+            double ray1World[3]; double ray2World[3];
+            if (vtkSelectionTools::ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer()->GetActiveCamera()->GetParallelProjection(),
+                rw->GetDefaultRenderer(), ray1World, ray2World))
+            {
+                return vtkSelectionTools::ComputeCellRayIntersection(renderedData, pickedCellID, ray1World, ray2World, returnCoordinates);
+            }
+            else
+            {
+                std::cout << "ray error" << std::endl;
+            }
+        }
+        return false;
+    }
+
+    void VtkDisplay::SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append)
+    {
+        double intersection[3];
+        vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
+        if (GetPickedPointOnMesh(pickPosition, intersection))
+        {
+            vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+            vtkIdType pickedPointID = vtkSelectionTools::FindClosestCellPointToPoint(renderedData, pickedCellID, intersection);
             if (pickedPointID == -1) return; // in case of some float precision error causes no hit, should not happen often
 
             // if the dataset has "originalPointsIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
@@ -1287,10 +1306,10 @@ namespace piper {
             vtkIdType origPointID = pickedPointID;
             if (originalPointsMap != NULL)
                 origPointID = originalPointsMap->GetValue(pickedPointID);
-            
+
             int value = selectPointEvaluate(pickedActor, origPointID, append);
 
-            auto sel_primitivesRendered = st->ObtainSelectionArrayPoints(renderedData, false); // if it was supposed to be reset, it already was in deselectPoints
+            auto sel_primitivesRendered = vtkSelectionTools::ObtainSelectionArrayPoints(renderedData, false); // if it was supposed to be reset, it already was in deselectPoints
             sel_primitivesRendered->SetValue(pickedPointID, value);
             sel_primitivesRendered->Modified();
 
@@ -1712,10 +1731,17 @@ namespace piper {
 		return &actors;
 	}    
 
+    void VtkDisplay::PickCameraFocus()
+    {
+        double *focalPoint = activeCamera->GetFocalPoint();
+        vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle())->InitSurfacePointPick(focalPoint);
+    }
+
     QString VtkDisplay::SetPickingType(int type)
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
         ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+        emit pickTargetChanged();
         switch (type){
         case 0:
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, false));

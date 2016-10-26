@@ -6,10 +6,16 @@
 namespace piper {
 namespace hbm {
 
-HumanBodyModel::HumanBodyModel() {}
+HumanBodyModel::HumanBodyModel() {
+    m_historydata.setData(&m_fem);
+    m_historydata.setData(&m_metadata.anthropometryHistory());
+
+}
 
 HumanBodyModel::HumanBodyModel(std::string const& file)
 {
+    m_historydata.setData(&m_fem);
+    m_historydata.setData(&m_metadata.anthropometryHistory());
     read(file);
 }
 
@@ -17,6 +23,7 @@ void HumanBodyModel::clear()
 {
     m_metadata.clear();
     m_fem.clear();
+    m_historydata.clear();
 }
 
 bool HumanBodyModel::empty() const
@@ -36,6 +43,7 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
         m_fem.readGeomMesh(m_metadata);
     m_metadata.setLengthUnit(lengthUnit);
     m_fem.normalizedFrame(lengthUnit);
+    m_historydata.renameCurrentModel("import_model");
 }
 
 void HumanBodyModel::read(std::string const& file)
@@ -44,12 +52,17 @@ void HumanBodyModel::read(std::string const& file)
     m_metadata.read(file);
     m_fem.readModel(m_metadata.meshPath());
     m_fem.readModelMetadata( file);
-
+    m_historydata.read(file);
 	m_fem.getFEModelVTK()->setMeshAsEntities(this->m_metadata.entities(), m_fem, true);
 }
 
 void HumanBodyModel::reloadFEMesh() {
-	m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath(), m_metadata.sourcePath());
+    std::string modelname = m_historydata.getCurrent();
+    m_historydata.renameCurrentModel("*root");
+    m_historydata.addNewHistory(modelname);
+    m_historydata.setCurrentModel("*root");
+    m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath(), m_metadata.sourcePath());
+    m_historydata.setCurrentModel(modelname);
 }
 
 void HumanBodyModel::write(std::string const& file)
@@ -57,6 +70,7 @@ void HumanBodyModel::write(std::string const& file)
     m_metadata.write(file);
     m_fem.writeModel(m_metadata.meshPath());
     m_fem.writeModelMetadata( file);
+    m_historydata.write(file);
 }
 
 void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::string> const& msg) {

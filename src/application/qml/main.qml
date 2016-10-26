@@ -81,6 +81,8 @@ ApplicationWindow {
          title: qsTr("Rename the current model")
          text: context.currentModel
          onAccepted: context.renameCurrentModel(text)
+         onVisibleChanged: text = context.currentModel
+
      }
 
 

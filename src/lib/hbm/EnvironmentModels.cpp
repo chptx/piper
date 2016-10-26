@@ -85,7 +85,7 @@ namespace piper {
 
 			tinyxml2::XMLElement* xmlPiper = project.NewElement("piper");
 			std::ostringstream version;
-			version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+            version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
 			xmlPiper->SetAttribute("version", version.str().c_str());
 			project.InsertEndChild(xmlPiper);
 

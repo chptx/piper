@@ -72,7 +72,7 @@ using namespace std;
 
         void AnthropometryModule::CreateTargets(QStringList userInputArray)
         {
-            Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false);
+            Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
         }
 
         //Read all data sent from qml user interface, and write it into a csv file as an input for anthropo personalization script

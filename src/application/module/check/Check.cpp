@@ -53,7 +53,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
             = &piper::wrapClassMethodCall<piper::Check, void (piper::Check::*)(bool, bool), bool, bool>;
     Context::instance().performAsynchronousOperation(std::bind(doCheckWrapper, this,
                     &Check::doCheck, anatomicalFrameOption, verbose),
-                    false, false, false, false);
+                    false, false, false, false, false);
 }
 
 void Check::doCheck(bool anatomicalFrameOption, bool verbose)
@@ -516,7 +516,7 @@ void Check::exportEntityNodes(const QUrl &directory)
     Context::instance().performAsynchronousOperation(
                 std::bind( &HumanBodyModel::exportEntityNodes, &Context::instance().project().model(),
                            directory.toLocalFile().toStdString() ),
-                false, false, false, false);
+                false, false, false, false, false);
 }
 
 }
