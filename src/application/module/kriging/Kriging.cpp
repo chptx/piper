@@ -533,7 +533,7 @@ namespace piper {
         }
 
         void Kriging::setResultinHistory(QString const& historyName) {
-            setOperationSignals(true);
+            setOperationSignals(false);
             void(*setResultinHistoryWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& > ;
 
