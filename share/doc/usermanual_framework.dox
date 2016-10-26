@@ -99,7 +99,16 @@ A typical workflow is:
 
 \section secFrameworkHistory Model history
 
-TODO
+\image html app_history_menu.png "History menu" width=0.8\textwidth
+\image latex app_history_menu.png "History menu" width=0.8\textwidth
+
+In the "Model History" menu:
+- the current model can be renamed
+- the baseline model can be imported as root of the history: it re-imports the FE model in the PIPER application
+- list of history content with the current model in bold. The selection of another model in history makes it current.
+
+Each time the human body model is transformed (for positioning or personalizing), the transformed model is added in the history and is set as the current model. If the transformation is not applied to the last model in history (ie. the current model is not the last one when the transformation is applied),
+ all models generated after the current one are deleted from history (it mimics an undo operation)
 
 \section secFrameworkTarget Target
 
