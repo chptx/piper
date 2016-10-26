@@ -64,7 +64,7 @@ Dialog {
 
         GroupBox {
             Layout.fillWidth: true
-            title: "Physics based Positioning - Interactive "
+            title: "Physics based Positioning"
             GridLayout {
                 columns: 2
 
@@ -116,7 +116,7 @@ Dialog {
 
         GroupBox {
             Layout.fillWidth: true
-            title: "Physics based Positioning - Deformation"
+            title: "Physics based Deformation"
             GridLayout {
                 columns: 2
                 Label {
