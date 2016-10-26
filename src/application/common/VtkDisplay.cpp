@@ -63,7 +63,8 @@ namespace piper {
     void VtkDisplay::setupScene()
 	{
         initialize(); // just in case someone forgets to call initialize themselves
-
+        if (renderNormals)
+            ActivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
         rw->hasTransparentObjects = false;
         boost::container::list<vtkSmartPointer<VtkDisplayActor>> highlightersToRemove;
         boost::container::list<vtkSmartPointer<VtkDisplayActor>> defaultRendererActors;
@@ -86,6 +87,8 @@ namespace piper {
                     highlightersToRemove.push_back(it->second->GetPointHighlights());
                 if (it->second->GetSelectedPointHighlights() && (it->second->GetSelectedPointHighlights()->GetDisplayMode() & currentDisplayMode) != 0)
                     highlightersToRemove.push_back(it->second->GetSelectedPointHighlights());
+                if (it->second->GetNormalHighlights() && (it->second->GetNormalHighlights()->GetDisplayMode() & currentDisplayMode) != 0)
+                    highlightersToRemove.push_back(it->second->GetNormalHighlights());
             }
 		}
         // remove the highlighters of the unused actors before sending the lists to render window
@@ -179,6 +182,55 @@ namespace piper {
         emit renderEdgesChanged();
     }
 
+    void VtkDisplay::SetRenderNormals(const QVariant &value)
+    {
+        renderNormals = value.toBool();
+
+        if (renderNormals)
+        {
+            // AddActor would break the iteration through it, so put all actors to a list and then add them all at once
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> toAdd;
+            for (auto actor : actors)
+            {
+                if (((unsigned int)(DISPLAY_MODE::FULL_MESH) & actor.second->GetDisplayMode()) != 0
+                    || ((unsigned int)(DISPLAY_MODE::ENTITIES) & actor.second->GetDisplayMode()) != 0)
+                {
+                    renderActorsNormal(actor.second);
+                    toAdd[actor.second->GetNormalHighlights()->GetName()] = actor.second->GetNormalHighlights();
+                }
+            }
+            for (auto actor : toAdd)
+                AddActor(actor.second, actor.first, actor.second->GetIsPersistent(), DISPLAY_MODE::HIGHLIGHTERS, false, false);
+        }
+        else
+        {
+            for (auto actor : actors)
+            {
+                if (actor.second->GetNormalHighlights())
+                    RemoveActor(actor.second->GetNormalHighlights()->GetName());
+            }
+        }
+        Refresh();
+        emit renderNormalsChanged();
+    }
+
+    void VtkDisplay::renderActorsNormal(vtkSmartPointer<VtkDisplayActor> actor)
+    {
+        vtkSmartPointer<vtkPolyData> renderData = vtkPolyData::SafeDownCast(actor->GetMapper()->GetInput());
+        vtkDataArray *active = renderData->GetCellData()->GetScalars();
+        vtkSmartPointer<vtkGlyph3DMapper> mapper = this->highlights.CellNormals(renderData);
+        if (active == NULL)
+            actor->GetMapper()->SetScalarVisibility(0); // do not color based on the normals
+        else // if some scalars were active before creating the normals, set it back as active
+            renderData->GetCellData()->SetActiveScalars(active->GetName());
+
+        vtkSmartPointer<VtkDisplayActor> normalActor = vtkSmartPointer<VtkDisplayActor>::New();
+        normalActor->SetMapper(mapper);
+        normalActor->SetName(actor->GetName() + "_normals");
+        mapper->ScalarVisibilityOff();
+        actor->SetNormalHighlights(normalActor);
+    }
+
     bool VtkDisplay::GetUseParallelProjection()
     {
         return this->useParallelProjection;
@@ -187,6 +239,11 @@ namespace piper {
     bool VtkDisplay::GetRenderEdges()
     {
         return this->renderEdges;
+    }
+
+    bool VtkDisplay::GetRenderNormals()
+    {
+        return this->renderNormals;
     }
 
     void VtkDisplay::RemoveActor(std::string const& name)
@@ -292,6 +349,8 @@ namespace piper {
                 actorIt->second->GetPointHighlights()->SetVisibility(visible);
             if (actorIt->second->GetSelectedPointHighlights())
                 actorIt->second->GetSelectedPointHighlights()->SetVisibility(visible);
+            if (actorIt->second->GetNormalHighlights())
+                actorIt->second->GetNormalHighlights()->SetVisibility(visible);
             rw->scenePickerUpToDate = false;
         }
     }
@@ -556,10 +615,18 @@ namespace piper {
         actor->GetProperty()->SetEdgeVisibility(renderEdges);
         // register the actor
         actors[name] = actor;
-
         this->resetCamera = resetCamera;
         if (rw && isPickable) // new item in the scene, re-render scene-picker, but only if it is not a non-pickable item
             rw->scenePickerUpToDate = false;
+        // if normals are currently being rendered, create the normal actor for this actor
+        if (renderNormals && (
+            ((unsigned int)(DISPLAY_MODE::FULL_MESH) & actor->GetDisplayMode()) != 0
+            || ((unsigned int)(DISPLAY_MODE::ENTITIES) & actor->GetDisplayMode()) != 0))
+        {
+            actor->GetMapper()->Update();
+            renderActorsNormal(actor);
+            AddActor(actor->GetNormalHighlights(), actor->GetNormalHighlights()->GetName(), persistent, DISPLAY_MODE::HIGHLIGHTERS, false, resetCamera);
+        }
     }
 
     void VtkDisplay::AddAxesActor(vtkSmartPointer<vtkAxesActor> actor, std::string name, bool persistent, bool resetCamera)

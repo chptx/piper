@@ -6,18 +6,18 @@
 
 #include <vtkLookupTable.h>
 
-#include <vtkPolyData.h>
 #include <vtkGlyph3DMapper.h>
 #include <vtkPolyDataMapper.h>
 
 #include <vtkPlaneSource.h>
 #include <vtkCubeSource.h>
 #include <vtkSphereSource.h>
-#include <vtkPolygon.h>
 #include <vtkProperty.h>
 #include <vtkMath.h>
 #include <vtkPolyLine.h>
 #include <vtkFloatArray.h>
+#include <vtkPointData.h>
+#include <vtkArrowSource.h>
 
 #include <vtkObjectFactory.h>
 
@@ -174,6 +174,49 @@ namespace piper {
 
         return pointHighlight;
 	}
+
+    vtkSmartPointer<vtkGlyph3DMapper> VtkDisplayHighlighters::CellNormals(vtkSmartPointer<vtkPolyData> sourceData)
+    {
+        hbm::vtkSelectionTools::computeNormalizedNormalsInPlace(sourceData); // can't be sure that the normals are up to date even if they exist -> recompute them
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        points->Initialize();
+        points->SetNumberOfPoints(sourceData->GetNumberOfCells());
+        double cellPoint[3];
+
+        vtkDataArray *normals = sourceData->GetCellData()->GetNormals();
+        for (int i = 0; i < points->GetNumberOfPoints(); i++)
+        {
+            vtkCell *curCell = sourceData->GetCell(i);
+            double centroid[3] = { 0, 0, 0 };
+            for (int j = 0; j < curCell->GetNumberOfPoints(); j++) // for each point of the cell
+            {
+                sourceData->GetPoint(curCell->GetPointId(j), cellPoint);
+                for (int k = 0; k < 3; k++) // add the coordinates to the centroid
+                    centroid[k] += cellPoint[k];
+            }
+            for (int k = 0; k < 3; k++) // average the accumulated coordinates to get the center
+                centroid[k] /= curCell->GetNumberOfPoints();
+            points->SetPoint(i, centroid); // set the centroid as the point at which to display the normal
+        }
+        vtkSmartPointer<vtkGlyph3DMapper> normalHighlight = vtkSmartPointer<vtkGlyph3DMapper>::New();
+        // set the normals as a point array of the data structure for the glyph mapper
+        vtkSmartPointer<vtkPolyData> actorDataForNormals = vtkSmartPointer<vtkPolyData>::New();
+        actorDataForNormals->SetPoints(points);
+        actorDataForNormals->GetPointData()->SetNormals(normals);
+        vtkSmartPointer<vtkArrowSource> arrow = vtkSmartPointer<vtkArrowSource>::New();
+        arrow->SetTipResolution(3);
+        arrow->SetTipLength(0.3);
+        arrow->SetTipRadius(0.1);
+        normalHighlight->SetSourceConnection(arrow->GetOutputPort());
+        normalHighlight->SetInputData(actorDataForNormals);
+        normalHighlight->SetOrientationArray(vtkDataSetAttributes::NORMALS);
+        normalHighlight->SetOrientationModeToDirection();
+        normalHighlight->SetScaleFactor(8);
+        normalHighlight->OrientOn();
+        normalHighlight->Update();
+
+        return normalHighlight;
+    }
 
     vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::point(double x, double y, double z, double radius, float r, float g, float b)
     {

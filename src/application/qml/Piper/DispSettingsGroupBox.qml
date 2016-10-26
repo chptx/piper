@@ -70,6 +70,23 @@ GroupBox
                 onRenderEdgesChanged : buttonRenderEdges.checked = contextVtkDisplay.renderEdges
             }
         }
+        Button
+        {
+            id: buttonRenderNormals
+            Layout.row: 1
+            Layout.column : 1
+            iconSource: "qrc:///icon/display-config.png"
+            tooltip: "Toggle see element normals"
+            checkable: true
+            checked: buttonRenderNormals.checked = contextVtkDisplay.renderNormals
+            onClicked :  contextVtkDisplay.renderNormals = buttonRenderNormals.checked
+            Component.onCompleted : checked = contextVtkDisplay.renderNormals
+            Connections
+            {
+                target: contextVtkDisplay
+                onRenderEdgesChanged : buttonRenderNormals.checked = contextVtkDisplay.renderNormals
+            }
+        }
     }
 }
 

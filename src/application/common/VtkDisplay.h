@@ -34,7 +34,8 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4,
+        GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, HIGHLIGHTERS = 256, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -97,6 +98,7 @@ namespace piper {
         Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
         Q_PROPERTY(bool useParallelProjection READ GetUseParallelProjection WRITE SetUseParallelProjection NOTIFY useParallelProjectionChanged)
         Q_PROPERTY(bool renderEdges READ GetRenderEdges WRITE SetRenderEdges NOTIFY renderEdgesChanged)
+        Q_PROPERTY(bool renderNormals READ GetRenderNormals WRITE SetRenderNormals NOTIFY renderNormalsChanged)
 
 	public:
 		VtkDisplay();	
@@ -829,6 +831,7 @@ namespace piper {
         bool GetUseParallelProjection();
         
         bool GetRenderEdges();
+        bool GetRenderNormals();
 
         /// <summary>
         /// Toggles perspective and parallel projection of camera.
@@ -842,6 +845,12 @@ namespace piper {
         /// <param name="value">If set to <c>true</c>, edges will be rendered.</param>
         void SetRenderEdges(const QVariant &value);
         
+        /// <summary>
+        /// Toggles rendering of face normals of all actors.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, normals will be rendered.</param>
+        void SetRenderNormals(const QVariant &value);
+                
         /// <summary>
         /// Blocks all rendering by the current RenderWindow and registers the UnblockRendering to be called
         /// after the specified QFutureWatcher's "finished" signal is fired, thus enabling the rendering again.
@@ -861,6 +870,7 @@ namespace piper {
         void optionVisualizeBoxesChanged();
         void useParallelProjectionChanged();
         void renderEdgesChanged();
+        void renderNormalsChanged();
         void actorSelectDeselect();
         void displayModeChanged();
         void pickTargetChanged();
@@ -876,6 +886,7 @@ namespace piper {
         static const std::string axisPartsNameSuffix[];
         bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
         bool renderEdges = false; // if set to true, edges of cells will be rendered as visible
+        bool renderNormals = false; // if set to true, normals of cells will be rendered
         bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
@@ -937,6 +948,14 @@ namespace piper {
         /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
         void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+
+
+        /// <summary>
+        /// Creates a normal-actor for the specified actor and adds it as the "normalHighlights" actor of the specified actor.
+        /// The normal actor is given a name: actor->GetName() + "_normals".
+        /// </summary>
+        /// <param name="actor">The actor for which to create normals.</param>
+        void renderActorsNormal(vtkSmartPointer<VtkDisplayActor> actor);
 	};
 
 
