@@ -143,7 +143,7 @@ void BodySectionPersonalizer::importBodySection(std::string file) {
 
 void BodySectionPersonalizer::check() {
     // for each section, check metadata
-    for (auto const& curdim : m_bodysection)
+    for (auto & curdim : m_bodysection)
         curdim.second.checkmetadata(m_hbm);
 }
 
