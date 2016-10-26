@@ -14,6 +14,10 @@
 #include <vtkExtractSelection.h>
 #include <vtkSmartPointer.h>
 #include <vtkPointSetAlgorithm.h>
+#include <vtkPolygon.h>
+#include <vtkDoubleArray.h>
+#include <vtkPolyData.h>
+#include <vtkCellData.h>
 #include <boost/container/vector.hpp>
 #include <vtkOBBTree.h>
 #include <memory>
@@ -32,7 +36,6 @@ typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 class vtkRenderer;
 class vtkBitArray;
 class vtkIntArray;
-class vtkPoints;
 
 HBM_EXPORT inline void normalize3DVectorInPlace(double vector[3])
 {
@@ -340,6 +343,31 @@ namespace piper {
             /// <param name="searchPoint">Coordinates of the point to which find the closest one.</param>
             /// <returns>Index of the dataset point that is closest to the point.</returns>
             static vtkIdType FindClosestCellPointToPoint(vtkPointSet *data, vtkIdType cellID, double searchPoint[3]);
+
+
+            /// <summary>
+            /// Computes the normals (and normalizes them) for a given vtkPolyData mesh and add them as cell data array "Normals" (accessible by getNormals())
+            /// Strangely enough, there is apparently no such functionality inside vtk (vtkPolyDataNormals creates a new polydata instance
+            /// and does a lot of other useless things we do not care about).
+            /// If anybody feels like you can use it and want to move this function to some more easily accesible location, feel free to do so.
+            /// </summary>
+            /// <param name="mesh">The mesh for which to compute normals without altering anything about it (except for adding the normals)</param>
+            static void computeNormalizedNormalsInPlace(vtkSmartPointer<vtkPolyData> mesh)
+            {
+                vtkSmartPointer<vtkDoubleArray> normals = vtkSmartPointer<vtkDoubleArray>::New();
+                normals->SetNumberOfComponents(3); // x,y,z for each normal
+                normals->SetNumberOfTuples(mesh->GetNumberOfCells()); // normal for each element
+                double normal[3];
+                for (vtkIdType i = 0; i < mesh->GetNumberOfCells(); i++)
+                {
+                    vtkCell *curCell = mesh->GetCell(i);
+                    vtkPolygon::ComputeNormal(mesh->GetPoints(), curCell->GetNumberOfPoints(),
+                        curCell->GetPointIds()->GetPointer(0), normal); // computes normalized normal
+                    normals->SetTuple3(i, normal[0], normal[1], normal[2]);
+                }
+                normals->SetName("Normals");
+                mesh->GetCellData()->SetNormals(normals);
+            }
 
         protected:
 
