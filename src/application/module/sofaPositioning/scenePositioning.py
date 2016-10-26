@@ -98,6 +98,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
     rootNode.createObject('LDLTResponse', name='response')
     rootNode.findData('gravity').value='0 0 0'
+    rootNode.dt = 1.
 
     # display of sliding contacts via DistanceToMeshMultiMapping
     for slidingContact in sceneCommon.scene.slidingContacts.values():

@@ -60,20 +60,23 @@ ModuleToolWindow {
         RowLayout {
             SpinBox {
                 id: dtSpinBox
-                decimals: 3
-                minimumValue: 0.001
+                decimals: 4
+                minimumValue: 0.0001
                 maximumValue: 1
                 stepSize: 0.001
                 suffix: "s"
-                value: 0.01
+                value: 1.0
                 onValueChanged: {
                     if(sofaScene) sofaScene.dt = value;
                 }
             }
             Label { text: "Time step" }
-            Button {
-                text: "Default"
-                onClicked: dtSpinBox.value = 0.01
+            ComboBox {
+                model : [1.,0.1,0.01,0.001]
+                onCurrentIndexChanged: {
+                    dtSpinBox.value = model[currentIndex];
+                    dtSpinBox.step = Math.min(model[currentIndex], 0.1);
+                }
             }
         }
 
@@ -100,21 +103,7 @@ ModuleToolWindow {
                                         + "m/s"
                                         );
                 }
-    //            onStepEnd: {
-    //                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
-    //                    sofaScene.animate = false;
-    //            }
             }
-        }
-        RowLayout {
-            Switch {
-                checked: false
-                onCheckedChanged: {
-                    if (sofaScene.ready)
-                        sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setSolverStabilization", checked);
-                }
-            }
-            Label { text: "Stabilization" }
         }
         RowLayout {
             Switch {
