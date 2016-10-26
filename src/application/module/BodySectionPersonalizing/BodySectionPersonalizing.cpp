@@ -603,7 +603,6 @@ namespace piper {
             if (Context::instance().hasModel()) {
                 pInfo() << INFO << "Initialisation of body section personalizer.";
                 myBodySectionpersonalizer.setModel(&Context::instance().project().model());
-                myBodySectionpersonalizer.check();
                 myBodySectionpersonalizer.initTargets();
             }
             //
@@ -828,12 +827,17 @@ namespace piper {
 
 
         void BodySectionPersonalizing::importBodySection(QUrl filename){
-            setOperationSignals(true);
-            void(*importBodySectionWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
-                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
-            Context::instance().performAsynchronousOperation(std::bind(importBodySectionWrapper, this,
-                &BodySectionPersonalizing::doImportBodySectionfile, filename.toLocalFile().toStdString()),
-                false, false, false, false, false);
+            if (Context::instance().hasModel()) {
+                setOperationSignals(true);
+                void(*importBodySectionWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
+                    = &piper::wrapClassMethodCall < BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const& > ;
+                Context::instance().performAsynchronousOperation(std::bind(importBodySectionWrapper, this,
+                    &BodySectionPersonalizing::doImportBodySectionfile, filename.toLocalFile().toStdString()),
+                    false, false, false, false, false);
+            }
+            else {
+                pCritical() << QStringLiteral("No model is present: can not import a body section file.");
+            }
         }
 
         void BodySectionPersonalizing::exportBodySection(QUrl filename) {
@@ -858,6 +862,7 @@ namespace piper {
 
             myBodySectionpersonalizer.importBodySection(filename);
             std::vector<std::string> listing = myBodySectionpersonalizer.getListBodySection();
+            myBodySectionpersonalizer.check();
 
             std::string msg;
             if (listing.size() > 0) {
