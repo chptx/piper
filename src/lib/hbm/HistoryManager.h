@@ -12,6 +12,7 @@
 #endif
 
 #include "History.h"
+#pragma warning(disable:4251)
 
 namespace piper {
     namespace hbm {
