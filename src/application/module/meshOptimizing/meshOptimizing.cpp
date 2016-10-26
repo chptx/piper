@@ -306,7 +306,7 @@ namespace piper {
                 Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().history().getValidHistoryName(historyName.toStdString()));
                 // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
                 Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()),
-                    false, true, false, false);
+                    false, true, false, false, false);
             }
             else
                 pInfo() << INFO << "Skin entities not chosen, mesh not optimized.";
@@ -399,7 +399,7 @@ namespace piper {
 
                 // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
                 Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doComputeQuality, this, &Context::instance().project().model()),
-                    false, false, false, false);
+                    false, false, false, false, false);
             }
             else
                 pInfo() << INFO << "No model loaded, quality not computed.";
@@ -496,7 +496,7 @@ namespace piper {
         
         void MeshOptimizing::loadBaselineMeshFromFile(const QUrl& modelFile) {
             Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doLoadBaselineMeshFromFile, this, modelFile.toLocalFile().toStdString()),
-                false, false, false, false);
+                false, false, false, false, false);
 		}
 
         void MeshOptimizing::doLoadBaselineMeshFromFile(std::string const& modelFile) {
@@ -523,7 +523,7 @@ namespace piper {
 
                     setOperationSignals(false, true, false);
                     Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()),
-                        false, true, false, false);
+                        false, true, false, false, false);
                 }
                 else
                     pInfo() << INFO << "No valid entities to smooth were chosen, no smoothing performed.";
@@ -640,7 +640,7 @@ namespace piper {
             if (visualizationOn && Context::instance().hasModel())
             {
                 Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSetupVisualization, this),
-                    false, false, false, false);
+                    false, false, false, false, false);
             }
         }
 
@@ -994,7 +994,7 @@ namespace piper {
 
             // TODO: check if exportQualityfile can throw an exception, if yes use Context::wrapClassMethodCall
             Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::exportQualityfile, this, file.toLocalFile().toStdString()),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
 
@@ -1004,7 +1004,7 @@ namespace piper {
             {
                 Context::instance().performAsynchronousOperation(std::bind(
                     &MeshOptimizing::doExportQualityFile, this, file.toLocalFile().toStdString(), indexMetricUsed),
-                    false, false, false, false);
+                    false, false, false, false, false);
             }
             else{
                 pInfo() << WARNING << QStringLiteral("No mesh loaded yet");

@@ -52,7 +52,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY historyListChanged)
-    Q_PROPERTY(QString currentModel READ currentModel NOTIFY currentModelChanged)
+    Q_PROPERTY(QString currentModel READ currentModel NOTIFY historyListChanged)
     Q_PROPERTY(unsigned int memoryUsage READ memoryUsage NOTIFY memoryUsageChanged)
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
@@ -70,9 +70,10 @@ public:
     /// To wrap your method call in the required std::function<void()>, use std::bind(pointer to your method, pointer to the owner of the method, arg1, arg2,...)</param>
     /// <param name="modelChanged">If set to <c>true</c>, modelChanged signal will be emitted after the operation finishes.</param>
     /// <param name="modelUpdated">If set to <c>true</c>, modelUpdated signal will be emitted after the operation finishes.</param>
+    /// <param name="metadataUpdated">If set to <c>true</c>, metadataUpdated signal will be emitted after the operation finishes.</param>
     /// <param name="target">If set to <c>true</c>, targetChanged signal will be emitted after the operation finishes.</param>
     /// <param name="environment">If set to <c>true</c>, envChanged signal will be emitted after the operation finishes.</param>
-    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool target, bool environment);
+    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataUpdated, bool target, bool environment);
 
 	bool isBusy() const;
     QUrl const& projectFile() const { return m_projectFile; }
@@ -193,7 +194,7 @@ signals:
      * \sa Context::setOperationSignals
      */
     void modelUpdated();
-    /** This signal is emitted when the metadata in history change.
+    /** This signal is emitted when the metadata change, with no impact on model (ipycally textual metadata)
     * \sa Context::modelChanged()
     * \sa Context::setOperationSignals
     */
@@ -208,7 +209,6 @@ signals:
     void importantMessageReceived();
     void memoryUsageChanged();
     void historyListChanged();
-    void currentModelChanged();
 
     // signals for visualization
     void visDataLoaded();

@@ -51,6 +51,10 @@ ModuleToolWindow
                 horizontalAlignment: TextInput.AlignLeft
                 Connections {
                     target: context
+                    onMetadataUpdated: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
+                }
+                Connections {
+                    target: context
                     onModelChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
                 }
                 Connections {
@@ -86,7 +90,7 @@ ModuleToolWindow
                 enabled: heightscalingCheckBox.checked
                 text: "Set of control points"
                 horizontalAlignment: TextInput.AlignHCenter
-                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
+//                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
             }
             ComboBox {
                 id: heightControlPointCombo
@@ -101,7 +105,7 @@ ModuleToolWindow
                     if (heightControlPointCombo.currentIndex>0)
                         _myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
                 }
-                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
+//                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
             }
 
         }

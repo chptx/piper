@@ -450,7 +450,7 @@ namespace piper {
        // no need to remove RBP actor explicity, it will be removed in the refresh in the end of selection anyway
 
         Context::instance().performAsynchronousOperation(std::bind(&vtkMousePickStylePIPER::doSelectByBox, this),
-            false, false, false, false);
+            false, false, false, false, false);
     }
 
     void vtkMousePickStylePIPER::doSelectByBox()

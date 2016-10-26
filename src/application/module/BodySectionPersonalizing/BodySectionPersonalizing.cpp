@@ -532,7 +532,7 @@ namespace piper {
 
                 Context::instance().performAsynchronousOperation(std::bind(initModuleDataWrapper,
                     this, &piper::BodySectionPersonalizing::BodySectionPersonalizing::doInitModuleData),
-                    false, false, false, false);
+                    false, false, false, false, false);
             }
         }
         
@@ -833,7 +833,7 @@ namespace piper {
                 = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
             Context::instance().performAsynchronousOperation(std::bind(importBodySectionWrapper, this,
                 &BodySectionPersonalizing::doImportBodySectionfile, filename.toLocalFile().toStdString()),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
         void BodySectionPersonalizing::exportBodySection(QUrl filename) {
@@ -842,7 +842,7 @@ namespace piper {
                 = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::* )(std::string const&) const, std::string const&>;
             Context::instance().performAsynchronousOperation(std::bind(exportBodySectionWrapper, this,
                 &BodySectionPersonalizing::doExportBodySection, filename.toLocalFile().toStdString()),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
         void BodySectionPersonalizing::doExportBodySection(std::string const& filename) const {
@@ -1445,7 +1445,7 @@ namespace piper {
                 = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
             Context::instance().performAsynchronousOperation(std::bind(saveKrigingControlPointsWrapper, this,
                 &BodySectionPersonalizing::doSaveKrigingControlPoints, name.toStdString()),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
         void BodySectionPersonalizing::doSaveKrigingControlPoints(std::string const &name) {
@@ -1512,7 +1512,7 @@ namespace piper {
             void(*generatePreviewWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (piper::BodySectionPersonalizing::BodySectionPersonalizing::*)())
                 = &piper::wrapClassMethodCall < piper::BodySectionPersonalizing::BodySectionPersonalizing, void (piper::BodySectionPersonalizing::BodySectionPersonalizing::*)() >;
             Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::BodySectionPersonalizing::BodySectionPersonalizing::doGeneratePreview),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
         void BodySectionPersonalizing::doGeneratePreview() {
@@ -1600,7 +1600,7 @@ namespace piper {
             void(*krigeWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (piper::BodySectionPersonalizing::BodySectionPersonalizing::*)())
                 = &piper::wrapClassMethodCall < piper::BodySectionPersonalizing::BodySectionPersonalizing, void (piper::BodySectionPersonalizing::BodySectionPersonalizing::*)() >;
             Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::BodySectionPersonalizing::BodySectionPersonalizing::doKrige),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
 
@@ -1641,6 +1641,9 @@ namespace piper {
                     femodel.getNode((*it)->getId()).set((*it)->get());
             }
             femodel.updateVTKRepresentation();
+            // updaye anthropo height if necessary
+            if (myBodySectionpersonalizer.optionScaleSkeleton())
+                Context::instance().project().model().metadata().anthropometry().height.setValue(myBodySectionpersonalizer.targetHeight());
             std::string curmodel = Context::instance().currentModel().toStdString();
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
             emit Context::instance().modelUpdated();
@@ -1653,7 +1656,7 @@ namespace piper {
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::BodySectionPersonalizing::BodySectionPersonalizing::doSetResultinHistory, historyName.toStdString()),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
 
