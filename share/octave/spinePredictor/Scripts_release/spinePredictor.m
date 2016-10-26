@@ -5,8 +5,8 @@ srcposture = str2double(arg_list{2});
 trgtposture = str2double(arg_list{3});
 alpha = str2double(arg_list{4});
 outdirusr = arg_list{5};
-alignChoice = arglist{6}; % 0 or 1
-gravVector = arglist{7}; % [x,y,z] format
+alignChoice = arg_list{6}; % 0 or 1
+gravVector = arg_list{7}; % [x,y,z] format
 
 pkg load io
 printf (" %s\n", arglist{7});
