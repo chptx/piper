@@ -11,7 +11,7 @@
     <docFiles>
         <generate>
             <file>
-                <input>../../userManual/html/index.qhp</input>
+                <input>html/index.qhp</input>
                 <output>piper.qch</output>
             </file>
         </generate>

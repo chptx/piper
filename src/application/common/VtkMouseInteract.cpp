@@ -215,7 +215,7 @@ namespace piper {
                 PickPoint();
                 break;
             case SELECTION_TARGET::CREATE_POINTS:
-                CreatePointWC();
+                PickSurfacePoint();
                 break;
             case SELECTION_TARGET::NONE:
             default:
@@ -615,6 +615,21 @@ namespace piper {
         this->parent->SelectGlyphedPoint(this->Interactor->GetEventPosition(), getPickAppendingStyle());
     }
 
+    void vtkMousePickStylePIPER::PickSurfacePoint()
+    {
+        if (freePointTarget != NULL)
+        {
+            double found[3];
+            if (this->parent->GetPickedPointOnMesh(this->Interactor->GetEventPosition(), found))
+            {
+                freePointTarget[0] = found[0];
+                freePointTarget[1] = found[1];
+                freePointTarget[2] = found[2];
+                this->parent->Render();
+            }
+        }
+    }
+
 	void vtkMousePickStylePIPER::CreatePointWC()
 	{
 		//Clear selections if Shift key is not held down
@@ -658,7 +673,13 @@ namespace piper {
         this->parent = parent;
     }
 
-
+    void vtkMousePickStylePIPER::InitSurfacePointPick(double *pickTarget)
+    {
+        this->freePointTarget = pickTarget;
+        targetType = SELECTION_TARGET::CREATE_POINTS;
+        if (this->parent)
+            this->parent->SelectionTargetChanged(SELECTION_TARGET::CREATE_POINTS);
+    }
 
     std::string vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand, bool activateBox)
 	{

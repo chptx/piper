@@ -625,6 +625,11 @@ namespace piper {
             m_registorNode.getId_FE(idpiper, key, id);
         };
 
+        template<>
+        void FEModel::getInfoId<Node>(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const{
+            m_registorNode.getId_FE(idpiper, key, id);
+        };
+
         template< >
         void FEModel::getInfoId<Element1D>(const Id& idpiper, string& key, IdKey& id) const{
             return m_registorElement1D.getId_FE(idpiper, key, id);

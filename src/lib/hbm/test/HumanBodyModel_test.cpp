@@ -487,3 +487,20 @@ TEST(HumanBodyModel_test, history_unicity) {
     EXPECT_TRUE(newhistoryname == "test_124");
     hbm.history().clear();
 }
+
+TEST(EntityEnvelop, getInfoId_NodeEntity) {
+    HumanBodyModel hbm;
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
+
+    Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
+    VId vid;
+    entity.getEntityNodesIds(hbm.fem(), vid);
+
+    std::vector<std::string> key;
+    std::vector<IdKey> id;
+    hbm.fem().getInfoId<Node>(vid, key, id);
+    int check=0;
+    for (auto const& cur : id)
+        check += cur.id;
+    EXPECT_TRUE(check == 350);
+}

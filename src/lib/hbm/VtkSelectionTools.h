@@ -320,16 +320,26 @@ namespace piper {
             /// <param name="ray2World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the far clipping plane.</param>
             /// <returns><c>False</c> in case of some failure - renderer being NULL or numerical failure.</returns>
             static bool ComputePointInScreenRay(double selectionX, double selectionY, bool useParallelProjection, vtkRenderer *renderer, double ray1World[3], double ray2World[3]);
-
+            
             /// <summary>
-            /// For a given cell in a specified dataset, finds the closest of its points to a given ray.
+            /// Computes intersection of a ray and a plane defined by the specified cell.
             /// </summary>
             /// <param name="data">The dataset containing the cell in questino.</param>
             /// <param name="cellID">The cell identifier.</param>
             /// <param name="ray1World">Coordinates of one endpoint of the ray.</param>
             /// <param name="ray2World">Coordinates of the second endpoint.</param>
-            /// <returns>Index of the dataset point that is closest to the ray. Returns -1 for cells that cannot be processed (are not planar).</returns>
-            vtkIdType FindClosestCellPointToRay(vtkPointSet *data, vtkIdType cellID, double ray1World[3], double ray2World[3]);
+            /// <param name="intersection">Upon returning, this will contain the intersection.</param>
+            /// <returns><c>True</c> if the intersection was computed - it isn't if the specified cell is not planar.</returns>
+            static bool ComputeCellRayIntersection(vtkPointSet *data, vtkIdType cellID, double ray1World[3], double ray2World[3], double intersection[3]);
+
+            /// <summary>
+            /// For a given cell in a specified dataset, finds the closest of its vertices to a given point.
+            /// </summary>
+            /// <param name="data">The dataset containing the cell in questino.</param>
+            /// <param name="cellID">The cell identifier.</param>
+            /// <param name="searchPoint">Coordinates of the point to which find the closest one.</param>
+            /// <returns>Index of the dataset point that is closest to the point.</returns>
+            static vtkIdType FindClosestCellPointToPoint(vtkPointSet *data, vtkIdType cellID, double searchPoint[3]);
 
         protected:
 

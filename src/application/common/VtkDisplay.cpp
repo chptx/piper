@@ -23,7 +23,6 @@
 #include <vtkGlyph3DMapper.h>
 
 #include <vtkCell.h>
-#include <vtkCamera.h>
 #include <vtkRenderer.h>
 
 #include <vtkDataSetSurfaceFilter.h>
@@ -149,6 +148,45 @@ namespace piper {
     {
         if (rw && isInitialized)
             rw->Render();
+    }
+
+    void VtkDisplay::ResetCamera()
+    {
+        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        {
+            rw->GetDefaultRenderer()->ResetCamera();
+            rw->Render();
+        }
+    }
+
+    void VtkDisplay::SetUseParallelProjection(const QVariant &value)
+    {
+        this->useParallelProjection = value.toBool();
+        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        {
+            rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection);
+            rw->Render();
+        }
+        emit useParallelProjectionChanged();
+    }
+        
+    void VtkDisplay::SetRenderEdges(const QVariant &value)
+    {
+        renderEdges = value.toBool();
+        for (auto actor : actors)
+            actor.second->GetProperty()->SetEdgeVisibility(renderEdges);
+        Render();
+        emit renderEdgesChanged();
+    }
+
+    bool VtkDisplay::GetUseParallelProjection()
+    {
+        return this->useParallelProjection;
+    }
+
+    bool VtkDisplay::GetRenderEdges()
+    {
+        return this->renderEdges;
     }
 
     void VtkDisplay::RemoveActor(std::string const& name)
@@ -325,7 +363,8 @@ namespace piper {
             rw->blockScenePicker = false;
             break;
         case SELECTION_TARGET::CREATE_POINTS:
-            rw->blockScenePicker = true;
+            rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
+            rw->blockScenePicker = false;
             break;
         case SELECTION_TARGET::NONE:
         default:
@@ -368,6 +407,20 @@ namespace piper {
 			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
             vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
 
+            // Qt and VTK use different Y-axis coordinates - make the tranformation
+            vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
+            scale->Scale(1, -1, 1);
+
+            // if some camera was already used before, use it's settings to maintain the position and lookat even when switching modules
+            if (activeCamera != NULL)
+                renderer->SetActiveCamera(activeCamera);
+            else
+            {
+                renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
+                renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
+                activeCamera = renderer->GetActiveCamera();
+            }
+
             rw->SetDefaultRenderer(renderer);
             rw->SetPickingRenderer(pickingRenderer);
 
@@ -383,12 +436,8 @@ namespace piper {
 			iren->SetInteractorStyle(style);
             rw->SetInteractor(iren);
 
-            // Qt and VTK use different Y-axis coordinates - make the tranformation
-            vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
-            scale->Scale(1, -1, 1);
-            renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
-            renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
 			isInitialized = true;
+            emit useParallelProjectionChanged();
 		}
 	}
 
@@ -399,7 +448,6 @@ namespace piper {
         // invalidate initialization
         rw = nullptr;
         isInitialized = false;
-        resetCamera = true;
         initialize();
     }
     
@@ -505,6 +553,7 @@ namespace piper {
             actor->SetOriginalDataSet(vtkPointSet::SafeDownCast(actor->GetMapper()->GetInput()));
         actor->SetPickable(isPickable);
         actor->SetIsPersistent(persistent);
+        actor->GetProperty()->SetEdgeVisibility(renderEdges);
         // register the actor
         actors[name] = actor;
 
@@ -609,13 +658,6 @@ namespace piper {
             rw->hasTransparentObjects = true;
     }
 
-	/// <summary>
-	/// Set the width of a line,contour,frames 
-	/// Note that the default VTK width is 1.0
-	/// </summary>
-	/// <param name="name">The name of the actor. If not found in this VtkDisplay, nothing will happen.</param>
-	/// <param name="width"> Width in float,expressed in screen units. The default is 1.0
-	/// </param>
 	void VtkDisplay::SetObjectWidth(std::string name, float width)
 	{
 		if (actors.find(name) != actors.end()) // if there is such object
@@ -623,6 +665,7 @@ namespace piper {
 			actors[name]->GetProperty()->SetLineWidth(width);
 		}
 	}
+
 
     void VtkDisplay::SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append, bool forceSelect)
     {
@@ -1222,7 +1265,7 @@ namespace piper {
         actor->AllCellsDeselected();
     }
 
-    void VtkDisplay::SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append)
+    bool VtkDisplay::GetPickedPointOnMesh(int pickPosition[2], double returnCoordinates[3])
     {
         vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
         if (pickedCellID != -1) // is -1 in case of nothing being picked
@@ -1232,11 +1275,29 @@ namespace piper {
             vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
 
             // find the ray intersection with the cell that was hit, then find which of those cells points is closest
-            double ray1World[3];
-            double ray2World[3];
-            st->ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer()->GetActiveCamera()->GetParallelProjection(),
-                rw->GetDefaultRenderer(), ray1World, ray2World);
-            vtkIdType pickedPointID = st->FindClosestCellPointToRay(renderedData, pickedCellID, ray1World, ray2World);
+            double ray1World[3]; double ray2World[3];
+            if (vtkSelectionTools::ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer()->GetActiveCamera()->GetParallelProjection(),
+                rw->GetDefaultRenderer(), ray1World, ray2World))
+            {
+                return vtkSelectionTools::ComputeCellRayIntersection(renderedData, pickedCellID, ray1World, ray2World, returnCoordinates);
+            }
+            else
+            {
+                std::cout << "ray error" << std::endl;
+            }
+        }
+        return false;
+    }
+
+    void VtkDisplay::SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append)
+    {
+        double intersection[3];
+        vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
+        if (GetPickedPointOnMesh(pickPosition, intersection))
+        {
+            vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+            vtkIdType pickedPointID = vtkSelectionTools::FindClosestCellPointToPoint(renderedData, pickedCellID, intersection);
             if (pickedPointID == -1) return; // in case of some float precision error causes no hit, should not happen often
 
             // if the dataset has "originalPointsIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
@@ -1245,10 +1306,10 @@ namespace piper {
             vtkIdType origPointID = pickedPointID;
             if (originalPointsMap != NULL)
                 origPointID = originalPointsMap->GetValue(pickedPointID);
-            
+
             int value = selectPointEvaluate(pickedActor, origPointID, append);
 
-            auto sel_primitivesRendered = st->ObtainSelectionArrayPoints(renderedData, false); // if it was supposed to be reset, it already was in deselectPoints
+            auto sel_primitivesRendered = vtkSelectionTools::ObtainSelectionArrayPoints(renderedData, false); // if it was supposed to be reset, it already was in deselectPoints
             sel_primitivesRendered->SetValue(pickedPointID, value);
             sel_primitivesRendered->Modified();
 
@@ -1670,11 +1731,17 @@ namespace piper {
 		return &actors;
 	}    
 
+    void VtkDisplay::PickCameraFocus()
+    {
+        double *focalPoint = activeCamera->GetFocalPoint();
+        vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle())->InitSurfacePointPick(focalPoint);
+    }
+
     QString VtkDisplay::SetPickingType(int type)
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
-        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection); // reset the projection type - might have been changed  by some picking modes
         ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+        emit pickTargetChanged();
         switch (type){
         case 0:
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, false));
@@ -1691,10 +1758,13 @@ namespace piper {
         case 6:
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false, false));
         case 7:
-            rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
+            if (!useParallelProjection)
+                SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, true));
         case 8:
             rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
+            if (!useParallelProjection)
+                SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));
         case -1:
         default:

@@ -114,6 +114,8 @@ namespace piper {
             */
             template< typename T>
             void getInfoId(const Id& idpiper, std::string& key, IdKey& id) const { assert(sizeof(T) == 0); }
+            template< typename T>
+            void getInfoId(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const { assert(sizeof(T) == 0); }
             /** @brief defines a string with all id information for a model component of type T
             *
             *  \return string with id information
@@ -581,6 +583,8 @@ namespace piper {
         template< >	HBM_EXPORT std::string FEModel::infoId<GroupGroups>(const Id& id) const;
         template< >	HBM_EXPORT std::string FEModel::infoId<FEModelParameter>(const Id& id) const;
 
+
+        template< >	HBM_EXPORT void FEModel::getInfoId<Node>(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const;
 
         template< >	HBM_EXPORT void FEModel::getInfoId<Node>(const Id& idpiper, std::string& key, IdKey& id) const;
         template< >	HBM_EXPORT void FEModel::getInfoId<Element1D>(const Id& idpiper, std::string& key, IdKey& id) const;

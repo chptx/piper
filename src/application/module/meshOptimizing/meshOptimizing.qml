@@ -173,6 +173,11 @@ ModuleLayout
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
             }
+            DispSettingsGroupBox
+            {
+                anchors.bottom: parent.bottom
+                Layout.fillWidth : true
+            }
         }
     }
     content: mesquiteTableContent

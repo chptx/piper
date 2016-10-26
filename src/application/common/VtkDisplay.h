@@ -23,6 +23,8 @@
 #include <QQmlApplicationEngine>
 #include <QFutureWatcher>
 
+#include <vtkCamera.h>
+
 class vtkPointSet;
 class vtkScalarsToColors;
 
@@ -93,6 +95,8 @@ namespace piper {
 		Q_OBJECT
         Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
         Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
+        Q_PROPERTY(bool useParallelProjection READ GetUseParallelProjection WRITE SetUseParallelProjection NOTIFY useParallelProjectionChanged)
+        Q_PROPERTY(bool renderEdges READ GetRenderEdges WRITE SetRenderEdges NOTIFY renderEdgesChanged)
 
 	public:
 		VtkDisplay();	
@@ -279,8 +283,15 @@ namespace piper {
         /// <param name="value">The value between 0 and 1 - 0 = transparent, 1 = solid.</param>
         void SetDisplayModeOpacity(DISPLAY_MODE mode, float value) { SetDisplayModeOpacity((unsigned int)mode, value); }
 
+        /// <summary>
+        /// Set the width of a line,contour,frames 
+        /// Note that the default VTK width is 1.0
+        /// </summary>
+        /// <param name="name">The name of the actor. If not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="width"> Width in float,expressed in screen units. The default is 1.0
+        /// </param>
         void SetObjectWidth(std::string name, float width);
-        
+                
         /// <summary>
         /// Marks the specified actor as selected. Then re-renders the display so that the actor is properly highlighted.
         /// </summary>
@@ -439,6 +450,14 @@ namespace piper {
         /// Removes the cell pixel hit arrays for each actor (see SelectCellPixel).
         /// </summary>
         void RemoveCellPixelHitArrays();
+        
+        /// <summary>
+        /// Computes the coordinates of a point that is beneath the picked screen coordinates.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="returnCoordinates">Upon returning, this will contain the coordinates the picked point. This 
+        /// is effectively an intersection of the displayed mesh and the ray casted from the screen through the specified pickPosition.</param>
+        bool GetPickedPointOnMesh(int pickPosition[2], double returnCoordinates[3]);
 
         /// <summary>
         /// Selects a node of some mesh that has been rendered near a given screen space coordinates.
@@ -749,6 +768,11 @@ namespace piper {
         /// you need to call <c>Refresh</c> instead.
         /// </summary>
         void Render();
+                
+        /// <summary>
+        /// Resets the camera of the display - whole scene becomes visible, focus point gets reset to (0,0,0).
+        /// </summary>
+        Q_INVOKABLE void ResetCamera();
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
@@ -791,10 +815,32 @@ namespace piper {
         ///</param>
         /// <returns>A text with a hint for user on how to use the given picking type.</returns>
         QString SetPickingType(int pickType = 0);
+        
+        /// <summary>
+        /// Initializes picking of camera focus points - provides the vtkMousePicker the pointer to the focus point 
+        /// to fill it with the new coordinates on next click.
+        /// </summary>
+        Q_INVOKABLE void PickCameraFocus();
 
         bool optionVisualizeBoxes() const;
 
         void setOptionVisualizeBoxes(const QVariant &value);
+
+        bool GetUseParallelProjection();
+        
+        bool GetRenderEdges();
+
+        /// <summary>
+        /// Toggles perspective and parallel projection of camera.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, parallel projection will be used.</param>
+        void SetUseParallelProjection(const QVariant &value);
+
+        /// <summary>
+        /// Toggles rendering of element edges of all actors.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, edges will be rendered.</param>
+        void SetRenderEdges(const QVariant &value);
         
         /// <summary>
         /// Blocks all rendering by the current RenderWindow and registers the UnblockRendering to be called
@@ -813,8 +859,11 @@ namespace piper {
 	signals:
         void frameBufferChanged();
         void optionVisualizeBoxesChanged();
+        void useParallelProjectionChanged();
+        void renderEdgesChanged();
         void actorSelectDeselect();
         void displayModeChanged();
+        void pickTargetChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
@@ -826,11 +875,12 @@ namespace piper {
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
         bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
-
+        bool renderEdges = false; // if set to true, edges of cells will be rendered as visible
         bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
+        vtkSmartPointer<vtkCamera> activeCamera = NULL; // the camera that is being used (and shared) by the default and picking renderer
 
         hbm::SELECTION_TARGET activeSelectionTarget = hbm::SELECTION_TARGET::NONE;
 

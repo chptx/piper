@@ -16,8 +16,18 @@ if(CMAKE_BUILD_TYPE MATCHES "Debug")
     add_definitions(-DDEBUG)
 endif()
 
+# just a shortcut
 set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
+# the share folder in source tree
 set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
+set(PIPER_DATA_PATH "${PIPER_SHARE_DIR}/data/")
+set(PIPER_OCTAVE_SCRIPT_PATH "${PIPER_SHARE_DIR}/octave/")
+# the share folder in build tree
+if(MSVC_IDE)
+    set(PIPER_BUILD_SHARE_DIR "${CMAKE_BINARY_DIR}/bin/share") # hack to have correct relative path from piper executable
+else()
+    set(PIPER_BUILD_SHARE_DIR "${CMAKE_BINARY_DIR}/share")
+endif()
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
@@ -106,9 +116,6 @@ include_directories(extlibs/eigen-3.2.3)
 include_directories(extlibs/glm)
 include_directories(extlibs)
 
-set(PIPER_DATA_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/data/")
-set(PIPER_OCTAVE_SCRIPT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/octave/")
-
 # piper libraries
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 
@@ -137,9 +144,10 @@ if(DOXYGEN_FOUND)
     endif()
 
 # full documentation, user manual and API
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc_api)
+    set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_FILE_PATTERNS "*.h test.py *.dox *.md")
-    set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
+    set(DOXYGEN_OUTPUT_DIRECTORY "${PIPER_BUILD_SHARE_DIR}/doc_api/")
     set(DOXYGEN_GENERATE_TODOLIST "YES")
     set(DOXYGEN_SHOW_NAMESPACES "YES")
     set(DOXYGEN_SHOW_FILES "YES")
@@ -148,33 +156,34 @@ if(DOXYGEN_FOUND)
     add_custom_target(doc
     ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-    COMMENT "Generating documentation with Doxygen"
+    COMMENT "Generating API documentation with Doxygen"
     VERBATIM)
 
 # user manual only
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/application/common/batch.h ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
+    file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc)
+    set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/application/common/batch.h ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
     set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md")
-    set(DOXYGEN_OUTPUT_DIRECTORY "userManual/")
+    set(DOXYGEN_OUTPUT_DIRECTORY "${PIPER_BUILD_SHARE_DIR}/doc/")
     set(DOXYGEN_GENERATE_TODOLIST "NO")
     set(DOXYGEN_SHOW_NAMESPACES "NO")
     set(DOXYGEN_SHOW_FILES "NO")
     set(DOXYGEN_SEARCHENGINE "NO")
-    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
-    add_custom_target(user-manual
-    COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_user_guide @ONLY)
+    add_custom_target(user-guide
+    COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_user_guide
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-    COMMENT "Generating user manual with Doxygen"
+    COMMENT "Generating user guide with Doxygen"
     VERBATIM)
-    install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
+    install(DIRECTORY ${DOXYGEN_OUTPUT_DIRECTORY}/html DESTINATION share/doc/piper)
 
     find_package(LATEX)
     if(PDFLATEX_COMPILER)
-        add_custom_target(user-manual-pdf
+        add_custom_target(user-guide-pdf
             COMMAND make pdf
-            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
+            WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc/latex
             COMMENT "Generating user manual pdf with LaTeX")
-        add_dependencies(user-manual-pdf user-manual)
-#        install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
+        add_dependencies(user-guide-pdf user-guide)
+#        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc/piper)
     endif()
 
     set(Python_ADDITIONAL_VERSIONS "2.7")
@@ -193,20 +202,19 @@ if(DOXYGEN_FOUND)
         endif()
         add_dependencies(doc-appendix-anatomyDB _anatomyDB) # doc generation requires anatomyDB python module
         add_dependencies(doc doc-appendix-anatomyDB)
-        add_dependencies(user-manual doc-appendix-anatomyDB)
+        add_dependencies(user-guide doc-appendix-anatomyDB)
     endif()
 
     find_package(Qt5 COMPONENTS Core)
     find_program(QCOLLECTIONGENERATOR_EXECUTABLE NAMES qcollectiongenerator HINTS "${Qt5_DIR}/../../../bin" DOC "path to qcollectiongenerator, part of the QtHelp tools")
     if (QCOLLECTIONGENERATOR_EXECUTABLE)
-        file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc)
-        add_custom_target(user-manual-qthelp
+        add_custom_target(user-guide-qthelp
             COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
             COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
-            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/doc
+            WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc
             COMMENT "Generating user QtHelp documentation")
-        add_dependencies(user-manual-qthelp user-manual)
-        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/share/doc/piper.qhc DESTINATION share/doc)
+        add_dependencies(user-guide-qthelp user-guide)
+        install(FILES ${PIPER_BUILD_SHARE_DIR}/doc/piper.qhc DESTINATION share/doc)
     else()
         message(WARNING "Without QCOLLECTIONGENERATOR the integrated help cannot be generated")
     endif()
@@ -221,11 +229,11 @@ if(DOXYGEN_FOUND)
 
 # upload targets (usefull en jenkins slaves)
     add_custom_target(doc-upload-gforge
-        COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
+        COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc_api/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
         COMMENT "copy html doc to gforge web server"
     )
-    add_custom_target(user-manual-upload-gforge
-        COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
+    add_custom_target(user-guide-upload-gforge
+        COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
         COMMENT "copy pdf user manual to gforge web server"
     )
 else()
