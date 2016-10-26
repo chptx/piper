@@ -15,16 +15,23 @@ Item
 {
     id: root
     Layout.fillWidth: true
-    property string rootPath: ""
+    property url rootPath: ""
+    property url regressionDirPath: ""
+    property url sampleDirPath: ""
 
     //Selected items in predictor list
     property var selectedPredictorItemsArray: [] 
-    property var selectedPredictorItemsList
+    property var selectedPredictorItemsList: []
 
     Component.onCompleted:
     {
-        rootPath = "file:/"+context.applicationDirPath
+        rootPath = context.applicationDirPath
+       
+        sampleDirPath =  "file:/"+myAnthropometryModule.getAbsoluteSamplePath()
+        regressionDirPath = "file:/"+myAnthropometryModule.getAbsoluteRegressionPath()
+
         myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+        predictorList.alterRowColor = false
     }
     AnthropometryModule 
     {
@@ -69,8 +76,7 @@ Item
                                 placeholderText: qsTr("Select sample folder")
                                 Component.onCompleted: 
                                 {
-                                   selectSampleDir.folder = rootPath+"/../share/octave/anthropoPerso/result/sample"
-                                   sampleDirText.text = selectSampleDir.folder
+                                   sampleDirText.text = sampleDirPath
                                 }
                             }
                             Button 
@@ -81,6 +87,7 @@ Item
                                 onClicked:
                                 {
                                     myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                    selectSampleDir.folder= sampleDirPath
                                     selectSampleDir.open()
                                 }
                             }
@@ -102,8 +109,7 @@ Item
                                 placeholderText: qsTr("Select regression folder")
                                 Component.onCompleted: 
                                 {
-                                   selectRegressDirFileDialog.folder = rootPath+"/../share/octave/anthropoPerso/result/regression"
-                                   regressDirText.text = selectRegressDirFileDialog.folder
+                                    text = regressionDirPath.toString()
                                 }
                             }
                             Button 
@@ -114,6 +120,7 @@ Item
                                 onClicked:
                                 {
                                     myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                    selectRegressDirFileDialog.folder= regressionDirPath
                                     selectRegressDirFileDialog.open()
                                 } 
                             }                           
@@ -136,9 +143,7 @@ Item
                                 {
                                     if(openExistingRegFile.checked == true)
                                     {
-                                        //Force the index at 0 and clean the ansur tree lists
                                         currentIndex = 0
-                                        //predictorList.setDataList([])
                                     }
                                     else if(currentText ==="ANSUR")
                                     {
@@ -147,17 +152,18 @@ Item
                                     }
                                     else
                                     {
-                                        //predictorList.setDataList([])
                                         predictorBox.visible= false;
+
+                                        selectedPredictorItemsArray =[]
+                                        selectedPredictorItemsList = []
+                                        predictorList.itemSelected = []
                                     }
                                 }
-                                
                                 onActivated: 
                                 {
                                      if(openExistingRegFile.checked == true)
                                         context.logWarning("This option is disabled when loading existing regression file")
                                 }
-                                
                             }
                         }
                     }
@@ -296,6 +302,8 @@ Item
                                     anchors.leftMargin: 10
                                     model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
                                 }
+
+                                /* Not implemented in the scripts yet
                                 Label 
                                 {
                                     id: bmiLabel
@@ -337,6 +345,7 @@ Item
                                     value: 40
                                     stepSize: 0.5
                                 }
+                                */
                             }
                         }
                     }
@@ -366,7 +375,7 @@ Item
                                 EntityTreeBrowser
                                 {
                                     id: predictorList
-                                } 
+                                }
                             }
                         }
                         RowLayout
@@ -387,8 +396,10 @@ Item
                                     selectExistingRegFileLabel.visible= false
                                     selectExistingRegFileTextfield.visible= false
                                     selectExistingRegFileButton.visible= false
+                                    
+                                    repeaterGroupBox.visible = false
+                                   // repeaterRectRow.visible = true
 
-                                    predictorBox.visible= true
                                 }
                             }
                             RadioButton 
@@ -409,6 +420,12 @@ Item
                                     nbBinsCombo.currentIndex= 0
                                     anthroDataCombo.currentIndex= 0
                                     predictorBox.visible= false
+
+                                    selectedPredictorItemsArray =[]
+                                    selectedPredictorItemsList = []
+                                    predictorList.itemSelected = []
+
+                                    repeaterGroupBox.visible = false
                                 }
                             }
                         }
@@ -430,7 +447,6 @@ Item
                                 Layout.fillWidth: true
                                 placeholderText: qsTr("Regression mat filename")
                                 visible: false
-                           
                             }
                             Button
                             {            
@@ -439,15 +455,13 @@ Item
                                 text: "Generate Regression"
                                 onClicked: 
                                 {
-                                    selectedPredictorItemsArray = predictorList.getSelectedItems()
-
                                     if(generateNewRegFileTextfield.text == "")
                                         context.logWarning("Please set a name for the regression file.")
                                     else if(regressDirText.text == "")
                                         context.logWarning("Please select a regression folder.")
                                     else if(anthroDataCombo.currentIndex ==0)
                                         context.logWarning("Please select an anthropometric dataset.")
-                                    else if(generateNewRegFile.checked === true && selectedPredictorItemsArray.length == 0)
+                                    else if(generateNewRegFile.checked === true && predictorList.getSelectedItems().length == 0)
                                         context.logWarning("You must select some predictors in order to generate regression file")
                                     else if(nbBinsCombo.currentIndex == 0)
                                         context.logWarning("Please define a population in order to generate a new regression file")
@@ -477,10 +491,6 @@ Item
                                 Layout.fillWidth: true
                                 placeholderText: qsTr("Select existing regression file")
                                 readOnly: false
-                                Component.onCompleted: 
-                                {
-                                    selectRegressFileFiledialog.folder = rootPath+"/../share/octave/anthropoPerso/result/regression"
-                                }
                                 visible: false
                             }
                             Button 
@@ -489,7 +499,11 @@ Item
                                 Layout.column: 2
                                 tooltip: qsTr("Select existing regression file")
                                 iconSource: "qrc:///icon/document-open.png"
-                                onClicked: selectRegressFileFiledialog.open()
+                                onClicked:
+                                {
+                                    selectRegressFileFiledialog.folder = regressionDirPath
+                                    selectRegressFileFiledialog.open()
+                                } 
                                 visible: false
                             }
                         }
@@ -514,12 +528,11 @@ Item
                             Grid 
                             {
                                 id: repeaterGrid
-                                rows: selectedPredictorItemsArray.length;  
+                                rows: selectedPredictorItemsArray.length;
                                 columns: 2
                                 Repeater 
                                 { 
                                     id: fixedRepeat
-                                    model:0
                                     Rectangle
                                     { 
                                         id: rectRepeatFixed
@@ -807,6 +820,8 @@ Item
                     iconSource: "qrc:///icon/arrow-right.png"
                     onClicked:
                     {
+                        selectedPredictorItemsArray = predictorList.getSelectedItems()
+
                         if(openExistingRegFile.checked == false && generateNewRegFile.checked === false)
                             context.logWarning("Please either select a regression file or generate a new one")
                         if(selectExistingRegFileTextfield.currentText === "" && generateNewRegFileTextfield.currentText === "")
@@ -815,7 +830,7 @@ Item
                             context.logWarning("Please select a sample type.")
                         else if(sampleInputTypeCombo.currentText == "")
                             context.logWarning("Please select a sample input type.")
-                        else if(generateNewRegFile.checked === true && selectedPredictorItemsArray.length == 0)
+                        else if(generateNewRegFile.checked === true && selectedPredictorItemsList.length == 0)
                             context.logWarning("You must select some predictors in order to generate regression file")
                         else if(generateNewRegFile.checked === true  && nbBinsCombo.currentIndex == 0)
                             context.logWarning("Please define a population in order to generate a new regression file")
@@ -823,6 +838,16 @@ Item
                             context.logWarning("Please define criterias for a population in order to generate a new regression file")
                         else if(checkIfPredictorsDefined()== false && sampleInputTypeCombo.currentIndex === 0)
                             context.logWarning("Please define some values for the selected predictors")
+                        else if(openExistingRegFile.checked === true && selectExistingRegFileTextfield.text === "")
+                            context.logWarning("Please select an exisiting regression file to continue, or generate a new one")
+                        else if(openExistingRegFile.checked === true && selectExistingRegFileTextfield.text === "")
+                            context.logWarning("Please select an exisiting regression file to continue, or generate a new one")
+                        else if(sampleTypeCombo.currentIndex === 0 && meanOnlyFileText.text ==="")
+                            context.logWarning("Please set a name for the mean only sample you are trying to generate")
+                        else if(sampleTypeCombo.currentIndex === 1 && sampledOutputFileText.text ==="")
+                            context.logWarning("Please set a name for the sampled output sample you are trying to generate")
+                        else if(sampleTypeCombo.currentIndex === 2 && (meanOnlyFileText.text ==="" ||  sampledOutputFileText.text ===""))
+                            context.logWarning("Please set a name for the mean only and/or sampled output sample you are trying to generate")
                         else
                             sendInputDataToCpp() 
                     }
@@ -836,9 +861,7 @@ Item
         title: qsTr("Set sample directory...")
         selectFolder: true
         onAccepted: 
-        {
             sampleDirText.text = selectSampleDir.fileUrl
-        }
     }
     FileDialog 
     {
@@ -846,28 +869,16 @@ Item
         title: qsTr("Set regression directory...")
         selectFolder: true
         onAccepted: 
-        {
             regressDirText.text = selectRegressDirFileDialog.fileUrl
-        }
     }      
     FileDialog 
     {
         id: selectRegressFileFiledialog
         title: qsTr("Select regression file")
         onAccepted: 
-        {
             selectExistingRegFileTextfield.text = selectRegressFileFiledialog.fileUrl
-        }
     } 
-    FileDialog 
-    {
-        id: sampleInRefPopMatFileLabelFileDialog
-        title: qsTr("Select regression file")
-        onAccepted: 
-        {
-            sampleInRefPopMatFileText.text = sampleInRefPopMatFileLabelFileDialog.fileUrl
-        }
-    } 
+
     property variant userInputArray: [[]]
 
     //Return an array to c++ with all the input setled in the GUI by the user
@@ -894,11 +905,10 @@ Item
 
         //Get list of selected predictors
         selectedPredictorItemsArray = predictorList.getSelectedItems()
-        selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
+        selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)        
 
         //Get list of all of the measures of interest //default
         var selectedMoiItemsList = myAnthropometryModule.getDataBaseMemberList("ANSUR")
-        
 
         if(selectedPredictorItemsList.length !== 0 )
         {
@@ -916,13 +926,11 @@ Item
                     }
                 }  
         }
-        
         //Get list of selected measure of interest
         if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true)
             for(var i=0; i<selectedMoiItemsList.length; ++i)
                 userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+",,,,,,,,,"
             
-        
         if(generateNewRegFileTextfield.text != "" && generateNewRegFile.checked == true)
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+generateNewRegFileTextfield.text+".mat,,,,,,,,,"
         else if(selectExistingRegFileTextfield.text != "" && openExistingRegFile.checked == true)
@@ -975,11 +983,6 @@ Item
             {
                  userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"
                  userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
-                 //If meanOnly and sampledOutput
-                 //if(sampleInputTypeCombo.currentIndex === 1 && nbSamplesSampledValueSlider.value !== 0)
-                 //{
-                 //   userInputArray[nbLines++] = "SampleInformation,NbInputSamples,"+nbSamplesSampledValueText.text+",,,,,,,,,"
-                 //}
             }
             if(sampleTypeCombo.currentIndex === 1 && sampledOutputFileText.text!=="")
             {           
@@ -1011,10 +1014,8 @@ Item
                         substring += ","+fixedRepeat.itemAt(i).children[0].text+","+fixedRepeat.itemAt(i).children[1].text
                     }
                 }        
-
                 userInputArray[nbLines++] = substring
             }
-
             //Sampled Predictors
             if(sampleInputTypeCombo.currentIndex === 1)
             {
@@ -1022,7 +1023,6 @@ Item
 
                 if(sampleInputCombo.currentIndex !==-10)
                     userInputArray[nbLines++] = "SampleInformation,SampleInputPDFType,"+sampleInputCombo.currentText+",,,,,,,,,"
-
 
                 if(nbSamplesSampledValueSlider.value !== 0 && nbSamplesSampledValueText.text !== "")
                     userInputArray[nbLines++] = "SampleInformation,NbInputSamples,"+nbSamplesSampledValueText.text+",,,,,,,,,"
@@ -1035,14 +1035,6 @@ Item
 
         //Send the full array to C++
         myAnthropometryModule.CreateTargets(userInputArray);
-
-        //Clean the predictor and MOI array
-        //selectedMoiItemsArray.length = 0
-        //selectedPredictorItemsArray.length = 0
-        //selectedPredictorItemsList.length = 0
-        //selectedMoiItemsList.length = 0
-        if(predictorList.selection.length >0)
-            predictorList.selection.clear()       
     }
 
     function basename(str)
@@ -1052,31 +1044,50 @@ Item
 
     function showHideItemsFixedOrSampledPred(currentIndex)
     {
+        sampledPredictorInputRect.visible= false
 
         if( currentIndex === 0) //fixedpred
         {
-            repeaterGroupBox.title = "Set predictors value"
+            
             if(openExistingRegFile.checked==true)
             {
-                myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileFiledialog.fileUrl)
-                selectedPredictorItemsList = myAnthropometryModule.getPredictorListFromCSV()
+                if(selectExistingRegFileTextfield.text !== "" )
+                {
+                    myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileFiledialog.fileUrl)
+                    selectedPredictorItemsList = myAnthropometryModule.getPredictorListFromCSV()
+                }
+                else 
+                {
+                    context.logWarning("Please select a regression file")
+                    repeaterGroupBox.visible = false
+                    repeaterRectRow.visible = false
+                    return null
+                }
+
             }
             else
             {
-                selectedPredictorItemsArray = predictorList.getSelectedItems()
-                selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
+                //selectedPredictorItemsArray = predictorList.getSelectedItems()predictorList.itemSelected
+                selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.itemSelected)
             }
-            fixedRepeat.model = selectedPredictorItemsList.length    
-                              
-            for(var i=0; i<fixedRepeat.model; ++i)
+            if(selectedPredictorItemsList.length  !==0 )
             {
-                fixedRepeat.itemAt(i).children[0].text = selectedPredictorItemsList[i]
+                repeaterGroupBox.title = "Set predictors value"
+                fixedRepeat.model = selectedPredictorItemsList.length 
+                for(var i=0; i<fixedRepeat.model; ++i)
+                {
+                    fixedRepeat.itemAt(i).children[0].text = selectedPredictorItemsList[i]
+
+                }
+                repeaterGroupBox.visible = true
+                repeaterRectRow.visible = true
             }
-
-            repeaterGroupBox.visible = true
-            repeaterRectRow.visible = true
-
-            sampledPredictorInputRect.visible= false
+            else
+            {
+                fixedRepeat.model = 0
+                repeaterGroupBox.visible = false
+                repeaterRectRow.visible = false
+            }
         }
         if( currentIndex === 1) //samplePred
         {
@@ -1099,6 +1110,7 @@ Item
         }
         return true
     }
+
     function checkIfPredictorsDefined()
     {
         for(var i=0; i<fixedRepeat.count; ++i)

@@ -24,6 +24,7 @@ ColumnLayout
     property alias selectionButtons : selectionButtons
     property alias treeModel : entityTreeModel
     property bool anatomyDB:false
+    property bool alterRowColor: true
 
 
 
@@ -93,7 +94,7 @@ ColumnLayout
 
         Layout.fillWidth: true
         Layout.fillHeight : true
-
+        alternatingRowColors:  alterRowColor
         model: entityTreeModel.model
 
 
