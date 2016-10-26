@@ -8,6 +8,7 @@ outdirusr = arg_list{5};
 alignChoice = arglist{6}; % 0 or 1
 gravVector = arglist{7}; % [x,y,z] format
 
+pkg load io
 printf (" %s\n", arglist{7});
 
 %% Uncomment for GUI checking
