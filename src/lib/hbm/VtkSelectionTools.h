@@ -56,8 +56,9 @@ namespace piper {
         /// </summary>
         enum class HBM_EXPORT SELECTION_TOOL
         {
+            NONE, // use to not perform any selectino - useful if you want to only blank
             OBB, // will select everything inside a specified OBB
-            SECTION // will select everything on the positive side of a specified section plane
+            PLANE // will select everything on the positive side of a specified plane
         };
 
         /// Defines what type of primitives to take into account for selection.
@@ -128,13 +129,21 @@ namespace piper {
             /// Sets whether the selector should select (default) or deselect.
             /// </summary>
             /// <param name="inverse">If set to <c>true</c>, primitives inside the selection will be deselected instead of selected.</param>
-            void SetInverseSelection(bool inverse) { this->inverseSelection = inverse; }
+            void SetInverseSelection(bool inverse) { this->p_inverseSelection = inverse; }
 
             /// <summary>
             /// Sets what kind of primitives should be selected.
             /// </summary>
             /// <param name="type">The type. You can use bitwise operations to set more types at once.</param>
             void SetSelectionTargetType(unsigned int type) { this->targetType = type; }
+            
+            /// <summary>
+            /// If set, an output will be created that contains only those cells or points of the input data set that were not selected.
+            /// Because there can be only one output mesh, only the first input mesh will be considered. If you need to do a section of 
+            /// multiple meshes, do the selection for each of them separately (changing the input / using a different instance of vtkSelectionTools).
+            /// </summary>
+            /// <param name="blankSelected">If set to <c>true</c>, an output mesh that contains only cells/points that are NOT selected will be created.</param>
+            void SetBlankSelected(bool blankSelected) { this->p_blankSelected = blankSelected; }
 
             /// <summary>
             /// Clears all the selection results.
@@ -143,6 +152,12 @@ namespace piper {
             /// all the previous selection querries will be have their "selected" flags reset,
             /// i.e. all nodes and elements will be marked as not selected. False by default.</param>
             void ResetResults(bool alsoResetData = false);
+            
+            /// <summary>
+            /// Resets this selection tools to default values - SELECTION_TOOL::NONE, SELECTION_TARGET::NONE,
+            /// inverse selection off, blanking off.
+            /// </summary>
+            void Reset();
             
             /// <summary>
             /// Sets the selection mode of the selection tool to selects everything of the input data that is inside of a given box. 
@@ -157,18 +172,15 @@ namespace piper {
             /// <summary>
             /// Sets the selection mode of the selection tool to selects the portion of the mesh that is above a specified plane.
             /// The selected cells will be marked in the input's SELECTED_PRIMITIVES array.
-            /// Also, a vtkUnstructuredGrid containing only the selected portion of the model will be set as the output of this filter.
             /// If the selection target is set to elements/faces, only elements that are FULLY above the plane will be selected.
             /// If the selection target is set to nodes, only elements that have all points above the plane will be in the output.
             /// Simply - this method will NOT cut any cells - if they are not fully above the plane, they will not be selected.
             /// If selection target is not elements, faces or nodes, nothing will be selected.
-            /// Because there can be only one output mesh, only the first input mesh will be considered. If you need to do a section of 
-            /// multiple meshes, do SelectBySection for each of them separately (changing the input / using a different instance of vtkSelectionTools).
             /// Note that this method alone does not run the computation, you have to make sure that the filter is updated to get the results (e.g. by calling Update()).
             /// </summary>
-            /// <param name="pointInPlane">An arbitrary point in the section plane.</param>
+            /// <param name="pointInPlane">An arbitrary point in the plane.</param>
             /// <param name="planeNormal">The plane normal.</param>
-            void UseSelectBySection(double pointInPlane[3], double planeNormal[3]);
+            void UseSelectByPlane(double pointInPlane[3], double planeNormal[3]);
             
             /// <summary>
             /// For each cell in the dataset that is selected (based on the SELECTED_PRIMITIVES CellData array),
@@ -399,13 +411,10 @@ namespace piper {
 
 
             /// <summary>
-            /// Performs the selection by section. See UseSelectBySection for details.
+            /// Performs the selection by plane. See UseSelectBySection for details.
             /// </summary>
-            /// <param name="pointInPlane">An arbitrary point in the section plane.</param>
-            /// <param name="planeNormal">The plane normal.</param>
-            /// <param name="output">The output containing the sectioned mesh.</param>
-            /// <seealso cref="UseSelectBySection" />
-            void selectBySection(vtkSmartPointer<vtkUnstructuredGrid> output);
+            /// <seealso cref="UseSelectByPlane" />
+            void selectByPlane();
 
             /// <summary>
             /// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
@@ -424,6 +433,12 @@ namespace piper {
             /// <param name="data">The dataset which has the cells to be selected.</param>
             /// <param name="indices">The indices of the selected cells that should be marked.</param>
             void markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices);
+            
+            /// <summary>
+            /// The output dataset will be created by blanking selected cells or points(based on the target type) of the input dataset.
+            /// </summary>
+            /// <param name="output">The output containing the blanked mesh.</param>
+            void blankSelected(vtkSmartPointer<vtkUnstructuredGrid> output);
 
 
             /// <summary>
@@ -441,7 +456,8 @@ namespace piper {
             // input parameters
             SELECTION_TOOL currentTool;
             unsigned int targetType; // type of the primitives that the user wants to select; see SELECTION_TARGET enum for details
-            bool inverseSelection = false; // if set to true, things will be deselected instead of selected
+            bool p_inverseSelection; // if set to true, things will be deselected instead of selected
+            bool p_blankSelected; // if set to true, the output will be created by blanking selected cells of the input
             double planeNormal[3];
             double pointInPlane[3];
             double OBBOrigin[3];

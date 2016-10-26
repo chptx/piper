@@ -24,6 +24,7 @@ namespace piper {
 
         vtkSelectionTools::vtkSelectionTools()
         {
+            Reset();
             output = vtkSmartPointer<vtkExtractSelection>::New();
         }
 
@@ -70,6 +71,13 @@ namespace piper {
             output = vtkSmartPointer<vtkExtractSelection>::New();
         }
 
+        void vtkSelectionTools::Reset()
+        {
+            p_blankSelected = false;
+            p_inverseSelection = false;
+            targetType = (unsigned int) SELECTION_TARGET::NONE;
+            currentTool = SELECTION_TOOL::NONE;
+        }
 
         int vtkSelectionTools::RequestData(vtkInformation* request, vtkInformationVector** inputVector, vtkInformationVector* outputVector)
         {
@@ -91,12 +99,14 @@ namespace piper {
                     selectByOrientedBox();
                     break;
                 }
-                case SELECTION_TOOL::SECTION:
+                case SELECTION_TOOL::PLANE:
                 {
-                    selectBySection(output);
+                    selectByPlane();
                     break;
                 }
             }
+            if (p_blankSelected)
+                blankSelected(output);
             return 1;
         }
 
@@ -114,7 +124,7 @@ namespace piper {
             this->Modified();
         }
 
-        void vtkSelectionTools::UseSelectBySection(double pointInPlane[3], double planeNormal[3])
+        void vtkSelectionTools::UseSelectByPlane(double pointInPlane[3], double planeNormal[3])
         {
             // copy input values
             for (int i = 0; i < 3; i++) // for each axis
@@ -122,7 +132,7 @@ namespace piper {
                 this->pointInPlane[i] = pointInPlane[i];
                 this->planeNormal[i] = planeNormal[i];
             }
-            currentTool = SELECTION_TOOL::SECTION;
+            currentTool = SELECTION_TOOL::PLANE;
             this->Modified();
         }
 
@@ -526,12 +536,8 @@ namespace piper {
             }
         }
 
-        void vtkSelectionTools::selectBySection(vtkSmartPointer<vtkUnstructuredGrid> output)
+        void vtkSelectionTools::selectByPlane()
         {
-            // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
-            vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
-            // threshold by what is not selected because the culling method finds primitives on the negative side of the plane -> we need inverse selection
-            threshold->ThresholdByLower(inverseSelection ? IS_PRIMITIVE_SELECTED : IS_NOT_PRIMITIVE_SELECTED);
             // select for only the first data set
             vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
             if (data)
@@ -540,25 +546,12 @@ namespace piper {
                 {
                     vtkSmartPointer<vtkIntArray> ret = CullCellsByClipPlane(planeNormal, pointInPlane, data); // find the cells on the negative side of the plane
                     markCellsAsSelected(data, ret); // marke them in the selection array
-                    // create the sectioned mesh
-                    threshold->SetInputData(data);
-                    threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_CELLS, SELECTED_PRIMITIVES);
-                    threshold->Update();
-                    // write it to the output
-                    output->DeepCopy(threshold->GetOutput());
                 }
                 if (targetType == SELECTION_TARGET::NODES)
                 {
                     vtkSmartPointer<vtkIntArray> ret = CullPointsByClipPlane(planeNormal, pointInPlane, data->GetPoints());
                     markPointsAsSelected(data, ret);
-
-                    threshold->SetInputData(data);
-                    threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_POINTS, SELECTED_PRIMITIVES);
-                    threshold->Update();
-                    // write it to the output
-                    output->DeepCopy(threshold->GetOutput());
                 }
-                else return;
             }
         }
 
@@ -817,13 +810,6 @@ namespace piper {
             return closestPointID;
         }
 
-        /// <summary>
-        /// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
-        /// All points with IDs listed in the indices array will be marked as selected.
-        /// If the SELECTED_PRIMITIVES point data array is not created, this method creates it.
-        /// </summary>
-        /// <param name="data">The dataset which has the points to be selected.</param>
-        /// <param name="indices">The indices of the selected points that should be marked.</param>
         void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)
         {
             vtkSmartPointer<vtkBitArray> selected_primitives = ObtainSelectionArrayPoints(data, false);
@@ -831,17 +817,10 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfPoints()) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, p_inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 
-        /// <summary>
-        /// Fills the SELECTED_PRIMITIVES cell data array according to the indices array.
-        /// All cells with IDs listed in the indices array will be marked as selected.
-        /// If the SELECTED_PRIMITIVES cell data array is not created, this method creates it.
-        /// </summary>
-        /// <param name="data">The dataset which has the cells to be selected.</param>
-        /// <param name="indices">The indices of the selected cells that should be marked.</param>
         void vtkSelectionTools::markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices)
         {
             vtkSmartPointer<vtkBitArray> selected_primitives = ObtainSelectionArrayCells(data, false);
@@ -849,18 +828,37 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfCells()) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, p_inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 
-        /// <summary>
-        /// Check each edge of a given cell for intersection with a given OBB.
-        /// </summary>
-        /// <param name="data">The dataset containing the cell.</param>
-        /// <param name="cellID">The cell identifier.</param>
-        /// <param name="OBB">The oriented bounding box against which to check for intersection. The OBB MUST be 
-        /// made of six VTK_QUAD cells, otherwise expect a crash.</param>
-        /// <returns>True in case of intersection, false in case of no intersection</returns>
+        void vtkSelectionTools::blankSelected(vtkSmartPointer<vtkUnstructuredGrid> output)
+        {
+            // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
+            vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
+            // threshold by what is not selected because the culling method finds primitives on the negative side of the plane -> we need inverse selection
+            threshold->ThresholdByLower(p_inverseSelection ? IS_PRIMITIVE_SELECTED : IS_NOT_PRIMITIVE_SELECTED);
+            // select for only the first data set
+            vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
+            if (targetType == SELECTION_TARGET::ELEMENTS || targetType == SELECTION_TARGET::FACES)
+            {
+                // create the sectioned mesh
+                threshold->SetInputData(data);
+                threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_CELLS, SELECTED_PRIMITIVES);
+                threshold->Update();
+                // write it to the output
+                output->DeepCopy(threshold->GetOutput());
+            }
+            else if (targetType == SELECTION_TARGET::NODES)
+            {
+                threshold->SetInputData(data);
+                threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_POINTS, SELECTED_PRIMITIVES);
+                threshold->Update();
+                // write it to the output
+                output->DeepCopy(threshold->GetOutput());
+            }
+        }
+
         bool vtkSelectionTools::intersectsCellEdgesWithOBB(vtkPointSet *data, int cellID, vtkPolyData *OBB)
         {
             vtkCell *cell = data->GetCell(cellID);
