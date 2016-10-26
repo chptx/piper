@@ -532,7 +532,7 @@ namespace piper {
 				model.InsertEndChild(model.NewDeclaration());
 				tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
 				std::ostringstream version;
-				version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+                version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
 				xmlPiper->SetAttribute("version", version.str().c_str());
 				model.InsertEndChild(xmlPiper);
 
