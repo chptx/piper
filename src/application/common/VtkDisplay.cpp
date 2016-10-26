@@ -251,10 +251,25 @@ namespace piper {
         return this->renderNormals;
     }
 
-    void VtkDisplay::RemoveActor(std::string const& name)
+    void VtkDisplay::RemoveActor(std::string const& name, bool removeDependentActors)
     {
-        if (actors.find(name) != actors.end()) // if there is such object
+        auto itActor = actors.find(name);
+        if (itActor != actors.end()) // if there is such object
+        {
+            vtkSmartPointer<VtkDisplayActor> toRemove = itActor->second;
+            // first remove dependent actors
+            if (removeDependentActors)
+            {
+                if (toRemove->GetPointHighlights() != NULL)
+                    RemoveActor(toRemove->GetPointHighlights()->GetName());
+                if (toRemove->GetSelectedPointHighlights() != NULL)
+                    RemoveActor(toRemove->GetSelectedPointHighlights()->GetName());
+                if (toRemove->GetNormalHighlights() != NULL)
+                    RemoveActor(toRemove->GetNormalHighlights()->GetName());
+            }
+            // then finally the actor itself
             actors.erase(actors.find(name));
+        }
         else if (actors.find(name + axisPartsNameSuffix[0]) != actors.end()) // if there is an axes with this name
         {
             vtkSmartPointer<VtkDisplayActor> axesActor = actors[name + axisPartsNameSuffix[0]];

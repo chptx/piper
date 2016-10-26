@@ -558,7 +558,9 @@ namespace piper {
         /// Do not forget to call Refresh after you are done with removing to make the changes visible.
         /// </summary>
         /// <param name="name">The name of the actor. If actor with the name is non-existent, nothing will happen.</param>
-        void RemoveActor(std::string const& name);
+        /// <param name="removeDependentActors">If set to <c>true</c>, dependent actors of this actor,
+        /// such as point highlighters, normal highlighters etc., will also be removed.</param>
+        void RemoveActor(std::string const& name, bool removeDependentActors = true);
         
         /// <summary>
         /// Removes all actors from the display - not just hide, it removes!.
