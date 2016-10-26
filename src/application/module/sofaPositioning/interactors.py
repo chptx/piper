@@ -15,18 +15,8 @@ import piper.sofa
 import sceneCommon
 
 userTargetCompliance = 1e-8
-progressiveTargetStepTranslation = 0.005 # m
-progressiveTargetStepRotation = math.radians(5) # degree
-
-def computeStepForMask(mask):
-    step = []
-    for i,m in enumerate(mask):
-        if 1 == m:
-            if i <3:
-                step.append(SofaPython.units.length_from_SI(progressiveTargetStepTranslation))
-            else :
-                step.append(progressiveTargetStepRotation)
-    return step
+progressiveTargetStepTranslation = 0.005 # m/s
+progressiveTargetStepRotation = math.radians(5) # degree/s
 
 class SimulationControlInteractor(Sofa.PythonScriptController) :
 
@@ -241,7 +231,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             piper.app.logWarning("Joint {0} does not exist - ignored".format(jointName))
             return False
         sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=userTargetCompliance, isCompliance=False)
-        sceneCommon.jointControllers[jointName].progressiveTarget.step = progressiveTargetStepRotation # TODO these are value for controlled angles
+        sceneCommon.jointControllers[jointName].progressiveTarget.stepSpeed = progressiveTargetStepRotation # TODO these are value for controlled angles
         return True
 
     def removeController(self, jointName):
@@ -278,7 +268,7 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         # TODO check if the requested controller already exists !
         sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=userTargetCompliance, isCompliance=False, progressive=True)
         sceneCommon.landmarkControllers[name].landmarkName = landmarkName
-        sceneCommon.landmarkControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(progressiveTargetStepTranslation)
+        sceneCommon.landmarkControllers[name].progressiveTarget.stepSpeed = SofaPython.units.velocity_from_SI(progressiveTargetStepTranslation)
 
         # landmark target control point
         landmarkTargetCtrlpNode = sceneCommon.landmarkControllers[name].node.createChild("landmarkTargetCtrlp")
@@ -338,7 +328,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
                        compliance=userTargetCompliance, isCompliance=False, progressive=True)
         controller.frame1Name = frame1
         controller.frame2Name = frame2
-        controller.progressiveTarget.step = SofaPython.Tools.listToStr(computeStepForMask(mask))
+        controller.progressiveTarget.stepSpeed = SofaPython.Tools.listToStr([SofaPython.units.velocity_from_SI(progressiveTargetStepTranslation), progressiveTargetStepRotation])
         sceneCommon.frameControllers[name] = controller
         return True
 
