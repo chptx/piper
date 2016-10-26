@@ -19,16 +19,6 @@ import sceneCommon
 def createSceneAndController(rootNode):
     piper.app.logStart("Loading physics based positioning...")
 
-    # hbmModel = piper.sofa.project().model()
-    # print "entities:", hbmModel.metadata().entities().keys()
-    # print "*** BUG ***"
-    # CHECK = hbmModel.metadata().entities()["Left_femur"]
-    # print "CHECK Left_hip_joint", "Left_hip_joint" in hbmModel.metadata().joints(), CHECK.name(), CHECK.getEntity1()
-    # print "*** OK ***"
-    # CHECK = hbmModel.metadata().entity("Left_femur")
-    # print "CHECK Left_femur", "Left_femur" in hbmModel.metadata().entities(), CHECK.name(), len(CHECK.groupElement2D)
-    # CHECK.printInfo()
-
     sceneCommon.init("PhysPosiInter")
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
