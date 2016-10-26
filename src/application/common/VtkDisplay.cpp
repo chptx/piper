@@ -1008,6 +1008,31 @@ namespace piper {
                 }
                 st->SetInputData(actor->GetOriginalDataSet());
                 st->Update();
+                // update the information about number of selected cells and points
+                if (selectCells)
+                {
+                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor->GetOriginalDataSet(), false);
+                    int counter = 0;
+                    for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            counter++;
+                    }
+                    actor->AllCellsDeselected();
+                    actor->CellsSelected(counter);
+                }
+                if (selectPoints)
+                {
+                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
+                    int counter = 0;
+                    for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            counter++;
+                    }
+                    actor->AllPointsDeselected();
+                    actor->PointsSelected(counter);
+                }
                 actor->GetOriginalDataSet()->Modified();
                 actor->GetMapper()->Update();
                 if (selectCells)
