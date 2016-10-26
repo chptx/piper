@@ -1771,7 +1771,8 @@ namespace piper {
 								flexion_angle = 120 - angle;
 							}
 							pInfo() << "flexion angle " << flexion_angle;
-							main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+                            main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
+                                                                              m_meta,tmpPath);
 						}
 						
 
