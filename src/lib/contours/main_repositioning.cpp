@@ -1844,8 +1844,8 @@ namespace piper {
 
 			/*!< Asking for preprocessing */
 
-            std:string tetgen_in_path = tmpPath + "/Left_knee_contour.node";
-            std:string tetgen_out_path = tmpPath + "/Left_knee_contour_final_run.node";
+            std::string tetgen_in_path = tmpPath + "/Left_knee_contour.node";
+            std::string tetgen_out_path = tmpPath + "/Left_knee_contour_final_run.node";
 
 			if (del_map == true){
                 vec_point = dmp.call_delaunay(tetgen_in_path,tetgen_out_path, Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
@@ -2948,7 +2948,8 @@ namespace piper {
 
 
 
-		void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
+        void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel& fem,
+                                                       Metadata& meta_ent, string tmpPath){
 
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
@@ -3279,8 +3280,8 @@ namespace piper {
 			ProcessDelaunay(false, &meta_ent.m_hbm_contours, all_bones_initial);
 			ProcessDelaunay(true, &meta_ent.m_hbm_contours, all_bones_final);
 #endif
-			contHbm.writeDelaunayInput("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
-			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+            contHbm.writeDelaunayInput(tmpPath + "/Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+            contHbm.writeDelaunayInput(tmpPath + "/Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 //			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 //			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 			/// clearing of all vectors

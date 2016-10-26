@@ -361,6 +361,15 @@ namespace piper {
             mapNode2TetOutputFileName = filenameNoExt + ".map." + "node";
 			delaunayInputFileName = tetGen_file;
             keywordFileName = filenameNoExt + "_transformed.k";
+
+            std::cout << "tetNodeListInputFileName" << tetNodeListInputFileName << std::endl;
+            std::cout << "tetListInputFileName" << tetListInputFileName << std::endl;
+            std::cout << "mapNode2TetOutputFileName" << mapNode2TetOutputFileName << std::endl;
+            std::cout << "delaunayInputFileName" << delaunayInputFileName << std::endl;
+            std::cout << "keywordFileName" << keywordFileName << std::endl;
+
+
+
 			/***comments removed***/
 			//				std::cout << "Calling Delaunay...";
 			/***comments removed***/

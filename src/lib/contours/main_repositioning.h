@@ -76,7 +76,8 @@ namespace piper {
 			* @param meta_ent an object of Metadata. To use the metadata of the current context instance.
 			* @return void
 			*/
-			void Left_Leg_Repositioning(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+            void Left_Leg_Repositioning(double flexion_angle, hbm::FEModel& fem,
+                                        hbm::Metadata& meta_ent, string tmpPath);
 
 			/**************Left Leg Flexion******************/
 

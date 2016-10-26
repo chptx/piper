@@ -1744,8 +1744,11 @@ namespace piper {
 						{
 							pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
 
+                            string tmpPath = tempDirectoryPath("contourdeform", true);
+
 #ifdef CONTOUR_INPUT
-							main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
+                            main_repo.Left_Leg_Repositioning(flexion_angle, fem1,
+                                                             m_meta,tmpPath);
 #endif
 #ifdef CONTOUR_INPUT_SPLINE
 							main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
