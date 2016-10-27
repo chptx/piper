@@ -62,6 +62,7 @@ set(QML_FILES
     qml/Piper/DefaultVtkViewer.qml
     qml/Piper/LabeledSlider.qml
     qml/Piper/PickersOptionWindow.qml
+    qml/Piper/BlankingOptionWindow.qml
     qml/Piper/DisplayGroupBox.qml
     qml/Piper/DisplayContourWindow.qml
     qml/Piper/DisplayEntityWindow.qml
@@ -76,6 +77,7 @@ set(QML_FILES
     qml/Piper/EntityTreeBrowser.qml
     qml/Piper/LandmarkTreeBrowser.qml
     qml/Piper/OctaveScriptChooser.qml
+    qml/Piper/DispSettingsGroupBox.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
