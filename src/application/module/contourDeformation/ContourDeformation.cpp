@@ -23,8 +23,7 @@ namespace piper {
 
 #pragma region Display
 		ContourDeformation::ContourDeformation(){
-
-
+            tmpPath = tempDirectoryPath("contourdeform", true);
         }
 
 		ContourDeformation::~ContourDeformation() { }
@@ -1744,8 +1743,6 @@ namespace piper {
 						{
 							pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
 
-                            string tmpPath = tempDirectoryPath("contourdeform", true);
-
 #ifdef CONTOUR_INPUT
                             main_repo.Left_Leg_Repositioning(flexion_angle, fem1,
                                                              m_meta,tmpPath);
@@ -2850,7 +2847,7 @@ namespace piper {
 									if (m_meta.hasEntity("Left_full_leg")){
 										pInfo() << "Perform Delaunnay : Flexion of left Knee";
 										pInfo() << "BOOL " << MAPPING_REPOSITIONING;
-                                        string tmpPath = tempDirectoryPath("contourdeform", true);
+
                                         pDebug() << "Contour temp dir path " << tmpPath;
                                         main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,
                                                                                   MAPPING_REPOSITIONING,tmpPath );
