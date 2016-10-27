@@ -5,7 +5,7 @@
 #include <vtkCellData.h>
 #include <vtkMath.h>
 #include <vtkPolygon.h>
-#include <vtkThreshold.h>
+#include <vtkExtractSelectedIds.h>
 #include <vtkInformation.h>
 #include <vtkInformationVector.h>
 #include <vtkCamera.h>
@@ -14,6 +14,8 @@
 #include <vtkPolyData.h>
 #include <vtkBitArray.h>
 #include <vtkRenderer.h>
+#include <vtkSelectionNode.h>
+#include <vtkSelection.h>
 
 using namespace boost::container;
 
@@ -835,24 +837,50 @@ namespace piper {
         void vtkSelectionTools::blankSelected(vtkSmartPointer<vtkUnstructuredGrid> output)
         {
             // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
-            vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
-            // threshold by what is not selected because the culling method finds primitives on the negative side of the plane -> we need inverse selection
-            threshold->ThresholdByLower(p_inverseSelection ? IS_PRIMITIVE_SELECTED : IS_NOT_PRIMITIVE_SELECTED);
+            vtkSmartPointer<vtkExtractSelectedIds> threshold = vtkSmartPointer<vtkExtractSelectedIds>::New();
+            threshold->PreserveTopologyOff(); // to generate the pedigree IDs arrays
             // select for only the first data set
             vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
+            vtkSmartPointer<vtkSelection> sel = vtkSmartPointer<vtkSelection>::New();
+            vtkSmartPointer<vtkSelectionNode> selectionNode =
+                vtkSmartPointer<vtkSelectionNode>::New();
+            selectionNode->SetContentType(vtkSelectionNode::INDICES);
+            selectionNode->GetProperties()->Set(vtkSelectionNode::INVERSE(), p_inverseSelection ? 0 : 1);
+            sel->AddNode(selectionNode);
+            vtkSmartPointer<vtkIdTypeArray> ids = vtkSmartPointer<vtkIdTypeArray>::New();
+            ids->SetNumberOfComponents(1);
             if (targetType == SELECTION_TARGET::ELEMENTS || targetType == SELECTION_TARGET::FACES)
             {
+                vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayCells(data, false);
+                // Set values
+                for (unsigned int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        ids->InsertNextValue(i);
+                }
+                selectionNode->SetSelectionList(ids);
+                selectionNode->SetFieldType(vtkSelectionNode::CELL);
                 // create the sectioned mesh
-                threshold->SetInputData(data);
-                threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_CELLS, SELECTED_PRIMITIVES);
+                threshold->SetInputDataObject(0, data);
+                threshold->SetInputDataObject(1, sel);
                 threshold->Update();
                 // write it to the output
                 output->DeepCopy(threshold->GetOutput());
             }
             else if (targetType == SELECTION_TARGET::NODES)
             {
-                threshold->SetInputData(data);
-                threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_POINTS, SELECTED_PRIMITIVES);
+                vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayPoints(data, false);
+                // Set values
+                for (unsigned int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        ids->InsertNextValue(i);
+                }
+                selectionNode->SetSelectionList(ids);
+                selectionNode->SetFieldType(vtkSelectionNode::POINT);
+                // create the sectioned mesh
+                threshold->SetInputDataObject(0, data);
+                threshold->SetInputDataObject(1, sel);
                 threshold->Update();
                 // write it to the output
                 output->DeepCopy(threshold->GetOutput());
