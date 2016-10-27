@@ -23,6 +23,11 @@ Item
     property var selectedPredictorItemsArray: [] 
     property var selectedPredictorItemsList: []
 
+    AnthropometryModule 
+    {
+        id:myAnthropometryModule
+    }
+
     Component.onCompleted:
     {
         rootPath = context.applicationDirPath
@@ -33,824 +38,820 @@ Item
         myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
         predictorList.alterRowColor = false
     }
-    AnthropometryModule 
+
+    GridLayout 
     {
-        id:myAnthropometryModule
-    }
 
-    ScrollView 
-    {
-        anchors.fill: parent
-        GridLayout 
-        {
-            rows: 4
-            columns: 2
-            RowLayout 
-            { 
-                Layout.row: 0
-                GroupBox
-                {   
-                    Layout.column: 0
-                    title: "Parameter"   
-                    id: paramBox
-                    GridLayout 
-                    {
-                        rows: 3
-                        columns: 3
-                        anchors.fill: parent
-                        RowLayout 
-                        { 
-                            Layout.row: 0
-                            Label 
-                            {
-                                id: sampleDirLabel
-                                Layout.column: 0
-                                Layout.fillWidth: true
-                                Layout.alignment: Qt.AlignRight
-                                text: "Sample Dir :"
-                            }
-                            TextField 
-                            {
-                                Layout.column: 1
-                                id: sampleDirText
-                                placeholderText: qsTr("Select sample folder")
-                                Component.onCompleted: 
-                                {
-                                   sampleDirText.text = sampleDirPath
-                                }
-                            }
-                            Button 
-                            {
-                                Layout.column: 2
-                                tooltip: qsTr("Select sample folder")
-                                iconSource: "qrc:///icon/document-open.png"
-                                onClicked:
-                                {
-                                    myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
-                                    selectSampleDir.folder= sampleDirPath
-                                    selectSampleDir.open()
-                                }
-                            }
-                        }
-                        RowLayout 
-                        {
-                            Layout.row: 1
-                            Label 
-                            {
-                                Layout.column: 0
-                                Layout.fillWidth: true
-                                Layout.alignment: Qt.AlignRight
-                                text: "Regression Dir :"
-                            }
-                            TextField 
-                            {
-                                Layout.column: 1
-                                id: regressDirText
-                                placeholderText: qsTr("Select regression folder")
-                                Component.onCompleted: 
-                                {
-                                    text = regressionDirPath.toString()
-                                }
-                            }
-                            Button 
-                            {
-                                Layout.column: 2
-                                tooltip: qsTr("Select database folder")
-                                iconSource: "qrc:///icon/document-open.png"
-                                onClicked:
-                                {
-                                    myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
-                                    selectRegressDirFileDialog.folder= regressionDirPath
-                                    selectRegressDirFileDialog.open()
-                                } 
-                            }                           
-                        }
-                        RowLayout
-                        {
-                            Layout.row: 2
-                            Label 
-                            {
-                                id: anthroDataLabel
-                                Layout.column: 0
-                                text: "Anthropometric Dataset :"
-                            }
-                            ComboBox 
-                            {
-                                id: anthroDataCombo
-                                Layout.column: 1
-                                model: [" ", "ANSUR"]
-                                onCurrentIndexChanged:
-                                {
-                                    if(openExistingRegFile.checked == true)
-                                    {
-                                        currentIndex = 0
-                                    }
-                                    else if(currentText ==="ANSUR")
-                                    {
-                                        predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
-                                        predictorBox.visible= true;
-                                    }
-                                    else
-                                    {
-                                        predictorBox.visible= false;
+        rows: 4
+        columns: 2
 
-                                        selectedPredictorItemsArray =[]
-                                        selectedPredictorItemsList = []
-                                        predictorList.itemSelected = []
-                                    }
-                                }
-                                onActivated: 
-                                {
-                                     if(openExistingRegFile.checked == true)
-                                        context.logWarning("This option is disabled when loading existing regression file")
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            RowLayout
-            {
-                Layout.row: 1
-                GroupBox
+        RowLayout 
+        { 
+
+           
+            Layout.row: 0
+            GroupBox
+            {   
+                Layout.column: 0
+                title: "Parameter"   
+                id: paramBox
+                GridLayout 
                 {
-                    id: criteriaBox
-                    title: "Population Criterias"
-                    anchors.top: paramBox.botom
-                    anchors.topMargin: 20
-                    Label 
-                    {
-                        id: nbBinsLabel
-                        anchors.leftMargin: 10      
-                        text: "Number of bins :"
-                    }
-                    ComboBox
-                    {
-                        id: nbBinsCombo
-                        model: [" ",1,2,3]
-                        anchors.left: nbBinsLabel.right
-                        anchors.leftMargin: 10
-                        onCurrentIndexChanged:
+                    rows: 3
+                    columns: 3
+                    anchors.fill: parent
+                    RowLayout 
+                    { 
+                        Layout.row: 0
+                        Label 
                         {
-                            if(openExistingRegFile.checked== true)
-                               currentIndex = 0
+                            id: sampleDirLabel
+                            Layout.column: 0
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignRight
+                            text: "Sample Dir :"
                         }
-                        onActivated: 
+                        TextField 
                         {
-                             if(openExistingRegFile.checked == true)
-                                context.logWarning("This option is disabled when loading existing regression file")
+                            Layout.column: 1
+                            id: sampleDirText
+                            placeholderText: qsTr("Select sample folder")
+                            Component.onCompleted: 
+                            {
+                                sampleDirText.text = sampleDirPath
+                            }
                         }
-                    }
-                    Grid
-                    {
-                        rows: 1  
-                        columns: 3
-                        anchors.top: nbBinsCombo.bottom
-                        anchors.topMargin: 10   
-                        Repeater
+                        Button 
                         {
-                            id: rectNbBinsRepeat
-                            model: nbBinsCombo.currentText
-                            visible: false
-
-                              Rectangle
-                              {
-                                id: popCriteriasParams
-                                width: 250
-                                height: 150
-
-                                Label
-                                {
-                                    id: popPorcentageLabel
-                                    anchors.top: popCriteriasParams.top
-                                    anchors.topMargin: 14
-                                    anchors.left: popCriteriasParams.left
-                                    anchors.leftMargin: 10
-                                    text: "% of population :"
-                                }
-                                TextField 
-                                {
-                                    id: popPorcentageTxt
-                                    anchors.top: popCriteriasParams.top
-                                    anchors.topMargin: 8
-                                    anchors.left: popPorcentageLabel.right
-                                    anchors.leftMargin: 10
-                                    placeholderText: qsTr("% of population")
-                                    readOnly: false
-                                    Component.onCompleted:
-                                    {
-                                        if(nbBinsCombo.currentText === "1")
-                                            text= "100"
-                                        if(nbBinsCombo.currentText === "2")
-                                            text= "50"
-                                        if(nbBinsCombo.currentText === "3")
-                                            text= "33.3"
-                                    }
-                                }
-                                Label
-                                {
-                                    id: genderLabel
-                                    anchors.top: popPorcentageLabel.bottom
-                                    anchors.topMargin: 14
-                                    anchors.left: popCriteriasParams.left
-                                    anchors.leftMargin: 10
-                                    text: "Gender :"
-                                }
-                                ComboBox 
-                                {
-                                    id: genderCombo
-                                    anchors.top: popPorcentageTxt.bottom
-                                    anchors.topMargin: 8
-                                    anchors.left: popPorcentageLabel.right
-                                    anchors.leftMargin: 10
-                                    model: [ " ", "Male", "Female" ]
-                                }
-                                Label 
-                                {
-                                    id: raceLabel 
-                                    anchors.top: genderLabel.bottom
-                                    anchors.topMargin: 14
-                                    anchors.left: popCriteriasParams.left
-                                    anchors.leftMargin: 10
-                                    text: "Ethnicity :"
-                                }
-                                ComboBox 
-                                {
-                                    id: raceCombo
-                                    anchors.top: genderCombo.bottom
-                                    anchors.topMargin: 8
-                                    anchors.left: popPorcentageLabel.right
-                                    anchors.leftMargin: 10
-                                    model: [ " ", "Hispanic", "Black", "White" , "Asian" ]
-                                }
-
-                                Label 
-                                {
-                                    id: ageLabel
-                                    anchors.top: raceLabel.bottom
-                                    anchors.topMargin: 14
-                                    anchors.left: popCriteriasParams.left
-                                    anchors.leftMargin: 10
-                                    text: "Age range :"
-                                }
-                                ComboBox 
-                                {
-                                    id: ageRangeCombo
-                                    anchors.top: raceCombo.bottom
-                                    anchors.topMargin: 8
-                                    anchors.left: popPorcentageLabel.right
-                                    anchors.leftMargin: 10
-                                    model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
-                                }
-
-                                /* Not implemented in the scripts yet
-                                Label 
-                                {
-                                    id: bmiLabel
-                                    anchors.top: ageLabel.bottom
-                                    anchors.topMargin: 15
-                                    anchors.left: popCriteriasParams.left
-                                    anchors.leftMargin: 10
-                                    text: "BMI range: From"
-                                }
-                                SpinBox 
-                                {
-                                    id: bmiSpinboxMin
-                                    anchors.top: ageRangeCombo.bottom
-                                    anchors.topMargin: 10
-                                    anchors.left: bmiLabel.right
-                                    anchors.leftMargin: 10
-                                    minimumValue: 16
-                                    maximumValue: 39
-                                    stepSize: 0.5
-                                }
-                                Label 
-                                {
-                                    id: bmiLabel2
-                                    anchors.top: ageLabel.bottom
-                                    anchors.topMargin: 15
-                                    anchors.left: bmiSpinboxMin.right
-                                    anchors.leftMargin: 10
-                                    text: " to :"
-                                }
-                                SpinBox 
-                                {
-                                    id: bmiSpinboxMax
-                                    anchors.top: ageRangeCombo.bottom
-                                    anchors.topMargin: 10
-                                    anchors.left: bmiLabel2.right
-                                    anchors.leftMargin: 10
-                                    minimumValue: 17
-                                    maximumValue: 40
-                                    value: 40
-                                    stepSize: 0.5
-                                }
-                                */
+                            Layout.column: 2
+                            tooltip: qsTr("Select sample folder")
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked:
+                            {
+                                myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                selectSampleDir.folder= sampleDirPath
+                                selectSampleDir.open()
                             }
                         }
                     }
-                }
-            }
-            RowLayout 
-            { 
-                Layout.row: 2
-                GroupBox
-                {
-                    title: "Regression Information"
-                    GridLayout 
+                    RowLayout 
                     {
-                        rows: 4
-                        columns: 3
-                        RowLayout 
-                        { 
-                            Layout.row: 0
-                            GroupBox
+                        Layout.row: 1
+                        Label 
+                        {
+                            Layout.column: 0
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignRight
+                            text: "Regression Dir :"
+                        }
+                        TextField 
+                        {
+                            Layout.column: 1
+                            id: regressDirText
+                            placeholderText: qsTr("Select regression folder")
+                            Component.onCompleted: 
                             {
-                                id: predictorBox
-                                Layout.column: 0
-                                title: "Predictor"  
-                                visible: false
-
-                                //AnthropometryTreeBrowser
-                                EntityTreeBrowser
-                                {
-                                    id: predictorList
-                                }
+                                text = regressionDirPath.toString()
                             }
                         }
-                        RowLayout
+                        Button 
                         {
-                            Layout.row: 1
-                            ExclusiveGroup { id: tabPositionGroup }
-                            RadioButton 
+                            Layout.column: 2
+                            tooltip: qsTr("Select database folder")
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked:
                             {
-                                id: generateNewRegFile
-                                text: "Generate new regression file"
-                                exclusiveGroup: tabPositionGroup
-                                onClicked:
+                                myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                selectRegressDirFileDialog.folder= regressionDirPath
+                                selectRegressDirFileDialog.open()
+                            } 
+                        }                           
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 2
+                        Label 
+                        {
+                            id: anthroDataLabel
+                            Layout.column: 0
+                            text: "Anthropometric Dataset :"
+                        }
+                        ComboBox 
+                        {
+                            id: anthroDataCombo
+                            Layout.column: 1
+                            model: [" ", "ANSUR"]
+                            onCurrentIndexChanged:
+                            {
+                                if(openExistingRegFile.checked == true)
                                 {
-                                    generateNewRegFileLabel.visible= true
-                                    generateNewRegFileTextfield.visible= true
-                                    generateNewRegFileButton.visible= true
-
-                                    selectExistingRegFileLabel.visible= false
-                                    selectExistingRegFileTextfield.visible= false
-                                    selectExistingRegFileButton.visible= false
-                                    
-                                    repeaterGroupBox.visible = false
-                                   // repeaterRectRow.visible = true
-
+                                    currentIndex = 0
                                 }
-                            }
-                            RadioButton 
-                            {
-                                id: openExistingRegFile
-                                text: "Load existing regression file"
-                                exclusiveGroup: tabPositionGroup
-                                onClicked:
+                                else if(currentText ==="ANSUR")
                                 {
-                                    generateNewRegFileLabel.visible= false
-                                    generateNewRegFileTextfield.visible= false
-                                    generateNewRegFileButton.visible= false
-
-                                    selectExistingRegFileLabel.visible= true
-                                    selectExistingRegFileTextfield.visible= true
-                                    selectExistingRegFileButton.visible= true
-
-                                    nbBinsCombo.currentIndex= 0
-                                    anthroDataCombo.currentIndex= 0
-                                    predictorBox.visible= false
+                                    predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                    predictorBox.visible= true;
+                                }
+                                else
+                                {
+                                    predictorBox.visible= false;
 
                                     selectedPredictorItemsArray =[]
                                     selectedPredictorItemsList = []
                                     predictorList.itemSelected = []
-
-                                    repeaterGroupBox.visible = false
                                 }
                             }
-                        }
-                        RowLayout
-                        {
-                            Layout.row: 2
-                            Label 
+                            onActivated: 
                             {
-                                id: generateNewRegFileLabel
-                                Layout.column: 0
-                                Layout.alignment: Qt.AlignRight
-                                text: "Regression mat filename:"
-                                visible: false
-                            }
-                            TextField 
-                            {
-                                id: generateNewRegFileTextfield
-                                Layout.column: 1
-                                Layout.fillWidth: true
-                                placeholderText: qsTr("Regression mat filename")
-                                visible: false
-                            }
-                            Button
-                            {            
-                                id: generateNewRegFileButton
-                                tooltip: qsTr("Generate")
-                                text: "Generate Regression"
-                                onClicked: 
-                                {
-                                    if(generateNewRegFileTextfield.text == "")
-                                        context.logWarning("Please set a name for the regression file.")
-                                    else if(regressDirText.text == "")
-                                        context.logWarning("Please select a regression folder.")
-                                    else if(anthroDataCombo.currentIndex ==0)
-                                        context.logWarning("Please select an anthropometric dataset.")
-                                    else if(generateNewRegFile.checked === true && predictorList.getSelectedItems().length == 0)
-                                        context.logWarning("You must select some predictors in order to generate regression file")
-                                    else if(nbBinsCombo.currentIndex == 0)
-                                        context.logWarning("Please define a population in order to generate a new regression file")
-                                    else if(checkIfPopulationDefined() == false)
-                                        context.logWarning("Please define criterias for a population in order to generate a new regression file")
-                                    else
-                                        sendInputDataToCpp()   
-                                } 
-                                visible: false         
-                            }
-                        }
-                        RowLayout
-                        {
-                            Layout.row: 3
-                            Label 
-                            {
-                                id: selectExistingRegFileLabel
-                                Layout.column: 0
-                                Layout.alignment: Qt.AlignRight
-                                text: "Select existing regression file:"
-                                visible: false
-                            }
-                            TextField 
-                            {
-                                id: selectExistingRegFileTextfield
-                                Layout.column: 1
-                                Layout.fillWidth: true
-                                placeholderText: qsTr("Select existing regression file")
-                                readOnly: false
-                                visible: false
-                            }
-                            Button 
-                            {
-                                id: selectExistingRegFileButton
-                                Layout.column: 2
-                                tooltip: qsTr("Select existing regression file")
-                                iconSource: "qrc:///icon/document-open.png"
-                                onClicked:
-                                {
-                                    selectRegressFileFiledialog.folder = regressionDirPath
-                                    selectRegressFileFiledialog.open()
-                                } 
-                                visible: false
+                                    if(openExistingRegFile.checked == true)
+                                    context.logWarning("This option is disabled when loading existing regression file")
                             }
                         }
                     }
                 }
-                GroupBox
+            }
+        }
+        RowLayout
+        {
+            Layout.row: 1
+            GroupBox
+            {
+                id: criteriaBox
+                title: "Population Criterias"
+                anchors.top: paramBox.botom
+                anchors.topMargin: 20
+                Label 
                 {
-                    id: repeaterGroupBox
-                    //title: "Set predictors"
-                    Layout.column: 2
-                    visible: false
-                    GridLayout
+                    id: nbBinsLabel
+                    anchors.leftMargin: 10      
+                    text: "Number of bins :"
+                }
+                ComboBox
+                {
+                    id: nbBinsCombo
+                    model: [" ",1,2,3]
+                    anchors.left: nbBinsLabel.right
+                    anchors.leftMargin: 10
+                    onCurrentIndexChanged:
                     {
-                        rows:1
-                        columns: 3
-                       
-                        RowLayout
-                        {
-                            id: repeaterRectRow
-                            Layout.row:0
-                            anchors.topMargin: 10
-                            Grid 
+                        if(openExistingRegFile.checked== true)
+                            currentIndex = 0
+                    }
+                    onActivated: 
+                    {
+                            if(openExistingRegFile.checked == true)
+                            context.logWarning("This option is disabled when loading existing regression file")
+                    }
+                }
+                Grid
+                {
+                    rows: 1  
+                    columns: 3
+                    anchors.top: nbBinsCombo.bottom
+                    anchors.topMargin: 10   
+                    Repeater
+                    {
+                        id: rectNbBinsRepeat
+                        model: nbBinsCombo.currentText
+                        visible: false
+
+                            Rectangle
                             {
-                                id: repeaterGrid
-                                rows: selectedPredictorItemsArray.length;
-                                columns: 2
-                                Repeater 
+                            id: popCriteriasParams
+                            width: 250
+                            height: 150
+
+                            Label
+                            {
+                                id: popPorcentageLabel
+                                anchors.top: popCriteriasParams.top
+                                anchors.topMargin: 14
+                                anchors.left: popCriteriasParams.left
+                                anchors.leftMargin: 10
+                                text: "% of population :"
+                            }
+                            TextField 
+                            {
+                                id: popPorcentageTxt
+                                anchors.top: popCriteriasParams.top
+                                anchors.topMargin: 8
+                                anchors.left: popPorcentageLabel.right
+                                anchors.leftMargin: 10
+                                placeholderText: qsTr("% of population")
+                                readOnly: false
+                                Component.onCompleted:
+                                {
+                                    if(nbBinsCombo.currentText === "1")
+                                        text= "100"
+                                    if(nbBinsCombo.currentText === "2")
+                                        text= "50"
+                                    if(nbBinsCombo.currentText === "3")
+                                        text= "33.3"
+                                }
+                            }
+                            Label
+                            {
+                                id: genderLabel
+                                anchors.top: popPorcentageLabel.bottom
+                                anchors.topMargin: 14
+                                anchors.left: popCriteriasParams.left
+                                anchors.leftMargin: 10
+                                text: "Gender :"
+                            }
+                            ComboBox 
+                            {
+                                id: genderCombo
+                                anchors.top: popPorcentageTxt.bottom
+                                anchors.topMargin: 8
+                                anchors.left: popPorcentageLabel.right
+                                anchors.leftMargin: 10
+                                model: [ " ", "Male", "Female" ]
+                            }
+                            Label 
+                            {
+                                id: raceLabel 
+                                anchors.top: genderLabel.bottom
+                                anchors.topMargin: 14
+                                anchors.left: popCriteriasParams.left
+                                anchors.leftMargin: 10
+                                text: "Ethnicity :"
+                            }
+                            ComboBox 
+                            {
+                                id: raceCombo
+                                anchors.top: genderCombo.bottom
+                                anchors.topMargin: 8
+                                anchors.left: popPorcentageLabel.right
+                                anchors.leftMargin: 10
+                                model: [ " ", "Hispanic", "Black", "White" , "Asian" ]
+                            }
+
+                            Label 
+                            {
+                                id: ageLabel
+                                anchors.top: raceLabel.bottom
+                                anchors.topMargin: 14
+                                anchors.left: popCriteriasParams.left
+                                anchors.leftMargin: 10
+                                text: "Age range :"
+                            }
+                            ComboBox 
+                            {
+                                id: ageRangeCombo
+                                anchors.top: raceCombo.bottom
+                                anchors.topMargin: 8
+                                anchors.left: popPorcentageLabel.right
+                                anchors.leftMargin: 10
+                                model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
+                            }
+
+                            /* Not implemented in the scripts yet
+                            Label 
+                            {
+                                id: bmiLabel
+                                anchors.top: ageLabel.bottom
+                                anchors.topMargin: 15
+                                anchors.left: popCriteriasParams.left
+                                anchors.leftMargin: 10
+                                text: "BMI range: From"
+                            }
+                            SpinBox 
+                            {
+                                id: bmiSpinboxMin
+                                anchors.top: ageRangeCombo.bottom
+                                anchors.topMargin: 10
+                                anchors.left: bmiLabel.right
+                                anchors.leftMargin: 10
+                                minimumValue: 16
+                                maximumValue: 39
+                                stepSize: 0.5
+                            }
+                            Label 
+                            {
+                                id: bmiLabel2
+                                anchors.top: ageLabel.bottom
+                                anchors.topMargin: 15
+                                anchors.left: bmiSpinboxMin.right
+                                anchors.leftMargin: 10
+                                text: " to :"
+                            }
+                            SpinBox 
+                            {
+                                id: bmiSpinboxMax
+                                anchors.top: ageRangeCombo.bottom
+                                anchors.topMargin: 10
+                                anchors.left: bmiLabel2.right
+                                anchors.leftMargin: 10
+                                minimumValue: 17
+                                maximumValue: 40
+                                value: 40
+                                stepSize: 0.5
+                            }
+                            */
+                        }
+                    }
+                }
+            }
+        }
+        RowLayout 
+        { 
+            Layout.row: 2
+            GroupBox
+            {
+                title: "Regression Information"
+                GridLayout 
+                {
+                    rows: 4
+                    columns: 3
+                    RowLayout 
+                    { 
+                        Layout.row: 0
+                        GroupBox
+                        {
+                            id: predictorBox
+                            Layout.column: 0
+                            title: "Predictor"  
+                            visible: false
+
+                            //AnthropometryTreeBrowser
+                            EntityTreeBrowser
+                            {
+                                id: predictorList
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 1
+                        ExclusiveGroup { id: tabPositionGroup }
+                        RadioButton 
+                        {
+                            id: generateNewRegFile
+                            text: "Generate new regression file"
+                            exclusiveGroup: tabPositionGroup
+                            onClicked:
+                            {
+                                generateNewRegFileLabel.visible= true
+                                generateNewRegFileTextfield.visible= true
+                                generateNewRegFileButton.visible= true
+
+                                selectExistingRegFileLabel.visible= false
+                                selectExistingRegFileTextfield.visible= false
+                                selectExistingRegFileButton.visible= false
+                                    
+                                repeaterGroupBox.visible = false
+                                // repeaterRectRow.visible = true
+
+                            }
+                        }
+                        RadioButton 
+                        {
+                            id: openExistingRegFile
+                            text: "Load existing regression file"
+                            exclusiveGroup: tabPositionGroup
+                            onClicked:
+                            {
+                                generateNewRegFileLabel.visible= false
+                                generateNewRegFileTextfield.visible= false
+                                generateNewRegFileButton.visible= false
+
+                                selectExistingRegFileLabel.visible= true
+                                selectExistingRegFileTextfield.visible= true
+                                selectExistingRegFileButton.visible= true
+
+                                nbBinsCombo.currentIndex= 0
+                                anthroDataCombo.currentIndex= 0
+                                predictorBox.visible= false
+
+                                selectedPredictorItemsArray =[]
+                                selectedPredictorItemsList = []
+                                predictorList.itemSelected = []
+
+                                repeaterGroupBox.visible = false
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 2
+                        Label 
+                        {
+                            id: generateNewRegFileLabel
+                            Layout.column: 0
+                            Layout.alignment: Qt.AlignRight
+                            text: "Regression mat filename:"
+                            visible: false
+                        }
+                        TextField 
+                        {
+                            id: generateNewRegFileTextfield
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            placeholderText: qsTr("Regression mat filename")
+                            visible: false
+                        }
+                        Button
+                        {            
+                            id: generateNewRegFileButton
+                            tooltip: qsTr("Generate")
+                            text: "Generate Regression"
+                            onClicked: 
+                            {
+                                if(generateNewRegFileTextfield.text == "")
+                                    context.logWarning("Please set a name for the regression file.")
+                                else if(regressDirText.text == "")
+                                    context.logWarning("Please select a regression folder.")
+                                else if(anthroDataCombo.currentIndex ==0)
+                                    context.logWarning("Please select an anthropometric dataset.")
+                                else if(generateNewRegFile.checked === true && predictorList.getSelectedItems().length == 0)
+                                    context.logWarning("You must select some predictors in order to generate regression file")
+                                else if(nbBinsCombo.currentIndex == 0)
+                                    context.logWarning("Please define a population in order to generate a new regression file")
+                                else if(checkIfPopulationDefined() == false)
+                                    context.logWarning("Please define criterias for a population in order to generate a new regression file")
+                                else
+                                    sendInputDataToCpp()   
+                            } 
+                            visible: false         
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 3
+                        Label 
+                        {
+                            id: selectExistingRegFileLabel
+                            Layout.column: 0
+                            Layout.alignment: Qt.AlignRight
+                            text: "Select existing regression file:"
+                            visible: false
+                        }
+                        TextField 
+                        {
+                            id: selectExistingRegFileTextfield
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            placeholderText: qsTr("Select existing regression file")
+                            readOnly: false
+                            visible: false
+                        }
+                        Button 
+                        {
+                            id: selectExistingRegFileButton
+                            Layout.column: 2
+                            tooltip: qsTr("Select existing regression file")
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked:
+                            {
+                                selectRegressFileFiledialog.folder = regressionDirPath
+                                selectRegressFileFiledialog.open()
+                            } 
+                            visible: false
+                        }
+                    }
+                }
+            }
+            GroupBox
+            {
+                id: repeaterGroupBox
+                //title: "Set predictors"
+                Layout.column: 2
+                visible: false
+                GridLayout
+                {
+                    rows:1
+                    columns: 3
+                       
+                    RowLayout
+                    {
+                        id: repeaterRectRow
+                        Layout.row:0
+                        anchors.topMargin: 10
+                        Grid 
+                        {
+                            id: repeaterGrid
+                            rows: selectedPredictorItemsArray.length;
+                            columns: 2
+                            Repeater 
+                            { 
+                                id: fixedRepeat
+                                Rectangle
                                 { 
-                                    id: fixedRepeat
-                                    Rectangle
-                                    { 
-                                        id: rectRepeatFixed
-                                        height: 25
-                                        width: 250
-                                        Label
-                                        {
-                                            id: labRepeat
-                                            //text: selectedPredictorItemsList[index]
-                                            Layout.fillWidth: true
-                                            anchors.left: rectRepeatFixed.left
-                                            anchors.leftMargin: 10
-                                        }
-                                        TextField 
-                                        {
-                                            placeholderText: qsTr("Predictor input value")
-                                            readOnly: false
-                                            inputMask : qsTr("9999")
-                                            anchors.left: labRepeat.right
-                                            anchors.leftMargin: 20
-                                            anchors.right: rectRepeatFixed.right
-                                            anchors.rightMargin: 10
-                                        }
+                                    id: rectRepeatFixed
+                                    height: 25
+                                    width: 250
+                                    Label
+                                    {
+                                        id: labRepeat
+                                        //text: selectedPredictorItemsList[index]
+                                        Layout.fillWidth: true
+                                        anchors.left: rectRepeatFixed.left
+                                        anchors.leftMargin: 10
+                                    }
+                                    TextField 
+                                    {
+                                        placeholderText: qsTr("Predictor input value")
+                                        readOnly: false
+                                        inputMask : qsTr("9999")
+                                        anchors.left: labRepeat.right
+                                        anchors.leftMargin: 20
+                                        anchors.right: rectRepeatFixed.right
+                                        anchors.rightMargin: 10
                                     }
                                 }
                             }
-                        }            
+                        }
+                    }            
+                }
+                GridLayout
+                {
+                    id: sampledPredictorInputRect
+                    rows: 2
+                    columns: 5
+                    visible: false
+                    RowLayout 
+                    { 
+                        Layout.row: 0
+                        Label 
+                        {
+                            id: sampleInputLabel
+                            Layout.column: 0
+                            text: "Sample input type :"
+                        }
+                        ComboBox
+                        {
+                            id: sampleInputCombo
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            currentIndex: -10
+                            model: [ "Normal" ]
+                        }
                     }
-                    GridLayout
-                    {
-                        id: sampledPredictorInputRect
-                        rows: 2
-                        columns: 5
+                    RowLayout 
+                    { 
+                        Layout.row: 1
+
+                        Label
+                        {
+                            id: nbSamplesSampledLabel 
+                            Layout.column: 2
+                            text: "Number of samples :"
+                        }
+                        Slider 
+                        {
+                            id: nbSamplesSampledValueSlider  
+                            Layout.column: 3
+                            Layout.fillWidth: true
+                            maximumValue: 1000
+                            stepSize: 1.0
+                            value: 0
+                            updateValueWhileDragging : true
+                        }
+                        TextInput 
+                        {
+                            id: nbSamplesSampledValueText
+                            text: nbSamplesSampledValueSlider.value
+                            Layout.column: 2
+                            validator: IntValidator { bottom:0; top: 1000}  
+                            onTextChanged: 
+                            {
+                                if(nbSamplesSampledValueText.text =="")
+                                    nbSamplesSampledValueSlider.value = 0
+                                else
+                                    nbSamplesSampledValueSlider.value = nbSamplesSampledValueText.text
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        RowLayout
+        {
+            Layout.row: 3
+            GroupBox
+            {
+                id: sampleInfoBox
+                title: "Sample Information :"
+                GridLayout
+                {
+                    rows: 7
+                    columns: 2
+                    RowLayout 
+                    { 
+                        Layout.row: 0
+                        Label 
+                        {
+                            id: sampleTypeLabel
+                            Layout.column: 0
+                            text: "Sample Type :"
+                            Layout.fillWidth: true
+                        }
+                        ComboBox 
+                        {
+                            id: sampleTypeCombo
+                            Layout.column: 1
+                            currentIndex: -10
+                            model: [ "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
+                            onCurrentIndexChanged:
+                            {
+                                if( currentIndex == 0)
+                                {
+                                    meanOnlyFileSelectRow.visible = true
+                                    sampledOutputFileSelectRow.visible= false
+                                    rectNbInputSamples.visible= false
+                                }
+                                if( currentIndex == 1)
+                                {
+                                    meanOnlyFileSelectRow.visible = false
+                                    sampledOutputFileSelectRow.visible= true
+                                    rectNbInputSamples.visible =true
+                                }
+                                if( currentIndex == 2)
+                                {
+                                    meanOnlyFileSelectRow.visible = true
+                                    sampledOutputFileSelectRow.visible= true
+                                    rectNbInputSamples.visible =true
+                                }
+                            }
+                        }
+                    }
+                    RowLayout
+                    {   
+                        id: meanOnlyFileSelectRow
                         visible: false
-                        RowLayout 
-                        { 
-                            Layout.row: 0
+                        Layout.row: 1
+                        Label 
+                        {
+                            id: meanOnlyFileLabel
+                            Layout.column: 0
+                            Layout.alignment: Qt.AlignRight
+                            text: "MeanOnly file:"
+                        }
+                        TextField 
+                        {
+                            id: meanOnlyFileText
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            placeholderText: qsTr("Set meanOnly file name")
+                        }
+                    }
+                    RowLayout
+                    {
+                        id: sampledOutputFileSelectRow
+                        visible: false
+                        Layout.row: 2
+                        Label 
+                        {
+                            id: sampledOutputFileLabel
+                            Layout.column: 0
+                            Layout.alignment: Qt.AlignRight
+                            text: "SampledOutput file name:"
+                        }
+                        TextField 
+                        {
+                            id: sampledOutputFileText
+                            Layout.column: 1
+                            placeholderText: qsTr("Set sampledOutput file name")
+                            Layout.fillWidth: true
+                        }
+                    }
+                    RowLayout
+                    {
+                        id: rectNbInputSamples
+                        visible: false
+                        Layout.row: 3
+                        Label
+                        {
+                            id: nbSamplesFixedValueLabel
+                            text: "Number of samples :"
+                            Layout.column: 0
+                        }
+                        Slider 
+                        {   
+                            id: nbSamplesFixedValueSlider
+                            maximumValue: 1000
+                            stepSize: 1.0
+                            Layout.fillWidth: true
+                            Layout.column: 1
+                        }
+                        TextInput 
+                        {
+                            id: nbSamplesFixedValueText
+                            text: nbSamplesFixedValueSlider.value
+                            Layout.column: 2
+                            validator: IntValidator { bottom:0; top: 1000}  
+                            onTextChanged: 
+                            {
+                                if(nbSamplesFixedValueText.text =="")
+                                    nbSamplesFixedValueSlider.value = 0
+                                else
+                                    nbSamplesFixedValueSlider.value = nbSamplesFixedValueText.text
+                            }             
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 4
+                        Label 
+                        {
+                            id: sampleInputTypeLabel
+                            Layout.column: 0
+                            text: "Sample input type :"
+                        }
+                        ComboBox
+                        {
+                            id: sampleInputTypeCombo
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            currentIndex: -10
+                            model: [ "Fixed Predictor", "Sampled Predictor" ]
+                            onCurrentIndexChanged:
+                            {
+                                showHideItemsFixedOrSampledPred(currentIndex)
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 5
+                        Label
+                        {
+                            id: sampleInputValueLabel
+                            Layout.column: 0 
+                            text: "Sample input value :"
+                            visible: false
+                        }
+                        TextField 
+                        {
+                            id: sampleInputValueText
+                            Layout.column: 1
+                            placeholderText: qsTr("Sample input value")
+                            readOnly: false
+                            visible: false
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 6
+                        
+                        RowLayout
+                        {
+                            Layout.row: 8
                             Label 
                             {
-                                id: sampleInputLabel
+                                id: sampleOutputLabel
                                 Layout.column: 0
-                                text: "Sample input type :"
+                                text: "Sample Output type :"
                             }
                             ComboBox
                             {
-                                id: sampleInputCombo
+                                id: sampleOutputCombo
                                 Layout.column: 1
                                 Layout.fillWidth: true
                                 currentIndex: -10
                                 model: [ "Normal" ]
                             }
                         }
-                        RowLayout 
-                        { 
-                            Layout.row: 1
-
-                            Label
-                            {
-                                id: nbSamplesSampledLabel 
-                                Layout.column: 2
-                                text: "Number of samples :"
-                            }
-                            Slider 
-                            {
-                                id: nbSamplesSampledValueSlider  
-                                Layout.column: 3
-                                Layout.fillWidth: true
-                                maximumValue: 1000
-                                stepSize: 1.0
-                                value: 0
-                                updateValueWhileDragging : true
-                            }
-                            TextInput 
-                            {
-                                id: nbSamplesSampledValueText
-                                text: nbSamplesSampledValueSlider.value
-                                Layout.column: 2
-                                validator: IntValidator { bottom:0; top: 1000}  
-                                onTextChanged: 
-                                {
-                                    if(nbSamplesSampledValueText.text =="")
-                                        nbSamplesSampledValueSlider.value = 0
-                                    else
-                                        nbSamplesSampledValueSlider.value = nbSamplesSampledValueText.text
-                                }
-                            }
-                        }
                     }
-                }
-            }
-            RowLayout
+                }   
+            } 
+            Button
             {
-                Layout.row: 3
-                GroupBox
+                id: generateData
+                tooltip: qsTr("Generate")
+                iconSource: "qrc:///icon/arrow-right.png"
+                onClicked:
                 {
-                    id: sampleInfoBox
-                    title: "Sample Information :"
-                    GridLayout
-                    {
-                        rows: 7
-                        columns: 2
-                        RowLayout 
-                        { 
-                            Layout.row: 0
-                            Label 
-                            {
-                                id: sampleTypeLabel
-                                Layout.column: 0
-                                text: "Sample Type :"
-                                Layout.fillWidth: true
-                            }
-                            ComboBox 
-                            {
-                                id: sampleTypeCombo
-                                Layout.column: 1
-                                currentIndex: -10
-                                model: [ "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
-                                onCurrentIndexChanged:
-                                {
-                                    if( currentIndex == 0)
-                                    {
-                                        meanOnlyFileSelectRow.visible = true
-                                        sampledOutputFileSelectRow.visible= false
-                                        rectNbInputSamples.visible= false
-                                    }
-                                    if( currentIndex == 1)
-                                    {
-                                        meanOnlyFileSelectRow.visible = false
-                                        sampledOutputFileSelectRow.visible= true
-                                        rectNbInputSamples.visible =true
-                                    }
-                                    if( currentIndex == 2)
-                                    {
-                                        meanOnlyFileSelectRow.visible = true
-                                        sampledOutputFileSelectRow.visible= true
-                                        rectNbInputSamples.visible =true
-                                    }
-                                }
-                            }
-                        }
-                        RowLayout
-                        {   
-                            id: meanOnlyFileSelectRow
-                            visible: false
-                            Layout.row: 1
-                            Label 
-                            {
-                                id: meanOnlyFileLabel
-                                Layout.column: 0
-                                Layout.alignment: Qt.AlignRight
-                                text: "MeanOnly file:"
-                            }
-                            TextField 
-                            {
-                                id: meanOnlyFileText
-                                Layout.column: 1
-                                Layout.fillWidth: true
-                                placeholderText: qsTr("Set meanOnly file name")
-                            }
-                        }
-                        RowLayout
-                        {
-                            id: sampledOutputFileSelectRow
-                            visible: false
-                            Layout.row: 2
-                            Label 
-                            {
-                                id: sampledOutputFileLabel
-                                Layout.column: 0
-                                Layout.alignment: Qt.AlignRight
-                                text: "SampledOutput file name:"
-                            }
-                            TextField 
-                            {
-                                id: sampledOutputFileText
-                                Layout.column: 1
-                                placeholderText: qsTr("Set sampledOutput file name")
-                                Layout.fillWidth: true
-                            }
-                        }
-                        RowLayout
-                        {
-                            id: rectNbInputSamples
-                            visible: false
-                            Layout.row: 3
-                            Label
-                            {
-                                id: nbSamplesFixedValueLabel
-                                text: "Number of samples :"
-                                Layout.column: 0
-                            }
-                            Slider 
-                            {   
-                                id: nbSamplesFixedValueSlider
-                                maximumValue: 1000
-                                stepSize: 1.0
-                                Layout.fillWidth: true
-                                Layout.column: 1
-                            }
-                            TextInput 
-                            {
-                                id: nbSamplesFixedValueText
-                                text: nbSamplesFixedValueSlider.value
-                                Layout.column: 2
-                                validator: IntValidator { bottom:0; top: 1000}  
-                                onTextChanged: 
-                                {
-                                    if(nbSamplesFixedValueText.text =="")
-                                       nbSamplesFixedValueSlider.value = 0
-                                    else
-                                        nbSamplesFixedValueSlider.value = nbSamplesFixedValueText.text
-                                }             
-                            }
-                        }
-                        RowLayout
-                        {
-                            Layout.row: 4
-                            Label 
-                            {
-                                id: sampleInputTypeLabel
-                                Layout.column: 0
-                                text: "Sample input type :"
-                            }
-                            ComboBox
-                            {
-                                id: sampleInputTypeCombo
-                                Layout.column: 1
-                                Layout.fillWidth: true
-                                currentIndex: -10
-                                model: [ "Fixed Predictor", "Sampled Predictor" ]
-                                onCurrentIndexChanged:
-                                {
-                                    showHideItemsFixedOrSampledPred(currentIndex)
-                                }
-                            }
-                        }
-                        RowLayout
-                        {
-                            Layout.row: 5
-                            Label
-                            {
-                                id: sampleInputValueLabel
-                                Layout.column: 0 
-                                text: "Sample input value :"
-                                visible: false
-                            }
-                            TextField 
-                            {
-                                id: sampleInputValueText
-                                Layout.column: 1
-                                placeholderText: qsTr("Sample input value")
-                                readOnly: false
-                                visible: false
-                            }
-                        }
-                        RowLayout
-                        {
-                            Layout.row: 6
-                        
-                            RowLayout
-                            {
-                                Layout.row: 8
-                                Label 
-                                {
-                                    id: sampleOutputLabel
-                                    Layout.column: 0
-                                    text: "Sample Output type :"
-                                }
-                                ComboBox
-                                {
-                                    id: sampleOutputCombo
-                                    Layout.column: 1
-                                    Layout.fillWidth: true
-                                    currentIndex: -10
-                                    model: [ "Normal" ]
-                                }
-                            }
-                        }
-                    }   
-                } 
-                Button
-                {
-                    id: generateData
-                    tooltip: qsTr("Generate")
-                    iconSource: "qrc:///icon/arrow-right.png"
-                    onClicked:
-                    {
-                        selectedPredictorItemsArray = predictorList.getSelectedItems()
+                    selectedPredictorItemsArray = predictorList.getSelectedItems()
 
-                        if(openExistingRegFile.checked == false && generateNewRegFile.checked === false)
-                            context.logWarning("Please either select a regression file or generate a new one")
-                        if(selectExistingRegFileTextfield.currentText === "" && generateNewRegFileTextfield.currentText === "")
-                            context.logWarning("Please either define a regression file name or select an existing one")
-                        else if(sampleTypeCombo.currentText == "")
-                            context.logWarning("Please select a sample type.")
-                        else if(sampleInputTypeCombo.currentText == "")
-                            context.logWarning("Please select a sample input type.")
-                        else if(generateNewRegFile.checked === true && selectedPredictorItemsList.length == 0)
-                            context.logWarning("You must select some predictors in order to generate regression file")
-                        else if(generateNewRegFile.checked === true  && nbBinsCombo.currentIndex == 0)
-                            context.logWarning("Please define a population in order to generate a new regression file")
-                        else if(generateNewRegFile.checked === true  && checkIfPopulationDefined()== false)
-                            context.logWarning("Please define criterias for a population in order to generate a new regression file")
-                        else if(checkIfPredictorsDefined()== false && sampleInputTypeCombo.currentIndex === 0)
-                            context.logWarning("Please define some values for the selected predictors")
-                        else if(openExistingRegFile.checked === true && selectExistingRegFileTextfield.text === "")
-                            context.logWarning("Please select an exisiting regression file to continue, or generate a new one")
-                        else if(openExistingRegFile.checked === true && selectExistingRegFileTextfield.text === "")
-                            context.logWarning("Please select an exisiting regression file to continue, or generate a new one")
-                        else if(sampleTypeCombo.currentIndex === 0 && meanOnlyFileText.text ==="")
-                            context.logWarning("Please set a name for the mean only sample you are trying to generate")
-                        else if(sampleTypeCombo.currentIndex === 1 && sampledOutputFileText.text ==="")
-                            context.logWarning("Please set a name for the sampled output sample you are trying to generate")
-                        else if(sampleTypeCombo.currentIndex === 2 && (meanOnlyFileText.text ==="" ||  sampledOutputFileText.text ===""))
-                            context.logWarning("Please set a name for the mean only and/or sampled output sample you are trying to generate")
-                        else
-                            sendInputDataToCpp() 
-                    }
+                    if(openExistingRegFile.checked == false && generateNewRegFile.checked === false)
+                        context.logWarning("Please either select a regression file or generate a new one")
+                    if(selectExistingRegFileTextfield.currentText === "" && generateNewRegFileTextfield.currentText === "")
+                        context.logWarning("Please either define a regression file name or select an existing one")
+                    else if(sampleTypeCombo.currentText == "")
+                        context.logWarning("Please select a sample type.")
+                    else if(sampleInputTypeCombo.currentText == "")
+                        context.logWarning("Please select a sample input type.")
+                    else if(generateNewRegFile.checked === true && selectedPredictorItemsList.length == 0)
+                        context.logWarning("You must select some predictors in order to generate regression file")
+                    else if(generateNewRegFile.checked === true  && nbBinsCombo.currentIndex == 0)
+                        context.logWarning("Please define a population in order to generate a new regression file")
+                    else if(generateNewRegFile.checked === true  && checkIfPopulationDefined()== false)
+                        context.logWarning("Please define criterias for a population in order to generate a new regression file")
+                    else if(checkIfPredictorsDefined()== false && sampleInputTypeCombo.currentIndex === 0)
+                        context.logWarning("Please define some values for the selected predictors")
+                    else if(openExistingRegFile.checked === true && selectExistingRegFileTextfield.text === "")
+                        context.logWarning("Please select an exisiting regression file to continue, or generate a new one")
+                    else if(openExistingRegFile.checked === true && selectExistingRegFileTextfield.text === "")
+                        context.logWarning("Please select an exisiting regression file to continue, or generate a new one")
+                    else if(sampleTypeCombo.currentIndex === 0 && meanOnlyFileText.text ==="")
+                        context.logWarning("Please set a name for the mean only sample you are trying to generate")
+                    else if(sampleTypeCombo.currentIndex === 1 && sampledOutputFileText.text ==="")
+                        context.logWarning("Please set a name for the sampled output sample you are trying to generate")
+                    else if(sampleTypeCombo.currentIndex === 2 && (meanOnlyFileText.text ==="" ||  sampledOutputFileText.text ===""))
+                        context.logWarning("Please set a name for the mean only and/or sampled output sample you are trying to generate")
+                    else
+                        sendInputDataToCpp() 
                 }
             }
         }
@@ -879,7 +880,7 @@ Item
             selectExistingRegFileTextfield.text = selectRegressFileFiledialog.fileUrl
     } 
 
-    property variant userInputArray: [[]]
+     property variant userInputArray: [[]]
 
     //Return an array to c++ with all the input setled in the GUI by the user
     //With the proper format to be easy to port to octave script
@@ -922,7 +923,7 @@ Item
                 {
                     if(fixedRepeat.itemAt(i).children !== null)
                     {
-                         userInputArray[nbLines++] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+",,,,,,,,,"
+                            userInputArray[nbLines++] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+",,,,,,,,,"
                     }
                 }  
         }
@@ -981,8 +982,8 @@ Item
         {
             if(sampleTypeCombo.currentIndex === 0 && meanOnlyFileText.text!=="")
             {
-                 userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"
-                 userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
+                    userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"
+                    userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
             }
             if(sampleTypeCombo.currentIndex === 1 && sampledOutputFileText.text!=="")
             {           
@@ -1063,7 +1064,6 @@ Item
                     repeaterRectRow.visible = false
                     return null
                 }
-
             }
             else
             {
@@ -1121,5 +1121,5 @@ Item
             }
         }
         return true
-    }
+    } 
 }
