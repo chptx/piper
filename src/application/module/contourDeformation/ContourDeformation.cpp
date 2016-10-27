@@ -3516,8 +3516,8 @@ namespace piper {
 							}
 							else{
 
-//@								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
-								main_repo.DelaunayNeckFlexionExtension(fem1, m_meta, MAPPING_REPOSITIONING);
+								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+//								main_repo.DelaunayNeckFlexionExtension(fem1, m_meta, MAPPING_REPOSITIONING);
 								//					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
 								pInfo() << " Flexion Finished ";
 							}

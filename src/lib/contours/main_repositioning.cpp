@@ -11833,11 +11833,11 @@ namespace piper {
 			double rel_rotation = angle / disfrac;
 
 			// rotation of bones
-			for (size_t i = cstore->size() - 1; i>0; i--)
+			for (int i = cstore->size() - 1; i>0; i--)
 			{
-				for (size_t j = i - 1; j >= 0; j--)
+				for (int j = i - 1; j >= 0; j--)
 				{
-					for (size_t k = 0; k<all_nodes->at(j).size(); k++)
+					for (int k = 0; k<all_nodes->at(j).size(); k++)
 					{
 						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i], vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(2, 0, 0))); // comment here
 					}
