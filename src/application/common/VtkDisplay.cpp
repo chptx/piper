@@ -1501,7 +1501,24 @@ namespace piper {
                 st->Update();
 
                 vtkSmartPointer<vtkUnstructuredGrid> blankedDataSet = vtkSmartPointer<vtkUnstructuredGrid>::New();
-                blankedDataSet->DeepCopy(st->GetUnstructuredGridOutput());
+                vtkSmartPointer<vtkUnstructuredGrid> output = st->GetUnstructuredGridOutput();
+                // use the original points array for the blanked actor, so when the originalDataSet gets updated, so does the blanked
+                blankedDataSet->Initialize();
+                blankedDataSet->Allocate(output->GetNumberOfCells());
+                blankedDataSet->SetPoints(origDataSet->GetPoints()); // share the points
+                for (int i = 0; i < origDataSet->GetPointData()->GetNumberOfArrays(); i++)
+                    blankedDataSet->GetPointData()->AddArray(origDataSet->GetPointData()->GetArray(i)); // and share all pointData arrays as well
+                // reindex cells based on the points pedigree array to accomodate for the new points array
+                vtkSmartPointer<vtkIdTypeArray> origPointsMap = vtkIdTypeArray::SafeDownCast(output->GetPointData()->GetArray(OriginalPointIdsArrayName.c_str()));
+                for (int i = 0; i < output->GetNumberOfCells(); i++)
+                {
+                    vtkCell *curCell = output->GetCell(i);
+                    vtkIdList *pointIds = curCell->GetPointIds();
+                    for (int j = 0; j < curCell->GetNumberOfPoints(); j++)
+                        pointIds->SetId(j, origPointsMap->GetValue(pointIds->GetId(j)));
+                    blankedDataSet->InsertNextCell(curCell->GetCellType(), pointIds);
+                }
+                blankedDataSet->GetCellData()->DeepCopy(output->GetCellData());
                 setsToReplace[actor.second->GetName()] = blankedDataSet;
             }
         }
