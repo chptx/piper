@@ -220,6 +220,7 @@ namespace piper {
 
     void VtkDisplay::renderActorsNormal(vtkSmartPointer<VtkDisplayActor> actor)
     {
+        actor->GetMapper()->Update();
         vtkSmartPointer<vtkPolyData> renderData = vtkPolyData::SafeDownCast(actor->GetMapper()->GetInput());
         vtkDataArray *active = renderData->GetCellData()->GetScalars();
         vtkSmartPointer<vtkGlyph3DMapper> mapper = this->highlights.CellNormals(renderData);

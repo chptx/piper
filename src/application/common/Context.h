@@ -130,6 +130,13 @@ public:
     /// If set to <c>false</c>, restores only to the state before the last blank.</param>
     Q_INVOKABLE void Unblank(bool unblankAll);
 
+
+    /// <summary>
+    /// Invokes the method "SetRenderNormals" of the context's VtkDisplay as an asynchronous operation (renders normals of all actors)
+    /// </summary>
+    /// <param name="show">If set to <c>true</c>, normals will be rendered, otherwise thew will be hidden.</param>
+    Q_INVOKABLE void ShowNormals(bool show);
+
     /// <summary>
     /// Loads data from the current hbm into the context's VtkDisplay.
     /// </summary>
