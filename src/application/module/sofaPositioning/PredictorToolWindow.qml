@@ -63,10 +63,10 @@ ModuleToolWindow {
                     tooltip: "Update the target spine posture"
                     enabled: sourcePosture.currentIndex !== targetPosture.currentIndex
                     onClicked: {
-                        var inputCSFilePath = context.tempDirectoryPath("physPosiInter")+"/input_CS.dat";
+                        var inputCSFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_CS.dat";
                         if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)) {
-                            spinePredictor.compute(context.octaveProcessPtr(), inputCSFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("physPosiInter")+"/");
-                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("physPosiInter")+"/splinePoints.dat");
+                            spinePredictor.compute(context.octaveProcessPtr(), inputCSFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/");
+                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
                         }
                     }
                 }
