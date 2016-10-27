@@ -16,6 +16,11 @@ import piper.sofa
 
 import sceneCommon
 
+Compliant.StructuralAPI.geometric_stiffness = 2
+Compliant.sml.printLog = False
+ContactMapping.sml.printLog = False
+Anatomy.sml.rigidAffine.printLog = False
+
 def createSceneAndController(rootNode):
     piper.app.logStart("Loading physics based positioning...")
 
