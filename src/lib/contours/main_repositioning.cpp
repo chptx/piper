@@ -2088,6 +2088,121 @@ namespace piper {
 			tibia.close();
 		}
 
+		void MainRepositioning::DelaunayNeckFlexionExtension(FEModel& fem, Metadata& meta_ent, bool del_map){
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID, neckheadflesh;
+
+			meta_ent.genericmetadata("Neck_Head_Flesh").getGMNodesIds(fem, neckheadflesh);
+
+			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
+
+			neckheadflesh.insert(neckheadflesh.end(), skullID.begin(), skullID.end());
+
+			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
+			meta_ent.entity("Axis").getEntityNodesIds(fem, c2ID);
+			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
+			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
+			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
+			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
+			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
+			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
+			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
+			c1ID.insert(c1ID.end(), c4ID.begin(), c4ID.end());
+			c1ID.insert(c1ID.end(), c5ID.begin(), c5ID.end());
+			c1ID.insert(c1ID.end(), c6ID.begin(), c6ID.end());
+			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
+			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
+			
+
+			VId::iterator it;
+			for (it = neckheadflesh.begin(); it != neckheadflesh.end(); it++) {
+				Id x = *it;
+				for (int i = 0; i < c1ID.size(); i++){
+					if (x == c1ID.at(i)){
+						neckheadflesh.erase(it);
+					}
+				}
+			}
+			
+
+
+			//			std::cout << "tot size: " << head.size();
+			std::vector<NodePtr> Left_dev_lower_leg_ini;
+			std::set<Id> Left_dev_lower_leg_ids;
+			std::map<Id, ModCoord> modcordin;
+			std::map<Id, ModCoord> modify_cord;
+
+
+			/*!< Backup Coordinates */
+			for (auto it = neckheadflesh.begin(); it != neckheadflesh.end(); it++)
+			{
+				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
+				/*	double cordiZ = fem.get<Node>(*it)->getCoordZ();
+				double cordiX = fem.get<Node>(*it)->getCoordX();
+				double cordiY = fem.get<Node>(*it)->getCoordY();
+				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+				modify_cord[*it] = modcord; */
+			}
+
+			//			std::cout << "size: " <<  Left_dev_lower_leg_ini.size() << std::endl;
+
+			//			meta_ent.setids = head;
+			//			meta_ent.map_mod_coord = modify_cord;
+
+			/*******************************************Flesh Nodes*************************************************************************/
+			//			std::cout << "1 again";
+
+			std::vector<point> vec_point;
+			vec_point.clear();
+
+			/*!< Asking for preprocessing */
+			//			std::cout << "2 again";
+			if (del_map == true){
+				vec_point = dmp.call_delaunay("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			}
+			else{
+				vec_point = dmp.call_delaunay_2("Left_knee_contour.node", "Left_knee_contour.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+
+			}
+
+#ifdef VTK_DELAUNAY
+			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list, Left_dev_lower_leg_ini, vtk_tet_list);
+#endif
+
+			/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			for (int i = 0; i < vec_point.size(); i++){
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+
+			std::ofstream tibia("tibia.k");
+
+
+			tibia << "*NODE";
+			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
+				NodePtr a(new Node);
+				a = *it;
+				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
+			}
+			tibia << std::endl << "*END";
+			//			*sidnodes = Left_dev_lower_leg_ids;
+			Left_dev_lower_leg_ini.clear();
+			Left_dev_lower_leg_ids.clear();
+			neckheadflesh.clear();
+			vec_point.clear();
+			tibia.close();
+		}
+
 		void MainRepositioning::DelaunayRightElbow(FEModel& fem, Metadata& meta_ent, bool del_map){
 			std::cout << "entered delaunnay " << std::endl;
 			/*******************************************Flesh Nodes*************************************************************************/

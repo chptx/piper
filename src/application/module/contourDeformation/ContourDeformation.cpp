@@ -170,15 +170,7 @@ namespace piper {
         bool ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
- //               		return(DisplaySkeleton());
-				if (m_meta.hasGenericmetadata("Neck_Head_Flesh")){
-					std::cout << "yes i found it" << std::endl;
-					VId head_neck_flesh_ids;
-					m_meta.genericmetadata("Neck_Head_Flesh").getGMNodesIds(fem, head_neck_flesh_ids);
-					std::cout << "size " << head_neck_flesh_ids.size() <<std::endl;
-					return true;
-				}
-
+                		return(DisplaySkeleton());
 			}
 			else{
 				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;
@@ -2419,7 +2411,7 @@ namespace piper {
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
 						std::cout << "deformation statrts";
-//						main_repo.NeckFlexionExtensionContourCl(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+						main_repo.NeckFlexionExtensionContourCl(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
 
 
 					}
@@ -3524,7 +3516,8 @@ namespace piper {
 							}
 							else{
 
-								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+//@								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+								main_repo.DelaunayNeckFlexionExtension(fem1, m_meta, MAPPING_REPOSITIONING);
 								//					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
 								pInfo() << " Flexion Finished ";
 							}
