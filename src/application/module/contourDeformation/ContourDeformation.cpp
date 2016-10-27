@@ -170,7 +170,14 @@ namespace piper {
         bool ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
-                		return(DisplaySkeleton());
+ //               		return(DisplaySkeleton());
+				if (m_meta.hasGenericmetadata("Neck_Head_Flesh")){
+					std::cout << "yes i found it" << std::endl;
+					VId head_neck_flesh_ids;
+					m_meta.genericmetadata("Neck_Head_Flesh").getGMNodesIds(fem, head_neck_flesh_ids);
+					std::cout << "size " << head_neck_flesh_ids.size() <<std::endl;
+					return true;
+				}
 
 			}
 			else{

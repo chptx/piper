@@ -1844,8 +1844,8 @@ namespace piper {
 
 			/*!< Asking for preprocessing */
 
-            std:string tetgen_in_path = tmpPath + "/Left_knee_contour.node";
-            std:string tetgen_out_path = tmpPath + "/Left_knee_contour_final_run.node";
+            std::string tetgen_in_path = tmpPath + "/Left_knee_contour.node";
+            std::string tetgen_out_path = tmpPath + "/Left_knee_contour_final_run.node";
 
 			if (del_map == true){
                 vec_point = dmp.call_delaunay(tetgen_in_path,tetgen_out_path, Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
