@@ -166,8 +166,8 @@ namespace piper {
         /// basically it is a derived copy of the parent actor.
         /// </summary>
         /// <returns>The actor that was used as a base for this actor.</returns>
-        vtkSmartPointer<VtkDisplayActor> GetParent() { return this->parentActor; }
-        void SetParent(vtkSmartPointer<VtkDisplayActor> actor) { this->parentActor = actor; }
+        vtkSmartPointer<VtkDisplayActor> GetBlankParent() { return this->blankParent; }
+        void SetBlankParent(vtkSmartPointer<VtkDisplayActor> actor) { this->blankParent = actor; }
         
         /// <summary>
         /// If it is not NULL, this model has been used to create this actor.
@@ -188,7 +188,7 @@ namespace piper {
         {
             pointHighlights = NULL; selectedPointHighlights = NULL;
             originalDataSet == NULL; parentAxesActor = NULL;
-            modelContainingLandmarkInfo = NULL; parentActor = NULL;
+            modelContainingLandmarkInfo = NULL; blankParent = NULL;
         }
         ~VtkDisplayActor(){}
 
@@ -211,7 +211,7 @@ namespace piper {
         vtkSmartPointer<VtkDisplayActor> selectedPointHighlights;
         vtkSmartPointer<VtkDisplayActor> normalHighlights;
 
-        vtkSmartPointer<VtkDisplayActor> parentActor;
+        vtkSmartPointer<VtkDisplayActor> blankParent;
     };
 
     /// <summary>

@@ -1514,7 +1514,7 @@ namespace piper {
             AddVtkPointSet(dataset.second, dataset.first, parent->GetIsPersistent(), parent->GetDisplayMode(), parent->GetPickable(), false); // replace the parent actor
             vtkSmartPointer<VtkDisplayActor> blankedActor = actors[dataset.first];
             blankedActor->SetProperty(blankedProperty); // copy the visual settings from the parent
-            blankedActor->SetParent(parent);
+            blankedActor->SetBlankParent(parent);
             // create the various highlighters if they were present for the parent as well
             if (parent->GetPointHighlights())
                 HighlightPoints(blankedActor->GetName(), blankedActor->GetIsPersistent(), false);
@@ -1531,13 +1531,13 @@ namespace piper {
         boost::container::list<vtkSmartPointer<VtkDisplayActor>> actorsReplace;
         for (auto actor : actors)
         {
-            vtkSmartPointer<VtkDisplayActor> parent = actor.second->GetParent();
+            vtkSmartPointer<VtkDisplayActor> parent = actor.second->GetBlankParent();
             if (parent != NULL)
             {
                 if (unblankAll)
                 {
-                    while (parent->GetParent() != NULL)
-                        parent = parent->GetParent();
+                    while (parent->GetBlankParent() != NULL)
+                        parent = parent->GetBlankParent();
                 }
                 actorsReplace.push_back(parent);
             }
@@ -1553,6 +1553,10 @@ namespace piper {
             if (parent->GetSelectedPointHighlights())
                 AddActor(parent->GetSelectedPointHighlights(), parent->GetSelectedPointHighlights()->GetName(),
                     parent->GetSelectedPointHighlights()->GetIsPersistent(), parent->GetSelectedPointHighlights()->GetDisplayMode(), parent->GetSelectedPointHighlights()->GetPickable(), false);
+
+            parent->GetMapper()->Update();
+            if (activeSelectionTarget == SELECTION_TARGET::ELEMENTS || activeSelectionTarget == SELECTION_TARGET::FACES) // reactivate highlighting of selected cells if it is on
+                highlightElementsByScalars(parent, SELECTED_PRIMITIVES);
             // normals will be re-computed during the addActor anyway, no need to restore those
         }
         Refresh();
