@@ -302,14 +302,13 @@ namespace piper {
 		return actor;
 	}
 
-
-
+    
     boost::container::map<int, vtkOBBNodePtr> *VtkDisplayHighlighters::GetSelectionBoxes()
     {
         return &selectionBoxes;
     }
 
-    vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(double boxOrigin[3], double boxAxes[3][3])
+    vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(vtkOBBNodePtr obb)
     {
         // create a visualization of the box and it to the scene
         vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
@@ -317,7 +316,7 @@ namespace piper {
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
         Box_ActorData->SetPoints(points);
 
-        hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation(boxOrigin, boxAxes, Box_ActorData);
+        hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation(obb->Corner, obb->Axes, Box_ActorData);
 
         // create a unique name of the box
         int boxID = 0;
@@ -329,14 +328,6 @@ namespace piper {
         std::stringstream boxName;
         boxName << SELECTION_BOX_ACTOR << boxID;
         // store the box so that it is later avaiable to be edited etc.
-        vtkOBBNodePtr obb = std::make_shared<vtkOBBNode>();
-        for (int i = 0; i < 3; i++)
-        {
-            obb->Axes[i][0] = boxAxes[i][0];
-            obb->Axes[i][1] = boxAxes[i][1];
-            obb->Axes[i][2] = boxAxes[i][2];
-            obb->Corner[i] = boxOrigin[i];
-        }
         selectionBoxes[boxID] = obb;
 
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
@@ -351,6 +342,19 @@ namespace piper {
         actor->GetProperty()->SetOpacity(0.5);
         actor->SetVisibility(boxesVisible);
         return actor;
+    }
+
+    vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(double boxOrigin[3], double boxAxes[3][3])
+    {
+        vtkOBBNodePtr obb = std::make_shared<vtkOBBNode>();
+        for (int i = 0; i < 3; i++)
+        {
+            obb->Axes[i][0] = boxAxes[i][0];
+            obb->Axes[i][1] = boxAxes[i][1];
+            obb->Axes[i][2] = boxAxes[i][2];
+            obb->Corner[i] = boxOrigin[i];
+        }
+        return SelectionBox(obb);
     }
 
     void VtkDisplayHighlighters::SelectNextSelectionBox()

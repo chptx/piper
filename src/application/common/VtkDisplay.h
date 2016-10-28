@@ -362,7 +362,21 @@ namespace piper {
         /// <summary>
         /// Removes all selection boxes from the scene.
         /// </summary>
-        void ClearSelectionBoxes();
+        Q_INVOKABLE void ClearSelectionBoxes();
+
+        /// <summary>
+        /// Creates a bounding box around all selected cells of all visible actors in the scene,
+        /// then subdivides it in order to create a box around groups of selected cells that are significantly far away from other groups,
+        /// i.e. creates the boxes around clusters of cells.
+        /// </summary>
+        Q_INVOKABLE void BuildBoxesBySelCells();
+
+        /// <summary>
+        /// Creates a bounding box around all selected points of all visible actors in the scene,
+        /// then subdivides it in order to create a box around groups of selected points that are significantly far away from other groups,
+        /// i.e. creates the boxes around clusters of points.
+        /// </summary>
+        Q_INVOKABLE void BuildBoxesBySelPoints();
 
         /// <summary>
         /// Returns the list of the selected actors

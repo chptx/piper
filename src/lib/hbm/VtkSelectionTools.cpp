@@ -220,6 +220,145 @@ namespace piper {
             ptIds[2] = cubeIds[7]; ptIds[3] = cubeIds[3];
             output->InsertNextCell(VTK_QUAD, 4, ptIds);
         }
+        
+        vector<vtkSmartPointer<vtkPoints>> vtkSelectionTools::CreateSpatialClusters(vtkSmartPointer<vtkPoints> points, 
+            double splitDistanceRatio, int minClusterSize)
+        {
+            vector<vtkSmartPointer<vtkPoints>> ret;
+            if (points->GetNumberOfPoints() == 0)
+                return ret;
+            if (points->GetNumberOfPoints() > minClusterSize) // to have some corner case break condition
+            {
+                double size[3];
+                vtkOBBNodePtr parent = std::make_shared<vtkOBBNode>();
+                vtkOBBTree::ComputeOBB(points, parent->Corner, parent->Axes[0], parent->Axes[1], parent->Axes[2], size);
+                // attempt split along any axes
+                double secondChildEnpoint[3];
+                for (int i = 0; i < 3; i++)
+                {
+                    for (int j = 0; j < 3; j++)
+                        secondChildEnpoint[j] = parent->Corner[j] + parent->Axes[i][j] * 0.5; // this is a point in the second half's splitting plane - 0.5 = exactly in half
+
+                    // get point IDs in both halves of the splitted box
+                    vtkSmartPointer<vtkPoints> firstChildPoints = vtkSmartPointer<vtkPoints>::New();
+                    vtkSmartPointer<vtkPoints> secondChildPoints = vtkSmartPointer<vtkPoints>::New();
+                    firstChildPoints->Initialize();
+                    secondChildPoints->Initialize();
+                    // look for the points that are closest to the splitting plane from each side
+                    double closestNegativeDist = VTK_DOUBLE_MAX, closestPositiveDist = VTK_DOUBLE_MAX;
+                    vtkIdType closestNegID = 0, closestPosID = 0;
+                    double currPoint[3];
+                    double currPointToPlanePoint[3];
+                    double normal[3] = { parent->Axes[i][0], parent->Axes[i][1], parent->Axes[i][2] };
+                    vtkMath::Normalize(normal);
+                    for (vtkIdType j = 0; j < points->GetNumberOfPoints(); j++)
+                    {
+                        // check the direction it has in regard to the plane
+                        points->GetPoint(j, currPoint);
+                        vtkMath::Subtract(currPoint, secondChildEnpoint, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
+                        // if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0), it is on negative side of the plane
+                        double dot = vtkMath::Dot(currPointToPlanePoint, normal);
+                        if (dot < 0)
+                        {
+                            dot = -dot; // absolute value of the distance
+                            if (dot < closestNegativeDist)
+                            {
+                                closestNegativeDist = dot;
+                                closestNegID = j;
+                            }
+                            firstChildPoints->InsertNextPoint(points->GetPoint(j));
+                        }
+                        else // it is on positive side of the plane
+                        {
+                            if (dot < closestPositiveDist)
+                            {
+                                closestPositiveDist = dot;
+                                closestPosID = j;
+                            }
+                            secondChildPoints->InsertNextPoint(points->GetPoint(j));
+                        }
+                    }
+                    if (firstChildPoints->GetNumberOfPoints() == 0 || secondChildPoints->GetNumberOfPoints() == 0) // shouldn't really happen, but if it does, it would make infinite recursion
+                        continue;
+                    // if the extreme points on both sides of the splitting plane are significantly distant from each other, register the split
+                    if ((closestNegativeDist + closestPositiveDist) * (closestNegativeDist + closestPositiveDist) // test square of the distance
+                            > vtkMath::Dot(parent->Axes[i], parent->Axes[i]) * splitDistanceRatio) // against 0.2 of square length of the splitting axes
+                    {
+                        vector<vtkSmartPointer<vtkPoints>> clusterFirstChild = CreateSpatialClusters(firstChildPoints, splitDistanceRatio);
+                        vector<vtkSmartPointer<vtkPoints>> clusterSecondChild = CreateSpatialClusters(secondChildPoints, splitDistanceRatio);
+                        if (clusterFirstChild.size() > 0)
+                            ret.insert(ret.end(), clusterFirstChild.begin(), clusterFirstChild.end());
+                        if (clusterSecondChild.size() > 0)
+                            ret.insert(ret.end(), clusterSecondChild.begin(), clusterSecondChild.end());
+                        return ret; // split was already made, no point in testing the other axes
+                    }
+                }
+            }
+            ret.push_back(points); // if no split was made, return the original points
+            return ret;
+            /*
+             tried using k-means, but it does not work very well in my tests
+            // Get the points into the format needed for KMeans
+            vtkSmartPointer<vtkTable> inputData =
+                vtkSmartPointer<vtkTable>::New();
+
+            // put coordinates to separate bins for each axis
+            for (int c = 0; c < 3; ++c)
+            {
+                std::stringstream colName;
+                colName << "coord " << c;
+                vtkSmartPointer<vtkDoubleArray> doubleArray = vtkSmartPointer<vtkDoubleArray>::New();
+                doubleArray->SetNumberOfComponents(1);
+                doubleArray->SetName(colName.str().c_str());
+                doubleArray->SetNumberOfTuples(points->GetNumberOfPoints());
+
+                for (int r = 0; r < points->GetNumberOfPoints(); ++r)
+                {
+                    double p[3];
+                    points->GetPoint(r, p);
+
+                    doubleArray->SetValue(r, p[c]);
+                }
+
+                inputData->AddColumn(doubleArray);
+            }
+
+
+            vtkSmartPointer<vtkKMeansStatistics> kMeansStatistics = vtkSmartPointer<vtkKMeansStatistics>::New();
+
+            kMeansStatistics->SetInputData(vtkStatisticsAlgorithm::INPUT_DATA, inputData);
+            kMeansStatistics->SetColumnStatus(inputData->GetColumnName(0), 1);
+            kMeansStatistics->SetColumnStatus(inputData->GetColumnName(1), 1);
+            kMeansStatistics->SetColumnStatus(inputData->GetColumnName(2), 1);
+            std::cout << kMeansStatistics->GetMaxNumIterations() << std::endl;
+            kMeansStatistics->SetMaxNumIterations(200);
+            kMeansStatistics->RequestSelectedColumns();
+            kMeansStatistics->SetLearnOption(true);
+            kMeansStatistics->SetAssessOption(true);
+            kMeansStatistics->Update();
+
+            vtkTable* outputTable = vtkTable::SafeDownCast(
+                vtkMultiBlockDataSet::SafeDownCast(kMeansStatistics->GetOutputDataObject(vtkStatisticsAlgorithm::OUTPUT_MODEL))->GetBlock(0));
+
+            unsigned int totalNumberOfClusters = outputTable->GetNumberOfRows();
+            std::cout << "total number of clusters: " << totalNumberOfClusters << std::endl;
+            boost::container::vector<vtkSmartPointer<vtkPoints>> ret;
+
+            for (unsigned int i = 0; i < totalNumberOfClusters; i++)
+                ret.push_back(vtkSmartPointer<vtkPoints>::New());
+            std::cout << "cluster arrays prepared" << std::endl;
+            for (vtkIdType r = 0; r < kMeansStatistics->GetOutput()->GetNumberOfRows(); r++)
+            {
+                vtkVariant v = kMeansStatistics->GetOutput()->GetValue(r, kMeansStatistics->GetOutput()->GetNumberOfColumns() - 1);
+               // std::cout << "Point " << r << " is in cluster " << v.ToInt() << std::endl;
+                if (v.ToInt() >= totalNumberOfClusters)
+                    std::cout << v.ToInt() << std::endl;
+                else
+                    ret[v.ToInt()]->InsertNextPoint(points->GetPoint(r));
+            }
+            std::cout << "clustering finished" << std::endl;
+            return ret;*/
+        }
 
         vector<vtkOBBNodePtr> vtkSelectionTools::GenerateOBBs(vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
             bool mergeOverlapping)

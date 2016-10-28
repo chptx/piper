@@ -330,6 +330,15 @@ namespace piper {
             /// Adds the specified selection box to the collection of boxes in the scene. The box will be managed by this instance of highlighters.
             /// Note that this does not perform any actual selection, only adds the highlighter!
             /// </summary>
+            /// <param name="obb">The box origin as an isntance vtkOBBNode.</param>
+            /// <returns>A VtkDisplay actor of the selection box.</returns>
+            vtkSmartPointer<VtkDisplayActor> SelectionBox(vtkOBBNodePtr obb);
+
+            /// <summary>
+            /// Creates an instance of vtkOBBNode and then added based on the specified origin and axes
+            /// and adds is to the collection of boxes in the scene. The box will be managed by this instance of highlighters.
+            /// Note that this does not perform any actual selection, only adds the highlighter!
+            /// </summary>
             /// <param name="boxOrigin">The box origin. The color will be default selection color and opacity = 0.5.</param>
             /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
             /// <returns>A VtkDisplay actor of the selection box.</returns>

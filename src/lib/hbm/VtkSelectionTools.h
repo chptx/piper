@@ -32,6 +32,8 @@ typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 #define ORIGINAL_POINT_IDS "vtkOriginalPointIds"
 #define IS_PRIMITIVE_SELECTED 1
 #define IS_NOT_PRIMITIVE_SELECTED 0
+#define DEF_CLUSTER_SPLIT_DISTANCE 0.02
+#define DEF_MIN_CLUSTER_SIZE 10
 
 class vtkRenderer;
 class vtkBitArray;
@@ -207,6 +209,21 @@ namespace piper {
             /// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
             /// <param name="output">The polydata that will containt the box' geometry.</param>
             static void GeneratePolygonOBBRepresentation(double origin[3], double axes[3][3], vtkSmartPointer<vtkPolyData> output);
+            
+            /// <summary>
+            /// Separates the specified points into clusters by recursively splitting oriented bounding boxes in the middle.
+            /// The two split children are considered different clusters if the distance between two closest points from each of them
+            /// is larger than <c>splitDistanceRatio * length of the bounding box edge along which it was splitted</c>.
+            /// </summary>
+            /// <param name="points">The points to assign to clusters.</param>
+            /// <param name="splitDistanceRatio">A constant defining minimal distance (relative to the size of the bounding box of the points)
+            /// that is considered significant enough to do the split. 
+            /// Values should be between 0-1 - if it is more than 1 = no split will ever be done, 
+            /// if it is less than 0 = boxes will always be split until only 1 point remains in the cluster.</param>
+            /// <param name="points">Minimal amount of points in a cluster - below this number the cluster won't be further subdivided.</param>
+            /// <returns>Array of clusters - each cluster is an array of points in that cluster.</returns>
+            static boost::container::vector<vtkSmartPointer<vtkPoints>> CreateSpatialClusters(vtkSmartPointer<vtkPoints> points, 
+                double splitDistanceRatio = DEF_CLUSTER_SPLIT_DISTANCE, int minClusterSize = DEF_MIN_CLUSTER_SIZE);
 
             /// <summary>
             /// For a given list of meshes, creates an OBB for each of them and optionally merges those OBBs.

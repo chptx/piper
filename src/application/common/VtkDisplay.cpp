@@ -18,7 +18,7 @@
 #include <vtkProperty.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkBitArray.h>
-
+#include <vtkMergePoints.h>
 #include <vtkGlyph3DMapper.h>
 
 #include <vtkCell.h>
@@ -1088,6 +1088,90 @@ namespace piper {
         }
         highlights.selectedBoxID = -1;
         boxMap->clear();
+    }
+
+    void VtkDisplay::BuildBoxesBySelCells()
+    {
+        vtkSmartPointer<vtkPoints> allSelectedPoints = vtkSmartPointer<vtkPoints>::New();
+        allSelectedPoints->Initialize();
+        vtkSmartPointer<vtkMergePoints> cleaner = vtkSmartPointer<vtkMergePoints>::New();
+        cleaner->SetDivisions(10, 10, 10);
+        cleaner->InitPointInsertion(allSelectedPoints, allSelectedPoints->GetBounds());
+        vtkIdType id;
+        for (auto actor : actors)
+        {
+            if (((actor.second->GetDisplayMode() & currentDisplayMode) != 0) && actor.second->GetVisibility() && actor.second->HasSelectedCells())
+            {
+                vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor.second->GetOriginalDataSet(), false);
+                for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                    {
+                        vtkCell *curCell = actor.second->GetOriginalDataSet()->GetCell(i);
+                        for (vtkIdType j = 0; j < curCell->GetNumberOfPoints(); j++)
+                            cleaner->InsertUniquePoint(actor.second->GetOriginalDataSet()->GetPoint(curCell->GetPointId(j)), id);
+                    }
+                }
+            }
+        }
+
+        // cluster the cell-points
+        boost::container::vector<vtkSmartPointer<vtkPoints>> clusters = vtkSelectionTools::CreateSpatialClusters(cleaner->GetPoints());
+        double size[3];
+        for (vtkSmartPointer<vtkPoints> cluster : clusters)
+        {
+            vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
+            vtkOBBTree::ComputeOBB(cluster, node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
+            // add the highlighter for the box to the scene
+            vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(node);
+            AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+        }
+        Refresh();
+    }
+
+    void VtkDisplay::BuildBoxesBySelPoints()
+    {
+        vtkSmartPointer<vtkPoints> allSelectedPoints = vtkSmartPointer<vtkPoints>::New();
+        allSelectedPoints->Initialize();
+        boost::container::vector<vtkSmartPointer<vtkBitArray>> processedPointScalarArrays; // point arrays can be shared by multiple actors - don't process them twice
+        for (auto actor : actors)
+        {
+            if (((actor.second->GetDisplayMode() & currentDisplayMode) != 0) && actor.second->GetVisibility() && actor.second->HasSelectedPoints()) 
+            {
+                bool pointsNotYetProcessed = true;
+                vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor.second->GetOriginalDataSet(), false);
+                for (auto it = processedPointScalarArrays.begin(); it != processedPointScalarArrays.end(); it++)
+                {
+                    if (sel_prim == *it) // this array has already been processed
+                    {
+                        pointsNotYetProcessed = false;
+                        break;
+                    }
+                }
+                if (pointsNotYetProcessed)
+                {
+                    processedPointScalarArrays.push_back(sel_prim);
+                    for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED) // insert coordinates of the selected point
+                            allSelectedPoints->InsertNextPoint(actor.second->GetOriginalDataSet()->GetPoint(i));
+                    }
+                }
+            }
+        }
+
+        // cluster the points
+        boost::container::vector<vtkSmartPointer<vtkPoints>> clusters = vtkSelectionTools::CreateSpatialClusters(allSelectedPoints);
+        double size[3];
+        for (vtkSmartPointer<vtkPoints> cluster : clusters)
+        {
+            vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
+            vtkOBBTree::ComputeOBB(cluster, node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
+            // add the highlighter for the box to the scene
+            vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(node);
+            AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+        }
+        Refresh();
     }
 
     void VtkDisplay::SetBoxesVisible(bool visualize)
