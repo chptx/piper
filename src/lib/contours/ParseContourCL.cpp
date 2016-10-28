@@ -329,7 +329,7 @@ namespace piper {
 				}
 			/*	if (element2 != NULL && hjkl==1){
 					tempj->special_landmark2 = element2->GetText();
-					Frame* p = new Frame();
+					FEFrame* p = new FEFrame();
 					SId flexa;
 					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_a");
 					Coord coord1 = c_fem.get<Node>(*flexa.begin())->get();
@@ -391,13 +391,13 @@ namespace piper {
 					c_fem.set<Node>(dir3);
 					Id dir3id = dir3->getId();
 					p->setSecondDirection(dir3id);
-					c_fem.set<Frame>(p);
+					c_fem.set<FEFrame>(p);
 					Id ij = p->getId();
 
 					tempj->c_entity1FrameId = ij;
 					
-					Frame* x = new Frame();
-					x = c_fem.get<Frame>(ij);
+					FEFrame* x = new FEFrame();
+					x = c_fem.get<FEFrame>(ij);
 					NodePtr kl = new Node();
 					kl = c_fem.get<Node>(x->getOriginId());
 
@@ -407,7 +407,7 @@ namespace piper {
 					NodePtr kl2 = new Node();
 					kl2 = c_fem.get<Node>(x->getPlaneId());
 					
-					Frame* q = new Frame();
+					FEFrame* q = new FEFrame();
 					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_a");
 					coord1 = c_fem.get<Node>(*flexa.begin())->get();
 					a1 = coord1[0];
@@ -465,12 +465,12 @@ namespace piper {
 					dir32b->setCoord(coord[0], coord[1], coord[2]);
 					dir3id = dir32b->getId();
 					q->setSecondDirection(dir3id);
-					c_fem.set<Frame>(q);
+					c_fem.set<FEFrame>(q);
 
 					ij = q->getId();
 					tempj->c_entity2FrameId = ij;
-					Frame* x2b = new Frame();
-					x2b = c_fem.get<Frame>(ij);
+					FEFrame* x2b = new FEFrame();
+					x2b = c_fem.get<FEFrame>(ij);
 
 					Coord klm = c_fem.get<Node>(x2b->getOriginId())->get();
 					Coord klm1 = c_fem.get<Node>(x2b->getFirstDirectionId())->get();

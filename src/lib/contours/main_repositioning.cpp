@@ -20975,7 +20975,7 @@ namespace piper {
 
 						std::istringstream iss_line5(line);
 						iss_line5 >> axis_id >> first_dir >> second_dir;
-						Frame* p = new Frame();
+						FEFrame* p = new FEFrame();
 
 						p->setId(axis_id);
 						p->setOrigin(0.00);
@@ -25986,7 +25986,7 @@ namespace piper {
 			Id dir3id = dir3->getId();
 			p->setSecondDirection(dir3id);
 			
-			fem1.set<Frame>(p);
+			fem1.set<FEFrame>(p);
 
 
 
@@ -26518,7 +26518,7 @@ namespace piper {
 
 			Id dir3id = dir3->getId();
 			p->setSecondDirection(dir3id);
-			fem1.set<Frame>(p);
+			fem1.set<FEFrame>(p);
 			spineResult << "piper id of 2nd dir :  " << dir3id << std::endl;
 
 			spineResult << "frameid :  " << p->getId() << std::endl;

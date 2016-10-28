@@ -664,28 +664,28 @@ namespace piper {
 
                 else if (curobjtype == "Frame") {
                     if (methodcontext.method_name == "setId") {
-                        apply_setId<Frame>();
+                        apply_setId<FEFrame>();
                     }
                     else if (methodcontext.method_name == "setName") {
-                        applyMethod< apply_setName<Frame>>();
+                        applyMethod< apply_setName<FEFrame>>();
                     }
                     else if (methodcontext.method_name == "setOrigin") {
                         ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
-						applyMethod< apply_setOrigin<Frame>>(kwsource);
+						applyMethod< apply_setOrigin<FEFrame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setFirstAxis") {
                         ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
-						applyMethod< apply_setFirstAxis<Frame>>(kwsource);
+						applyMethod< apply_setFirstAxis<FEFrame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setPlane") {
                         ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
-						applyMethod< apply_setPlane<Frame>>(kwsource);
+						applyMethod< apply_setPlane<FEFrame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setFirstDirection") {
-                        applyMethod< apply_setFirstDirection<Frame>>();
+                        applyMethod< apply_setFirstDirection<FEFrame>>();
                     }
                     else if (methodcontext.method_name == "setSecondDirection") {
-                        applyMethod< apply_setSecondDirection<Frame>>();
+                        applyMethod< apply_setSecondDirection<FEFrame>>();
                     }
                 }
 

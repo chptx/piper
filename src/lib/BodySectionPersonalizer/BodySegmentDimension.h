@@ -16,6 +16,8 @@
 #include <hbm/types.h>
 #include <hbm/xmlTools.h>
 
+#include "anatomyDB/types.h"
+
 namespace piper {
     /**
     * @brief The BodySegment class stores the description of a body segment to define an anthropometric length.

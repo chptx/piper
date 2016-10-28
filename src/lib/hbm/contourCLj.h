@@ -60,8 +60,8 @@ namespace piper {
             std::array<double, 3> c_max_angle;
             std::array<double, 3> c_min_angle;
 			std::vector<double> absoluteangle;
-            Frame jointframeparent;
-            Frame jointframechild;
+            FEFrame jointframeparent;
+            FEFrame jointframechild;
             // Spline jointspline
             double jointangle;
             double jointcenter;

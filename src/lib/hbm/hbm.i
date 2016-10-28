@@ -183,7 +183,7 @@ std::string const& typeStr() const {
 }
 
 
-class Frame {
+class FEFrame {
 public:
     Id const& getOriginId() const;
 };

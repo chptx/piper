@@ -51,7 +51,7 @@ namespace piper {
 			std::string special_landmark1;
 			std::string special_landmark2;
 
-			hbm::Frame fm;
+			hbm::FEFrame fm;
 
 			Eigen::MatrixXd proximalbr;
 			Eigen::MatrixXd distalbr;

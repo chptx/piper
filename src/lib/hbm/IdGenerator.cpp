@@ -18,9 +18,9 @@ namespace piper {
 		class Group;
 		template <> int IdGenerator<Group>::lastId = -1;
 		template <>	unsigned int IdGenerator<Group>::counter = 0;
-		class Frame;
-		template <> int IdGenerator<Frame>::lastId = -1;
-		template <>	unsigned int IdGenerator<Frame>::counter = 0;
+		class FEFrame;
+		template <> int IdGenerator<FEFrame>::lastId = -1;
+		template <>	unsigned int IdGenerator<FEFrame>::counter = 0;
 		class FEModelParameter;
 		template <> int IdGenerator<FEModelParameter>::lastId = -1;
 		template <>	unsigned int IdGenerator<FEModelParameter>::counter = 0;
