@@ -234,6 +234,7 @@ namespace piper {
         normalActor->SetName(actor->GetName() + "_normals");
         mapper->ScalarVisibilityOff();
         actor->SetNormalHighlights(normalActor);
+        normalActor->SetVisibility(actor->GetVisibility());
     }
 
     bool VtkDisplay::GetUseParallelProjection()
@@ -1390,13 +1391,7 @@ namespace piper {
             double ray1World[3]; double ray2World[3];
             if (vtkSelectionTools::ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer()->GetActiveCamera()->GetParallelProjection(),
                 rw->GetDefaultRenderer(), ray1World, ray2World))
-            {
                 return vtkSelectionTools::ComputeCellRayIntersection(renderedData, pickedCellID, ray1World, ray2World, returnCoordinates);
-            }
-            else
-            {
-                std::cout << "ray error" << std::endl;
-            }
         }
         return false;
     }
