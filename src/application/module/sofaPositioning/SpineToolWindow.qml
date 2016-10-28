@@ -165,7 +165,9 @@ ModuleToolWindow {
         removeButton.onClicked: {
             sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "removeController");
             currentSplineCtrlpIndex=-1;
-            sofaScene.removeManipulatorByName("spineCtrlp");
+            var removedManipulators = sofaScene.removeManipulatorByName("spineCtrlp");
+            for(var i = 0; i < removedManipulators.length; ++i)
+                removedManipulators[i].destroy();
             addButton.enabled=true;
             removeButton.enabled=false;
             if (interactor.checked)
