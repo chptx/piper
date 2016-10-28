@@ -40,9 +40,9 @@
 #include "kriging/KrigingPiperInterface.h"
 
 
-
 namespace piper {
     using namespace hbm;
+    using namespace bodypersonalizer;
 
     namespace BodySectionPersonalizing {
 

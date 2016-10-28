@@ -26,6 +26,7 @@
 #include "common/OctaveProcess.h"
 
 #include "anatomyDB/query.h"
+#include "anatomyDB/FrameFactory.h"
 
 namespace piper {
 

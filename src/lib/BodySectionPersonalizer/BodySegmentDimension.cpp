@@ -4,7 +4,7 @@
 #include "anatomyDB/types.h"
 
 
-using namespace piper;
+using namespace piper::bodypersonalizer;
 
 BodySegment::BodySegment(std::string const& name)
     : m_name(name) {}
@@ -48,7 +48,7 @@ void BodySegment::removeDistLandmarks(std::string const& name) {
     m_distlandmark.erase(std::remove(m_distlandmark.begin(), m_distlandmark.end(), name), m_distlandmark.end());
 }
 
-hbm::Coord BodySegment::getDistCenterCoord(piper::hbm::HumanBodyModel const*const model) const {
+piper::hbm::Coord BodySegment::getDistCenterCoord(piper::hbm::HumanBodyModel const*const model) const {
     hbm::Coord center;
     Eigen::Matrix3Xd mat;
     mat.resize(3, m_distlandmark.size());
@@ -62,7 +62,7 @@ hbm::Coord BodySegment::getDistCenterCoord(piper::hbm::HumanBodyModel const*cons
         return hbm::Coord(0, 0, 0);
 }
 
-hbm::Coord BodySegment::getProxCenterCoord(piper::hbm::HumanBodyModel const*const model) const {
+piper::hbm::Coord BodySegment::getProxCenterCoord(piper::hbm::HumanBodyModel const*const model) const {
     hbm::Coord center;
     Eigen::Matrix3Xd mat;
     mat.resize(3, m_proxlandmark.size());
@@ -165,7 +165,7 @@ std::vector<std::string> BodySegment::getListLandmarks() const {
     return list;
 }
 
-std::vector<hbm::Coord> BodySegment::getSegment(piper::hbm::HumanBodyModel const*const model) const {
+std::vector<piper::hbm::Coord> BodySegment::getSegment(piper::hbm::HumanBodyModel const*const model) const {
     std::vector<hbm::Coord> seg;
     seg.push_back(getProxCenterCoord(model));
     if (m_interlandmark.size()>0) {
@@ -185,8 +185,8 @@ std::vector<hbm::Coord> BodySegment::getSegment(piper::hbm::HumanBodyModel const
     return seg;
 }
 
-anatomydb::Frame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const {
-    anatomydb::Frame frame;
+SectionFrame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const {
+    SectionFrame frame;
     if (position < 0 || position >1)
         return frame;
     //compute norm of inter segment

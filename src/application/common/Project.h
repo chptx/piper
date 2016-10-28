@@ -43,7 +43,7 @@ public:
     /// @return the current TargetList
     hbm::TargetList& target() { return m_target; }
     ModuleParameter& moduleParameter() { return m_moduleParameter; }
-    BodySectionPersonalizer& bodysectionpersonalizer() { return m_bodysectionpersonalizer; }
+    bodypersonalizer::BodySectionPersonalizer& bodysectionpersonalizer() { return m_bodysectionpersonalizer; }
 
     void clear();
 
@@ -80,7 +80,7 @@ private:
     std::string m_bodyDimDBFileName;
     ModuleParameter m_moduleParameter;
 
-    BodySectionPersonalizer m_bodysectionpersonalizer;
+    bodypersonalizer::BodySectionPersonalizer m_bodysectionpersonalizer;
 
 
     /** xml validation of \a file against \a dtd

@@ -54,8 +54,8 @@ namespace piper {
 		};
 
         struct ModelcomboItem {
-            ModelcomboItem(QString const& name, BodyDimensionType const& type, QString const& ref);
-            ModelcomboItem(QString const& name, BodyDimensionType const& type);
+            ModelcomboItem(QString const& name, bodypersonalizer::BodyDimensionType const& type, QString const& ref);
+            ModelcomboItem(QString const& name, bodypersonalizer::BodyDimensionType const& type);
             QString m_name;
             QString m_type;
             QString m_ref;
@@ -91,7 +91,7 @@ namespace piper {
             Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(const std::vector<std::string>& bodydimname, const std::vector<BodyDimensionType>& bodydimtype,
+            void construct(const std::vector<std::string>& bodydimname, const std::vector<bodypersonalizer::BodyDimensionType>& bodydimtype,
                 const std::vector<std::string>& bodydimref);
             void clear();
             //private:
@@ -143,8 +143,8 @@ namespace piper {
 
 
 		struct ModelPersoSourceTargetItem {
-            ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value);
-            ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value, double valuetarget);
+            ModelPersoSourceTargetItem(std::string const& dimName, bodypersonalizer::BodyDimensionType const& dimType, std::string const& sectionName, double value);
+            ModelPersoSourceTargetItem(std::string const& dimName, bodypersonalizer::BodyDimensionType const& dimType, std::string const& sectionName, double value, double valuetarget);
 			QString m_nameDimension;
 			QString m_typeDimension;
 			QString m_nameSection;
@@ -177,7 +177,7 @@ namespace piper {
 			Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-			void construct(BodySectionPersonalizer const& personalizer);
+            void construct(bodypersonalizer::BodySectionPersonalizer const& personalizer);
 			void clear();
 			//private:
 			QList<ModelPersoSourceTargetItem*> items;
@@ -422,7 +422,7 @@ namespace piper {
 
 private:
             bool visualizationOn;
-			BodySectionPersonalizer& myBodySectionpersonalizer;
+            bodypersonalizer::BodySectionPersonalizer& myBodySectionpersonalizer;
             piper::hbm::Nodes m_nodes;
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT

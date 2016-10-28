@@ -9,9 +9,9 @@
 
 
 
-using namespace piper;
+using namespace piper::bodypersonalizer;
 
-BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel* hbmref)
+BodySectionPersonalizer::BodySectionPersonalizer(piper::hbm::HumanBodyModel* hbmref)
     : m_hbm(hbmref),
     m_optionScaleSkeleton(false),
     m_controlpointsid(""),
@@ -329,7 +329,7 @@ void BodySectionPersonalizer::clear() {
     m_bodysectiontarget.clear();
 }
 
-void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
+void BodySectionPersonalizer::setModel(piper::hbm::HumanBodyModel* hbmref) {
     m_hbm = hbmref;
     init();
 }
@@ -588,7 +588,7 @@ void BodySectionPersonalizer::BodyDimension_setTargetValue(std::string const& na
 }
 
 
-void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
+void BodySectionPersonalizer::applyKriging(piper::hbm::Nodes& outputnodes) {
     KrigingPiperInterface kriging;
     std::vector<Coord> controlPointsSource, controlPointsTarget;
     for (auto const& cur : m_bodysection) {
@@ -713,7 +713,7 @@ BodyDimensionType const& BodySectionPersonalizer::BodyDimension_getType(std::str
 
 
 
-void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource, hbm::VCoord& controlPointsTarget) {
+void BodySectionPersonalizer::getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget) {
     controlPointsSource.clear();
     controlPointsTarget.clear();
     for (auto const& cur : m_bodysection) {

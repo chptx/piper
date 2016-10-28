@@ -8,7 +8,7 @@
 
 
 using namespace piper::hbm;
-using namespace piper;
+using namespace piper::bodypersonalizer;
 
 class BodySectionPersonalizer_test : public ::testing::Test {
 
