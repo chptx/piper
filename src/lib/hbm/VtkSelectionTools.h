@@ -225,9 +225,7 @@ namespace piper {
             /// </summary>
             /// <param name="meshes">List of meshes for which to compute the OBBs.</param>
             /// <param name="mergeOverlapping">If true, overlapping OBBs will be (recursively) merged.</param>
-            /// <returns>List of pointers to OBB nodes representing the OBBs. Note that these were created by dynamic allocation, which seems to be the only
-            /// reasonable way for vtkOBBNode. You are responsible for deallocating this memory!
-            /// </returns>
+            /// <returns>List of pointers to OBB nodes representing the OBBs.</returns>
             boost::container::vector<vtkOBBNodePtr> GenerateOBBs(boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
                 bool mergeOverlapping);
 
@@ -251,6 +249,21 @@ namespace piper {
             /// <returns>A list of new OBBs together with the list of indices of points that are inside that OBB for each of the sets defined in pointIndicesAndLimits.</returns>
             boost::container::vector<std::pair<vtkOBBNodePtr, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> SplitOBBRecursivelyByPoints
                 (vtkOBBNodePtr OBB, vtkSmartPointer<vtkPoints> data, boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap = 0);
+            
+            /// <summary>
+            /// Splits the oriented bounding box (OBB) into two halves along the specified axis.
+            /// The axes of the new boxes are reordered in such a way to have the longest axis at index 0, second longest at 1 and shortest at 3.
+            /// </summary>
+            /// <param name="splitAxisIndex">Index of the split axis.</param>
+            /// <param name="parent">The OBB to split.</param>
+            /// <param name="firstChild">Upon return, this will contain the child OBB on the positive side of the split axis,
+            /// i.e. its corner will be in the middle of the original box.</param>
+            /// <param name="secondChild">Upon return, this will contain the child OBB on the negative side of the spli axis,
+            /// i.e. its corner will be equal to the parent box' corner.</param>
+            /// <param name="overlap">A percentage (0-1) by which the boxes should overlap after splitting. E.g. setting it to 0.25
+            /// will make the split in the middle, but then add 25% of length beyond the splitplane to each of the two newly created boxes. 0 = exact split.</param>
+            /// <returns>The index into the Axes array of the created children of the axis used as splitAxis after reordering.</returns>
+            int SplitOBB(int splitAxisIndex, vtkOBBNodePtr parent, vtkOBBNodePtr firstChild, vtkOBBNodePtr secondChild, double overlap);
 
 
             /// <summary>

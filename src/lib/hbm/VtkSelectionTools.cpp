@@ -295,71 +295,81 @@ namespace piper {
                 ret.push_back(std::pair<vtkOBBNodePtr, vector<vtkSmartPointer<vtkIntArray>>>(OBB, limitIntArrays));
                 return ret;
             }
+
+            // split the longest side - it is the one on index zero, create the two bounding boxes
+            vtkOBBNodePtr firstChild = std::make_shared<vtkOBBNode>();
+            vtkOBBNodePtr secondChild = std::make_shared<vtkOBBNode>();
+
+            int splitAxisAfterReorder = SplitOBB(0, OBB, firstChild, secondChild, overlap);
+
+            vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> firstChildPointsIndc;
+            vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> secondChildPointsIndc;
             // the inverse normal for the splitting plane - for culling on the other direction
             double normalReversed[3];
-            double secondHalfEnpoint[3];
-            // split the longest side - it is the one on index zero, create the two bounding boxes
-            vtkOBBNodePtr firstHalf = std::make_shared<vtkOBBNode>();
-            vtkOBBNodePtr secondHalf = std::make_shared<vtkOBBNode>();
+            double secondChildEnpoint[3];
             for (int i = 0; i < 3; i++)
             {
                 normalReversed[i] = -OBB->Axes[0][i];
-
-                // create bounding boxes - they are the same boxes only with different corners
-                firstHalf->Axes[0][i] = OBB->Axes[0][i] * (0.5 + overlap);
-                firstHalf->Axes[1][i] = OBB->Axes[1][i];
-                firstHalf->Axes[2][i] = OBB->Axes[2][i];
-                firstHalf->Corner[i] = OBB->Corner[i] + (OBB->Axes[0][i] * (0.5 - overlap)); // split the box in the middle of longest side - overlap
-
-                // the second one only needs to halve the first axis, otherwise its the remnants of the original box
-                secondHalf->Axes[0][i] = firstHalf->Axes[0][i];
-                secondHalf->Axes[1][i] = firstHalf->Axes[1][i];
-                secondHalf->Axes[2][i] = firstHalf->Axes[2][i];
-                secondHalf->Corner[i] = OBB->Corner[i];
-
-                secondHalfEnpoint[i] = secondHalf->Corner[i] + secondHalf->Axes[0][i]; // this is a point in the second half's splitting plane
+                secondChildEnpoint[i] = secondChild->Corner[i] + secondChild->Axes[splitAxisAfterReorder][i]; // this is a point in the second half's splitting plane
             }
-            // reorder axes lengths so that 0 is longest, 2 is shortest for both boxes
-            for (int i = 1; i < 3; i++)
-            {
-                if (vtkMath::Dot(firstHalf->Axes[i - 1], firstHalf->Axes[i - 1]) < vtkMath::Dot(firstHalf->Axes[i], firstHalf->Axes[i]))
-                {
-                    for (int j = 0; j < 3; j++)
-                    {
-                        double temp = firstHalf->Axes[i - 1][j];
-                        firstHalf->Axes[i - 1][j] = firstHalf->Axes[i][j];
-                        firstHalf->Axes[i][j] = temp;
-                    }
-                }
-                if (vtkMath::Dot(secondHalf->Axes[i - 1], secondHalf->Axes[i - 1]) < vtkMath::Dot(secondHalf->Axes[i], secondHalf->Axes[i]))
-                {
-                    for (int j = 0; j < 3; j++)
-                    {
-                        double temp = secondHalf->Axes[i - 1][j];
-                        secondHalf->Axes[i - 1][j] = secondHalf->Axes[i][j];
-                        secondHalf->Axes[i][j] = temp;
-                    }
-                }
-            }
-            vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> firstHalfPointsIndc;
-            vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> secondHalfPointsIndc;
             // for each limit array and both halves, do the culling
             for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
             {
                 // the first half is the one with the new corner - cull everything that is behind this new corner
-                firstHalfPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
-                    (CullPointsByClipPlane(normalReversed, firstHalf->Corner, data, (*it).first), (*it).second));
+                firstChildPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
+                    (CullPointsByClipPlane(normalReversed, firstChild->Corner, data, (*it).first), (*it).second));
                 // the second half is the one with original corner - cull everything after the endpoint along the main axis
-                secondHalfPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
-                    (CullPointsByClipPlane(OBB->Axes[0], secondHalfEnpoint, data, (*it).first), (*it).second));
+                secondChildPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
+                    (CullPointsByClipPlane(OBB->Axes[0], secondChildEnpoint, data, (*it).first), (*it).second));
             }
 
             // recursively subdivide both halves and add the results to the return vector
-            auto firstHalfResult = SplitOBBRecursivelyByPoints(firstHalf, data, firstHalfPointsIndc, overlap);
+            auto firstHalfResult = SplitOBBRecursivelyByPoints(firstChild, data, firstChildPointsIndc, overlap);
             ret.insert(ret.end(), firstHalfResult.begin(), firstHalfResult.end());
-            auto secondHalfResult = SplitOBBRecursivelyByPoints(secondHalf, data, secondHalfPointsIndc, overlap);
+            auto secondHalfResult = SplitOBBRecursivelyByPoints(secondChild, data, secondChildPointsIndc, overlap);
             ret.insert(ret.end(), secondHalfResult.begin(), secondHalfResult.end());
             return ret;
+        }
+
+        int vtkSelectionTools::SplitOBB(int splitAxisIndex, vtkOBBNodePtr parent, vtkOBBNodePtr firstChild, vtkOBBNodePtr secondChild, double overlap)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                // create bounding boxes - they are the same boxes only with different corners
+                firstChild->Axes[0][i] = parent->Axes[0][i] * (splitAxisIndex == 0 ? (0.5 + overlap) : 1);
+                firstChild->Axes[1][i] = parent->Axes[1][i] * (splitAxisIndex == 1 ? (0.5 + overlap) : 1);
+                firstChild->Axes[2][i] = parent->Axes[2][i] * (splitAxisIndex == 2 ? (0.5 + overlap) : 1);
+                firstChild->Corner[i] = parent->Corner[i] + (parent->Axes[splitAxisIndex][i] * (0.5 - overlap)); // split the box in the middle of longest side - overlap
+
+                // the boxes are the same, only origin in a different corner
+                secondChild->Axes[0][i] = firstChild->Axes[0][i];
+                secondChild->Axes[1][i] = firstChild->Axes[1][i];
+                secondChild->Axes[2][i] = firstChild->Axes[2][i];
+                secondChild->Corner[i] = parent->Corner[i];
+            }
+            int splitAxesAfterReorder = splitAxisIndex;
+            // reorder axes lengths so that 0 is longest, 2 is shortest for both boxes
+            for (int i = 1; i < 3; i++)
+            {
+                if (vtkMath::Dot(firstChild->Axes[i - 1], firstChild->Axes[i - 1]) < vtkMath::Dot(firstChild->Axes[i], firstChild->Axes[i]))
+                {
+                    for (int j = 0; j < 3; j++)
+                    {
+                        double temp = firstChild->Axes[i - 1][j];
+                        firstChild->Axes[i - 1][j] = firstChild->Axes[i][j];
+                        firstChild->Axes[i][j] = temp;
+                        // the second child has the same axes - switch it too
+                        temp = secondChild->Axes[i - 1][j];
+                        secondChild->Axes[i - 1][j] = secondChild->Axes[i][j];
+                        secondChild->Axes[i][j] = temp;
+                    }
+                    if (i == splitAxesAfterReorder)
+                        splitAxesAfterReorder = i - 1;
+                    else if (i - 1 == splitAxesAfterReorder)
+                        splitAxesAfterReorder = i;
+                }
+            }
+            return splitAxesAfterReorder;
         }
 
         vtkSmartPointer<vtkBitArray> vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet *data, bool reset)
