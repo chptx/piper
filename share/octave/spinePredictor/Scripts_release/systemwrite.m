@@ -3,12 +3,18 @@ function systemwrite(path,system,sacrCS,C0CS)
 
 fprintf('Writing the CS file...\n');
 
-if isempty(sacrCS{1}) == false
+A = cell(1+24,1);
+
+if isempty(sacrCS{1}) == true
+    if  isempty(C0CS{1}) == false
+        A = cell(1+24+1,1);
+    end
+else
     if  isempty(C0CS{1}) == false
         A = cell(1+24+2,1);
-    else A = cell(1+24+1,1);
+    else
+        A = cell(1+24+1,1);
     end
-else A = cell(1+24,1);
 end
 
 vert = {'L5'; 'L4'; 'L3'; 'L2'; 'L1'; 'T12'; 'T11'; 'T10'; ...

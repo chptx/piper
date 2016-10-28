@@ -1,10 +1,19 @@
-function []=spineTransformationcs_wp3(sourcePosture, targetPosture, alpha, systemRef, systemRefSacr, systemRefC0, splineRef, splineParameters, outdirusr, alignChoice, gravVector, latFlexTL, latFlexC)
+function []=spineTransformationcs_wp3(sourcePosture, targetPosture, alpha, systemRef, systemRefSacr, systemRefC0, splineRef, splineParameters, outdirusr, gravVectorPath, alignChoice, latFlexTL, latFlexC)
 
 
 %% Constants
 % For the spline fitting
 N = 1000; % Number of points composing the splines (the higher the better).
 err = 1/100; % Relative max error wanted (the lower the better). Not always respected if it cannot be achieved.
+
+%% Path to the main files
+currentdir = pwd;
+if ~exist('gravVectorPath','var')
+    gravVectorPath = [currentdir '\..\tmp\gravity.dat']; % Default spine coordinate system path.
+end
+% gravVector = load(gravVectorPath,'ascii');
+A = openfile(gravVectorPath,' ');
+gravVector = [str2double(A{2}{1}),str2double(A{2}{2}),str2double(A{2}{3})];
 
 % For the output directory
 currentdir = pwd;
@@ -16,7 +25,7 @@ else
 end
 
 % For the transformation parameters
-TransformationParamPath = [currentdir '/../Datas/TransformationParameters.xlsx']; % Path to the transformation parameters xls file.
+TransformationParamPath = [currentdir '\..\Datas\TransformationParameters.xlsx']; % Path to the transformation parameters xls file.
 
 
 %% Reference, initial (WIP) and final posture for regression

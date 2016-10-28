@@ -72,7 +72,7 @@ if  isempty(systemVC0{1}) == false
     vectC12C0_ini = systemVC0{1}(1,:) - systemVert{end}(1,:);
     systemTC0 = rotSystem(systemVC0,RC1_ini2trgt);
     systemTC0{1}(1,:) = systemTarget{end}(1,:) + (RC1_ini2trgt*vectC12C0_ini')' ;
-else systemC0 = systemVC0;
+else systemTC0 = systemVC0;
 end
 
 systemTSacr = systemVSacr;
