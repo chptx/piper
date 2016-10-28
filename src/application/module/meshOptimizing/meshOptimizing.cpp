@@ -303,7 +303,7 @@ namespace piper {
             {
                 setOperationSignals(true, true, true);
                 // create a new history node
-                Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().history().getValidHistoryName(historyName.toStdString()));
+                Context::instance().addNewHistory(Context::instance().getValidHistoryName(historyName));
                 // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
                 Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doOptimMesh, this, &Context::instance().project().model()),
                     false, true, false, false, false);
@@ -519,7 +519,7 @@ namespace piper {
                 if (validateEntitiesToProcess(&Context::instance().project().model()))
                 {
                     // create a new history node
-                    Context::instance().project().model().fem().addNewHistory(Context::instance().project().model().history().getValidHistoryName(historyName.toStdString()));
+                    Context::instance().addNewHistory(Context::instance().getValidHistoryName(historyName));
 
                     setOperationSignals(false, true, false);
                     Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doSmoothSurface, this, &Context::instance().project().model()),

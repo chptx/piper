@@ -317,8 +317,32 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (!project().model().empty())
         {
             project().model().fem().updateVTKRepresentation();
-            m_display.Render();
+            if (m_display.GetRenderNormals()) // recompute normals if they are visualized
+                ShowNormals(true);
+            else // if normals are computed, it will call refresh anyway
+                m_display.Render();
         }
+    }
+
+    void Context::BlankSelectedElements()
+    {
+        performAsynchronousOperation(std::bind(&VtkDisplay::BlankSelectedElements, &m_display),
+            false, false, false, false, false);
+    }
+
+    void Context::Unblank(bool unblankAll)
+    {
+        performAsynchronousOperation(std::bind(&VtkDisplay::Unblank, &m_display, unblankAll),
+            false, false, false, false, false);
+    }
+
+    void Context::ShowNormals(bool show)
+    {
+        if (m_display.GetRenderWindow()->GetContextSupportsOpenGL32()) // this means setting normals would be unsuccessful
+            performAsynchronousOperation(std::bind(&VtkDisplay::SetRenderNormals, &m_display, show),
+                false, false, false, false, false);
+        else
+            logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the incovenience.");
     }
 
     void Context::saveProject(const QUrl& projectFile)

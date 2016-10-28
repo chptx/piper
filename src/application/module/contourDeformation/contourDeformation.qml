@@ -30,13 +30,6 @@ ModuleLayout
         }
         ModuleToolWindowButton
         {
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
-            shortcutChar: "P"
-        }
-        ModuleToolWindowButton
-        {
             text:"\&Repos"
             toolWindow: repositioningWindow
             shortcutChar: "Q"
@@ -53,11 +46,28 @@ ModuleLayout
             toolWindow: personalizationWindow
             shortcutChar: "Q"
         }
-
+        ModuleToolWindowButton
+        {
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
+        }
+        ModuleToolWindowButton
+        {
+            id: blankButton
+            text:"\&Blank elements"
+            toolWindow: blankingWindow
+            shortcutChar: "B"
+        }
 
         PickersOptionWindow
         {
             id: pickingWindow
+        }
+        BlankingOptionWindow
+        {
+            id: blankingWindow
         }
         RepositioningWindow
         {

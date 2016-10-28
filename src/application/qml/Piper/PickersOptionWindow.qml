@@ -275,43 +275,38 @@ ModuleToolWindow
                     anchors.horizontalCenter : parent.horizontalCenter
                     Button
                     {
-                        text: "  Select nodes of selected elements  "
-                        onClicked:
-                        {
-                            contextVtkDisplay.SelectNodesByElements(false)
-                        }
+                        text: "    Select nodes of selected elements    "
+                        onClicked: contextVtkDisplay.SelectNodesByElements(false)
                     }
                     Button
                     {
-                        text: "  Select elements of selected nodes  "
-                        onClicked :
-                        {
-                            contextVtkDisplay.SelectElementsByNodes()
-                        }
+                        text: "    Select elements of selected nodes    "
+                        onClicked : contextVtkDisplay.SelectElementsByNodes()
                     }
                     Button
                     {
-                        text: "Deselect nodes of selected elements"
-                        onClicked :
-                        {
-                            contextVtkDisplay.SelectNodesByElements(true)
-                        }
+                        text: "  Deselect nodes of selected elements  "
+                        onClicked : contextVtkDisplay.SelectNodesByElements(true)
                     }
                     Button
                     {
-                        text: "            Invert nodes selection           "
-                        onClicked :
-                        {
-                            contextVtkDisplay.InvertMeshNodesSelection()
-                        }
+                        text: "              Invert nodes selection             "
+                        onClicked : contextVtkDisplay.InvertMeshNodesSelection()
                     }
                     Button
                     {
-                        text: "          Invert element selection          "
-                        onClicked :
-                        {
-                            contextVtkDisplay.InvertCellsSelection()
-                        }
+                        text: "            Invert element selection            "
+                        onClicked : contextVtkDisplay.InvertCellsSelection()
+                    }
+                    Button
+                    {
+                        text: " Build boxes around selected elements "
+                        onClicked : contextVtkDisplay.BuildBoxesBySelCells()
+                    }
+                    Button
+                    {
+                        text: "    Build boxes around selected nodes    "
+                        onClicked : contextVtkDisplay.BuildBoxesBySelPoints()
                     }
                 }
             }
@@ -340,6 +335,15 @@ ModuleToolWindow
                         {
                             target: contextVtkDisplay
                             onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = contextVtkDisplay.optionVisualizeBoxes
+                        }
+                    }
+                    Button
+                    {
+                        text: "Remove all boxes"
+                        onClicked:
+                        {
+                            contextVtkDisplay.ClearSelectionBoxes()
+                            contextVtkDisplay.Refresh()
                         }
                     }
                     RowLayout

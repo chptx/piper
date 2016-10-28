@@ -148,7 +148,20 @@ ModuleLayout
             anchors.left: parent.left
             anchors.right: parent.right
         }
-
+        ModuleToolWindowButton
+        {
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
+        }
+        ModuleToolWindowButton
+        {
+            id: blankButton
+            text:"\&Blank elements"
+            toolWindow: blankingWindow
+            shortcutChar: "B"
+        }
         DispSettingsGroupBox
         {
             anchors.bottom: parent.bottom
@@ -172,6 +185,14 @@ ModuleLayout
         }
         Krigingdeformation {
             id: krigingdeformation
+        }
+        PickersOptionWindow
+        {
+            id: pickingWindow
+        }
+        BlankingOptionWindow
+        {
+            id: blankingWindow
         }
         Action {
             id: importBodySectionAction

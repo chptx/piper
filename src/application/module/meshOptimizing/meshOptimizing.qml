@@ -166,6 +166,13 @@ ModuleLayout
                 toolWindow: pickingWindow
                 shortcutChar: "P"
             }
+            ModuleToolWindowButton
+            {
+                id: blankButton
+                text:"\&Blank elements"
+                toolWindow: blankingWindow
+                shortcutChar: "B"
+            }
             ModuleToolWindowButton 
             {
                 id: qualButton
@@ -353,6 +360,10 @@ ModuleLayout
     PickersOptionWindow
     {
         id: pickingWindow
+    }
+    BlankingOptionWindow
+    {
+        id: blankingWindow
     }
     MesquiteOptionWindow
     {

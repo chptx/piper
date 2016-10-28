@@ -362,7 +362,21 @@ namespace piper {
         /// <summary>
         /// Removes all selection boxes from the scene.
         /// </summary>
-        void ClearSelectionBoxes();
+        Q_INVOKABLE void ClearSelectionBoxes();
+
+        /// <summary>
+        /// Creates a bounding box around all selected cells of all visible actors in the scene,
+        /// then subdivides it in order to create a box around groups of selected cells that are significantly far away from other groups,
+        /// i.e. creates the boxes around clusters of cells.
+        /// </summary>
+        Q_INVOKABLE void BuildBoxesBySelCells();
+
+        /// <summary>
+        /// Creates a bounding box around all selected points of all visible actors in the scene,
+        /// then subdivides it in order to create a box around groups of selected points that are significantly far away from other groups,
+        /// i.e. creates the boxes around clusters of points.
+        /// </summary>
+        Q_INVOKABLE void BuildBoxesBySelPoints();
 
         /// <summary>
         /// Returns the list of the selected actors
@@ -479,6 +493,20 @@ namespace piper {
         /// <param name="pickOnlyThisName">If this string is non-empty (empty by default), the picking will be processed only if the picked actor has the specified name.</param>
         /// <returns>The ID of the picked point, -1 if nothing was picked. -1 is also returned if pickOnlyThisName is specified but the picked actor has a different name.</returns>
         int SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append, std::string pickOnlyThisName = "");
+        
+        /// <summary>
+        /// For all actors that are currently visible, removes selected elements from the parent dataset and creates a new actor
+        /// based on this data that share the name with original actor. The original actor is removed from the actor list and is 
+        /// replace with the blanked one. Reference to the original actor is kept by the new actor so that it can be reversed.
+        /// </summary>
+        void BlankSelectedElements();
+
+        /// <summary>
+        /// For all actors that were created by blanking, restores their parent.
+        /// </summary>
+        /// <param name="UnblankAll">If set to <c>true</c>, restores the very original state of the actor.
+        /// If set to <c>false</c>, restores only to the state before the last blank.</param>
+        void Unblank(bool unblankAll);
 
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
@@ -558,7 +586,9 @@ namespace piper {
         /// Do not forget to call Refresh after you are done with removing to make the changes visible.
         /// </summary>
         /// <param name="name">The name of the actor. If actor with the name is non-existent, nothing will happen.</param>
-        void RemoveActor(std::string const& name);
+        /// <param name="removeDependentActors">If set to <c>true</c>, dependent actors of this actor,
+        /// such as point highlighters, normal highlighters etc., will also be removed.</param>
+        void RemoveActor(std::string const& name, bool removeDependentActors = true);
         
         /// <summary>
         /// Removes all actors from the display - not just hide, it removes!.
