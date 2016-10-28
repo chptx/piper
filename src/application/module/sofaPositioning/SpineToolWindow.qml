@@ -78,8 +78,6 @@ ModuleToolWindow {
             property var sofaScene
             property int index: -1
 
-            visible: manipulator.index === root.currentSplineCtrlpIndex
-
             Manipulator3D_Translation {
                 id: tx
                 visible: manipulator.visible
@@ -129,7 +127,7 @@ ModuleToolWindow {
 
         vertebraTableView.model: vertebraList
         interactorButton.action: root.interactor
-        addButton.enabled: true
+        addButton.enabled: vertebraTableView.selection.count >= 2 && !removeButton.enabled
         removeButton.enabled: false
 
         ListModel {
@@ -157,7 +155,6 @@ ModuleToolWindow {
             for(var i = 0; i < sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "getNbCtrlp"); ++i) {
                 sofaScene.addManipulator(manipulatorComponent.createObject(root, {objectName:"spineCtrlp", sofaScene: sofaScene, index: i, visible: Qt.binding(function () {return this.index === root.currentSplineCtrlpIndex;})}));
             }
-            addButton.enabled=false;
             removeButton.enabled=true;
             interactor.enabled=true;
         }
@@ -165,8 +162,9 @@ ModuleToolWindow {
         removeButton.onClicked: {
             sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "removeController");
             currentSplineCtrlpIndex=-1;
-            sofaScene.removeManipulatorByName("spineCtrlp");
-            addButton.enabled=true;
+            var removedManipulators = sofaScene.removeManipulatorByName("spineCtrlp");
+            for(var i = 0; i < removedManipulators.length; ++i)
+                removedManipulators[i].destroy();
             removeButton.enabled=false;
             if (interactor.checked)
                 cameraInteractor.trigger()

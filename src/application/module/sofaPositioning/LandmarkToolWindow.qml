@@ -97,12 +97,8 @@ ModuleToolWindow {
             sofaScene.selectedComponent = null;
             root.currentLandmarkCtrlpName = "";
         }
-        var manip = sofaScene.getManipulatorByName(name);
-        sofaScene.removeManipulator(manip);
-        manip.visible = false;
-        sofaScene.onStepEnd.disconnect(manip.updatePosition);
-
-//        manip.destroy(); // TODO the manipulator should be destroyed here, it is destroyed only when the module is left, and destroy() make the app crashes
+        var manip = sofaScene.removeManipulatorByName(name);
+        manip[0].destroy();
     }
 
     Component {

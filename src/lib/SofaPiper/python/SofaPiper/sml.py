@@ -140,7 +140,11 @@ class Model(SofaPython.sml.Model):
                 contact.surfaces[0].group = groupName
                 # create a group in the entity mesh to represent the contact surface
                 meshGroup = SofaPython.sml.Model.Mesh.Group()
-                meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity1(), entityContact.group1())
+                try:
+                    meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity1(), entityContact.group1())
+                except BaseException, e:
+                    piper.app.logWarning(str(e)+" - ignored contact "+entityContact.name())
+                    continue
                 contact.surfaces[0].mesh.group[groupName] = meshGroup
             # contact with entity2
             contact.surfaces[1] = SofaPython.sml.Model.Surface()
@@ -151,7 +155,11 @@ class Model(SofaPython.sml.Model):
                 contact.surfaces[1].group = groupName
                 # create a group in the entity mesh to represent the contact surface
                 meshGroup = SofaPython.sml.Model.Mesh.Group()
-                meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity2(), entityContact.group2())
+                try:
+                    meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity2(), entityContact.group2())
+                except BaseException, e:
+                    piper.app.logWarning(str(e)+" - ignored contact "+entityContact.name())
+                    continue
                 contact.surfaces[1].mesh.group[groupName] = meshGroup
 
             self.surfaceLinks[contact.id]=contact

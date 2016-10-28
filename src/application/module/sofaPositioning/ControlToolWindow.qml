@@ -135,7 +135,10 @@ ModuleToolWindow {
             enabled: boneCollisionSwitch.checked
             text: "Check"
             tooltip: "Check collision"
-            onClicked: sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkBoneCollision");
+            onClicked: {
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkBoneCollision");
+                context.importantMessageReceived();
+            }
         }
     }
 }

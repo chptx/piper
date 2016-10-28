@@ -763,12 +763,12 @@ ApplicationWindow {
                     logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
                     return;
                 }
-                function onimportantMessageReceived() {
+                function onImportantMessageReceived() {
                     visible=true;
                 }
                 Component.onCompleted: {
                     context.logMessageChanged.connect(logMessage.scroll_to_bottom);
-                    context.importantMessageReceived.connect(logMessage.onimportantMessageReceived);
+                    context.importantMessageReceived.connect(logMessage.onImportantMessageReceived);
                     onHeightChanged.connect(logMessage.scroll_to_bottom);
                 }
 
