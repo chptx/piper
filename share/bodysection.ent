@@ -1,8 +1,9 @@
 <!ELEMENT BodySectionDimension (segment*,section*,dimension*)>
 
-<!ELEMENT segment (proximalLandmark,distalLandmark)>
+<!ELEMENT segment (proximalLandmark,interLandmark*,distalLandmark)>
 <!ATTLIST segment name CDATA #REQUIRED>
 <!ELEMENT proximalLandmark (#PCDATA)>
+<!ELEMENT interLandmark (#PCDATA)>
 <!ELEMENT distalLandmark (#PCDATA)>
 
 <!ELEMENT section (segmentsupport?,skinRegion,controlPoint,orient?,rotaxis?)>

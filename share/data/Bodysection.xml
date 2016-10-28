@@ -5,15 +5,11 @@
             <proximalLandmark>Tip_Left_acromion</proximalLandmark>
             <distalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus</distalLandmark>
         </segment>
-        <segment name="forearm">
+        <segment name="forearm_hand">
             <proximalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus </proximalLandmark>
-            <distalLandmark>Styloid_process_of_left_radius Styloid_process_of_left_ulna</distalLandmark>
+            <interLandmark>Styloid_process_of_left_radius Styloid_process_of_left_ulna </interLandmark>
+            <distalLandmark>Hand_DM3_L Hand_DL3_L </distalLandmark>
         </segment>
-        <segment name="hand">
-            <proximalLandmark>Styloid_process_of_left_radius Styloid_process_of_left_ulna </proximalLandmark>
-            <distalLandmark>Hand_DM3_L Hand_DL3_L</distalLandmark>
-        </segment>
-
         <section name="section_1">
             <segmentsupport name="shoulder_elbow">
                 <position>0.69999999999999996</position>

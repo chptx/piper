@@ -210,18 +210,26 @@ namespace piper {
         {
             Q_OBJECT
 				//PROPERTY RELATED TO HBM in CONTEXT
+                // list of landmarks defined on hbm
 				Q_PROPERTY(QStringList hbmlandmarks READ hbmlandmarks NOTIFY hbmlandmarksChanged)
+                // list of skin entities defined on hbm
 				Q_PROPERTY(QStringList hbmskinentities READ hbmskinentities NOTIFY hbmskinentitiesChanged)
-                Q_PROPERTY(QStringList hbmframeentities READ hbmframeentities NOTIFY hbmframeentitiesChanged)
+                // list of set of control points defined on hbm
                 Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
+
+                // BODY SEGMENT
+                Q_PROPERTY(ModelTable* modelBodySegment READ modelBodySegment NOTIFY modelBodySegmentChanged)
+                Q_PROPERTY(QStringList listBodySegment READ listBodySegment NOTIFY listBodySegmentChanged)
+                Q_PROPERTY(QString currentBodySegment READ currentBodySegment NOTIFY currentBodySegmentChanged)
+                Q_PROPERTY(ModelTable* lislandmarkprox READ lislandmarkprox NOTIFY lislandmarkproxChanged)
+                Q_PROPERTY(ModelTable* lislandmarkdist READ lislandmarkdist NOTIFY lislandmarkdistChanged)
+
 
                 // BODY SECTION
 				Q_PROPERTY(ModelTable* modelBodysection READ modelBodysection NOTIFY modelBodysectionChanged)
 				Q_PROPERTY(QStringList listBodysection READ listBodysection NOTIFY listBodysectionChanged)
 				
 				
-				Q_PROPERTY(ModelTable* lislandmarkprox READ lislandmarkprox NOTIFY lislandmarkproxChanged)
-                Q_PROPERTY(ModelTable* lislandmarkdist READ lislandmarkdist NOTIFY lislandmarkdistChanged)
                 Q_PROPERTY(ModelTable* skinRegion READ skinRegion NOTIFY skinRegionChanged)
 				//Q_PROPERTY(QString refFrame READ refFrame WRITE setRefFrame NOTIFY refFrameChanged)
                 Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY anglerotationaxeChanged)
@@ -262,39 +270,49 @@ namespace piper {
             BodySectionPersonalizing();
             ~BodySectionPersonalizing();
 
-            //Q_INVOKABLE void init();
+            Q_INVOKABLE void InitModuleData();
+            Q_INVOKABLE void importBodySection(QUrl filename);
+            Q_INVOKABLE void exportBodySection(QUrl filename);
             Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
 
 			// get PROPERTY RELATED TO HBM in CONTEXT
 			Q_INVOKABLE QStringList hbmlandmarks() const;
 			Q_INVOKABLE QStringList hbmskinentities() const;
-			Q_INVOKABLE QStringList hbmframeentities() const;
             Q_INVOKABLE QStringList hbmcontrolpoints() const;
 
-			Q_INVOKABLE ModelTable* modelBodysection() const;
-			Q_INVOKABLE QStringList listBodysection() const;
+            //BODY SEGMENT
+            Q_INVOKABLE ModelTable* modelBodySegment() const;
+            Q_INVOKABLE QStringList listBodySegment() const;
+            Q_INVOKABLE QString currentBodySegment() const;
+            Q_INVOKABLE ModelTable* lislandmarkprox() const;
+            Q_INVOKABLE ModelTable* lislandmarkdist() const;
+            Q_INVOKABLE void setCurrentBodySegment(QString const& segmentname);
+            Q_INVOKABLE bool renameBodySegment(QString const& oldname, QString const& newname);
+            Q_INVOKABLE void deleteBodySegment(QString const& segmentname);
+            Q_INVOKABLE bool newBodySegment(QString const& segmentname);
+            Q_INVOKABLE void updateSegmentLandmarks(QString const& name);
+            Q_INVOKABLE void setProxLandmark(QString const& nameBodysegment, QString const& nameLand);
+            Q_INVOKABLE void removeProxLandBodySegment(QString const& nameBodysegment, QString const& nameLand);
+            Q_INVOKABLE void setDistLandmark(QString const& nameBodysegment, QString const& nameLand);
+            Q_INVOKABLE void removeDistLandBodySegment(QString const& nameBodysegment, QString const& nameLand);
 
-            Q_INVOKABLE void importBodySection(QUrl filename);
-            Q_INVOKABLE void exportBodySection(QUrl filename);
+            //BODY SECTION
+            Q_INVOKABLE ModelTable* modelBodysection() const;
+			Q_INVOKABLE QStringList listBodysection() const;
 			Q_INVOKABLE void setCurrentBodysection(QString const& sectionname);
 			Q_INVOKABLE bool renameBodysection(QString const& oldname, QString const& newname);
 			Q_INVOKABLE void deleteBodysection(QString const& sectionname);
 			Q_INVOKABLE bool newBodysection(QString const& sectionname);
-
 			Q_INVOKABLE void setOptionCenter(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
-			//Q_INVOKABLE void setRefFrame(const QString &value);
 			Q_INVOKABLE void setAnglerotationaxe(const double &value);
 			Q_INVOKABLE void setAngletilt(const double &value);
 			Q_INVOKABLE void setPosition(const double &value);
 			Q_INVOKABLE void setOptionAngularPosition(const QString &value);
-			Q_INVOKABLE ModelTable* lislandmarkprox() const;
-            Q_INVOKABLE ModelTable* lislandmarkdist() const;
             Q_INVOKABLE ModelTable* skinRegion() const;
 
-            Q_INVOKABLE void updateSegmentLandmarks(QString const& name);
 
             Q_INVOKABLE ModelTableCombo* modelBodydim();
             Q_INVOKABLE ModelAssBodySection* modelBodysectiondim() const;
@@ -311,10 +329,6 @@ namespace piper {
             Q_INVOKABLE void setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight = 1.0);
             Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection, const QVariant &weight=1.0);
 			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
-			Q_INVOKABLE void setProxLandmark(QString const& nameBodysegment, QString const& nameLand);
-            Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysegment, QString const& nameLand);
-            Q_INVOKABLE void setDistLandmark(QString const& nameBodysegment, QString const& nameLand);
-            Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysegment, QString const& nameLand);
             Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE QString getCurrentBodySectionDim() const;
@@ -327,22 +341,19 @@ namespace piper {
             Q_INVOKABLE void setOptionShowTargetControlPoint(const QVariant &value);
             Q_INVOKABLE void setOptionScaleSkeleton(const QVariant &value);
 
+            // TARGETS
 			Q_INVOKABLE void loadTargets();
             Q_INVOKABLE void saveTargets() const;
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
-
             Q_INVOKABLE void setHeightcontrolPoints(const QString &value);
-            Q_INVOKABLE void setTargetHeight(const QString &value);
-            
+            Q_INVOKABLE void setTargetHeight(const QString &value);            
             Q_INVOKABLE QString getHbmHeight() const;
-
             Q_INVOKABLE QString getValidControlPointName() const;
-            Q_INVOKABLE void saveKrigingControlPoints(const QString &name) ;
 
-            Q_INVOKABLE void InitModuleData();
-
+            // KRIGING
             Q_INVOKABLE void generatePreview();
             Q_INVOKABLE void krige();
+            Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
 
             void InitModuleDisplay();
             void setOperationSignals( bool moduleData);
@@ -352,7 +363,7 @@ namespace piper {
             void updateBodysectionDisplay();
 			void updateBodysectioncontrolPoints();
 			void updateCurrentBodysectionDisplay();
-			void updateCurrentBodydimDisplay();
+            void updateCurrentBodydimDisplay();
 
 
 			bool optionCenter() const;
@@ -360,7 +371,6 @@ namespace piper {
             bool optionMinMaxDepth() const;
             QString optionAngularPosition() const;
 			double position() const;
-            //QString refFrame() const;
             double anglerotationaxe() const;
             double angletilt() const;
             bool optionShowTargetControlPoint() const;
@@ -376,29 +386,35 @@ namespace piper {
 			void hbmskinentitiesChanged();
 			void hbmframeentitiesChanged();
             void hbmcontrolpointsChanged();
-			//
+            // BODY SEGMENT
+            void modelBodySegmentChanged();
+            void listBodySegmentChanged();
+            void currentBodySegmentChanged();
+            void currentBodySegmentModified();
+            void lislandmarkproxChanged();
+            void lislandmarkdistChanged();
+
+			// BODY SECTION
 			void listBodysectionChanged();
 			void modelBodysectionChanged();
 			void currentBodysectionChanged();
+            void optionCenterChanged();
+            void optionMinMaxWidthChanged();
+            void optionMinMaxDepthChanged();
+            void positionChanged();
+            void skinRegionChanged();
+            void anglerotationaxeChanged();
+            void angletiltChanged();
+            void optionAngularPositionChanged();
 
-
+            // BODY DIM
 			void modelBodydimChanged();
             void currentBodydimChanged();
             void currentBodySectiondimChanged();
 			void modelBodysectiondimChanged();
 
-			void optionCenterChanged();
-            void optionMinMaxWidthChanged();
-            void optionMinMaxDepthChanged();
-            void positionChanged();
-			void skinRegionChanged();
-			//void refFrameChanged();
-            void anglerotationaxeChanged();
-            void angletiltChanged();
-            void lislandmarkproxChanged();
-            void lislandmarkdistChanged();
-			void optionAngularPositionChanged();
 
+            // TARGETS
 			void persoSourceTargetChanged();
             void optionScaleSkeletonChanged();
             void heightcontrolPointsChanged();
@@ -415,25 +431,30 @@ private:
 			ListModel* m_hbmframeentities;
             ListModel* m_hbmcontrolpoints;
 
-			ModelTable* m_modelBodysection;
-			ListModel* m_listBodysection;			
-			ModelTable* m_lislandmarkprox;
+            ModelTable* m_modelBodySegment;
+            ListModel* m_listBodySegment;
+            ModelTable* m_lislandmarkprox;
             ModelTable* m_lislandmarkdist;
+            std::string m_currentBodySegment;
+
+            ModelTable* m_modelBodysection;
+			ListModel* m_listBodysection;			
             ModelTable* m_skinregion;
             // current body sections
 			std::string m_currentBodysection;
 
             ModelTableCombo* m_modelBodydim;
             ModelAssBodySection* m_modelBodysectiondim;
+            // current body dim
+            std::string m_currentBodydim;
+            std::string m_currentBodySectiondim;
+
 
 			PersoSourceTargetTable* m_sourcetarget;
             bool m_showtarget;
             bool m_showtargetcontrolpoint;
 
 
-            // current body dim
-            std::string m_currentBodydim;
-            std::string m_currentBodySectiondim;
 
             piper::hbm::Nodes hbm_nodes;
 
@@ -456,7 +477,6 @@ private:
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
 
 			void deleteModuleActors();
-			std::map<std::string, std::vector<std::string>> moduleActors;
 
             //display managment
             VtkDisplayHighlighters drawer;
@@ -465,11 +485,12 @@ private:
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContourTarget;
             std::vector<vtkSmartPointer<VtkDisplayActor>> drawnControlPoints;
             boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsTarget;
-            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnProxLand;
-            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnDistLand;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightSource;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightTarget;
             boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_previewmodels;
+
+            void updateCurrentBodySegmentDisplay();
+            std::vector<std::string> m_drawnLand, m_drawnSegment;
 
 
         };

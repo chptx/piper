@@ -1,6 +1,7 @@
 #include "BodySegmentDimension.h"
 
 #include "anatomyDB/query.h"
+#include "anatomyDB/types.h"
 
 
 using namespace piper;
@@ -26,49 +27,49 @@ void BodySegment::setName(std::string const& newname) {
 }
 
 void BodySegment::addProxLandmarks(std::string const& name) {
-    m_prox_axis.push_back(name);
-    std::sort(m_prox_axis.begin(), m_prox_axis.end());
-    auto it = std::unique(m_prox_axis.begin(), m_prox_axis.end());
-    m_prox_axis.erase(it, m_prox_axis.end());
+    m_proxlandmark.push_back(name);
+    std::sort(m_proxlandmark.begin(), m_proxlandmark.end());
+    auto it = std::unique(m_proxlandmark.begin(), m_proxlandmark.end());
+    m_proxlandmark.erase(it, m_proxlandmark.end());
 }
 
 void BodySegment::removeProxLandmarks(std::string const& name) {
-    m_prox_axis.erase(std::remove(m_prox_axis.begin(), m_prox_axis.end(), name), m_prox_axis.end());
+    m_proxlandmark.erase(std::remove(m_proxlandmark.begin(), m_proxlandmark.end(), name), m_proxlandmark.end());
 }
 
 void BodySegment::addDistLandmarks(std::string const& name) {
-    m_dist_axis.push_back(name);
-    std::sort(m_dist_axis.begin(), m_dist_axis.end());
-    auto it = std::unique(m_dist_axis.begin(), m_dist_axis.end());
-    m_dist_axis.erase(it, m_dist_axis.end());
+    m_distlandmark.push_back(name);
+    std::sort(m_distlandmark.begin(), m_distlandmark.end());
+    auto it = std::unique(m_distlandmark.begin(), m_distlandmark.end());
+    m_distlandmark.erase(it, m_distlandmark.end());
 }
 
 void BodySegment::removeDistLandmarks(std::string const& name) {
-    m_dist_axis.erase(std::remove(m_dist_axis.begin(), m_dist_axis.end(), name), m_dist_axis.end());
+    m_distlandmark.erase(std::remove(m_distlandmark.begin(), m_distlandmark.end(), name), m_distlandmark.end());
 }
 
-hbm::Coord BodySegment::getDistCenterCoord(piper::hbm::HumanBodyModel* model) const {
+hbm::Coord BodySegment::getDistCenterCoord(piper::hbm::HumanBodyModel const*const model) const {
     hbm::Coord center;
     Eigen::Matrix3Xd mat;
-    mat.resize(3, m_dist_axis.size());
-    if (m_dist_axis.size() > 0) {
-        for (size_t n = 0; n < m_dist_axis.size(); ++n)
-            mat.col(n) = model->metadata().landmark(m_dist_axis[n]).position(model->fem());
-        center = mat.rowwise().sum().array() / m_dist_axis.size();
+    mat.resize(3, m_distlandmark.size());
+    if (m_distlandmark.size() > 0) {
+        for (size_t n = 0; n < m_distlandmark.size(); ++n)
+            mat.col(n) = model->metadata().landmark(m_distlandmark[n]).position(model->fem());
+        center = mat.rowwise().sum().array() / m_distlandmark.size();
         return center;
     }
     else
         return hbm::Coord(0, 0, 0);
 }
 
-hbm::Coord BodySegment::getProxCenterCoord(piper::hbm::HumanBodyModel* model) const {
+hbm::Coord BodySegment::getProxCenterCoord(piper::hbm::HumanBodyModel const*const model) const {
     hbm::Coord center;
     Eigen::Matrix3Xd mat;
-    mat.resize(3, m_prox_axis.size());
-    if (m_dist_axis.size() > 0) {
-        for (size_t n = 0; n < m_prox_axis.size(); ++n)
-            mat.col(n) = model->metadata().landmark(m_prox_axis[n]).position(model->fem());
-        center = mat.rowwise().sum().array() / m_prox_axis.size();
+    mat.resize(3, m_proxlandmark.size());
+    if (m_distlandmark.size() > 0) {
+        for (size_t n = 0; n < m_proxlandmark.size(); ++n)
+            mat.col(n) = model->metadata().landmark(m_proxlandmark[n]).position(model->fem());
+        center = mat.rowwise().sum().array() / m_proxlandmark.size();
         return center;
     }
     else
@@ -80,12 +81,19 @@ void BodySegment::serialize(tinyxml2::XMLElement* parentElement) const {
     xmlSeg->SetAttribute("name", m_name.c_str());
     parentElement->InsertEndChild(xmlSeg);
     //segment
-    if (!m_prox_axis.empty() || !m_dist_axis.empty()){
+    if (!m_proxlandmark.empty() || !m_distlandmark.empty()){
         tinyxml2::XMLElement* xmlsegprox = parentElement->GetDocument()->NewElement("proximalLandmark");
-        hbm::serializeValueCont(xmlsegprox, m_prox_axis);
+        hbm::serializeValueCont(xmlsegprox, m_proxlandmark);
         xmlSeg->InsertEndChild(xmlsegprox);
+        if (m_interlandmark.size() > 0) {
+            for (auto const& cur : m_interlandmark) {
+                tinyxml2::XMLElement* xmlseginter = parentElement->GetDocument()->NewElement("interLandmark");
+                hbm::serializeValueCont(xmlseginter, cur);
+                xmlSeg->InsertEndChild(xmlseginter);
+            }
+        }
         tinyxml2::XMLElement* xmlsegdixt = parentElement->GetDocument()->NewElement("distalLandmark");
-        hbm::serializeValueCont(xmlsegdixt, m_dist_axis);
+        hbm::serializeValueCont(xmlsegdixt, m_distlandmark);
         xmlSeg->InsertEndChild(xmlsegdixt);
     }
 }
@@ -94,14 +102,21 @@ void BodySegment::serialize(tinyxml2::XMLElement* parentElement) const {
 void BodySegment::parseXml(tinyxml2::XMLElement* element)
 {
     m_name = element->Attribute("name");
-    hbm::parseValueCont(m_prox_axis, element->FirstChildElement("proximalLandmark"));
-    hbm::parseValueCont(m_dist_axis, element->FirstChildElement("distalLandmark"));
+    hbm::parseValueCont(m_proxlandmark, element->FirstChildElement("proximalLandmark"));
+    const tinyxml2::XMLElement* xmlInterLand = element->FirstChildElement("interLandmark");
+    while (xmlInterLand != nullptr) {
+        listlandmark newinter;
+        hbm::parseValueCont(newinter, xmlInterLand);
+        m_interlandmark.push_back(newinter);
+        xmlInterLand = xmlInterLand->NextSiblingElement("interLandmark");
+    }
+    hbm::parseValueCont(m_distlandmark, element->FirstChildElement("distalLandmark"));
 }
 
 void BodySegment::checkmetadata(piper::hbm::HumanBodyModel const * const model) {
     // landmarks
-    std::vector<std::string> m_dist_axis_old = m_dist_axis;
-    m_dist_axis.clear();
+    std::vector<std::string> m_dist_axis_old = m_distlandmark;
+    m_distlandmark.clear();
     for (auto const& landmark : m_dist_axis_old) {
         std::vector<std::string> syn;
         if (anatomydb::isLandmark(landmark))
@@ -110,7 +125,7 @@ void BodySegment::checkmetadata(piper::hbm::HumanBodyModel const * const model) 
             syn.push_back(landmark);
         for (auto const& cur : syn) {
             if (model->metadata().hasLandmark(cur)) {
-                m_dist_axis.push_back(cur);
+                m_distlandmark.push_back(cur);
                 break;
             }
             std::stringstream str;
@@ -120,8 +135,8 @@ void BodySegment::checkmetadata(piper::hbm::HumanBodyModel const * const model) 
             return;
         }
     }
-    std::vector<std::string> m_prox_axis_old = m_prox_axis;
-    m_prox_axis.clear();
+    std::vector<std::string> m_prox_axis_old = m_proxlandmark;
+    m_proxlandmark.clear();
     for (auto const& landmark : m_prox_axis_old) {
         std::vector<std::string> syn;
         if (anatomydb::isLandmark(landmark))
@@ -130,7 +145,7 @@ void BodySegment::checkmetadata(piper::hbm::HumanBodyModel const * const model) 
             syn.push_back(landmark);
         for (auto const& cur : syn) {
             if (model->metadata().hasLandmark(cur)) {
-                m_prox_axis.push_back(cur);
+                m_proxlandmark.push_back(cur);
                 break;
             }
             std::stringstream str;
@@ -140,4 +155,65 @@ void BodySegment::checkmetadata(piper::hbm::HumanBodyModel const * const model) 
             return;
         }
     }
+}
+
+std::vector<std::string> BodySegment::getListLandmarks() const {
+    std::vector<std::string> list = m_proxlandmark;
+    list.insert(list.end(), m_distlandmark.begin(), m_distlandmark.end());
+    for (auto const& cur : m_interlandmark)
+        list.insert(list.end(), cur.begin(), cur.end());
+    return list;
+}
+
+std::vector<hbm::Coord> BodySegment::getSegment(piper::hbm::HumanBodyModel const*const model) const {
+    std::vector<hbm::Coord> seg;
+    seg.push_back(getProxCenterCoord(model));
+    if (m_interlandmark.size()>0) {
+        for (auto const& cur : m_interlandmark) {
+            hbm::Coord center;
+            Eigen::Matrix3Xd mat;
+            mat.resize(3, cur.size());
+            if (cur.size() > 0) {
+                for (size_t n = 0; n < cur.size(); ++n)
+                    mat.col(n) = model->metadata().landmark(cur[n]).position(model->fem());
+                center = mat.rowwise().sum().array() / cur.size();
+                seg.push_back(center);
+            }
+        }
+    }
+    seg.push_back(getDistCenterCoord(model));
+    return seg;
+}
+
+anatomydb::Frame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const {
+    anatomydb::Frame frame;
+    if (position < 0 || position >1)
+        return frame;
+    //compute norm of inter segment
+    std::vector<hbm::Coord> seg = getSegment(model);
+    Eigen::VectorXd normseg(seg.size());
+    normseg[0] = 0;
+    for (size_t n = 0; n < seg.size() - 1; n++)
+        normseg[n + 1] = (seg[n + 1] - seg[n]).norm() + normseg[n];
+    normseg = normseg / normseg[seg.size()];
+    //
+    for (int n = 0; n < normseg.size()-1; n++) {
+        if (position >= normseg[n] && position <= normseg[n + 1])  {
+            hbm::Coord normalsection = seg.at(n+1) - seg.at(n);
+            Eigen::Vector3d axisref = normalsection.cross(frame.linear().col(2));
+            axisref.normalize();
+            double angle = acos(normalsection.dot(frame.linear().col(2)));
+            Eigen::AngleAxisd realign(-angle, axisref);
+            Eigen::Isometry3d transformation;
+            transformation.setIdentity();
+            transformation = realign * transformation;
+            frame = transformation * frame;
+            //
+            double coeff1 = (position - normseg[n]) / (normseg[n + 1] - normseg[n]);
+            double coeff2 = normseg[n + 1] - position / (normseg[n + 1] - normseg[n]);
+            frame.translation() = seg.at(n)*coeff1 + seg.at(n+1)*coeff2;
+            break;
+        }
+    }
+    return frame;
 }

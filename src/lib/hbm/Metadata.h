@@ -119,6 +119,7 @@ public:
     
     LandmarkCont const& landmarks() const;
     Landmark& landmark(std::string const& name);
+    Landmark const& landmark(std::string const& name) const;
 	bool hasLandmark( const std::string& landmarkname) const;
     bool addLandmark(Landmark const& landmark);
 

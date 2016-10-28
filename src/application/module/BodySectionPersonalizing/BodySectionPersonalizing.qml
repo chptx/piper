@@ -79,6 +79,13 @@ ModuleLayout
                 anchors.fill: parent
                 Layout.fillWidth: true
                 ModuleToolWindowButton {
+                    id: segmentButton
+                    text:"Body \&Segment"
+                    shortcutChar: 'G'
+                    toolWindow: bodySegment
+                    exclusiveGroup: moduletoolsGroup
+                }
+                ModuleToolWindowButton {
                     id: sectionButton
                     text:"Body \&Sections"
                     shortcutChar: 'D'
@@ -153,6 +160,9 @@ ModuleLayout
         }
         BodyDimension {
             id: bodyDimension
+        }
+        BodySegment {
+            id: bodySegment
         }
         BodySection {
             id: bodySection
@@ -258,6 +268,8 @@ ModuleLayout
             Component.onCompleted: {
                 targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
+                bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing
+                bodySegment._warningDialog = warningDialog
                 bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing

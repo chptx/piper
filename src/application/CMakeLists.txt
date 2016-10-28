@@ -119,6 +119,7 @@ set(QML_FILES
     module/BodySectionPersonalizing/Krigingdeformation.qml
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
+    module/BodySectionPersonalizing/BodySegment.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizationWindow.qml
 	module/contourDeformation/RepositioningWindow.qml

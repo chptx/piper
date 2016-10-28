@@ -73,19 +73,21 @@ namespace piper {
         /*!
         *  \brief get coordinates of the proximal points computed from proximal landmarks
         *
+        * \param model: a human body model
         * \return: Coord of proximal extremitiy of the segment
         */
-        hbm::Coord getProxCenterCoord(piper::hbm::HumanBodyModel* model) const;
+        hbm::Coord getProxCenterCoord(piper::hbm::HumanBodyModel const*const model) const;
         /*!
         *  \brief get coordinates of the distal points computed from proximal landmarks
         *
+        * \param model: a human body model
         * \return: Coord of distal extremitiy of the segment
         */
-        hbm::Coord getDistCenterCoord(piper::hbm::HumanBodyModel* model) const;
+        hbm::Coord getDistCenterCoord(piper::hbm::HumanBodyModel const*const model) const;
         /*!
         *  \brief check if metadata that support body segment definition are defined
         *
-        * \param model: pointer to human body model
+        * \param model: a human body model
         */
         void checkmetadata(piper::hbm::HumanBodyModel const * const model);
         /*!
@@ -93,17 +95,40 @@ namespace piper {
         *
         * \return: vector of names
         */
-        std::vector<std::string> const& getProxLandmarks() const { return m_prox_axis; }
+        std::vector<std::string> const& getProxLandmarks() const { return m_proxlandmark; }
         /*!
         *  \brief get list of distal landmark names
         *
         * \return: vector of names
         */
-        std::vector<std::string> const& getDistLandmarks() const { return m_dist_axis; }
+        std::vector<std::string> const& getDistLandmarks() const { return m_distlandmark; }
+        /*!
+        *  \brief get list of all landmark names used to define the segment
+        *
+        * \return: vector of names
+        */
+        std::vector<std::string> getListLandmarks() const;
+        /*!
+        *  \brief get vector of segment extremity (proximal to distal)
+        *
+        * \param model: a human body model
+        * \return: vector of coord
+        */
+        std::vector<hbm::Coord> getSegment(piper::hbm::HumanBodyModel const*const model) const;
+        /*!
+        *  \brief get vector of segment extremity (proximal to distal)
+        *
+        * \param model: a human body model
+        * \return: coord of the point at the requested position
+        */
+        anatomydb::Frame getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const;
+
     private:
+        typedef std::vector<std::string> listlandmark;
         std::string m_name;
-        std::vector<std::string> m_prox_axis;
-        std::vector<std::string> m_dist_axis;
+        listlandmark m_proxlandmark;
+        listlandmark m_distlandmark;
+        std::vector<listlandmark> m_interlandmark;
 
         void parseXml(tinyxml2::XMLElement* element);
 

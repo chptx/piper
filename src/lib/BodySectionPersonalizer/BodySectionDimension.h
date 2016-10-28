@@ -231,7 +231,13 @@ namespace piper {
         *
         * \return: The string that identifies the name of the body segment
         */
-        std::string const& bodysegment() const { return m_segment; }
+        std::string const& bodySegment() const { return m_segment; }
+        /*!
+        *  \brief set name of the body segment that support the body section
+        *
+        * \param bodysegmentname: The string that identifies the name of the body segment
+        */
+        void setBodySegment(std::string const& bodysegmentname) { m_segment = bodysegmentname; }
         /*!
         *  \brief get control points defined on the body section
         *

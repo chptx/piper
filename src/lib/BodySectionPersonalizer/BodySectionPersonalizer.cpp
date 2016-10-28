@@ -176,7 +176,7 @@ bool BodySectionPersonalizer::checkHeightMetadata() {
 void BodySectionPersonalizer::computeBodySection() {
     // determine points to support dimensions
     for (auto & curdim : m_bodysection)
-        curdim.second.defineBodySection(m_hbm, m_bodysegment.at(curdim.second.bodysegment()));
+        curdim.second.defineBodySection(m_hbm, m_bodysegment.at(curdim.second.bodySegment()));
 }
 
 void BodySectionPersonalizer::computeControlPoints() {
@@ -270,7 +270,7 @@ BodySectionDimension const& BodySectionPersonalizer::getBodyDimension(std::strin
 
 
 void BodySectionPersonalizer::computeBodySection(std::string const& sectionname) {
-    m_bodysection.at(sectionname).defineBodySection(m_hbm, m_bodysegment.at(m_bodysection.at(sectionname).bodysegment()));
+    m_bodysection.at(sectionname).defineBodySection(m_hbm, m_bodysegment.at(m_bodysection.at(sectionname).bodySegment()));
     computeControlPoints(sectionname);
 }
 
@@ -773,6 +773,12 @@ BodySegment& BodySectionPersonalizer::getBodySegment(std::string const& name) {
 void BodySectionPersonalizer::deleteBodySegment(std::string const& name) {
     if (m_bodysegment.find(name) != m_bodysegment.end()) {
         m_bodysegment.erase(name);
+        // update body section
+        for (auto & cur : m_bodysection)
+            if (cur.second.bodySegment() == name) {
+                cur.second.setBodySegment("");
+                computeBodySection(cur.first);
+            }
     }
 }
 
@@ -787,6 +793,10 @@ bool BodySectionPersonalizer::renameBodySegment(std::string const& oldname, std:
         m_bodysegment.at(newname) = m_bodysegment.at(oldname);
         m_bodysegment.at(newname).setName(newname);
         m_bodysegment.erase(oldname);
+        // update body section
+        for (auto & cur : m_bodysection)
+            if (cur.second.bodySegment() == oldname)
+                cur.second.setBodySegment(newname);
     }
     return true;
 }
@@ -797,4 +807,36 @@ bool BodySectionPersonalizer::addNewBodySegment(std::string const& name) {
         return true;
     }
     else return false;
+}
+
+void BodySectionPersonalizer::BodySegment_setProxLandmark(std::string const& segname, std::string const& landname) {
+    getBodySegment(segname).addProxLandmarks(landname);
+    for (auto & cur : m_bodysection) {
+        if (cur.second.bodySegment() == segname)
+            computeBodySection(cur.first);
+    }
+}
+
+void BodySectionPersonalizer::BodySegment_setDistLandmark(std::string const& segname, std::string const& landname) {
+    getBodySegment(segname).addDistLandmarks(landname);
+    for (auto & cur : m_bodysection) {
+        if (cur.second.bodySegment() == segname)
+            computeBodySection(cur.first);
+    }
+}
+
+void BodySectionPersonalizer::BodySegment_removeProxLandmark(std::string const& segname, std::string const& landname) {
+    getBodySegment(segname).removeProxLandmarks(landname);
+    for (auto & cur : m_bodysection) {
+        if (cur.second.bodySegment() == segname)
+            computeBodySection(cur.first);
+    }
+}
+
+void BodySectionPersonalizer::BodySegment_removeDistLandmark(std::string const& segname, std::string const& landname) {
+    getBodySegment(segname).removeDistLandmarks(landname);
+    for (auto & cur : m_bodysection) {
+        if (cur.second.bodySegment() == segname)
+            computeBodySection(cur.first);
+    }
 }

@@ -409,29 +409,31 @@ namespace piper {
     }
 
     void BodySection::ComputeFrameSection(piper::hbm::HumanBodyModel* model, BodySegment const& bodysegment) {
-        hbm::Coord proxcenter = bodysegment.getProxCenterCoord(model);
-        hbm::Coord distcenter = bodysegment.getDistCenterCoord(model);
-        //
-        hbm::Coord normalsection = distcenter - proxcenter;
-        double axisnorm = normalsection.norm();
-        normalsection.normalize();
-        // Define position along axis to define section
-        m_sectionentity.translation() = proxcenter + normalsection * axisnorm * m_position;
-        // re align
-        // move entity frame to position on axis
-        hbm::Coord origin = m_sectionentity.translation();
-        m_sectionentity.translation() = hbm::Coord(0, 0, 0);
-        // re-orient entityFrame Z with axis 
-        size_t indaxeref = getAxisIndex(m_axisNormal);
-        Eigen::Vector3d axisref = normalsection.cross(m_sectionentity.linear().col(indaxeref));
-        axisref.normalize();
-        double angle = acos(normalsection.dot(m_sectionentity.linear().col(indaxeref)));
-        Eigen::AngleAxisd realign(-angle, axisref);
-        Eigen::Isometry3d transformation;
-        transformation.setIdentity();
-        transformation = realign * transformation;
-        m_sectionentity = transformation * m_sectionentity;
-        m_sectionentity.translation() = origin;
+        m_sectionentity = bodysegment.getPointatPosition(model, m_position);
+        //hbm::Coord proxcenter = bodysegment.getProxCenterCoord(model);
+        //hbm::Coord distcenter = bodysegment.getDistCenterCoord(model);
+        ////
+        //hbm::Coord normalsection = distcenter - proxcenter;
+        //double axisnorm = normalsection.norm();
+        //normalsection.normalize();
+        //// Define position along axis to define section
+        //m_sectionentity.translation() = proxcenter + normalsection * axisnorm * m_position;
+        //// re align
+        //// move entity frame to position on axis
+        //hbm::Coord normalsection = m_sectionentity.linear().col(2);
+        //hbm::Coord origin = m_sectionentity.translation();
+        //m_sectionentity.translation() = hbm::Coord(0, 0, 0);
+        //// re-orient entityFrame Z with axis 
+        //size_t indaxeref = getAxisIndex(m_axisNormal);
+        //Eigen::Vector3d axisref = normalsection.cross(m_sectionentity.linear().col(indaxeref));
+        //axisref.normalize();
+        //double angle = acos(normalsection.dot(m_sectionentity.linear().col(indaxeref)));
+        //Eigen::AngleAxisd realign(-angle, axisref);
+        //Eigen::Isometry3d transformation;
+        //transformation.setIdentity();
+        //transformation = realign * transformation;
+        //m_sectionentity = transformation * m_sectionentity;
+        //m_sectionentity.translation() = origin;
     }
 
 

@@ -188,6 +188,36 @@ namespace piper {
         * \param name: new name of the new body segment
         */
         bool addNewBodySegment(std::string const& name);
+        /*!
+        *  \brief add a proximal landmark to the body segment
+        *
+        * \param segname: name of the body segment
+        * \param landname: name of the landmark
+        */
+        void BodySegment_setProxLandmark(std::string const& segname, std::string const& landname);
+        /*!
+        *  \brief add a distal landmark to the body segment
+        *
+        * \param segname: name of the body segment
+        * \param landname: name of the landmark
+        */
+        void BodySegment_setDistLandmark(std::string const& segname, std::string const& landname);
+        /*!
+        *  \brief remove a proximal landmark to the body segment
+        *
+        * \param segname: name of the body segment
+        * \param landname: name of the landmark
+        */
+        void BodySegment_removeProxLandmark(std::string const& segname, std::string const& landname);
+        /*!
+        *  \brief remove a distal landmark to the body segment
+        *
+        * \param segname: name of the body segment
+        * \param landname: name of the landmark
+        */
+        void BodySegment_removeDistLandmark(std::string const& segname, std::string const& landname);
+
+
 
     private:
 
