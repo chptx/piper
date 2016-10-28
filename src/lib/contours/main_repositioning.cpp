@@ -2094,40 +2094,7 @@ namespace piper {
 
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID, neckheadflesh;
 
-			meta_ent.genericmetadata("Neck_Head_Flesh").getGMNodesIds(fem, neckheadflesh);
-
-			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
-
-			neckheadflesh.insert(neckheadflesh.end(), skullID.begin(), skullID.end());
-
-			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
-			meta_ent.entity("Axis").getEntityNodesIds(fem, c2ID);
-			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
-			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
-			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
-			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
-			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
-			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
-			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
-			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
-			c1ID.insert(c1ID.end(), c4ID.begin(), c4ID.end());
-			c1ID.insert(c1ID.end(), c5ID.begin(), c5ID.end());
-			c1ID.insert(c1ID.end(), c6ID.begin(), c6ID.end());
-			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
-			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
-			
-
-			VId::iterator it;
-			for (it = neckheadflesh.begin(); it != neckheadflesh.end(); it++) {
-				Id x = *it;
-				for (int i = 0; i < c1ID.size(); i++){
-					if (x == c1ID.at(i)){
-						neckheadflesh.erase(it);
-					}
-				}
-			}
-			
-
+			meta_ent.genericmetadata("Flesh_Head_Neck").getGMNodesIds(fem, neckheadflesh);
 
 			//			std::cout << "tot size: " << head.size();
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
@@ -11610,11 +11577,11 @@ namespace piper {
 			double rel_rotation = angle / disfrac;
 
 
-			for (size_t i = cstore->size() - 1; i>0; i--)
+			for (int i = cstore->size() - 1; i>0; i--)
 			{
-                for (size_t j = i - 1; j >= 0; j--)
+                for (int j = i - 1; j >= 0; j--)
 				{
-                    for (size_t k = 0; k<all_nodes->at(j).size(); k++)
+                    for (int k = 0; k<all_nodes->at(j).size(); k++)
 					{
 						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i], vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(2, 0, 0))); // comment here
 						
@@ -11717,7 +11684,7 @@ namespace piper {
 		void MainRepositioning::CervicalVertebraeEntityLateral(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent){
 
 			std::ofstream logger("entty_list.txt");
-
+			logger << "lateral flexion" << std::endl;
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID;
 			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
 			meta_ent.entity("Axis").getEntityNodesIds(fem,	c2ID);
@@ -11839,6 +11806,7 @@ namespace piper {
 				{
 					for (int k = 0; k<all_nodes->at(j).size(); k++)
 					{
+
 						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i], vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(2, 0, 0))); // comment here
 					}
 				}
@@ -11847,8 +11815,18 @@ namespace piper {
 		}
 
 		void MainRepositioning::CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent){
+			
+			std::ofstream vertebrae_initial("vertebrae_initial.k");
+			std::ofstream vertebrae_final("vertebrae_final.k");
 
-			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID;
+
+
+
+
+
+			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
+			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
+
 			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
 			meta_ent.entity("Axis").getEntityNodesIds(fem,	c2ID);
 			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
@@ -11866,6 +11844,12 @@ namespace piper {
 			vector<NodePtr> c6;
 			vector<NodePtr> c7;
 			vector<NodePtr> t1;
+			vector<NodePtr> skull;
+
+			for (auto it = skullID.begin(); it != skullID.end(); it++){
+				skull.push_back(fem1.get<Node>(*it));
+			}
+
 			// we load all the vertebrae
 			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
 			{
@@ -11915,19 +11899,19 @@ namespace piper {
 			}
 			cstore->push_back(cent(t1));
 			all_nodes->push_back(t1);
-
-			/*			vector<double> fracAngle;
-			fracAngle.push_back(2 / 16);
-			fracAngle.push_back(1);
-			fracAngle.push_back(1 / 3.2);
-			fracAngle.push_back(1 / 3.1);
-			fracAngle.push_back(1 / 2.9);
-			fracAngle.push_back(1 / 3.1);
-			fracAngle.push_back(1 / 3);
-			*/
+			
 			vector<double> fracAngle;
+			fracAngle.push_back(0);
+			fracAngle.push_back(3.2 / 4);
+			fracAngle.push_back(0.5);
+			fracAngle.push_back(0.9);
+			fracAngle.push_back(0.8);
+			fracAngle.push_back(1.1);
+			fracAngle.push_back(1);
+			
+//			vector<double> fracAngle;
 
-			fracAngle.push_back(0.154);
+/*			fracAngle.push_back(0.154);
 			//0.16
 			fracAngle.push_back(0.26);
 			// 0.164
@@ -11936,7 +11920,7 @@ namespace piper {
 			fracAngle.push_back(0.222);
 			fracAngle.push_back(0.12);
 			fracAngle.push_back(0.17);
-
+*/
 
 
 			//setting the y coordinate as zero
@@ -11956,17 +11940,40 @@ namespace piper {
 			// rel_rot is fraction of angle to be distributed to different rotation
 			double rel_rotation = angle / disfrac;
 
+			int knum,jnum;
+			knum = 0;
+			jnum = 0;
 			// rotation of bones
-            for (int i = cstore->size() - 1; i>0; i--)
+
+			for (int i = fracAngle.size(); i > 0; i--)
 			{
-                for (int j = i - 1; j >= 0; j--)
+				for (int j = i - 1; j >= 0; j--)
+				{
+					vertebrae_initial << "C" << j << "  FRAC ANGLE" << i-1 << "  " << fracAngle[i-1] << "rel rotation: " << rel_rotation*fracAngle[i-1] << std::endl;
+				}
+			}
+
+			for (size_t i = 0; i < skull.size(); i++){
+				skull.at(i) = repo.perform_rotation(skull.at(i), angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+			}
+
+			for (int i = fracAngle.size(); i>0; i--)
+			{
+				for (int j = i - 1; j >= 0; j--)
 				{
                     for (int k = 0; k<all_nodes->at(j).size(); k++)
 					{
-						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i], vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0))); // comment here
+
+						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i - 1], vectors(cstore->at(cstore->size()-1)), vectors(cstore->at(cstore->size()-1)).operator+(vectors(0, 2, 0))); // comment here
+
+
 					}
 				}
 			}
+
+
+			vertebrae_initial << endl << "*END";
+			vertebrae_final << endl << "*END";
 
 		}
 
