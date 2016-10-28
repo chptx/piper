@@ -37,18 +37,6 @@ class vtkRenderer;
 class vtkBitArray;
 class vtkIntArray;
 
-HBM_EXPORT inline void normalize3DVectorInPlace(double vector[3])
-{
-    double invLength = 1.0 / sqrt(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2]);
-    vector[0] = vector[0] * invLength; vector[1] = vector[1] * invLength; vector[2] = vector[2] * invLength;
-}
-
-HBM_EXPORT inline double dotProduct(double v1[3], double v2[3])
-{
-    return v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2];
-}
-
-
 namespace piper {
     namespace hbm {
         /// <summary>
@@ -263,7 +251,7 @@ namespace piper {
             /// <param name="overlap">A percentage (0-1) by which the boxes should overlap after splitting. E.g. setting it to 0.25
             /// will make the split in the middle, but then add 25% of length beyond the splitplane to each of the two newly created boxes. 0 = exact split.</param>
             /// <returns>The index into the Axes array of the created children of the axis used as splitAxis after reordering.</returns>
-            int SplitOBB(int splitAxisIndex, vtkOBBNodePtr parent, vtkOBBNodePtr firstChild, vtkOBBNodePtr secondChild, double overlap);
+            static int SplitOBB(int splitAxisIndex, vtkOBBNodePtr parent, vtkOBBNodePtr firstChild, vtkOBBNodePtr secondChild, double overlap);
 
 
             /// <summary>

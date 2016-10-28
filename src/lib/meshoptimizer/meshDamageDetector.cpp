@@ -296,11 +296,11 @@ namespace piper {
 
                             origNormals->GetTupleValue(currCellID, n1);
                             origNormals->GetTupleValue(neiID, n2);
-                            double origDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
+                            double origDihedralAngle = vtkMath::Dot(n1, n2); //cosine of dihedral angle
 
                             defNormals->GetTupleValue(currCellID, n1);
                             defNormals->GetTupleValue(neiID, n2);
-                            double defDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
+                            double defDihedralAngle = vtkMath::Dot(n1, n2); //cosine of dihedral angle
 
                             if (fabs((acos(origDihedralAngle) - acos(defDihedralAngle))) > dihedralAngleDifThreshold)
                             { // difference is bigger than tolerated, put it new cluster
