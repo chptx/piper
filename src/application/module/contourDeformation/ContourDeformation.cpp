@@ -2369,10 +2369,14 @@ namespace piper {
 				   // Neck 
 			case 4:{
 				pInfo() << INFO << " Neck " << endl;
+
+
+
 				switch (reposType){
 					//Flexion 
 				case 0:{
-					pInfo() << "Flexion";
+					pInfo() << "Flexion / Extension of Cervical Region";
+					
 					if (!m_meta.hasEntity("Atlas"))
 					{
 						pCritical() << "Missing Atlas entity";
@@ -2410,10 +2414,10 @@ namespace piper {
 
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
-						std::cout << "deformation statrts";
-//						main_repo.NeckFlexionExtensionContourCl(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+						pInfo() << "Vertebrae and skull moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
+						main_repo.NeckFlexionExtensionContourCl(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+						pInfo() << "Contours moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
 
 
 					}
