@@ -227,14 +227,12 @@ namespace piper {
 
                 // BODY SECTION
 				Q_PROPERTY(ModelTable* modelBodysection READ modelBodysection NOTIFY modelBodysectionChanged)
-				Q_PROPERTY(QStringList listBodysection READ listBodysection NOTIFY listBodysectionChanged)
-				
-				
+				Q_PROPERTY(QStringList listBodysection READ listBodysection NOTIFY listBodysectionChanged)				
                 Q_PROPERTY(ModelTable* skinRegion READ skinRegion NOTIFY skinRegionChanged)
 				//Q_PROPERTY(QString refFrame READ refFrame WRITE setRefFrame NOTIFY refFrameChanged)
+                Q_PROPERTY(QString bodySegment READ bodySegment WRITE setBodySegment NOTIFY bodySegmentChanged)
                 Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY anglerotationaxeChanged)
                 Q_PROPERTY(double angletilt READ angletilt WRITE setAngletilt NOTIFY angletiltChanged)
-
 				Q_PROPERTY(bool optionCenter READ optionCenter WRITE setOptionCenter NOTIFY optionCenterChanged)
                 Q_PROPERTY(bool optionMinMaxWidth READ optionMinMaxWidth WRITE setOptionMinMaxWidth NOTIFY optionMinMaxWidthChanged)
                 Q_PROPERTY(bool optionMinMaxDepth READ optionMinMaxDepth WRITE setOptionMinMaxDepth NOTIFY optionMinMaxDepthChanged)
@@ -304,14 +302,17 @@ namespace piper {
 			Q_INVOKABLE bool renameBodysection(QString const& oldname, QString const& newname);
 			Q_INVOKABLE void deleteBodysection(QString const& sectionname);
 			Q_INVOKABLE bool newBodysection(QString const& sectionname);
-			Q_INVOKABLE void setOptionCenter(const QVariant &value);
-			Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
+            Q_INVOKABLE void setBodySegment(QString const& segmentname);
+            Q_INVOKABLE void setOptionCenter(const QVariant &value);
+            Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
 			Q_INVOKABLE void setAnglerotationaxe(const double &value);
 			Q_INVOKABLE void setAngletilt(const double &value);
 			Q_INVOKABLE void setPosition(const double &value);
 			Q_INVOKABLE void setOptionAngularPosition(const QString &value);
             Q_INVOKABLE ModelTable* skinRegion() const;
+            Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
 
 
             Q_INVOKABLE ModelTableCombo* modelBodydim();
@@ -329,8 +330,6 @@ namespace piper {
             Q_INVOKABLE void setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight = 1.0);
             Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection, const QVariant &weight=1.0);
 			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
-            Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
-            Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE QString getCurrentBodySectionDim() const;
             Q_INVOKABLE QString getCurrentBodyDim() const;
             
@@ -366,7 +365,8 @@ namespace piper {
             void updateCurrentBodydimDisplay();
 
 
-			bool optionCenter() const;
+            QString bodySegment() const;
+            bool optionCenter() const;
             bool optionMinMaxWidth() const;
             bool optionMinMaxDepth() const;
             QString optionAngularPosition() const;
@@ -398,6 +398,7 @@ namespace piper {
 			void listBodysectionChanged();
 			void modelBodysectionChanged();
 			void currentBodysectionChanged();
+            void bodySegmentChanged();
             void optionCenterChanged();
             void optionMinMaxWidthChanged();
             void optionMinMaxDepthChanged();

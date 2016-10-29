@@ -76,8 +76,6 @@ ModuleToolWindow
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
                             _myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
-                            bodysegment1.clear()
-                            bodysegment2.clear()
                             currentSectionGroup.enabled=true
                             controlPointGroup.enabled=true
                         }
@@ -127,6 +125,7 @@ ModuleToolWindow
             property double value_axialrot: 0;
             property double value_tilt: 0;
             property double value_position: 0;
+            property double bodysegment: 0;
             title: "Current Body Section"
             Layout.fillWidth : true
             anchors.margins: itemMargin
@@ -164,79 +163,33 @@ ModuleToolWindow
                         }
                     }
                 }
-//                RowLayout {
-//                    id: rowFrame
-//                    Label {
-//                        id: reframeText
-//                        Layout.fillHeight : true
-//                        width: parent.width*0.4
-//                        text: "Reference Frame"
-//                        horizontalAlignment: TextInput.AlignHCenter
-//                    }
-//                    ComboBox {
-//                        id: refframeCombo
-//                        Layout.fillWidth : true
-//                        Layout.fillHeight : true
-//                        width: parent.width*0.6
-//                        model: _myBodySectionPersonalizing.hbmframeentities
-//                        Connections {
-//                            target: _myBodySectionPersonalizing
-//                            onRefFrameChanged: refframeCombo.currentIndex = refframeCombo.find(_myBodySectionPersonalizing.refFrame)
-//                        }
-//                        onCurrentIndexChanged: {
-//                            if (refframeCombo.currentIndex>-1)
-//                                _myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
-//                        }
-//                    }
-//                }
-                Label {
-                    id: bodysegmentText
+                RowLayout {
                     Layout.fillWidth : true
-                    text: "Body Segment Axis"
-                    horizontalAlignment: TextInput.AlignHCenter
-                }
-                ComboTableComponent {
-                    id: bodysegment1
-                    Layout.fillWidth : true
-                    implicitTableHeight: 60
-
-                    internalComboList: _myBodySectionPersonalizing.hbmlandmarks
-                    internalTableModel: _myBodySectionPersonalizing.lislandmarkprox
-                    onAddInTable: {
-                        if (bodysectionTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.setProxLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                    Label {
+                        id: bodysegmentText
+                        Layout.fillWidth : true
+                        text: "Body Segment"
+                        horizontalAlignment: TextInput.AlignHCenter
                     }
-                    onSetCurrentItem: {
-                        if (bodysectionTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
-                            bodysegment2.clear()
+                    ComboBox {
+                        id: segment
+                        Layout.fillWidth : true
+                        model: _myBodySectionPersonalizing.listBodySegment
+                        currentIndex: currentSectionGroup.bodysegment
+                        onActivated: {
+                            if (currentIndex > 0) {
+                                currentSectionGroup.bodysegment = currentIndex
+                            }
                         }
-                    }
-                    onRemoveCurrentItem: {
-                        if (bodysectionTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.removeProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
-                    }
-                }
-                ComboTableComponent {
-                    id: bodysegment2
-                    Layout.fillWidth : true
-                    implicitTableHeight: 60
-
-                    internalComboList: _myBodySectionPersonalizing.hbmlandmarks
-                    internalTableModel: _myBodySectionPersonalizing.lislandmarkdist
-                    onAddInTable: {
-                        if (bodysectionTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.setDistLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                    }
-                    onSetCurrentItem: {
-                        if (bodysectionTableView.currentRow > -1) {
-                            bodysegment1.clear()
-                            _myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
+                        onModelChanged: segment.currentIndex = currentSectionGroup.bodysegment
+                        Connections {
+                            target: _myBodySectionPersonalizing
+                            onBodySegmentChanged: {
+                                currentSectionGroup.bodysegment = segment.find(_myBodySectionPersonalizing.bodySegment)
+                                segment.currentIndex = currentSectionGroup.bodysegment
+                                console.log(segment.currentIndex + "" + currentSectionGroup.bodysegment)
+                            }
                         }
-                    }
-                    onRemoveCurrentItem: {
-                        if (bodysectionTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
                     }
                 }
                 SpinSliderComponent {

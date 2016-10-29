@@ -59,6 +59,7 @@ namespace piper {
             //void BodySection_setRefFrame(std::string const& sectionname, std::string const& framename);
             void BodySection_setSkinRegion(std::string const& sectionname, std::string const& regionname);
             void BodySection_removeSkinRegion(std::string const& sectionname, std::string const& regionname);
+            void BodySection_setBodySegment(std::string const& sectionname, std::string const& segmentname);
 
             double getBodySectionValue(std::string const& sectionname, BodyDimensionType) const;
             BodySection& getBodySection(std::string const& sectionname);
