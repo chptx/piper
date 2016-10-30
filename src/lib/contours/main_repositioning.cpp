@@ -11963,50 +11963,57 @@ namespace piper {
 			}
 			cstore->push_back(cent(skull));
 			all_nodes->push_back(skull);
+
 			// we load all the vertebrae
 			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
 			{
 				c1.push_back(fem1.get<Node>(*it));
-
 			}
 			cstore->push_back(cent(c1));
 			all_nodes->push_back(c1);
+
 			for (auto it = c2ID.begin(); it != c2ID.end(); it++)
 			{
 				c2.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c2));
 			all_nodes->push_back(c2);
+
 			for (auto it = c3ID.begin(); it != c3ID.end(); it++)
 			{
 				c3.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c3));
 			all_nodes->push_back(c3);
+
 			for (auto it = c4ID.begin(); it != c4ID.end(); it++)
 			{
 				c4.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c4));
 			all_nodes->push_back(c4);
+
 			for (auto it = c5ID.begin(); it != c5ID.end(); it++)
 			{
 				c5.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c5));
 			all_nodes->push_back(c5);
+
 			for (auto it = c6ID.begin(); it != c6ID.end(); it++)
 			{
 				c6.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c6));
 			all_nodes->push_back(c6);
+
 			for (auto it = c7ID.begin(); it != c7ID.end(); it++)
 			{
 				c7.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c7));
 			all_nodes->push_back(c7);
+
 			for (auto it = t1ID.begin(); it != t1ID.end(); it++)
 			{
 				t1.push_back(fem1.get<Node>(*it));
@@ -12014,8 +12021,7 @@ namespace piper {
 			cstore->push_back(cent(t1));
 			all_nodes->push_back(t1);
 
-
-
+			/// storing all nodeids of vertebrae and skull in 
 			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
 			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
 			c1ID.insert(c1ID.end(), c4ID.begin(), c4ID.end());
@@ -12027,14 +12033,6 @@ namespace piper {
 
 			for (size_t i = 0; i < c1ID.size(); i++){
 				all_bones_initial.push_back(*fem.get<Node>(c1ID.at(i)));
-			}
-
-			std::vector<NodePtr> abc;
-			std::ofstream boneinitial("boneinitial.txt");
-			std::ofstream bonelist("bonelist.txt");
-
-			for (size_t i = 0; i < all_bones_initial.size(); i++){
-				bonelist << all_bones_initial.at(i).getId() << std::endl;
 			}
 
 			
@@ -12104,41 +12102,11 @@ namespace piper {
 				}
 			}
 			
-
-
-/*			for (int i = fracangle.size(); i>0; i--)
-			{
-					for (int k = 0; k<all_nodes->at(i-1).size(); k++)
-					{
-						if (k == 0)
-							vertebrae_initial << "C" << i-1 << "  FRAC ANGLE" << i - 1 << "  " << fracangle[i - 1] << " rel rotation: " << rel_rotation*fracangle[i - 1] << std::endl;
-						if ((i - 1) == 1)
-							rel_rotation = 3 * rel_rotation;
-						all_nodes->at(i-1)[k] = repo.perform_rotation(all_nodes->at(i-1)[k], rel_rotation*fracangle[i - 1], vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(0, 2, 0))); // comment here
-
-					}
-			}
-
-*/
-
-
 			for (size_t i = 0; i < c1ID.size(); i++){
 				all_bones_final.push_back(*fem.get<Node>(c1ID.at(i)));
 			}
 
-			std::ofstream bonefinal("bonefinal.txt");
-
-			for (size_t i = 0; i < all_bones_final.size(); i++){
-				bonefinal << all_bones_final.at(i).getId() << all_bones_final.at(i).getCoordX() << std::endl;
-			}
-
-			for (size_t i = 0; i < all_bones_initial.size(); i++){
-				boneinitial << all_bones_final.at(i).getId() << all_bones_initial.at(i).getCoordX() << std::endl;
-			}
-
-
 			/*****************ContourCL MOVEMENT*******************/
-
 
 			std::vector<hbm::Contour*> head;
 			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
@@ -12155,7 +12123,6 @@ namespace piper {
 					head.at(i)->final_contour_points.push_back(**it);
 				}
 			}
-
 
 			std::vector<hbm::Contour*> neck;
 			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
@@ -12183,10 +12150,6 @@ namespace piper {
 
 			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
 			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
-
-
-
-
 
 		}
 
