@@ -2127,6 +2127,172 @@ namespace piper {
 			}
 		}
 
+		void MainRepositioning::Delaunay_neck_twisting(FEModel& fem, Metadata& meta_ent, bool del_map){
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+			std::ofstream testingneck("testingneck.txt");
+			VId fleshheadneck;
+			meta_ent.entity("Flesh_Head_Neck").getEntityNodesIds(fem, fleshheadneck);
+			std::ofstream fleshids("fleshids.txt");
+
+			for (size_t i = 0; i < fleshheadneck.size(); i++){
+				fleshids << fleshheadneck.at(i) << std::endl;
+			}
+
+			testingneck << "size of Flesh Head Neck Entity" << fleshheadneck.size() << std::endl;
+
+			std::ofstream testneck("testneck.k");
+
+
+			testneck << "*NODE";
+			for (size_t i = 0; i < fleshheadneck.size(); i++) {
+				NodePtr a1(new Node);
+				a1 = fem.get<Node>(fleshheadneck.at(i));
+				testneck << std::endl << std::setw(8) << fleshheadneck.at(i) << std::setw(16) << a1->getCoordX() << std::setw(16) << a1->getCoordY() << std::setw(16) << a1->getCoordZ();
+			}
+			testneck << std::endl << "*END";
+
+
+			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
+			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
+			std::ofstream c1idtext("c1id.txt");
+			for (size_t i = 0; i < c1ID.size(); i++){
+				c1idtext << c1ID.at(i) << std::endl;
+			}
+
+			c1idtext << std::endl << std::endl;
+			c1idtext << "*******************************************************************************************************************" << std::endl;
+
+			meta_ent.entity("Axis").getEntityNodesIds(fem, c2ID);
+			for (size_t i = 0; i < c2ID.size(); i++){
+				c1idtext << c2ID.at(i) << std::endl;
+			}
+			c1idtext << std::endl << std::endl;
+			c1idtext << "*******************************************************************************************************************" << std::endl;
+
+			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
+			for (size_t i = 0; i < c3ID.size(); i++){
+				c1idtext << c3ID.at(i) << std::endl;
+			}
+			c1idtext << std::endl << std::endl;
+			c1idtext << "*******************************************************************************************************************" << std::endl;
+
+			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
+			for (size_t i = 0; i < c4ID.size(); i++){
+				c1idtext << c4ID.at(i) << std::endl;
+			}
+			c1idtext << std::endl << std::endl;
+			c1idtext << "*******************************************************************************************************************" << std::endl;
+
+			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
+			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
+			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
+			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
+			for (size_t i = 0; i < skullID.size(); i++){
+				c1idtext << skullID.at(i) << std::endl;
+			}
+			c1idtext << std::endl << std::endl;
+			c1idtext << "skull*******************************************************************************************************************" << std::endl;
+
+			testingneck << "Atlas bone size: " << c1ID.size() << std::endl;
+			testingneck << "Axis bone size: " << c2ID.size() << std::endl;
+			testingneck << "Third_cervical_vertebra bone size: " << c3ID.size() << std::endl;
+			testingneck << "Fourth_cervical_vertebra bone size: " << c4ID.size() << std::endl;
+			testingneck << "Fifth_cervical_vertebra bone size: " << c5ID.size() << std::endl;
+			testingneck << "Sixth_cervical_vertebra bone size: " << c6ID.size() << std::endl;
+			testingneck << "Seventh_cervical_vertebra bone size: " << c7ID.size() << std::endl;
+			testingneck << "T1 bone size: " << t1ID.size() << std::endl;
+			testingneck << "Skull bone size: " << skullID.size() << std::endl;
+
+			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
+			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
+			c1ID.insert(c1ID.end(), c4ID.begin(), c4ID.end());
+			c1ID.insert(c1ID.end(), c5ID.begin(), c5ID.end());
+			c1ID.insert(c1ID.end(), c6ID.begin(), c6ID.end());
+			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
+			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
+			c1ID.insert(c1ID.end(), skullID.begin(), skullID.end());
+
+			testingneck << "total bone size: " << c1ID.size() << std::endl;
+
+			std::ofstream vertebrae("vertebrae.k");
+			vertebrae << "*NODE";
+			for (size_t i = 0; i < c1ID.size(); i++){
+				NodePtr b(new Node);
+				b = fem.get<Node>(c1ID.at(i));
+				vertebrae << std::endl << std::setw(8) << c1ID.at(i) << std::setw(16) << b->getCoordX() << std::setw(16) << b->getCoordY() << std::setw(16) << b->getCoordZ();
+			}
+			vertebrae << std::endl << "*END";
+
+			std::ofstream bones("bone.k");
+			bones << "*NODE" << std::endl;
+			int func = 0;
+			std::ofstream leftnodes("leftnodes.txt");
+			VId::iterator it;
+			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
+				for (int i = 0; i < c1ID.size(); i++){
+					if (*it == c1ID.at(i)){
+						bones << std::endl << std::setw(8) << *it << std::setw(16) << fem.get<Node>(*it)->getCoordX() << std::setw(16) << fem.get<Node>(*it)->getCoordY() << std::setw(16) << fem.get<Node>(*it)->getCoordZ();
+						leftnodes << *it << "  " << fem.get<Node>(*it)->getCoordX() << "  " << fem.get<Node>(*it)->getCoordY() << "  " << fem.get<Node>(*it)->getCoordZ() << std::endl;
+						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
+					}
+				}
+			}
+			bones << "*END" << std::endl;
+
+			std::ofstream c3leftnodes("c3leftnodes.txt");
+			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
+				for (int i = 0; i < c3ID.size(); i++){
+					if (*it == c3ID.at(i)){
+						c3leftnodes << std::endl << std::setw(8) << *it << std::setw(16) << fem.get<Node>(*it)->getCoordX() << std::setw(16) << fem.get<Node>(*it)->getCoordY() << std::setw(16) << fem.get<Node>(*it)->getCoordZ();
+						//						leftnodes << *it << "  " << fem.get<Node>(*it)->getCoordX() << "  " << fem.get<Node>(*it)->getCoordY() << "  " << fem.get<Node>(*it)->getCoordZ() << std::endl;
+						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
+					}
+				}
+			}
+
+
+			leftnodes << "neck flesh final size: " << fleshheadneck.size() << std::endl;
+
+			std::ofstream testneck2("testneck2.k");
+			testneck2 << "*NODE";
+			for (VId::iterator it = fleshheadneck.begin(); it != fleshheadneck.end(); ++it) {
+				testneck2 << std::endl << std::setw(8) << *it << std::setw(16) << fem.get<Node>(*it)->getCoordX() << std::setw(16) << fem.get<Node>(*it)->getCoordY() << std::setw(16) << fem.get<Node>(*it)->getCoordZ();
+			}
+			testneck2 << std::endl << "*END";
+
+			std::ofstream mappingnodes("mappingnodes.k");
+			mappingnodes << "*NODE";
+			std::vector<NodePtr> fleshnodesvec;
+			for (auto it = fleshheadneck.begin(); it != fleshheadneck.end(); it++)
+			{
+				fleshnodesvec.push_back(fem.get<Node>(*it));
+				mappingnodes << std::endl << std::setw(8) << *it << std::setw(16) << fem.get<Node>(*it)->getCoordX() << std::setw(16) << fem.get<Node>(*it)->getCoordY() << std::setw(16) << fem.get<Node>(*it)->getCoordZ();
+			}
+			mappingnodes << std::endl << "*END";
+			std::vector<point> vec_point;
+			if (del_map == true){
+				vec_point = dmp.call_delaunay("Neck_twist_contour.node", "Neck_twist_contour_final_run.node", fleshnodesvec);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			}
+			else{
+				vec_point = dmp.call_delaunay_2("Neck_twist_contour.node", "Neck_twist_contour_final_run.node", fleshnodesvec);    	/*!< Do not do the preprocessing */
+
+			}
+
+			for (int i = 0; i < vec_point.size(); i++){
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+		}
+
+
 		void MainRepositioning::DelaunayNeckFlexionExtension(FEModel& fem, Metadata& meta_ent, bool del_map){
 
 			/*******************************************Flesh Nodes*************************************************************************/
