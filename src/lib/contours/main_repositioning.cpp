@@ -11564,54 +11564,22 @@ namespace piper {
 
 		void MainRepositioning::CervicalVertebraeTwist(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
 			
-			
-			
-			
 			std::ofstream logger("size_of_vertebrae_cervical.txt");
 
-			std::set<hbm::Id> skin;
-			skin = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "skin_neck_2d");
-			logger << "radius " << skin.size() << std::endl;
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
+			meta_ent.entity("Skull").getEntityNodesIds(fem1, skullID);
+			meta_ent.entity("Atlas").getEntityNodesIds(fem1, c1ID);
+			meta_ent.entity("Axis").getEntityNodesIds(fem1, c2ID);
+			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem1, c3ID);
+			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem1, c4ID);
+			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem1, c5ID);
+			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem1, c6ID);
+			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem1, c7ID);
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem1, t1ID);
 
-			std::set<hbm::Id> octID;
-			octID = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "oct_3d");
-			logger << "radius " << octID.size() << std::endl;
-
-			std::set<hbm::Id> c1ID;
-			c1ID = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "c1_3d");
-			logger << "radius " << c1ID.size() << std::endl;
-
-			std::set<hbm::Id> c2ID;
-			c2ID = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "c2_3d");
-			logger << "radius " << c2ID.size() << std::endl;
-
-			std::set<hbm::Id> c3ID;
-			c3ID = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "c3_3d");
-			logger << "radius " << c3ID.size() << std::endl;
-
-			std::set<hbm::Id> c4ID;
-			c4ID = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "c4_3d");
-			logger << "radius " << c4ID.size() << std::endl;
-
-			std::set<hbm::Id> c5ID;
-			c5ID = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "c5_3d");
-			logger << "radius " << c5ID.size() << std::endl;
-
-			std::set<hbm::Id> c6ID;
-			c6ID = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "c6_3d");
-			logger << "radius " << c6ID.size() << std::endl;
-
-			std::set<hbm::Id> c7ID;
-			c7ID = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "c7_3d");
-			logger << "radius " << c7ID.size() << std::endl;
-
-			std::set<hbm::Id> t1ID;
-			t1ID = contHbm.getGenericMetadataNodeids(fem1, meta_ent, "t1_3d");
-			logger << "radius " << t1ID.size() << std::endl;
-
-			vector<NodePtr> neck_flesh;
-
-			vector<NodePtr> oct;
+			vector<NodePtr> skull;
 			vector<NodePtr> c1;
 			vector<NodePtr> c2;
 			vector<NodePtr> c3;
@@ -11620,57 +11588,87 @@ namespace piper {
 			vector<NodePtr> c6;
 			vector<NodePtr> c7;
 			vector<NodePtr> t1;
-			vector<NodePtr> head;
+
+			for (auto it = skullID.begin(); it != skullID.end(); it++){
+				skull.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(skull));
+			all_nodes->push_back(skull);
+
+			// we load all the vertebrae
 			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
 			{
 				c1.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c1));
 			all_nodes->push_back(c1);
+
 			for (auto it = c2ID.begin(); it != c2ID.end(); it++)
 			{
 				c2.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c2));
 			all_nodes->push_back(c2);
+
 			for (auto it = c3ID.begin(); it != c3ID.end(); it++)
 			{
 				c3.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c3));
 			all_nodes->push_back(c3);
+
 			for (auto it = c4ID.begin(); it != c4ID.end(); it++)
 			{
 				c4.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c4));
 			all_nodes->push_back(c4);
+
 			for (auto it = c5ID.begin(); it != c5ID.end(); it++)
 			{
 				c5.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c5));
 			all_nodes->push_back(c5);
+
 			for (auto it = c6ID.begin(); it != c6ID.end(); it++)
 			{
 				c6.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c6));
 			all_nodes->push_back(c6);
+
 			for (auto it = c7ID.begin(); it != c7ID.end(); it++)
 			{
 				c7.push_back(fem1.get<Node>(*it));
 			}
 			cstore->push_back(cent(c7));
 			all_nodes->push_back(c7);
+
 			for (auto it = t1ID.begin(); it != t1ID.end(); it++)
 			{
 				t1.push_back(fem1.get<Node>(*it));
 			}
-
 			cstore->push_back(cent(t1));
 			all_nodes->push_back(t1);
-			vector<double> fracAngle;
+
+			/// storing all nodeids of vertebrae and skull in 
+			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
+			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
+			c1ID.insert(c1ID.end(), c4ID.begin(), c4ID.end());
+			c1ID.insert(c1ID.end(), c5ID.begin(), c5ID.end());
+			c1ID.insert(c1ID.end(), c6ID.begin(), c6ID.end());
+			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
+			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
+			c1ID.insert(c1ID.end(), skullID.begin(), skullID.end());
+
+			for (size_t i = 0; i < c1ID.size(); i++){
+				all_bones_initial.push_back(*fem1.get<Node>(c1ID.at(i)));
+			}
+
+
+
+/*			vector<double> fracAngle;
 			fracAngle.push_back(1);
 			fracAngle.push_back(3.2 / 4);
 			fracAngle.push_back(0.5);
@@ -11678,6 +11676,16 @@ namespace piper {
 			fracAngle.push_back(0.8);
 			fracAngle.push_back(1.1);
 			fracAngle.push_back(1);
+*/
+			vector<double> fracAngle;
+			fracAngle.push_back(8);
+			fracAngle.push_back(1);
+			fracAngle.push_back(10);
+			fracAngle.push_back(11);
+			fracAngle.push_back(11);
+			fracAngle.push_back(7);
+			fracAngle.push_back(6);
+			fracAngle.push_back(4);
 
 
             for (size_t i = 0; i < cstore->size(); i++)
@@ -11694,7 +11702,25 @@ namespace piper {
 			double rel_rotation = angle / disfrac;
 
 
-			for (int i = cstore->size() - 1; i>0; i--)
+
+			for (size_t i = 1; i <= fracAngle.size(); i++)
+			{
+				for (size_t j = 0; j <= i - 1; j++)
+				{
+					for (size_t k = 0; k<all_nodes->at(j).size(); k++)
+					{
+						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i - 1], vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(0, 0, 2))); // comment here
+
+					}
+				}
+			}
+
+			for (size_t i = 0; i < c1ID.size(); i++){
+				all_bones_final.push_back(*fem1.get<Node>(c1ID.at(i)));
+			}
+
+
+/*			for (int i = cstore->size() - 1; i>0; i--)
 			{
                 for (int j = i - 1; j >= 0; j--)
 				{
@@ -11705,7 +11731,7 @@ namespace piper {
 					}
 				}
 			}
-
+*/
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 
 		}

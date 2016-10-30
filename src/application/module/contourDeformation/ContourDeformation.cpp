@@ -2462,7 +2462,7 @@ namespace piper {
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
-						main_repo.NeckLateralRotation(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+//						main_repo.NeckLateralRotation(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
 					}
 					break;
 				}
