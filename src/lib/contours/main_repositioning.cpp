@@ -12069,7 +12069,7 @@ namespace piper {
 
 
 			//setting the y coordinate as zero
-			for (int i = 0; i < cstore->size(); i++)
+			for (size_t i = 0; i < cstore->size(); i++)
 			{
 				double y = -10;
 				cstore->at(i)->setCoord(cstore->at(i)->getCoordX(), y, cstore->at(i)->getCoordZ());
@@ -12078,7 +12078,7 @@ namespace piper {
 			// disfrac was just used for testing purposes
 			double disfrac = 0;
 
-            for (int i = 0; i<fracangle.size(); i++)
+            for (size_t i = 0; i<fracangle.size(); i++)
 			{
 				disfrac += fracangle.at(i);
 			}
@@ -12089,12 +12089,11 @@ namespace piper {
 			// rotation of bones
 
 
-			
-			for (int i = fracangle.size(); i>0; i--)
+			for (size_t i = 1; i <= fracangle.size(); i++)
 			{
-				for (int j = i-1; j >= 0; j--)
+				for (size_t j = 0; j <= i-1; j++)
 				{
-                    for (int k = 0; k<all_nodes->at(j).size(); k++)
+                    for (size_t k = 0; k<all_nodes->at(j).size(); k++)
 					{
 						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracangle[i - 1], vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0))); // comment here
 
