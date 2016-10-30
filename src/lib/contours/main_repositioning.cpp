@@ -11564,8 +11564,6 @@ namespace piper {
 
 		void MainRepositioning::CervicalVertebraeTwist(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
 			
-			std::ofstream logger("size_of_vertebrae_cervical.txt");
-
 			std::vector<Node> all_bones_initial;
 			std::vector<Node> all_bones_final;
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
@@ -11718,21 +11716,6 @@ namespace piper {
 			for (size_t i = 0; i < c1ID.size(); i++){
 				all_bones_final.push_back(*fem1.get<Node>(c1ID.at(i)));
 			}
-
-
-/*			for (int i = cstore->size() - 1; i>0; i--)
-			{
-                for (int j = i - 1; j >= 0; j--)
-				{
-                    for (int k = 0; k<all_nodes->at(j).size(); k++)
-					{
-						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i], vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(2, 0, 0))); // comment here
-						
-					}
-				}
-			}
-*/
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 
 		}
 
