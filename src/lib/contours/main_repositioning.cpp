@@ -11716,87 +11716,56 @@ namespace piper {
 				all_bones_final.push_back(*fem1.get<Node>(c1ID.at(i)));
 			}
 
-			std::ofstream test("testingalpha.txt");
-			std::ofstream test1("testingalpha1.txt");
-			std::ofstream test2("test223.txt");
 			std::vector<hbm::Contour*> head;
-			//meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			for (int i = 0; i<head.size(); i++)
 			{
-				test1 << i << "  size:" << head.at(i)->contour_points.size();
 				vector<NodePtr> cur_contour = head.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					head.at(i)->initial_contour_points.push_back(**it);
 				}
 
-				for (int i = 0; i < head.size(); i++){
-					for (int j = 0; j < head.at(i)->contour_points.size(); j++){
-						test << head.at(i)->contour_points.at(j)->getCoordX() << "  " << head.at(i)->contour_points.at(j)->getCoordY() << "  " << head.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
-					}
-				}
 				Node a = head.at(i)->centroid_calculation();
 				std::vector<double> abcd;
 				abcd = repo.getAbcdOfContourPlane(*head.at(i));
-				test << i << "size of points: " << cur_contour.size() << std::endl;
-				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-				test1 << i << "A:" << abcd.at(0) << "  B:" << abcd.at(1) << "  C:" << abcd.at(2) << "  D:" << abcd.at(3) << std::endl;
 				abcd.at(0) = abcd.at(0) / abcd.at(3);
 				abcd.at(1) = abcd.at(1) / abcd.at(3);
 				abcd.at(2) = abcd.at(2) / abcd.at(3);
-				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(a), vectors(a).operator+(vectors(abcd.at(0), abcd.at(1), abcd.at(2))));
+
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					//head_arr.push_back(**it);
 					head.at(i)->final_contour_points.push_back(**it);
 				}
 			}
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 
 			std::vector<hbm::Contour*> neck;
 			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			test1 << "neck size: " << neck.size();
-			test1 << "head size: " << head.size();
-			test1 << std::endl << "no of cont points in neck 8th contour: " << neck.at(7)->contour_points.size() << std::endl;
 			for (int i = 0; i<neck.size() - 1; i++)
 			{
-				test1 << "entered";
-				test1 << i << "  size:" << head.at(i)->contour_points.size();
 				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					neck.at(i)->initial_contour_points.push_back(**it);
 				}
-				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+
 				Node a = neck.at(i)->centroid_calculation();
 				std::vector<double> abcd;
-				test << i << "size of points: " << cur_contour.size() << std::endl;
 				abcd = repo.getAbcdOfContourPlane(*neck.at(i));
-				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-				test1 << i << "A:" << abcd.at(0) << "  B:" << abcd.at(1) << "  C:" << abcd.at(2) << "  D:" << abcd.at(3) << std::endl;
 				abcd.at(0) = abcd.at(0) / abcd.at(3);
 				abcd.at(1) = abcd.at(1) / abcd.at(3);
 				abcd.at(2) = abcd.at(2) / abcd.at(3);
-				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(a), vectors(a).operator+(vectors(abcd.at(0), abcd.at(1), abcd.at(2))));
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					//head_arr.push_back(**it);
 					neck.at(i)->final_contour_points.push_back(**it);
 				}
 			}
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			head.insert(head.end(), neck.begin(), neck.end());
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 
-
-
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, head, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, head, all_bones_final);
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-
+			repo.write_delaunay_input_file_contourCL("Neck_twist_contour.k", true, false, head, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Neck_twist_contour_final_run.k", true, true, head, all_bones_final);
 
 		}
 
