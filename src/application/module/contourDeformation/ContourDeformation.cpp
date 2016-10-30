@@ -3521,13 +3521,8 @@ namespace piper {
 								pCritical() << "Missing skin_neck_2d entity";
 							}
 							else{
-								VId fleshheadneck;
-								m_meta.entity("Flesh_Head_Neck").getEntityNodesIds(fem, fleshheadneck);
-								std::ofstream flesh("realflesh.txt");
-								for (size_t i = 0; i < fleshheadneck.size(); i++){
-									flesh << fleshheadneck.at(i) << std::endl;
-								}
-//								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+
+								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
 //								main_repo.DelaunayNeckFlexionExtension(fem1, m_meta, MAPPING_REPOSITIONING);
 								//					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
 								pInfo() << " Flexion Finished ";

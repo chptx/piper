@@ -2067,18 +2067,26 @@ namespace piper {
 			std::ofstream leftnodes("leftnodes.txt");
 			VId::iterator it;
 			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
-				Id x = *it;
 				for (int i = 0; i < c1ID.size(); i++){
-					if (x == c1ID.at(i)){
-						NodePtr a2(new Node);
-						a2 = fem.get<Node>(x);
-						bones << std::endl << std::setw(8) << a2->getId() << std::setw(16) << a2->getCoordX() << std::setw(16) << a2->getCoordY() << std::setw(16) << a2->getCoordZ();
-						leftnodes << x << "  " << a2->getCoordX() << "  " << a2->getCoordY() << "  " << a2->getCoordZ() << std::endl;
-						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), x));
+					if (*it == c1ID.at(i)){
+						bones << std::endl << std::setw(8) << *it << std::setw(16) << fem.get<Node>(*it)->getCoordX() << std::setw(16) << fem.get<Node>(*it)->getCoordY() << std::setw(16) << fem.get<Node>(*it)->getCoordZ();
+						leftnodes << *it << "  " << fem.get<Node>(*it)->getCoordX() << "  " << fem.get<Node>(*it)->getCoordY() << "  " << fem.get<Node>(*it)->getCoordZ() << std::endl;
+						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
 					}
 				}
 			}
 			bones << "*END" << std::endl;
+
+			std::ofstream c3leftnodes("c3leftnodes.txt");
+			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
+				for (int i = 0; i < c3ID.size(); i++){
+					if (*it == c3ID.at(i)){
+						c3leftnodes << std::endl << std::setw(8) << *it << std::setw(16) << fem.get<Node>(*it)->getCoordX() << std::setw(16) << fem.get<Node>(*it)->getCoordY() << std::setw(16) << fem.get<Node>(*it)->getCoordZ();
+//						leftnodes << *it << "  " << fem.get<Node>(*it)->getCoordX() << "  " << fem.get<Node>(*it)->getCoordY() << "  " << fem.get<Node>(*it)->getCoordZ() << std::endl;
+						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
+					}
+				}
+			}
 
 
 			leftnodes << "neck flesh final size: " << fleshheadneck.size() << std::endl;
@@ -2086,17 +2094,19 @@ namespace piper {
 			std::ofstream testneck2("testneck2.k");
 			testneck2 << "*NODE";
 			for (VId::iterator it = fleshheadneck.begin(); it != fleshheadneck.end(); ++it) {
-				NodePtr a3(new Node);
-				a3 = fem.get<Node>(*it);
-				testneck2 << std::endl << std::setw(8) << a3->getId() << std::setw(16) << a3->getCoordX() << std::setw(16) << a3->getCoordY() << std::setw(16) << a3->getCoordZ();
+				testneck2 << std::endl << std::setw(8) << *it << std::setw(16) << fem.get<Node>(*it)->getCoordX() << std::setw(16) << fem.get<Node>(*it)->getCoordY() << std::setw(16) << fem.get<Node>(*it)->getCoordZ();
 			}
 			testneck2 << std::endl << "*END";
 
+			std::ofstream mappingnodes("mappingnodes.k");
+			mappingnodes << "*NODE";
 			std::vector<NodePtr> fleshnodesvec;
 			for (auto it = fleshheadneck.begin(); it != fleshheadneck.end(); it++)
 			{
 				fleshnodesvec.push_back(fem.get<Node>(*it));
+				mappingnodes << std::endl << std::setw(8) << *it << std::setw(16) << fem.get<Node>(*it)->getCoordX() << std::setw(16) << fem.get<Node>(*it)->getCoordY() << std::setw(16) << fem.get<Node>(*it)->getCoordZ();
 			}
+			mappingnodes << std::endl << "*END";
 			std::vector<point> vec_point;
 			if (del_map == true){
 				vec_point = dmp.call_delaunay("Neck_Flexion_Extension.node", "Neck_Flexion_Extension_final_run.node", fleshnodesvec);  	/*!< Do the preprocessing and generate three files usnig tetGen */
@@ -2105,6 +2115,15 @@ namespace piper {
 			else{
 				vec_point = dmp.call_delaunay_2("Neck_Flexion_Extension.node", "Neck_Flexion_Extension_final_run.node", fleshnodesvec);    	/*!< Do not do the preprocessing */
 
+			}
+
+			for (int i = 0; i < vec_point.size(); i++){
+				NodePtr p(new Node);
+				p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
 			}
 		}
 
@@ -11786,7 +11805,7 @@ namespace piper {
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID;
 			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
 			meta_ent.entity("Axis").getEntityNodesIds(fem,	c2ID);
-			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
+//			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
 			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
 			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
 			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
