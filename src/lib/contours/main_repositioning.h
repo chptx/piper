@@ -95,7 +95,6 @@ namespace piper {
 
 			void Delaunay_Right_Leg_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
-			void Delaunay_Right_Foot_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
 
 			/**
@@ -210,7 +209,6 @@ namespace piper {
 		
 			void rightFootRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
-			void rightFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 			void leftFootTwistContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
@@ -291,6 +289,9 @@ namespace piper {
 
 			void leftFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
+			void rightFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string tmpPath);
+
+
 			/**********************Delaunnay****************************/
 
 			void Delaunay_Left_Leg_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent,
@@ -300,6 +301,7 @@ namespace piper {
 
 			void Delaunay_Left_Foot_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
+			void Delaunay_Right_Foot_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
 		};
 

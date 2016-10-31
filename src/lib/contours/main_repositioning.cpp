@@ -12802,7 +12802,7 @@ namespace piper {
 			tibia.close();
 		}
 
-		void MainRepositioning::Delaunay_Right_Foot_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map){
+		void MainRepositioning::Delaunay_Right_Foot_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
 
 			/*******************************************Flesh Nodes*************************************************************************/
@@ -12830,13 +12830,15 @@ namespace piper {
 			std::vector<point> vec_point;
 			vec_point.clear();
 
+			std::string tetgen_in_path = tmpPath + "/Right_foot_contour.node";
+			std::string tetgen_out_path = tmpPath + "/Right_foot_contour_final_run.node";
 
 
 			if (del_map == true){
-				vec_point = dmp.call_delaunay("Right_foot_contour.node", "Right_foot_contour_final_run.node", Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);
 			}
 			else{
-				vec_point = dmp.call_delaunay_2("Right_foot_contour.node", "Right_foot_contour_final_run.node", Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);
 			}
 			std::cout << "d" << std::endl;
 
@@ -23107,7 +23109,7 @@ namespace piper {
 		}
 
 
-		void MainRepositioning::rightFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent) {
+		void MainRepositioning::rightFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath) {
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			Id id;
@@ -23404,8 +23406,8 @@ namespace piper {
 			
 
 
-			repo.write_delaunay_input_file_contourCL("Right_foot_contour.k", true, false, ankle, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Right_foot_contour_final_run.k", true, true, ankle, all_bones_final);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Right_foot_contour.k", true, false, ankle, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Right_foot_contour_final_run.k", true, true, ankle, all_bones_final);
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();
