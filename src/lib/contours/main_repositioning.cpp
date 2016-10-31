@@ -11909,8 +11909,6 @@ namespace piper {
 			/********************************ContourCL Movement***********************/
 
 
-			std::ofstream test("testingalpha.txt");
-
 			std::vector<hbm::Contour*> head;
 			//meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
@@ -11919,12 +11917,6 @@ namespace piper {
 				vector<NodePtr> cur_contour = head.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					head.at(i)->initial_contour_points.push_back(**it);
-				}
-
-				for (size_t i = 0; i < head.size(); i++){
-					for (size_t j = 0; j < head.at(i)->contour_points.size(); j++){
-						test << head.at(i)->contour_points.at(j)->getCoordX() << "  " << head.at(i)->contour_points.at(j)->getCoordY() << "  " << head.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
-					}
 				}
 
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(2, 0, 0)));
@@ -11958,8 +11950,8 @@ namespace piper {
 			head.insert(head.end(), neck.begin(), neck.end());
 
 
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, head, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, head, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Neck_lateral_contour.k", true, false, head, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Neck_lateral_contour_final_run.k", true, true, head, all_bones_final);
 
 
 		}
