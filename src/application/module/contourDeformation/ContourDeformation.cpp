@@ -1736,9 +1736,9 @@ namespace piper {
 						{
 							pCritical() << "Missing lowerleg_proximal landmark";
 						}
-						else if (!m_meta.hasEntity("Left_full_leg"))
+						else if (!m_meta.hasGenericmetadata("Left_full_leg"))
 						{
-							pCritical() << "Missing Left_full_leg entity";
+							pCritical() << "Missing Left_full_leg genericmetadata";
 						}
 						else
 						{
@@ -1773,9 +1773,6 @@ namespace piper {
                                                                               m_meta,tmpPath);
 						}
 						
-
-
-					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 					break;
 					
 				}
@@ -2846,7 +2843,7 @@ namespace piper {
 							switch (reposSide){
 
                                 case 0:{
-									if (m_meta.hasEntity("Left_full_leg")){
+									if (m_meta.hasGenericmetadata("Left_full_leg")){
 										pInfo() << "Perform Delaunnay : Flexion of left Knee";
 										pInfo() << "BOOL " << MAPPING_REPOSITIONING;
 

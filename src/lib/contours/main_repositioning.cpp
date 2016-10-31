@@ -1824,18 +1824,14 @@ namespace piper {
 
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
-			Entity const& entity2 = meta_ent.entity("Left_full_leg");    // Flesh Nodes
-			std::map<Id, ModCoord> modify_cord;
-
-			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
-			Left_dev_lower_leg_ids = repo.getnodesfromentity(entity2, sidnodes_Left_dev_lower_leg, fem);
+			VId left_leg;
+			meta_ent.genericmetadata("Left_full_leg").getGMNodesIds(fem, left_leg);    // Flesh Nodes
 
 			/*!< Backup Coordinates */
-			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
+			for (auto it = left_leg.begin(); it != left_leg.end(); it++)
 			{
 				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
 			}
-			meta_ent.setids = Left_dev_lower_leg_ids;
 			
 			/*******************************************Flesh Nodes*************************************************************************/
 
@@ -1885,7 +1881,6 @@ namespace piper {
 //			*sidnodes = Left_dev_lower_leg_ids;
 			Left_dev_lower_leg_ini.clear();
 			Left_dev_lower_leg_ids.clear();
-			sidnodes_Left_dev_lower_leg.clear();
 			vec_point.clear();
 			tibia.close();
 		}
