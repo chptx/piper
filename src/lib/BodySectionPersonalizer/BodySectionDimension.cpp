@@ -469,13 +469,11 @@ namespace piper {
     }
 
 
-    void BodySection::checkmetadata(piper::hbm::HumanBodyModel* model) const {
+    void BodySection::checkmetadata(piper::hbm::HumanBodyModel* model) {
         // landmarks
-        std::vector<std::string> listlandmarks;
-        listlandmarks.insert(listlandmarks.end(), m_dist_axis.begin(), m_dist_axis.end());
-        listlandmarks.insert(listlandmarks.end(), m_prox_axis.begin(), m_prox_axis.end());
-        // for each landmarks check if it is defined (or a as a synonym) in current model
-        for (auto const& landmark : listlandmarks) {
+        std::vector<std::string> m_dist_axis_old = m_dist_axis;
+        m_dist_axis.clear();
+        for (auto const& landmark : m_dist_axis_old) {
             std::vector<std::string> syn;
             if (anatomydb::isLandmark(landmark))
                 syn = anatomydb::getSynonymList(landmark);
@@ -483,6 +481,27 @@ namespace piper {
                 syn.push_back(landmark);
             for (auto const& cur : syn) {
                 if (model->metadata().hasLandmark(cur)) {
+                    m_dist_axis.push_back(cur);
+                    break;
+                }
+                std::stringstream str;
+                str << "[FAILED] Definition of Body section: " << std::endl;
+                str << "For Body section " << m_name << ": Landmark " << cur << " or synonym is not defined." << endl;
+                throw std::runtime_error(str.str().c_str());
+                return;
+            }
+        }
+        std::vector<std::string> m_prox_axis_old = m_prox_axis;
+        m_prox_axis.clear();
+        for (auto const& landmark : m_dist_axis_old) {
+            std::vector<std::string> syn;
+            if (anatomydb::isLandmark(landmark))
+                syn = anatomydb::getSynonymList(landmark);
+            else
+                syn.push_back(landmark);
+            for (auto const& cur : syn) {
+                if (model->metadata().hasLandmark(cur)) {
+                    m_prox_axis.push_back(cur);
                     break;
                 }
                 std::stringstream str;

@@ -166,12 +166,24 @@ ModuleLayout
                 toolWindow: pickingWindow
                 shortcutChar: "P"
             }
+            ModuleToolWindowButton
+            {
+                id: blankButton
+                text:"\&Blank elements"
+                toolWindow: blankingWindow
+                shortcutChar: "B"
+            }
             ModuleToolWindowButton 
             {
                 id: qualButton
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
+            }
+            DispSettingsGroupBox
+            {
+                anchors.bottom: parent.bottom
+                Layout.fillWidth : true
             }
         }
     }
@@ -348,6 +360,10 @@ ModuleLayout
     PickersOptionWindow
     {
         id: pickingWindow
+    }
+    BlankingOptionWindow
+    {
+        id: blankingWindow
     }
     MesquiteOptionWindow
     {

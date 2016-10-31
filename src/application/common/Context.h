@@ -52,7 +52,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY historyListChanged)
-    Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelUpdated)
+    Q_PROPERTY(QString currentModel READ currentModel NOTIFY historyListChanged)
     Q_PROPERTY(unsigned int memoryUsage READ memoryUsage NOTIFY memoryUsageChanged)
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
@@ -70,9 +70,11 @@ public:
     /// To wrap your method call in the required std::function<void()>, use std::bind(pointer to your method, pointer to the owner of the method, arg1, arg2,...)</param>
     /// <param name="modelChanged">If set to <c>true</c>, modelChanged signal will be emitted after the operation finishes.</param>
     /// <param name="modelUpdated">If set to <c>true</c>, modelUpdated signal will be emitted after the operation finishes.</param>
+    /// <param name="metadataUpdated">If set to <c>true</c>, metadataUpdated signal will be emitted after the operation finishes.</param>
     /// <param name="target">If set to <c>true</c>, targetChanged signal will be emitted after the operation finishes.</param>
     /// <param name="environment">If set to <c>true</c>, envChanged signal will be emitted after the operation finishes.</param>
-    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool target, bool environment);
+    /// \todo use a flag style parameter instead of a list of bools, it would make the code more readable
+    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataUpdated, bool target, bool environment);
 
 	bool isBusy() const;
     QUrl const& projectFile() const { return m_projectFile; }
@@ -115,6 +117,25 @@ public:
     Q_INVOKABLE void renameCurrentModel(QString const& proposal);
     // updates the VTK representation of the current project's FE model
     Q_INVOKABLE void updateModelVTKRepresentation();
+
+    /// <summary>
+    /// Invokes the method "BlankSelectedElements" of the context's VtkDisplay as an asynchronous operation (removes all selected elements from the scene).
+    /// </summary>
+    Q_INVOKABLE void BlankSelectedElements();
+
+    /// <summary>
+    /// Invokes the method "Unblank" of the context's VtkDisplay as an asynchronous operation (restores actors to their unblanked state)
+    /// </summary>
+    /// <param name="UnblankAll">If set to <c>true</c>, restores the very original state of the actor.
+    /// If set to <c>false</c>, restores only to the state before the last blank.</param>
+    Q_INVOKABLE void Unblank(bool unblankAll);
+
+
+    /// <summary>
+    /// Invokes the method "SetRenderNormals" of the context's VtkDisplay as an asynchronous operation (renders normals of all actors)
+    /// </summary>
+    /// <param name="show">If set to <c>true</c>, normals will be rendered, otherwise thew will be hidden.</param>
+    Q_INVOKABLE void ShowNormals(bool show);
 
     /// <summary>
     /// Loads data from the current hbm into the context's VtkDisplay.
@@ -193,6 +214,11 @@ signals:
      * \sa Context::setOperationSignals
      */
     void modelUpdated();
+    /** This signal is emitted when the metadata change, with no impact on model (ipycally textual metadata)
+    * \sa Context::modelChanged()
+    * \sa Context::setOperationSignals
+    */
+    void metadataUpdated();
     void targetChanged();
     void envChanged();
     /** This signal is emitted when an operation is finished

@@ -7,7 +7,6 @@
 #include <QQmlContext>
 
 #include <vtkIdTypeArray.h>
-#include <vtkPointSet.h>
 
 #include <vtkSphereSource.h>
 #include <vtkAppendPolyData.h>
@@ -19,11 +18,10 @@
 #include <vtkProperty.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkBitArray.h>
-
+#include <vtkMergePoints.h>
 #include <vtkGlyph3DMapper.h>
 
 #include <vtkCell.h>
-#include <vtkCamera.h>
 #include <vtkRenderer.h>
 
 #include <vtkDataSetSurfaceFilter.h>
@@ -64,7 +62,8 @@ namespace piper {
     void VtkDisplay::setupScene()
 	{
         initialize(); // just in case someone forgets to call initialize themselves
-
+        if (renderNormals)
+            ActivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
         rw->hasTransparentObjects = false;
         boost::container::list<vtkSmartPointer<VtkDisplayActor>> highlightersToRemove;
         boost::container::list<vtkSmartPointer<VtkDisplayActor>> defaultRendererActors;
@@ -87,6 +86,8 @@ namespace piper {
                     highlightersToRemove.push_back(it->second->GetPointHighlights());
                 if (it->second->GetSelectedPointHighlights() && (it->second->GetSelectedPointHighlights()->GetDisplayMode() & currentDisplayMode) != 0)
                     highlightersToRemove.push_back(it->second->GetSelectedPointHighlights());
+                if (it->second->GetNormalHighlights() && (it->second->GetNormalHighlights()->GetDisplayMode() & currentDisplayMode) != 0)
+                    highlightersToRemove.push_back(it->second->GetNormalHighlights());
             }
 		}
         // remove the highlighters of the unused actors before sending the lists to render window
@@ -151,10 +152,125 @@ namespace piper {
             rw->Render();
     }
 
-    void VtkDisplay::RemoveActor(std::string const& name)
+    void VtkDisplay::ResetCamera()
     {
-        if (actors.find(name) != actors.end()) // if there is such object
+        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        {
+            rw->GetDefaultRenderer()->ResetCamera();
+            rw->Render();
+        }
+    }
+
+    void VtkDisplay::SetUseParallelProjection(const QVariant &value)
+    {
+        this->useParallelProjection = value.toBool();
+        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        {
+            rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection);
+            rw->Render();
+        }
+        emit useParallelProjectionChanged();
+    }
+        
+    void VtkDisplay::SetRenderEdges(const QVariant &value)
+    {
+        renderEdges = value.toBool();
+        for (auto actor : actors)
+            actor.second->GetProperty()->SetEdgeVisibility(renderEdges);
+        Render();
+        emit renderEdgesChanged();
+    }
+
+    void VtkDisplay::SetRenderNormals(const QVariant &value)
+    {
+        renderNormals = value.toBool();
+
+        if (renderNormals)
+        {
+            if (rw->GetContextSupportsOpenGL32())
+            {
+                // AddActor would break the iteration through it, so put all actors to a list and then add them all at once
+                boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> toAdd;
+                for (auto actor : actors)
+                {
+                    if (((unsigned int)(DISPLAY_MODE::FULL_MESH) & actor.second->GetDisplayMode()) != 0
+                        || ((unsigned int)(DISPLAY_MODE::ENTITIES) & actor.second->GetDisplayMode()) != 0)
+                    {
+                        renderActorsNormal(actor.second);
+                        toAdd[actor.second->GetNormalHighlights()->GetName()] = actor.second->GetNormalHighlights();
+                    }
+                }
+                for (auto actor : toAdd)
+                    AddActor(actor.second, actor.first, actor.second->GetIsPersistent(), DISPLAY_MODE::HIGHLIGHTERS, false, false);
+            }
+            else
+                renderNormals = false;
+        }
+        else
+        {
+            for (auto actor : actors)
+            {
+                if (actor.second->GetNormalHighlights())
+                    RemoveActor(actor.second->GetNormalHighlights()->GetName());
+            }
+        }
+        Refresh();
+        emit renderNormalsChanged();
+    }
+
+    void VtkDisplay::renderActorsNormal(vtkSmartPointer<VtkDisplayActor> actor)
+    {
+        actor->GetMapper()->Update();
+        vtkSmartPointer<vtkPolyData> renderData = vtkPolyData::SafeDownCast(actor->GetMapper()->GetInput());
+        vtkDataArray *active = renderData->GetCellData()->GetScalars();
+        vtkSmartPointer<vtkGlyph3DMapper> mapper = this->highlights.CellNormals(renderData);
+        if (active == NULL)
+            actor->GetMapper()->SetScalarVisibility(0); // do not color based on the normals
+        else // if some scalars were active before creating the normals, set it back as active
+            renderData->GetCellData()->SetActiveScalars(active->GetName());
+
+        vtkSmartPointer<VtkDisplayActor> normalActor = vtkSmartPointer<VtkDisplayActor>::New();
+        normalActor->SetMapper(mapper);
+        normalActor->SetName(actor->GetName() + "_normals");
+        mapper->ScalarVisibilityOff();
+        actor->SetNormalHighlights(normalActor);
+        normalActor->SetVisibility(actor->GetVisibility());
+    }
+
+    bool VtkDisplay::GetUseParallelProjection()
+    {
+        return this->useParallelProjection;
+    }
+
+    bool VtkDisplay::GetRenderEdges()
+    {
+        return this->renderEdges;
+    }
+
+    bool VtkDisplay::GetRenderNormals()
+    {
+        return this->renderNormals;
+    }
+
+    void VtkDisplay::RemoveActor(std::string const& name, bool removeDependentActors)
+    {
+        auto itActor = actors.find(name);
+        if (itActor != actors.end()) // if there is such object
+        {
+            vtkSmartPointer<VtkDisplayActor> toRemove = itActor->second;
+            // first remove dependent actors
+            if (removeDependentActors)
+            {
+                if (toRemove->GetPointHighlights() != NULL)
+                    RemoveActor(toRemove->GetPointHighlights()->GetName());
+                if (toRemove->GetSelectedPointHighlights() != NULL)
+                    RemoveActor(toRemove->GetSelectedPointHighlights()->GetName());
+                if (toRemove->GetNormalHighlights() != NULL)
+                    RemoveActor(toRemove->GetNormalHighlights()->GetName());
+            }
+            // then finally the actor itself
             actors.erase(actors.find(name));
+        }
         else if (actors.find(name + axisPartsNameSuffix[0]) != actors.end()) // if there is an axes with this name
         {
             vtkSmartPointer<VtkDisplayActor> axesActor = actors[name + axisPartsNameSuffix[0]];
@@ -254,6 +370,8 @@ namespace piper {
                 actorIt->second->GetPointHighlights()->SetVisibility(visible);
             if (actorIt->second->GetSelectedPointHighlights())
                 actorIt->second->GetSelectedPointHighlights()->SetVisibility(visible);
+            if (actorIt->second->GetNormalHighlights())
+                actorIt->second->GetNormalHighlights()->SetVisibility(visible);
             rw->scenePickerUpToDate = false;
         }
     }
@@ -325,7 +443,8 @@ namespace piper {
             rw->blockScenePicker = false;
             break;
         case SELECTION_TARGET::CREATE_POINTS:
-            rw->blockScenePicker = true;
+            rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
+            rw->blockScenePicker = false;
             break;
         case SELECTION_TARGET::NONE:
         default:
@@ -368,6 +487,20 @@ namespace piper {
 			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
             vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
 
+            // Qt and VTK use different Y-axis coordinates - make the tranformation
+            vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
+            scale->Scale(1, -1, 1);
+
+            // if some camera was already used before, use it's settings to maintain the position and lookat even when switching modules
+            if (activeCamera != NULL)
+                renderer->SetActiveCamera(activeCamera);
+            else
+            {
+                renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
+                renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
+                activeCamera = renderer->GetActiveCamera();
+            }
+
             rw->SetDefaultRenderer(renderer);
             rw->SetPickingRenderer(pickingRenderer);
 
@@ -383,12 +516,8 @@ namespace piper {
 			iren->SetInteractorStyle(style);
             rw->SetInteractor(iren);
 
-            // Qt and VTK use different Y-axis coordinates - make the tranformation
-            vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
-            scale->Scale(1, -1, 1);
-            renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
-            renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
 			isInitialized = true;
+            emit useParallelProjectionChanged();
 		}
 	}
 
@@ -399,7 +528,6 @@ namespace piper {
         // invalidate initialization
         rw = nullptr;
         isInitialized = false;
-        resetCamera = true;
         initialize();
     }
     
@@ -505,12 +633,21 @@ namespace piper {
             actor->SetOriginalDataSet(vtkPointSet::SafeDownCast(actor->GetMapper()->GetInput()));
         actor->SetPickable(isPickable);
         actor->SetIsPersistent(persistent);
+        actor->GetProperty()->SetEdgeVisibility(renderEdges);
         // register the actor
         actors[name] = actor;
-
         this->resetCamera = resetCamera;
         if (rw && isPickable) // new item in the scene, re-render scene-picker, but only if it is not a non-pickable item
             rw->scenePickerUpToDate = false;
+        // if normals are currently being rendered, create the normal actor for this actor
+        if (renderNormals && (
+            ((unsigned int)(DISPLAY_MODE::FULL_MESH) & actor->GetDisplayMode()) != 0
+            || ((unsigned int)(DISPLAY_MODE::ENTITIES) & actor->GetDisplayMode()) != 0))
+        {
+            actor->GetMapper()->Update();
+            renderActorsNormal(actor);
+            AddActor(actor->GetNormalHighlights(), actor->GetNormalHighlights()->GetName(), persistent, DISPLAY_MODE::HIGHLIGHTERS, false, resetCamera);
+        }
     }
 
     void VtkDisplay::AddAxesActor(vtkSmartPointer<vtkAxesActor> actor, std::string name, bool persistent, bool resetCamera)
@@ -609,13 +746,6 @@ namespace piper {
             rw->hasTransparentObjects = true;
     }
 
-	/// <summary>
-	/// Set the width of a line,contour,frames 
-	/// Note that the default VTK width is 1.0
-	/// </summary>
-	/// <param name="name">The name of the actor. If not found in this VtkDisplay, nothing will happen.</param>
-	/// <param name="width"> Width in float,expressed in screen units. The default is 1.0
-	/// </param>
 	void VtkDisplay::SetObjectWidth(std::string name, float width)
 	{
 		if (actors.find(name) != actors.end()) // if there is such object
@@ -623,6 +753,7 @@ namespace piper {
 			actors[name]->GetProperty()->SetLineWidth(width);
 		}
 	}
+
 
     void VtkDisplay::SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append, bool forceSelect)
     {
@@ -848,6 +979,7 @@ namespace piper {
     void VtkDisplay::SelectByBox(double boxOrigin[3], double boxAxes[3][3],
         PICK_APPENDING_STYLE append, SELECTION_TARGET target, bool createBoxVisualization)
     {
+        st->Reset();
         st->SetInverseSelection(append == DESELECT_ACTOR);
         st->UseSelectByOrientedBox(boxOrigin, boxAxes);
         st->SetSelectionTargetType(target);
@@ -873,7 +1005,6 @@ namespace piper {
             vtkSmartPointer<VtkDisplayActor>  actor = it->second;
             if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable()) // if it is active and pickable, perform the selection on it
             {
-                
                 if (selectPoints) // if only points are to be selected, we can avoid doing the selection if the points array is shared with some other dataset that has already been processed
                 {
                     bool pointsAlreadyProcessed = false;
@@ -893,6 +1024,31 @@ namespace piper {
                 }
                 st->SetInputData(actor->GetOriginalDataSet());
                 st->Update();
+                // update the information about number of selected cells and points
+                if (selectCells)
+                {
+                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor->GetOriginalDataSet(), false);
+                    int counter = 0;
+                    for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            counter++;
+                    }
+                    actor->AllCellsDeselected();
+                    actor->CellsSelected(counter);
+                }
+                if (selectPoints)
+                {
+                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
+                    int counter = 0;
+                    for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            counter++;
+                    }
+                    actor->AllPointsDeselected();
+                    actor->PointsSelected(counter);
+                }
                 actor->GetOriginalDataSet()->Modified();
                 actor->GetMapper()->Update();
                 if (selectCells)
@@ -932,6 +1088,90 @@ namespace piper {
         }
         highlights.selectedBoxID = -1;
         boxMap->clear();
+    }
+
+    void VtkDisplay::BuildBoxesBySelCells()
+    {
+        vtkSmartPointer<vtkPoints> allSelectedPoints = vtkSmartPointer<vtkPoints>::New();
+        allSelectedPoints->Initialize();
+        vtkSmartPointer<vtkMergePoints> cleaner = vtkSmartPointer<vtkMergePoints>::New();
+        cleaner->SetDivisions(10, 10, 10);
+        cleaner->InitPointInsertion(allSelectedPoints, allSelectedPoints->GetBounds());
+        vtkIdType id;
+        for (auto actor : actors)
+        {
+            if (((actor.second->GetDisplayMode() & currentDisplayMode) != 0) && actor.second->GetVisibility() && actor.second->HasSelectedCells())
+            {
+                vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor.second->GetOriginalDataSet(), false);
+                for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                    {
+                        vtkCell *curCell = actor.second->GetOriginalDataSet()->GetCell(i);
+                        for (vtkIdType j = 0; j < curCell->GetNumberOfPoints(); j++)
+                            cleaner->InsertUniquePoint(actor.second->GetOriginalDataSet()->GetPoint(curCell->GetPointId(j)), id);
+                    }
+                }
+            }
+        }
+
+        // cluster the cell-points
+        boost::container::vector<vtkSmartPointer<vtkPoints>> clusters = vtkSelectionTools::CreateSpatialClusters(cleaner->GetPoints());
+        double size[3];
+        for (vtkSmartPointer<vtkPoints> cluster : clusters)
+        {
+            vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
+            vtkOBBTree::ComputeOBB(cluster, node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
+            // add the highlighter for the box to the scene
+            vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(node);
+            AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+        }
+        Refresh();
+    }
+
+    void VtkDisplay::BuildBoxesBySelPoints()
+    {
+        vtkSmartPointer<vtkPoints> allSelectedPoints = vtkSmartPointer<vtkPoints>::New();
+        allSelectedPoints->Initialize();
+        boost::container::vector<vtkSmartPointer<vtkBitArray>> processedPointScalarArrays; // point arrays can be shared by multiple actors - don't process them twice
+        for (auto actor : actors)
+        {
+            if (((actor.second->GetDisplayMode() & currentDisplayMode) != 0) && actor.second->GetVisibility() && actor.second->HasSelectedPoints()) 
+            {
+                bool pointsNotYetProcessed = true;
+                vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor.second->GetOriginalDataSet(), false);
+                for (auto it = processedPointScalarArrays.begin(); it != processedPointScalarArrays.end(); it++)
+                {
+                    if (sel_prim == *it) // this array has already been processed
+                    {
+                        pointsNotYetProcessed = false;
+                        break;
+                    }
+                }
+                if (pointsNotYetProcessed)
+                {
+                    processedPointScalarArrays.push_back(sel_prim);
+                    for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED) // insert coordinates of the selected point
+                            allSelectedPoints->InsertNextPoint(actor.second->GetOriginalDataSet()->GetPoint(i));
+                    }
+                }
+            }
+        }
+
+        // cluster the points
+        boost::container::vector<vtkSmartPointer<vtkPoints>> clusters = vtkSelectionTools::CreateSpatialClusters(allSelectedPoints);
+        double size[3];
+        for (vtkSmartPointer<vtkPoints> cluster : clusters)
+        {
+            vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
+            vtkOBBTree::ComputeOBB(cluster, node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
+            // add the highlighter for the box to the scene
+            vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(node);
+            AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+        }
+        Refresh();
     }
 
     void VtkDisplay::SetBoxesVisible(bool visualize)
@@ -1222,7 +1462,7 @@ namespace piper {
         actor->AllCellsDeselected();
     }
 
-    void VtkDisplay::SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append)
+    bool VtkDisplay::GetPickedPointOnMesh(int pickPosition[2], double returnCoordinates[3])
     {
         vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
         if (pickedCellID != -1) // is -1 in case of nothing being picked
@@ -1232,11 +1472,23 @@ namespace piper {
             vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
 
             // find the ray intersection with the cell that was hit, then find which of those cells points is closest
-            double ray1World[3];
-            double ray2World[3];
-            st->ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer()->GetActiveCamera()->GetParallelProjection(),
-                rw->GetDefaultRenderer(), ray1World, ray2World);
-            vtkIdType pickedPointID = st->FindClosestCellPointToRay(renderedData, pickedCellID, ray1World, ray2World);
+            double ray1World[3]; double ray2World[3];
+            if (vtkSelectionTools::ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer()->GetActiveCamera()->GetParallelProjection(),
+                rw->GetDefaultRenderer(), ray1World, ray2World))
+                return vtkSelectionTools::ComputeCellRayIntersection(renderedData, pickedCellID, ray1World, ray2World, returnCoordinates);
+        }
+        return false;
+    }
+
+    void VtkDisplay::SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append)
+    {
+        double intersection[3];
+        vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
+        if (GetPickedPointOnMesh(pickPosition, intersection))
+        {
+            vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+            vtkIdType pickedPointID = vtkSelectionTools::FindClosestCellPointToPoint(renderedData, pickedCellID, intersection);
             if (pickedPointID == -1) return; // in case of some float precision error causes no hit, should not happen often
 
             // if the dataset has "originalPointsIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
@@ -1245,10 +1497,10 @@ namespace piper {
             vtkIdType origPointID = pickedPointID;
             if (originalPointsMap != NULL)
                 origPointID = originalPointsMap->GetValue(pickedPointID);
-            
+
             int value = selectPointEvaluate(pickedActor, origPointID, append);
 
-            auto sel_primitivesRendered = st->ObtainSelectionArrayPoints(renderedData, false); // if it was supposed to be reset, it already was in deselectPoints
+            auto sel_primitivesRendered = vtkSelectionTools::ObtainSelectionArrayPoints(renderedData, false); // if it was supposed to be reset, it already was in deselectPoints
             sel_primitivesRendered->SetValue(pickedPointID, value);
             sel_primitivesRendered->Modified();
 
@@ -1312,6 +1564,100 @@ namespace piper {
         return pickedPointID;
     }
 
+    void VtkDisplay::BlankSelectedElements()
+    {
+        st->Reset(); // reset to have selection tool set to NONE - do not perform any selection, only blanking
+        st->SetBlankSelected(true);
+        st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS);
+        boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> setsToReplace;
+        for (auto actor : actors)
+        {
+            if ((actor.second->GetDisplayMode() & currentDisplayMode) != 0 && actor.second->GetVisibility() && actor.second->HasSelectedCells())
+            {
+                vtkSmartPointer<vtkPointSet> origDataSet = actor.second->GetOriginalDataSet();
+                vtkSmartPointer<vtkBitArray> sel_primitives = st->ObtainSelectionArrayCells(origDataSet, false);
+                sel_primitives->Modified(); // to make sure it is updated before calling the update
+                st->SetInputData(origDataSet);
+                st->Update();
+
+                vtkSmartPointer<vtkUnstructuredGrid> blankedDataSet = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                vtkSmartPointer<vtkUnstructuredGrid> output = st->GetUnstructuredGridOutput();
+                // use the original points array for the blanked actor, so when the originalDataSet gets updated, so does the blanked
+                blankedDataSet->Initialize();
+                blankedDataSet->Allocate(output->GetNumberOfCells());
+                blankedDataSet->SetPoints(origDataSet->GetPoints()); // share the points
+                for (int i = 0; i < origDataSet->GetPointData()->GetNumberOfArrays(); i++)
+                    blankedDataSet->GetPointData()->AddArray(origDataSet->GetPointData()->GetArray(i)); // and share all pointData arrays as well
+                // reindex cells based on the points pedigree array to accomodate for the new points array
+                vtkSmartPointer<vtkIdTypeArray> origPointsMap = vtkIdTypeArray::SafeDownCast(output->GetPointData()->GetArray(OriginalPointIdsArrayName.c_str()));
+                for (int i = 0; i < output->GetNumberOfCells(); i++)
+                {
+                    vtkCell *curCell = output->GetCell(i);
+                    vtkIdList *pointIds = curCell->GetPointIds();
+                    for (int j = 0; j < curCell->GetNumberOfPoints(); j++)
+                        pointIds->SetId(j, origPointsMap->GetValue(pointIds->GetId(j)));
+                    blankedDataSet->InsertNextCell(curCell->GetCellType(), pointIds);
+                }
+                blankedDataSet->GetCellData()->DeepCopy(output->GetCellData());
+                setsToReplace[actor.second->GetName()] = blankedDataSet;
+            }
+        }
+        for (auto dataset : setsToReplace)
+        {
+            vtkSmartPointer<VtkDisplayActor> parent = actors[dataset.first];
+            vtkSmartPointer<vtkProperty> blankedProperty = vtkSmartPointer<vtkProperty>::New();
+            blankedProperty->DeepCopy(parent->GetProperty());
+            RemoveActor(dataset.first, false);
+            AddVtkPointSet(dataset.second, dataset.first, parent->GetIsPersistent(), parent->GetDisplayMode(), parent->GetPickable(), false); // replace the parent actor
+            vtkSmartPointer<VtkDisplayActor> blankedActor = actors[dataset.first];
+            blankedActor->SetProperty(blankedProperty); // copy the visual settings from the parent
+            blankedActor->SetBlankParent(parent);
+            // create the various highlighters if they were present for the parent as well
+            if (parent->GetPointHighlights())
+                HighlightPoints(blankedActor->GetName(), blankedActor->GetIsPersistent(), false);
+            if (parent->GetSelectedPointHighlights())
+                HighlightSelectedPoints(blankedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS, true);
+            // normals will be computed during add actor, no need to do it explicitly
+        }
+        st->Reset();
+        Refresh();
+    }
+
+    void VtkDisplay::Unblank(bool unblankAll)
+    {
+        boost::container::list<vtkSmartPointer<VtkDisplayActor>> actorsReplace;
+        for (auto actor : actors)
+        {
+            vtkSmartPointer<VtkDisplayActor> parent = actor.second->GetBlankParent();
+            if (parent != NULL)
+            {
+                if (unblankAll)
+                {
+                    while (parent->GetBlankParent() != NULL)
+                        parent = parent->GetBlankParent();
+                }
+                actorsReplace.push_back(parent);
+            }
+        }
+        for (auto parent: actorsReplace)
+        {
+            RemoveActor(parent->GetName(), true); // remove the original one with all the highlights as well
+            AddActor(parent, parent->GetName(), parent->GetIsPersistent(), parent->GetDisplayMode(), parent->GetPickable(), false);
+            // restore dependent actors if there are any
+            if (parent->GetPointHighlights())
+                AddActor(parent->GetPointHighlights(), parent->GetPointHighlights()->GetName(), 
+                    parent->GetPointHighlights()->GetIsPersistent(), parent->GetPointHighlights()->GetDisplayMode(), parent->GetPointHighlights()->GetPickable(), false);
+            if (parent->GetSelectedPointHighlights())
+                AddActor(parent->GetSelectedPointHighlights(), parent->GetSelectedPointHighlights()->GetName(),
+                    parent->GetSelectedPointHighlights()->GetIsPersistent(), parent->GetSelectedPointHighlights()->GetDisplayMode(), parent->GetSelectedPointHighlights()->GetPickable(), false);
+
+            parent->GetMapper()->Update();
+            if (activeSelectionTarget == SELECTION_TARGET::ELEMENTS || activeSelectionTarget == SELECTION_TARGET::FACES) // reactivate highlighting of selected cells if it is on
+                highlightElementsByScalars(parent, SELECTED_PRIMITIVES);
+            // normals will be re-computed during the addActor anyway, no need to restore those
+        }
+        Refresh();
+    }
 
     int VtkDisplay::selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append, bool forceValue, int value)
     {
@@ -1670,11 +2016,17 @@ namespace piper {
 		return &actors;
 	}    
 
+    void VtkDisplay::PickCameraFocus()
+    {
+        double *focalPoint = activeCamera->GetFocalPoint();
+        vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle())->InitSurfacePointPick(focalPoint);
+    }
+
     QString VtkDisplay::SetPickingType(int type)
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
-        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection); // reset the projection type - might have been changed  by some picking modes
         ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+        emit pickTargetChanged();
         switch (type){
         case 0:
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, false));
@@ -1691,10 +2043,13 @@ namespace piper {
         case 6:
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false, false));
         case 7:
-            rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
+            if (!useParallelProjection)
+                SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, true));
         case 8:
             rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
+            if (!useParallelProjection)
+                SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));
         case -1:
         default:

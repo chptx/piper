@@ -35,6 +35,13 @@ ModuleLayout
             toolWindow: pickingWindow
             shortcutChar: "P"
         }
+        ModuleToolWindowButton
+        {
+            id: blankButton
+            text:"\&Blank elements"
+            toolWindow: blankingWindow
+            shortcutChar: "B"
+        }
         GroupBox
         {
             Layout.fillWidth: true
@@ -165,6 +172,10 @@ ModuleLayout
         {
             id: pickingWindow
         }
+        BlankingOptionWindow
+        {
+            id: blankingWindow
+        }
         EditorEntityWindow
         {
             id: editorEntityWindow
@@ -230,6 +241,12 @@ ModuleLayout
                 }
             }
 
+        }
+        DispSettingsGroupBox
+        {
+            anchors.bottom: parent.bottom
+            anchors.margins : itemMargin
+            Layout.fillWidth : true
         }
         Item {Layout.fillHeight: true}
     }

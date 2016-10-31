@@ -348,7 +348,7 @@ namespace piper {
 
 		double const* getMatrix() const;
 
-		void checkmetadata(piper::hbm::HumanBodyModel* model) const;
+		void checkmetadata(piper::hbm::HumanBodyModel* model);
 
         double getValue(BodyDimensionType const& type) const;
 

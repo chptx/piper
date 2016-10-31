@@ -11,21 +11,25 @@ import VtkQuick 1.0
 
 
 
-//import "qrc:///qml"
 
 ModuleLayout 
 {
     id: root
-    property bool optionScaleSkeleton
-
 
     content: DefaultVtkViewer {}
     toolbar:ColumnLayout {
         anchors.fill: parent
+
+        ExclusiveGroup
+        {
+            id: moduletoolsGroup
+        }
+
+
         GroupBox
         {
-            id: bodysectionstools
-            title: qsTr("Body Sections")
+            id: inputmodule
+            title: qsTr("Module Input")
             anchors.top: parent.top
             Layout.fillWidth: true
             ColumnLayout {
@@ -35,10 +39,34 @@ ModuleLayout
                     Layout.fillWidth: true
                     action: importBodySectionAction
                 }
+                ModuleToolWindowButton {
+                    id: targetDimensionButton
+                    text:"\&Target Dimensions"
+                    shortcutChar: 'T'
+                    toolWindow: targetDimension
+                    exclusiveGroup: moduletoolsGroup
+                }
+            }
+        }
+
+        GroupBox
+        {
+            id: outputmodule
+            title: qsTr("Module Output")
+            anchors.top: inputmodule.bottom
+            Layout.fillWidth: true
+            ColumnLayout {
+                anchors.fill: parent
                 Button {
                     id: exportButton
                     Layout.fillWidth: true
                     action: exportAction
+                }
+                Button {
+                    id: savetargetButton
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    action: savetargetAction
                 }
             }
         }
@@ -46,20 +74,15 @@ ModuleLayout
         {
             id: moduletools
             title: qsTr("Module Tools")
-            anchors.top: bodysectionstools.bottom
+            anchors.top: outputmodule.bottom
             ColumnLayout {
                 anchors.fill: parent
                 Layout.fillWidth: true
-                ExclusiveGroup
-                {
-                    id: moduletoolsGroup
-                }
                 ModuleToolWindowButton {
                     id: sectionButton
                     text:"Body \&Sections"
                     shortcutChar: 'D'
                     toolWindow: bodySection
-                    checkable: true
                     exclusiveGroup: moduletoolsGroup
                 }
                 ModuleToolWindowButton {
@@ -67,31 +90,76 @@ ModuleLayout
                     text:"Body \&Dimensions"
                     shortcutChar: 'S'
                     toolWindow: bodyDimension
-                    checkable: true
                     exclusiveGroup: moduletoolsGroup
                 }
                 ModuleToolWindowButton {
-                    id: targetDimensionButton
-                    text:"\&Target Dimensions"
+                    id: targetbodydimButton
+                    text:"\&Target Body Dimensions"
                     shortcutChar: 'T'
-                    toolWindow: targetDimension
-                    checkable: true
+                    toolWindow: persoSourceTargetDialog
+                    exclusiveGroup: moduletoolsGroup
                 }
                 ModuleToolWindowButton {
                     id: krigingdeformationButton
                     text:"\&Kriging Deformation"
                     shortcutChar: 'K'
                     toolWindow: krigingdeformation
-                    checkable: true
+                    exclusiveGroup: moduletoolsGroup
+                }
+            }
+        }
+        GroupBox
+        {
+            id: displaymodule
+            title: qsTr("Module Display")
+            anchors.top: moduletools.bottom
+            Layout.fillWidth: true
+            ColumnLayout {
+                CheckBox {
+                    id: optionShowTargetCheck
+                    Layout.fillWidth : true
+                    text: qsTr("Show target dimensions")
+                    onClicked: {
+                        myBodySectionPersonalizing.optionShowTarget=checked
+                    }
+                    Component.onCompleted: checked = false
+                }
+                CheckBox {
+                    id: optionShowTargetControlPointCheck
+                    Layout.fillWidth : true
+                    text: qsTr("Show target control points")
+                    onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
+                    Component.onCompleted: checked = false
                 }
             }
         }
         DisplayGroupBox
         {
-            anchors.top: moduletools.bottom
+            id: myDisplayGroupBox
+            anchors.top: displaymodule.bottom
             Layout.fillWidth: true
             anchors.left: parent.left
             anchors.right: parent.right
+        }
+        ModuleToolWindowButton
+        {
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
+        }
+        ModuleToolWindowButton
+        {
+            id: blankButton
+            text:"\&Blank elements"
+            toolWindow: blankingWindow
+            shortcutChar: "B"
+        }
+        DispSettingsGroupBox
+        {
+            anchors.bottom: parent.bottom
+            anchors.margins : itemMargin
+            Layout.fillWidth : true
         }
         Listmodeldimensiontype {
             id: mylistetype
@@ -104,30 +172,43 @@ ModuleLayout
         }
         TargetDimension {
             id: targetDimension
-            onOptionScaleSkeletonChanged: root.optionScaleSkeleton = optionScaleSkeleton
         }
         Krigingdeformation {
             id: krigingdeformation
-            onOptionScaleSkeletonChanged: root.optionScaleSkeleton = optionScaleSkeleton
+        }
+        PickersOptionWindow
+        {
+            id: pickingWindow
+        }
+        BlankingOptionWindow
+        {
+            id: blankingWindow
         }
         Action {
             id: importBodySectionAction
-            text: qsTr("Load Body Sections")
+            text: qsTr("Import Body Sections")
+            tooltip: qsTr("Import Body Sections and Body Dimensions described in xml file")
             onTriggered: {
                 openBodySectionDialog.open()
             }
         }
         FileDialog {
             id: openBodySectionDialog
-            title: qsTr("open Body Section file")
+            title: qsTr("Import Body Section file")
             nameFilters: [ "xml files (*.xml)" ]
             onAccepted: myBodySectionPersonalizing.importBodySection(openBodySectionDialog.fileUrl)
         }
         Action {
             id: exportAction
-            text: qsTr("Export")
+            text: qsTr("Export Body Section")
             onTriggered: exportBodySectionDialog.open()
         }
+        Action {
+            id: savetargetAction
+            text: qsTr("Save Target")
+            onTriggered: myBodySectionPersonalizing.saveTargets()
+        }
+
         FileDialog {
             id: exportBodySectionDialog
             title: qsTr("export Body Section file")
@@ -136,18 +217,14 @@ ModuleLayout
             onAccepted: myBodySectionPersonalizing.exportBodySection(exportBodySectionDialog.fileUrl)
         }
         PersoSourceTargetDialog {
-            id: persoSourceTargetDialog
+            id: persoSourceNoTargetDialog
             tablemodel: myBodySectionPersonalizing.persoSourceTarget
             showtarget: false
-            onTargetValueChanged: {
-                myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
-            }
             onSetCurrentItem: {
                 if (row > -1) {
                     myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.persoSourceTarget.getDimName(row))
                     myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
                 }
-//                else bodyDimension.deselectAllBodydim()
             }
             onClosing: {
                 myBodySectionPersonalizing.setCurrentBodydim("")
@@ -161,10 +238,32 @@ ModuleLayout
                 }
                 bodyDimension.deselectAllBodydim()
             }
-//            Connections {
-//                target: myBodySectionPersonalizing
-//                onCurrentBodySectiondimChanged: persoSourceTargetDialog.setCurrentBodysectiondim( myBodySectionPersonalizing.getCurrentBodySectionDim())
-//            }
+        }
+        PersoSourceTargetDialog {
+            id: persoSourceTargetDialog
+            tablemodel: myBodySectionPersonalizing.persoSourceTarget
+            showtarget: true
+            onTargetValueChanged: {
+                myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
+            }
+            onSetCurrentItem: {
+                if (row > -1) {
+                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.persoSourceTarget.getDimName(row))
+                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
+                }
+            }
+            onClosing: {
+                myBodySectionPersonalizing.setCurrentBodydim("")
+                myBodySectionPersonalizing.setCurrentBodysectiondim("")
+                bodyDimension.deselectAllBodydim()
+                persoSourceTargetDialog.deselectAll()
+            }
+            onVisibleChanged: {
+                if (visible) {
+                    myBodySectionPersonalizing.initPersoSourceTarget()
+                }
+                bodyDimension.deselectAllBodydim()
+            }
         }
         MessageDialog {
             id: warningDialog
@@ -179,38 +278,17 @@ ModuleLayout
             }
             Component.onCompleted: {
                 targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
-                targetDimension._persoSourceTargetDialog = persoSourceTargetDialog
-                targetDimension.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
-                krigingdeformation.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
                 bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodyDimension._persoSourceTargetDialog = persoSourceTargetDialog
+                bodyDimension._persoSourceTargetDialog = persoSourceNoTargetDialog
                 bodyDimension._warningDialog = warningDialog
-
-                root.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
             }
             Connections
             {
                 target: context
                 onModelUpdated: contextVtkDisplay.Refresh();
-            }
-            Connections  {
-                target: myBodySectionPersonalizing
-                onOptionScaleSkeletonChanged:
-                {
-                    root.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
-                    krigingdeformation.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
-                    targetDimension.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
-                }
-            }
-            Connections  {
-                target: root
-                onOptionScaleSkeletonChanged:
-                {
-                    myBodySectionPersonalizing.optionScaleSkeleton = root.optionScaleSkeleton
-                }
             }
         }
     }

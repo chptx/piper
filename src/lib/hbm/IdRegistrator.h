@@ -142,6 +142,7 @@ namespace piper {
             VId getIdfromIdFormat(const std::string& key) const;
             bool getIdfromIdFormat(Id& idpiper, const std::string& key, const IdKey& id) const;
 
+            void getId_FE(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const;
             void getId_FE(const Id& idpiper, std::string& key, IdKey& id) const;
 
             void unregisteredId(const std::vector<Id>& vid);

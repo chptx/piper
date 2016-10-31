@@ -6,18 +6,18 @@
 
 #include <vtkLookupTable.h>
 
-#include <vtkPolyData.h>
 #include <vtkGlyph3DMapper.h>
 #include <vtkPolyDataMapper.h>
 
 #include <vtkPlaneSource.h>
 #include <vtkCubeSource.h>
 #include <vtkSphereSource.h>
-#include <vtkPolygon.h>
 #include <vtkProperty.h>
 #include <vtkMath.h>
 #include <vtkPolyLine.h>
 #include <vtkFloatArray.h>
+#include <vtkPointData.h>
+#include <vtkArrowSource.h>
 
 #include <vtkObjectFactory.h>
 
@@ -175,6 +175,49 @@ namespace piper {
         return pointHighlight;
 	}
 
+    vtkSmartPointer<vtkGlyph3DMapper> VtkDisplayHighlighters::CellNormals(vtkSmartPointer<vtkPolyData> sourceData)
+    {
+        hbm::vtkSelectionTools::computeNormalizedNormalsInPlace(sourceData); // can't be sure that the normals are up to date even if they exist -> recompute them
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        points->Initialize();
+        points->SetNumberOfPoints(sourceData->GetNumberOfCells());
+        double cellPoint[3];
+
+        vtkDataArray *normals = sourceData->GetCellData()->GetNormals();
+        for (int i = 0; i < points->GetNumberOfPoints(); i++)
+        {
+            vtkCell *curCell = sourceData->GetCell(i);
+            double centroid[3] = { 0, 0, 0 };
+            for (int j = 0; j < curCell->GetNumberOfPoints(); j++) // for each point of the cell
+            {
+                sourceData->GetPoint(curCell->GetPointId(j), cellPoint);
+                for (int k = 0; k < 3; k++) // add the coordinates to the centroid
+                    centroid[k] += cellPoint[k];
+            }
+            for (int k = 0; k < 3; k++) // average the accumulated coordinates to get the center
+                centroid[k] /= curCell->GetNumberOfPoints();
+            points->SetPoint(i, centroid); // set the centroid as the point at which to display the normal
+        }
+        vtkSmartPointer<vtkGlyph3DMapper> normalHighlight = vtkSmartPointer<vtkGlyph3DMapper>::New();
+        // set the normals as a point array of the data structure for the glyph mapper
+        vtkSmartPointer<vtkPolyData> actorDataForNormals = vtkSmartPointer<vtkPolyData>::New();
+        actorDataForNormals->SetPoints(points);
+        actorDataForNormals->GetPointData()->SetNormals(normals);
+        vtkSmartPointer<vtkArrowSource> arrow = vtkSmartPointer<vtkArrowSource>::New();
+        arrow->SetTipResolution(3);
+        arrow->SetTipLength(0.3);
+        arrow->SetTipRadius(0.1);
+        normalHighlight->SetSourceConnection(arrow->GetOutputPort());
+        normalHighlight->SetInputData(actorDataForNormals);
+        normalHighlight->SetOrientationArray(vtkDataSetAttributes::NORMALS);
+        normalHighlight->SetOrientationModeToDirection();
+        normalHighlight->SetScaleFactor(8);
+        normalHighlight->OrientOn();
+        normalHighlight->Update();
+
+        return normalHighlight;
+    }
+
     vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::point(double x, double y, double z, double radius, float r, float g, float b)
     {
         std::stringstream name;
@@ -259,14 +302,13 @@ namespace piper {
 		return actor;
 	}
 
-
-
+    
     boost::container::map<int, vtkOBBNodePtr> *VtkDisplayHighlighters::GetSelectionBoxes()
     {
         return &selectionBoxes;
     }
 
-    vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(double boxOrigin[3], double boxAxes[3][3])
+    vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(vtkOBBNodePtr obb)
     {
         // create a visualization of the box and it to the scene
         vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
@@ -274,7 +316,7 @@ namespace piper {
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
         Box_ActorData->SetPoints(points);
 
-        hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation(boxOrigin, boxAxes, Box_ActorData);
+        hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation(obb->Corner, obb->Axes, Box_ActorData);
 
         // create a unique name of the box
         int boxID = 0;
@@ -286,14 +328,6 @@ namespace piper {
         std::stringstream boxName;
         boxName << SELECTION_BOX_ACTOR << boxID;
         // store the box so that it is later avaiable to be edited etc.
-        vtkOBBNodePtr obb = std::make_shared<vtkOBBNode>();
-        for (int i = 0; i < 3; i++)
-        {
-            obb->Axes[i][0] = boxAxes[i][0];
-            obb->Axes[i][1] = boxAxes[i][1];
-            obb->Axes[i][2] = boxAxes[i][2];
-            obb->Corner[i] = boxOrigin[i];
-        }
         selectionBoxes[boxID] = obb;
 
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
@@ -308,6 +342,19 @@ namespace piper {
         actor->GetProperty()->SetOpacity(0.5);
         actor->SetVisibility(boxesVisible);
         return actor;
+    }
+
+    vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(double boxOrigin[3], double boxAxes[3][3])
+    {
+        vtkOBBNodePtr obb = std::make_shared<vtkOBBNode>();
+        for (int i = 0; i < 3; i++)
+        {
+            obb->Axes[i][0] = boxAxes[i][0];
+            obb->Axes[i][1] = boxAxes[i][1];
+            obb->Axes[i][2] = boxAxes[i][2];
+            obb->Corner[i] = boxOrigin[i];
+        }
+        return SelectionBox(obb);
     }
 
     void VtkDisplayHighlighters::SelectNextSelectionBox()

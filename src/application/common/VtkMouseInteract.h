@@ -89,7 +89,13 @@ namespace piper {
         /// </summary>
         /// <param name="parent">The parent VtkDisplay that uses this interactor. Selection results are passed to it when the interactor evaluates them.</param>
         void SetParentDisplay(VtkDisplay *parent);
-
+        
+        /// <summary>
+        /// Initializes picking of "free points", i.e. any point on the surface of a mesh. When user clicks the pick button (default LMB),
+        /// the coordinates of the pick will be written into the provided pickTarget.
+        /// </summary>
+        /// <param name="pickTarget">Pointer to a double[3] to which to write the picked point.</param>
+        void InitSurfacePointPick(double *pickTarget);
 
         /// <summary>
         /// Sets the type of the picking.
@@ -100,7 +106,12 @@ namespace piper {
         /// plane of the camera and everything inside it is selected.</param>
         /// <returns>A text with a hint for user on how to use the given picking type.</returns>
         std::string SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand, bool activateBox);
-		void PickEntity();
+		void PickEntity();        
+        /// <summary>
+        /// Gets the coordinates of the points on the closest surface right beneath the cursor and writes it to the freePointTarget buffer.
+        /// Call InitSurfacePointPick before this to set up the buffer, otherwise the pick will be ignored.
+        /// </summary>
+        void PickSurfacePoint();
         void CreatePointWC();
 		void PickElement();        
         /// <summary>
@@ -201,6 +212,8 @@ namespace piper {
         bool RBP_active = false; // is true only when the mouse is down and the rubberband picking is being done
         bool useRBP = false; // set to true to activate RBP
         bool useBox = false; // set to true to activate box
+
+        double *freePointTarget = NULL; // for free point picking - a buffer to which the next picked point is written
 
 		struct point{
 			double cords[3];

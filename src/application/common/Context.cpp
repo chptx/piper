@@ -68,7 +68,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return context;
     }
 
-    void Context::performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool target, bool environment)
+    void Context::performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataUpdated, bool target, bool environment)
     {
         m_opWatcherLock.lock();
         if (m_operationWatcher.future().isRunning())
@@ -80,6 +80,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             operation();
             if (modelChanged) emit this->modelChanged();
             if (modelUpdated) emit this->modelUpdated();
+            if (metadataUpdated) emit this->metadataUpdated();
             if (target) emit this->targetChanged();
             if (environment) emit this->envChanged();
             qDebug() << WARNING << "Sequential task done.";
@@ -101,8 +102,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
         connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
         connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
-        connect(this, &Context::modelUpdated, this, &Context::historyListChanged); 
-        connect(&m_octaveProcess, SIGNAL(started()),  this, SLOT(setBusy()));
+        connect(this, &Context::modelUpdated, this, &Context::historyListChanged);
+        connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         // regular update of memory usage
         QTimer *timer = new QTimer(this);
@@ -231,7 +232,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         performAsynchronousOperation(std::bind(&wrap_Project_importModel, &m_project,
             formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), 
             sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
-            true, false, false, false);
+            true, false, false, false, false);
     }
 
     void Context::openProject(const QUrl& projectFile) {
@@ -241,11 +242,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         performAsynchronousOperation(std::bind(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()),
-            true, false, true, true);
+            true, false, false, true, true);
     }
 
     QString const Context::currentModel() {
-        return QString::fromStdString(m_project.model().fem().getcurrentModelId());
+        return QString::fromStdString(m_project.model().history().getCurrent());
     }
 
     void Context::setCurrentModel(QString const& historyname) {
@@ -264,14 +265,14 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             = &piper::wrapClassMethodCall<Project, void (Project::*)()>;
 
 	    performAsynchronousOperation(std::bind(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh),
-            true, false, false, false);
+            true, false, false, false, false);
     }
 
 
 
     QStringList const Context::getHistory() {
         QStringList Qhistory;
-        std::vector<std::string> const history = m_project.model().fem().getHistoryList();
+        std::vector<std::string> const history = m_project.model().history().getHistoryList();
         for (std::string const& hist : history)
             Qhistory.push_back(QString::fromStdString(hist));
         return Qhistory;
@@ -280,7 +281,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     QStringList Context::getHistoryList()
     {
         QStringList Qhistory;
-        std::vector<std::string> const history = m_project.model().fem().getHistoryList();
+        std::vector<std::string> const history = m_project.model().history().getHistoryList();
         for (std::string hist : history)
             Qhistory.push_back(QString::fromStdString(hist));
         return Qhistory;
@@ -288,20 +289,20 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     QString Context::getValidHistoryName(QString const& historyName)
     {
-        return QString::fromStdString(m_project.model().fem().getValidHistoryName(historyName.toStdString()));
+       return QString::fromStdString(m_project.model().history().getValidHistoryName(historyName.toStdString()));
     }
 
     void Context::addNewHistory(QString const& historyName)
     {
-        m_project.model().fem().addNewHistory(
-                    m_project.model().fem().getValidHistoryName(historyName.toStdString())
+        m_project.model().history().addNewHistory(
+            m_project.model().history().getValidHistoryName(historyName.toStdString())
                 );
         emit historyListChanged();
     }
 
     void Context::renameCurrentModel(QString const& proposal) {
 	    try{
-		    project().model().fem().renameCurrentModel(proposal.toStdString());
+            project().model().history().renameCurrentModel(proposal.toStdString());
 	    }
 	    catch (std::exception e){
 		    pCritical() << e.what();
@@ -316,8 +317,32 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (!project().model().empty())
         {
             project().model().fem().updateVTKRepresentation();
-            m_display.Render();
+            if (m_display.GetRenderNormals()) // recompute normals if they are visualized
+                ShowNormals(true);
+            else // if normals are computed, it will call refresh anyway
+                m_display.Render();
         }
+    }
+
+    void Context::BlankSelectedElements()
+    {
+        performAsynchronousOperation(std::bind(&VtkDisplay::BlankSelectedElements, &m_display),
+            false, false, false, false, false);
+    }
+
+    void Context::Unblank(bool unblankAll)
+    {
+        performAsynchronousOperation(std::bind(&VtkDisplay::Unblank, &m_display, unblankAll),
+            false, false, false, false, false);
+    }
+
+    void Context::ShowNormals(bool show)
+    {
+        if (m_display.GetRenderWindow()->GetContextSupportsOpenGL32()) // this means setting normals would be unsuccessful
+            performAsynchronousOperation(std::bind(&VtkDisplay::SetRenderNormals, &m_display, show),
+                false, false, false, false, false);
+        else
+            logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the incovenience.");
     }
 
     void Context::saveProject(const QUrl& projectFile)
@@ -332,7 +357,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         performAsynchronousOperation(std::bind(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()),
-            false, false, false, false);
+            false, false, false, false, false);
     }
 
     void Context::loadModel(const QUrl& modelFile)
@@ -341,7 +366,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         performAsynchronousOperation(std::bind(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()),
-            true, false, false, false);
+            true, false, false, false, false);
     }
 
     void Context::saveModel(const QUrl& modelFile)
@@ -354,7 +379,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         performAsynchronousOperation(std::bind(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()),
-            false, false, false, false);
+            false, false, false, false, false);
     }
 
     void Context::exportModel(const QUrl& modelDirectory)
@@ -364,7 +389,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         performAsynchronousOperation(std::bind(
             exportModelWrapper,
             &m_project, &Project::exportModel, modelDirectory.toLocalFile().toStdString()),
-            false, false, false, false);
+            false, false, false, false, false);
     }
 
     void Context::loadTarget(const QUrl& targetFile)
@@ -373,7 +398,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
         performAsynchronousOperation(
             std::bind(loadTargetWrapper, &m_project, &Project::loadTarget, targetFile.toLocalFile().toStdString()),
-            false, false, true, false);
+            false, false, false, true, false);
     }
 
     void Context::saveTarget(const QUrl& targetFile)
@@ -386,14 +411,14 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&) const, std::string const&>;
         performAsynchronousOperation(
             std::bind(saveTargetWrapper, &m_project, &Project::saveTarget, _targetFile.toStdString()),
-            false, false, false, false);
+            false, false, false, false, false);
     }
 
     void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
     {
         performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name.toStdString(),
             envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
-            false, false, false, true);
+            false, false, false, false, true);
     }
 
     void Context::clearTarget()
@@ -436,7 +461,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size());
 
             performAsynchronousOperation(std::bind(&Context::doLoadDataIntoDisplay, this, loadFullMesh, loadEntities, loadLandmarks, loadGenericMetadatas),
-                false, false, false, false);
+                false, false, false, false, false);
         }
         else
         {

@@ -62,6 +62,7 @@ set(QML_FILES
     qml/Piper/DefaultVtkViewer.qml
     qml/Piper/LabeledSlider.qml
     qml/Piper/PickersOptionWindow.qml
+    qml/Piper/BlankingOptionWindow.qml
     qml/Piper/DisplayGroupBox.qml
     qml/Piper/DisplayContourWindow.qml
     qml/Piper/DisplayEntityWindow.qml
@@ -76,6 +77,7 @@ set(QML_FILES
     qml/Piper/EntityTreeBrowser.qml
     qml/Piper/LandmarkTreeBrowser.qml
     qml/Piper/OctaveScriptChooser.qml
+    qml/Piper/DispSettingsGroupBox.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
@@ -177,11 +179,8 @@ LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
 # copy octave scripts to the build dir
-if(NOT MSVC_IDE)
-    file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${CMAKE_BINARY_DIR}/share/octave")
-else()
-    file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/share/octave")
-endif()
+file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${PIPER_BUILD_SHARE_DIR}/octave")
+
 # install octave scripts
 install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share/octave)
 
@@ -335,11 +334,15 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
     INSTALL(DIRECTORY "${SOFA_ROOT}/share/sofa/shaders/orderIndependentTransparency" DESTINATION "${CMAKE_INSTALL_PREFIX}/share/sofa/shaders/" COMPONENT Runtime)
     INSTALL(DIRECTORY "${PYTHON_DIR}" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime)      
     if (INSTALL_OCTAVE)
-        INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/bin" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
-        INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/lib/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/lib/" COMPONENT Runtime)
-        INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/share/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/" COMPONENT Runtime)
-        INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octavePathSetter.exe" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
-        INSTALL(FILES  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/template_octave_packages" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/octave/" COMPONENT Runtime)
+        if (EXISTS ${OCTAVE_ROOT_DIR})
+            INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/bin" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
+            INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/lib/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/lib/" COMPONENT Runtime)
+            INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/share/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/" COMPONENT Runtime)
+            INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octavePathSetter.exe" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
+            INSTALL(FILES  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/template_octave_packages" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/octave/" COMPONENT Runtime)
+        else ()
+            message(WARNING "OCTAVE_ROOT_DIR not found, Octave will not be installed!")
+        endif()
     ENDIF()
 
     INSTALL(PROGRAMS "${CMAKE_SOURCE_DIR}/../script/RunPiper_windows.bat" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime RENAME "RunPiper.bat")

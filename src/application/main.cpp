@@ -58,7 +58,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
-    QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
+    QCoreApplication::setApplicationVersion(QString("%1.%2.%3").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR).arg(PIPER_VERSION_PATCH));
 
     QApplication app(argc, argv);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
@@ -112,7 +112,7 @@ int main(int argc, char *argv[])
         // Sofa initialization
         piper::sofaInit();
 
-        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
+        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH << " started";
 
         QString scriptFile = argumentParser.positionalArguments().first();
         // set current application directory to the path containing the script
@@ -187,18 +187,6 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
 		qRegisterMetaType<piper::MetaViewManager*>("MetaViewManager*");
-
-        //qmlRegisterType<piper::Webbed::FrameDisplay>("piper.Webbed", 1, 0, "Webbed");
-	//	qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
-	//	qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
-	//	qRegisterMetaType<piper::Web::TableEntityDisplayModel*>("TableEntityDisplayModel*");
-	//	qmlRegisterType<piper::Contour::ContourDisplay>("piper.Contour",1,0,"Contour");
-		//qRegisterMetaType<piper::Contour::ContourDisplay*>("TableContourDisplayModel*");
-       // qmlRegisterType<piper::Contour::ContourPointsDisplay>("piper.ContourPoints", 1, 0, "ContourPoints");
-	//	qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
-//		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
-	//	qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
-
         qRegisterMetaType<piper::OctaveProcess*>();
         qmlRegisterType<piper::SpinePredictor>("piper.predictors", 1,0, "SpinePredictor");
 
@@ -215,7 +203,7 @@ int main(int argc, char *argv[])
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
-        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
+        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH << " started";
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
 

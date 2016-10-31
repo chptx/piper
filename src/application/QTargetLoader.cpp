@@ -13,7 +13,7 @@ void QTargetLoader::process(std::string const& /*targetListName*/)
 
 void QTargetLoader::process(hbm::TargetList const& targetList)
 {
-    Context::instance().performAsynchronousOperation(std::bind(&QTargetLoader::_process, this, targetList), false, false, false, false);
+    Context::instance().performAsynchronousOperation(std::bind(&QTargetLoader::_process, this, targetList), false, false, false, false, false);
 }
 
 void QTargetLoader::_process(hbm::TargetList const& targetList)

@@ -26,7 +26,7 @@
 #include "IdRegistrator.h"
 #include "target.h"
 #include "FEModelVTK.h"
-#include "History.inl"
+#include "History.h"
 
 
 namespace piper {
@@ -62,7 +62,7 @@ namespace piper {
          * @author Erwan Jolivet @date 2015
          * \ingroup libhbm
          */
-        class HBM_EXPORT FEModel {
+        class HBM_EXPORT FEModel : public HistoryBase {
 
             friend class MeshDefNID;
             friend class MeshDefINDEX;
@@ -114,6 +114,8 @@ namespace piper {
             */
             template< typename T>
             void getInfoId(const Id& idpiper, std::string& key, IdKey& id) const { assert(sizeof(T) == 0); }
+            template< typename T>
+            void getInfoId(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const { assert(sizeof(T) == 0); }
             /** @brief defines a string with all id information for a model component of type T
             *
             *  \return string with id information
@@ -170,10 +172,6 @@ namespace piper {
             *
             */
             const Nodes& getNodes(std::string const& historyName) const;
-            /** @brief : returns <c>true</c> if there is a history of the nodes with the specified name
-            * 
-            */
-            bool isHistory(std::string historyName);
             /** @brief : returns reference to nodes container of the \a historyName model history
             *
             */
@@ -400,37 +398,25 @@ namespace piper {
             /// \brief set active the model history identified by a string identifier.
             /// 
             /// \param stringID: The string that identifies the node history to set active
-            void setCurrentModel(std::string const& stringID);
-
-			/// \brief rename the current model in history.
-			/// 
-			/// \param stringID: The string that defines the new name. It must be defined using getAvailableNameHistory to get a valid name
-			void renameCurrentModel(std::string const& stringID) { m_nodes.renameActiveHistory(stringID); }
-
-
-            /// \brief Returns the all history string identifiers
-            /// 
-            /// \return vector string identifier 
-            std::vector<std::string> const getHistoryList() const;
-
-            /// \brief Returns the current model identifier
-            ///  
-            /// \return string identifier 
-            std::string const& getcurrentModelId() const;
-
+            virtual void setActive(std::string const& stringID);
 
             /// \brief set active a new node history with string identifier.
             /// it deletes all histories after the current one and put a new one at the top of history.
             /// It copies the active model history in the new one.
             /// 
             /// \param stringID: The string that identifies the new node history
-            void addNewHistory(std::string const& stringID);
+            virtual void addNewHistory(std::string const& stringID);
 
-            /// \brief From a proposed name, generate a history name with no duplication in history
+            /// \brief erase history 
             /// 
-            /// \param trame The string that identifies the porposed name history
-            std::string getValidHistoryName(std::string const& historyName);
-                
+            /// \param vnames: vector of history names to be erased
+            virtual void deleteHistory(std::vector<std::string> const& vnames);
+
+            /// \brief rename active history
+            /// 
+            /// \param stringID: new string to identify active history 
+            virtual void renameActiveHistory(std::string const& stringID);
+
             /// \brief Returns vector of node id that are not used in element definition
             /// \return vector of node id
             VId freenodes() const;
@@ -597,6 +583,8 @@ namespace piper {
         template< >	HBM_EXPORT std::string FEModel::infoId<GroupGroups>(const Id& id) const;
         template< >	HBM_EXPORT std::string FEModel::infoId<FEModelParameter>(const Id& id) const;
 
+
+        template< >	HBM_EXPORT void FEModel::getInfoId<Node>(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const;
 
         template< >	HBM_EXPORT void FEModel::getInfoId<Node>(const Id& idpiper, std::string& key, IdKey& id) const;
         template< >	HBM_EXPORT void FEModel::getInfoId<Element1D>(const Id& idpiper, std::string& key, IdKey& id) const;

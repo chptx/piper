@@ -26,13 +26,13 @@
 #include <vtkAxesActor.h>
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
+#include <vtkPointSet.h>
 
 #include <memory>
 
 
 class vtkOBBNode;
 class vtkLookupTable;
-class vtkPointSet;
 class vtkGlyph3DMapper;
 class vtkFloatArray;
 
@@ -157,6 +157,17 @@ namespace piper {
 
         vtkSmartPointer<VtkDisplayActor> GetSelectedPointHighlights() { return this->selectedPointHighlights; }
         void SetSelectedPointHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->selectedPointHighlights = actor; }
+
+        vtkSmartPointer<VtkDisplayActor> GetNormalHighlights() { return this->normalHighlights; }
+        void SetNormalHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->normalHighlights = actor; }
+        
+        /// <summary>
+        /// Parent actor - used for blanking of elements. This actor shares the same name and original dataset,
+        /// basically it is a derived copy of the parent actor.
+        /// </summary>
+        /// <returns>The actor that was used as a base for this actor.</returns>
+        vtkSmartPointer<VtkDisplayActor> GetBlankParent() { return this->blankParent; }
+        void SetBlankParent(vtkSmartPointer<VtkDisplayActor> actor) { this->blankParent = actor; }
         
         /// <summary>
         /// If it is not NULL, this model has been used to create this actor.
@@ -173,7 +184,12 @@ namespace piper {
 
     protected:
 
-        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; originalDataSet == NULL; parentAxesActor = NULL; modelContainingLandmarkInfo = NULL; }
+        VtkDisplayActor() 
+        {
+            pointHighlights = NULL; selectedPointHighlights = NULL;
+            originalDataSet == NULL; parentAxesActor = NULL;
+            modelContainingLandmarkInfo = NULL; blankParent = NULL;
+        }
         ~VtkDisplayActor(){}
 
         std::string Name;
@@ -193,6 +209,9 @@ namespace piper {
 
         vtkSmartPointer<VtkDisplayActor> pointHighlights;
         vtkSmartPointer<VtkDisplayActor> selectedPointHighlights;
+        vtkSmartPointer<VtkDisplayActor> normalHighlights;
+
+        vtkSmartPointer<VtkDisplayActor> blankParent;
     };
 
     /// <summary>
@@ -220,6 +239,15 @@ namespace piper {
             /// <param name="radius">The radius of the sphere representing a point.</param>
             /// <returns>The mapper that represents all points of the parent dataset.</returns>
             vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+            
+            /// <summary>
+            /// Creates a new mapper for arrow glyphs to represent cell normals of the specified data set.
+            /// The input of the mapper will be a newly created vtkPolyData containing only points, one for each centroid of each cell
+            /// of the sourceData. Normals have their beginning in those centroids.
+            /// </summary>
+            /// <param name="sourceData">The source data.</param>
+            /// <returns>Mapper representing all normals of the parent dataset.</returns>
+            vtkSmartPointer<vtkGlyph3DMapper> CellNormals(vtkSmartPointer<vtkPolyData> sourceData);
             
             /// <summary>
             /// Creates a sphere at a specified location as a highlighter for a point. A unique name in the form of "point_x_y_z" is generated
@@ -300,6 +328,15 @@ namespace piper {
 
             /// <summary>
             /// Adds the specified selection box to the collection of boxes in the scene. The box will be managed by this instance of highlighters.
+            /// Note that this does not perform any actual selection, only adds the highlighter!
+            /// </summary>
+            /// <param name="obb">The box origin as an isntance vtkOBBNode.</param>
+            /// <returns>A VtkDisplay actor of the selection box.</returns>
+            vtkSmartPointer<VtkDisplayActor> SelectionBox(vtkOBBNodePtr obb);
+
+            /// <summary>
+            /// Creates an instance of vtkOBBNode and then added based on the specified origin and axes
+            /// and adds is to the collection of boxes in the scene. The box will be managed by this instance of highlighters.
             /// Note that this does not perform any actual selection, only adds the highlighter!
             /// </summary>
             /// <param name="boxOrigin">The box origin. The color will be default selection color and opacity = 0.5.</param>

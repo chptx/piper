@@ -251,7 +251,7 @@ namespace piper {
 
             Context::instance().performAsynchronousOperation(std::bind(initModuleDataWrapper,
                 this, &piper::kriging::Kriging::doInitModuleData, initdata.toStdString()),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
         void Kriging::doInitModuleData(std::string const& initdata) {
@@ -399,7 +399,7 @@ namespace piper {
 
                 Context::instance().performAsynchronousOperation(std::bind(loadCtrlPtSrcWrapper, this,
                     &piper::kriging::Kriging::doLoadCtrlPtSrc, filename.toLocalFile().toStdString(), name.toStdString()),
-                    false, false, false, false);
+                    false, false, false, false, false);
             }
         }
 
@@ -460,7 +460,7 @@ namespace piper {
 
                 Context::instance().performAsynchronousOperation(std::bind(loadTargetPointWrapper,
                     this, &piper::kriging::Kriging::doLoadTargetPoint, filename.toLocalFile().toStdString(), name.toStdString()),
-                    false, false, false, false);
+                    false, false, false, false, false);
             }
         }
 
@@ -527,19 +527,19 @@ namespace piper {
                     femodel.getNode((*it)->getId()).set((*it)->get());
             }
             femodel.updateVTKRepresentation();
-            std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
+            std::string curmodel = Context::instance().currentModel().toStdString();
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
-            emit Context::instance().modelUpdated();
+            //emit Context::instance().modelUpdated();
         }
 
         void Kriging::setResultinHistory(QString const& historyName) {
-            setOperationSignals(true);
+            setOperationSignals(false);
             void(*setResultinHistoryWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& > ;
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::kriging::Kriging::doSetResultinHistory, historyName.toStdString()),
-                false, false, false, false);
+                false, true, true, false, false);
         }
 
 
@@ -829,7 +829,7 @@ namespace piper {
             void(*generatePreviewWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
             Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
         void Kriging::doGeneratePreview() {
@@ -946,7 +946,7 @@ namespace piper {
             void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
             Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::kriging::Kriging::doKrige),
-                false, false, false, false);
+                false, false, false, false, false);
         }
 
 
@@ -1010,7 +1010,7 @@ namespace piper {
 
                 //Context::instance().performAsynchronousOperation(std::bind(generateTargetPointsWrapper, this,
                 //    &piper::kriging::Kriging::doGenerateTargetPoints, scriptrelativepath.toStdString()),
-                //    false, false, false, false);
+                //    false, false, false, false, false);
             }
         }
 

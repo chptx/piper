@@ -139,6 +139,7 @@
         <file>module/sofaPositioning/SpineToolWindowForm.ui.qml</file>
         <file>qml/Piper/LabeledSlider.qml</file>
         <file>qml/Piper/PickersOptionWindow.qml</file>
+        <file>qml/Piper/BlankingOptionWindow.qml</file>
         <file>qml/Piper/DisplayGroupBox.qml</file>
         <file>qml/Piper/DisplayEntityWindow.qml</file>
         <file>qml/Piper/DisplayLandmarkWindow.qml</file>
@@ -147,6 +148,7 @@
         <file>qml/Piper/DisplayJointWindow.qml</file>
         <file>qml/Piper/DisplayContourWindow.qml</file>
         <file>qml/Piper/DisplayTargetWindow.qml</file>
+        <file>qml/Piper/DispSettingsGroupBox.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
         <file>qml/Piper/LandmarkTreeBrowser.qml</file>
         <file>qml/Piper/DisplayConfigurationsWindow.qml</file>

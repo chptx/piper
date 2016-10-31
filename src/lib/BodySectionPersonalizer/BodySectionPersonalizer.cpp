@@ -103,7 +103,7 @@ void BodySectionPersonalizer::exportBodySection(std::string file) {
 
     tinyxml2::XMLElement* xmlTarget = xmlDocument.NewElement("piper-bodysection");
     std::ostringstream version;
-    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
     xmlTarget->SetAttribute("version", version.str().c_str());
     xmlDocument.InsertEndChild(xmlTarget);
 
@@ -143,7 +143,7 @@ void BodySectionPersonalizer::importBodySection(std::string file) {
 
 void BodySectionPersonalizer::check() {
     // for each section, check metadata
-    for (auto const& curdim : m_bodysection)
+    for (auto & curdim : m_bodysection)
         curdim.second.checkmetadata(m_hbm);
 }
 

@@ -17,156 +17,166 @@ ModuleLayout
     content: DefaultVtkViewer { }
 
     toolbar:
-        ColumnLayout
+    ColumnLayout
     {
-    anchors.fill: parent
+        anchors.fill: parent
 
-    GroupBox
-    {
-        id: moduletools
-        anchors.margins: itemMargin
-        Layout.fillWidth: true
-        title: qsTr("Control Points")
-        anchors.top: parent.top
-
-        Connections
+        GroupBox
         {
-            target: context
-            onModelUpdated: contextVtkDisplay.Refresh();
-        }
-
-
-        ColumnLayout
-        {
-            anchors.fill: parent
-            ModuleToolWindowButton
-            {
-                id: controlPointsButton
-                text:"\&Control Points"
-                toolWindow: controlPoints
-                shortcutChar: "C"
-                checkable: true
-            }
-
-            ModuleToolWindowButton
-            {
-                id: targetPointsButton
-                text:"\&Target Points"
-                toolWindow: targetPoints
-                shortcutChar: "T"
-                checkable: true
-            }
-        }
-    }
-
-    GroupBox
-    {
-        id: deformationtools
-        anchors.margins: itemMargin
-        Layout.fillWidth: true
-        title: qsTr("Deformation")
-        anchors.top: moduletools.bottom
-
-        ColumnLayout {
-            anchors.fill: parent
+            id: moduletools
+            anchors.margins: itemMargin
             Layout.fillWidth: true
-            Button
+            title: qsTr("Control Points")
+            anchors.top: parent.top
+
+            Connections
             {
-                id: previewButton
-                action: previewAction
-                Layout.fillWidth: true
+                target: context
+                onModelUpdated: contextVtkDisplay.Refresh();
             }
-            Button
+
+
+            ColumnLayout
             {
-                id: applyKrigingButton
-                action: applyKrigingAction
+                anchors.fill: parent
+                ModuleToolWindowButton
+                {
+                    id: controlPointsButton
+                    text:"\&Control Points"
+                    toolWindow: controlPoints
+                    shortcutChar: "C"
+                    checkable: true
+                }
+
+                ModuleToolWindowButton
+                {
+                    id: targetPointsButton
+                    text:"\&Target Points"
+                    toolWindow: targetPoints
+                    shortcutChar: "T"
+                    checkable: true
+                }
+            }
+        }
+
+        GroupBox
+        {
+            id: deformationtools
+            anchors.margins: itemMargin
+            Layout.fillWidth: true
+            title: qsTr("Deformation")
+            anchors.top: moduletools.bottom
+
+            ColumnLayout {
+                anchors.fill: parent
                 Layout.fillWidth: true
+                Button
+                {
+                    id: previewButton
+                    action: previewAction
+                    Layout.fillWidth: true
+                }
+                Button
+                {
+                    id: applyKrigingButton
+                    action: applyKrigingAction
+                    Layout.fillWidth: true
+                }
+            }
+
+        }
+        DisplayGroupBox
+        {
+            anchors.top: deformationtools.bottom
+            Layout.fillWidth: true
+            anchors.left: parent.left
+            anchors.right: parent.right
+        }
+        ModuleToolWindowButton
+        {
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
+        }
+        ModuleToolWindowButton
+        {
+            id: blankButton
+            text:"\&Blank elements"
+            toolWindow: blankingWindow
+            shortcutChar: "B"
+        }
+        Action {
+            id: applyKrigingAction
+            text: "Apply"
+            shortcut: StandardKey.Refresh
+            onTriggered: {
+                kriging.krige()
             }
         }
 
-    }
-    DisplayGroupBox
-    {
-        anchors.top: deformationtools.bottom
-        Layout.fillWidth: true
-        anchors.left: parent.left
-        anchors.right: parent.right
-    }
-    Action {
-        id: applyKrigingAction
-        text: "Apply"
-        shortcut: StandardKey.Refresh
-        onTriggered: {
-            kriging.krige()
+        Action {
+            id: previewAction
+            text: "Preview"
+            onTriggered: kriging.generatePreview()
         }
-    }
 
-    Action {
-        id: previewAction
-        text: "Preview"
-        onTriggered: kriging.generatePreview()
-    }
-
-    Connections {
-        target: kriging
-        onDeformed: 
-        {
-            myModelValidator.text = context.getValidHistoryName("Model_Kriging")
-            myModelValidator.open()
-        }
-    }
-
-    MessageDialog {
-        id: warningDialog
-        title: "WARNING:"
-        icon: StandardIcon.Warning
-        text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
-        standardButtons: StandardButton.Yes | StandardButton.No
-        onYes: kriging.setResultinHistory(qsTr("*"+myModelValidator.text))
-        onNo: context.logInfo(qsTr("Model is not saved in history"))
-    }
-
-    ModelHistoryNameDialog {
-        id: myModelValidator
-//        text: context.getValidHistoryName("Model_Kriging")
-//        onAccepted: warningDialog.open()
-        onAccepted: kriging.setResultinHistory(text)
-    }
-
-    TargetPoints
-    {
-        id: targetPoints
-        sizeWidth: 500
-        tableHeight: 130
-    }
-
-    ControlPoints
-    {
-        id: controlPoints
-        sizeWidth: 200
-        tableHeight: 180
-    }
-
-    Item
-    {
-        Kriging
-        {
-            id: kriging
-        }
-        Component.onCompleted: {
-            controlPoints._kriging = kriging
-            targetPoints._kriging = kriging
-            kriging.InitModuleData(krigingAutoLoaControlPointsName);
-            if (krigingAutoLoaControlPointsName !== "none") {
-                controlPointsButton.checked=true
-                targetPointsButton.checked=true
-                krigingAutoLoaControlPointsName="none"
+        Connections {
+            target: kriging
+            onDeformed: 
+            {
+                myModelValidator.text = context.getValidHistoryName("Model_Kriging")
+                myModelValidator.open()
             }
         }
-        Connections
+
+        MessageDialog {
+            id: warningDialog
+            title: "WARNING:"
+            icon: StandardIcon.Warning
+            text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
+            standardButtons: StandardButton.Yes | StandardButton.No
+            onYes: kriging.setResultinHistory(qsTr("*"+myModelValidator.text))
+            onNo: context.logInfo(qsTr("Model is not saved in history"))
+        }
+
+        ModelHistoryNameDialog {
+            id: myModelValidator
+    //        text: context.getValidHistoryName("Model_Kriging")
+    //        onAccepted: warningDialog.open()
+            onAccepted: kriging.setResultinHistory(text)
+        }
+
+        TargetPoints
         {
-            target: context
-            onModelChanged: {
+            id: targetPoints
+            sizeWidth: 500
+            tableHeight: 130
+        }
+
+        ControlPoints
+        {
+            id: controlPoints
+            sizeWidth: 200
+            tableHeight: 180
+        }
+        PickersOptionWindow
+        {
+            id: pickingWindow
+        }
+        BlankingOptionWindow
+        {
+            id: blankingWindow
+        }
+        Item
+        {
+            Kriging
+            {
+                id: kriging
+            }
+            Component.onCompleted: {
+                controlPoints._kriging = kriging
+                targetPoints._kriging = kriging
                 kriging.InitModuleData(krigingAutoLoaControlPointsName);
                 if (krigingAutoLoaControlPointsName !== "none") {
                     controlPointsButton.checked=true
@@ -174,8 +184,24 @@ ModuleLayout
                     krigingAutoLoaControlPointsName="none"
                 }
             }
+            Connections
+            {
+                target: context
+                onModelChanged: {
+                    kriging.InitModuleData(krigingAutoLoaControlPointsName);
+                    if (krigingAutoLoaControlPointsName !== "none") {
+                        controlPointsButton.checked=true
+                        targetPointsButton.checked=true
+                        krigingAutoLoaControlPointsName="none"
+                    }
+                }
+            }
+        }
+        DispSettingsGroupBox
+        {
+            anchors.bottom: parent.bottom
+            anchors.margins : itemMargin
+            Layout.fillWidth : true
         }
     }
-
-}
 }

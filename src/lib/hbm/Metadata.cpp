@@ -87,17 +87,17 @@ std::string Metadata::meshPath() const
 
 void Metadata::setLengthUnit(units::Length unit) {
     m_lengthUnit = unit;
-    m_anthropometry.convertToUnit(m_lengthUnit);
+    m_anthropometry.getActive()->convertToUnit(m_lengthUnit);
 }
 
 void Metadata::setMassUnit(units::Mass unit) {
     m_massUnit = unit;
-    m_anthropometry.convertToUnit(m_massUnit);
+    m_anthropometry.getActive()->convertToUnit(m_massUnit);
 }
 
 void Metadata::setAgeUnit(units::Age unit) {
     m_ageUnit = unit;
-    m_anthropometry.convertToUnit(m_ageUnit);
+    m_anthropometry.getActive()->convertToUnit(m_ageUnit);
 }
 
 bool Metadata::addEntity(Entity const& entity)
@@ -364,11 +364,11 @@ void Metadata::read(std::string file)
     // Anthropometry
     element = xmlPiper->FirstChildElement("anthropometry");
     // set unit before get value
-    m_anthropometry.age.unit() = m_ageUnit;
-    m_anthropometry.height.unit() = m_lengthUnit;
-    m_anthropometry.weight.unit() = m_massUnit;
+    m_anthropometry.getActive()->age.unit() = m_ageUnit;
+    m_anthropometry.getActive()->height.unit() = m_lengthUnit;
+    m_anthropometry.getActive()->weight.unit() = m_massUnit;
     while (element != nullptr) {
-        m_anthropometry.setAnthropometry(element);
+        m_anthropometry.getActive()->setAnthropometry(element);
         element = element->NextSiblingElement("anthropometry");
     }
     //m_anthropometry.convertToUnit(m_lengthUnit, m_massUnit, m_ageUnit);
@@ -410,7 +410,7 @@ void Metadata::write(const std::string &file)
 
     tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
     std::ostringstream version;
-    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
     xmlPiper->SetAttribute("version", version.str().c_str());
     model.InsertEndChild(xmlPiper);
 
@@ -450,7 +450,7 @@ void Metadata::write(const std::string &file)
     xmlPiper->InsertEndChild(element);
 
     //Anthropometry
-    m_anthropometry.serializeXml(xmlPiper);
+    m_anthropometry.getActive()->serializeXml(xmlPiper);
 
     // entities
     serializeCont(m_entities, "entity", xmlPiper);
