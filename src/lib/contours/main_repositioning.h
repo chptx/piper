@@ -59,6 +59,7 @@ namespace piper {
 			void DelaunayRightLegFlexion(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
 			void Delaunay_neck_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+			void Delaunay_neck_lateral(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 			void Delaunay_neck_twisting(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 			void DelaunayNeckFlexionExtension(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
