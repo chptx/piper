@@ -1890,7 +1890,7 @@ namespace piper {
 			tibia.close();
 		}
 
-		void MainRepositioning::DelaunayRightLegFlexion(FEModel& fem, Metadata& meta_ent, bool del_map){
+		void MainRepositioning::DelaunayRightLegFlexion(FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
 			/*******************************************Flesh Nodes*************************************************************************/
 
@@ -1916,14 +1916,16 @@ namespace piper {
 
 			/*!< Asking for preprocessing */
 
+			std::string tetgen_in_path = tmpPath + "/Right_knee_contour.node";
+			std::string tetgen_out_path = tmpPath + "/Right_knee_contour_final_run.node";
 
 
 			if (del_map == true){
-				vec_point = dmp.call_delaunay("Right_knee_contour.node", "Right_knee_contour_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			}
 			else{
-				vec_point = dmp.call_delaunay_2("Right_knee_contour.node", "Right_knee_contour_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
 
 			}
 
@@ -5346,7 +5348,7 @@ namespace piper {
 		}
 
 
-		void MainRepositioning::Right_Knee_Spline_RepositioningcontourCL(double flexion_angle, FEModel& fem, Metadata& meta_ent){
+		void MainRepositioning::Right_Knee_Spline_RepositioningcontourCL(double flexion_angle, FEModel& fem, Metadata& meta_ent, string tmpPath){
 			std::string name;
 			std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot;
 			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->name;
@@ -5746,8 +5748,8 @@ namespace piper {
 			
 
 
-			repo.write_delaunay_input_file_contourCL("Right_knee_contour.k", true, false, thigh, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Right_knee_contour_final_run.k", true, true, thigh, all_bones_final);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "\Right_knee_contour.k", true, false, thigh, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "\Right_knee_contour_final_run.k", true, true, thigh, all_bones_final);
 		}
 
 

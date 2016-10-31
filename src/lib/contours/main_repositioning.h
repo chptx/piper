@@ -53,10 +53,6 @@ namespace piper {
 
 			void DelaunayPersonalization(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
 
-            void Delaunay_Left_Leg_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent,
-                                                 bool del_map, std::string tmpPath);
-
-			void DelaunayRightLegFlexion(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
 			void Delaunay_neck_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 			void Delaunay_neck_lateral(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
@@ -162,10 +158,6 @@ namespace piper {
 
 			void Left_Knee_Spline_Repositioning(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
-            void Left_Knee_Spline_RepositioningcontourCL(double flexion_angle, hbm::FEModel& fem,
-                                                         hbm::Metadata& meta_ent, string tmpPath);
-
-			void Right_Knee_Spline_RepositioningcontourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 			/**************Elbow Repositioning*********/
 
@@ -286,6 +278,29 @@ namespace piper {
 
 
 			bool is_file_exist(const char *fileName);
+
+
+
+
+
+
+
+			/****************Main Repos*****************************/
+
+			void Left_Knee_Spline_RepositioningcontourCL(double flexion_angle, hbm::FEModel& fem,
+				hbm::Metadata& meta_ent, string tmpPath);
+
+			void Right_Knee_Spline_RepositioningcontourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath);
+
+
+			/**********************Delaunnay****************************/
+
+			void Delaunay_Left_Leg_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent,
+				bool del_map, std::string tmpPath);
+
+			void DelaunayRightLegFlexion(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
+
+
 		};
 
 

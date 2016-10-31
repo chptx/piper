@@ -1864,7 +1864,7 @@ namespace piper {
 						}
 						pInfo() << "flexion angle " << flexion_angle;
 						flexion_angle = -flexion_angle;
-						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
 //						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 
 						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
