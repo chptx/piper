@@ -2039,12 +2039,12 @@ namespace piper {
 						}
 						else if (!m_meta.hasGenericmetadata("Left_FootFlesh"))
 						{
-							pCritical() << "Missing Left_FootFlesh entity";
+							pCritical() << "Missing Left_FootFlesh genericmetadata";
 						}
 						else{
 
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
-							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta);
+							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
 
 						}
 			
