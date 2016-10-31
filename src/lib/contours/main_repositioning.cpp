@@ -22794,7 +22794,7 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::rightFootTwistContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent) {
+		void MainRepositioning::rightFootTwistContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath) {
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			Id id;
@@ -23098,8 +23098,8 @@ namespace piper {
 
 
 
-			repo.write_delaunay_input_file_contourCL("Right_foot_contour.k", true, false, ankle, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Right_foot_contour_final_run.k", true, true, ankle, all_bones_final);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Right_foot_contour.k", true, false, ankle, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Right_foot_contour_final_run.k", true, true, ankle, all_bones_final);
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();

@@ -2086,7 +2086,7 @@ namespace piper {
 						else{
 
 							pInfo() << "Right Foot twisting starts for angle " << flexion_angle << endl;
-							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta);
+							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
 
 						}
 						break;
