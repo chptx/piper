@@ -270,8 +270,10 @@ BodySectionDimension const& BodySectionPersonalizer::getBodyDimension(std::strin
 
 
 void BodySectionPersonalizer::computeBodySection(std::string const& sectionname) {
-    m_bodysection.at(sectionname).defineBodySection(m_hbm, m_bodysegment.at(m_bodysection.at(sectionname).bodySegment()));
-    computeControlPoints(sectionname);
+    if (m_bodysection.at(sectionname).bodySegment().size() > 0) {
+        m_bodysection.at(sectionname).defineBodySection(m_hbm, m_bodysegment.at(m_bodysection.at(sectionname).bodySegment()));
+        computeControlPoints(sectionname);
+    }
 }
 
 void BodySectionPersonalizer::BodySection_setAnglerotationaxe(std::string const& sectionname, const double &value) {
@@ -330,6 +332,7 @@ void BodySectionPersonalizer::BodySection_removeSkinRegion(std::string const& se
 }
 
 void BodySectionPersonalizer::clear() {
+    m_bodysegment.clear();
     m_bodysection.clear();
     m_bodydimension.clear();
     m_bodysectiontarget.clear();

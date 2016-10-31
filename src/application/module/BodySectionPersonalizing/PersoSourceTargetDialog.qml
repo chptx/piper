@@ -78,51 +78,59 @@ ModuleToolWindow
         }
     }
 
-
     ColumnLayout {
         anchors.fill: parent
-        TableView {
-            id: sourcetargetTable
-            Layout.fillWidth: true
-            anchors.top: parent.top
-            anchors.bottom: closeButton.top
-            model: root.tablemodel
-            headerVisible: true
-            selectionMode: SelectionMode.SingleSelection
-            TableViewColumn {
-                role: "NameDimRole"
-                title: "Body Dimension"
-                resizable: true
-                movable: false
-            }
-            TableViewColumn {
-                role: "TypeDimRole"
-                title: "Type"
-                resizable: true
-                movable: false
-            }
-            TableViewColumn {
-                role: "NameSectionRole"
-                title: "Body Section"
-                resizable: true
-                movable: false
-            }
-            TableViewColumn {
-                role: "ValueSourceRole"
-                title: "Value"
-                resizable: true
-                movable: false
-            }
-            TableViewColumn {
-                role: "ValueTargetRole"
-                title: "Target Value"
-                resizable: true
-                visible: root.showtarget
-                delegate: editableDelegate
-                movable: false
-            }
-            onCurrentRowChanged: root.setCurrentItem( currentRow)
+        TabView {
+            anchors.fill: parent
+            Tab {
+                title: "Body Sections"
+                TableView {
+                    id: sourcetargetTable
+                    Layout.fillWidth: true
+                    anchors.top: parent.top
+                    anchors.bottom: closeButton.top
+                    model: root.tablemodel
+                    headerVisible: true
+                    selectionMode: SelectionMode.SingleSelection
+                    TableViewColumn {
+                        role: "NameDimRole"
+                        title: "Body Dimension"
+                        resizable: true
+                        movable: false
+                    }
+                    TableViewColumn {
+                        role: "TypeDimRole"
+                        title: "Type"
+                        resizable: true
+                        movable: false
+                    }
+                    TableViewColumn {
+                        role: "NameSectionRole"
+                        title: "Body Section"
+                        resizable: true
+                        movable: false
+                    }
+                    TableViewColumn {
+                        role: "ValueSourceRole"
+                        title: "Value"
+                        resizable: true
+                        movable: false
+                    }
+                    TableViewColumn {
+                        role: "ValueTargetRole"
+                        title: "Target Value"
+                        resizable: true
+                        visible: root.showtarget
+                        delegate: editableDelegate
+                        movable: false
+                    }
+                    onCurrentRowChanged: root.setCurrentItem( currentRow)
 
+                }
+            }
+            Tab {
+                title: "Body Length"
+            }
         }
         Button {
             id: closeButton

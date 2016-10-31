@@ -19,11 +19,6 @@ ModuleToolWindow
     property MessageDialog _warningDialog
 
     onVisibleChanged: {
-        deselectAllBodysection()
-    }
-
-
-    function deselectAllBodysection() {
         _myBodySectionPersonalizing.setCurrentBodysection("")
         bodysectionTableView.currentRow=-1
         bodysectionTableView.selection.clear()
@@ -83,6 +78,9 @@ ModuleToolWindow
                             deselectAllBodysection()
                         }
                     }
+                    onModelChanged: {
+                        currentRow=-1
+                    }
                     Menu { id: contextMenuBodySection
                         MenuItem {
                             action: renameBodysectionAction
@@ -125,7 +123,6 @@ ModuleToolWindow
             property double value_axialrot: 0;
             property double value_tilt: 0;
             property double value_position: 0;
-            property double bodysegment: 0;
             title: "Current Body Section"
             Layout.fillWidth : true
             anchors.margins: itemMargin
@@ -173,21 +170,21 @@ ModuleToolWindow
                     }
                     ComboBox {
                         id: segment
+                        property double currentbodysegment: 0;
                         Layout.fillWidth : true
                         model: _myBodySectionPersonalizing.listBodySegment
-                        currentIndex: currentSectionGroup.bodysegment
+                        currentIndex: _myBodySectionPersonalizing.bodySegment
                         onActivated: {
-                            if (currentIndex > 0) {
-                                currentSectionGroup.bodysegment = currentIndex
+                            if (index > 0) {
+                                segment.currentIndex = index
+                                _myBodySectionPersonalizing.setBodySegment(segment.textAt(segment.currentIndex))
                             }
                         }
-                        onModelChanged: segment.currentIndex = currentSectionGroup.bodysegment
+                        onModelChanged: currentIndex = segment.find(_myBodySectionPersonalizing.bodySegment)
                         Connections {
                             target: _myBodySectionPersonalizing
                             onBodySegmentChanged: {
-                                currentSectionGroup.bodysegment = segment.find(_myBodySectionPersonalizing.bodySegment)
-                                segment.currentIndex = currentSectionGroup.bodysegment
-                                console.log(segment.currentIndex + "" + currentSectionGroup.bodysegment)
+                                segment.currentIndex = segment.find(_myBodySectionPersonalizing.bodySegment)
                             }
                         }
                     }

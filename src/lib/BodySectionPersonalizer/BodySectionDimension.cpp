@@ -409,37 +409,6 @@ namespace piper {
             }
         }
 
-        void BodySection::ComputeFrameSection(piper::hbm::HumanBodyModel* model, BodySegment const& bodysegment) {
-            m_sectionentity = bodysegment.getPointatPosition(model, m_position);
-            //hbm::Coord proxcenter = bodysegment.getProxCenterCoord(model);
-            //hbm::Coord distcenter = bodysegment.getDistCenterCoord(model);
-            ////
-            //hbm::Coord normalsection = distcenter - proxcenter;
-            //double axisnorm = normalsection.norm();
-            //normalsection.normalize();
-            //// Define position along axis to define section
-            //m_sectionentity.translation() = proxcenter + normalsection * axisnorm * m_position;
-            //// re align
-            //// move entity frame to position on axis
-            //hbm::Coord normalsection = m_sectionentity.linear().col(2);
-            //hbm::Coord origin = m_sectionentity.translation();
-            //m_sectionentity.translation() = hbm::Coord(0, 0, 0);
-            //// re-orient entityFrame Z with axis 
-            //size_t indaxeref = getAxisIndex(m_axisNormal);
-            //Eigen::Vector3d axisref = normalsection.cross(m_sectionentity.linear().col(indaxeref));
-            //axisref.normalize();
-            //double angle = acos(normalsection.dot(m_sectionentity.linear().col(indaxeref)));
-            //Eigen::AngleAxisd realign(-angle, axisref);
-            //Eigen::Isometry3d transformation;
-            //transformation.setIdentity();
-            //transformation = realign * transformation;
-            //m_sectionentity = transformation * m_sectionentity;
-            //m_sectionentity.translation() = origin;
-        }
-
-
-
-
         double BodySection::getValue(BodyDimensionType const& type) const {
             double value = 0;
             if (m_contour.cols() > 0) {
@@ -495,17 +464,10 @@ namespace piper {
         }
 
         void BodySection::defineBodySection(piper::hbm::HumanBodyModel* model, BodySegment const& segment) {
-            //anatomydb::Frame sectionFrame;
             m_sectionentity.setIdentity();
-            if (/*m_nameframe.size() == 0 ||*/ m_skinregion.size() == 0)
+            if (m_skinregion.size() == 0)
                 return;
-            //if (m_nameframe != "global") {
-            //    //compute section frame
-            //    anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-            //    ff.computeFrameNoThrow(m_nameframe, m_sectionentity);
-            //}
-            //
-            ComputeFrameSection(model, segment);
+            m_sectionentity = segment.getPointatPosition(model, m_position);
             // position of center and axis of the section
             orientFrameSection();
             // compute intersection betwee skin region entity and plan section

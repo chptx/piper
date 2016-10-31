@@ -303,5 +303,6 @@ ModuleLayout
                 onModelUpdated: contextVtkDisplay.Refresh();
             }
         }
+//        Component.onCompleted: myBodySectionPersonalizing.InitModuleData()
     }
 }

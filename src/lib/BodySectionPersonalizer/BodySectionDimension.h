@@ -375,7 +375,6 @@ namespace piper {
 
             static AxisName getAxisName(const std::string& dir);
             static size_t getAxisIndex(AxisName const& axisname);
-            void ComputeFrameSection(piper::hbm::HumanBodyModel* model, BodySegment const& bodysegment);
             void orientFrameSection();
 
 

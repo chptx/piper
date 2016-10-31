@@ -381,6 +381,8 @@ namespace piper {
 
         signals:
             void deformed();
+            void anthropoModelChanged();
+
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmskinentitiesChanged();
@@ -390,7 +392,6 @@ namespace piper {
             void modelBodySegmentChanged();
             void listBodySegmentChanged();
             void currentBodySegmentChanged();
-            void currentBodySegmentModified();
             void lislandmarkproxChanged();
             void lislandmarkdistChanged();
 
@@ -481,7 +482,6 @@ private:
 
             //display managment
             VtkDisplayHighlighters drawer;
-            vtkSmartPointer<vtkAxesActor> drawnFrames;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContour;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContourTarget;
             std::vector<vtkSmartPointer<VtkDisplayActor>> drawnControlPoints;

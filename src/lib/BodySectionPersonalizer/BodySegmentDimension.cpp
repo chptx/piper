@@ -187,6 +187,7 @@ std::vector<piper::hbm::Coord> BodySegment::getSegment(piper::hbm::HumanBodyMode
 
 SectionFrame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const {
     SectionFrame frame;
+    frame.setIdentity();
     if (position < 0 || position >1)
         return frame;
     //compute norm of inter segment
@@ -195,11 +196,12 @@ SectionFrame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel const*co
     normseg[0] = 0;
     for (size_t n = 0; n < seg.size() - 1; n++)
         normseg[n + 1] = (seg[n + 1] - seg[n]).norm() + normseg[n];
-    normseg = normseg / normseg[seg.size()];
+    normseg = normseg / normseg[seg.size()-1];
     //
     for (int n = 0; n < normseg.size()-1; n++) {
         if (position >= normseg[n] && position <= normseg[n + 1])  {
             hbm::Coord normalsection = seg.at(n+1) - seg.at(n);
+            normalsection.normalize();
             Eigen::Vector3d axisref = normalsection.cross(frame.linear().col(2));
             axisref.normalize();
             double angle = acos(normalsection.dot(frame.linear().col(2)));
@@ -209,9 +211,11 @@ SectionFrame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel const*co
             transformation = realign * transformation;
             frame = transformation * frame;
             //
-            double coeff1 = (position - normseg[n]) / (normseg[n + 1] - normseg[n]);
-            double coeff2 = normseg[n + 1] - position / (normseg[n + 1] - normseg[n]);
-            frame.translation() = seg.at(n)*coeff1 + seg.at(n+1)*coeff2;
+            double pos = (position - normseg[n]) / (normseg[n + 1] - normseg[n]);
+            double axisnorm = normalsection.norm();
+            normalsection.normalize();
+            // Define position along axis to define section
+            frame.translation() = seg.at(n) + (seg.at(n + 1) - seg.at(n)) * axisnorm * pos;
             break;
         }
     }

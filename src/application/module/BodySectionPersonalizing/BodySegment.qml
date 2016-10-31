@@ -19,15 +19,12 @@ ModuleToolWindow
     property MessageDialog _warningDialog
 
     onVisibleChanged: {
-        deselectAllBodySegment()
-    }
-
-
-    function deselectAllBodySegment() {
+        console.log("deselectAllBodySegment")
         _myBodySectionPersonalizing.setCurrentBodySegment("")
         bodySegmentTableView.currentRow=-1
         bodySegmentTableView.selection.clear()
     }
+
 
     GridLayout
     {
@@ -48,7 +45,6 @@ ModuleToolWindow
                     id: newBodySegmentButton
                     Layout.fillWidth : true
                     action: newSegment
-
                 }
                 TableView {
                     id: bodySegmentTableView
@@ -74,7 +70,6 @@ ModuleToolWindow
                     }
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
-                            console.log("onCurrentRowChanged " + currentRow + " " + model.get(currentRow))
                             _myBodySectionPersonalizing.setCurrentBodySegment(model.get(currentRow))
                             bodysegment1.clear()
                             bodysegment2.clear()
@@ -83,6 +78,9 @@ ModuleToolWindow
                         else {
                             deselectAllBodySegment()
                         }
+                    }
+                    onModelChanged: {
+                        currentRow=-1
                     }
                     Menu { id: contextMenuBodySegment
                         MenuItem {

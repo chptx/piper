@@ -435,37 +435,31 @@ namespace piper {
 
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
+            connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::InitModuleData);
 
             //coonect model signals to properties changed signals
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
             connect(this->m_hbmcontrolpoints, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmcontrolpointsChanged);
 			
-			//connect models updates
-            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::modelBodydimChanged);
-            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::listBodysectionChanged);
+			//connect models updates            
+            connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
+
             connect(this, &BodySectionPersonalizing::modelBodySegmentChanged, this, &BodySectionPersonalizing::listBodySegmentChanged);
-            connect(this, &BodySectionPersonalizing::modelBodySegmentChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
             connect(this, &BodySectionPersonalizing::currentBodySegmentChanged, this, &BodySectionPersonalizing::lislandmarkdistChanged);
             connect(this, &BodySectionPersonalizing::currentBodySegmentChanged, this, &BodySectionPersonalizing::lislandmarkproxChanged);
             connect(this, &BodySectionPersonalizing::currentBodySegmentChanged, this, &BodySectionPersonalizing::updateCurrentBodySegmentDisplay);
-            connect(this, &BodySectionPersonalizing::currentBodySegmentModified, this, &BodySectionPersonalizing::updateBodysectionDisplay);
-            connect(this, &BodySectionPersonalizing::currentBodySegmentModified, this, &BodySectionPersonalizing::lislandmarkproxChanged);
-            connect(this, &BodySectionPersonalizing::currentBodySegmentModified, this, &BodySectionPersonalizing::lislandmarkdistChanged);
 
 
-            // conect to the display
-            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
-            connect(this, &BodySectionPersonalizing::persoSourceTargetChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
-
-
+            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::modelBodydimChanged);
+            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::listBodysectionChanged);
 
             // connection signal to update GUI
+            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::updateCurrentBodysectionDisplay);
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionMinMaxWidthChanged);
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionMinMaxDepthChanged);
 			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionAngularPositionChanged);
 			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::skinRegionChanged);
-			//connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::refFrameChanged);
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::anglerotationaxeChanged);
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::angletiltChanged);
 			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionCenterChanged);
@@ -478,44 +472,52 @@ namespace piper {
 
             
             connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
-            connect(this, &BodySectionPersonalizing::targetHeightChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
 
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
             Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
+            Context::instance().display().Refresh();
 
-            //InitModuleData();
+            //doInitModuleData();
+            //InitModuleDisplay();
 		}
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
             deleteModuleActors();
-			if (m_hbmlandmarks != nullptr) {
-				m_hbmlandmarks->clear();
-				delete m_hbmlandmarks;
+            //clear body segment
+            if (m_hbmlandmarks != nullptr) {
+                m_hbmlandmarks->clear();
+                delete m_hbmlandmarks;
             }
-			if (m_hbmskinentities != nullptr) {
-				m_hbmskinentities->clear();
-				delete m_hbmskinentities;
-			}
-            if (m_listBodySegment != nullptr) {
-                m_listBodySegment->clear();
-                delete m_listBodySegment;
-            }
-            if (m_hbmcontrolpoints != nullptr) {
-                m_hbmcontrolpoints->clear();
-                delete m_hbmcontrolpoints;
-            }
-            if (m_listBodysection != nullptr) {
-				m_listBodysection->clear();
-				delete m_listBodysection;
-			}
             if (m_modelBodySegment != nullptr) {
                 m_modelBodySegment->clear();
                 delete m_modelBodySegment;
             }
+            if (m_listBodySegment != nullptr) {
+                m_listBodySegment->clear();
+                delete m_listBodySegment;
+            }
+            //clear body section
+            if (m_hbmskinentities != nullptr) {
+                m_hbmskinentities->clear();
+                delete m_hbmskinentities;
+            }
+            if (m_listBodysection != nullptr) {
+                m_listBodysection->clear();
+                delete m_listBodysection;
+            }
             if (m_modelBodysection != nullptr) {
-				m_modelBodysection->clear();
-				delete m_modelBodysection;
-			}
+                m_modelBodysection->clear();
+                delete m_modelBodysection;
+            }
+            //clear body dim
+
+
+
+            //kriging
+            if (m_hbmcontrolpoints != nullptr) {
+                m_hbmcontrolpoints->clear();
+                delete m_hbmcontrolpoints;
+            }
 		}
 
 
@@ -533,8 +535,11 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::InitModuleData() {
-            std::cout << "InitModuleData" << std::endl;
-            if (!Context::instance().project().model().empty()) {
+            if (Context::instance().hasModel()) {
+                visualizationOn = true;
+                m_modelBodySegment->clear();
+                m_modelBodydim->clear();
+                m_modelBodysection->clear();
                 setOperationSignals(true);
                 void(*initModuleDataWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
                     = &piper::wrapClassMethodCall < BodySectionPersonalizing, void (BodySectionPersonalizing::*)() > ;
@@ -543,9 +548,28 @@ namespace piper {
                     this, &piper::BodySectionPersonalizing::BodySectionPersonalizing::doInitModuleData),
                     false, false, false, false, false);
             }
+            else {
+                visualizationOn = false;
+                m_hbmlandmarks->clear();
+                m_hbmskinentities->clear();
+                m_hbmcontrolpoints->clear();
+                m_currentBodydim = "";
+                m_currentBodySegment = "";
+                m_currentBodysection = "";
+                // clean model
+                m_modelBodySegment->clear();
+                m_modelBodydim->clear();
+                m_modelBodysection->clear();
+                //
+                //
+                updateModuleGUI();
+                Context::instance().display().Refresh();
+            }
         }
         
         void BodySectionPersonalizing::doInitModuleData() {
+            pInfo() << INFO << "Initialisation of doInitModuleData.";
+            InitModuleDisplay();
             //pInfo() << INFO << "Initialisation of body section module.";
             // init list hbm landmarks
             hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
@@ -576,38 +600,34 @@ namespace piper {
                         listcontrolpoints.push_back(cur.first);
             }
             m_hbmcontrolpoints->init(listcontrolpoints);
-            //
+            // init current
             m_currentBodydim = "";
             m_currentBodySegment = "";
             m_currentBodysection = "";
+            // clean model
             //
             doInitpersonalizer();
-            visualizationOn = true;
-            InitModuleDisplay();
-        }
+       }
 
         void BodySectionPersonalizing::InitModuleDisplay() {
-            if (Context::instance().hasModel() && visualizationOn) {
-                // change opacity of skin entities
-                hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-                if (entities.size() > 0) {
-                    for (auto const& cur : entities) {
-                        if (cur.first.substr(0, 4) == "Skin")
-                            Context::instance().display().SetObjectOpacity(cur.first, 0.2);
-                    }
+            pInfo() << INFO << "Initialisation of InitModuleDisplay.";
+            // change opacity of skin entities
+            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
+            if (entities.size() > 0) {
+                for (auto const& cur : entities) {
+                    if (cur.first.substr(0, 4) == "Skin")
+                        Context::instance().display().SetObjectOpacity(cur.first, 0.2);
                 }
-                Context::instance().display().Render();
             }
+            Context::instance().display().Refresh();
             //
         }
 
         void BodySectionPersonalizing::doInitpersonalizer() {
             myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
-            if (Context::instance().hasModel()) {
-                pInfo() << INFO << "Initialisation of body section personalizer.";
-                myBodySectionpersonalizer.setModel(&Context::instance().project().model());
-                myBodySectionpersonalizer.initTargets();
-            }
+            pInfo() << INFO << "Initialisation of body section personalizer.";
+            myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+            myBodySectionpersonalizer.initTargets();
             //
         }
 
@@ -763,12 +783,12 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::updateCurrentBodySegmentDisplay() {
+            // remove old landmark
+            for (auto const& cur : m_drawnLand)
+                Context::instance().display().RemoveActor(cur);
             if (m_currentBodySegment.size() > 0 && visualizationOn) {
                 if (std::find(m_drawnSegment.begin(), m_drawnSegment.end(), "segment" + m_currentBodySegment) != m_drawnSegment.end())
                     Context::instance().display().SetObjectColor("segment" + m_currentBodySegment, 1, 0, 0);
-                // remove old landmark
-                for (auto const& cur : m_drawnLand)
-                    Context::instance().display().RemoveActor(cur);
                 //display current segment landmark
                 m_drawnLand = myBodySectionpersonalizer.getBodySegment(m_currentBodySegment).getListLandmarks();
                 if (m_drawnLand.size() > 0) {
@@ -779,8 +799,8 @@ namespace piper {
                         Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                     }
                 }
-                Context::instance().display().Refresh();
             }
+            Context::instance().display().Refresh();
         }
         
         void BodySectionPersonalizing::updateCurrentBodysectionDisplay() {
@@ -792,8 +812,12 @@ namespace piper {
                         drawnContourTarget[m_currentBodysection]->GetProperty()->SetDiffuseColor(1, 0, 0);
                 }
                 if (m_currentBodysection.size()) {
-                    // display section frame
                     BodySection& current = myBodySectionpersonalizer.getBodySection(m_currentBodysection);
+                    // set red the body segment that support the body section
+                    std::string segname = current.bodySegment();
+                    if (segname.size()>0)
+                        Context::instance().display().SetObjectColor("segment" + segname, 1, 0, 0);
+                    // display section frame
                     double const* tmp = current.getMatrix();
                     double tmp_transpose[16];
                     for (int i = 0; i < 4; ++i) {
@@ -802,8 +826,7 @@ namespace piper {
                             tmp_transpose[j + i * 4] = value;
                         }
                     }
-                    drawnFrames = drawer.frame(tmp_transpose, 50.0);
-                    Context::instance().display().AddAxesActor(drawnFrames, "bodysectionframe", false);
+                    Context::instance().display().AddAxesActor(drawer.frame(tmp_transpose, 50.0), "bodysectionframe", false);
                     // display control points
                     std::vector<hbm::Coord> const& points = current.getControlPoints();
                     if (points.size() > 0) {
@@ -821,7 +844,7 @@ namespace piper {
 
         void BodySectionPersonalizing::updateCurrentBodydimDisplay() {
             if (visualizationOn) {
-                updateBodysectionDisplay();
+                //updateBodysectionDisplay();
                 // get list of associated bodysections
                 if (m_currentBodydim.size() > 0) {
                     std::map<std::string, double> const listbodysections = myBodySectionpersonalizer.getAssociatedBodySection(m_currentBodydim);
@@ -934,7 +957,7 @@ namespace piper {
 
         ModelTable* BodySectionPersonalizing::lislandmarkprox() const {
             m_lislandmarkprox->clear();
-			if (m_currentBodySegment.size() > 0)
+            if (m_currentBodySegment.size() > 0)
                 m_lislandmarkprox->construct(myBodySectionpersonalizer.getBodySegment(m_currentBodySegment).getProxLandmarks());
             return m_lislandmarkprox;
         }
@@ -1000,8 +1023,10 @@ namespace piper {
 
         void BodySectionPersonalizing::setCurrentBodysection(QString const& sectionname) {
             if (visualizationOn) {
-                if (drawnContour.find("contour" + m_currentBodySegment) != drawnContour.end())
+                if (drawnContour.find("contour" + m_currentBodysection) != drawnContour.end()) {
                     drawnContour["contour" + m_currentBodysection].GetPointer()->GetProperty()->SetDiffuseColor(1, 1, 1);
+                    Context::instance().display().SetObjectColor("segment" + myBodySectionpersonalizer.getBodySection(m_currentBodysection).bodySegment(), 1, 1, 1);
+                }
                 if (drawnContourTarget.find(m_currentBodysection) != drawnContourTarget.end())
                     drawnContourTarget[m_currentBodysection].GetPointer()->GetProperty()->SetDiffuseColor(0, 0, 1);
             }
@@ -1010,8 +1035,10 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setCurrentBodySegment(QString const& segmentname) {
-            if (std::find(m_drawnSegment.begin(), m_drawnSegment.end(), "segment" + m_currentBodySegment) != m_drawnSegment.end())
-                Context::instance().display().SetObjectColor("segment" + m_currentBodySegment, 1, 1, 1);
+            if (visualizationOn) {
+                if (std::find(m_drawnSegment.begin(), m_drawnSegment.end(), "segment" + m_currentBodySegment) != m_drawnSegment.end())
+                    Context::instance().display().SetObjectColor("segment" + m_currentBodySegment, 1, 1, 1);
+            }
             m_currentBodySegment = segmentname.toStdString();
             emit currentBodySegmentChanged();
         }
@@ -1023,6 +1050,7 @@ namespace piper {
             if (spy) {
                 m_currentBodySegment = "";
                 emit this->modelBodySegmentChanged();
+                emit this->anthropoModelChanged();
             }
             return spy;
         }
@@ -1054,18 +1082,21 @@ namespace piper {
             m_currentBodySegment = "";
             myBodySectionpersonalizer.deleteBodySegment(segmentname.toStdString());
             emit this->modelBodySegmentChanged();
+            emit this->anthropoModelChanged();
         }
         
         void BodySectionPersonalizing::deleteBodysection(QString const& sectionname) {
 			m_currentBodysection = "";
 			myBodySectionpersonalizer.deleteBodysection(sectionname.toStdString());
             emit this->modelBodysectionChanged();
+            emit this->anthropoModelChanged();
         }
 
         void BodySectionPersonalizing::deleteBodydim(QString const& sectionname) {
             m_currentBodydim = "";
             myBodySectionpersonalizer.deleteBodyDimension(sectionname.toStdString());
             emit this->modelBodydimChanged();
+            emit this->anthropoModelChanged();
         }
 
         bool BodySectionPersonalizing::newBodySegment(QString const& segmentname) {
@@ -1150,7 +1181,7 @@ namespace piper {
 		void BodySectionPersonalizing::setOptionCenter(const QVariant &value) {
 			if (value == optionCenter())
 				return;
-			if (m_currentBodysection.size() > 0) {
+            if (m_currentBodysection.size() > 0) {
                 myBodySectionpersonalizer.BodySection_setOptionCenter(m_currentBodysection, value.toBool());
                 updateBodysectioncontrolPoints();
             }
@@ -1197,7 +1228,7 @@ namespace piper {
         }
 
         QString BodySectionPersonalizing::optionAngularPosition() const  {
-			if (m_currentBodysection.size() > 0) {
+            if (m_currentBodysection.size() > 0) {
 				QString strvalues = angularPositiontoQstring(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getcontrolPointsPosition());
                 return strvalues;
             }
@@ -1230,11 +1261,11 @@ namespace piper {
                 pCritical() << "Can not scale the skeleton because anthropometry metadata height is not defined in the model";
             }
             emit this->optionScaleSkeletonChanged();
-            emit this->currentBodysectionChanged();
+            emit this->anthropoModelChanged();
         }
 
 		double BodySectionPersonalizing::position() const  {
-			if (m_currentBodysection.size() > 0) {
+            if (m_currentBodysection.size() > 0) {
 				return myBodySectionpersonalizer.getBodySection(m_currentBodysection).getPosition();
 			}
 			else return 0;
@@ -1245,13 +1276,12 @@ namespace piper {
 				return;
 			if (m_currentBodysection.size() > 0) {
                 myBodySectionpersonalizer.BodySection_setPosition(m_currentBodysection, value);
-                emit this->currentBodysectionChanged();
-			}
+                emit this->anthropoModelChanged();
+            }
 		}
 
 		QString BodySectionPersonalizing::bodySegment() const  {
-			if (m_currentBodysection.size() > 0) {
-                std::cout << "get bodysegment " << myBodySectionpersonalizer.getBodySection(m_currentBodysection).bodySegment() << std::endl;
+            if (m_currentBodysection.size() > 0) {
                 return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).bodySegment());
 			}
             else return "";
@@ -1262,7 +1292,7 @@ namespace piper {
 				return;
             if (m_currentBodysection.size() > 0) {
                 myBodySectionpersonalizer.BodySection_setBodySegment(m_currentBodysection, segmentname.toStdString());
-                emit this->currentBodysectionChanged();
+                emit this->anthropoModelChanged();
             }
 		}
 		
@@ -1278,7 +1308,7 @@ namespace piper {
 				return;
 			if (m_currentBodysection.size() > 0) {
                 myBodySectionpersonalizer.BodySection_setAnglerotationaxe(m_currentBodysection, value);
-                emit this->currentBodysectionChanged();
+                emit this->anthropoModelChanged();
             }
         }
 
@@ -1294,14 +1324,14 @@ namespace piper {
 				return;    
 			if (m_currentBodysection.size() > 0) {
                 myBodySectionpersonalizer.BodySection_setAngletilt(m_currentBodysection, value);
-                emit this->currentBodysectionChanged();
+                emit this->anthropoModelChanged();
             }
         }
 
         void BodySectionPersonalizing::updateBodysectioncontrolPoints() {
             if (m_currentBodysection.size() > 0) {
                 myBodySectionpersonalizer.computeControlPoints(m_currentBodysection);
-                emit this->currentBodysectionChanged();
+                emit this->anthropoModelChanged();
             }
 		}
 
@@ -1339,35 +1369,38 @@ namespace piper {
 
 		void BodySectionPersonalizing::setProxLandmark(QString const& nameBodysegment, QString const& nameLand) {
             myBodySectionpersonalizer.BodySegment_setProxLandmark(nameBodysegment.toStdString(), nameLand.toStdString());
-            emit this->currentBodySegmentModified();
-		}
+            emit this->anthropoModelChanged();
+            emit this->lislandmarkproxChanged();
+        }
 
         void BodySectionPersonalizing::removeProxLandBodySegment(QString const& nameBodysegment, QString const& nameLand) {
             myBodySectionpersonalizer.BodySegment_removeProxLandmark(nameBodysegment.toStdString(), nameLand.toStdString());
-            emit this->currentBodySegmentModified();
+            emit this->anthropoModelChanged();
+            emit this->lislandmarkproxChanged();
         }
 
         void BodySectionPersonalizing::setDistLandmark(QString const& nameBodysegment, QString const& nameLand) {
             myBodySectionpersonalizer.BodySegment_setDistLandmark(nameBodysegment.toStdString(), nameLand.toStdString());
-            emit this->currentBodySegmentModified();
+            emit this->anthropoModelChanged();
+            emit this->lislandmarkdistChanged();
         }
 
         void BodySectionPersonalizing::removeDistLandBodySegment(QString const& nameBodysegment, QString const& nameLand) {
             myBodySectionpersonalizer.BodySegment_removeDistLandmark(nameBodysegment.toStdString(), nameLand.toStdString());
-            emit this->currentBodySegmentModified();
+            emit this->anthropoModelChanged();
+            emit this->lislandmarkdistChanged();
         }
 
 
         void BodySectionPersonalizing::setSkinRegion(QString const& nameBodysection, QString const& nameskinregion) {
             myBodySectionpersonalizer.BodySection_setSkinRegion(nameBodysection.toStdString(), nameskinregion.toStdString());
-            emit this->currentBodysectionChanged();
-            emit skinRegionChanged();
+            emit this->skinRegionChanged();
+            emit this->anthropoModelChanged();
         }
 
         void BodySectionPersonalizing::removeskinregion(QString const& nameBodysection, QString const& nameskinregion) {
             myBodySectionpersonalizer.BodySection_removeSkinRegion(nameBodysection.toStdString(), nameskinregion.toStdString());
-            emit this->currentBodysectionChanged();
-            emit skinRegionChanged();
+            emit this->anthropoModelChanged();
         }
 
 		PersoSourceTargetTable* BodySectionPersonalizing::persoSourceTarget() {
@@ -1376,8 +1409,9 @@ namespace piper {
 
 		void BodySectionPersonalizing::initPersoSourceTarget() {
             m_sourcetarget->clear();
-			m_sourcetarget->construct(myBodySectionpersonalizer);
+            m_sourcetarget->construct(myBodySectionpersonalizer);
 			emit this->persoSourceTargetChanged();
+            emit this->anthropoModelChanged();
 		}
 
 		
@@ -1400,8 +1434,8 @@ namespace piper {
                 emit this->targetHeightChanged();
             }
             pInfo() << DONE;
-            emit this->currentBodysectionChanged();
-		}
+            emit this->anthropoModelChanged();
+        }
 
         void BodySectionPersonalizing::saveTargets() const {
             //shortcut
@@ -1433,7 +1467,6 @@ namespace piper {
                     target.height.begin()->setUnit(Context::instance().project().model().metadata().lengthUnit());
                     target.height.begin()->setValue(myBodySectionpersonalizer.targetHeight());
                 }
-                emit this->targetHeightChanged();
             }
 
             pInfo() << DONE << "saved " << count << " anthropometricBodySection targets";
@@ -1444,14 +1477,14 @@ namespace piper {
             if (m_showtarget == value.toBool())
                 return;
             m_showtarget = value.toBool();
-            emit this->currentBodysectionChanged();
+            updateBodysectionDisplay();
         }
 
         void BodySectionPersonalizing::setOptionShowTargetControlPoint(const QVariant &value) {
             if (m_showtargetcontrolpoint == value.toBool())
                 return;
             m_showtargetcontrolpoint = value.toBool();
-            emit this->currentBodysectionChanged();
+            updateBodysectionDisplay();
         }
 
         void BodySectionPersonalizing::validateXml(std::string const& file) {
@@ -1467,6 +1500,7 @@ namespace piper {
         void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodydim, const QVariant &value) {
             myBodySectionpersonalizer.BodyDimension_setTargetValue(nameBodydim.toStdString(), value.toDouble());
             emit this->persoSourceTargetChanged();
+            emit this->anthropoModelChanged();
         }
 
 
@@ -1494,7 +1528,7 @@ namespace piper {
                 return;
             myBodySectionpersonalizer.setTargetHeight(value.toDouble());
             emit this->targetHeightChanged();
-
+            emit this->anthropoModelChanged();
         }
 
         QString BodySectionPersonalizing::targetHeight() const {
@@ -1569,16 +1603,23 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::updateModuleGUI() {
+            // signal to update all models of the module
+            emit this->hbmlandmarksChanged();
+            emit this->hbmskinentitiesChanged();
+            emit this->hbmcontrolpointsChanged();
+            emit this->anthropoModelChanged();
+
             emit this->modelBodySegmentChanged();
-            emit this->currentBodySegmentChanged();
-            emit m_hbmlandmarks->dataChanged();
-            emit m_hbmskinentities->dataChanged();
-            emit m_hbmcontrolpoints->dataChanged();
-            emit this->targetHeightChanged();
-            emit this->optionScaleSkeletonChanged();
             emit this->modelBodysectionChanged();
-            //emit this->modelBodydimChanged();
+            emit this->modelBodydimChanged();
+
+            emit this->currentBodySegmentChanged();
             emit this->currentBodysectionChanged();
+            emit this->currentBodydimChanged();
+
+            emit m_hbmcontrolpoints->dataChanged();
+            emit this->optionScaleSkeletonChanged();
+            emit this->targetHeightChanged();
         }
 
         QString BodySectionPersonalizing::getCurrentBodySectionDim() const {
