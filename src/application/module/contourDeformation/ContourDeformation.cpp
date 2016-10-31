@@ -1824,9 +1824,9 @@ namespace piper {
 					{
 						pCritical() << "Missing ankletocalfr_proximal landmark";
 					}
-					else if (!m_meta.hasEntity("Right_full_leg"))
+					else if (!m_meta.hasGenericmetadata("Right_full_leg"))
 					{
-						pCritical() << "Missing Right_full_leg entity";
+						pCritical() << "Missing Right_full_leg genericmetadata";
 					}
 					else{
 #ifdef CONTOUR_INPUT
@@ -2852,7 +2852,7 @@ namespace piper {
                                                                                   MAPPING_REPOSITIONING,tmpPath );
 									}
 									else{
-										pCritical() << "Left_full_leg entity is not prsent ";
+										pCritical() << "Left_full_leg genericmetadata is not prsent ";
 									}
 									
 									break;
@@ -2860,13 +2860,13 @@ namespace piper {
 
                                 case 1:{
 									pInfo() << "Flexion of right Knee";
-									if (m_meta.hasEntity("Right_full_leg")){
+									if (m_meta.hasGenericmetadata("Right_full_leg")){
 										pInfo() << "Perform Delaunnay : Flexion of right Knee";
 										pInfo() << "BOOL " << MAPPING_REPOSITIONING;
 										main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									else{
-										pCritical() << "Left_full_leg entity is not prsent ";
+										pCritical() << "Right_full_leg genericmetadata is not prsent ";
 									}
 
 									break;
