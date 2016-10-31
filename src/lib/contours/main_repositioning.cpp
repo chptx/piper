@@ -5341,10 +5341,7 @@ namespace piper {
 			* all_bones_initial and all_bones_final contains nodes of bone if present
 			*/
 
-			std::cout << "thigh size " << thigh.size() << std::endl;
-			std::cout << "hello : " << std::endl;
             repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_knee_contour.k", true, false, thigh, all_bones_initial);
-			std::cout << "hello2 : " << std::endl;
             repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_knee_contour_final_run.k", true, true, thigh, all_bones_final);
 		}
 
