@@ -12869,7 +12869,7 @@ namespace piper {
 			tibia.close();
 		}
 
-		void MainRepositioning::Delaunay_Left_Foot_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map){
+		void MainRepositioning::Delaunay_Left_Foot_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
 
 			/*******************************************Flesh Nodes*************************************************************************/
@@ -12894,13 +12894,14 @@ namespace piper {
 			std::vector<point> vec_point;
 			vec_point.clear();
 
-
+			std::string tetgen_in_path = tmpPath + "/Left_foot_contour.node";
+			std::string tetgen_out_path = tmpPath + "/Left_foot_contour_final_run.node";
 
 			if (del_map == true){
-				vec_point = dmp.call_delaunay("Left_foot_contour.node", "Left_foot_contour_final_run.node", Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);
 			}
 			else{
-				vec_point = dmp.call_delaunay_2("Left_foot_contour.node", "Left_foot_contour_final_run.node", Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
@@ -12913,22 +12914,11 @@ namespace piper {
 			}
 
 
-			std::ofstream tibia("foot_with_flesh.k");
-
-
-			tibia << "*NODE";
-			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a(new Node);
-				a = *it;
-				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
-			}
-			tibia << std::endl << "*END";
 			*sidnodes = Left_dev_lower_leg_ids;
 			Left_dev_lower_leg_ini.clear();
 			Left_dev_lower_leg_ids.clear();
 			sidnodes_Left_dev_lower_leg.clear();
 			vec_point.clear();
-			tibia.close();
 		}
 
 
@@ -22180,7 +22170,7 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::leftFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent) {
+		void MainRepositioning::leftFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath) {
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			Id id;
@@ -22477,8 +22467,8 @@ namespace piper {
 
 
 
-			repo.write_delaunay_input_file_contourCL("Left_foot_contour.k", true, false, ankle, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Left_foot_contour_final_run.k", true, true, ankle, all_bones_final);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_foot_contour.k", true, false, ankle, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_foot_contour_final_run.k", true, true, ankle, all_bones_final);
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();

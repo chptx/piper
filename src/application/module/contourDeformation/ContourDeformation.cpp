@@ -1912,7 +1912,7 @@ namespace piper {
 						}
 						else if (!m_meta.hasGenericmetadata("Left_FootFlesh"))
 						{
-							pCritical() << "Missing Left_FootFlesh entity";
+							pCritical() << "Missing Left_FootFlesh genericmetadata";
 						}
 						else{
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
@@ -1934,7 +1934,7 @@ namespace piper {
 							}
 							
 							pInfo() << "flexion angle " << flexion_angle;
-							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta);
+							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 
 						}
 
@@ -2917,7 +2917,7 @@ namespace piper {
 										}
 										nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
 
-										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									break;
 								}
@@ -2979,7 +2979,7 @@ namespace piper {
 										}
 										nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
 
-										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									else{
 										pCritical() << "Missing Left_FootFlesh generic Meatadata";
