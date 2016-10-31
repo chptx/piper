@@ -3543,7 +3543,7 @@ namespace piper {
 							}
 							else{
 								pInfo() << "Twisting of neck";
-								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+								main_repo.Delaunay_neck_twisting(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
 							}
 							break;
 						}
