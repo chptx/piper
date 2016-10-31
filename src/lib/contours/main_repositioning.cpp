@@ -3201,7 +3201,8 @@ namespace piper {
 
 
 
-		void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
+        void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel& fem,
+                                                       Metadata& meta_ent, string tmpPath){
 
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
@@ -3532,8 +3533,8 @@ namespace piper {
 			ProcessDelaunay(false, &meta_ent.m_hbm_contours, all_bones_initial);
 			ProcessDelaunay(true, &meta_ent.m_hbm_contours, all_bones_final);
 #endif
-			contHbm.writeDelaunayInput("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
-			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+            contHbm.writeDelaunayInput(tmpPath + "/Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+            contHbm.writeDelaunayInput(tmpPath + "/Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 //			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 //			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 			/// clearing of all vectors
@@ -4935,7 +4936,8 @@ namespace piper {
 		}
 
 
-		void MainRepositioning::Left_Knee_Spline_RepositioningcontourCL(double flexion_angle, FEModel& fem, Metadata& meta_ent){
+        void MainRepositioning::Left_Knee_Spline_RepositioningcontourCL(double flexion_angle, FEModel& fem,
+                                                                        Metadata& meta_ent, string tmpPath){
 			std::string name;
 			std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot;
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->name;
@@ -5353,9 +5355,9 @@ namespace piper {
 
 			std::cout << "thigh size " << thigh.size() << std::endl;
 			std::cout << "hello : " << std::endl;
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, thigh, all_bones_initial);
+            repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_knee_contour.k", true, false, thigh, all_bones_initial);
 			std::cout << "hello2 : " << std::endl;
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, thigh, all_bones_final);
+            repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_knee_contour_final_run.k", true, true, thigh, all_bones_final);
 		}
 
 

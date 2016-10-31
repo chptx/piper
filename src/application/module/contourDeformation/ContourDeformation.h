@@ -34,6 +34,7 @@ namespace piper {
 
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
+                string tmpPath;
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
