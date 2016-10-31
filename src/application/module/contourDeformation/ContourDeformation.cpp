@@ -2866,7 +2866,7 @@ namespace piper {
 									if (m_meta.hasEntity("Right_full_leg")){
 										pInfo() << "Perform Delaunnay : Flexion of right Knee";
 										pInfo() << "BOOL " << MAPPING_REPOSITIONING;
-										main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									else{
 										pCritical() << "Left_full_leg entity is not prsent ";
