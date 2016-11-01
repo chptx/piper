@@ -17621,7 +17621,7 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::ReposContourHipRightTwisting(double angle, std::vector<hbm::NodePtr> vec_spline_new, set<hbm::Id> sidnodes, set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
+		void MainRepositioning::ReposContourHipRightTwisting(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
 
 
 			std::vector<Node> initial_hip;
@@ -17636,9 +17636,6 @@ namespace piper {
 			vectors rpatella(429.139, 145.256, -123.614);
 			double max_y = 0;
 			// calculate the max_y
-			typedef std::set<Id>::iterator it;
-			it iter;
-			// calculte max_y
 			/**
 			* Calculate max y for hip contours nodes
 			*/
@@ -17790,7 +17787,7 @@ namespace piper {
 					rselectro_org.push_back(fem1.get<Node>(*it));
 			}
 			//////////////////////////////////////////////   added ////////////////////////////////////////
-			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
+			for (auto iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
 			{
 				NodePtr a(new Node);
 				a = fem1.get<Node>(*iter);
@@ -17884,7 +17881,7 @@ namespace piper {
 
 			float final;
 			double theta;
-			set<Id> sidnodes2 = sidnodes;
+			VId sidnodes2 = sidnodes;
 
 
 			double plane_disl = 0;
