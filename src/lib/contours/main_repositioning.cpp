@@ -18409,9 +18409,6 @@ namespace piper {
 
 			double max_y = 0;
 			// calculate the max_y
-			typedef std::set<Id>::iterator it;
-			it iter;
-			// calculte max_y
 			/**
 			* Calculate max y for hip contours nodes
 			*/
@@ -18565,7 +18562,7 @@ namespace piper {
 					rselectro_org.push_back(fem1.get<Node>(*it));
 			}
 			//////////////////////////////////////////////   added ////////////////////////////////////////
-			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
+			for (auto iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
 			{
 				NodePtr a(new Node);
 				a = fem1.get<Node>(*iter);
@@ -18659,7 +18656,7 @@ namespace piper {
 
 			float final;
 			double theta;
-			set<Id> sidnodes2 = sidnodes;
+			VId sidnodes2 = sidnodes;
 
 
 			double plane_disl = 0;
