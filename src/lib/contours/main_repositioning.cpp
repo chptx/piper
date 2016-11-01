@@ -17498,7 +17498,6 @@ namespace piper {
 
 			std::vector<Node> initial_hip;
 
-			std::ofstream hip_result("hip_result.txt");
 			float ratio = 0;
 			NodePtr mid(new Node);              // point on spline 
 			NodePtr diff_mid(new Node);         // tangent on that spline
@@ -17519,24 +17518,12 @@ namespace piper {
 						max_y = sqrt(cordY*cordY);
 				}
 			}
-
-			hip_result << "max_y" << max_y << std::endl;
-
 			int f = 1, k = 1;  //hip
-
-
-
 
 
 			//get landmark
 			SId nid_content;
 			double totallast = 0;
-
-
-
-
-
-
 
 			//get landmark
 			nid_content;
@@ -17593,8 +17580,6 @@ namespace piper {
 			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Foot.begin(), meta_ent.m_hbm_contours.Right_Foot.end());
 			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Thigh.begin() + 1, meta_ent.m_hbm_contours.Right_Thigh.end());
 
-
-			hip_result << "base size" << base.size() << std::endl;
 			// lselector and rselector devision
 			for (int i = 0; i < base.size(); i++)
 			{
@@ -17607,8 +17592,6 @@ namespace piper {
 					}
 				}
 			}
-			hip_result << "lselector size" << lselector.size() << std::endl;
-			hip_result << "rselector size" << rselector.size() << std::endl;
 
 
 			std::vector<NodePtr> hipn;
@@ -17642,12 +17625,8 @@ namespace piper {
 				initial_hip.push_back(*rselector.at(i));
 			}
 
-			hip_result << "hipn size" << hipn.size() << std::endl;
-
 
 			std::vector<Node> pleft, pright;
-
-
 
 			std::vector<NodePtr>lselector_org, rselectro_org;
 
@@ -17700,10 +17679,6 @@ namespace piper {
 
 			}
 
-
-			hip_result << "pleft size" << pleft.size() << std::endl;
-			hip_result << "pright size" << pright.size() << std::endl;
-
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 
 
@@ -17727,12 +17702,6 @@ namespace piper {
 			};
 
 
-
-			hip_result << "mapld size" << mapld.size() << std::endl;
-			hip_result << "maprd size" << maprd.size() << std::endl;
-
-
-
 			double rmin = 100000000, rmax = -100000, lmin = 100000000, lmax = -100000;
 			for (int i = 0; i< rselector.size(); i++)
 			{
@@ -17744,12 +17713,6 @@ namespace piper {
 				if (mapld[i]<lmin) lmin = mapld[i];
 				if (mapld[i]>lmax) lmax = mapld[i];
 			}
-
-			hip_result << "rmin" << rmin << std::endl;
-			hip_result << "rmax" << rmax << std::endl;
-			hip_result << "lmin" << lmin << std::endl;
-			hip_result << "lmax" << lmax << std::endl;
-
 
 			float final;
 			double theta;
@@ -17777,7 +17740,6 @@ namespace piper {
 			}
 			}
 			*/
-			hip_result << "plane_disr" << plane_disr << std::endl;
 
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr it(new Node);
@@ -17796,7 +17758,6 @@ namespace piper {
 			}
 
 			*/
-			hip_result << "plane_disl" << plane_disl << std::endl;
 
 			std::vector<NodePtr> tempnodes3, tempnodes4;
 			//tempnode3 for left leg
@@ -17827,10 +17788,6 @@ namespace piper {
 			*/
 
 
-			hip_result << "tempnodes3 size" << tempnodes3.size() << std::endl;
-
-
-
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
 				m = hipn.at(i);
@@ -17855,8 +17812,6 @@ namespace piper {
 			}
 			}
 			*/
-			hip_result << "tempnodes4 size" << tempnodes4.size() << std::endl;
-			hip_result << "hey size is " << lselector.size() << std::endl;
 
 			for (int i = 0; i<lselector.size(); i++)
 			{
@@ -17912,7 +17867,6 @@ namespace piper {
 					lselector[i] = repo.perform_rotation(lselector[i], angle / 3, flexion_axis_hip_b, lpatella);
 				}
 			}// replaced 185 by max_y
-			hip_result << "rselector" << std::endl;
 			for (int i = 0; i<rselector.size(); i++)
 			{
 
@@ -17971,7 +17925,6 @@ namespace piper {
 
 			}// replaced 185 by max_y 
 			// hip rotation
-			std::cout << "hipnsize" << hipn.size() << std::endl;
 			for (int i = 0; i < hipn.size(); i++){
 
 				//		ratio=0.000625;
@@ -17991,11 +17944,7 @@ namespace piper {
 					ratio = ratio + 0.000625;
 				}
 
-				std::cout << "kl";
-
 				/////// Done ///////////////
-
-
 
 				NodePtr a(new Node);
 				a = hipn.at(i);
@@ -18026,157 +17975,21 @@ namespace piper {
 
 			int num = 0;
 
-			std::ofstream contour_after_hip("contour_after_hip.k");
-			contour_after_hip << "*NODE";
 			for (int j = 0; j<hipn.size(); j++)
 			{
 				final_hip.push_back(*hipn.at(j));
-				contour_after_hip << std::endl << setw(8) << num++ << setw(16) << hipn.at(j)->getCoordX() << setw(16) << hipn.at(j)->getCoordY() << setw(16) << hipn.at(j)->getCoordZ();
 			}
 			for (int j = 0; j<lselector.size(); j++)
 			{
 				final_hip.push_back(*lselector.at(j));
-
-				contour_after_hip << std::endl << setw(8) << num++ << setw(16) << lselector.at(j)->getCoordX() << setw(16) << lselector.at(j)->getCoordY() << setw(16) << lselector.at(j)->getCoordZ();
 			}
 			for (int j = 0; j<rselector.size(); j++)
 			{
 				final_hip.push_back(*rselector.at(j));
-
-				contour_after_hip << std::endl << setw(8) << num++ << setw(16) << rselector.at(j)->getCoordX() << setw(16) << rselector.at(j)->getCoordY() << setw(16) << rselector.at(j)->getCoordZ();
 			}
-			contour_after_hip << std::endl << "*END";
 
 			repo.write_delaunay_input_file_hip("hip_initial_contours.k", true, initial_hip);
 			repo.write_delaunay_input_file_hip("hip_final_contours.k", true, final_hip);
-
-
-
-
-
-
-			/*			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Left_Thigh.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-
-			size_t = meta_ent.m_hbm_contours.Right_Thigh.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Right_Thigh.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Right_Thigh.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-
-			size_t = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Right_Knee_lower.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Right_Knee_lower.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Right_Knee_lower.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Right_Foot.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Right_Foot.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Right_Foot.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Left_Foot.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Left_Foot.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Left_Foot.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-
-
-
-			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, m_hbm_contours, all_bones_initial);
-			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, m_hbm_contours, all_bones_final);
-
-			*/
-
 
 
 		}
