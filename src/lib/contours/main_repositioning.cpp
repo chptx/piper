@@ -12840,7 +12840,6 @@ namespace piper {
 			else{
 				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);
 			}
-			std::cout << "d" << std::endl;
 
 			for (int i = 0; i < vec_point.size(); i++){
 				NodePtr p(new Node);
@@ -12851,24 +12850,12 @@ namespace piper {
 				p->setCoord(x, y, z);
 			}
 
-			std::cout << "e" << std::endl;
 
-			std::ofstream tibia("foot_with_flesh.k");
-
-
-			tibia << "*NODE";
-			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a(new Node);
-				a = *it;
-				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
-			}
-			tibia << std::endl << "*END";
 			*sidnodes = Left_dev_lower_leg_ids;
 			Left_dev_lower_leg_ini.clear();
 			Left_dev_lower_leg_ids.clear();
 			sidnodes_Left_dev_lower_leg.clear();
 			vec_point.clear();
-			tibia.close();
 		}
 
 		void MainRepositioning::Delaunay_Left_Foot_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
@@ -15829,7 +15816,7 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::ReposContourHip2(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
+		void MainRepositioning::ReposContourHip2(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, string tmpPath){
 
 
 			std::vector<Node> initial_hip;
@@ -16354,15 +16341,15 @@ namespace piper {
 				final_hip.push_back(*rselector.at(j));
 			}
 
-			repo.write_delaunay_input_file_hip("hip_initial_contours.k", true, initial_hip);
-			repo.write_delaunay_input_file_hip("hip_final_contours.k", true, final_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_initial_contours.k", true, initial_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_final_contours.k", true, final_hip);
 
 
 
 		}
 
 
-		void MainRepositioning::ReposContourHipRightFlexion(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
+		void MainRepositioning::ReposContourHipRightFlexion(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, string tmpPath){
 
 
 			std::vector<Node> initial_hip;
@@ -16879,141 +16866,13 @@ namespace piper {
 				final_hip.push_back(*rselector.at(j));
 			}
 
-			repo.write_delaunay_input_file_hip("hip_initial_contours.k", true, initial_hip);
-			repo.write_delaunay_input_file_hip("hip_final_contours.k", true, final_hip);
-
-
-
-
-
-
-			/*			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Left_Thigh.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-
-			size_t = meta_ent.m_hbm_contours.Right_Thigh.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Right_Thigh.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Right_Thigh.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-
-			size_t = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Right_Knee_lower.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Right_Knee_lower.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Right_Knee_lower.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Right_Foot.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Right_Foot.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Right_Foot.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-			size_t = meta_ent.m_hbm_contours.Left_Foot.size();
-
-			for (int j = 0; j<size_t; j++){
-			vector<NodePtr> cur_contour, rotated_contour;
-
-			cur_contour = meta_ent.m_hbm_contours.Left_Foot.at(j)->contour_points;
-
-			// Flexion the contour
-
-			for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-			meta_ent.m_hbm_contours.Left_Foot.at(j)->final_contour_points.push_back(**it);
-			}
-
-			}
-
-
-
-			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, m_hbm_contours, all_bones_initial);
-			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, m_hbm_contours, all_bones_final);
-
-			*/
-
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_initial_contours.k", true, initial_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_final_contours.k", true, final_hip);
 
 
 		}
 
-		void MainRepositioning::ReposContourHipTwistLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
+		void MainRepositioning::ReposContourHipTwistLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, string tmpPath){
 
 
 			std::vector<Node> initial_hip;
@@ -17487,13 +17346,13 @@ namespace piper {
 				final_hip.push_back(*rselector.at(j));
 			}
 
-			repo.write_delaunay_input_file_hip("hip_initial_contours.k", true, initial_hip);
-			repo.write_delaunay_input_file_hip("hip_final_contours.k", true, final_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_initial_contours.k", true, initial_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_final_contours.k", true, final_hip);
 
 
 		}
 
-		void MainRepositioning::ReposContourHipRightTwisting(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
+		void MainRepositioning::ReposContourHipRightTwisting(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath){
 
 
 			std::vector<Node> initial_hip;
@@ -17988,13 +17847,13 @@ namespace piper {
 				final_hip.push_back(*rselector.at(j));
 			}
 
-			repo.write_delaunay_input_file_hip("hip_initial_contours.k", true, initial_hip);
-			repo.write_delaunay_input_file_hip("hip_final_contours.k", true, final_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_initial_contours.k", true, initial_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_final_contours.k", true, final_hip);
 
 
 		}
 
-		void MainRepositioning::ReposContourHipAbductionRight(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
+		void MainRepositioning::ReposContourHipAbductionRight(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath){
 
 
 			std::vector<Node> initial_hip;
@@ -18500,14 +18359,14 @@ namespace piper {
 				final_hip.push_back(*rselector.at(j));
 			}
 
-			repo.write_delaunay_input_file_hip("hip_initial_contours.k", true, initial_hip);
-			repo.write_delaunay_input_file_hip("hip_final_contours.k", true, final_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_initial_contours.k", true, initial_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_final_contours.k", true, final_hip);
 
 
 		}
 
-		void MainRepositioning::ReposContourHipAbductionLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
-
+		void MainRepositioning::ReposContourHipAbductionLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath){
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
 
 			std::vector<Node> initial_hip;
 
@@ -19018,8 +18877,8 @@ namespace piper {
 				final_hip.push_back(*rselector.at(j));
 			}
 
-			repo.write_delaunay_input_file_hip("hip_initial_contours.k", true, initial_hip);
-			repo.write_delaunay_input_file_hip("hip_final_contours.k", true, final_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_initial_contours.k", true, initial_hip);
+			repo.write_delaunay_input_file_hip(tmpPath + "/hip_final_contours.k", true, final_hip);
 
 
 		}
@@ -19713,14 +19572,14 @@ namespace piper {
 
 		}
 
-
-		void MainRepositioning::DelaunayPersonalizationHip(VId* sidnodes, FEModel& fem1, std::map<Id, ModCoord>* modcords, bool del_map){
+		
+		void MainRepositioning::DelaunayPersonalizationHip(VId* sidnodes, FEModel& fem1, std::map<Id, ModCoord>* modcords, bool del_map, string tmpPath){
 
 
 
 
 			vector<NodePtr> list_hip_ini;
-			list_hip_ini.clear();
+			list_hip_ini.clear(); 
 
 
 
@@ -19738,11 +19597,14 @@ namespace piper {
 			std::vector<point> vec_point;
 			vec_point.clear();
 
+			std::string tetgen_in_path = tmpPath + "/hip_initial_contours.node";
+			std::string tetgen_out_path = tmpPath + "/hip_final_contours.node";
+
 			if (del_map == true){
-				vec_point = dmp.call_delaunay("hip_initial_contours.node", "hip_final_contours.node", list_hip_ini);
+				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, list_hip_ini);
 			}
 			else{
-				vec_point = dmp.call_delaunay_2("hip_initial_contours.node", "hip_final_contours.node", list_hip_ini);
+				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, list_hip_ini);
 			}
 			for (int i = 0; i < vec_point.size(); i++){
 				NodePtr p(new Node);
@@ -19752,16 +19614,6 @@ namespace piper {
 				double z = vec_point.at(i).p_z;
 				p->setCoord(x, y, z);
 			}
-
-
-
-
-
-
-
-
-
-
 
 		}
 

@@ -3049,8 +3049,8 @@ namespace piper {
 										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
 										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
 
-										main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+										main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING,tmpPath);
 
 										pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
 									}
@@ -3077,8 +3077,8 @@ namespace piper {
 										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
 										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
 
-										main_repo.ReposContourHipRightFlexion(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+										main_repo.ReposContourHipRightFlexion(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta,tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
 										pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
 									}
@@ -3111,9 +3111,9 @@ namespace piper {
 										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
 										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
 										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-										main_repo.ReposContourHipAbductionLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+										main_repo.ReposContourHipAbductionLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
 
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
 										pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
 									}
@@ -3138,8 +3138,8 @@ namespace piper {
 										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
 										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
 										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-										main_repo.ReposContourHipAbductionRight(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+										main_repo.ReposContourHipAbductionRight(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
 										pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
 									}
@@ -3174,8 +3174,8 @@ namespace piper {
 										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
 										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
 										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-										main_repo.ReposContourHipTwistLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+										main_repo.ReposContourHipTwistLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 										pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
 
 									}
@@ -3201,8 +3201,8 @@ namespace piper {
 										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
 										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
 										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-										main_repo.ReposContourHipRightTwisting(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+										main_repo.ReposContourHipRightTwisting(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
 										pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
 									}

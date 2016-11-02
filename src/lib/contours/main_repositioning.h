@@ -286,17 +286,17 @@ namespace piper {
 
 			void rightFootTwistContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
-			void ReposContourHip2(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void ReposContourHip2(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath);
 
-			void ReposContourHipRightFlexion(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void ReposContourHipRightFlexion(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath);
 
-			void ReposContourHipAbductionLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void ReposContourHipAbductionLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath);
 
-			void ReposContourHipAbductionRight(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void ReposContourHipAbductionRight(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath);
 
-			void ReposContourHipTwistLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void ReposContourHipTwistLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath);
 
-			void ReposContourHipRightTwisting(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void ReposContourHipRightTwisting(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath);
 
 
 			/**********************Delaunnay****************************/
@@ -310,7 +310,7 @@ namespace piper {
 
 			void Delaunay_Right_Foot_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
-			void DelaunayPersonalizationHip(hbm::VId* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
+			void DelaunayPersonalizationHip(hbm::VId* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map, std::string tmpPath);
 
 		};
 
