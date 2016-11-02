@@ -2658,23 +2658,16 @@ namespace piper {
 
 		void MainRepositioning::DelaunayLeftWrist(FEModel& fem, Metadata& meta_ent, bool del_map){
 
-			std::cout << "entered delaunnay " << std::endl;
 			/*******************************************Flesh Nodes*************************************************************************/
 
-
-//			VId left_hand_skele;
-//			meta_ent.entity("Left_hand_skeleton").getEntityNodesIds(fem, left_hand_skele);
 
 
 
 			std::set<hbm::Id> fleshID;
 			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Left_hand_flesh");
-			std::cout << "flesh " << fleshID.size() << std::endl;
-
-//			fleshID.insert(fleshID.end(), left_hand_skele.begin(), left_hand_skele.end());
 
 
-			std::cout << "tot size: " << fleshID.size();
+
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
 			std::map<Id, ModCoord> modcordin;
@@ -2685,26 +2678,18 @@ namespace piper {
 			for (auto it = fleshID.begin(); it != fleshID.end(); it++)
 			{
 				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
-				/*	double cordiZ = fem.get<Node>(*it)->getCoordZ();
-				double cordiX = fem.get<Node>(*it)->getCoordX();
-				double cordiY = fem.get<Node>(*it)->getCoordY();
-				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-				modify_cord[*it] = modcord; */
 			}
 
-			std::cout << "size: " << Left_dev_lower_leg_ini.size() << std::endl;
 
 			//			meta_ent.setids = head;
 			//			meta_ent.map_mod_coord = modify_cord;
 
 			/*******************************************Flesh Nodes*************************************************************************/
-			std::cout << "1 again";
 
 			std::vector<point> vec_point;
 			vec_point.clear();
 
 			/*!< Asking for preprocessing */
-			std::cout << "2 again";
 			if (del_map == true){
 				vec_point = dmp.call_delaunay("Left_wrist_contour.node", "Left_wrist_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
 
@@ -2730,19 +2715,6 @@ namespace piper {
 			}
 
 
-			std::ofstream tibia("tibia.k");
-
-
-			tibia << "*NODE";
-			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a(new Node);
-				a = *it;
-				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
-			}
-			tibia << std::endl << "*END";
-			//			*sidnodes = Left_dev_lower_leg_ids;
-
-			tibia.close();
 		}
 		void MainRepositioning::DelaunayRightWrist(FEModel& fem, Metadata& meta_ent, bool del_map){
 
