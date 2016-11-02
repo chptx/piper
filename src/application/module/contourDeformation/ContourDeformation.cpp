@@ -1950,7 +1950,7 @@ namespace piper {
 							double angle = flexion_angle;
 							pInfo() << "Flexion angle" << angle;
 							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-							main_repo.RightElbowContourCL(angle, fem1, m_meta);
+							main_repo.RightElbowContourCL(angle, fem1, m_meta, tmpPath);
 
 						}
 
