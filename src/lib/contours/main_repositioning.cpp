@@ -2689,8 +2689,8 @@ namespace piper {
 			std::vector<point> vec_point;
 			vec_point.clear();
 
-			std::string tetgen_in_path = tmpPath + "Left_wrist_contour.node";
-			std::string tetgen_out_path = tmpPath + "Left_wrist_final_run.node";
+			std::string tetgen_in_path = tmpPath + "/Left_wrist_contour.node";
+			std::string tetgen_out_path = tmpPath + "/Left_wrist_final_run.node";
 
 			/*!< Asking for preprocessing */
 			if (del_map == true){
