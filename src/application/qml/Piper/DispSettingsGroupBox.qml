@@ -45,7 +45,12 @@ GroupBox
             iconSource: "qrc:///icon/picker-node.png"
             onClicked:
             {
-                if (checked) contextVtkDisplay.PickCameraFocus();
+                if (checked) 
+                {
+                    contextVtkDisplay.SetPickingType(-1);
+                    checked = true; // setting pick type will reset it
+                    contextVtkDisplay.PickCameraFocus();
+                }
                 else contextVtkDisplay.SetPickingType(-1);
             }            
             Connections
