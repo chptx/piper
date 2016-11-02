@@ -1996,7 +1996,7 @@ namespace piper {
 
 							main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
 
-							main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta);
+							main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
 						}
 						break;
 					}
@@ -2004,54 +2004,6 @@ namespace piper {
 					case 1:{
 						pInfo() << "Right " << endl;
 
-#ifdef NOCONTOUR
-
-						//Elbow
-						/*------------------------------------------Twisting ------------------------------------*/
-						if (m_meta.hasGenericmetadata("Right_arm_Flesh") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
-
-							std::ofstream logger("twist_elbow.txt");
-							double angle = flexion_angle;
-
-							VId radius, ulna, hand, humerus;
-							m_meta.entity("Right_radius").getEntityNodesIds(fem, radius);
-							m_meta.entity("Right_ulna").getEntityNodesIds(fem, ulna);
-							m_meta.entity("Right_hand_skeleton").getEntityNodesIds(fem, hand);
-							m_meta.entity("Right_humerus").getEntityNodesIds(fem, humerus);
-
-							std::set<hbm::Id> radiusID(radius.begin(),radius.end());
-							std::set<hbm::Id> ulnaID(ulna.begin(),ulna.end());
-							std::set<hbm::Id> handID(hand.begin(),hand.end());
-							std::set<hbm::Id> humerusID(humerus.begin(),humerus.end());
-
-
-
-							std::set<hbm::Id> skin;
-							skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "Right_arm_Flesh");
-							logger << "skin " << skin.size() << std::endl;
-
-
-
-							std::set<hbm::Id> flesh;
-
-		
-
-							std::set<hbm::Id> tempselector;
-
-							std::string radius_axis_a = "radius_axis_a_right";
-							std::string radius_axis_b = "radius_axis_b_right";
-							std::string ulna_axis_a = "ulna_axis_a_right";
-							std::string ulna_axis_b = "ulna_axis_b_right";
-
-							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radiusID, ulnaID, handID, skin, flesh, humerusID, fem, fem1, m_meta);
-
-
-
-						}
-						else{
-							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
-						}
-#endif
 						pInfo() << "Left " << endl;
 						if (!m_meta.hasEntity("Right_radius"))
 						{
@@ -2075,13 +2027,11 @@ namespace piper {
 						}
 						else{
 
-							std::ofstream logger("twist_elbow.txt");
 							double angle = flexion_angle;
 
-							//							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 							main_repo.RightElbowTwist(angle, fem, fem1, m_meta);
 
-							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
+							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
 
 						}
 
