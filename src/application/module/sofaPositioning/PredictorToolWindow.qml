@@ -64,8 +64,10 @@ ModuleToolWindow {
                     enabled: sourcePosture.currentIndex !== targetPosture.currentIndex
                     onClicked: {
                         var inputCSFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_CS.dat";
-                        if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)) {
-                            spinePredictor.compute(context.octaveProcessPtr(), inputCSFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/");
+                        var inputGravityFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_gravity.dat";
+                        if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath) &&
+                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
+                            spinePredictor.compute(context.octaveProcessPtr(), inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", false);
                             sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
                         }
                     }
