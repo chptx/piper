@@ -380,6 +380,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Check")
             iconSource: "qrc:///icon/module_check.png"
+            shortcut: "Ctrl+Alt+C"
             tooltip: qsTr("Check the current model")
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
