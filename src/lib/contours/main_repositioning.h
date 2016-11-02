@@ -332,7 +332,7 @@ namespace piper {
 
 			void DelaunayLeftWrist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
-			void DelaunayRightWrist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+			void DelaunayRightWrist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
 		};
 
