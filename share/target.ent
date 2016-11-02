@@ -2,7 +2,6 @@
 
 <!ELEMENT target (name,units?,value*,
        ((bone) |
-        (landmarkSource,landmarkTarget) |
         (landmark) |
         (joint) |
         (frameSource,frameTarget) |

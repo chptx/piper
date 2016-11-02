@@ -103,7 +103,6 @@ protected:
  */
 class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
-    std::string landmarkSource, landmarkTarget;
 
     /// @return a string representation of the target type
     static std::string type() {return "AnthropometricLength";}
