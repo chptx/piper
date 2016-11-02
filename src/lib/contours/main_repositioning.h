@@ -168,11 +168,6 @@ namespace piper {
 
 			/************Right Elbow twist******************/
 
-			void RightElbowTwist(double flexion_angle, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
-
-			void RightElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
-
-			void DelaunayRightElbowTwist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
 			/************Left Elbow twist******************/
 
@@ -301,6 +296,12 @@ namespace piper {
 
 			void LeftElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
+			void RightElbowTwist(double flexion_angle, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
+
+			void RightElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+
+
 			/**********************Delaunnay****************************/
 
 			void Delaunay_Left_Leg_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent,
@@ -326,6 +327,7 @@ namespace piper {
 
 			void DelaunayLeftElbowTwist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
+			void DelaunayRightElbowTwist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
 
 		};

@@ -20937,104 +20937,23 @@ namespace piper {
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_a);
 			rd_ax1 = fem1.get<Node>(*nid_content.begin());
-			std::wcout << "rd_ax1 coord: " << rd_ax1->getCoordX() << " " << rd_ax1->getCoordY() << "  " << rd_ax1->getCoordZ();
 
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_b);
 			rd_ax2 = fem1.get<Node>(*nid_content.begin());
-			std::wcout << "rd_ax2 coord: " << rd_ax2->getCoordX() << " " << rd_ax2->getCoordY() << "  " << rd_ax2->getCoordZ();
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, ulna_axis_a);
 			ul_ax1 = fem1.get<Node>(*nid_content.begin());
-			std::wcout << "ul_ax1 coord: " << ul_ax1->getCoordX() << " " << ul_ax1->getCoordY() << "  " << ul_ax1->getCoordZ();
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, ulna_axis_b);
 			ul_ax2 = fem1.get<Node>(*nid_content.begin());
-			std::wcout << "ul_ax2 coord: " << ul_ax2->getCoordX() << " " << ul_ax2->getCoordY() << "  " << ul_ax2->getCoordZ();
 
 			VId radiusID, ulnaID, handID, humerusID;
 			meta_ent.entity("Right_radius").getEntityNodesIds(fem, radiusID);
 			meta_ent.entity("Right_ulna").getEntityNodesIds(fem, ulnaID);
 			meta_ent.entity("Right_hand_skeleton").getEntityNodesIds(fem, handID);
 			meta_ent.entity("Right_humerus").getEntityNodesIds(fem, humerusID);
-			/*			for (auto it = flesh.begin(); it != flesh.end(); it++)
-			{
-			//if (fem1.get<Node>(*it)->getCoordY()<0)
-			//	lselector.push_back(fem1.get<Node>(*it));
-			int idx1, idx2;
-			double dis1 = 1e6, dis2 = 1e6;
-			int mcount = 0;
-			NodePtr tin(new Node);
-			tin = fem1.get<Node>(*it);
-			for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
-			{
-			if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
-			{
-			dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
-			idx1 = mcount;
-			}
-			mcount++;
-			}
-			mcount = 0;
-			for (auto itj = humerus.begin(); itj != humerus.end(); itj++)
-			{
-			if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
-			{
-			dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
-			idx1 = mcount;
-			}
-			mcount++;
-			}
-			if (dis1<dis2)
-			{
-			tin = repo.perform_rotation(tin, angle*std::min(1.0, abs((vectors(tin).operator-(ul_ax2)).dot((vectors(ul_ax1).operator-(ul_ax2)).unit()) / (vectors(ul_ax1).operator-(ul_ax2)).mod())), ul_ax2, ul_ax1);
-			//hipcont_node[i] = repo.perform_rotation(hipcont_node[i], (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);
-			}
-			}*/
-			std::cout << "beginning\n";
-			ofstream debugger("mydebugger.txt");
-			debugger << humerusID.size() << endl;
-			debugger << ulnaID.size() << endl;
-			//system("pause");
-/*			for (auto it = skin.begin(); it != skin.end(); it++)
-			{
-				//if (fem1.get<Node>(*it)->getCoordY()<0)
-				//	lselector.push_back(fem1.get<Node>(*it));
-				debugger << "skin\n";
-				int idx1;
-				double dis1 = 1e6, dis2 = 1e6;
-				int mcount = 0;
-				NodePtr tin(new Node);
-				tin = fem1.get<Node>(*it);
-				for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
-				{
-					if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
-					{
-						dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
-						idx1 = mcount;
-					}
-					mcount++;
-				}
-				mcount = 0;
-				for (auto itj = humerus.begin(); itj != humerus.end(); itj++)
-				{
-					if (dis2>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
-					{
-						dis2 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
-						idx1 = mcount;
-					}
-					mcount++;
-				}
-				if (dis1<dis2)
-				{
-					tin = repo.perform_rotation(tin, angle*std::min(1.0, abs((vectors(tin).operator-(ul_ax2)).dot((vectors(ul_ax1).operator-(ul_ax2)).unit()) / (vectors(ul_ax1).operator-(ul_ax2)).mod())), ul_ax2, ul_ax1);
-					//std::cout << "Skin rotation \n";
-					//hipcont_node[i] = repo.perform_rotation(hipcont_node[i], (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);
-				}
-			}
-			std::cout << "skindone\n";
-			*/
-			//system("pause");
+
 			vector<NodePtr> new_ulna, new_radius;
 			for (auto it = ulnaID.begin(); it != ulnaID.end(); it++)
 			{
