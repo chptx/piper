@@ -2590,7 +2590,7 @@ namespace piper {
 									}
 									else{
 										pInfo() << "Twisting of left Elbow";
-										main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									break;
 								}
