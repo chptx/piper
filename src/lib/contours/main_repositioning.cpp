@@ -8773,7 +8773,7 @@ namespace piper {
 		}
 
 
-		void MainRepositioning::LeftElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent){
+		void MainRepositioning::LeftElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath){
 
 			std::string radius_axis_a = "radius_axis_a_left";
 			std::string radius_axis_b = "radius_axis_b_left";
@@ -8902,8 +8902,8 @@ namespace piper {
 			std::vector<Node> all_bones_final;
 
 
-			repo.write_delaunay_input_file_contourCL("Left_elbow_twist_contour.k", true, false, elbow, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Left_elbow_twist_final_run.k", true, true, elbow, all_bones_final);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_elbow_twist_contour.k", true, false, elbow, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_elbow_twist_final_run.k", true, true, elbow, all_bones_final);
 
 		}
 
