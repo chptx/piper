@@ -2079,8 +2079,8 @@ namespace piper {
 			std::vector<point> vec_point;
 
 
-			std::string tetgen_in_path = tmpPath + "Neck_lateral_contour.node";
-			std::string tetgen_out_path = tmpPath + "Neck_lateral_contour_final_run.node";
+			std::string tetgen_in_path = tmpPath + "/Neck_lateral_contour.node";
+			std::string tetgen_out_path = tmpPath + "/Neck_lateral_contour_final_run.node";
 
 			if (del_map == true){
 				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, fleshnodesvec);  	/*!< Do the preprocessing and generate three files usnig tetGen */
