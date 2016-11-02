@@ -137,6 +137,7 @@ set(QML_FILES
     module/metaEditor/EditorGenericMetadataWindow.qml
     module/metaEditor/EditorLandmarkWindow.qml
     module/anthropometry/AnthroPerso.qml
+    module/anthropometry/AnthroPersoWindow.qml
 )
 
 set(SOFA_SCENES

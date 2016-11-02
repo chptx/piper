@@ -16,6 +16,7 @@
 #include <vtkRenderer.h>
 #include <vtkSelectionNode.h>
 #include <vtkSelection.h>
+#include <vtkDataSetSurfaceFilter.h>
 
 using namespace boost::container;
 
@@ -77,6 +78,7 @@ namespace piper {
         {
             p_blankSelected = false;
             p_inverseSelection = false;
+            p_keepPoints = false;
             targetType = (unsigned int) SELECTION_TARGET::NONE;
             currentTool = SELECTION_TOOL::NONE;
         }
@@ -108,7 +110,12 @@ namespace piper {
                 }
             }
             if (p_blankSelected)
-                blankSelected(output);
+            {
+                if (p_keepPoints)
+                    blankSelectedKeepPoints(output);
+                else
+                    blankSelected(output);
+            }
             return 1;
         }
 
@@ -983,13 +990,67 @@ namespace piper {
             }
         }
 
+        void vtkSelectionTools::blankSelectedKeepPoints(vtkSmartPointer<vtkUnstructuredGrid> output)
+        {
+            // select for only the first data set
+            vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
+            vtkSmartPointer<vtkDataSetSurfaceFilter> dummy = vtkSmartPointer<vtkDataSetSurfaceFilter>::New(); // just for the name of original cells is array
+                // copy cells that are selected and create pedigree cell ID array
+            vtkSmartPointer<vtkIdTypeArray> origCellsMap = vtkSmartPointer<vtkIdTypeArray>::New();
+            origCellsMap->SetName(dummy->GetOriginalCellIdsName());
+            // use the original points array for the blanked actor, so when the originalDataSet gets updated, so does the blanked
+            output->Initialize();
+            output->Allocate();
+            output->SetPoints(data->GetPoints()); // share the points
+            for (int i = 0; i < data->GetPointData()->GetNumberOfArrays(); i++)
+                output->GetPointData()->AddArray(data->GetPointData()->GetArray(i)); // and share all pointData arrays as well
+            if (targetType == SELECTION_TARGET::ELEMENTS || targetType == SELECTION_TARGET::FACES)
+            {
+                vtkSmartPointer<vtkBitArray> sel_primitives = ObtainSelectionArrayCells(data, false);
+                sel_primitives->Modified(); // to make sure it is updated
+                for (vtkIdType i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                {
+                    if (sel_primitives->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)
+                    {
+                        vtkCell *curCell = data->GetCell(i);
+                        output->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+                        origCellsMap->InsertNextValue(i);
+                    }
+                }
+            }
+            else if (targetType == SELECTION_TARGET::NODES)
+            {
+                vtkSmartPointer<vtkBitArray> sel_primitives = ObtainSelectionArrayPoints(data, false);
+                sel_primitives->Modified(); // to make sure it is updated
+                for (vtkIdType i = 0; i < data->GetNumberOfCells(); i++)
+                {
+                    vtkCell *curCell = data->GetCell(i);
+                    bool keep = true;
+                    for (vtkIdType j = 0; j < curCell->GetNumberOfPoints(); j++) // go through the cell, if at least one point is selected, it has to be removed -> remove the cell as well
+                    {
+                        if (sel_primitives->GetValue(curCell->GetPointId(j)) == IS_PRIMITIVE_SELECTED)
+                        {
+                            keep = false;
+                            break;
+                        }
+                    }
+                    if (keep)
+                    {
+                        output->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+                        origCellsMap->InsertNextValue(i);
+                    }
+                }
+            }
+            output->GetCellData()->AddArray(origCellsMap);
+        }
+
         void vtkSelectionTools::blankSelected(vtkSmartPointer<vtkUnstructuredGrid> output)
         {
+            // select for only the first data set
+            vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
             // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
             vtkSmartPointer<vtkExtractSelectedIds> threshold = vtkSmartPointer<vtkExtractSelectedIds>::New();
             threshold->PreserveTopologyOff(); // to generate the pedigree IDs arrays
-            // select for only the first data set
-            vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
             vtkSmartPointer<vtkSelection> sel = vtkSmartPointer<vtkSelection>::New();
             vtkSmartPointer<vtkSelectionNode> selectionNode =
                 vtkSmartPointer<vtkSelectionNode>::New();

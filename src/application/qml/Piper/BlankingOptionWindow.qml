@@ -33,24 +33,36 @@ ModuleToolWindow
                 }
                 Button
                 {
-
+                    id: buttonUndoLast
                     Layout.row: 1
                     Layout.column : 0
                     text: "Undo last"
+                    enabled: contextVtkDisplay.GetBlankLevel() > 0
                     onClicked:
                     {
                         context.Unblank(false)
                     }
+                    Connections
+                    {
+                        target: contextVtkDisplay
+                        onBlankLevelChanged: buttonUndoLast.enabled = contextVtkDisplay.GetBlankLevel() > 0
+                    }
                 }
                 Button
                 {
-
+                    id: buttonUndoAll
                     Layout.row: 1
                     Layout.column : 1
                     text: "Undo all "
+                    enabled : contextVtkDisplay.GetBlankLevel() > 0
                     onClicked:
                     {
                         context.Unblank(true)
+                    }
+                    Connections
+                    {
+                        target: contextVtkDisplay
+                        onBlankLevelChanged: buttonUndoAll.enabled = contextVtkDisplay.GetBlankLevel() > 0
                     }
                 }
             }

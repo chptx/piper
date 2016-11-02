@@ -167,7 +167,19 @@ namespace piper {
         /// </summary>
         /// <returns>The actor that was used as a base for this actor.</returns>
         vtkSmartPointer<VtkDisplayActor> GetBlankParent() { return this->blankParent; }
-        void SetBlankParent(vtkSmartPointer<VtkDisplayActor> actor) { this->blankParent = actor; }
+        
+        /// <summary>
+        /// Sets the blank parent actor.
+        /// </summary>
+        /// <param name="actor">The actor.</param>
+        /// <param name="blankLevel">The blank level - number indicating which operation created this actor.</param>
+        void SetBlankParent(vtkSmartPointer<VtkDisplayActor> actor, int blankLevel) { this->blankParent = actor; this->currentBlankLevel = blankLevel; }
+        
+        /// <summary>
+        /// Gets the blank level - a number indicating by which blanking operation the current blankParent was created.
+        /// </summary>
+        /// <returns>The blank level, 0 if no blanking was done on this actor.</returns>
+        int GetBlankLevel() { return this->currentBlankLevel; }
         
         /// <summary>
         /// If it is not NULL, this model has been used to create this actor.
@@ -212,6 +224,7 @@ namespace piper {
         vtkSmartPointer<VtkDisplayActor> normalHighlights;
 
         vtkSmartPointer<VtkDisplayActor> blankParent;
+        int currentBlankLevel = 0;
     };
 
     /// <summary>
