@@ -7910,7 +7910,7 @@ namespace piper {
 		}
 
 
-		void MainRepositioning::RightElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent){
+		void MainRepositioning::RightElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath){
 
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
@@ -8042,8 +8042,8 @@ namespace piper {
 			std::vector<Node> all_bones_final;
 
 
-			repo.write_delaunay_input_file_contourCL("Right_elbow_contour.k", true, false, upperhand, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Right_elbow_final_run.k", true, true, upperhand, all_bones_final);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Right_elbow_contour.k", true, false, upperhand, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Right_elbow_final_run.k", true, true, upperhand, all_bones_final);
 
 
 		}
