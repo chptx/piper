@@ -2563,8 +2563,6 @@ namespace piper {
 							else{
 
 								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-//								main_repo.DelaunayNeckFlexionExtension(fem1, m_meta, MAPPING_REPOSITIONING);
-								//					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
 								pInfo() << " Flexion Finished ";
 							}
 							break;
@@ -2578,24 +2576,16 @@ namespace piper {
 							}
 							else{
 								pInfo() << "Twisting of neck";
-								main_repo.Delaunay_neck_twisting(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+								main_repo.Delaunay_neck_twisting(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
 							}
 							break;
 						}
 
 						case 3:{
 							//Lateral Flexion
-							if (!m_meta.hasGenericmetadata("full_head_3d_2d"))
+							if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
 							{
-								pCritical() << "Missing full_head_3d_2d entity";
-							}
-							else if (!m_meta.hasGenericmetadata("neck_flesh"))
-							{
-								pCritical() << "Missing neck_flesh entity";
-							}
-							else if (!m_meta.hasGenericmetadata("skin_neck_2d"))
-							{
-								pCritical() << "Missing skin_neck_2d entity";
+								pCritical() << "Missing Flesh_Head_Neck genericmetadata";
 							}
 							else{
 								pInfo() << "Lateral Flexion of neck";

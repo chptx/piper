@@ -2031,7 +2031,7 @@ namespace piper {
 			/*******************************************Flesh Nodes*************************************************************************/
 
 			VId fleshheadneck;
-			meta_ent.entity("Flesh_Head_Neck").getEntityNodesIds(fem, fleshheadneck);
+			meta_ent.genericmetadata("Flesh_Head_Neck").getGMNodesIds(fem, fleshheadneck);
 
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
 			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
