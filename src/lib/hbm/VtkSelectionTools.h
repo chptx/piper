@@ -133,7 +133,9 @@ namespace piper {
             /// multiple meshes, do the selection for each of them separately (changing the input / using a different instance of vtkSelectionTools).
             /// </summary>
             /// <param name="blankSelected">If set to <c>true</c>, an output mesh that contains only cells/points that are NOT selected will be created.</param>
-            void SetBlankSelected(bool blankSelected) { this->p_blankSelected = blankSelected; }
+            /// <param name="keepPoints">If set to <c>true</c>, the output mesh will share the points array with the original mesh, i.e. the points
+            /// array will use the same pointer. This mode is faster and uses less memory, but might be undesirable for some cases.</param>
+            void SetBlankSelected(bool blankSelected, bool keepPoints) { this->p_blankSelected = blankSelected; this->p_keepPoints = keepPoints; }
 
             /// <summary>
             /// Clears all the selection results.
@@ -458,6 +460,13 @@ namespace piper {
             /// <param name="output">The output containing the blanked mesh.</param>
             void blankSelected(vtkSmartPointer<vtkUnstructuredGrid> output);
 
+            /// <summary>
+            /// The output dataset will be created by blanking selected cells or points(based on the target type) of the input dataset.
+            /// The output's point array will point to the array of the input, hence no points pedigree ID will be created, only for cells.
+            /// All pointData arrays will be shared as well.
+            /// </summary>
+            /// <param name="output">The output containing the blanked mesh.</param>
+            void blankSelectedKeepPoints(vtkSmartPointer<vtkUnstructuredGrid> output);
 
             /// <summary>
             /// Check each edge of a given cell for intersection with a given OBB.
@@ -476,6 +485,7 @@ namespace piper {
             unsigned int targetType; // type of the primitives that the user wants to select; see SELECTION_TARGET enum for details
             bool p_inverseSelection; // if set to true, things will be deselected instead of selected
             bool p_blankSelected; // if set to true, the output will be created by blanking selected cells of the input
+            bool p_keepPoints; // if set to true, the output dataset will share the points array with the input dataset
             double planeNormal[3];
             double pointInPlane[3];
             double OBBOrigin[3];
