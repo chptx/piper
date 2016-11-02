@@ -426,7 +426,7 @@ namespace piper {
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
             rw->blockScenePicker = false;
             // turn on coloring by cell data for each active actor
-            HighlightElementsByScalars(); // no parameters == all objects, color by selection, default lookuptable
+            HighlightElementsByScalars("", SELECTED_PRIMITIVES, NULL, false); // no parameters == all objects, color by selection, default lookuptable, but dont update based on the parent of blanked actors
             break;
         case SELECTION_TARGET::NODES:
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
@@ -1739,7 +1739,7 @@ namespace piper {
         }
     }
     
-    void VtkDisplay::HighlightElementsByScalars(std::string name, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut)
+    void VtkDisplay::HighlightElementsByScalars(std::string name, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut, bool updateBlanked)
 	{
         auto actorsIterator = actors.begin();
         bool singleActor = false;
@@ -1752,7 +1752,7 @@ namespace piper {
 		{
             if ((actorsIterator->second->GetDisplayMode() & currentDisplayMode) != 0) // if the actor is active
             {
-                if (actorsIterator->second->GetBlankParent() != NULL)
+                if (updateBlanked && actorsIterator->second->GetBlankParent() != NULL)
                 {
                     updateCellScalarsFromParent(actorsIterator->second, scalarArrayName);
                     actorsIterator->second->GetMapper()->Update();

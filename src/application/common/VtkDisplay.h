@@ -517,9 +517,11 @@ namespace piper {
         /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
-        /// render the rest.
-		/// </param>
-        void HighlightElementsByScalars(std::string name = "", std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+        /// render the rest. </param>
+        /// <param name="updateBlanked">If set to <c>true</c>, the scalar arrays of actors that were created by blanking
+        /// will be first updated according to values in the original dataset.</param>
+        void HighlightElementsByScalars(std::string name = "",
+            std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0, bool updateBlanked = true);
        
         /// <summary>
         /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
