@@ -257,6 +257,9 @@ typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionCo
 
 piper::units::Length lengthUnit() const;
 
+bool isGravityDefined() const;
+piper::hbm::Coord const& gravity() const;
+
 EntityCont const& entities() const;
 piper::hbm::Entity const& entity(const std::string& entityname) const;
 
