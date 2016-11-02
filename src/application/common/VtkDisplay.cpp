@@ -1751,7 +1751,14 @@ namespace piper {
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
 		{
             if ((actorsIterator->second->GetDisplayMode() & currentDisplayMode) != 0) // if the actor is active
+            {
+                if (actorsIterator->second->GetBlankParent() != NULL)
+                {
+                    updateCellScalarsFromParent(actorsIterator->second, scalarArrayName);
+                    actorsIterator->second->GetMapper()->Update();
+                }
                 highlightElementsByScalars(actorsIterator->second, scalarArrayName, lut);
+            }
             
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
                 return;
@@ -1781,6 +1788,44 @@ namespace piper {
             actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
             if (lut->GetAlpha() < 1)
                 rw->hasTransparentObjects = true;
+        }
+    }
+
+    void VtkDisplay::updateCellScalarsFromParent(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName)
+    {
+        vtkSmartPointer<VtkDisplayActor> parent = actor->GetBlankParent();
+        vtkSmartPointer<vtkIdTypeArray> origCellsRendered = vtkIdTypeArray::SafeDownCast(
+            actor->GetMapper()->GetInput()->GetCellData()->GetArray(OriginalCellIdsArrayName.c_str()));
+        vtkSmartPointer<vtkIdTypeArray> origCells = vtkIdTypeArray::SafeDownCast(actor->GetOriginalDataSet()->GetCellData()->GetArray(OriginalCellIdsArrayName.c_str()));
+        if (parent != NULL && origCells != NULL && origCellsRendered != NULL)
+        {
+            updateCellScalarsFromParent(parent, scalarArrayName); // recursively update from the parent's parent
+            vtkSmartPointer<vtkDataArray> parentScalars = parent->GetOriginalDataSet()->GetCellData()->GetArray(scalarArrayName.c_str());
+            if (parentScalars != NULL)
+            {
+                vtkSmartPointer<vtkDataArray> scalars = actor->GetOriginalDataSet()->GetCellData()->GetArray(scalarArrayName.c_str());
+                vtkSmartPointer<vtkDataArray> scalarsRendered = actor->GetMapper()->GetInput()->GetCellData()->GetArray(scalarArrayName.c_str());
+                if (scalars == NULL) // if the array does not exist, create it as a copy of the parent array
+                {
+                    scalars = vtkSmartPointer<vtkDataArray>::NewInstance(parentScalars);
+                    scalars->SetNumberOfTuples(origCells->GetNumberOfTuples());
+                    scalars->SetName(scalarArrayName.c_str());
+                    actor->GetOriginalDataSet()->GetCellData()->AddArray(scalars);
+                }
+                if (scalarsRendered == NULL)
+                {
+                    scalarsRendered = vtkSmartPointer<vtkDataArray>::NewInstance(parentScalars);
+                    scalarsRendered->SetNumberOfTuples(origCellsRendered->GetNumberOfTuples());
+                    scalarsRendered->SetName(scalarArrayName.c_str());
+                    actor->GetMapper()->GetInput()->GetCellData()->AddArray(scalarsRendered);
+                }
+                for (vtkIdType i = 0; i < origCells->GetNumberOfTuples(); i++)
+                    scalars->SetTuple(i, origCells->GetValue(i), parentScalars);
+                for (vtkIdType i = 0; i < origCellsRendered->GetNumberOfTuples(); i++)
+                    scalarsRendered->SetTuple(i, origCellsRendered->GetValue(i), scalars);
+                scalars->Modified();
+                scalarsRendered->Modified();
+            }
         }
     }
 

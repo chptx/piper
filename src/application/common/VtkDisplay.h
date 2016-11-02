@@ -978,7 +978,13 @@ namespace piper {
         /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
         void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
-
+        
+        /// <summary>
+        /// Goes reccursively up the blanking hierarchy and updates the children cell scalar array based on the values in the original parent using the pedigree cell IDs.
+        /// </summary>
+        /// <param name="actor">The actor to update.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to update.</param>
+        void updateCellScalarsFromParent(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName);
 
         /// <summary>
         /// Creates a normal-actor for the specified actor and adds it as the "normalHighlights" actor of the specified actor.
