@@ -1922,20 +1922,8 @@ namespace piper {
 			}
 
 
-			std::ofstream tibia("tibia.k");
-
-
-			tibia << "*NODE";
-			for (std::vector<NodePtr>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
-				NodePtr a(new Node);
-				a = *it;
-				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
-			}
-			tibia << std::endl << "*END";
-			//			*sidnodes = Left_dev_lower_leg_ids;
 			Left_dev_lower_leg_ini.clear();
 			vec_point.clear();
-			tibia.close();
 		}
 
 
