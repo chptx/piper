@@ -2626,7 +2626,7 @@ namespace piper {
 								}
 								else{
 									pInfo() << "Flexion of Right Elbow";
-									main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+									main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 								}
 
 								break;
