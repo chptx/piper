@@ -12005,7 +12005,7 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent){
+		void MainRepositioning::CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath){
 			
 
 
@@ -12221,8 +12221,8 @@ namespace piper {
 
 
 
-			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
 
 		}
 

@@ -260,7 +260,6 @@ namespace piper {
 
 			void CervicalVertebraeEntityLateral(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent);
 
-			void CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent);
 
 
 			bool is_file_exist(const char *fileName);
@@ -298,6 +297,7 @@ namespace piper {
 
 			void ReposContourHipRightTwisting(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath);
 
+			void CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, std::string tmpPath);
 
 			/**********************Delaunnay****************************/
 
