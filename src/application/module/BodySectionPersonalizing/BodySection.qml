@@ -170,10 +170,9 @@ ModuleToolWindow
                     }
                     ComboBox {
                         id: segment
-                        property double currentbodysegment: 0;
                         Layout.fillWidth : true
                         model: _myBodySectionPersonalizing.listBodySegment
-                        currentIndex: _myBodySectionPersonalizing.bodySegment
+                        currentIndex: segment.find(_myBodySectionPersonalizing.bodySegment)
                         onActivated: {
                             if (index > 0) {
                                 segment.currentIndex = index

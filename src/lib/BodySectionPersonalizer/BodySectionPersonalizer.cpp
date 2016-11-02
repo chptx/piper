@@ -849,3 +849,7 @@ void BodySectionPersonalizer::BodySegment_removeDistLandmark(std::string const& 
             computeBodySection(cur.first);
     }
 }
+
+double BodySectionPersonalizer::BodySegment_getValue(std::string const& segname) const {
+    return getBodySegment(segname).getValue(m_hbm);
+}

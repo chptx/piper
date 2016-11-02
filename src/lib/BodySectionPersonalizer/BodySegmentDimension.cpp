@@ -221,3 +221,12 @@ SectionFrame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel const*co
     }
     return frame;
 }
+
+double BodySegment::getValue(piper::hbm::HumanBodyModel const*const model) const {
+    std::vector<hbm::Coord> seg = getSegment(model);
+    Eigen::VectorXd normseg(seg.size());
+    normseg[0] = 0;
+    for (size_t n = 0; n < seg.size() - 1; n++)
+        normseg[n + 1] = (seg[n + 1] - seg[n]).norm() + normseg[n];
+    return normseg[seg.size() - 1];
+}

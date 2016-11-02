@@ -124,7 +124,13 @@ namespace piper {
             * \return: coord of the point at the requested position
             */
             SectionFrame getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const;
-
+            /*!
+            *  \brief get value of the body length
+            *
+            * \param model: a human body model
+            * \return: length value
+            */
+            double getValue(piper::hbm::HumanBodyModel const*const model) const;
         private:
             typedef std::vector<std::string> listlandmark;
             std::string m_name;

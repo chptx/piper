@@ -17,18 +17,17 @@ ModuleToolWindow
     color: "white"
     title: "Dimensions Target"
 
-    property variant tablemodel
+    property variant modelBodySection
+    property variant modelBodyLength
     property bool showtarget
     signal targetValueChanged(int section, double newvalue)
     signal setCurrentItem(int row)
 
     function deselectAll() {
-        sourcetargetTable.currentRow=-1
-        sourcetargetTable.selection.clear()
-    }
-
-    onTablemodelChanged: {
-        sourcetargetTable.selection.clear()
+//        bodysectionTable.currentRow=-1
+//        bodysectionTable.selection.clear()
+//        bodylengthTable.currentRow=-1
+//        bodylengthTable.selection.clear()
     }
 
     Component {
@@ -52,10 +51,9 @@ ModuleToolWindow
                     target: loaderEditor.item
                     onEditingFinished: {
                         if (styleData.role === "ValueTargetRole") {
-//                            console.log("onEditingFinished")
-                            tablemodel.setData(styleData.row, styleData.column, loaderEditor.item.text)
+                            tablemodelBodySection.setData(styleData.row, styleData.column, loaderEditor.item.text)
                             root.targetValueChanged(styleData.row, loaderEditor.item.text)
-                            sourcetargetTable.selection.clear()
+                            bodysectionTable.selection.clear()
                         }
                     }
                 }
@@ -82,14 +80,14 @@ ModuleToolWindow
         anchors.fill: parent
         TabView {
             anchors.fill: parent
+            anchors.top: parent.top
+            anchors.bottom: closeButton.top
             Tab {
                 title: "Body Sections"
                 TableView {
-                    id: sourcetargetTable
+                    id: bodysectionTable
                     Layout.fillWidth: true
-                    anchors.top: parent.top
-                    anchors.bottom: closeButton.top
-                    model: root.tablemodel
+                    model: root.modelBodySection
                     headerVisible: true
                     selectionMode: SelectionMode.SingleSelection
                     TableViewColumn {
@@ -125,11 +123,40 @@ ModuleToolWindow
                         movable: false
                     }
                     onCurrentRowChanged: root.setCurrentItem( currentRow)
-
+                    onModelChanged: bodysectionTable.selection.clear()
                 }
             }
             Tab {
                 title: "Body Length"
+                TableView {
+                    id: bodylengthTable
+                    Layout.fillWidth: true
+                    model: root.modelBodyLength
+                    headerVisible: true
+                    selectionMode: SelectionMode.SingleSelection
+                    TableViewColumn {
+                        role: "NameDimRole"
+                        title: "Body Dimension"
+                        resizable: true
+                        movable: false
+                    }
+                    TableViewColumn {
+                        role: "ValueSourceLengthRole"
+                        title: "Value"
+                        resizable: true
+                        movable: false
+                    }
+                    TableViewColumn {
+                        role: "ValueTargetLengthRole"
+                        title: "Target Value"
+                        resizable: true
+                        visible: root.showtarget
+                        delegate: editableDelegate
+                        movable: false
+                    }
+                    onCurrentRowChanged: root.setCurrentItem( currentRow)
+                    onModelChanged: bodylengthTable.selection.clear()
+                }
             }
         }
         Button {

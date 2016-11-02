@@ -228,49 +228,53 @@ ModuleLayout
         }
         PersoSourceTargetDialog {
             id: persoSourceNoTargetDialog
-            tablemodel: myBodySectionPersonalizing.persoSourceTarget
+            modelBodySection: myBodySectionPersonalizing.bodySectionSourceTarget
+            modelBodyLength: myBodySectionPersonalizing.bodyLengthSourceTarget
             showtarget: false
             onSetCurrentItem: {
                 if (row > -1) {
-                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.persoSourceTarget.getDimName(row))
-                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
+                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(row))
+                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.bodySectionSourceTarget.getSectionName(row))
                 }
             }
             onClosing: {
                 myBodySectionPersonalizing.setCurrentBodydim("")
                 myBodySectionPersonalizing.setCurrentBodysectiondim("")
                 bodyDimension.deselectAllBodydim()
-                persoSourceTargetDialog.deselectAll()
+                //persoSourceTargetDialog.deselectAll()
             }
             onVisibleChanged: {
                 if (visible) {
-                    myBodySectionPersonalizing.initPersoSourceTarget()
+                    myBodySectionPersonalizing.initBodySectionSourceTarget()
+                    myBodySectionPersonalizing.initBodyLengthSourceTarget()
                 }
                 bodyDimension.deselectAllBodydim()
             }
         }
         PersoSourceTargetDialog {
             id: persoSourceTargetDialog
-            tablemodel: myBodySectionPersonalizing.persoSourceTarget
+            modelBodySection: myBodySectionPersonalizing.bodySectionSourceTarget
+            modelBodyLength: myBodySectionPersonalizing.bodyLengthSourceTarget
             showtarget: true
             onTargetValueChanged: {
-                myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
+                myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(section), newvalue)
             }
             onSetCurrentItem: {
                 if (row > -1) {
-                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.persoSourceTarget.getDimName(row))
-                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
+                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(row))
+                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.bodySectionSourceTarget.getSectionName(row))
                 }
             }
             onClosing: {
                 myBodySectionPersonalizing.setCurrentBodydim("")
                 myBodySectionPersonalizing.setCurrentBodysectiondim("")
                 bodyDimension.deselectAllBodydim()
-                persoSourceTargetDialog.deselectAll()
+                //persoSourceTargetDialog.deselectAll()
             }
             onVisibleChanged: {
                 if (visible) {
-                    myBodySectionPersonalizing.initPersoSourceTarget()
+                    myBodySectionPersonalizing.initBodySectionSourceTarget()
+                    myBodySectionPersonalizing.initBodyLengthSourceTarget()
                 }
                 bodyDimension.deselectAllBodydim()
             }

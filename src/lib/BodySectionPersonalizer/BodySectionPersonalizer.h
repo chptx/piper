@@ -216,7 +216,13 @@ namespace piper {
             * \param landname: name of the landmark
             */
             void BodySegment_removeDistLandmark(std::string const& segname, std::string const& landname);
-
+            /*!
+            *  \brief get length value of the body segment
+            *
+            * \param segname: name of the body segment
+            * \return: length value
+            */
+            double BodySegment_getValue(std::string const& segname) const;
 
 
         private:
