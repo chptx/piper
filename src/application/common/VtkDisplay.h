@@ -99,6 +99,7 @@ namespace piper {
         Q_PROPERTY(bool useParallelProjection READ GetUseParallelProjection WRITE SetUseParallelProjection NOTIFY useParallelProjectionChanged)
         Q_PROPERTY(bool renderEdges READ GetRenderEdges WRITE SetRenderEdges NOTIFY renderEdgesChanged)
         Q_PROPERTY(bool renderNormals READ GetRenderNormals WRITE SetRenderNormals NOTIFY renderNormalsChanged)
+        Q_PROPERTY(int blankLevel READ GetBlankLevel NOTIFY blankLevelChanged)
 
 	public:
 		VtkDisplay();	
@@ -863,7 +864,12 @@ namespace piper {
         bool GetUseParallelProjection();
         
         bool GetRenderEdges();
-        bool GetRenderNormals();
+        bool GetRenderNormals();        
+        /// <summary>
+        /// Gets the blank level.
+        /// </summary>
+        /// <returns>Order number indicating the latest blanking action.</returns>
+        int GetBlankLevel();
 
         /// <summary>
         /// Toggles perspective and parallel projection of camera.
@@ -906,6 +912,7 @@ namespace piper {
         void actorSelectDeselect();
         void displayModeChanged();
         void pickTargetChanged();
+        void blankLevelChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
@@ -920,6 +927,7 @@ namespace piper {
         bool renderEdges = false; // if set to true, edges of cells will be rendered as visible
         bool renderNormals = false; // if set to true, normals of cells will be rendered
         bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
+        int blankLevel = 0; // counter of how many blank operations were made - to enable unblanking one by one
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering

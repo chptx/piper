@@ -252,6 +252,12 @@ namespace piper {
         return this->renderNormals;
     }
 
+    int VtkDisplay::GetBlankLevel()
+    {
+        return blankLevel;
+    }
+
+
     void VtkDisplay::RemoveActor(std::string const& name, bool removeDependentActors)
     {
         auto itActor = actors.find(name);
@@ -1566,6 +1572,7 @@ namespace piper {
 
     void VtkDisplay::BlankSelectedElements()
     {
+        blankLevel++;
         st->Reset(); // reset to have selection tool set to NONE - do not perform any selection, only blanking
         st->SetBlankSelected(true, true);
         st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS);
@@ -1593,7 +1600,7 @@ namespace piper {
             AddVtkPointSet(dataset.second, dataset.first, parent->GetIsPersistent(), parent->GetDisplayMode(), parent->GetPickable(), false); // replace the parent actor
             vtkSmartPointer<VtkDisplayActor> blankedActor = actors[dataset.first];
             blankedActor->SetProperty(blankedProperty); // copy the visual settings from the parent
-            blankedActor->SetBlankParent(parent);
+            blankedActor->SetBlankParent(parent, blankLevel);
             // create the various highlighters if they were present for the parent as well
             if (parent->GetPointHighlights())
                 HighlightPoints(blankedActor->GetName(), blankedActor->GetIsPersistent(), false);
@@ -1602,6 +1609,7 @@ namespace piper {
             // normals will be computed during add actor, no need to do it explicitly
         }
         st->Reset();
+        emit blankLevelChanged();
         Refresh();
     }
 
@@ -1617,8 +1625,10 @@ namespace piper {
                 {
                     while (parent->GetBlankParent() != NULL)
                         parent = parent->GetBlankParent();
+                    actorsReplace.push_back(parent);
                 }
-                actorsReplace.push_back(parent);
+                else if (actor.second->GetBlankLevel() == blankLevel) // if the actor is on the current blank level, remove it, otherwise keep it
+                    actorsReplace.push_back(parent);
             }
         }
         for (auto parent: actorsReplace)
@@ -1638,6 +1648,11 @@ namespace piper {
                 highlightElementsByScalars(parent, SELECTED_PRIMITIVES);
             // normals will be re-computed during the addActor anyway, no need to restore those
         }
+        if (unblankAll)
+            blankLevel = 0;
+        else
+            blankLevel--;
+        emit blankLevelChanged();
         Refresh();
     }
 
