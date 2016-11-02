@@ -1792,7 +1792,7 @@ namespace piper {
 					else{
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
+						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta, tmpPath);
 					}
 					break;
 				}
@@ -1836,8 +1836,7 @@ namespace piper {
 						pInfo() << "Neck Lateral Flexion of Contours start";
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
-//						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 					}
 
 					break;
@@ -2557,17 +2556,9 @@ namespace piper {
 						case 0:{
 							//Flexion
 							pInfo() << "Flexion of neck";
-							if (!m_meta.hasGenericmetadata("full_head_3d_2d"))
+							if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
 							{
-								pCritical() << "Missing full_head_3d_2d entity";
-							}
-							else if (!m_meta.hasGenericmetadata("neck_flesh"))
-							{
-								pCritical() << "Missing neck_flesh entity";
-							}
-							else if (!m_meta.hasGenericmetadata("skin_neck_2d"))
-							{
-								pCritical() << "Missing skin_neck_2d entity";
+								pCritical() << "Missing Flesh_Head_Neck genericmetadata";
 							}
 							else{
 

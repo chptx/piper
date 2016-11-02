@@ -1955,7 +1955,7 @@ namespace piper {
 			/*******************************************Flesh Nodes*************************************************************************/
 
 			VId fleshheadneck;
-			meta_ent.entity("Flesh_Head_Neck").getEntityNodesIds(fem, fleshheadneck);
+			meta_ent.genericmetadata("Flesh_Head_Neck").getGMNodesIds(fem, fleshheadneck);
 
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
 			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
@@ -11591,7 +11591,7 @@ namespace piper {
 
 		
 
-		void MainRepositioning::CervicalVertebraeTwist(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
+		void MainRepositioning::CervicalVertebraeTwist(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel& fem1, Metadata& meta_ent, string tmpPath){
 			
 			std::vector<Node> all_bones_initial;
 			std::vector<Node> all_bones_final;
@@ -11793,13 +11793,13 @@ namespace piper {
 			}
 			head.insert(head.end(), neck.begin(), neck.end());
 
-			repo.write_delaunay_input_file_contourCL("Neck_twist_contour.k", true, false, head, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Neck_twist_contour_final_run.k", true, true, head, all_bones_final);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_twist_contour.k", true, false, head, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_twist_contour_final_run.k", true, true, head, all_bones_final);
 
 		}
 
 
-		void MainRepositioning::CervicalVertebraeEntityLateral(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent){
+		void MainRepositioning::CervicalVertebraeEntityLateral(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath){
 
 			std::vector<Node> all_bones_initial;
 			std::vector<Node> all_bones_final;
@@ -11999,8 +11999,8 @@ namespace piper {
 			head.insert(head.end(), neck.begin(), neck.end());
 
 
-			repo.write_delaunay_input_file_contourCL("Neck_lateral_contour.k", true, false, head, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Neck_lateral_contour_final_run.k", true, true, head, all_bones_final);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_lateral_contour.k", true, false, head, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_lateral_contour_final_run.k", true, true, head, all_bones_final);
 
 
 		}
