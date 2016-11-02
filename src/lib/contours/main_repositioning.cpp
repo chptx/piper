@@ -2379,8 +2379,8 @@ namespace piper {
 				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
 			}
 
-			std::string tetgen_in_path = tmpPath + "Right_elbow_contour.node";
-			std::string tetgen_out_path = tmpPath + "Right_elbow_final_run.node";
+			std::string tetgen_in_path = tmpPath + "/Right_elbow_contour.node";
+			std::string tetgen_out_path = tmpPath + "/Right_elbow_final_run.node";
 
 			/*******************************************Flesh Nodes*************************************************************************/
 
