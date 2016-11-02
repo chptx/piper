@@ -156,10 +156,6 @@ namespace piper {
 
 			/********Left Elbow Flexion**********/
 
-			void LeftWristFlexion(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
-			void RightWristFlexion(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
-			void LeftWristFlexionContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
-			void RightWristFlexionContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 
 			void DelaunayLeftWrist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
@@ -300,6 +296,13 @@ namespace piper {
 
 			void RightElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
+			void LeftWristFlexion(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
+
+			void RightWristFlexion(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
+
+			void LeftWristFlexionContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+			void RightWristFlexionContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 
 			/**********************Delaunnay****************************/
