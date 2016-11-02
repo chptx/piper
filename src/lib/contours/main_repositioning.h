@@ -159,7 +159,6 @@ namespace piper {
 
 			/********Left Elbow Flexion**********/
 
-			void LeftElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
 			void LeftWristFlexion(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
 			void RightWristFlexion(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
 			void LeftWristFlexionContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
@@ -298,6 +297,8 @@ namespace piper {
 
 			void CervicalVertebraeEntityLateral(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, std::string tmpPath);
 			
+			void LeftElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
+
 
 			/**********************Delaunnay****************************/
 
