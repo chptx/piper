@@ -153,7 +153,6 @@ namespace piper {
 
 
 
-			void DelaunayRightElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
 			/********Left Elbow Flexion**********/
 
@@ -322,6 +321,9 @@ namespace piper {
 			void Delaunay_neck_lateral(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
 			void DelaunayLeftElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
+
+			void DelaunayRightElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
+
 
 		};
 

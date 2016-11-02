@@ -2339,7 +2339,7 @@ namespace piper {
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 		}
 
-		void MainRepositioning::DelaunayRightElbow(FEModel& fem, Metadata& meta_ent, bool del_map){
+		void MainRepositioning::DelaunayRightElbow(FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 			/*******************************************Flesh Nodes*************************************************************************/
 
 			std::set<hbm::Id> fleshID;
@@ -2379,7 +2379,8 @@ namespace piper {
 				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
 			}
 
-
+			std::string tetgen_in_path = tmpPath + "Right_elbow_contour.node";
+			std::string tetgen_out_path = tmpPath + "Right_elbow_final_run.node";
 
 			/*******************************************Flesh Nodes*************************************************************************/
 
@@ -2388,11 +2389,11 @@ namespace piper {
 
 			/*!< Asking for preprocessing */
 			if (del_map == true){
-				vec_point = dmp.call_delaunay("Right_elbow_contour.node", "Right_elbow_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			}
 			else{
-				vec_point = dmp.call_delaunay_2("Right_elbow_contour.node", "Right_elbow_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
 
 			}
 
