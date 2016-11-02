@@ -302,7 +302,7 @@ namespace piper {
 
 			void LeftWristFlexionContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
-			void RightWristFlexionContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+			void RightWristFlexionContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
 
 			/**********************Delaunnay****************************/
