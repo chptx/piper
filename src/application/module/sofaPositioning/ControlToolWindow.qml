@@ -68,7 +68,7 @@ ModuleToolWindow {
             maximumValue: 1
             stepSize: 0.1
             suffix: "s"
-            value: 1.0
+            value: 0.1
             onValueChanged: {
                 if(sofaScene) sofaScene.dt = value;
             }
