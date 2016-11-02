@@ -2066,7 +2066,7 @@ namespace piper {
 					else{
 						double angle = flexion_angle;
 						main_repo.LeftWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
-						main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta);  ///main repo
+						main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
 					}
 
 					
@@ -2101,11 +2101,6 @@ namespace piper {
 			}
 
 
-			//Display the repositioned skeleton
-/*			pskeleton = ContourGen::getInstance();
-			pskeleton->RemoveSkeletonActors();
-			pskeleton->ComputeSkeleton();
-			*/
 		}
 
 
