@@ -252,6 +252,12 @@ namespace piper {
         return this->renderNormals;
     }
 
+    int VtkDisplay::GetBlankLevel()
+    {
+        return blankLevel;
+    }
+
+
     void VtkDisplay::RemoveActor(std::string const& name, bool removeDependentActors)
     {
         auto itActor = actors.find(name);
@@ -426,7 +432,7 @@ namespace piper {
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
             rw->blockScenePicker = false;
             // turn on coloring by cell data for each active actor
-            HighlightElementsByScalars(); // no parameters == all objects, color by selection, default lookuptable
+            HighlightElementsByScalars("", SELECTED_PRIMITIVES, NULL, false); // no parameters == all objects, color by selection, default lookuptable, but dont update based on the parent of blanked actors
             break;
         case SELECTION_TARGET::NODES:
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
@@ -1566,8 +1572,9 @@ namespace piper {
 
     void VtkDisplay::BlankSelectedElements()
     {
+        blankLevel++;
         st->Reset(); // reset to have selection tool set to NONE - do not perform any selection, only blanking
-        st->SetBlankSelected(true);
+        st->SetBlankSelected(true, true);
         st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS);
         boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> setsToReplace;
         for (auto actor : actors)
@@ -1575,30 +1582,12 @@ namespace piper {
             if ((actor.second->GetDisplayMode() & currentDisplayMode) != 0 && actor.second->GetVisibility() && actor.second->HasSelectedCells())
             {
                 vtkSmartPointer<vtkPointSet> origDataSet = actor.second->GetOriginalDataSet();
-                vtkSmartPointer<vtkBitArray> sel_primitives = st->ObtainSelectionArrayCells(origDataSet, false);
-                sel_primitives->Modified(); // to make sure it is updated before calling the update
                 st->SetInputData(origDataSet);
                 st->Update();
 
                 vtkSmartPointer<vtkUnstructuredGrid> blankedDataSet = vtkSmartPointer<vtkUnstructuredGrid>::New();
                 vtkSmartPointer<vtkUnstructuredGrid> output = st->GetUnstructuredGridOutput();
-                // use the original points array for the blanked actor, so when the originalDataSet gets updated, so does the blanked
-                blankedDataSet->Initialize();
-                blankedDataSet->Allocate(output->GetNumberOfCells());
-                blankedDataSet->SetPoints(origDataSet->GetPoints()); // share the points
-                for (int i = 0; i < origDataSet->GetPointData()->GetNumberOfArrays(); i++)
-                    blankedDataSet->GetPointData()->AddArray(origDataSet->GetPointData()->GetArray(i)); // and share all pointData arrays as well
-                // reindex cells based on the points pedigree array to accomodate for the new points array
-                vtkSmartPointer<vtkIdTypeArray> origPointsMap = vtkIdTypeArray::SafeDownCast(output->GetPointData()->GetArray(OriginalPointIdsArrayName.c_str()));
-                for (int i = 0; i < output->GetNumberOfCells(); i++)
-                {
-                    vtkCell *curCell = output->GetCell(i);
-                    vtkIdList *pointIds = curCell->GetPointIds();
-                    for (int j = 0; j < curCell->GetNumberOfPoints(); j++)
-                        pointIds->SetId(j, origPointsMap->GetValue(pointIds->GetId(j)));
-                    blankedDataSet->InsertNextCell(curCell->GetCellType(), pointIds);
-                }
-                blankedDataSet->GetCellData()->DeepCopy(output->GetCellData());
+                blankedDataSet->DeepCopy(output);
                 setsToReplace[actor.second->GetName()] = blankedDataSet;
             }
         }
@@ -1611,7 +1600,7 @@ namespace piper {
             AddVtkPointSet(dataset.second, dataset.first, parent->GetIsPersistent(), parent->GetDisplayMode(), parent->GetPickable(), false); // replace the parent actor
             vtkSmartPointer<VtkDisplayActor> blankedActor = actors[dataset.first];
             blankedActor->SetProperty(blankedProperty); // copy the visual settings from the parent
-            blankedActor->SetBlankParent(parent);
+            blankedActor->SetBlankParent(parent, blankLevel);
             // create the various highlighters if they were present for the parent as well
             if (parent->GetPointHighlights())
                 HighlightPoints(blankedActor->GetName(), blankedActor->GetIsPersistent(), false);
@@ -1620,6 +1609,7 @@ namespace piper {
             // normals will be computed during add actor, no need to do it explicitly
         }
         st->Reset();
+        emit blankLevelChanged();
         Refresh();
     }
 
@@ -1635,8 +1625,10 @@ namespace piper {
                 {
                     while (parent->GetBlankParent() != NULL)
                         parent = parent->GetBlankParent();
+                    actorsReplace.push_back(parent);
                 }
-                actorsReplace.push_back(parent);
+                else if (actor.second->GetBlankLevel() == blankLevel) // if the actor is on the current blank level, remove it, otherwise keep it
+                    actorsReplace.push_back(parent);
             }
         }
         for (auto parent: actorsReplace)
@@ -1656,6 +1648,11 @@ namespace piper {
                 highlightElementsByScalars(parent, SELECTED_PRIMITIVES);
             // normals will be re-computed during the addActor anyway, no need to restore those
         }
+        if (unblankAll)
+            blankLevel = 0;
+        else
+            blankLevel--;
+        emit blankLevelChanged();
         Refresh();
     }
 
@@ -1757,7 +1754,7 @@ namespace piper {
         }
     }
     
-    void VtkDisplay::HighlightElementsByScalars(std::string name, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut)
+    void VtkDisplay::HighlightElementsByScalars(std::string name, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut, bool updateBlanked)
 	{
         auto actorsIterator = actors.begin();
         bool singleActor = false;
@@ -1769,7 +1766,14 @@ namespace piper {
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
 		{
             if ((actorsIterator->second->GetDisplayMode() & currentDisplayMode) != 0) // if the actor is active
+            {
+                if (updateBlanked && actorsIterator->second->GetBlankParent() != NULL)
+                {
+                    updateCellScalarsFromParent(actorsIterator->second, scalarArrayName);
+                    actorsIterator->second->GetMapper()->Update();
+                }
                 highlightElementsByScalars(actorsIterator->second, scalarArrayName, lut);
+            }
             
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
                 return;
@@ -1799,6 +1803,44 @@ namespace piper {
             actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
             if (lut->GetAlpha() < 1)
                 rw->hasTransparentObjects = true;
+        }
+    }
+
+    void VtkDisplay::updateCellScalarsFromParent(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName)
+    {
+        vtkSmartPointer<VtkDisplayActor> parent = actor->GetBlankParent();
+        vtkSmartPointer<vtkIdTypeArray> origCellsRendered = vtkIdTypeArray::SafeDownCast(
+            actor->GetMapper()->GetInput()->GetCellData()->GetArray(OriginalCellIdsArrayName.c_str()));
+        vtkSmartPointer<vtkIdTypeArray> origCells = vtkIdTypeArray::SafeDownCast(actor->GetOriginalDataSet()->GetCellData()->GetArray(OriginalCellIdsArrayName.c_str()));
+        if (parent != NULL && origCells != NULL && origCellsRendered != NULL)
+        {
+            updateCellScalarsFromParent(parent, scalarArrayName); // recursively update from the parent's parent
+            vtkSmartPointer<vtkDataArray> parentScalars = parent->GetOriginalDataSet()->GetCellData()->GetArray(scalarArrayName.c_str());
+            if (parentScalars != NULL)
+            {
+                vtkSmartPointer<vtkDataArray> scalars = actor->GetOriginalDataSet()->GetCellData()->GetArray(scalarArrayName.c_str());
+                vtkSmartPointer<vtkDataArray> scalarsRendered = actor->GetMapper()->GetInput()->GetCellData()->GetArray(scalarArrayName.c_str());
+                if (scalars == NULL) // if the array does not exist, create it as a copy of the parent array
+                {
+                    scalars = vtkSmartPointer<vtkDataArray>::NewInstance(parentScalars);
+                    scalars->SetNumberOfTuples(origCells->GetNumberOfTuples());
+                    scalars->SetName(scalarArrayName.c_str());
+                    actor->GetOriginalDataSet()->GetCellData()->AddArray(scalars);
+                }
+                if (scalarsRendered == NULL)
+                {
+                    scalarsRendered = vtkSmartPointer<vtkDataArray>::NewInstance(parentScalars);
+                    scalarsRendered->SetNumberOfTuples(origCellsRendered->GetNumberOfTuples());
+                    scalarsRendered->SetName(scalarArrayName.c_str());
+                    actor->GetMapper()->GetInput()->GetCellData()->AddArray(scalarsRendered);
+                }
+                for (vtkIdType i = 0; i < origCells->GetNumberOfTuples(); i++)
+                    scalars->SetTuple(i, origCells->GetValue(i), parentScalars);
+                for (vtkIdType i = 0; i < origCellsRendered->GetNumberOfTuples(); i++)
+                    scalarsRendered->SetTuple(i, origCellsRendered->GetValue(i), scalars);
+                scalars->Modified();
+                scalarsRendered->Modified();
+            }
         }
     }
 

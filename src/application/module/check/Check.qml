@@ -9,6 +9,7 @@ import VtkQuick 1.0
 
 import "../sofaDisplay"
 
+
 ModuleLayout 
 {
     id: root
@@ -196,23 +197,6 @@ ModuleLayout
         Item {
             Layout.fillHeight: true
         }
-//        GroupBox
-//        {
-//            anchors.bottom: exportLandmarksGroupBox.top
-//            anchors.margins: itemMargin
-//            Layout.fillWidth: true
-//            title: qsTr("Execute")
-//            ColumnLayout
-//            {
-//                ModuleToolWindowButton
-//                {
-//                    text:"\&Execute Octave Script"
-//                    toolWindow: setOctaveFilesWindow
-//                    shortcutChar: "E"
-//                }
-                
-//            }
-//        }
             
         GroupBox 
         {
@@ -271,10 +255,6 @@ ModuleLayout
     BlankingOptionWindow
     {
         id: blankingWindow
-    }
-    SetOctaveFilesWindow
-    {
-        id: setOctaveFilesWindow
     }
 }
 

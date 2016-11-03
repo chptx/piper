@@ -111,9 +111,8 @@ ModuleToolWindow
                         {
                             if (checked)
                             {
-                                pickerButtons.uncheckPickerButtons();
-                                checked = true;
                                 hintLabel.text = contextVtkDisplay.SetPickingType(3)
+                                checked = true;
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
@@ -130,9 +129,8 @@ ModuleToolWindow
                         {
                             if (checked)
                             {
-                                pickerButtons.uncheckPickerButtons();
-                                checked = true;
                                 hintLabel.text = contextVtkDisplay.SetPickingType(0);
+                                checked = true;
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
@@ -149,9 +147,8 @@ ModuleToolWindow
                         {
                             if (checked)
                             {
-                                pickerButtons.uncheckPickerButtons();
-                                checked = true;
                                 hintLabel.text = contextVtkDisplay.SetPickingType(2);
+                                checked = true;
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
@@ -168,9 +165,8 @@ ModuleToolWindow
                         {
                             if (checked)
                             {
-                                pickerButtons.uncheckPickerButtons();
-                                checked = true;
                                 hintLabel.text = contextVtkDisplay.SetPickingType(4)
+                                checked = true;
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
@@ -187,9 +183,8 @@ ModuleToolWindow
                         {
                             if (checked)
                             {
-                                pickerButtons.uncheckPickerButtons();
-                                checked = true;
                                 hintLabel.text = contextVtkDisplay.SetPickingType(3) // right now, frame picking is the same as entity picking
+                                checked = true;
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
@@ -206,9 +201,8 @@ ModuleToolWindow
                         {
                             if (checked)
                             {
-                                pickerButtons.uncheckPickerButtons();
-                                checked = true;
                                 hintLabel.text = contextVtkDisplay.SetPickingType(5);
+                                checked = true;
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
@@ -225,9 +219,8 @@ ModuleToolWindow
                         {
                             if (checked)
                             {
-                                pickerButtons.uncheckPickerButtons();
-                                checked = true;
                                 hintLabel.text = contextVtkDisplay.SetPickingType(7);
+                                checked = true;
                                 boxesManagement.enabled = true
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
@@ -245,13 +238,17 @@ ModuleToolWindow
                         {
                             if (checked)
                             {
-                                pickerButtons.uncheckPickerButtons();
-                                checked = true;
                                 hintLabel.text = contextVtkDisplay.SetPickingType(8);
+                                checked = true;
                                 boxesManagement.enabled = true
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
+                    }
+                    Connections
+                    {
+                        target: contextVtkDisplay
+                        onPickTargetChanged : pickerButtons.uncheckPickerButtons()
                     }
                     // uncheck all the buttons in the pickerButtons panel
                     function uncheckPickerButtons()

@@ -62,7 +62,7 @@ using namespace std;
             QList<QString> result;
             for (int j = 0; j < selectedElementsArray.size(); j++)
             {   
-                if (selectedElementsArray[j] != "")
+                if (selectedElementsArray[j].toString() != "")
                 {
                     result.append(selectedElementsArray.at(j).toString());
                 }
@@ -193,7 +193,7 @@ using namespace std;
                 }
             }
             else{
-                pWarning() << "The input file was not found, no files generated!";
+                pWarning() << "The input regression file was not found!";
             }
             pInfo() << DONE;
         }
@@ -218,6 +218,18 @@ using namespace std;
                 result.append(QString::fromStdString(line.toStdString()).simplified());
             }
             return result;
+        }
+
+        QString AnthropometryModule::getAbsoluteRegressionPath()
+        {
+            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result/regression");
+            return folderPathFI2.absoluteFilePath();
+        }
+
+        QString AnthropometryModule::getAbsoluteSamplePath()
+        {
+            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result/sample");
+            return folderPathFI2.absoluteFilePath();
         }
 
 }

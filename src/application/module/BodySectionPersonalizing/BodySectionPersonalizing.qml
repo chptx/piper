@@ -8,6 +8,9 @@ import QtQuick.Dialogs 1.2
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
 import VtkQuick 1.0
+import "../anthropometry"
+
+
 
 
 
@@ -15,6 +18,10 @@ import VtkQuick 1.0
 ModuleLayout 
 {
     id: root
+    AnthroPersoWindow
+    {
+            id: anthroPersoWindow
+    }
 
     content: DefaultVtkViewer {}
     toolbar:ColumnLayout {
@@ -106,6 +113,13 @@ ModuleLayout
                     toolWindow: krigingdeformation
                     exclusiveGroup: moduletoolsGroup
                 }
+                ModuleToolWindowButton 
+                {
+                    text:"Anthropometry"
+                    toolWindow: anthroPersoWindow
+                    shortcutChar: "A"
+                    checkable: true
+                }  
             }
         }
         GroupBox

@@ -99,6 +99,7 @@ namespace piper {
         Q_PROPERTY(bool useParallelProjection READ GetUseParallelProjection WRITE SetUseParallelProjection NOTIFY useParallelProjectionChanged)
         Q_PROPERTY(bool renderEdges READ GetRenderEdges WRITE SetRenderEdges NOTIFY renderEdgesChanged)
         Q_PROPERTY(bool renderNormals READ GetRenderNormals WRITE SetRenderNormals NOTIFY renderNormalsChanged)
+        Q_PROPERTY(int blankLevel READ GetBlankLevel NOTIFY blankLevelChanged)
 
 	public:
 		VtkDisplay();	
@@ -517,9 +518,11 @@ namespace piper {
         /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
-        /// render the rest.
-		/// </param>
-        void HighlightElementsByScalars(std::string name = "", std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+        /// render the rest. </param>
+        /// <param name="updateBlanked">If set to <c>true</c>, the scalar arrays of actors that were created by blanking
+        /// will be first updated according to values in the original dataset.</param>
+        void HighlightElementsByScalars(std::string name = "",
+            std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0, bool updateBlanked = true);
        
         /// <summary>
         /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
@@ -861,7 +864,12 @@ namespace piper {
         bool GetUseParallelProjection();
         
         bool GetRenderEdges();
-        bool GetRenderNormals();
+        bool GetRenderNormals();        
+        /// <summary>
+        /// Gets the blank level.
+        /// </summary>
+        /// <returns>Order number indicating the latest blanking action.</returns>
+        int GetBlankLevel();
 
         /// <summary>
         /// Toggles perspective and parallel projection of camera.
@@ -904,6 +912,7 @@ namespace piper {
         void actorSelectDeselect();
         void displayModeChanged();
         void pickTargetChanged();
+        void blankLevelChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
@@ -918,6 +927,7 @@ namespace piper {
         bool renderEdges = false; // if set to true, edges of cells will be rendered as visible
         bool renderNormals = false; // if set to true, normals of cells will be rendered
         bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
+        int blankLevel = 0; // counter of how many blank operations were made - to enable unblanking one by one
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
@@ -978,7 +988,13 @@ namespace piper {
         /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
         void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
-
+        
+        /// <summary>
+        /// Goes reccursively up the blanking hierarchy and updates the children cell scalar array based on the values in the original parent using the pedigree cell IDs.
+        /// </summary>
+        /// <param name="actor">The actor to update.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to update.</param>
+        void updateCellScalarsFromParent(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName);
 
         /// <summary>
         /// Creates a normal-actor for the specified actor and adds it as the "normalHighlights" actor of the specified actor.
