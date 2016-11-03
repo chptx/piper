@@ -109,6 +109,7 @@ ModuleToolWindow {
             }
             MouseInteractorToolButton {
                 action: interactor
+                defaultInteractor: cameraInteractor
             }
         }
 
