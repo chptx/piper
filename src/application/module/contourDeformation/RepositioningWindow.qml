@@ -526,7 +526,7 @@ ModuleToolWindow {
                                 console.log("jointComboBox.currentIndex = "+jointComboBox.currentIndex)
                                 console.log("typeComboBox.currentIndex = "+typeComboBox.currentIndex)
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
-                                myContourDeformation.ui_contourDisplay(1);
+                                myContourDeformation.generateContBusyIndicator(1);
                                 if(useTargetSwitch.checked === false){
                                     deformContoursButton.enabled = true
                                 }else if(root.targetParametersGiven === true){

@@ -189,7 +189,10 @@ namespace piper {
 
 		}
 
-
+		void ContourDeformation::generateContBusyIndicator(int visible)
+		{
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_contourDisplay, this, visible), false, false, false, false, false);
+		}
 
         void ContourDeformation::ui_contourDisplay(int visible){
 			

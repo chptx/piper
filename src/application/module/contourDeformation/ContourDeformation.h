@@ -26,6 +26,7 @@ namespace piper {
 				Q_INVOKABLE QString getSeletedContourCLElement();
                 Q_INVOKABLE bool ui_skeletonDisplay(int visible);
                 Q_INVOKABLE void ui_contourDisplay(int visible);
+				Q_INVOKABLE void generateContBusyIndicator(int visible);
 
                 bool DisplaySkeleton();
                 void HideSkeleton();
@@ -48,6 +49,7 @@ namespace piper {
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
+
 
 				QVariantMap ui_getContourCLTree();
 
