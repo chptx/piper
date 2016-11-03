@@ -27,32 +27,37 @@ using namespace std;
 
         QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
         {
+            QFile file;
             //the output list
             QList<QVariant> list;
             //The user selected ANSUR Database
             if (dbName == "ANSUR")
             {
                 //Open the corresponding database file
-                QFile file(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Ansur_1989/Reference_ansur_withBMI.csv");
+                file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Ansur_1989/Reference_ansur_withBMI.csv");
+            }
+            else if (dbName == "SNYDER")
+            {
+                file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI.csv");
+            }
+            if (!file.open(QIODevice::ReadOnly)) {
+                pInfo() << file.errorString();
+            }
+            //Go through the database file
+            while (!file.atEnd()) 
+            {
+                //Read the current line
+                QByteArray line = file.readLine();
 
-                if (!file.open(QIODevice::ReadOnly)) {
-                    pInfo() << file.errorString();
-                }
-                //Go through the database file
-                while (!file.atEnd()) 
+                QString firstOfLine = QString::fromStdString(line.split(',').first().toStdString());
+                QString lastOfLine = QString::fromStdString(line.split(',').last().toStdString());
+
+                if (lastOfLine.contains("Numeric"))
                 {
-                    //Read the current line
-                    QByteArray line = file.readLine();
-
-                    QString firstOfLine = QString::fromStdString(line.split(',').first().toStdString());
-                    QString lastOfLine = QString::fromStdString(line.split(',').last().toStdString());
-
-                    if (lastOfLine.contains("Numeric"))
-                    {
-                        list.append(firstOfLine);
-                    }
+                    list.append(firstOfLine);
                 }
             }
+            
             return list;
         }
 
@@ -128,7 +133,8 @@ using namespace std;
                 op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::WriteOnly);
 
                 //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
-                op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
+                //op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
+                op.setScriptArguments(QStringList() << "D:/mear/Documents/ARCHIVHE/anthropoPersoUserInput2DB.csv" << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
                 try {
                     if (!op.executeScript())
                         pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";

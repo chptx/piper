@@ -132,6 +132,8 @@ if strfind(unit,'kg/m^2')
     unitType='areaDensity';
 elseif strfind(unit,'g')
     unitType='mass';
+elseif strfind(unit,'y')
+    unitType='time';
 elseif strfind(unit,'l')
     error('unsupported volume unit');
 elseif strfind(unit,'s')
