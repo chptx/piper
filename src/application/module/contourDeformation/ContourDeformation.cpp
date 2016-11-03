@@ -177,6 +177,7 @@ namespace piper {
 				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;
                 HideSkeleton();
 			}
+            return false;
 		}
 
 		QString ContourDeformation::getSeletedContourCLElement(){
