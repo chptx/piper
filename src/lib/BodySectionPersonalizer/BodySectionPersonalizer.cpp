@@ -470,10 +470,6 @@ std::vector<std::string> BodySectionPersonalizer::getListTargets() const {
     return listarget;
 }
 
-void BodySectionPersonalizer::addTarget(std::string const& name, double const& targetvalue) {
-    m_bodydimension[name].setTargetValue( targetvalue);
-}
-
 void BodySectionPersonalizer::updateTargets(std::string const& bodysection) {
     m_bodysectiontarget[bodysection].reset();
     // compute scale factors associate with each body dim
@@ -591,8 +587,11 @@ void BodySectionPersonalizer::removeBodySectiondim(std::string const& nameBodydi
 }
 
 void BodySectionPersonalizer::BodyDimension_setTargetValue(std::string const& nameBodydim, double const& value) {
-    std::vector<std::string> const listsection = m_bodydimension.at(nameBodydim).getSectionNames();
-    m_bodydimension.at(nameBodydim).setTargetValue(value);
+    //std::vector<std::string> const listsection = m_bodydimension.at(nameBodydim).getSectionNames();
+    if (m_bodydimension.find(nameBodydim) == m_bodydimension.end())
+        m_bodydimension.at(nameBodydim).setTargetValue(value);
+    else // it is a body segment target
+        m_bodysegment.at(nameBodydim).setTargetValue(value);
     updateTargets();
 }
 

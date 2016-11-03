@@ -184,7 +184,6 @@ namespace piper {
             *  \brief set target value of the body section
             *
             * \param value: target value of the body section
-            * \param type: BodyDimensionType to scale the body section
             */
             void setTargetValue(double const& value);
 

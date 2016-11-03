@@ -92,7 +92,6 @@ namespace piper {
             //void loadTargets(piper::hbm::TargetList& target);
             std::vector<std::string> getListTargets() const;
             void initTargets();
-            void addTarget(std::string const& name, double const& target);
             void updateTargets();
             void updateTargets(std::string const& bodysection);
 

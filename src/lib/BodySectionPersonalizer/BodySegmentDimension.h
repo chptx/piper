@@ -131,12 +131,26 @@ namespace piper {
             * \return: length value
             */
             double getValue(piper::hbm::HumanBodyModel const*const model) const;
+            /*!
+            *  \brief set target value of the body segment
+            *
+            * \param value: target value of the body segment
+            */
+            void setTargetValue(double const& value);
+            /*!
+            *  \brief set target value of the body segment
+            *
+            * \return: return true if a target value is defined
+            */
+            bool isTargetValueDefined() const;
+
         private:
             typedef std::vector<std::string> listlandmark;
             std::string m_name;
             listlandmark m_proxlandmark;
             listlandmark m_distlandmark;
             std::vector<listlandmark> m_interlandmark;
+            double m_targetvalue;
 
             void parseXml(tinyxml2::XMLElement* element);
 

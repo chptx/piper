@@ -501,12 +501,9 @@ namespace piper {
         }
 
         void BodyLengthSourceTargetTable::clear() {
-            std::cout << "clear 0 " << std::endl;
             items.clear();
-            std::cout << "clear 1 " << std::endl;
             this->beginResetModel();
             this->endResetModel();
-            std::cout << "clear 2 " << std::endl;
         }
 
 
@@ -1520,11 +1517,8 @@ namespace piper {
 		}
 
         void BodySectionPersonalizing::initBodyLengthSourceTarget() {
-            std::cout << "initBodyLengthSourceTarget 0" << std::endl;
             m_BodyLengthSourceTarget->clear();
-            std::cout << "initBodyLengthSourceTarget 1" << std::endl;
             m_BodyLengthSourceTarget->construct(myBodySectionpersonalizer);
-            std::cout << "initBodyLengthSourceTarget 2" << std::endl;
             emit this->bodyLengthSourceTargetChanged();
             emit this->anthropoModelChanged();
         }
@@ -1539,7 +1533,7 @@ namespace piper {
                 if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
 					pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
 				else
-                    myBodySectionpersonalizer.addTarget(bodysectiondimtarget.name(), bodysectiondimtarget.value());
+                    myBodySectionpersonalizer.BodyDimension_setTargetValue(bodysectiondimtarget.name(), bodysectiondimtarget.value());
 			}
             myBodySectionpersonalizer.updateTargets();
             // load target height

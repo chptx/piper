@@ -7,9 +7,12 @@
 using namespace piper::bodypersonalizer;
 
 BodySegment::BodySegment(std::string const& name)
-    : m_name(name) {}
+    : m_name(name)
+    , m_targetvalue(-1) {}
 
 BodySegment::BodySegment(tinyxml2::XMLElement* element)
+    : m_name("undefined")
+    , m_targetvalue(-1)
 {
     parseXml(element);
 }
@@ -229,4 +232,12 @@ double BodySegment::getValue(piper::hbm::HumanBodyModel const*const model) const
     for (size_t n = 0; n < seg.size() - 1; n++)
         normseg[n + 1] = (seg[n + 1] - seg[n]).norm() + normseg[n];
     return normseg[seg.size() - 1];
+}
+
+void BodySegment::setTargetValue(double const& value) {
+    m_targetvalue = value;
+}
+
+bool BodySegment::isTargetValueDefined() const {
+    return m_targetvalue != -1.0;
 }
