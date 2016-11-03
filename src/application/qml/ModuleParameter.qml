@@ -13,10 +13,11 @@ Dialog {
     function initParameterValue() {
         param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
         param_PhysPosiInter_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
-        param_PhysPosi_boneCollision.checked = moduleParameter.PhysPosi_boneCollision;
+        param_PhysPosiInter_boneCollision.checked = moduleParameter.PhysPosiInter_boneCollision;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
+        param_PhysPosiDefo_boneCollision.checked = moduleParameter.PhysPosiDefo_boneCollision;
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
     }
@@ -58,21 +59,22 @@ Dialog {
                             moduleParameter.PhysPosi_autoStopVelocity=parseFloat(text);
                     }
                 }
-                Label {
-                    text: "bone collision: "
-                }
-                Switch {
-                    id: param_PhysPosi_boneCollision
-                    onCheckedChanged: { moduleParameter.PhysPosi_boneCollision = checked; }
-                }
             }
         }
 
         GroupBox {
             Layout.fillWidth: true
-            title: "Physics based Positioning - Interactive "
+            title: "Physics based Positioning"
             GridLayout {
                 columns: 2
+
+                Label {
+                    text: "bone collision: "
+                }
+                Switch {
+                    id: param_PhysPosiInter_boneCollision
+                    onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollision = checked; }
+                }
                 Label {
                     text: "voxel size: "
                 }
@@ -114,9 +116,16 @@ Dialog {
 
         GroupBox {
             Layout.fillWidth: true
-            title: "Physics based Positioning - Deformation"
+            title: "Physics based Deformation"
             GridLayout {
                 columns: 2
+                Label {
+                    text: "bone collision: "
+                }
+                Switch {
+                    id: param_PhysPosiDefo_boneCollision
+                    onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollision = checked; }
+                }
                 Label {
                     text: "voxel size: "
                 }

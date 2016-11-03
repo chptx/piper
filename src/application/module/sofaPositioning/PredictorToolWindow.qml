@@ -10,6 +10,9 @@ ModuleToolWindow {
 
     title: "Predictors"
 
+    property FrameToolWindow frameToolWindow: null // used to control the pelvis orientation
+    property DofController pelvicOrientationController: null // the pelvis DofController
+
     ColumnLayout {
         width: parent.width
         height: parent.height
@@ -21,6 +24,19 @@ ModuleToolWindow {
 
             SpinePredictor {
                 id: spinePredictor
+            }
+
+            onCheckedChanged: {
+                if (null === frameToolWindow) return;
+                if (checked) {
+                    pelvicOrientationController = frameToolWindow.addController("W_Origin", "Pelvic_frame", [0,0,0,1,1,1]);
+                    context.logInfo("Pelvic orientation controller added automatically");
+                }
+                else if (null !== pelvicOrientationController) {
+                    pelvicOrientationController.remove();
+                    pelvicOrientationController = null;
+                    context.logInfo("Pelvic orientation controller removed");
+                }
             }
 
             GridLayout {
@@ -63,10 +79,17 @@ ModuleToolWindow {
                     tooltip: "Update the target spine posture"
                     enabled: sourcePosture.currentIndex !== targetPosture.currentIndex
                     onClicked: {
-                        var inputCSFilePath = context.tempDirectoryPath("physPosiInter")+"/input_CS.dat";
-                        if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)) {
-                            spinePredictor.compute(context.octaveProcessPtr(), inputCSFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("physPosiInter")+"/");
-                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("physPosiInter")+"/splinePoints.dat");
+                        var inputCSFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_CS.dat";
+                        var inputGravityFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_gravity.dat";
+                        if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)
+                            && sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
+                            // context.octaveProcessPtr(),
+                            spinePredictor.compute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", false);
+                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
+                            var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
+                            for (var i=0; i<3; ++i)
+                                pelvicOrientationController.setValue(i+3, pelvisRotVec[i]);
+                            context.logInfo("Pelvic orientation target updated");
                         }
                     }
                 }

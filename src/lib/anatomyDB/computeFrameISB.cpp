@@ -443,6 +443,19 @@ void _Pelvis_Hip(Frame &frame, Vector3 const& HJC, Vector3 const& r_ASIS, Vector
 REGISTER_FRAME(Pelvis_right_hip_frame, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Right_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
 REGISTER_FRAME(Pelvis_left_hip_frame, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Left_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
 
+//REGISTER_FRAME(Pelvic_frame, [](Frame& frame, LandmarkCont const& landmark){
+//    _Pelvis_Hip(frame,
+//                (landmark.get("Left_acetabular_center") + landmark.get("Right_acetabular_center")) / 2.,
+//                landmark.get("RASIS"), landmark.get("LASIS"),
+//                landmark.get("RPSIS"), landmark.get("LPSIS")); });
+
+REGISTER_FRAME(Pelvic_frame, [](Frame& frame, LandmarkCont const& landmark){
+    _Pelvis_Hip(frame,
+                (landmark.get("RASIS") + landmark.get("LASIS")) / 2.,
+                landmark.get("RASIS"), landmark.get("LASIS"),
+                landmark.get("RPSIS"), landmark.get("LPSIS")); });
+
+
 void Femur(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 const& FE_M, Side side)
 {
     frame.translation()=HJC;

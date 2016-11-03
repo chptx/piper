@@ -10,6 +10,8 @@ import Piper 1.0
 ModuleToolWindow {
     title: "Control"
 
+    property var timeStepValues: [1.,0.1,0.01,0.001]
+
     property Action sofaSceneAnimateAction : Action {
         text: "Positioning"
         tooltip: "Start/Stop the positioning process (F4)"
@@ -32,74 +34,113 @@ ModuleToolWindow {
 
     Component.onCompleted: setCurrentWindowSizeFixed()
 
-    ColumnLayout {
-        RowLayout {
-            width: parent.width
-            Button {
-                action: sofaSceneAnimateAction
-            }
-            CheckBox {
-                id: positioningAutoStop
-                checked: false
-                enabled: !sofaScene.animate
-                text: "auto stop"
-                onCheckedChanged: {
-                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
-                }
-            }
-            Connections {
-                target: sofaScene
-                onAnimateChanged: {
-                    if (positioningAutoStop.checked && sofaScene.animate)
-                        context.logStart("Positioning");
-                    if (positioningAutoStop.checked && !sofaScene.animate)
-                        context.logDone(" - iterations: "
-                                        + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getNbIteration")
-                                        + " - max dof velocity: "
-                                        + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getMaxCartesianVelocity")
-                                        + "m/s"
-                                        );
-                }
-    //            onStepEnd: {
-    //                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
-    //                    sofaScene.animate = false;
-    //            }
-            }
-
-            FPSItem {
-                id: fpsDisplay
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignRight
-                enabled: false
-                horizontalAlignment: Text.AlignHRight
-                verticalAlignment: Text.AlignVCenter
-            }
-            Button {
-                id: resetButton
-                text: "Reset"
-                tooltip: "Reset the positioning"
-                Layout.alignment: Qt.AlignRight
-                onClicked: {
-                    if(sofaScene)
-                        sofaScene.reset();
-                }
+    GridLayout {
+        columns: 3
+        // simu
+        Button {
+            action: sofaSceneAnimateAction
+        }
+        FPSItem {
+            id: fpsDisplay
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignRight
+            enabled: false
+            horizontalAlignment: Text.AlignHRight
+            verticalAlignment: Text.AlignVCenter
+        }
+        Button {
+            id: resetButton
+            text: "Reset"
+            tooltip: "Reset the positioning"
+            Layout.alignment: Qt.AlignRight
+            onClicked: {
+                if(sofaScene)
+                    sofaScene.reset();
             }
         }
-        RowLayout {
-            Switch {
-        //                            tooltip: "Enable/Disable bone collision"
-                Component.onCompleted: {
-                    checked = moduleParameter.PhysPosi_boneCollision;
-                    enabled = moduleParameter.PhysPosi_boneCollision;
-                }
-
-                onCheckedChanged: {
-                    if (sofaScene.ready)
-                        sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
-                }
+        // time step
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Time step"
+        }
+        SpinBox {
+            id: dtSpinBox
+            decimals: 4
+            minimumValue: 0.0001
+            maximumValue: 1
+            stepSize: 0.1
+            value: 0.1
+            suffix: "s"
+            onValueChanged: {
+                if(sofaScene) sofaScene.dt = value;
             }
-            Label {
-                text: "Bone collision"
+        }
+        ComboBox {
+            implicitWidth: 80
+            Layout.fillWidth: true
+            model: timeStepValues
+            currentIndex: 1
+            onCurrentIndexChanged: {
+                dtSpinBox.value = timeStepValues[currentIndex];
+                dtSpinBox.stepSize = Math.min(model[currentIndex], 0.1);
+            }
+        }
+        // auto stop
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Auto stop"
+        }
+        Switch {
+            id: positioningAutoStop
+            checked: false
+            enabled: !sofaScene.animate
+            onCheckedChanged: {
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
+            }
+        }
+        Label { } // Just an Item { } does not fill the grid cell
+        Connections {
+            target: sofaScene
+            onAnimateChanged: {
+                if (positioningAutoStop.checked && sofaScene.animate)
+                    context.logStart("Positioning");
+                if (positioningAutoStop.checked && !sofaScene.animate)
+                    context.logDone(" - iterations: "
+                                    + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getNbIteration")
+                                    + " - max dof velocity: "
+                                    + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getMaxCartesianVelocity")
+                                    + "m/s"
+                                    );
+            }
+        }
+        // bone collision
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Bone collision"
+        }
+        Switch {
+            id: boneCollisionSwitch
+            //                tooltip: "Enable/Disable bone collision"
+            Component.onCompleted: {
+                if ("Positioning" === currentModuleName)
+                    checked = moduleParameter.PhysPosiInter_boneCollision;
+                else
+                    checked = moduleParameter.PhysPosiDefo_boneCollision;
+                enabled = checked;
+            }
+
+            onCheckedChanged: {
+                if (sofaScene.ready)
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
+            }
+        }
+        Button {
+            enabled: boneCollisionSwitch.checked
+            text: "Check"
+            tooltip: "Check collision"
+            onClicked: {
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkBoneCollision");
+                context.importantMessageReceived();
             }
         }
     }

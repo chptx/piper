@@ -1,8 +1,11 @@
 Change Log     {#pageChangelog}
 ==========
 
-v0.7 - 11/2016 - alpha version
-------------------------------
+v0.7.0 - 11/2016
+----------------
+- [phys-posi-inter] updated spine predictor, with pelvis orientation
+- [phys-posi-inter] spine target is reached progressively to improve simulation stability
+- [phys-posi-inter] let the user access more parameters (timestep)
 - [smoothing] allowed selecting multiple entities as targets for optimization by all smoothing techniques
 - [3D viewer] Element blanking to allow exploration of inside of the model
 - [3D viewer] Display settings: setting camera focal point, resetting camera, switching projection type
