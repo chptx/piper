@@ -35,6 +35,13 @@ ModuleLayout
             toolWindow: pickingWindow
             shortcutChar: "P"
         }
+        ModuleToolWindowButton
+        {
+            id: blankButton
+            text:"\&Blank elements"
+            toolWindow: blankingWindow
+            shortcutChar: "B"
+        }
         GroupBox
         {
             Layout.fillWidth: true
@@ -164,6 +171,10 @@ ModuleLayout
         PickersOptionWindow
         {
             id: pickingWindow
+        }
+        BlankingOptionWindow
+        {
+            id: blankingWindow
         }
         EditorEntityWindow
         {

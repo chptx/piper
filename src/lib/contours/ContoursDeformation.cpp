@@ -303,6 +303,7 @@ namespace piper {
 			* Write Delaunnay Input File in .node format for initial and final contour points
 			* all_bones_initial and all_bones_final contains nodes of bone if present
 			*/
+
 			c_hbm_interface.writeDelaunayInput("initial_contour.k", true, false, &c_meta.m_hbm_contours, all_bones_initial);
 			c_hbm_interface.writeDelaunayInput("final_contour.k", true, true, &c_meta.m_hbm_contours, all_bones_final);
 			/// clearing of all vectors

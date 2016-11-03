@@ -6,6 +6,12 @@ v0.7.0 - 11/2016
 - [phys-posi-inter] updated spine predictor, with pelvis orientation
 - [phys-posi-inter] spine target is reached progressively to improve simulation stability
 - [phys-posi-inter] let the user access more parameters (timestep)
+- [smoothing] allowed selecting multiple entities as targets for optimization by all smoothing techniques
+- [3D viewer] Element blanking to allow exploration of inside of the model
+- [3D viewer] Display settings: setting camera focal point, resetting camera, switching projection type
+- [3D viewer] Highlighting element edges and normals
+- [3D viewer] Camera and display settings are now persistent across all modules
+- [3D viewer] Improved stability (due to safer handling of interaction between "computational" and rendering threads)
 
 v0.6 - 10/2016 - alpha version
 ------------------------------
@@ -18,6 +24,16 @@ v0.6 - 10/2016 - alpha version
 - [phys-posi-inter] loading of targets
 - [phys-posi] bone collision
 - [phys-posi] automatic stop of the positioning process
+- [app] model-modifying actions now create a history of node coordinates to which the user can roll-back
+- [bodysection] new module for scaling the model based on body section dimension targets
+- [anthropo-perso] new module for generating anthropometric measurement targets based on statistical regression analysis of a specified database
+- [smoothing] crease detection on surfaces
+- [smoothing] transformation smoothing using kriging in a box
+- [smoothing] surface smoothing using windowed sinc FIR filter
+- [smoothing] mechanism for loading baseline models either from file or from history
+- [3D viewer] VTK-based 3D viewer - model exploration, visualization of metadata
+- [3D viewer] Picking tools: rubber band, box and single-object picking
+- [3D viewer] Coloring elements based on quality
 
 v0.5 - 12/2015
 --------------

@@ -20,6 +20,8 @@ public slots:
     void checkIfResultFolderExists(QString folderPath);
     void extractPredictorsFromRegressionFile(QUrl pathToRegressionFile);
     QList<QVariant> getPredictorListFromCSV();
+    QString getAbsoluteRegressionPath();
+    QString getAbsoluteSamplePath();
 
 signals:
     void testOctaveComputeResultChanged(int result);

@@ -5,7 +5,7 @@
 #include <vtkCellData.h>
 #include <vtkMath.h>
 #include <vtkPolygon.h>
-#include <vtkThreshold.h>
+#include <vtkExtractSelectedIds.h>
 #include <vtkInformation.h>
 #include <vtkInformationVector.h>
 #include <vtkCamera.h>
@@ -14,6 +14,9 @@
 #include <vtkPolyData.h>
 #include <vtkBitArray.h>
 #include <vtkRenderer.h>
+#include <vtkSelectionNode.h>
+#include <vtkSelection.h>
+#include <vtkDataSetSurfaceFilter.h>
 
 using namespace boost::container;
 
@@ -24,6 +27,7 @@ namespace piper {
 
         vtkSelectionTools::vtkSelectionTools()
         {
+            Reset();
             output = vtkSmartPointer<vtkExtractSelection>::New();
         }
 
@@ -70,6 +74,14 @@ namespace piper {
             output = vtkSmartPointer<vtkExtractSelection>::New();
         }
 
+        void vtkSelectionTools::Reset()
+        {
+            p_blankSelected = false;
+            p_inverseSelection = false;
+            p_keepPoints = false;
+            targetType = (unsigned int) SELECTION_TARGET::NONE;
+            currentTool = SELECTION_TOOL::NONE;
+        }
 
         int vtkSelectionTools::RequestData(vtkInformation* request, vtkInformationVector** inputVector, vtkInformationVector* outputVector)
         {
@@ -91,11 +103,18 @@ namespace piper {
                     selectByOrientedBox();
                     break;
                 }
-                case SELECTION_TOOL::SECTION:
+                case SELECTION_TOOL::PLANE:
                 {
-                    selectBySection(output);
+                    selectByPlane();
                     break;
                 }
+            }
+            if (p_blankSelected)
+            {
+                if (p_keepPoints)
+                    blankSelectedKeepPoints(output);
+                else
+                    blankSelected(output);
             }
             return 1;
         }
@@ -114,7 +133,7 @@ namespace piper {
             this->Modified();
         }
 
-        void vtkSelectionTools::UseSelectBySection(double pointInPlane[3], double planeNormal[3])
+        void vtkSelectionTools::UseSelectByPlane(double pointInPlane[3], double planeNormal[3])
         {
             // copy input values
             for (int i = 0; i < 3; i++) // for each axis
@@ -122,7 +141,7 @@ namespace piper {
                 this->pointInPlane[i] = pointInPlane[i];
                 this->planeNormal[i] = planeNormal[i];
             }
-            currentTool = SELECTION_TOOL::SECTION;
+            currentTool = SELECTION_TOOL::PLANE;
             this->Modified();
         }
 
@@ -208,6 +227,145 @@ namespace piper {
             ptIds[2] = cubeIds[7]; ptIds[3] = cubeIds[3];
             output->InsertNextCell(VTK_QUAD, 4, ptIds);
         }
+        
+        vector<vtkSmartPointer<vtkPoints>> vtkSelectionTools::CreateSpatialClusters(vtkSmartPointer<vtkPoints> points, 
+            double splitDistanceRatio, int minClusterSize)
+        {
+            vector<vtkSmartPointer<vtkPoints>> ret;
+            if (points->GetNumberOfPoints() == 0)
+                return ret;
+            if (points->GetNumberOfPoints() > minClusterSize) // to have some corner case break condition
+            {
+                double size[3];
+                vtkOBBNodePtr parent = std::make_shared<vtkOBBNode>();
+                vtkOBBTree::ComputeOBB(points, parent->Corner, parent->Axes[0], parent->Axes[1], parent->Axes[2], size);
+                // attempt split along any axes
+                double secondChildEnpoint[3];
+                for (int i = 0; i < 3; i++)
+                {
+                    for (int j = 0; j < 3; j++)
+                        secondChildEnpoint[j] = parent->Corner[j] + parent->Axes[i][j] * 0.5; // this is a point in the second half's splitting plane - 0.5 = exactly in half
+
+                    // get point IDs in both halves of the splitted box
+                    vtkSmartPointer<vtkPoints> firstChildPoints = vtkSmartPointer<vtkPoints>::New();
+                    vtkSmartPointer<vtkPoints> secondChildPoints = vtkSmartPointer<vtkPoints>::New();
+                    firstChildPoints->Initialize();
+                    secondChildPoints->Initialize();
+                    // look for the points that are closest to the splitting plane from each side
+                    double closestNegativeDist = VTK_DOUBLE_MAX, closestPositiveDist = VTK_DOUBLE_MAX;
+                    vtkIdType closestNegID = 0, closestPosID = 0;
+                    double currPoint[3];
+                    double currPointToPlanePoint[3];
+                    double normal[3] = { parent->Axes[i][0], parent->Axes[i][1], parent->Axes[i][2] };
+                    vtkMath::Normalize(normal);
+                    for (vtkIdType j = 0; j < points->GetNumberOfPoints(); j++)
+                    {
+                        // check the direction it has in regard to the plane
+                        points->GetPoint(j, currPoint);
+                        vtkMath::Subtract(currPoint, secondChildEnpoint, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
+                        // if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0), it is on negative side of the plane
+                        double dot = vtkMath::Dot(currPointToPlanePoint, normal);
+                        if (dot < 0)
+                        {
+                            dot = -dot; // absolute value of the distance
+                            if (dot < closestNegativeDist)
+                            {
+                                closestNegativeDist = dot;
+                                closestNegID = j;
+                            }
+                            firstChildPoints->InsertNextPoint(points->GetPoint(j));
+                        }
+                        else // it is on positive side of the plane
+                        {
+                            if (dot < closestPositiveDist)
+                            {
+                                closestPositiveDist = dot;
+                                closestPosID = j;
+                            }
+                            secondChildPoints->InsertNextPoint(points->GetPoint(j));
+                        }
+                    }
+                    if (firstChildPoints->GetNumberOfPoints() == 0 || secondChildPoints->GetNumberOfPoints() == 0) // shouldn't really happen, but if it does, it would make infinite recursion
+                        continue;
+                    // if the extreme points on both sides of the splitting plane are significantly distant from each other, register the split
+                    if ((closestNegativeDist + closestPositiveDist) * (closestNegativeDist + closestPositiveDist) // test square of the distance
+                            > vtkMath::Dot(parent->Axes[i], parent->Axes[i]) * splitDistanceRatio) // against 0.2 of square length of the splitting axes
+                    {
+                        vector<vtkSmartPointer<vtkPoints>> clusterFirstChild = CreateSpatialClusters(firstChildPoints, splitDistanceRatio);
+                        vector<vtkSmartPointer<vtkPoints>> clusterSecondChild = CreateSpatialClusters(secondChildPoints, splitDistanceRatio);
+                        if (clusterFirstChild.size() > 0)
+                            ret.insert(ret.end(), clusterFirstChild.begin(), clusterFirstChild.end());
+                        if (clusterSecondChild.size() > 0)
+                            ret.insert(ret.end(), clusterSecondChild.begin(), clusterSecondChild.end());
+                        return ret; // split was already made, no point in testing the other axes
+                    }
+                }
+            }
+            ret.push_back(points); // if no split was made, return the original points
+            return ret;
+            /*
+             tried using k-means, but it does not work very well in my tests
+            // Get the points into the format needed for KMeans
+            vtkSmartPointer<vtkTable> inputData =
+                vtkSmartPointer<vtkTable>::New();
+
+            // put coordinates to separate bins for each axis
+            for (int c = 0; c < 3; ++c)
+            {
+                std::stringstream colName;
+                colName << "coord " << c;
+                vtkSmartPointer<vtkDoubleArray> doubleArray = vtkSmartPointer<vtkDoubleArray>::New();
+                doubleArray->SetNumberOfComponents(1);
+                doubleArray->SetName(colName.str().c_str());
+                doubleArray->SetNumberOfTuples(points->GetNumberOfPoints());
+
+                for (int r = 0; r < points->GetNumberOfPoints(); ++r)
+                {
+                    double p[3];
+                    points->GetPoint(r, p);
+
+                    doubleArray->SetValue(r, p[c]);
+                }
+
+                inputData->AddColumn(doubleArray);
+            }
+
+
+            vtkSmartPointer<vtkKMeansStatistics> kMeansStatistics = vtkSmartPointer<vtkKMeansStatistics>::New();
+
+            kMeansStatistics->SetInputData(vtkStatisticsAlgorithm::INPUT_DATA, inputData);
+            kMeansStatistics->SetColumnStatus(inputData->GetColumnName(0), 1);
+            kMeansStatistics->SetColumnStatus(inputData->GetColumnName(1), 1);
+            kMeansStatistics->SetColumnStatus(inputData->GetColumnName(2), 1);
+            std::cout << kMeansStatistics->GetMaxNumIterations() << std::endl;
+            kMeansStatistics->SetMaxNumIterations(200);
+            kMeansStatistics->RequestSelectedColumns();
+            kMeansStatistics->SetLearnOption(true);
+            kMeansStatistics->SetAssessOption(true);
+            kMeansStatistics->Update();
+
+            vtkTable* outputTable = vtkTable::SafeDownCast(
+                vtkMultiBlockDataSet::SafeDownCast(kMeansStatistics->GetOutputDataObject(vtkStatisticsAlgorithm::OUTPUT_MODEL))->GetBlock(0));
+
+            unsigned int totalNumberOfClusters = outputTable->GetNumberOfRows();
+            std::cout << "total number of clusters: " << totalNumberOfClusters << std::endl;
+            boost::container::vector<vtkSmartPointer<vtkPoints>> ret;
+
+            for (unsigned int i = 0; i < totalNumberOfClusters; i++)
+                ret.push_back(vtkSmartPointer<vtkPoints>::New());
+            std::cout << "cluster arrays prepared" << std::endl;
+            for (vtkIdType r = 0; r < kMeansStatistics->GetOutput()->GetNumberOfRows(); r++)
+            {
+                vtkVariant v = kMeansStatistics->GetOutput()->GetValue(r, kMeansStatistics->GetOutput()->GetNumberOfColumns() - 1);
+               // std::cout << "Point " << r << " is in cluster " << v.ToInt() << std::endl;
+                if (v.ToInt() >= totalNumberOfClusters)
+                    std::cout << v.ToInt() << std::endl;
+                else
+                    ret[v.ToInt()]->InsertNextPoint(points->GetPoint(r));
+            }
+            std::cout << "clustering finished" << std::endl;
+            return ret;*/
+        }
 
         vector<vtkOBBNodePtr> vtkSelectionTools::GenerateOBBs(vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
             bool mergeOverlapping)
@@ -283,71 +441,81 @@ namespace piper {
                 ret.push_back(std::pair<vtkOBBNodePtr, vector<vtkSmartPointer<vtkIntArray>>>(OBB, limitIntArrays));
                 return ret;
             }
+
+            // split the longest side - it is the one on index zero, create the two bounding boxes
+            vtkOBBNodePtr firstChild = std::make_shared<vtkOBBNode>();
+            vtkOBBNodePtr secondChild = std::make_shared<vtkOBBNode>();
+
+            int splitAxisAfterReorder = SplitOBB(0, OBB, firstChild, secondChild, overlap);
+
+            vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> firstChildPointsIndc;
+            vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> secondChildPointsIndc;
             // the inverse normal for the splitting plane - for culling on the other direction
             double normalReversed[3];
-            double secondHalfEnpoint[3];
-            // split the longest side - it is the one on index zero, create the two bounding boxes
-            vtkOBBNodePtr firstHalf = std::make_shared<vtkOBBNode>();
-            vtkOBBNodePtr secondHalf = std::make_shared<vtkOBBNode>();
+            double secondChildEnpoint[3];
             for (int i = 0; i < 3; i++)
             {
                 normalReversed[i] = -OBB->Axes[0][i];
-
-                // create bounding boxes - they are the same boxes only with different corners
-                firstHalf->Axes[0][i] = OBB->Axes[0][i] * (0.5 + overlap);
-                firstHalf->Axes[1][i] = OBB->Axes[1][i];
-                firstHalf->Axes[2][i] = OBB->Axes[2][i];
-                firstHalf->Corner[i] = OBB->Corner[i] + (OBB->Axes[0][i] * (0.5 - overlap)); // split the box in the middle of longest side - overlap
-
-                // the second one only needs to halve the first axis, otherwise its the remnants of the original box
-                secondHalf->Axes[0][i] = firstHalf->Axes[0][i];
-                secondHalf->Axes[1][i] = firstHalf->Axes[1][i];
-                secondHalf->Axes[2][i] = firstHalf->Axes[2][i];
-                secondHalf->Corner[i] = OBB->Corner[i];
-
-                secondHalfEnpoint[i] = secondHalf->Corner[i] + secondHalf->Axes[0][i]; // this is a point in the second half's splitting plane
+                secondChildEnpoint[i] = secondChild->Corner[i] + secondChild->Axes[splitAxisAfterReorder][i]; // this is a point in the second half's splitting plane
             }
-            // reorder axes lengths so that 0 is longest, 2 is shortest for both boxes
-            for (int i = 1; i < 3; i++)
-            {
-                if (vtkMath::Dot(firstHalf->Axes[i - 1], firstHalf->Axes[i - 1]) < vtkMath::Dot(firstHalf->Axes[i], firstHalf->Axes[i]))
-                {
-                    for (int j = 0; j < 3; j++)
-                    {
-                        double temp = firstHalf->Axes[i - 1][j];
-                        firstHalf->Axes[i - 1][j] = firstHalf->Axes[i][j];
-                        firstHalf->Axes[i][j] = temp;
-                    }
-                }
-                if (vtkMath::Dot(secondHalf->Axes[i - 1], secondHalf->Axes[i - 1]) < vtkMath::Dot(secondHalf->Axes[i], secondHalf->Axes[i]))
-                {
-                    for (int j = 0; j < 3; j++)
-                    {
-                        double temp = secondHalf->Axes[i - 1][j];
-                        secondHalf->Axes[i - 1][j] = secondHalf->Axes[i][j];
-                        secondHalf->Axes[i][j] = temp;
-                    }
-                }
-            }
-            vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> firstHalfPointsIndc;
-            vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> secondHalfPointsIndc;
             // for each limit array and both halves, do the culling
             for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
             {
                 // the first half is the one with the new corner - cull everything that is behind this new corner
-                firstHalfPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
-                    (CullPointsByClipPlane(normalReversed, firstHalf->Corner, data, (*it).first), (*it).second));
+                firstChildPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
+                    (CullPointsByClipPlane(normalReversed, firstChild->Corner, data, (*it).first), (*it).second));
                 // the second half is the one with original corner - cull everything after the endpoint along the main axis
-                secondHalfPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
-                    (CullPointsByClipPlane(OBB->Axes[0], secondHalfEnpoint, data, (*it).first), (*it).second));
+                secondChildPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
+                    (CullPointsByClipPlane(OBB->Axes[0], secondChildEnpoint, data, (*it).first), (*it).second));
             }
 
             // recursively subdivide both halves and add the results to the return vector
-            auto firstHalfResult = SplitOBBRecursivelyByPoints(firstHalf, data, firstHalfPointsIndc, overlap);
+            auto firstHalfResult = SplitOBBRecursivelyByPoints(firstChild, data, firstChildPointsIndc, overlap);
             ret.insert(ret.end(), firstHalfResult.begin(), firstHalfResult.end());
-            auto secondHalfResult = SplitOBBRecursivelyByPoints(secondHalf, data, secondHalfPointsIndc, overlap);
+            auto secondHalfResult = SplitOBBRecursivelyByPoints(secondChild, data, secondChildPointsIndc, overlap);
             ret.insert(ret.end(), secondHalfResult.begin(), secondHalfResult.end());
             return ret;
+        }
+
+        int vtkSelectionTools::SplitOBB(int splitAxisIndex, vtkOBBNodePtr parent, vtkOBBNodePtr firstChild, vtkOBBNodePtr secondChild, double overlap)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                // create bounding boxes - they are the same boxes only with different corners
+                firstChild->Axes[0][i] = parent->Axes[0][i] * (splitAxisIndex == 0 ? (0.5 + overlap) : 1);
+                firstChild->Axes[1][i] = parent->Axes[1][i] * (splitAxisIndex == 1 ? (0.5 + overlap) : 1);
+                firstChild->Axes[2][i] = parent->Axes[2][i] * (splitAxisIndex == 2 ? (0.5 + overlap) : 1);
+                firstChild->Corner[i] = parent->Corner[i] + (parent->Axes[splitAxisIndex][i] * (0.5 - overlap)); // split the box in the middle of longest side - overlap
+
+                // the boxes are the same, only origin in a different corner
+                secondChild->Axes[0][i] = firstChild->Axes[0][i];
+                secondChild->Axes[1][i] = firstChild->Axes[1][i];
+                secondChild->Axes[2][i] = firstChild->Axes[2][i];
+                secondChild->Corner[i] = parent->Corner[i];
+            }
+            int splitAxesAfterReorder = splitAxisIndex;
+            // reorder axes lengths so that 0 is longest, 2 is shortest for both boxes
+            for (int i = 1; i < 3; i++)
+            {
+                if (vtkMath::Dot(firstChild->Axes[i - 1], firstChild->Axes[i - 1]) < vtkMath::Dot(firstChild->Axes[i], firstChild->Axes[i]))
+                {
+                    for (int j = 0; j < 3; j++)
+                    {
+                        double temp = firstChild->Axes[i - 1][j];
+                        firstChild->Axes[i - 1][j] = firstChild->Axes[i][j];
+                        firstChild->Axes[i][j] = temp;
+                        // the second child has the same axes - switch it too
+                        temp = secondChild->Axes[i - 1][j];
+                        secondChild->Axes[i - 1][j] = secondChild->Axes[i][j];
+                        secondChild->Axes[i][j] = temp;
+                    }
+                    if (i == splitAxesAfterReorder)
+                        splitAxesAfterReorder = i - 1;
+                    else if (i - 1 == splitAxesAfterReorder)
+                        splitAxesAfterReorder = i;
+                }
+            }
+            return splitAxesAfterReorder;
         }
 
         vtkSmartPointer<vtkBitArray> vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet *data, bool reset)
@@ -526,12 +694,8 @@ namespace piper {
             }
         }
 
-        void vtkSelectionTools::selectBySection(vtkSmartPointer<vtkUnstructuredGrid> output)
+        void vtkSelectionTools::selectByPlane()
         {
-            // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
-            vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
-            // threshold by what is not selected because the culling method finds primitives on the negative side of the plane -> we need inverse selection
-            threshold->ThresholdByLower(inverseSelection ? IS_PRIMITIVE_SELECTED : IS_NOT_PRIMITIVE_SELECTED);
             // select for only the first data set
             vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
             if (data)
@@ -540,25 +704,12 @@ namespace piper {
                 {
                     vtkSmartPointer<vtkIntArray> ret = CullCellsByClipPlane(planeNormal, pointInPlane, data); // find the cells on the negative side of the plane
                     markCellsAsSelected(data, ret); // marke them in the selection array
-                    // create the sectioned mesh
-                    threshold->SetInputData(data);
-                    threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_CELLS, SELECTED_PRIMITIVES);
-                    threshold->Update();
-                    // write it to the output
-                    output->DeepCopy(threshold->GetOutput());
                 }
                 if (targetType == SELECTION_TARGET::NODES)
                 {
                     vtkSmartPointer<vtkIntArray> ret = CullPointsByClipPlane(planeNormal, pointInPlane, data->GetPoints());
                     markPointsAsSelected(data, ret);
-
-                    threshold->SetInputData(data);
-                    threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_POINTS, SELECTED_PRIMITIVES);
-                    threshold->Update();
-                    // write it to the output
-                    output->DeepCopy(threshold->GetOutput());
                 }
-                else return;
             }
         }
 
@@ -817,13 +968,6 @@ namespace piper {
             return closestPointID;
         }
 
-        /// <summary>
-        /// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
-        /// All points with IDs listed in the indices array will be marked as selected.
-        /// If the SELECTED_PRIMITIVES point data array is not created, this method creates it.
-        /// </summary>
-        /// <param name="data">The dataset which has the points to be selected.</param>
-        /// <param name="indices">The indices of the selected points that should be marked.</param>
         void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)
         {
             vtkSmartPointer<vtkBitArray> selected_primitives = ObtainSelectionArrayPoints(data, false);
@@ -831,17 +975,10 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfPoints()) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, p_inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 
-        /// <summary>
-        /// Fills the SELECTED_PRIMITIVES cell data array according to the indices array.
-        /// All cells with IDs listed in the indices array will be marked as selected.
-        /// If the SELECTED_PRIMITIVES cell data array is not created, this method creates it.
-        /// </summary>
-        /// <param name="data">The dataset which has the cells to be selected.</param>
-        /// <param name="indices">The indices of the selected cells that should be marked.</param>
         void vtkSelectionTools::markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices)
         {
             vtkSmartPointer<vtkBitArray> selected_primitives = ObtainSelectionArrayCells(data, false);
@@ -849,18 +986,117 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfCells()) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, p_inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 
-        /// <summary>
-        /// Check each edge of a given cell for intersection with a given OBB.
-        /// </summary>
-        /// <param name="data">The dataset containing the cell.</param>
-        /// <param name="cellID">The cell identifier.</param>
-        /// <param name="OBB">The oriented bounding box against which to check for intersection. The OBB MUST be 
-        /// made of six VTK_QUAD cells, otherwise expect a crash.</param>
-        /// <returns>True in case of intersection, false in case of no intersection</returns>
+        void vtkSelectionTools::blankSelectedKeepPoints(vtkSmartPointer<vtkUnstructuredGrid> output)
+        {
+            // select for only the first data set
+            vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
+            vtkSmartPointer<vtkDataSetSurfaceFilter> dummy = vtkSmartPointer<vtkDataSetSurfaceFilter>::New(); // just for the name of original cells is array
+                // copy cells that are selected and create pedigree cell ID array
+            vtkSmartPointer<vtkIdTypeArray> origCellsMap = vtkSmartPointer<vtkIdTypeArray>::New();
+            origCellsMap->SetName(dummy->GetOriginalCellIdsName());
+            // use the original points array for the blanked actor, so when the originalDataSet gets updated, so does the blanked
+            output->Initialize();
+            output->Allocate();
+            output->SetPoints(data->GetPoints()); // share the points
+            for (int i = 0; i < data->GetPointData()->GetNumberOfArrays(); i++)
+                output->GetPointData()->AddArray(data->GetPointData()->GetArray(i)); // and share all pointData arrays as well
+            if (targetType == SELECTION_TARGET::ELEMENTS || targetType == SELECTION_TARGET::FACES)
+            {
+                vtkSmartPointer<vtkBitArray> sel_primitives = ObtainSelectionArrayCells(data, false);
+                sel_primitives->Modified(); // to make sure it is updated
+                for (vtkIdType i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                {
+                    if (sel_primitives->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)
+                    {
+                        vtkCell *curCell = data->GetCell(i);
+                        output->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+                        origCellsMap->InsertNextValue(i);
+                    }
+                }
+            }
+            else if (targetType == SELECTION_TARGET::NODES)
+            {
+                vtkSmartPointer<vtkBitArray> sel_primitives = ObtainSelectionArrayPoints(data, false);
+                sel_primitives->Modified(); // to make sure it is updated
+                for (vtkIdType i = 0; i < data->GetNumberOfCells(); i++)
+                {
+                    vtkCell *curCell = data->GetCell(i);
+                    bool keep = true;
+                    for (vtkIdType j = 0; j < curCell->GetNumberOfPoints(); j++) // go through the cell, if at least one point is selected, it has to be removed -> remove the cell as well
+                    {
+                        if (sel_primitives->GetValue(curCell->GetPointId(j)) == IS_PRIMITIVE_SELECTED)
+                        {
+                            keep = false;
+                            break;
+                        }
+                    }
+                    if (keep)
+                    {
+                        output->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+                        origCellsMap->InsertNextValue(i);
+                    }
+                }
+            }
+            output->GetCellData()->AddArray(origCellsMap);
+        }
+
+        void vtkSelectionTools::blankSelected(vtkSmartPointer<vtkUnstructuredGrid> output)
+        {
+            // select for only the first data set
+            vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
+            // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
+            vtkSmartPointer<vtkExtractSelectedIds> threshold = vtkSmartPointer<vtkExtractSelectedIds>::New();
+            threshold->PreserveTopologyOff(); // to generate the pedigree IDs arrays
+            vtkSmartPointer<vtkSelection> sel = vtkSmartPointer<vtkSelection>::New();
+            vtkSmartPointer<vtkSelectionNode> selectionNode =
+                vtkSmartPointer<vtkSelectionNode>::New();
+            selectionNode->SetContentType(vtkSelectionNode::INDICES);
+            selectionNode->GetProperties()->Set(vtkSelectionNode::INVERSE(), p_inverseSelection ? 0 : 1);
+            sel->AddNode(selectionNode);
+            vtkSmartPointer<vtkIdTypeArray> ids = vtkSmartPointer<vtkIdTypeArray>::New();
+            ids->SetNumberOfComponents(1);
+            if (targetType == SELECTION_TARGET::ELEMENTS || targetType == SELECTION_TARGET::FACES)
+            {
+                vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayCells(data, false);
+                // Set values
+                for (unsigned int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        ids->InsertNextValue(i);
+                }
+                selectionNode->SetSelectionList(ids);
+                selectionNode->SetFieldType(vtkSelectionNode::CELL);
+                // create the sectioned mesh
+                threshold->SetInputDataObject(0, data);
+                threshold->SetInputDataObject(1, sel);
+                threshold->Update();
+                // write it to the output
+                output->DeepCopy(threshold->GetOutput());
+            }
+            else if (targetType == SELECTION_TARGET::NODES)
+            {
+                vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayPoints(data, false);
+                // Set values
+                for (unsigned int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        ids->InsertNextValue(i);
+                }
+                selectionNode->SetSelectionList(ids);
+                selectionNode->SetFieldType(vtkSelectionNode::POINT);
+                // create the sectioned mesh
+                threshold->SetInputDataObject(0, data);
+                threshold->SetInputDataObject(1, sel);
+                threshold->Update();
+                // write it to the output
+                output->DeepCopy(threshold->GetOutput());
+            }
+        }
+
         bool vtkSelectionTools::intersectsCellEdgesWithOBB(vtkPointSet *data, int cellID, vtkPolyData *OBB)
         {
             vtkCell *cell = data->GetCell(cellID);

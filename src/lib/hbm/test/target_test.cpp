@@ -216,7 +216,7 @@ TEST_F(target_test, write) {
 
 TEST_F(target_test, convertToUnit) {
     targetList.convertToUnit(units::Length::mm);
-    targetList.convertToUnit(units::Mass::cg);
+    targetList.convertToUnit(units::Mass::g);
     targetList.convertToUnit(units::Age::month);
     {
         AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
@@ -270,10 +270,10 @@ TEST_F(target_test, convertToUnit) {
         EXPECT_EQ(1, targetList.weight.size());
         EXPECT_EQ(1, targetList.height.size());
         EXPECT_EQ(targetList.age.front().unit(), units::Age::month);
-        EXPECT_EQ(targetList.weight.front().unit(), units::Mass::cg);
+        EXPECT_EQ(targetList.weight.front().unit(), units::Mass::g);
         EXPECT_EQ(targetList.height.front().unit(), units::Length::mm);
         EXPECT_EQ(targetList.age.front().value(), 48*12);
-        EXPECT_EQ(targetList.weight.front().value(), 5040);
+        EXPECT_EQ(targetList.weight.front().value(), 50400);
         EXPECT_EQ(targetList.height.front().value(), 1886);
     }
 

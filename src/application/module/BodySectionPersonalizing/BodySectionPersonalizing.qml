@@ -8,6 +8,9 @@ import QtQuick.Dialogs 1.2
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
 import VtkQuick 1.0
+import "../anthropometry"
+
+
 
 
 
@@ -15,6 +18,10 @@ import VtkQuick 1.0
 ModuleLayout 
 {
     id: root
+    AnthroPersoWindow
+    {
+            id: anthroPersoWindow
+    }
 
     content: DefaultVtkViewer {}
     toolbar:ColumnLayout {
@@ -106,6 +113,13 @@ ModuleLayout
                     toolWindow: krigingdeformation
                     exclusiveGroup: moduletoolsGroup
                 }
+                ModuleToolWindowButton 
+                {
+                    text:"Anthropometry"
+                    toolWindow: anthroPersoWindow
+                    shortcutChar: "A"
+                    checkable: true
+                }  
             }
         }
         GroupBox
@@ -141,7 +155,20 @@ ModuleLayout
             anchors.left: parent.left
             anchors.right: parent.right
         }
-
+        ModuleToolWindowButton
+        {
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
+        }
+        ModuleToolWindowButton
+        {
+            id: blankButton
+            text:"\&Blank elements"
+            toolWindow: blankingWindow
+            shortcutChar: "B"
+        }
         DispSettingsGroupBox
         {
             anchors.bottom: parent.bottom
@@ -162,6 +189,14 @@ ModuleLayout
         }
         Krigingdeformation {
             id: krigingdeformation
+        }
+        PickersOptionWindow
+        {
+            id: pickingWindow
+        }
+        BlankingOptionWindow
+        {
+            id: blankingWindow
         }
         Action {
             id: importBodySectionAction

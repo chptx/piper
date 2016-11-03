@@ -34,7 +34,8 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4,
+        GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, HIGHLIGHTERS = 256, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -97,6 +98,8 @@ namespace piper {
         Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
         Q_PROPERTY(bool useParallelProjection READ GetUseParallelProjection WRITE SetUseParallelProjection NOTIFY useParallelProjectionChanged)
         Q_PROPERTY(bool renderEdges READ GetRenderEdges WRITE SetRenderEdges NOTIFY renderEdgesChanged)
+        Q_PROPERTY(bool renderNormals READ GetRenderNormals WRITE SetRenderNormals NOTIFY renderNormalsChanged)
+        Q_PROPERTY(int blankLevel READ GetBlankLevel NOTIFY blankLevelChanged)
 
 	public:
 		VtkDisplay();	
@@ -360,7 +363,21 @@ namespace piper {
         /// <summary>
         /// Removes all selection boxes from the scene.
         /// </summary>
-        void ClearSelectionBoxes();
+        Q_INVOKABLE void ClearSelectionBoxes();
+
+        /// <summary>
+        /// Creates a bounding box around all selected cells of all visible actors in the scene,
+        /// then subdivides it in order to create a box around groups of selected cells that are significantly far away from other groups,
+        /// i.e. creates the boxes around clusters of cells.
+        /// </summary>
+        Q_INVOKABLE void BuildBoxesBySelCells();
+
+        /// <summary>
+        /// Creates a bounding box around all selected points of all visible actors in the scene,
+        /// then subdivides it in order to create a box around groups of selected points that are significantly far away from other groups,
+        /// i.e. creates the boxes around clusters of points.
+        /// </summary>
+        Q_INVOKABLE void BuildBoxesBySelPoints();
 
         /// <summary>
         /// Returns the list of the selected actors
@@ -477,6 +494,20 @@ namespace piper {
         /// <param name="pickOnlyThisName">If this string is non-empty (empty by default), the picking will be processed only if the picked actor has the specified name.</param>
         /// <returns>The ID of the picked point, -1 if nothing was picked. -1 is also returned if pickOnlyThisName is specified but the picked actor has a different name.</returns>
         int SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append, std::string pickOnlyThisName = "");
+        
+        /// <summary>
+        /// For all actors that are currently visible, removes selected elements from the parent dataset and creates a new actor
+        /// based on this data that share the name with original actor. The original actor is removed from the actor list and is 
+        /// replace with the blanked one. Reference to the original actor is kept by the new actor so that it can be reversed.
+        /// </summary>
+        void BlankSelectedElements();
+
+        /// <summary>
+        /// For all actors that were created by blanking, restores their parent.
+        /// </summary>
+        /// <param name="UnblankAll">If set to <c>true</c>, restores the very original state of the actor.
+        /// If set to <c>false</c>, restores only to the state before the last blank.</param>
+        void Unblank(bool unblankAll);
 
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
@@ -487,9 +518,11 @@ namespace piper {
         /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
-        /// render the rest.
-		/// </param>
-        void HighlightElementsByScalars(std::string name = "", std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+        /// render the rest. </param>
+        /// <param name="updateBlanked">If set to <c>true</c>, the scalar arrays of actors that were created by blanking
+        /// will be first updated according to values in the original dataset.</param>
+        void HighlightElementsByScalars(std::string name = "",
+            std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0, bool updateBlanked = true);
        
         /// <summary>
         /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
@@ -556,7 +589,9 @@ namespace piper {
         /// Do not forget to call Refresh after you are done with removing to make the changes visible.
         /// </summary>
         /// <param name="name">The name of the actor. If actor with the name is non-existent, nothing will happen.</param>
-        void RemoveActor(std::string const& name);
+        /// <param name="removeDependentActors">If set to <c>true</c>, dependent actors of this actor,
+        /// such as point highlighters, normal highlighters etc., will also be removed.</param>
+        void RemoveActor(std::string const& name, bool removeDependentActors = true);
         
         /// <summary>
         /// Removes all actors from the display - not just hide, it removes!.
@@ -829,6 +864,12 @@ namespace piper {
         bool GetUseParallelProjection();
         
         bool GetRenderEdges();
+        bool GetRenderNormals();        
+        /// <summary>
+        /// Gets the blank level.
+        /// </summary>
+        /// <returns>Order number indicating the latest blanking action.</returns>
+        int GetBlankLevel();
 
         /// <summary>
         /// Toggles perspective and parallel projection of camera.
@@ -842,6 +883,12 @@ namespace piper {
         /// <param name="value">If set to <c>true</c>, edges will be rendered.</param>
         void SetRenderEdges(const QVariant &value);
         
+        /// <summary>
+        /// Toggles rendering of face normals of all actors.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, normals will be rendered.</param>
+        void SetRenderNormals(const QVariant &value);
+                
         /// <summary>
         /// Blocks all rendering by the current RenderWindow and registers the UnblockRendering to be called
         /// after the specified QFutureWatcher's "finished" signal is fired, thus enabling the rendering again.
@@ -861,9 +908,11 @@ namespace piper {
         void optionVisualizeBoxesChanged();
         void useParallelProjectionChanged();
         void renderEdgesChanged();
+        void renderNormalsChanged();
         void actorSelectDeselect();
         void displayModeChanged();
         void pickTargetChanged();
+        void blankLevelChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
@@ -876,7 +925,9 @@ namespace piper {
         static const std::string axisPartsNameSuffix[];
         bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
         bool renderEdges = false; // if set to true, edges of cells will be rendered as visible
+        bool renderNormals = false; // if set to true, normals of cells will be rendered
         bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
+        int blankLevel = 0; // counter of how many blank operations were made - to enable unblanking one by one
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
@@ -937,6 +988,20 @@ namespace piper {
         /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
         void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+        
+        /// <summary>
+        /// Goes reccursively up the blanking hierarchy and updates the children cell scalar array based on the values in the original parent using the pedigree cell IDs.
+        /// </summary>
+        /// <param name="actor">The actor to update.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to update.</param>
+        void updateCellScalarsFromParent(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName);
+
+        /// <summary>
+        /// Creates a normal-actor for the specified actor and adds it as the "normalHighlights" actor of the specified actor.
+        /// The normal actor is given a name: actor->GetName() + "_normals".
+        /// </summary>
+        /// <param name="actor">The actor for which to create normals.</param>
+        void renderActorsNormal(vtkSmartPointer<VtkDisplayActor> actor);
 	};
 
 

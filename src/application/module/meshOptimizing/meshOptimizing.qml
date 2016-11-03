@@ -166,6 +166,13 @@ ModuleLayout
                 toolWindow: pickingWindow
                 shortcutChar: "P"
             }
+            ModuleToolWindowButton
+            {
+                id: blankButton
+                text:"\&Blank elements"
+                toolWindow: blankingWindow
+                shortcutChar: "B"
+            }
             ModuleToolWindowButton 
             {
                 id: qualButton
@@ -180,7 +187,7 @@ ModuleLayout
             }
         }
     }
-    content: mesquiteTableContent
+    content: viewerContent
     toolbar:
     ColumnLayout 
     {
@@ -207,7 +214,7 @@ ModuleLayout
                     anchors.left: parent.left
                     text: qsTr("Information grid")
                     checkable: true
-                    checked: true
+                    checked: false
                     exclusiveGroup: displayModeGroup
                     onCheckedChanged: 
                     {
@@ -232,6 +239,7 @@ ModuleLayout
                     anchors.left: parent.left
                     text: qsTr("3D view")
                     checkable: true
+                    checked: true
                     exclusiveGroup: displayModeGroup
                     onCheckedChanged: 
                     {
@@ -338,7 +346,7 @@ ModuleLayout
         {
             id: subModuleControl
             Layout.fillWidth: true
-            sourceComponent: diagnosticToolbox
+            sourceComponent: viewerToolbox
         }
 
         Item
@@ -353,6 +361,10 @@ ModuleLayout
     PickersOptionWindow
     {
         id: pickingWindow
+    }
+    BlankingOptionWindow
+    {
+        id: blankingWindow
     }
     MesquiteOptionWindow
     {

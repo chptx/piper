@@ -2,7 +2,7 @@
 #define PIPER_CONTOURDEFORMATION_H
 
 #include "common/Context.h"
-
+#include "common/helper.h"
 #include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
 #include "contours/ContoursHbmInterface.h"
@@ -24,16 +24,17 @@ namespace piper {
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
 				Q_INVOKABLE QString getSeletedContourCLElement();
-                Q_INVOKABLE void ui_skeletonDisplay(int visible);
+                Q_INVOKABLE bool ui_skeletonDisplay(int visible);
                 Q_INVOKABLE void ui_contourDisplay(int visible);
 
-                void DisplaySkeleton();
+                bool DisplaySkeleton();
                 void HideSkeleton();
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
+                string tmpPath;
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }

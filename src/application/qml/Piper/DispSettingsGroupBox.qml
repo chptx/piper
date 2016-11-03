@@ -45,7 +45,12 @@ GroupBox
             iconSource: "qrc:///icon/picker-node.png"
             onClicked:
             {
-                if (checked) contextVtkDisplay.PickCameraFocus();
+                if (checked) 
+                {
+                    contextVtkDisplay.SetPickingType(-1);
+                    checked = true; // setting pick type will reset it
+                    contextVtkDisplay.PickCameraFocus();
+                }
                 else contextVtkDisplay.SetPickingType(-1);
             }            
             Connections
@@ -68,6 +73,23 @@ GroupBox
             {
                 target: contextVtkDisplay
                 onRenderEdgesChanged : buttonRenderEdges.checked = contextVtkDisplay.renderEdges
+            }
+        }
+        Button
+        {
+            id: buttonRenderNormals
+            Layout.row: 1
+            Layout.column : 1
+            iconSource: "qrc:///icon/display-config.png"
+            tooltip: "Toggle see element normals"
+            checkable: true
+            checked: buttonRenderNormals.checked = contextVtkDisplay.renderNormals
+            onClicked : context.ShowNormals(buttonRenderNormals.checked)
+            Component.onCompleted : checked = contextVtkDisplay.renderNormals
+            Connections
+            {
+                target: contextVtkDisplay
+                onRenderNormalsChanged : buttonRenderNormals.checked = contextVtkDisplay.renderNormals
             }
         }
     }

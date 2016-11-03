@@ -9,6 +9,7 @@ import VtkQuick 1.0
 
 import "../sofaDisplay"
 
+
 ModuleLayout 
 {
     id: root
@@ -99,6 +100,20 @@ ModuleLayout
             {
                 Layout.fillWidth: true
             } 
+            ModuleToolWindowButton
+            {
+                id: pickButton
+                text:"\&Picking"
+                toolWindow: pickingWindow
+                shortcutChar: "P"
+            }
+            ModuleToolWindowButton
+            {
+                id: blankButton
+                text:"\&Blank elements"
+                toolWindow: blankingWindow
+                shortcutChar: "B"
+            }
             ModuleToolWindowButton 
             {
                 text:"Compute \&Quality"
@@ -182,23 +197,6 @@ ModuleLayout
         Item {
             Layout.fillHeight: true
         }
-//        GroupBox
-//        {
-//            anchors.bottom: exportLandmarksGroupBox.top
-//            anchors.margins: itemMargin
-//            Layout.fillWidth: true
-//            title: qsTr("Execute")
-//            ColumnLayout
-//            {
-//                ModuleToolWindowButton
-//                {
-//                    text:"\&Execute Octave Script"
-//                    toolWindow: setOctaveFilesWindow
-//                    shortcutChar: "E"
-//                }
-                
-//            }
-//        }
             
         GroupBox 
         {
@@ -250,10 +248,13 @@ ModuleLayout
     {
         id: qualityColorationWindow
     }
-    
-    SetOctaveFilesWindow
+    PickersOptionWindow
     {
-        id: setOctaveFilesWindow
+        id: pickingWindow
+    }
+    BlankingOptionWindow
+    {
+        id: blankingWindow
     }
 }
 

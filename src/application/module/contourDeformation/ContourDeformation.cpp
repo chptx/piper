@@ -23,8 +23,7 @@ namespace piper {
 
 #pragma region Display
 		ContourDeformation::ContourDeformation(){
-
-
+            tmpPath = tempDirectoryPath("contourdeform", true);
         }
 
 		ContourDeformation::~ContourDeformation() { }
@@ -88,18 +87,15 @@ namespace piper {
         }
 
 		void ContourDeformation::ui_deformContours(){
-			cout << "ui_deformContours called\n";
+			pInfo() << START << "Contour Deformation starts";
 			deformContours();
 			pskeleton->UpdateContoursListForBR();
-//			refreshDisplay();
-//			DisplaySkeleton();
-			std::cout << __FUNCTION__  << "  " << __LINE__ << std::endl;
-			
+			refreshDisplay();
 
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
-			cout << "ui_perfomDelaunnay called\n";
+			pInfo() << START << "Perform Delaunnay";
 			performDelaunnay();	
  
 			refreshDisplay();
@@ -108,10 +104,7 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
 				m_meta.m_hbm_contours.sort_all();
-
 				//Draw All Contours		
-			
-
 			}
 		}
 
@@ -175,22 +168,16 @@ namespace piper {
 			pInfo() << INFO << QStringLiteral("Personalization complete !") << endl;
 		}
 
-		void ContourDeformation::ui_skeletonDisplay(int visible){
+        bool ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
-				pInfo() << "before skeleton: " << fem1.getNbNode() << endl;
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
-
-				DisplaySkeleton();
-				pInfo() << "after skeleton: " << fem1.getNbNode() << endl;
-
-
-
+                		return(DisplaySkeleton());
 			}
 			else{
-
 				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;
                 HideSkeleton();
 			}
+            return false;
 		}
 
 		QString ContourDeformation::getSeletedContourCLElement(){
@@ -1033,673 +1020,6 @@ namespace piper {
 		}
 
 
-
-#ifdef USEDEFORM
-		void ContourDeformation::deformContours(){
-			double flexion_angle = reposAngle;
-
-			switch (reposFunc){
-			case 1:{
-				switch (reposSide){
-				case 0:{
-
-					m_meta.ctrl_line.printSkele();
-					cout << "Starting Left Knee Repositioning\n";
-					std::cout << "hello" << std::endl;
-					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-
-
-
-					std::ofstream logger("twist_elbow.txt");
-					double angle = flexion_angle;
-
-					std::set<hbm::Id> skin;
-					skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_neck_2d");
-					logger << "radius " << skin.size() << std::endl;
-
-					std::set<hbm::Id> oct;
-					oct = c_interface.getGenericMetadataNodeids(fem1, m_meta, "oct_3d");
-					logger << "radius " << oct.size() << std::endl;
-
-					std::set<hbm::Id> c1;
-					c1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c1_3d");
-					logger << "radius " << c1.size() << std::endl;
-
-					std::set<hbm::Id> c2;
-					c2 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c2_3d");
-					logger << "radius " << c2.size() << std::endl;
-
-					std::set<hbm::Id> c3;
-					c3 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c3_3d");
-					logger << "radius " << c3.size() << std::endl;
-
-					std::set<hbm::Id> c4;
-					c4 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c4_3d");
-					logger << "radius " << c4.size() << std::endl;
-
-					std::set<hbm::Id> c5;
-					c5 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c5_3d");
-					logger << "radius " << c5.size() << std::endl;
-
-					std::set<hbm::Id> c6;
-					c6 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c6_3d");
-					logger << "radius " << c6.size() << std::endl;
-
-					std::set<hbm::Id> c7;
-					c7 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c7_3d");
-					logger << "radius " << c7.size() << std::endl;
-
-					std::set<hbm::Id> t1;
-					t1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "t1_3d");
-					logger << "radius " << t1.size() << std::endl;
-
-					std::set<hbm::Id> head;
-					head = c_interface.getGenericMetadataNodeids(fem1, m_meta, "full_head_3d_2d");
-					logger << "head " << head.size() << std::endl;
-
-					std::set<hbm::Id> neck_fleshID;
-					neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
-					logger << "neck " << neck_fleshID.size() << std::endl;
-
-					head.insert(neck_fleshID.begin(), neck_fleshID.end());
-					logger << "head new" << head.size() << std::endl;
-
-					vector<NodePtr > cstore;
-					// contains centroids of vertebrae
-				
-					vector<vector<NodePtr> > all_nodes;
-
-				//	main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
-					main_repo.NeckLateralContourCL(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem1, m_meta, cstore, all_nodes);
-					MAPPING_REPOSITIONING = true;
-					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
-
-
-
-
-
-					//Knee Left
-					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-//						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
-//						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
-					}
-					else{
-						pCritical() << "Missing metadata name for Left Knee Repositioning";
-					}
-					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-					break;
-				}
-				case 1:{
-					cout << "Starting Right Knee Repositioning\n";
-					//Knee Right
-					m_meta.setids.clear();
-					if (m_meta.hasLandmark("three_yo_knee")){
-					
-						if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("three_yo_knee") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-							pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle;
-							main_repo.Right_Leg_Repositioning_child(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
-						}
-						else{
-							pCritical() << "Missing metadata name for Child's Right Knee Repositioning";
-						}
-					}
-					else{
-						if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-							pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle << endl;
-							main_repo.Right_Leg_Repositioning(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
-							pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
-						}
-						else{
-							pCritical() << "Missing metadata name for Right Knee Repositioning";
-						}
-					}
-					break;
-				}
-				}
-				break;
-			}
-			case 2:{
-				//Hip
-				if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("flexion_axis_hip_a") && m_meta.hasLandmark("flexion_axis_hip_b")){
-
-					pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
-					//			pInfo() << timeBeginPeriod ;
-
-					float angle = flexion_angle;
-					// hip_part_set
-					Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
-					std::set<Id> sidnodes; //stores node ids in a set
-					sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-					Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
-					//  lower_full_leg_hip
-					std::set<Id> tempselector;
-					tempselector = repo.getnodesbypart(entity2, tempselector, fem);
-					std::set<Id> hip_test;
-					hip_test.insert(tempselector.begin(), tempselector.end());
-					hip_test.insert(sidnodes.begin(), sidnodes.end());
-					/* backup_concept*/
-					std::vector<NodePtr> hip_node_set;
-					for (auto it = hip_test.begin(); it != hip_test.end(); it++)
-					{
-						hip_node_set.push_back(fem1.get<Node>(*it));
-						double cordiZ = fem.get<Node>(*it)->getCoordZ();
-						double cordiX = fem.get<Node>(*it)->getCoordX();
-						double cordiY = fem.get<Node>(*it)->getCoordY();
-						ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-						m_meta.map_mod_coord[*it] = modcord;
-					}
-					/*backup_concept*/
-
-
-
-
-					//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
-
-
-					//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-
-					//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-					//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-					std::cout << "hip_test.size()" << hip_test.size() << std::endl;
-					std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
-					std::cout << "tempselector.size()" << tempselector.size() << std::endl;
-
-
-					main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-					main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-
-
-					//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-					//			m_meta.setids = hip_test;
-					//			pInfo() << timeEndPeriod ;
-					m_meta.setids = hip_test;
-					m_meta.m_hbm_contours.clear();
-					contour_poly.clear();
-					contour_plane_new.clear();
-
-					pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-
-				}
-				else{
-					pCritical() << "missing mertadata name";
-				}
-				break;
-
-			}
-			case 3:{
-				//Upper
-
-				//@		if (m_meta.hasGenericmetadata("Right_KneeFlesh")){
-
-				//@			main_repo.curve_fitting_2(fem1, m_meta);
-
-				//@			main_repo.convxhull_detection(fem1, m_meta);
-
-
-				//@		}
-
-//@				parser.parseHbmSkeleton(fem1, m_meta);
-
-
-
-				if (!m_meta.hasGenericmetadata("right_flesh_hand")){
-					pInfo() << ERRORMSG << "Missing metadata name right_flesh_hand" << endl;
-				}
-
-				if (!m_meta.hasGenericmetadata("right_hand_skeleton")){
-					pInfo() << ERRORMSG << "Missing metadata name right_hand_skeleton" << endl;
-				}
-
-				if (!m_meta.hasGenericmetadata("radius_right")){
-					pInfo() << ERRORMSG << "Missing metadata name radius_right" << endl;
-				}
-
-				if (!m_meta.hasGenericmetadata("humerus_right")){
-					pInfo() << ERRORMSG << "Missing metadata name humerus_right" << endl;
-				}
-
-				if (!m_meta.hasGenericmetadata("ulna_right")){
-					pInfo() << ERRORMSG << "Missing metadata name ulna_right" << endl;
-				}
-
-				if (!m_meta.hasLandmark("ulna_axis_a_left")){
-					pInfo() << ERRORMSG << "Missing metadata name ulna_axis_a_left" << endl;
-				}
-
-				if (!m_meta.hasLandmark("ulna_axis_b_left")){
-					pInfo() << ERRORMSG << "Missing metadata name ulna_axis_b_left" << endl;
-				}
-
-				if (!m_meta.hasLandmark("radius_axis_a_left")){
-					pInfo() << ERRORMSG << "Missing metadata name radius_axis_a_left" << endl;
-				}
-				if (!m_meta.hasLandmark("radius_axis_b_left")){
-					pInfo() << ERRORMSG << "Missing metadata name radius_axis_b_left" << endl;
-				}
-
-			
-
-
-
-
-
-				//Elbow
-				/*------------------------------------------Twisting ------------------------------------*/
-				if (m_meta.hasGenericmetadata("right_flesh_hand") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
-
-				std::ofstream logger("twist_elbow.txt");
-				double angle = flexion_angle;
-
-				std::set<hbm::Id> radius;
-				radius = c_interface.getGenericMetadataNodeids(fem1, m_meta, "radius_right");
-				logger << "radius " << radius.size() << std::endl;
-
-				std::set<hbm::Id> ulna;
-				ulna = c_interface.getGenericMetadataNodeids(fem1, m_meta, "ulna_right");
-				logger << "ulna " << ulna.size() << std::endl;
-
-				std::set<hbm::Id> hand;
-				hand = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_hand_skeleton");
-				logger << "hand " << hand.size() << std::endl;
-
-				std::set<hbm::Id> skin;
-				skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_flesh_hand");
-				logger << "skin " << skin.size() << std::endl;
-
-
-
-				std::set<hbm::Id> flesh;
-
-				std::set<hbm::Id> humerus;
-				humerus = c_interface.getGenericMetadataNodeids(fem1, m_meta, "humerus_right");
-				logger << "humerus " << humerus.size() << std::endl;
-
-				std::set<hbm::Id> tempselector;
-
-				std::string radius_axis_a = "radius_axis_a_left";
-				std::string radius_axis_b = "radius_axis_b_left";
-				std::string ulna_axis_a = "ulna_axis_a_left";
-				std::string ulna_axis_b = "ulna_axis_b_left";
-
-				main_repo.Right_arm_twist( radius_axis_a,  radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
-
-
-
-				}
-				else{
-				pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
-				}
-
-				
-
-
-
-
-
-
-
-//@				parser.WriteContourXml("hel",m_meta);
-
-/*@				if (m_meta.hasEntity("Pelvic_skeleton")){
-					SId nidcontent;
-					nidcontent = c_interface.getEntityNodeids(fem1, m_meta, "Pelvic_skeleton");
-					std::cout << nidcontent.size();
-				}
-				else{
-					pCritical() << "missing Right_KneeFlesh metadata name";
-				}
-
-				@*/
-				///		parser.WriteContourXml();
-				break;
-			}
-			case 4:{
-				if (m_meta.hasGenericmetadata("right_flesh_hand") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right")){
-					std::ofstream logger("twist_elbow.txt");
-					double angle = flexion_angle;
-
-					std::set<hbm::Id> radius;
-					radius = c_interface.getGenericMetadataNodeids(fem1, m_meta, "radius_right");
-					logger << "radius " << radius.size() << std::endl;
-
-					std::set<hbm::Id> ulna;
-					ulna = c_interface.getGenericMetadataNodeids(fem1, m_meta, "ulna_right");
-					logger << "ulna " << ulna.size() << std::endl;
-
-					std::set<hbm::Id> hand;
-					hand = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_hand_skeleton");
-					logger << "hand " << hand.size() << std::endl;
-
-					std::set<hbm::Id> skin;
-					skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_flesh_hand");
-					logger << "skin " << skin.size() << std::endl;
-
-
-
-					std::set<hbm::Id> flesh;
-
-					std::set<hbm::Id> humerus;
-					humerus = c_interface.getGenericMetadataNodeids(fem1, m_meta, "humerus_right");
-
-					std::string flexion_axis_1;
-					std::string flexion_axis_2;
-					std::vector<hbm::NodePtr> vec_spline_new;
-					main_repo.Right_arm_flex(vec_spline_new, flexion_axis_1, flexion_axis_2, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
-				}
-				else{
-					pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
-				}
-				//Elbow
-				/*------------------------------------------Twisting ------------------------------------*/
-			/*	if (m_meta.hasGenericmetadata("right_flesh_hand") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
-					
-					std::ofstream logger("twist_elbow.txt");
-					double angle = flexion_angle;	
-					
-					std::set<hbm::Id> radius;
-					radius = c_interface.getGenericMetadataNodeids(fem1, m_meta, "radius_right");
-					logger << "radius " << radius.size() << std::endl;
-
-					std::set<hbm::Id> ulna;
-					ulna = c_interface.getGenericMetadataNodeids(fem1, m_meta, "ulna_right");
-					logger << "ulna " << ulna.size() << std::endl;
-
-					std::set<hbm::Id> hand;
-					hand = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_hand_skeleton");
-					logger << "hand " << hand.size() << std::endl;
-
-					std::set<hbm::Id> skin;
-					skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_flesh_hand");
-					logger << "skin " << skin.size() << std::endl;
-
-
-
-					std::set<hbm::Id> flesh;
-
-					std::set<hbm::Id> humerus;
-					humerus = c_interface.getGenericMetadataNodeids(fem1, m_meta, "humerus_right");
-					logger << "humerus " << humerus.size() << std::endl;
-					
-					std::set<hbm::Id> tempselector;
-
-					std::string radius_axis_a = "radius_axis_a_left";
-					std::string radius_axis_b = "radius_axis_b_left";
-					std::string ulna_axis_a = "ulna_axis_a_left";
-					std::string ulna_axis_b = "ulna_axis_b_left";
-
-					main_repo.Right_arm_twist( radius_axis_a,  radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
-
-
-
-				}
-				else{
-					pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
-				}
-
-				*/
-
-				/***** testing for generic metadata **********************************/
-				/*		SId nid_content_right_leg;
-				if (m_meta.hasGenericmetadata("right_flesh_leg"))
-				{
-				std::cout << "yes";
-
-				VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
-				std::cout << idgroupe.size() << std::endl;
-				idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
-				std::cout << idgroupe.size() << std::endl;
-
-
-				std::cout << idgroupe.size() << std::endl;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-				nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
-				}
-
-				std::cout << nid_content_right_leg.size();
-				*/		/***** testing for generic metadata **********************************/
-
-
-
-				//@@			main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
-
-
-				//@@@		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
-				/*
-
-				cout << "Starting Left Knee Repositioning\n";
-
-				//Knee Left
-				m_meta.setids.clear();
-
-				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
-				Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
-
-				main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
-
-
-				//					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
-				//					act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-
-
-				//			m_meta.setids = sidnode;
-				m_meta.m_hbm_contours.clear();
-				contour_poly.clear();
-				contour_plane_new.clear();
-
-				//			Context::log() << timeEndPeriod << lendl;
-				Context::log() << "Left Knee Repositioning ends for angle " << flexion_angle << lendl;
-
-				}
-				else{
-				Context::log() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << lendl;
-				}
-				*/
-
-				break;
-
-				/*
-				if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("lhip_thigh_inter_a") && m_meta.hasLandmark("lhip_thigh_inter_b") && m_meta.hasLandmark("lhip_thigh_inter_c") && m_meta.hasLandmark("rhip_thigh_inter_a") && m_meta.hasLandmark("rhip_thigh_inter_b") && m_meta.hasLandmark("rhip_thigh_inter_c")){
-
-				pInfo() << "Knee Repositioning starts for angle " << flexion_angle ;
-				//			pInfo() << timeBeginPeriod ;
-
-				float angle = flexion_angle;
-				// hip_part_set
-				Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
-				std::set<Id> sidnodes; //stores node ids in a set
-				sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-				Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
-				//  lower_full_leg_hip
-				std::set<Id> tempselector;
-				tempselector = repo.getnodesbypart(entity2, tempselector, fem);
-				std::set<Id> hip_test;
-				hip_test.insert(tempselector.begin(), tempselector.end());
-				hip_test.insert(sidnodes.begin(), sidnodes.end());
-				std::vector<NodePtr> hip_node_set;
-				for (auto it = hip_test.begin(); it != hip_test.end(); it++)
-				{
-				hip_node_set.push_back(fem1.get<Node>(*it));
-				double cordiZ = fem.get<Node>(*it)->getCoordZ();
-				double cordiX = fem.get<Node>(*it)->getCoordX();
-				double cordiY = fem.get<Node>(*it)->getCoordY();
-				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-				m_meta.map_mod_coord[*it] = modcord;
-				}
-				act.OnFlexionLeftHipR(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-				m_meta.setids.clear();
-				//			m_meta.setids = hip_test;
-				//			pInfo() << timeEndPeriod ;
-				m_meta.m_hbm_contours.clear();
-				contour_poly.clear();
-				contour_plane_new.clear();
-
-				pInfo() << "Knee Repositioning starts for angle " << flexion_angle ;
-
-				}
-				else{
-				pCritical() << "missing mertadata name" ;
-				}
-				*/
-
-			}
-			case 5:{
-
-				//Left Knee
-				//		main_repo.tetgenerationop();
-				cout << "Starting Left Knee Repositioning\n";
-
-				std::string name;
-				std::cout << "hello" <<std::endl;
-//				main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
-//				std::cout << "head: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-//				std::cout << "neck: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-
-
-				//Knee Left
-				m_meta.setids.clear();
-
-				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
-					pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle << endl;
-//					main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
-/////abhi					main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
-				}
-				else{
-					pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
-				}
-
-
-				break;
-
-
-			}
-			case 6:{
-
-			
-
-
-				/*
-
-				//Right_Foot
-				//right_flesh_leg
-				std::ofstream logger("twist_elbow.txt");
-				double angle = flexion_angle;
-
-				std::set<hbm::Id> skin;
-				skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_neck_2d");
-				logger << "radius " << skin.size() << std::endl;
-
-				std::set<hbm::Id> oct;
-				oct = c_interface.getGenericMetadataNodeids(fem1, m_meta, "oct_3d");
-				logger << "radius " << oct.size() << std::endl;
-
-				std::set<hbm::Id> c1;
-				c1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c1_3d");
-				logger << "radius " << c1.size() << std::endl;
-
-				std::set<hbm::Id> c2;
-				c2 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c2_3d");
-				logger << "radius " << c2.size() << std::endl;
-
-				std::set<hbm::Id> c3;
-				c3 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c3_3d");
-				logger << "radius " << c3.size() << std::endl;
-
-				std::set<hbm::Id> c4;
-				c4 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c4_3d");
-				logger << "radius " << c4.size() << std::endl;
-
-				std::set<hbm::Id> c5;
-				c5 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c5_3d");
-				logger << "radius " << c5.size() << std::endl;
-
-				std::set<hbm::Id> c6;
-				c6 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c6_3d");
-				logger << "radius " << c6.size() << std::endl;
-
-				std::set<hbm::Id> c7;
-				c7 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c7_3d");
-				logger << "radius " << c7.size() << std::endl;
-
-				std::set<hbm::Id> t1;
-				t1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "t1_3d");
-				logger << "radius " << t1.size() << std::endl;
-
-				std::set<hbm::Id> head;
-				head = c_interface.getGenericMetadataNodeids(fem1, m_meta, "full_head_3d_2d");
-				logger << "head " << head.size() << std::endl;
-
-				std::set<hbm::Id> neck_fleshID;
-				neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
-				logger << "neck " << neck_fleshID.size() << std::endl;
-
-				head.insert(neck_fleshID.begin(), neck_fleshID.end());
-				logger << "head new" << head.size() << std::endl;
-
-				*/
-
-/////				main_repo.cervicalSpinePredict(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, fem, fem1, m_meta);
-			
-
-
-
-
-
-/*				std::set<hbm::Id> neck_skinID;
-				Entity const& entity = Context::instance().project().model().metadata().entity("Skin_Thorax");
-				
-				neck_skinID = repo.getnodesbypart(entity, neck_skinID, fem);
-				logger << "head " << neck_skinID.size() << std::endl;
-				*/
-//				main_repo.neck_lateral4(angle,  skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
-
-				/*after testing add these*/
-//				main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
-
-
-				
-
-
-/////				main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
-				/*after testing add these*/
-
-//				main_repo.neck_lateral4(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
-
-				/*
-				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
-				}
-				else{
-					pInfo() << ERRORMSG << "missing metadata name" << endl;
-				}*/
-
-
-
-				break;
-			}
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-			}
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-			MODIFIED_STATE = true;
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-		}
-#endif
-
-
-
-
-		
-
-
-
-
-
 		void ContourDeformation::deformContours(){
 			
 			double flexion_angle = reposAngle;
@@ -1710,7 +1030,7 @@ namespace piper {
 
 				// Knee 
 			case 1:{
-				pInfo() << INFO << " Knee ";
+				pInfo() << INFO << " Knee main jo bhi ho";
 				// Flexion
 				pInfo() << "Flexion";
 				switch (reposSide){
@@ -1750,16 +1070,17 @@ namespace piper {
 						{
 							pCritical() << "Missing lowerleg_proximal landmark";
 						}
-						else if (!m_meta.hasEntity("Left_full_leg"))
+						else if (!m_meta.hasGenericmetadata("Left_full_leg"))
 						{
-							pCritical() << "Missing Left_full_leg entity";
+							pCritical() << "Missing Left_full_leg genericmetadata";
 						}
 						else
 						{
 							pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
 
 #ifdef CONTOUR_INPUT
-							main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
+                            main_repo.Left_Leg_Repositioning(flexion_angle, fem1,
+                                                             m_meta,tmpPath);
 #endif
 #ifdef CONTOUR_INPUT_SPLINE
 							main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
@@ -1782,12 +1103,10 @@ namespace piper {
 								flexion_angle = 120 - angle;
 							}
 							pInfo() << "flexion angle " << flexion_angle;
-							main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+                            main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
+                                                                              m_meta,tmpPath);
 						}
 						
-
-
-					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 					break;
 					
 				}
@@ -1839,9 +1158,9 @@ namespace piper {
 					{
 						pCritical() << "Missing ankletocalfr_proximal landmark";
 					}
-					else if (!m_meta.hasEntity("Right_full_leg"))
+					else if (!m_meta.hasGenericmetadata("Right_full_leg"))
 					{
-						pCritical() << "Missing Right_full_leg entity";
+						pCritical() << "Missing Right_full_leg genericmetadata";
 					}
 					else{
 #ifdef CONTOUR_INPUT
@@ -1876,7 +1195,7 @@ namespace piper {
 						}
 						pInfo() << "flexion angle " << flexion_angle;
 						flexion_angle = -flexion_angle;
-						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
 //						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 
 						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
@@ -1927,7 +1246,7 @@ namespace piper {
 						}
 						else if (!m_meta.hasGenericmetadata("Left_FootFlesh"))
 						{
-							pCritical() << "Missing Left_FootFlesh entity";
+							pCritical() << "Missing Left_FootFlesh genericmetadata";
 						}
 						else{
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
@@ -1949,7 +1268,7 @@ namespace piper {
 							}
 							
 							pInfo() << "flexion angle " << flexion_angle;
-							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta);
+							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 
 						}
 
@@ -2006,7 +1325,7 @@ namespace piper {
 							}
 							flexion_angle = -flexion_angle;
 							pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta);
+							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 						}
 
 
@@ -2054,12 +1373,12 @@ namespace piper {
 						}
 						else if (!m_meta.hasGenericmetadata("Left_FootFlesh"))
 						{
-							pCritical() << "Missing Left_FootFlesh entity";
+							pCritical() << "Missing Left_FootFlesh genericmetadata";
 						}
 						else{
 
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
-							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta);
+							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
 
 						}
 			
@@ -2101,7 +1420,7 @@ namespace piper {
 						else{
 
 							pInfo() << "Right Foot twisting starts for angle " << flexion_angle << endl;
-							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta);
+							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
 
 						}
 						break;
@@ -2133,13 +1452,13 @@ namespace piper {
 						{
 							pCritical() << "Missing flexion_axis_hip_b landmark";
 						}
-						else if (!m_meta.hasEntity("hip_part_set"))
+						else if (!m_meta.hasGenericmetadata("hip_part_set"))
 						{
-							pCritical() << "Missing hip_part_set entity";
+							pCritical() << "Missing hip_part_set genericmetadata";
 						}
-						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
-							pCritical() << "Missing lower_full_leg_hip entity";
+							pCritical() << "Missing lower_full_leg_hip genericmetadata";
 						}
 						else{
 
@@ -2190,13 +1509,13 @@ namespace piper {
 						{
 							pCritical() << "Missing flexion_axis_hip_b landmark";
 						}
-						else if (!m_meta.hasEntity("hip_part_set"))
+						else if (!m_meta.hasGenericmetadata("hip_part_set"))
 						{
-							pCritical() << "Missing hip_part_set entity";
+							pCritical() << "Missing hip_part_set genericmetadata";
 						}
-						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
-							pCritical() << "Missing lower_full_leg_hip entity";
+							pCritical() << "Missing lower_full_leg_hip genericmetadata";
 						}
 						else{
 							pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
@@ -2248,13 +1567,13 @@ namespace piper {
 						{
 							pCritical() << "Missing flexion_axis_hip_b landmark";
 						}
-						else if (!m_meta.hasEntity("hip_part_set"))
+						else if (!m_meta.hasGenericmetadata("hip_part_set"))
 						{
-							pCritical() << "Missing hip_part_set entity";
+							pCritical() << "Missing hip_part_set genericmetadata";
 						}
-						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
-							pCritical() << "Missing lower_full_leg_hip entity";
+							pCritical() << "Missing lower_full_leg_hip genericmetadata";
 						}
 						else{
 
@@ -2281,13 +1600,13 @@ namespace piper {
 						{
 							pCritical() << "Missing flexion_axis_hip_b landmark";
 						}
-						else if (!m_meta.hasEntity("hip_part_set"))
+						else if (!m_meta.hasGenericmetadata("hip_part_set"))
 						{
-							pCritical() << "Missing hip_part_set entity";
+							pCritical() << "Missing hip_part_set genericmetadata";
 						}
-						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
-							pCritical() << "Missing lower_full_leg_hip entity";
+							pCritical() << "Missing lower_full_leg_hip genericmetadata";
 						}
 						else{
 
@@ -2323,13 +1642,13 @@ namespace piper {
 						{
 							pCritical() << "Missing flexion_axis_hip_b landmark";
 						}
-						else if (!m_meta.hasEntity("hip_part_set"))
+						else if (!m_meta.hasGenericmetadata("hip_part_set"))
 						{
-							pCritical() << "Missing hip_part_set entity";
+							pCritical() << "Missing hip_part_set genericmetadata";
 						}
-						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
-							pCritical() << "Missing lower_full_leg_hip entity";
+							pCritical() << "Missing lower_full_leg_hip genericmetadata";
 						}
 						else{
 							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
@@ -2353,13 +1672,13 @@ namespace piper {
 						{
 							pCritical() << "Missing flexion_axis_hip_b landmark";
 						}
-						else if (!m_meta.hasEntity("hip_part_set"))
+						else if (!m_meta.hasGenericmetadata("hip_part_set"))
 						{
-							pCritical() << "Missing hip_part_set entity";
+							pCritical() << "Missing hip_part_set genericmetadata";
 						}
-						else if (!m_meta.hasEntity("lower_full_leg_hip"))
+						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
-							pCritical() << "Missing lower_full_leg_hip entity";
+							pCritical() << "Missing lower_full_leg_hip genericmetadata";
 						}
 						else{
 							pInfo() << "Right Hip Twisting starts for angle " << flexion_angle;
@@ -2382,10 +1701,14 @@ namespace piper {
 				   // Neck 
 			case 4:{
 				pInfo() << INFO << " Neck " << endl;
+
+
+
 				switch (reposType){
 					//Flexion 
 				case 0:{
-					pInfo() << "Flexion";
+					pInfo() << "Flexion / Extension of Cervical Region";
+					
 					if (!m_meta.hasEntity("Atlas"))
 					{
 						pCritical() << "Missing Atlas entity";
@@ -2419,14 +1742,12 @@ namespace piper {
 						pCritical() << "Missing First_thoracic_vertebra entity";
 					}
 					else{
-						//					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
 
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
-						std::cout << "deformation statrts";
-						main_repo.NeckFlexionExtensionContourCl(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						pInfo() << "Vertebrae and skull moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
+						pInfo() << "Contours moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
 
 
 					}
@@ -2472,8 +1793,7 @@ namespace piper {
 					else{
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
-						main_repo.NeckLateralRotation(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta, tmpPath);
 					}
 					break;
 				}
@@ -2517,8 +1837,7 @@ namespace piper {
 						pInfo() << "Neck Lateral Flexion of Contours start";
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
-						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 					}
 
 					break;
@@ -2580,7 +1899,7 @@ namespace piper {
 							double angle = flexion_angle;
 							pInfo() << "Flexion angle" << angle;
 							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
+							main_repo.LeftElbowContourCL(angle, fem1, m_meta, tmpPath);
 
 						}
 
@@ -2632,7 +1951,7 @@ namespace piper {
 							double angle = flexion_angle;
 							pInfo() << "Flexion angle" << angle;
 							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-							main_repo.RightElbowContourCL(angle, fem1, m_meta);
+							main_repo.RightElbowContourCL(angle, fem1, m_meta, tmpPath);
 
 						}
 
@@ -2678,7 +1997,7 @@ namespace piper {
 
 							main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
 
-							main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta);
+							main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
 						}
 						break;
 					}
@@ -2686,54 +2005,6 @@ namespace piper {
 					case 1:{
 						pInfo() << "Right " << endl;
 
-#ifdef NOCONTOUR
-
-						//Elbow
-						/*------------------------------------------Twisting ------------------------------------*/
-						if (m_meta.hasGenericmetadata("Right_arm_Flesh") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
-
-							std::ofstream logger("twist_elbow.txt");
-							double angle = flexion_angle;
-
-							VId radius, ulna, hand, humerus;
-							m_meta.entity("Right_radius").getEntityNodesIds(fem, radius);
-							m_meta.entity("Right_ulna").getEntityNodesIds(fem, ulna);
-							m_meta.entity("Right_hand_skeleton").getEntityNodesIds(fem, hand);
-							m_meta.entity("Right_humerus").getEntityNodesIds(fem, humerus);
-
-							std::set<hbm::Id> radiusID(radius.begin(),radius.end());
-							std::set<hbm::Id> ulnaID(ulna.begin(),ulna.end());
-							std::set<hbm::Id> handID(hand.begin(),hand.end());
-							std::set<hbm::Id> humerusID(humerus.begin(),humerus.end());
-
-
-
-							std::set<hbm::Id> skin;
-							skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "Right_arm_Flesh");
-							logger << "skin " << skin.size() << std::endl;
-
-
-
-							std::set<hbm::Id> flesh;
-
-		
-
-							std::set<hbm::Id> tempselector;
-
-							std::string radius_axis_a = "radius_axis_a_right";
-							std::string radius_axis_b = "radius_axis_b_right";
-							std::string ulna_axis_a = "ulna_axis_a_right";
-							std::string ulna_axis_b = "ulna_axis_b_right";
-
-							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radiusID, ulnaID, handID, skin, flesh, humerusID, fem, fem1, m_meta);
-
-
-
-						}
-						else{
-							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
-						}
-#endif
 						pInfo() << "Left " << endl;
 						if (!m_meta.hasEntity("Right_radius"))
 						{
@@ -2757,13 +2028,11 @@ namespace piper {
 						}
 						else{
 
-							std::ofstream logger("twist_elbow.txt");
 							double angle = flexion_angle;
 
-							//							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 							main_repo.RightElbowTwist(angle, fem, fem1, m_meta);
 
-							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
+							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
 
 						}
 
@@ -2798,8 +2067,7 @@ namespace piper {
 					else{
 						double angle = flexion_angle;
 						main_repo.LeftWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
-						main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta);  ///main repo
-//						main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+						main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
 					}
 
 					
@@ -2825,8 +2093,7 @@ namespace piper {
 					else{
 						double angle = -flexion_angle;
 						main_repo.RightWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
-						main_repo.RightWristFlexionContourCL(angle, fem1, m_meta);  ///main repo
-//						main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+						main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
 					}
 				}
 				}
@@ -2835,11 +2102,6 @@ namespace piper {
 			}
 
 
-			//Display the repositioned skeleton
-/*			pskeleton = ContourGen::getInstance();
-			pskeleton->RemoveSkeletonActors();
-			pskeleton->ComputeSkeleton();
-			*/
 		}
 
 
@@ -2856,28 +2118,31 @@ namespace piper {
 							// Flexion
 							switch (reposSide){
 
-								case 0:{
-									if (m_meta.hasEntity("Left_full_leg")){
+                                case 0:{
+									if (m_meta.hasGenericmetadata("Left_full_leg")){
 										pInfo() << "Perform Delaunnay : Flexion of left Knee";
 										pInfo() << "BOOL " << MAPPING_REPOSITIONING;
-										main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+
+                                        pDebug() << "Contour temp dir path " << tmpPath;
+                                        main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,
+                                                                                  MAPPING_REPOSITIONING,tmpPath );
 									}
 									else{
-										pCritical() << "Left_full_leg entity is not prsent ";
+										pCritical() << "Left_full_leg genericmetadata is not prsent ";
 									}
 									
 									break;
 								}
 
-								case 1:{
+                                case 1:{
 									pInfo() << "Flexion of right Knee";
-									if (m_meta.hasEntity("Right_full_leg")){
+									if (m_meta.hasGenericmetadata("Right_full_leg")){
 										pInfo() << "Perform Delaunnay : Flexion of right Knee";
 										pInfo() << "BOOL " << MAPPING_REPOSITIONING;
-										main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									else{
-										pCritical() << "Left_full_leg entity is not prsent ";
+										pCritical() << "Right_full_leg genericmetadata is not prsent ";
 									}
 
 									break;
@@ -2928,7 +2193,7 @@ namespace piper {
 										}
 										nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
 
-										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									break;
 								}
@@ -2945,7 +2210,7 @@ namespace piper {
 											for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 												nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 										}
-										main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									else{
 										pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";
@@ -2990,7 +2255,7 @@ namespace piper {
 										}
 										nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
 
-										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									else{
 										pCritical() << "Missing Left_FootFlesh generic Meatadata";
@@ -3010,7 +2275,7 @@ namespace piper {
 											for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 												nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 										}
-										main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									else{
 										pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";
@@ -3030,6 +2295,10 @@ namespace piper {
 
 				case 3:{
 					// Hip 
+					float angle = flexion_angle;
+
+					
+
 					switch (reposType){
 
 						case 0:{
@@ -3038,70 +2307,26 @@ namespace piper {
 
 								case 0:{
 
-
-									if (!m_meta.hasEntity("hip_part_set"))
+									VId sidnodes, tempselector;
+									VId hip_test;
+									if (!m_meta.hasGenericmetadata("hip_part_set"))
 									{
 										pCritical() << "Missing hip_part_set entity";
 									}
-									else if (!m_meta.hasEntity("lower_full_leg_hip"))
+									else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 									{
 										pCritical() << "Missing lower_full_leg_hip entity";
 									}
 									else{
 										pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
+										m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
 
-										//			pInfo() << timeBeginPeriod ;
-
-										float angle = flexion_angle;
-										// hip_part_set
-										Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");  // hip entity
-										std::set<Id> sidnodes; //stores node ids in a set
-										sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-										Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");  // lower legs entity
-										//  lower_full_leg_hip
-										std::set<Id> tempselector;
-										tempselector = repo.getnodesbypart(entity2, tempselector, fem);
-										std::set<Id> hip_test;
-										hip_test.insert(tempselector.begin(), tempselector.end());
-										hip_test.insert(sidnodes.begin(), sidnodes.end());
-										/* backup_concept*/
-										std::vector<NodePtr> hip_node_set;   // contains all pointer to the nodes of hip and leg region
-										for (auto it = hip_test.begin(); it != hip_test.end(); it++)
-										{
-											hip_node_set.push_back(fem1.get<Node>(*it));
-										}
-										/*backup_concept*/
-
-
-
-
-										//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
-
-
-										//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-
-										//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-										//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										std::cout << "hip_test.size()" << hip_test.size() << std::endl;
-										std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
-										std::cout << "tempselector.size()" << tempselector.size() << std::endl;
-
-
-										main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//twisting							main_repo.ReposContourHip21(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//abduction main_repo.ReposContourHip22(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-
-
-										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//			m_meta.setids = hip_test;
-										//			pInfo() << timeEndPeriod ;
+										main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING,tmpPath);
 
 										pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
 									}
@@ -3109,71 +2334,29 @@ namespace piper {
 								}
 
 								case 1:{
-									if (!m_meta.hasEntity("hip_part_set"))
+									
+									VId sidnodes, tempselector;
+									VId hip_test;
+									if (!m_meta.hasGenericmetadata("hip_part_set"))
 									{
 										pCritical() << "Missing hip_part_set entity";
 									}
-									else if (!m_meta.hasEntity("lower_full_leg_hip"))
+									else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 									{
 										pCritical() << "Missing lower_full_leg_hip entity";
 									}
 									else{
-										pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
+										pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
+										m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
 
-										//			pInfo() << timeBeginPeriod ;
+										main_repo.ReposContourHipRightFlexion(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta,tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-										float angle = flexion_angle;
-										// hip_part_set
-										Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");  // hip entity
-										std::set<Id> sidnodes; //stores node ids in a set
-										sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-										Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");  // lower legs entity
-										//  lower_full_leg_hip
-										std::set<Id> tempselector;
-										tempselector = repo.getnodesbypart(entity2, tempselector, fem);
-										std::set<Id> hip_test;
-										hip_test.insert(tempselector.begin(), tempselector.end());
-										hip_test.insert(sidnodes.begin(), sidnodes.end());
-										/* backup_concept*/
-										std::vector<NodePtr> hip_node_set;   // contains all pointer to the nodes of hip and leg region
-										for (auto it = hip_test.begin(); it != hip_test.end(); it++)
-										{
-											hip_node_set.push_back(fem1.get<Node>(*it));
-										}
-										/*backup_concept*/
-
-
-
-
-										//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
-
-
-										//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-
-										//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-										//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										std::cout << "hip_test.size()" << hip_test.size() << std::endl;
-										std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
-										std::cout << "tempselector.size()" << tempselector.size() << std::endl;
-
-
-										main_repo.ReposContourHipRightFlexion(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//twisting							main_repo.ReposContourHip21(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//abduction main_repo.ReposContourHip22(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-
-
-										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//			m_meta.setids = hip_test;
-										//			pInfo() << timeEndPeriod ;
-
-										pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+										pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
 									}
 									break;
 								}
@@ -3187,75 +2370,26 @@ namespace piper {
 							switch (reposSide){
 
 								case 0:{
-									if (!m_meta.hasEntity("hip_part_set"))
+									VId sidnodes, tempselector;
+									VId hip_test;
+									if (!m_meta.hasGenericmetadata("hip_part_set"))
 									{
 										pCritical() << "Missing hip_part_set entity";
 									}
-									else if (!m_meta.hasEntity("lower_full_leg_hip"))
+									else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 									{
 										pCritical() << "Missing lower_full_leg_hip entity";
 									}
 									else{
-										pInfo() << "Abduction of left Hip";
 										pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
+										m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+										main_repo.ReposContourHipAbductionLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
 
-										//			pInfo() << timeBeginPeriod ;
-
-										float angle = flexion_angle;
-										// hip_part_set
-										Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");  // hip entity
-										std::set<Id> sidnodes; //stores node ids in a set
-										sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-										Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");  // lower legs entity
-										//  lower_full_leg_hip
-										std::set<Id> tempselector;
-										tempselector = repo.getnodesbypart(entity2, tempselector, fem);
-										std::set<Id> hip_test;
-										hip_test.insert(tempselector.begin(), tempselector.end());
-										hip_test.insert(sidnodes.begin(), sidnodes.end());
-										/* backup_concept*/
-										std::vector<NodePtr> hip_node_set;   // contains all pointer to the nodes of hip and leg region
-										for (auto it = hip_test.begin(); it != hip_test.end(); it++)
-										{
-											hip_node_set.push_back(fem1.get<Node>(*it));
-											double cordiZ = fem.get<Node>(*it)->getCoordZ();
-											double cordiX = fem.get<Node>(*it)->getCoordX();
-											double cordiY = fem.get<Node>(*it)->getCoordY();
-											ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-											m_meta.map_mod_coord[*it] = modcord;
-										}
-										/*backup_concept*/
-
-
-
-
-										//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
-
-
-										//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-
-										//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-										//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										std::cout << "hip_test.size()" << hip_test.size() << std::endl;
-										std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
-										std::cout << "tempselector.size()" << tempselector.size() << std::endl;
-
-
-										// flexion main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//twisting							main_repo.ReposContourHip21(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										main_repo.ReposContourHipAbductionRight(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-
-
-										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//			m_meta.setids = hip_test;
-										//			pInfo() << timeEndPeriod ;
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
 										pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
 									}
@@ -3263,77 +2397,27 @@ namespace piper {
 								}
 
 								case 1:{
-									if (!m_meta.hasEntity("hip_part_set"))
+									VId sidnodes, tempselector;
+									VId hip_test;
+									if (!m_meta.hasGenericmetadata("hip_part_set"))
 									{
 										pCritical() << "Missing hip_part_set entity";
 									}
-									else if (!m_meta.hasEntity("lower_full_leg_hip"))
+									else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 									{
 										pCritical() << "Missing lower_full_leg_hip entity";
 									}
 									else{
-										pInfo() << "Abduction of right Hip";
 										pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
+										m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+										main_repo.ReposContourHipAbductionRight(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-										//			pInfo() << timeBeginPeriod ;
-
-										float angle = flexion_angle;
-										// hip_part_set
-										Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");  // hip entity
-										std::set<Id> sidnodes; //stores node ids in a set
-										sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-										Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");  // lower legs entity
-										//  lower_full_leg_hip
-										std::set<Id> tempselector;
-										tempselector = repo.getnodesbypart(entity2, tempselector, fem);
-										std::set<Id> hip_test;
-										hip_test.insert(tempselector.begin(), tempselector.end());
-										hip_test.insert(sidnodes.begin(), sidnodes.end());
-										/* backup_concept*/
-										std::vector<NodePtr> hip_node_set;   // contains all pointer to the nodes of hip and leg region
-										for (auto it = hip_test.begin(); it != hip_test.end(); it++)
-										{
-											hip_node_set.push_back(fem1.get<Node>(*it));
-											double cordiZ = fem.get<Node>(*it)->getCoordZ();
-											double cordiX = fem.get<Node>(*it)->getCoordX();
-											double cordiY = fem.get<Node>(*it)->getCoordY();
-											ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-											m_meta.map_mod_coord[*it] = modcord;
-										}
-										/*backup_concept*/
-
-
-
-
-										//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
-
-
-										//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-
-										//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-										//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										std::cout << "hip_test.size()" << hip_test.size() << std::endl;
-										std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
-										std::cout << "tempselector.size()" << tempselector.size() << std::endl;
-
-
-										// flexion main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//twisting							main_repo.ReposContourHip21(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										main_repo.ReposContourHip22(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-
-
-										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//			m_meta.setids = hip_test;
-										//			pInfo() << timeEndPeriod ;
-
-										pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+										pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
 									}
 
 									break;
@@ -3349,150 +2433,52 @@ namespace piper {
 
 								case 0:{
 									pInfo() << "Twisting of left Hip";
-									if (!m_meta.hasEntity("hip_part_set"))
+									VId sidnodes, tempselector;
+									VId hip_test;
+									if (!m_meta.hasGenericmetadata("hip_part_set"))
 									{
 										pCritical() << "Missing hip_part_set entity";
 									}
-									else if (!m_meta.hasEntity("lower_full_leg_hip"))
+									else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 									{
 										pCritical() << "Missing lower_full_leg_hip entity";
 									}
 									else{
-										pInfo() << "Left Hip Twisting starts for angle " << flexion_angle;
+										pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-
-										//			pInfo() << timeBeginPeriod ;
-
-										float angle = flexion_angle;
-										// hip_part_set
-										Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");  // hip entity
-										std::set<Id> sidnodes; //stores node ids in a set
-										sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-										Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");  // lower legs entity
-										//  lower_full_leg_hip
-										std::set<Id> tempselector;
-										tempselector = repo.getnodesbypart(entity2, tempselector, fem);
-										std::set<Id> hip_test;
-										hip_test.insert(tempselector.begin(), tempselector.end());
-										hip_test.insert(sidnodes.begin(), sidnodes.end());
-										/* backup_concept*/
-										std::vector<NodePtr> hip_node_set;   // contains all pointer to the nodes of hip and leg region
-										for (auto it = hip_test.begin(); it != hip_test.end(); it++)
-										{
-											hip_node_set.push_back(fem1.get<Node>(*it));
-											double cordiZ = fem.get<Node>(*it)->getCoordZ();
-											double cordiX = fem.get<Node>(*it)->getCoordX();
-											double cordiY = fem.get<Node>(*it)->getCoordY();
-											ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-											m_meta.map_mod_coord[*it] = modcord;
-										}
-										/*backup_concept*/
-
-
-
-
-										//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
-
-
-										//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-
-										//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-										//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										std::cout << "hip_test.size()" << hip_test.size() << std::endl;
-										std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
-										std::cout << "tempselector.size()" << tempselector.size() << std::endl;
-
-
-										// flexionmain_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										main_repo.ReposContourHip21(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//abduction main_repo.ReposContourHip22(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-
-
-										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//			m_meta.setids = hip_test;
-										//			pInfo() << timeEndPeriod ;
-
+										m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+										main_repo.ReposContourHipTwistLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 										pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
+
 									}
 									break;
 								}
 
 								case 1:{
 									pInfo() << "Twisting of right Hip";
-									if (!m_meta.hasEntity("hip_part_set"))
+									VId sidnodes, tempselector;
+									VId hip_test;
+									if (!m_meta.hasGenericmetadata("hip_part_set"))
 									{
 										pCritical() << "Missing hip_part_set entity";
 									}
-									else if (!m_meta.hasEntity("lower_full_leg_hip"))
+									else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 									{
 										pCritical() << "Missing lower_full_leg_hip entity";
 									}
 									else{
-										pInfo() << "Left Hip Twisting starts for angle " << flexion_angle;
+										pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-
-										//			pInfo() << timeBeginPeriod ;
-
-										float angle = flexion_angle;
-										// hip_part_set
-										Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");  // hip entity
-										std::set<Id> sidnodes; //stores node ids in a set
-										sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-										Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");  // lower legs entity
-										//  lower_full_leg_hip
-										std::set<Id> tempselector;
-										tempselector = repo.getnodesbypart(entity2, tempselector, fem);
-										std::set<Id> hip_test;
-										hip_test.insert(tempselector.begin(), tempselector.end());
-										hip_test.insert(sidnodes.begin(), sidnodes.end());
-										/* backup_concept*/
-										std::vector<NodePtr> hip_node_set;   // contains all pointer to the nodes of hip and leg region
-										for (auto it = hip_test.begin(); it != hip_test.end(); it++)
-										{
-											hip_node_set.push_back(fem1.get<Node>(*it));
-											double cordiZ = fem.get<Node>(*it)->getCoordZ();
-											double cordiX = fem.get<Node>(*it)->getCoordX();
-											double cordiY = fem.get<Node>(*it)->getCoordY();
-											ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-											m_meta.map_mod_coord[*it] = modcord;
-										}
-										/*backup_concept*/
-
-
-
-
-										//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
-
-
-										//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-
-										//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-
-										//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										std::cout << "hip_test.size()" << hip_test.size() << std::endl;
-										std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
-										std::cout << "tempselector.size()" << tempselector.size() << std::endl;
-
-
-										// flexionmain_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										main_repo.ReposContourHipRightTwisting(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//abduction main_repo.ReposContourHip22(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-
-										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-
-
-										//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-										//			m_meta.setids = hip_test;
-										//			pInfo() << timeEndPeriod ;
+										m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+										main_repo.ReposContourHipRightTwisting(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
 										pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
 									}
@@ -3514,22 +2500,13 @@ namespace piper {
 						case 0:{
 							//Flexion
 							pInfo() << "Flexion of neck";
-							if (!m_meta.hasGenericmetadata("full_head_3d_2d"))
+							if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
 							{
-								pCritical() << "Missing full_head_3d_2d entity";
-							}
-							else if (!m_meta.hasGenericmetadata("neck_flesh"))
-							{
-								pCritical() << "Missing neck_flesh entity";
-							}
-							else if (!m_meta.hasGenericmetadata("skin_neck_2d"))
-							{
-								pCritical() << "Missing skin_neck_2d entity";
+								pCritical() << "Missing Flesh_Head_Neck genericmetadata";
 							}
 							else{
 
-								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
-								//					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
 								pInfo() << " Flexion Finished ";
 							}
 							break;
@@ -3537,42 +2514,26 @@ namespace piper {
 
 						case 2:{
 							//Twisting
-							if (!m_meta.hasGenericmetadata("full_head_3d_2d"))
+							if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
 							{
-								pCritical() << "Missing full_head_3d_2d entity";
-							}
-							else if (!m_meta.hasGenericmetadata("neck_flesh"))
-							{
-								pCritical() << "Missing neck_flesh entity";
-							}
-							else if (!m_meta.hasGenericmetadata("skin_neck_2d"))
-							{
-								pCritical() << "Missing skin_neck_2d entity";
+								pCritical() << "Missing Flesh_Head_Neck genericmetadata";
 							}
 							else{
 								pInfo() << "Twisting of neck";
-								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+								main_repo.Delaunay_neck_twisting(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
 							}
 							break;
 						}
 
 						case 3:{
 							//Lateral Flexion
-							if (!m_meta.hasGenericmetadata("full_head_3d_2d"))
+							if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
 							{
-								pCritical() << "Missing full_head_3d_2d entity";
-							}
-							else if (!m_meta.hasGenericmetadata("neck_flesh"))
-							{
-								pCritical() << "Missing neck_flesh entity";
-							}
-							else if (!m_meta.hasGenericmetadata("skin_neck_2d"))
-							{
-								pCritical() << "Missing skin_neck_2d entity";
+								pCritical() << "Missing Flesh_Head_Neck genericmetadata";
 							}
 							else{
 								pInfo() << "Lateral Flexion of neck";
-								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+								main_repo.Delaunay_neck_lateral(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
 							}
 							break;
 						}
@@ -3596,7 +2557,7 @@ namespace piper {
 								}
 								else{
 									pInfo() << "Flexion of left Elbow";
-									main_repo.DelaunayLeftElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+									main_repo.DelaunayLeftElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 								}
 
 								break;
@@ -3609,7 +2570,7 @@ namespace piper {
 								}
 								else{
 									pInfo() << "Flexion of Right Elbow";
-									main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+									main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 								}
 
 								break;
@@ -3630,7 +2591,7 @@ namespace piper {
 									}
 									else{
 										pInfo() << "Twisting of left Elbow";
-										main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									break;
 								}
@@ -3642,7 +2603,7 @@ namespace piper {
 									}
 									else{
 										pInfo() << "Twisting of right Elbow";
-										main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 									break;
 								}
@@ -3669,7 +2630,7 @@ namespace piper {
 									}
 									else{
 										pInfo() << "Flexion of left Wrist";
-										main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 
 
@@ -3683,7 +2644,7 @@ namespace piper {
 									}
 									else{
 										pInfo() << "Flexion of right Wrist ";
-										main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING);
+										main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 									}
 
 									break;
@@ -3722,102 +2683,6 @@ namespace piper {
 
 
 
-		//void ContourDeformation::performDelaunnay(){
-		//	double flexion_angle = reposAngle;
-		//	switch (reposFunc){
-		//	case 1:{
-		//		switch (reposSide){
-		//		case 0:{
-		//			cout << "Starting Left Knee Repositioning\n";
-		//			//Knee Left
-		//			m_meta.setids.clear();
-		//			if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-		//				pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
-		//				main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
-		//				pInfo() << "Left Knee Repositioning ends for angle " << flexion_angle;
-		//			}
-		//			else{
-		//				pCritical() << "Missing metadata name for Left Knee Repositioning";
-		//			}
-		//			break;
-		//		}
-		//		case 1:{
-		//			cout << "Starting Right Knee Repositioning\n";
-		//			//Knee Right
-		//			m_meta.setids.clear();
-		//			if (m_meta.hasLandmark("three_yo_knee")){
-		//				std::cout << "hey";
-		//				if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("three_yo_knee") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-		//					pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle;
-		//					SId nid_content_right_leg;
-		//					if (m_meta.hasLandmark("three_yo_knee"))
-		//					{
-		//						VId idgroupe = m_meta.landmark("three_yo_knee").get_groupNode();
-		//						for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-		//							nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
-		//					}
-		//					main_repo.Delaunay_Right_Leg_Repositioning_child(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-		//					pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
-
-		//				}
-		//				else{
-		//					pCritical() << "Missing metadata name for Child's Right Knee Repositioning";
-		//				}
-		//			}
-		//			else{
-		//				if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-		//					pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle << endl;
-		//					SId nid_content_right_leg;
-		//					if (m_meta.hasGenericmetadata("right_flesh_leg"))
-		//					{
-		//						VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
-		//						for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-		//							nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
-		//					}
-		//					main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
-		//					pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
-		//				}
-		//				else{
-		//					pCritical() << "Missing metadata name for Right Knee Repositioning";
-		//				}
-		//			}
-		//			break;
-		//		}
-		//		}
-		//		break;
-		//	}
-		//		case 5:{
-		//			//Left Knee
-		//			if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("Left_full_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
-		//				main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
-		//				pInfo() << "Left Knee Repositioning ends for angle " << flexion_angle << endl;
-		//			}
-		//			else{
-		//				pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
-		//			}
-		//			break;
-		//		}
-		//		case 6:{
-		//			//Right_Foot
-		//			//right_flesh_leg
-		//			if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-		//				pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-		//				SId nid_content_right_foot;
-		//				if (m_meta.hasGenericmetadata("Right_Foot"))
-		//				{
-		//					VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
-		//					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-		//						nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-		//				}
-		//				main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
-		//			}
-		//			else{
-		//				pInfo() << ERRORMSG << "missing metadata name" << endl;
-		//			}
-		//			break;
-		//		}
-		//	}		
-		//}
 
 		void ContourDeformation::applyState(){
 
@@ -3901,11 +2766,13 @@ namespace piper {
 
 
 ///Parse and Display vtk based skeleton
-        void ContourDeformation::DisplaySkeleton()
+        bool ContourDeformation::DisplaySkeleton()
         {
+            bool ret_status = false;
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
-			pskeleton->ComputeSkeleton();
+            ret_status = pskeleton->ComputeSkeleton();
+            return ret_status;
         }
 
 ///Hide vtk based skeleton
