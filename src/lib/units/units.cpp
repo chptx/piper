@@ -28,14 +28,17 @@ namespace piper {
         std::map<std::string, Mass> ConvertMaps<Mass>::strToUnitMap = { { "kg", Mass::kg }, { "dg", Mass::dg }, { "cg", Mass::cg }, { "mg", Mass::mg } };
 
         template<>
-        std::map<Mass, std::string> ConvertMaps<Mass>::unitToStrMap = { { Mass::kg, "kg" }, { Mass::dg, "dg" }, { Mass::cg, "cg" }, { Mass::mg, "mg" } };
+        std::map<Mass, std::string> ConvertMaps<Mass>::unitToStrMap = { { Mass::kg, "kg" },
+            { Mass::hg, "hg" }, { Mass::dg, "dg" }, { Mass::g, "g" }, { Mass::cg, "cg" }, { Mass::mg, "mg" } };
 
         template<>
         std::map<Mass, double> ConvertMaps<Mass>::unitValue =
             { { Mass::kg, 1.0 },
-            { Mass::dg, 0.1 },
-            { Mass::cg, 0.01 },
-            { Mass::mg, 0.001 } };
+            { Mass::hg, 0.1 },
+            { Mass::g, 0.001 },
+            { Mass::dg, 0.0001 },
+            { Mass::cg, 0.00001 },
+            { Mass::mg, 0.000001 } };
 
     /*
         * Age

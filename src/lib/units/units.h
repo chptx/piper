@@ -27,7 +27,7 @@ namespace piper {
      * \warning make sure you have initialized the units before using it
      * \sa UnitTraits::defaultUnit()
      */
-    enum class UNITS_EXPORT Mass { kg, dg, cg, mg };
+    enum class UNITS_EXPORT Mass { kg, hg, g, dg, cg, mg };
     /** age units
      * \warning make sure you have initialized the units before using it
      * \sa UnitTraits::defaultUnit()
