@@ -254,8 +254,20 @@ void Project::reloadFEMesh() {
 void Project::loadTarget(std::string const& targetFile)
 {
     pInfo() << START << "Import target: " << targetFile ;
-    validateXml(targetFile, "target.dtd");
-    m_target.read(targetFile);
+    try
+    {
+        validateXml(targetFile, "target.dtd");
+    }
+    catch (std::runtime_error e)
+    {
+        if (e.what() != "File validity check cannot be started") // do not throw error on wrong target, only warning
+            pWarning() << "XML validation failed, not all targets are defined correctly! Message: " << e.what();
+        else
+            throw e;
+    }
+    std::string errorLog = m_target.read(targetFile);
+    if (errorLog != "")
+        pWarning() << errorLog;
     m_target.convertToUnit(m_model.metadata().lengthUnit());
     m_target.convertToUnit(m_model.metadata().massUnit());
     m_target.convertToUnit(m_model.metadata().ageUnit());

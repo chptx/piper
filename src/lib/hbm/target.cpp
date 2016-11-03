@@ -23,7 +23,9 @@ static std::map<unsigned int, std::string> indexToframeDof = {{0,"x"},{1,"y"},{2
 
 void AbstractTarget::parseXml(const tinyxml2::XMLElement* element)
 {
-    m_name = element->FirstChildElement("name")->GetText();
+    auto name = element->FirstChildElement("name");
+    if (name)
+        m_name = name->GetText();
 }
 
 void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
@@ -588,70 +590,77 @@ size_t TargetList::size() const
 
 }
 
-AbstractTarget& TargetList::addTarget(std::string type)
+AbstractTarget *TargetList::addTarget(std::string type)
 {
     if (0==type.compare(AnthropometricLengthTarget::type())) {
         anthropometricLength.push_back(AnthropometricLengthTarget());
-        return anthropometricLength.back();
+        return &anthropometricLength.back();
     }
     else if (0==type.compare(FixedBoneTarget::type())) {
         fixedBone.push_back(FixedBoneTarget());
-        return fixedBone.back();
+        return &fixedBone.back();
     }
     else if (0==type.compare(LandmarkTarget::type())) {
         landmark.push_back(LandmarkTarget());
-        return landmark.back();
+        return &landmark.back();
     }
     else if (0==type.compare(JointTarget::type())) {
         joint.push_back(JointTarget());
-        return joint.back();
+        return &joint.back();
     }
     else if (0==type.compare(FrameToFrameTarget::type())) {
         frameToFrame.push_back(FrameToFrameTarget());
-        return frameToFrame.back();
+        return &frameToFrame.back();
     }
 	else if (0 == type.compare(ScalingParameterTarget::type())) {
 		scalingparameter.push_back(ScalingParameterTarget());
-		return scalingparameter.back();
+		return &scalingparameter.back();
 	}
     else if (0 == type.compare(AnthropometricBodySectiontarget::type())) {
         anthropometricBodySection.push_back(AnthropometricBodySectiontarget());
-        return anthropometricBodySection.back();
+        return &anthropometricBodySection.back();
     }
     else if (0 == type.compare(AgeTarget::type())) {
         age.push_back(AgeTarget());
-        return age.back();
+        return &age.back();
     }
     else if (0 == type.compare(HeightTarget::type())) {
         height.push_back(HeightTarget());
-        return height.back();
+        return &height.back();
     }
     else if (0 == type.compare(WeightTarget::type())) {
         weight.push_back(WeightTarget());
-        return weight.back();
+        return &weight.back();
     }
     else if (0 == type.compare(ControlPoint::type())) {
         controlPoint.push_back(ControlPoint());
-        return controlPoint.back();
+        return &controlPoint.back();
     }
     else
-        throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
+        return nullptr;
 }
 
-void TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
+
+std::string TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
 {
     if (parentElement->FirstChildElement("targetList")==nullptr)
-        return;
+        return "";
+    std::stringstream errors;
+    errors.str("");
     const tinyxml2::XMLElement* xmlTarget = parentElement->FirstChildElement("targetList")->FirstChildElement("target");
     while(xmlTarget!=nullptr) {
         std::string type = xmlTarget->Attribute("type");
-        AbstractTarget& target = addTarget(type);
-        target.parseXml(xmlTarget);
+        AbstractTarget *target = addTarget(type);
+        if (target == nullptr)
+            errors << "TargetList::addTarget: unknown target type: " + type << "; ";
+        else
+            target->parseXml(xmlTarget);
         xmlTarget = xmlTarget->NextSiblingElement("target");
     }
+    return errors.str();
 }
 
-void TargetList::read(std::string const& filename)
+std::string TargetList::read(std::string const& filename)
 {
     clear();
     tinyxml2::XMLDocument xmlTarget;
@@ -666,7 +675,7 @@ void TargetList::read(std::string const& filename)
         throw std::runtime_error(str.str().c_str());
     }
 
-    parseXml(xmlTarget.RootElement());
+    return parseXml(xmlTarget.RootElement());
 }
 
 void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
