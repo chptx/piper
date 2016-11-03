@@ -2771,6 +2771,9 @@ namespace piper {
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
             ret_status = pskeleton->ComputeSkeleton();
+
+            //Testing Targets
+            ComputeJointAngleFromTarget();
             return ret_status;
         }
 
@@ -2789,6 +2792,19 @@ namespace piper {
 
         void ContourDeformation::ComputeJointAngleFromTarget()
         {
+
+            if (!Context::instance().project().target().empty())
+            {
+                TargetList const& targetList = Context::instance().project().target();
+                for (hbm::LandmarkTarget const& target : targetList.landmark)
+                {
+                    pInfo() << "Landmark Target " << target.landmark;
+                    //target.value();
+
+
+                }
+             }
+
             //Get Initial Landmark Target List
 
 
