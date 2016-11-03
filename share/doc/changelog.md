@@ -1,6 +1,12 @@
 Change Log     {#pageChangelog}
 ==========
 
+v0.7.0 - 11/2016
+----------------
+- [phys-posi-inter] updated spine predictor, with pelvis orientation
+- [phys-posi-inter] spine target is reached progressively to improve simulation stability
+- [phys-posi-inter] let the user access more parameters (timestep)
+
 v0.6 - 10/2016 - alpha version
 ------------------------------
 - [phys-posi-inter] mouse interaction with the model
