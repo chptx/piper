@@ -491,7 +491,7 @@ ModuleToolWindow
                             tooltip: "Start"
                             onClicked: {
                                     viewMod.checked = true;
-                                    myContourDeformation.ui_personalize(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
+                                    myContourDeformation.personalizeBusyIndicator(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
                                                           a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
                                                           a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
 

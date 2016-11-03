@@ -1386,6 +1386,7 @@ std::cout << __LINE__ << std::endl;
 
 		current_br->brcont.push_back(contour);
 
+#ifdef DEBUGGING
 		if (current_br->name == "footl"){
 			std::ofstream finally("finally.txt");
 			for (int k = 0; k < current_br->brcont.size(); k++){
@@ -1394,7 +1395,7 @@ std::cout << __LINE__ << std::endl;
 				}
 			}
 		}
-
+#endif
 	
 	}
 
@@ -1416,6 +1417,8 @@ std::cout << __LINE__ << std::endl;
             contour->contour_points.push_back(node);
         }
         current_br->childrenjts.at(index)->jointcont.push_back(contour);
+
+#ifdef DEBUGGING
 		if (current_br->childrenjts.at(index)->name == "kneel"){
 			std::ofstream finallyj("finallyj.k");
 			std::ofstream f2("f2.txt");
@@ -1430,6 +1433,7 @@ std::cout << __LINE__ << std::endl;
 			}
 			finallyj << std::endl << "*END";
 		}
+#endif
 
     }
 
