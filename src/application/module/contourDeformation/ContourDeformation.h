@@ -40,7 +40,10 @@ namespace piper {
                 string tmpPath;
 
 			public slots:
-				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
+				void ui_openContour(const QUrl& modelFile) { 
+//					openContour(modelFile.toLocalFile().toStdString());
+					Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::openContour, this, modelFile.toLocalFile().toStdString()), false, false, false, false, false);
+				}
 				void ui_SaveContour(const QUrl& modelFile) { saveContour(modelFile.toLocalFile().toStdString()); }
 
 				void ui_deformContours();
