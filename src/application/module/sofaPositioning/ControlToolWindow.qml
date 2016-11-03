@@ -10,6 +10,8 @@ import Piper 1.0
 ModuleToolWindow {
     title: "Control"
 
+    property var timeStepValues: [1.,0.1,0.01,0.001]
+
     property Action sofaSceneAnimateAction : Action {
         text: "Positioning"
         tooltip: "Start/Stop the positioning process (F4)"
@@ -76,10 +78,10 @@ ModuleToolWindow {
         ComboBox {
             implicitWidth: 80
             Layout.fillWidth: true
-            model: [1.,0.1,0.01,0.001]
+            model: timeStepValues
             currentIndex: 1
             onCurrentIndexChanged: {
-                dtSpinBox.value = model[currentIndex];
+                dtSpinBox.value = timeStepValues[currentIndex];
                 dtSpinBox.stepSize = Math.min(model[currentIndex], 0.1);
             }
         }
