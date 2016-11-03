@@ -459,6 +459,8 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
 
 class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
 
+#    polylineSize = -1
+
     def onLoaded(self,node):
         self.polyline = None
         self.contact = None
@@ -538,15 +540,17 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                 polyline += map(float, pointData.split(','))
                 if i>0:
                     edges += [i-1,i]
-        piper.app.logDebug("setPolyline1")
+#        if -1 == self.polylineSize:
+#            self.polylineSize = len(polyline)
+#        piper.app.logDebug("polyline size " + str(len(polyline)))
+#        piper.app.logDebug("edges size " + str(len(edges)))
+#        if len(polyline) > self.polylineSize:
+#            polyline = polyline[0:self.polylineSize]
+#            edges = edges[0:self.polylineSize-1]
         self.mapping.initialPoints=""
-        piper.app.logDebug("setPolyline2")
         self.polyline.dofs.position = SofaPython.Tools.listToStr(polyline)
-        piper.app.logDebug("setPolyline3")
         self.mapping.reinit()
-        piper.app.logDebug("setPolyline4")
         self.polyline.topology.edges = SofaPython.Tools.listToStr(edges)
-        piper.app.logDebug("setPolyline5")
 
     def getPelvisOrientation(self, CSFilePath):
         with open(CSFilePath, 'r') as CSFile:
