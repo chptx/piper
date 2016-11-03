@@ -121,10 +121,6 @@ ModuleLayout {
             Layout.fillWidth: true
             action: controlToolWindow.sofaSceneAnimateAction
         }
-        Button {
-            Layout.fillWidth: true
-            action: startDeformation
-        }
 
         GroupBox {
             title: "Mouse manipulator"
@@ -204,6 +200,10 @@ ModuleLayout {
         }
         Item {
             Layout.fillHeight: true
+        }
+        Button {
+            Layout.fillWidth: true
+            action: startDeformation
         }
     }
 
