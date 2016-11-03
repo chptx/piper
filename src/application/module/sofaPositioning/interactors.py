@@ -44,7 +44,9 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         maxViolatedDistance = 0
         for contact in sceneCommon.scene.collisionContacts.itervalues():
             for d in contact.dofs.position:
-                if d[0] < 0:
+                if len(d) < 0 : # the simulation has not yet been started, no value
+                    continue
+                if d[0] < 0 :
                     nameSplit = contact.node.name.split("__")
                     name = nameSplit[1]+"/"+nameSplit[2]
                     if not name in violated:
