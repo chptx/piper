@@ -230,6 +230,7 @@ ModuleLayout {
     }
     PredictorToolWindow {
         id:predictorToolWindow
+        frameToolWindow: frameToolWindow
     }
     TargetToolWindow {
         id: targetToolWindow
