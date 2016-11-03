@@ -2,6 +2,7 @@
 
 #include "common/logging.h"
 #include "common/OctaveProcess.h"
+#include "common/Context.h"
 
 namespace piper {
 
@@ -23,6 +24,10 @@ void SpinePredictor::compute(piper::OctaveProcess* op, QString inputCSFile, QStr
         pCritical() << "Spine predictor: " << e.what();
     }
     pInfo() << DONE;
+}
+
+void SpinePredictor::compute(QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity) {
+    compute(Context::instance().octaveProcessPtr(), inputCSFile, inputGravityFile, sourcePosture, targetPosture, postureValue, outputDir, alignOnGravity);
 }
 
 }
