@@ -1,6 +1,6 @@
 import QtQuick 2.0
 import QtQuick.Controls 1.2
-import QtQuick.Controls.Styles 1.3
+import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.0
 
 import SofaScene 1.0
@@ -97,12 +97,8 @@ ModuleToolWindow {
             sofaScene.selectedComponent = null;
             root.currentLandmarkCtrlpName = "";
         }
-        var manip = sofaScene.getManipulatorByName(name);
-        sofaScene.removeManipulator(manip);
-        manip.visible = false;
-        sofaScene.onStepEnd.disconnect(manip.updatePosition);
-
-//        manip.destroy(); // TODO the manipulator should be destroyed here, it is destroyed only when the module is left, and destroy() make the app crashes
+        var manip = sofaScene.removeManipulatorByName(name);
+        manip[0].destroy();
     }
 
     Component {
@@ -241,6 +237,7 @@ ModuleToolWindow {
         var myManipulator = manipulatorComponent.createObject(root, {objectName:controllerName, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, dofController:myController, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})})
         myController.valueChangedByUser.connect(myManipulator.updatePosition); // to update manipulator position
         sofaScene.onStepEnd.connect(myManipulator.updatePosition); // [TL] TODO sub optimal solution, send too many events
+        sofaScene.onReseted.connect(myManipulator.updatePosition);
         sofaScene.addManipulator(myManipulator);
         myController.removed.connect(root.removeManipulator);
 
@@ -333,6 +330,7 @@ ModuleToolWindow {
         MouseInteractorToolButton {
             Layout.alignment: Qt.AlignLeft
             action: interactor
+            defaultInteractor: cameraInteractor
         }
     }
 

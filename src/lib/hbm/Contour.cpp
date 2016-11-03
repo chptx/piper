@@ -90,7 +90,6 @@ namespace piper {
 
 
 		void Contour::get_points_for_plane(){
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			size_t size = contour_points.size();
 			size_t b, c;
 			b = size / 3;
@@ -98,7 +97,6 @@ namespace piper {
 			plane_points.push_back(contour_points.at(0));
 			plane_points.push_back(contour_points.at(b));
 			plane_points.push_back(contour_points.at(c));
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 
 		}
 

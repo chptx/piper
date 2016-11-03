@@ -72,6 +72,7 @@ namespace piper {
             HbmSkeleton skele;
 
 			void xmlparser();
+
 		};
 	}
 }

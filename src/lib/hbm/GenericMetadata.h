@@ -44,6 +44,14 @@ public:
     VId& get_groupElement3D() { return groupElement3D; }
     VId& get_groupGroup() { return groupGroup; }
 
+	/// <param name="femodel">The femodel.</param>
+	/// <param name="skip1D">If true, nodes belonging to 1D elements will not be added to the output list.</param>
+	/// <param name="skip2D">If true, nodes belonging to 2D elements will not be added to the output list.</param>
+	/// <param name="skip3D">If true, nodes belonging to 3D elements will not be added to the output list.</param>
+	/// <PARAM NAME="skip nodes">If true, nodes will not be added to the output list.</parma>
+	void getGMNodesIds(const FEModel& femodel, VId & vecNodeId, bool skip1D = false, bool skip2D = false, bool skip3D = false, bool skipnodes = false) const;
+
+
 protected:
 
 	virtual bool has_groupNode() const {return true;}

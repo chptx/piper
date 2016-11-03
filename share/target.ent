@@ -18,7 +18,7 @@
 <!ELEMENT units EMPTY>
 <!ATTLIST units age (year|month) #IMPLIED>
 <!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
-<!ATTLIST units mass (kg|dg|cg|mg) #IMPLIED>
+<!ATTLIST units mass (kg|hg|g|dg|cg|mg) #IMPLIED>
 <!ELEMENT value (#PCDATA)>
 <!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
 

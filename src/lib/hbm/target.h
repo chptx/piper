@@ -403,10 +403,20 @@ public:
     /// height target, empty or one element
     std::list<HeightTarget> height;
 
-    /// Parse targetList from \a xmlElement
-    void parseXml(const tinyxml2::XMLElement* parentElement);
-    /// Read targetList from file \a filename
-    void read(std::string const& filename);
+    /// <summary>
+    /// Parses targetList from \a xmlElement
+    /// </summary>
+    /// <param name="parentElement">The parent element.</param>
+    /// <returns>Semicolon-delimited error messages for each unrecognized target type or empty string if no errors occured.</returns>
+    std::string parseXml(const tinyxml2::XMLElement* parentElement);
+
+
+    /// <summary>
+    /// Read targetList from file \a filename. Targets with unrecognized types are skipped.
+    /// </summary>
+    /// <param name="filename">The file to read.</param>
+    /// <returns>Semicolon-delimited error messages for each unrecognized target type or empty string if no errors occured.</returns>
+    std::string read(std::string const& filename);
     /// Serialize targetList to \a xmlElement
     void serializeXml(tinyxml2::XMLElement* parentElement) const;
     /// Write targetList to file \a filename
@@ -420,7 +430,7 @@ public:
 private:
 
     /// create a new target of the given \a type and add it to the corresponding list
-    AbstractTarget& addTarget(std::string type);
+    AbstractTarget *addTarget(std::string type);
 
     template<class TargetType>
     void targetSerializeXml(TargetType const& target, tinyxml2::XMLElement* xmlTargetList) const

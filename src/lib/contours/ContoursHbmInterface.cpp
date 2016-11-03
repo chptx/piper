@@ -17,11 +17,7 @@ namespace piper {
 			SId nid_content;
 			if (c_meta.hasLandmark(c_name))
 			{
-				std::cout << "yes it has landmark: " << c_name <<  std::endl;
 				VId idgroupe = c_meta.landmark(c_name).get_groupNode();
-				std::cout << "get_groupenode size: " << idgroupe.size() << std::endl;
-				std::cout << idgroupe.at(0);
-				std::cout << c_femodel.get<Node>(idgroupe.at(0))->getCoordX();
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 					nid_content.insert(c_femodel.getGroupNode(*it).get().begin(), c_femodel.getGroupNode(*it).get().end());
 			}
@@ -228,19 +224,13 @@ namespace piper {
 
 		
 		hbm::Id ContoursHbmInterface::register_new_frame(std::vector<hbm::Id> rfid, hbm::FEModel& c_femodel){
-			std::ofstream hello("hello.txt");
 			hbm::FramePtr xyz = std::make_shared<hbm::FEFrame>();
 //			xyz->register_frameinfo(rfid);
 			xyz->setOrigin(rfid.at(0));
-			hello << rfid.at(0) << std::endl;
-			hello << xyz->getOriginId() << std::endl;
 			xyz->setFirstDirection(rfid.at(1));
-			hello << rfid.at(1) << std::endl;
-			hello << xyz->getFirstDirectionId() << std::endl;
 			xyz->setSecondDirection(rfid.at(2));
 			c_femodel.set(xyz);
 			hbm::Id piku = xyz->getId();
-			hello << "id: " << piku << std::endl;
 			return piku;
 		}
 
@@ -254,7 +244,6 @@ namespace piper {
 			testpoint.push_back(projcoord[1]);
 			testpoint.push_back(projcoord[2]);
 			projcoord = sptrans.pointProjectionOnPlane(normal,testpoint,pointonplane);
-			std::cout << std::endl << "proj coord " << projcoord[0] << " " << projcoord[1] << " " << projcoord[2];
 			return projcoord;
 
 		}

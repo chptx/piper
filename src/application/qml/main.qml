@@ -380,6 +380,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Check")
             iconSource: "qrc:///icon/module_check.png"
+            shortcut: "Ctrl+Alt+C"
             tooltip: qsTr("Check the current model")
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
@@ -428,9 +429,10 @@ ApplicationWindow {
         Action {
             id: physPositioningInteractiveAction
             checkable: true
-            text: qsTr("Positioning")
+            text: "Positioning"
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
+            shortcut: "Ctrl+Alt+P"
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
@@ -440,7 +442,7 @@ ApplicationWindow {
         Action {
             id: physPositioningDeformationAction
             checkable: true
-            text: qsTr("Deformation")
+            text: "Deformation"
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             onTriggered: {
@@ -558,7 +560,7 @@ ApplicationWindow {
         Menu {
             id: menuHistory
             enabled: !context.isBusy && context.hasModel
-            title: qsTr("Model &History")
+            title: qsTr("Model H&istory")
             MenuItem { action: renameCurrentModelAction }
             MenuItem { action: reloadFEmeshAction }
             MenuSeparator { }
@@ -762,12 +764,12 @@ ApplicationWindow {
                     logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
                     return;
                 }
-                function onimportantMessageReceived() {
+                function onImportantMessageReceived() {
                     visible=true;
                 }
                 Component.onCompleted: {
                     context.logMessageChanged.connect(logMessage.scroll_to_bottom);
-                    context.importantMessageReceived.connect(logMessage.onimportantMessageReceived);
+                    context.importantMessageReceived.connect(logMessage.onImportantMessageReceived);
                     onHeightChanged.connect(logMessage.scroll_to_bottom);
                 }
 

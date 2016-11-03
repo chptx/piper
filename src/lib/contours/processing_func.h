@@ -152,6 +152,7 @@ namespace piper {
 			//part translation
 			std::vector<hbm::NodePtr> translate_points(std::vector<hbm::NodePtr> v, vectors direction, double dist);
 
+			
 		};
 	}
 }

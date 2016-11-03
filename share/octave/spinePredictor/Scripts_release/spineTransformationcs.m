@@ -40,17 +40,17 @@ function []=spineTransformationcs(sourcePosture, targetPosture, alpha, systempat
     % For the output directory
     if ~exist('outdir','var')
         currentdir = pwd;
-        outdir = [currentdir '/../TransformedSpine/']; % Default output directory.
+        outdir = [currentdir '\..\TransformedSpine\']; % Default output directory.
     else
         outdir = outdirusr;
     end
 
     if ~exist('systempath','var')
-        systempath = [currentdir '/../ReferenceSpine/CS.dat']; % Default spine's CS directory.
+        systempath = [currentdir '\..\ReferenceSpine\CS.dat']; % Default spine's CS directory.
     end
 
     % For the transformation parameters
-    TransformationParamPath = [currentdir '/../Datas/TransformationParameters.xlsx']; % Path to the transformation parameters xls file.
+    TransformationParamPath = [currentdir '\..\Datas\TransformationParameters.xlsx']; % Path to the transformation parameters xls file.
 
 
     %% Reference, initial (WIP) and final posture for regression

@@ -11,7 +11,7 @@ TEST(ModuleParameter_test, init) {
     EXPECT_EQ(1000, parameter.getUInt("PhysPosiDefo","affineDensity"));
     EXPECT_DOUBLE_EQ(8e-3, parameter.getDouble("PhysPosiInter", "voxelSize"));
     EXPECT_EQ(2,  parameter.getUInt("PhysPosiInter","voxelCoarsening"));
-    EXPECT_FALSE(parameter.getBool("PhysPosi", "boneCollision"));
+    EXPECT_FALSE(parameter.getBool("PhysPosiDefo", "boneCollision"));
 }
 
 TEST(ModuleParameter_test, parseXml) {
@@ -31,8 +31,8 @@ TEST(ModuleParameter_test, serializeXml) {
     {
         // save an xml file with parameters
         ModuleParameter parameter;
-        parameter.parameter().insert("test_valueInt", 4);
-        parameter.parameter().insert("test_valueFloat", 15.6);
+        parameter.set("PhysPosiDefo", "boneCollision", true);
+        parameter.set("PhysPosiInter", "affineDensity", 560.);
 
         tinyxml2::XMLDocument xmlDocument;
         tinyxml2::XMLElement* xmlProject = xmlDocument.NewElement("piper-project");
@@ -50,8 +50,8 @@ TEST(ModuleParameter_test, serializeXml) {
         ASSERT_FALSE(xmlDocument.Error());
 
         paramete.parseXml(xmlDocument.RootElement());
-        EXPECT_EQ(4,paramete.getUInt("test","valueInt"));
-        EXPECT_DOUBLE_EQ(15.6, paramete.getDouble("test", "valueFloat"));
+        EXPECT_TRUE(paramete.getBool("PhysPosiDefo", "boneCollision"));
+        EXPECT_DOUBLE_EQ(560, paramete.getDouble("PhysPosiInter", "affineDensity"));
     }
 
 
