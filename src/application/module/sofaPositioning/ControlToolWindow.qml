@@ -67,8 +67,8 @@ ModuleToolWindow {
             minimumValue: 0.0001
             maximumValue: 1
             stepSize: 0.1
-            suffix: "s"
             value: 0.1
+            suffix: "s"
             onValueChanged: {
                 if(sofaScene) sofaScene.dt = value;
             }
@@ -77,6 +77,7 @@ ModuleToolWindow {
             implicitWidth: 80
             Layout.fillWidth: true
             model: [1.,0.1,0.01,0.001]
+            currentIndex: 1
             onCurrentIndexChanged: {
                 dtSpinBox.value = model[currentIndex];
                 dtSpinBox.stepSize = Math.min(model[currentIndex], 0.1);
