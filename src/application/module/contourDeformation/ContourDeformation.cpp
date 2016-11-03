@@ -1036,16 +1036,11 @@ namespace piper {
 
 		void ContourDeformation::refreshDisplay(){
 			
-			pInfo() << "after refresh display: " << fem1.getNbNode() << endl;
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			fem1.updateVTKRepresentation();
-            std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			
 			if (MAPPING_REPOSITIONING == true)
 				pskeleton->ForceContourGen();
 			Context::instance().display().Refresh();
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-			pInfo() << "after refresh display end: " << fem1.getNbNode() << endl;
 		}
 
 
