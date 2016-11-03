@@ -544,9 +544,9 @@ ModuleToolWindow {
                                 tooltip: "Deform Contours"
                                 enabled: false
                                 onClicked: {
-                                    myContourDeformation.ui_deformContours()
+                                    myContourDeformation.deformContoursBusyIndicator()
 //                                                if(useTargetSwitch.checked==false){
-//                                                     myContourDeformation.ui_deformContours()
+//                                                     myContourDeformation.deformContoursBusyIndicator()
 
 //                                                }else{
 //                                                    myContourDeformation.ui_deformContoursForLandmarkTarget(targetListModel.get(listView.currentRow).role)

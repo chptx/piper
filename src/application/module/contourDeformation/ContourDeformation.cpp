@@ -86,6 +86,11 @@ namespace piper {
             Context::instance().display().Refresh();
         }
 
+		void ContourDeformation::deformContoursBusyIndicator()
+		{
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_deformContours, this), false, false, false, false, false);
+		}
+
 		void ContourDeformation::ui_deformContours(){
 			pInfo() << START << "Contour Deformation starts";
 			deformContours();
