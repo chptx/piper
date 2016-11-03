@@ -99,6 +99,11 @@ namespace piper {
 
 		}
 
+		void ContourDeformation::reposBusyIndicator()
+		{
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_perfomDelaunnay, this), false, false, false, false, false);
+		}
+
 		void ContourDeformation::ui_perfomDelaunnay(){
 			pInfo() << START << "Perform Delaunnay";
 			performDelaunnay();	

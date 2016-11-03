@@ -28,6 +28,7 @@ namespace piper {
                 Q_INVOKABLE void ui_contourDisplay(int visible);
 				Q_INVOKABLE void generateContBusyIndicator(int visible);
 				Q_INVOKABLE void deformContoursBusyIndicator();
+				Q_INVOKABLE void reposBusyIndicator();
 
                 bool DisplaySkeleton();
                 void HideSkeleton();

@@ -594,7 +594,7 @@ ModuleToolWindow {
                             tooltip: "Reposition"
                             onClicked: {
 
-                                myContourDeformation.ui_perfomDelaunnay();
+                                myContourDeformation.reposBusyIndicator();
                                 listView.selection.clear()
                                 listView.currentRow = -1
                                 reposButton.enabled = false
