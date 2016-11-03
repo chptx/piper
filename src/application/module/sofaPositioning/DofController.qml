@@ -18,6 +18,14 @@ GroupBox {
     signal removed(string controllerName)
 
     Layout.fillWidth: true
+
+    // remove this controller
+    function remove() {
+        sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "removeController", controllerName);
+        root.destroy();
+        root.removed(controllerName);
+    }
+
     RowLayout {
         width: parent.width
 
@@ -32,11 +40,7 @@ GroupBox {
             iconSource: "qrc:///icon/list-remove.png"
             tooltip: "Remove this controller"
             anchors.right: parent.right
-            onClicked: {
-                sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "removeController", controllerName);
-                root.destroy();
-                root.removed(controllerName);
-            }
+            onClicked: remove()
         }
     }
 
