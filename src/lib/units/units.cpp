@@ -25,11 +25,12 @@ namespace piper {
         */
 
         template<>
-        std::map<std::string, Mass> ConvertMaps<Mass>::strToUnitMap = { { "kg", Mass::kg }, { "dg", Mass::dg }, { "cg", Mass::cg }, { "mg", Mass::mg } };
+        std::map<std::string, Mass> ConvertMaps<Mass>::strToUnitMap = { { "kg", Mass::kg },
+            { "hg", Mass::hg }, { "g", Mass::g }, { "dg", Mass::dg }, { "cg", Mass::cg }, { "mg", Mass::mg } };
 
         template<>
         std::map<Mass, std::string> ConvertMaps<Mass>::unitToStrMap = { { Mass::kg, "kg" },
-            { Mass::hg, "hg" }, { Mass::dg, "dg" }, { Mass::g, "g" }, { Mass::cg, "cg" }, { Mass::mg, "mg" } };
+            { Mass::hg, "hg" }, { Mass::g, "g" },{ Mass::dg, "dg" },  { Mass::cg, "cg" }, { Mass::mg, "mg" } };
 
         template<>
         std::map<Mass, double> ConvertMaps<Mass>::unitValue =
