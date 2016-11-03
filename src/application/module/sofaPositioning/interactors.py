@@ -358,7 +358,6 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.referenceCtrlp = dict() # bezier segments end points, to ensure C1 continuity and intuitive interactive manipulation
 
     def addController(self, initPoints):
-        print "DEBUG - addController", sceneCommon.spine
         if sceneCommon.spine is None:
             piper.app.logError("No spine defined on the model")
             return False
@@ -468,12 +467,17 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         if sceneCommon.spine is None:
             piper.app.logError("Human body model has no spine, spine predictor controller cannot be created")
             return False
+        pelvicSkeletonRefName = piper.anatomyDB.getReferenceName("Pelvic_skeleton")
+        if not pelvicSkeletonRefName in sceneCommon.scene.rigids:
+            piper.app.logError("Human body model has no pelvic skeleton, spine predictor controller cannot be created")
+            return False
+        self.pelvicSkeletonRigid = sceneCommon.scene.rigids[pelvicSkeletonRefName]
         self.polyline = ContactMapping.StructuralAPI.ContactObject()
-        self.polyline.node = sceneCommon.scene.node.createChild("spinePredictorPolyline")
+        self.polyline.node = self.pelvicSkeletonRigid.node.createChild("spinePredictorPolyline")
         self.polyline.dofs = self.polyline.node.createObject("MechanicalObject", template="Vec3", name="dofs")
         self.polyline.topology = self.polyline.node.createObject("MeshTopology", name="topology", position="@dofs.position", drawEdges=True)
+        self.mapping = self.polyline.node.createObject("RigidMapping", name="mapping", globalToLocalCoords=True)
         self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
-        self.polyline.node.createObject("FixedConstraint", fixAll=True)
         # create the constraint between the vertebra centers and the spline
         self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=1e-6, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
         self.contact.closestPoints.drawMode = 1
@@ -534,8 +538,31 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                 polyline += map(float, pointData.split(','))
                 if i>0:
                     edges += [i-1,i]
+        piper.app.logDebug("setPolyline1")
+        self.mapping.initialPoints=""
+        piper.app.logDebug("setPolyline2")
         self.polyline.dofs.position = SofaPython.Tools.listToStr(polyline)
+        piper.app.logDebug("setPolyline3")
+        self.mapping.reinit()
+        piper.app.logDebug("setPolyline4")
         self.polyline.topology.edges = SofaPython.Tools.listToStr(edges)
+        piper.app.logDebug("setPolyline5")
+
+    def getPelvisOrientation(self, CSFilePath):
+        with open(CSFilePath, 'r') as CSFile:
+            for CS in CSFile:
+                if "Sacrum" in CS:
+                    values = CS.split(' ')
+                    values.pop(0) # pop frame name
+                    for i in range(3): # pop origin
+                        values.pop(0)
+                    R = np.empty((3,3))
+                    for i in range(3):
+                        for j in range(3):
+                            R[j,i] = values.pop(0)
+                    return SofaPython.Quaternion.quatToRotVec( SofaPython.Quaternion.from_matrix(R) ).tolist() # maybe not the shortest path
+        return None
+
 
 
 
