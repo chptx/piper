@@ -2764,7 +2764,6 @@ namespace piper {
 			std::cout << "hello";
 			main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals, m_meta);
 			//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
-			std::cout << "after personalize" << std::endl;
 			std::set<Id> totnodes;
 			Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {

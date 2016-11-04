@@ -44,6 +44,18 @@ namespace piper {
 			std::string description;
 			std::vector<std::string> cplandmarks_info;
 			std::vector<std::string> circumfvec_info;
+			std::string brtype;
+			std::vector<std::string> axisdof1;
+			std::vector<std::string> axisdof2;
+			std::vector<std::string> axisdof3;
+			std::vector<std::string> vecskinentity;
+			std::vector<std::string> vecskinentity_info;
+			std::vector<std::string> dof1;
+			std::vector<std::string> dof2;
+			std::vector<std::string> dof3;
+			std::vector<std::string> dof1_info;
+			std::vector<std::string> dof2_info;
+			std::vector<std::string> dof3_info;
 
         public:
 			void setName(std::string name);
