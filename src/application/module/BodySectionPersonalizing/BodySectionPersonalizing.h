@@ -451,6 +451,7 @@ namespace piper {
             // BODY DIM
 			void modelBodydimChanged();
             void currentBodydimChanged();
+            void currentBodySectiondimChanged();
 			void modelBodysectiondimChanged();
 
 

@@ -21,13 +21,15 @@ ModuleToolWindow
 
 
     onVisibleChanged: {
-        deselectAllBodydim()
+        if (visible === false)
+            deselectAllBodydim()
     }
 
 
     function deselectAllBodydim() {
-        bodydimTableView.currentRow=-1
-        bodydimTableView.selection.clear()
+        _myBodySectionPersonalizing.setCurrentBodysectiondim("")
+        _myBodySectionPersonalizing.setCurrentBodydim("")
+
     }
 
     ColumnLayout
@@ -61,7 +63,7 @@ ModuleToolWindow
                             bodydimsectionass.enabled=false
                     }
                     else {
-                        deselectAllBodydim()
+                        bodydimTableView.selection.clear()
                         bodydimsectionass.enabled=false
                     }
                 }

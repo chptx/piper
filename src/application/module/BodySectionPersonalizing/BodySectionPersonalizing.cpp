@@ -1158,6 +1158,7 @@ namespace piper {
             hightlight_bodydim(m_currentBodydim);
             m_currentBodySectiondim = dimname.toStdString();
             hightlight_bodysectiondim(m_currentBodySectiondim);
+            emit currentBodySectiondimChanged();
 		}
 
         void BodySectionPersonalizing::setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight) {
