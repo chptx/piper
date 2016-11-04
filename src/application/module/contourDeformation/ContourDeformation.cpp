@@ -88,12 +88,22 @@ namespace piper {
             Context::instance().display().Refresh();
         }
 
+		void ContourDeformation::deformContoursBusyIndicator()
+		{
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_deformContours, this), false, false, false, false, false);
+		}
+
 		void ContourDeformation::ui_deformContours(){
 			pInfo() << START << "Contour Deformation starts";
 			deformContours();
 			pskeleton->UpdateContoursListForBR();
 			refreshDisplay();
 
+		}
+
+		void ContourDeformation::reposBusyIndicator()
+		{
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_perfomDelaunnay, this), false, false, false, false, false);
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
@@ -141,6 +151,23 @@ namespace piper {
 		}
 		void ContourDeformation::ui_setPersMap(bool mapping){
 			MAPPING_PERSONALIZATION = mapping;
+		}
+
+		void ContourDeformation::personalizeBusyIndicator(double a1, double a2, double a3, double a4, double a5, double a6,
+			double a7, double a8, double a9, double a10, double a11, double a12,
+			double a13, double a14, double a15, double a16, double a17, double a18,
+
+			double b1, double b2, double b3, double b4, double b5, double b6,
+			double b7, double b8, double b9, double b10, double b11, double b12,
+			double b13, double b14, double b15, double b16, double b17)
+		{
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_personalize, this, a1, a2, a3, a4,  a5,  a6,
+				 a7,  a8,  a9,  a10,  a11,  a12,
+				 a13,  a14,  a15,  a16,  a17,  a18,
+
+				 b1,  b2,  b3,  b4,  b5,  b6,
+				 b7,  b8,  b9,  b10,  b11,  b12,
+				 b13,  b14,  b15,  b16,  b17), false, false, false, false, false);
 		}
 
 		void ContourDeformation::ui_personalize(double a1, double a2, double a3, double a4, double a5, double a6,
@@ -191,7 +218,10 @@ namespace piper {
 
 		}
 
-
+		void ContourDeformation::generateContBusyIndicator(int visible)
+		{
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_contourDisplay, this, visible), false, false, false, false, false);
+		}
 
         void ContourDeformation::ui_contourDisplay(int visible){
 			
@@ -217,8 +247,7 @@ namespace piper {
 			m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 
 			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
-			std::ofstream asdfg("asdfg.txt");
-			asdfg << m_meta.cont_det.contour_map.size() << std::endl;
+
 			if (!Context::instance().project().model().empty()) {
 				m_meta.m_hbm_contours.sort_all();
 
@@ -1009,16 +1038,11 @@ namespace piper {
 
 		void ContourDeformation::refreshDisplay(){
 			
-			pInfo() << "after refresh display: " << fem1.getNbNode() << endl;
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			fem1.updateVTKRepresentation();
-            std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			
 			if (MAPPING_REPOSITIONING == true)
 				pskeleton->ForceContourGen();
 			Context::instance().display().Refresh();
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-			pInfo() << "after refresh display end: " << fem1.getNbNode() << endl;
 		}
 
 
@@ -2774,6 +2798,9 @@ namespace piper {
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
             ret_status = pskeleton->ComputeSkeleton();
+
+            //Testing Targets
+            ComputeJointAngleFromTarget();
             return ret_status;
         }
 
@@ -2788,6 +2815,48 @@ namespace piper {
         {
             pskeleton = ContourGen::getInstance();
             pskeleton->SetScalingValue(value,CircumElement.toStdString());
+        }
+
+        void ContourDeformation::ComputeJointAngleFromTarget()
+        {
+
+            if (!Context::instance().project().target().empty())
+            {
+                TargetList const& targetList = Context::instance().project().target();
+                for (hbm::LandmarkTarget const& target : targetList.landmark)
+                {
+                    pInfo() << "Landmark Target " << target.landmark;
+                    //target.value();
+
+
+                }
+             }
+
+            //Get Initial Landmark Target List
+
+
+            //Create frame from target F1
+
+
+            //Get Final Landmark Target List
+
+
+            //Create frame Landmark Target F2
+
+
+            //Get Refrence Frame F
+
+
+            //Compute transformation between F-F1
+
+
+            //Compute transformation between F-F2
+
+
+            //Compute resultant transformations
+
+
+
         }
 
 	}

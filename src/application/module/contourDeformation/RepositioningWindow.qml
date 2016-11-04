@@ -522,18 +522,16 @@ ModuleToolWindow {
                             id: generateFullBodyContours
                             text: qsTr("Generate contours")
                             onClicked: {
-                                setBusyIndicator(true)
                                 console.log("jointComboBox.currentIndex = "+jointComboBox.currentIndex)
                                 console.log("typeComboBox.currentIndex = "+typeComboBox.currentIndex)
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
-                                myContourDeformation.ui_contourDisplay(1);
+                                myContourDeformation.generateContBusyIndicator(1);
                                 if(useTargetSwitch.checked === false){
                                     deformContoursButton.enabled = true
                                 }else if(root.targetParametersGiven === true){
                                     deformContoursButton.enabled = true
                                 }
-                                    setBusyIndicator(false)
-                                }
+                            }
                         }
 
 
@@ -544,9 +542,9 @@ ModuleToolWindow {
                                 tooltip: "Deform Contours"
                                 enabled: false
                                 onClicked: {
-                                    myContourDeformation.ui_deformContours()
+                                    myContourDeformation.deformContoursBusyIndicator()
 //                                                if(useTargetSwitch.checked==false){
-//                                                     myContourDeformation.ui_deformContours()
+//                                                     myContourDeformation.deformContoursBusyIndicator()
 
 //                                                }else{
 //                                                    myContourDeformation.ui_deformContoursForLandmarkTarget(targetListModel.get(listView.currentRow).role)
@@ -594,7 +592,7 @@ ModuleToolWindow {
                             tooltip: "Reposition"
                             onClicked: {
 
-                                myContourDeformation.ui_perfomDelaunnay();
+                                myContourDeformation.reposBusyIndicator();
                                 listView.selection.clear()
                                 listView.currentRow = -1
                                 reposButton.enabled = false
@@ -616,14 +614,6 @@ ModuleToolWindow {
 
         }
     }
-
-    BusyIndicator {
-        id: busyIndicator
-        anchors.centerIn: parent
-        width: 100
-        height: width
-        running: false
-   }
 
     MessageDialog {
         id: messageDialog
@@ -923,10 +913,6 @@ ModuleToolWindow {
             root.targetParametersGiven = true
 
         }
-    }
-
-    function setBusyIndicator(value){
-        busyIndicator.running = value
     }
 }
 
