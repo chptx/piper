@@ -245,24 +245,32 @@ ModuleLayout
             modelBodySection: myBodySectionPersonalizing.bodySectionSourceTarget
             modelBodyLength: myBodySectionPersonalizing.bodyLengthSourceTarget
             showtarget: false
-            onSetCurrentItem: {
+            onSetCurrentBodyDim: {
                 if (row > -1) {
+                    myBodySectionPersonalizing.setCurrentBodySegment("")
                     myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(row))
                     myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.bodySectionSourceTarget.getSectionName(row))
+                }
+            }
+            onSetCurrentBodyLength: {
+                if (row > -1) {
+                    myBodySectionPersonalizing.setCurrentBodydim("")
+                    myBodySectionPersonalizing.setCurrentBodysectiondim("")
+                    myBodySectionPersonalizing.setCurrentBodySegment(myBodySectionPersonalizing.bodyLengthSourceTarget.getDimName(row))
                 }
             }
             onClosing: {
                 myBodySectionPersonalizing.setCurrentBodydim("")
                 myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                bodyDimension.deselectAllBodydim()
-                //persoSourceTargetDialog.deselectAll()
+                myBodySectionPersonalizing.setCurrentBodySegment("")
             }
             onVisibleChanged: {
                 if (visible) {
+                    myBodySectionPersonalizing.setCurrentBodydim("")
+                    myBodySectionPersonalizing.setCurrentBodysectiondim("")
                     myBodySectionPersonalizing.initBodySectionSourceTarget()
                     myBodySectionPersonalizing.initBodyLengthSourceTarget()
                 }
-                bodyDimension.deselectAllBodydim()
             }
         }
         PersoSourceTargetDialog {
@@ -273,24 +281,32 @@ ModuleLayout
             onTargetValueChanged: {
                 myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(section), newvalue)
             }
-            onSetCurrentItem: {
+            onSetCurrentBodyDim: {
                 if (row > -1) {
+                    myBodySectionPersonalizing.setCurrentBodySegment("")
                     myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(row))
                     myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.bodySectionSourceTarget.getSectionName(row))
+                }
+            }
+            onSetCurrentBodyLength: {
+                if (row > -1) {
+                    myBodySectionPersonalizing.setCurrentBodydim("")
+                    myBodySectionPersonalizing.setCurrentBodysectiondim("")
+                    myBodySectionPersonalizing.setCurrentBodySegment(myBodySectionPersonalizing.bodyLengthSourceTarget.getDimName(row))
                 }
             }
             onClosing: {
                 myBodySectionPersonalizing.setCurrentBodydim("")
                 myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                bodyDimension.deselectAllBodydim()
-                //persoSourceTargetDialog.deselectAll()
+                myBodySectionPersonalizing.setCurrentBodySegment("")
             }
             onVisibleChanged: {
                 if (visible) {
+                    myBodySectionPersonalizing.setCurrentBodydim("")
+                    myBodySectionPersonalizing.setCurrentBodysectiondim("")
                     myBodySectionPersonalizing.initBodySectionSourceTarget()
                     myBodySectionPersonalizing.initBodyLengthSourceTarget()
                 }
-                bodyDimension.deselectAllBodydim()
             }
         }
         MessageDialog {

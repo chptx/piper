@@ -21,14 +21,8 @@ ModuleToolWindow
     property variant modelBodyLength
     property bool showtarget
     signal targetValueChanged(int section, double newvalue)
-    signal setCurrentItem(int row)
-
-    function deselectAll() {
-//        bodysectionTable.currentRow=-1
-//        bodysectionTable.selection.clear()
-//        bodylengthTable.currentRow=-1
-//        bodylengthTable.selection.clear()
-    }
+    signal setCurrentBodyDim(int row)
+    signal setCurrentBodyLength(int row)
 
     Component {
         id: editableDelegate
@@ -122,7 +116,7 @@ ModuleToolWindow
                         delegate: editableDelegate
                         movable: false
                     }
-                    onCurrentRowChanged: root.setCurrentItem( currentRow)
+                    onCurrentRowChanged: root.setCurrentBodyDim( currentRow)
                     onModelChanged: bodysectionTable.selection.clear()
                 }
             }
@@ -154,7 +148,7 @@ ModuleToolWindow
                         delegate: editableDelegate
                         movable: false
                     }
-                    onCurrentRowChanged: root.setCurrentItem( currentRow)
+                    onCurrentRowChanged: root.setCurrentBodyLength( currentRow)
                     onModelChanged: bodylengthTable.selection.clear()
                 }
             }
