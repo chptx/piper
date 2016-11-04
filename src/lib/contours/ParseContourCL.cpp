@@ -203,7 +203,7 @@ namespace piper {
 			vector<string> dofa_info;
 			vector<string> dofb_info;
 			vector<string> dofc_info;
-
+			string joint_type;
 
 			bname = element->Attribute("name");
 			tempbr->name = bname;
@@ -388,13 +388,26 @@ namespace piper {
 
 #pragma endregion
 
-
+			/// Joint
 			element1 = element->FirstChildElement("joint");
 
+			/// name attribute
 			while (element1 != nullptr){
 				jtname = element1->Attribute("name");
 				ContourCLj* tempj = new  ContourCLj;
 				tempj->name = jtname;
+
+#pragma region J_TYPE
+				///j type
+				if (element1->Attribute("type")){
+					joint_type = element1->Attribute("type");
+					tempj->j_type = joint_type;
+#ifdef DEBUGGING
+					std::cout << tempj->j_type << std::endl;
+#endif
+				}
+#pragma endregion
+
 				tinyxml2::XMLElement* element2 = element1->FirstChildElement("entityjoint");
 				if (element2 != NULL){
 					tempj->entityjointname = element2->GetText();
