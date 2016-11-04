@@ -404,10 +404,16 @@ Item
                             {
                                 if(openExistingRegFile.checked== true)
                                     currentIndex = 0
-                                if(anthroDataCombo.currentText === "ANSUR" && currentIndex>0 )
-                                    context.logWarning("AFFICHER");
-                                else
-                                    context.logWarning("cacher")
+                                if(anthroDataCombo.currentIndex === 1 && anthroDataCombo.currentText === "ANSUR")
+                                {
+                                    repeatBinsGrid.visible = true;
+                                    repeatBinsGridSNYDER.visible = false;
+                                }
+                                else if(anthroDataCombo.currentIndex === 2 && anthroDataCombo.currentText === "SNYDER")
+                                {
+                                    repeatBinsGrid.visible = false;
+                                    repeatBinsGridSNYDER.visible = true;
+                                }
                             }
                             onActivated: 
                             {
@@ -417,16 +423,18 @@ Item
                         }
                         Grid
                         {
+                            id: repeatBinsGrid
                             rows: 1  
                             columns: 3
                             anchors.top: nbBinsCombo.bottom
                             anchors.topMargin: 10   
-                   
+                            visible: false
                             Repeater
                             {
-                                id: rectNbBinsRepeat
+                                id: rectNbBinsRepeatANSUR
                                 model: nbBinsCombo.currentText
                                 visible: false
+
                                 Rectangle
                                 {
                                     id: popCriteriasParams
@@ -461,70 +469,219 @@ Item
                                                 text= "33.3333"
                                         }
                                     }
-                                    Rectangle
+                                    Label
                                     {
-                                        id: ansurPopulationParams
-                                        visible: false
-                                        Label
-                                        {
-                                            id: genderLabel
-                                            anchors.top: popPorcentageLabel.bottom
-                                            anchors.topMargin: 14
-                                            anchors.left: popCriteriasParams.left
-                                            anchors.leftMargin: 5
-                                            text: "Gender :"
+                                        id: genderLabel
+                                        anchors.top: popPorcentageLabel.bottom
+                                        anchors.topMargin: 14
+                                        anchors.left: popCriteriasParams.left
+                                        anchors.leftMargin: 5
+                                        text: "Gender :"
 
-                                        }
-                                        ComboBox 
-                                        {
-                                            id: genderCombo
-                                            anchors.top: popPorcentageTxt.bottom
-                                            anchors.topMargin: 8
-                                            anchors.left: popPorcentageLabel.right
-                                            anchors.leftMargin: 5
-                                            model: [ " ", "Male", "Female" ]
-                                            width: 75
-                                        }
-                                        Label 
-                                        {
-                                            id: raceLabel 
-                                            anchors.top: genderLabel.bottom
-                                            anchors.topMargin: 14
-                                            anchors.left: popCriteriasParams.left
-                                            anchors.leftMargin: 5
-                                            text: "Ethnicity :"
-                                        }
-                                        ComboBox 
-                                        {
-                                            id: raceCombo
-                                            anchors.top: genderCombo.bottom
-                                            anchors.topMargin: 8
-                                            anchors.left: popPorcentageLabel.right
-                                            anchors.leftMargin: 5
-                                            model: [ " ", "Hispanic", "Black", "White" , "Asian" ]
-                                            width: 75
-                                        }
+                                    }
+                                    ComboBox 
+                                    {
+                                        id: genderCombo
+                                        anchors.top: popPorcentageTxt.bottom
+                                        anchors.topMargin: 8
+                                        anchors.left: popPorcentageLabel.right
+                                        anchors.leftMargin: 5
+                                        model: [ " ", "Male", "Female" ]
+                                        width: 75
+                                    }
+                                    Label 
+                                    {
+                                        id: raceLabel 
+                                        anchors.top: genderLabel.bottom
+                                        anchors.topMargin: 14
+                                        anchors.left: popCriteriasParams.left
+                                        anchors.leftMargin: 5
+                                        text: "Ethnicity :"
+                                    }
+                                    ComboBox 
+                                    {
+                                        id: raceCombo
+                                        anchors.top: genderCombo.bottom
+                                        anchors.topMargin: 8
+                                        anchors.left: popPorcentageLabel.right
+                                        anchors.leftMargin: 5
+                                        model: [ " ", "Hispanic", "Black", "White" , "Asian" ]
+                                        width: 75
+                                    }
 
-                                        Label 
-                                        {
-                                            id: ageLabel
-                                            anchors.top: raceLabel.bottom
-                                            anchors.topMargin: 14
-                                            anchors.left: popCriteriasParams.left
-                                            anchors.leftMargin: 5
-                                            text: "Age range :"
+                                    Label 
+                                    {
+                                        id: ageLabel
+                                        anchors.top: raceLabel.bottom
+                                        anchors.topMargin: 14
+                                        anchors.left: popCriteriasParams.left
+                                        anchors.leftMargin: 5
+                                        text: "Age range :"
 
-                                        }
-                                        ComboBox 
+                                    }
+                                    ComboBox 
+                                    {
+                                        id: ageRangeCombo
+                                        anchors.top: raceCombo.bottom
+                                        anchors.topMargin: 8
+                                        anchors.left: popPorcentageLabel.right
+                                        anchors.leftMargin: 5
+                                        model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
+                                        width: 75
+                                    }
+
+                                    /* Not implemented in the scripts yet
+                                    Label 
+                                    {
+                                        id: bmiLabel
+                                        anchors.top: ageLabel.bottom
+                                        anchors.topMargin: 15
+                                        anchors.left: popCriteriasParams.left
+                                        anchors.leftMargin: 10
+                                        text: "BMI range: From"
+                                    }
+                                    SpinBox 
+                                    {
+                                        id: bmiSpinboxMin
+                                        anchors.top: ageRangeCombo.bottom
+                                        anchors.topMargin: 10
+                                        anchors.left: bmiLabel.right
+                                        anchors.leftMargin: 10
+                                        minimumValue: 16
+                                        maximumValue: 39
+                                        stepSize: 0.5
+                                    }
+                                    Label 
+                                    {
+                                        id: bmiLabel2
+                                        anchors.top: ageLabel.bottom
+                                        anchors.topMargin: 15
+                                        anchors.left: bmiSpinboxMin.right
+                                        anchors.leftMargin: 10
+                                        text: " to :"
+                                    }
+                                    SpinBox 
+                                    {
+                                        id: bmiSpinboxMax
+                                        anchors.top: ageRangeCombo.bottom
+                                        anchors.topMargin: 10
+                                        anchors.left: bmiLabel2.right
+                                        anchors.leftMargin: 10
+                                        minimumValue: 17
+                                        maximumValue: 40
+                                        value: 40
+                                        stepSize: 0.5
+                                    }
+                                        */
+                                }
+                            }
+                        }
+                        Grid
+                        {
+                            id: repeatBinsGridSNYDER
+                            rows: 1  
+                            columns: 3
+                            anchors.top: nbBinsCombo.bottom
+                            anchors.topMargin: 10   
+                            visible: false
+                            Repeater
+                            {
+                                id: rectNbBinsRepeatSNYDER
+                                model: nbBinsCombo.currentText
+                                visible: false
+
+                                Rectangle
+                                {
+                                    id: popCriteriasParams
+                                    width: 185
+                                    height: 120
+                                    Label
+                                    {
+                                        id: popPorcentageLabelSNYDER
+                                        anchors.top: popCriteriasParamsSNYDER.top
+                                        anchors.topMargin: 14
+                                        anchors.left: popCriteriasParams.left
+                                        anchors.leftMargin: 5
+                                        text: "% of population :"
+                                    }
+                                    TextField 
+                                    {
+                                        id: popPorcentageTxtSNYDER
+                                        anchors.top: popCriteriasParamsSNYDER.top
+                                        anchors.topMargin: 8
+                                        anchors.left: popPorcentageLabel.right
+                                        anchors.leftMargin: 5
+                                        placeholderText: qsTr("% of population")
+                                        readOnly: false
+                                        width: 75
+                                        Component.onCompleted:
                                         {
-                                            id: ageRangeCombo
-                                            anchors.top: raceCombo.bottom
-                                            anchors.topMargin: 8
-                                            anchors.left: popPorcentageLabel.right
-                                            anchors.leftMargin: 5
-                                            model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
-                                            width: 75
+                                            if(nbBinsCombo.currentText === "1")
+                                                text= "100"
+                                            if(nbBinsCombo.currentText === "2")
+                                                text= "50"
+                                            if(nbBinsCombo.currentText === "3")
+                                                text= "33.3333"
                                         }
+                                    }
+                                    Label
+                                    {
+                                        id: genderLabelSNYDER
+                                        anchors.top: popPorcentageLabelSNYDER.bottom
+                                        anchors.topMargin: 14
+                                        anchors.left: popCriteriasParams.left
+                                        anchors.leftMargin: 5
+                                        text: "Gender :"
+
+                                    }
+                                    ComboBox 
+                                    {
+                                        id: genderComboSNYDER
+                                        anchors.top: popPorcentageTxtSNYDER.bottom
+                                        anchors.topMargin: 8
+                                        anchors.left: popPorcentageLabel.right
+                                        anchors.leftMargin: 5
+                                        model: [ " ", "Male", "Female" ]
+                                        width: 75
+                                    }
+                                    Label 
+                                    {
+                                        id: raceLabelSNYDER
+                                        anchors.top: genderLabelSNYDER.bottom
+                                        anchors.topMargin: 14
+                                        anchors.left: popCriteriasParams.left
+                                        anchors.leftMargin: 5
+                                        text: "Ethnicity :"
+                                    }
+                                    ComboBox 
+                                    {
+                                        id: raceComboSNYDER
+                                        anchors.top: genderComboSNYDER.bottom
+                                        anchors.topMargin: 8
+                                        anchors.left: popPorcentageLabel.right
+                                        anchors.leftMargin: 5
+                                        model: [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
+                                        width: 75
+                                    }
+                                    Label 
+                                    {
+                                        id: ageLabelSNYDER
+                                        anchors.top: raceLabelSNYDER.bottom
+                                        anchors.topMargin: 14
+                                        anchors.left: popCriteriasParams.left
+                                        anchors.leftMargin: 5
+                                        text: "Age range :"
+
+                                    }
+                                    ComboBox 
+                                    {
+                                        id: ageRangeComboSNYDER
+                                        anchors.top: raceComboSNYDER.bottom
+                                        anchors.topMargin: 8
+                                        anchors.left: popPorcentageLabel.right
+                                        anchors.leftMargin: 5
+                                        model: [" ", "[0,5]","[6,10]","[11,15]","[15,19]"]
+                                        width: 75
                                     }
 
                                     /* Not implemented in the scripts yet
@@ -1089,35 +1246,35 @@ Item
             var nbCriterias =0;
             var subString = ""
 
-            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex !== 0)
+            if(rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex !== 0)
             {
-                subString += ",criteria,GENDER,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
+                subString += ",criteria,GENDER,value,"+rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex
                 nbCriterias++
             }
 
-            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR" )
+            if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR" )
             {
-                if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Hispanic")
+                if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Hispanic")
                     subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,3"
 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Black")
+                else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Black")
                     subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,2"
                 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
+                else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "White")
                     subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,1"
 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Asian")
+                else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Asian")
                     subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,4"
                     
                 nbCriterias++
             }
             //Add age criterias to substring
-            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR")
+            if(rectNbBinsRepeatANSUR.itemAt(i).children[7].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR")
             {
-                subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
+                subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeatANSUR.itemAt(i).children[7].currentText+'"'
                 nbCriterias++
             }
-            userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
+            userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeatANSUR.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
         } 
             
         if(sampleTypeCombo.currentIndex !== -10)
@@ -1243,9 +1400,9 @@ Item
 
     function checkIfPopulationDefined()
     {
-        for(var i=0; i<rectNbBinsRepeat.count; ++i)
+        for(var i=0; i<rectNbBinsRepeatANSUR.count; ++i)
         {
-            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[7].currentIndex == 0)
+            if(rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeatANSUR.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeatANSUR.itemAt(i).children[7].currentIndex == 0)
             {
                 return false;
             }
