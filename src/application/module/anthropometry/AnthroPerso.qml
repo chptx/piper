@@ -1108,19 +1108,19 @@ Item
             if(sampleTypeCombo.currentIndex === 0 && meanOnlyFileText.text!=="")
             {
                     userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"
-                    userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
+                    userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".ptt,,,,,,,,,"
             }
             if(sampleTypeCombo.currentIndex === 1 && sampledOutputFileText.text!=="")
             {           
                 userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"                                                        
-                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".xml,,,,,,,,,"
+                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".ptt,,,,,,,,,"
                 userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesFixedValueSlider.value+",,,,,,,,,"
             }
             if(sampleTypeCombo.currentIndex === 2 && meanOnlyFileText.text!=="" &&  sampledOutputFileText.text!=="")
             {                                 
                 userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+'"'+sampleTypeCombo.currentText+'"'+",,,,,,,,,"                                 
-                userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
-                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".xml,,,,,,,,,"
+                userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".ptt,,,,,,,,,"
+                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".ptt,,,,,,,,,"
                 userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesFixedValueSlider.value+",,,,,,,,,"
             }
         }
