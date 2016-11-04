@@ -6,7 +6,6 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
-import "../anthropometry"
 
 ModuleToolWindow
 {
@@ -51,12 +50,6 @@ ModuleToolWindow
                     action: newSection
 
                 }
-                ModuleToolWindowButton 
-                {
-                    text:"Anthropometry Personalization"
-                    toolWindow: anthroPersoWindow
-                    shortcutChar: "A"
-                }  
                 TableView {
                     id: bodysectionTableView
                     Layout.fillWidth : true
