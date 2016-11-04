@@ -2790,6 +2790,46 @@ namespace piper {
 		}
 
 
+// Check if the file is a contourCl XML file or not
+		bool ContourDeformation::ui_validateContourCLXml(const QUrl& modelFile){
+			std::string filename = modelFile.toLocalFile().toStdString();
+			ifstream infile(filename);
+
+			if (infile.good())
+			{
+				string sLine;
+				getline(infile, sLine);
+				infile.close();
+				if (sLine == "<hbmSkeleton>"){
+					pInfo() << "The file selected is a contourCl xml file." << endl;
+					return true;
+				}
+				else{
+					pInfo() << "The file selected is not a contourCL xml file." << endl;
+					return false;
+				}
+			}
+			else
+				return false;
+
+			
+		}
+
+		void  ContourDeformation::ui_loadContourCLXml(const QUrl& modelFile){
+			 
+			std::string file = modelFile.toLocalFile().toStdString();
+			pskeleton = ContourGen::getInstance();
+			pskeleton->Init();
+			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
+			if (main_repo.is_file_exist(file.c_str())){
+				pskeleton->ComputeSkeleton(file);
+			}
+			else{
+				pInfo()	<< "file does not exist\n";
+			}
+
+			  
+		}
 ///Parse and Display vtk based skeleton
         bool ContourDeformation::DisplaySkeleton()
         {

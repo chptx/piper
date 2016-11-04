@@ -90,6 +90,7 @@ class ContourGen {
         static ContourGen* getInstance();
         void Init();
         bool ComputeSkeleton();
+		bool ContourGen::ComputeSkeleton(string file);
         void RemoveSkeletonActors();
         void SetScalingValue(double scale_value, std::string circum_element);
         void ComputeContours();

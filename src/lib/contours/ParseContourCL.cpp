@@ -407,6 +407,31 @@ namespace piper {
 			return k;
 		}
 
+		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta, const char* file){
+
+			c_meta.ctrl_line.root = nullptr;
+			tinyxml2::XMLDocument xmldoc;
+
+			tinyxml2::XMLError eResult = xmldoc.LoadFile(file);
+			if (eResult != tinyxml2::XML_SUCCESS){
+				return false;
+			}
+
+			XMLNode * pRoot = xmldoc.FirstChild();
+			if (pRoot == nullptr){
+				return XML_ERROR_FILE_READ_ERROR;
+			}
+
+
+			XMLElement * pElement = pRoot->FirstChildElement("bodyregion");
+			if (pElement == nullptr){
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+			bool k = populateInfo(pElement, c_meta, c_fem);
+
+			return k;
+		}
+
 
 
 	}

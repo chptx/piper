@@ -62,7 +62,8 @@ namespace piper {
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
 
-
+				bool ui_validateContourCLXml(const QUrl& modelFile);
+				void ui_loadContourCLXml(const QUrl& modelFile);
 				QVariantMap ui_getContourCLTree();
 
 				QList<QString> ui_getCtrlPtLandmarks(QString);
