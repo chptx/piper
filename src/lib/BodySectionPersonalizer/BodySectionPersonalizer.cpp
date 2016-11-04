@@ -29,14 +29,15 @@ void BodySectionPersonalizer::serialize(tinyxml2::XMLElement* parentElement) con
         for (auto const& cur : m_bodysegment)
             cur.second.serialize(xmlBodySection);
     }
-    if (m_bodydimension.size() > 0) {
-        for (auto const& cur : m_bodydimension)
-            cur.second.serialize(xmlBodySection);
-    }
     if (m_bodysection.size() > 0) {
         for (auto const& cur : m_bodysection)
             cur.second.serialize(xmlBodySection);
     }
+    if (m_bodydimension.size() > 0) {
+        for (auto const& cur : m_bodydimension)
+            cur.second.serialize(xmlBodySection);
+    }
+
 }
 
 void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
