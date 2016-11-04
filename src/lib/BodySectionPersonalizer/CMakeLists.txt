@@ -13,11 +13,13 @@ endif()
 SET(HEADER_FILES BodySectionPersonalizer.h
 	BodySectionDimension.h
     BodySegmentDimension.h
+    AnthropoTree.h
 	)
 
 SET(SOURCE_FILES BodySectionPersonalizer.cpp 
 	BodySectionDimension.cpp
-    BodySegmentDimension.cpp)
+    BodySegmentDimension.cpp
+    AnthropoTree.cpp)
 
 find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
