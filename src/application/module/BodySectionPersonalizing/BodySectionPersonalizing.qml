@@ -20,7 +20,7 @@ ModuleLayout
     id: root
     AnthroPersoWindow
     {
-            id: anthroPersoWindow
+        id: anthroPersoWindow
     }
 
     content: DefaultVtkViewer {}
@@ -298,11 +298,6 @@ ModuleLayout
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._persoSourceTargetDialog = persoSourceNoTargetDialog
                 bodyDimension._warningDialog = warningDialog
-            }
-            Connections
-            {
-                target: context
-                onModelUpdated: contextVtkDisplay.Refresh();
             }
         }
     }
