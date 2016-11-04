@@ -113,15 +113,15 @@ ModuleLayout
                     toolWindow: krigingdeformation
                     exclusiveGroup: moduletoolsGroup
                 }
-                /*
+                
                 ModuleToolWindowButton 
                 {
                     text:"Anthropometry"
                     toolWindow: anthroPersoWindow
                     shortcutChar: "A"
                     checkable: true
-                } 
-                */ 
+                }
+                
             }
         }
         GroupBox
