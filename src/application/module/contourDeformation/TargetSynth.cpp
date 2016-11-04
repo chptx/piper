@@ -2,44 +2,51 @@
 
 using namespace std;
 
-void TargetSynth::ComputeJointAngleFromTarget()
-{
+namespace piper {
+    namespace contourdeformation {
 
-    if (!Context::instance().project().target().empty())
-    {
-        TargetList const& targetList = Context::instance().project().target();
-        for (hbm::LandmarkTarget const& target : targetList.landmark)
+        void TargetSynth::ComputeJointAngleFromTarget()
         {
-            pInfo() << "Landmark Target " << target.landmark;
-            //target.value();
+
+            if (!Context::instance().project().target().empty())
+            {
+                TargetList const& targetList = Context::instance().project().target();
+                for (hbm::LandmarkTarget const& target : targetList.landmark)
+                {
+                    pInfo() << "Landmark Target " << target.landmark;
+                    //target.value();
+
+
+                }
+             }
+
+            //Get Initial Landmark Target List
+
+
+            //Create frame from target F1
+
+
+            //Get Final Landmark Target List
+
+
+            //Create frame Landmark Target F2
+
+
+            //Get Refrence Frame F
+
+
+            //Compute transformation between F-F1
+
+
+            //Compute transformation between F-F2
+
+
+            //Compute resultant transformations
+
 
 
         }
-     }
 
-    //Get Initial Landmark Target List
-
-
-    //Create frame from target F1
-
-
-    //Get Final Landmark Target List
-
-
-    //Create frame Landmark Target F2
-
-
-    //Get Refrence Frame F
-
-
-    //Compute transformation between F-F1
-
-
-    //Compute transformation between F-F2
-
-
-    //Compute resultant transformations
-
-
+    }
 
 }
