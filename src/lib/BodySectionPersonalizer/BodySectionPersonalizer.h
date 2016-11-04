@@ -62,6 +62,12 @@ namespace piper {
             void BodySection_setBodySegment(std::string const& sectionname, std::string const& segmentname);
 
             double getBodySectionValue(std::string const& sectionname, BodyDimensionType) const;
+            /*!
+            *  \brief check if  body section exists
+            *
+            * \param name: name of the body section
+            */
+            bool hasBodySection(std::string const& name) const;
             BodySection& getBodySection(std::string const& sectionname);
             BodySection const& getBodySection(std::string const& sectionname) const;
             void deleteBodysection(std::string const& name);
@@ -69,6 +75,12 @@ namespace piper {
             bool addNewBodySection(std::string const& name);
 
             //void computeDimensions();
+            /*!
+            *  \brief check if  body dimension exists
+            *
+            * \param name: name of the body dimension
+            */
+            bool hasBodyDimension(std::string const& name) const;
             BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
             BodySectionDimension& getBodyDimension(std::string const& dimname);
             std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
@@ -156,6 +168,12 @@ namespace piper {
 
 
 
+            /*!
+            *  \brief check if  body segment exist
+            *
+            * \param name: name of the body segment
+            */
+            bool hasBodySegment(std::string const& name) const;
             /*!
             *  \brief get body segment using its name
             *

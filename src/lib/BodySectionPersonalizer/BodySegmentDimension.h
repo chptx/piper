@@ -143,7 +143,12 @@ namespace piper {
             * \return: return true if a target value is defined
             */
             bool isTargetValueDefined() const;
-
+            /*!
+            *  \brief get target value of the body length
+            *
+            * \return: the target value
+            */
+            double const& getTargetValue() const;
         private:
             typedef std::vector<std::string> listlandmark;
             std::string m_name;

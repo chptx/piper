@@ -403,9 +403,6 @@ namespace piper {
         public slots:        
             void updateBodysectionDisplay();
 			void updateBodysectioncontrolPoints();
-			void updateCurrentBodysectionDisplay();
-            void updateCurrentBodydimDisplay();
-
 
             QString bodySegment() const;
             bool optionCenter() const;
@@ -454,7 +451,6 @@ namespace piper {
             // BODY DIM
 			void modelBodydimChanged();
             void currentBodydimChanged();
-            void currentBodySectiondimChanged();
 			void modelBodysectiondimChanged();
 
 
@@ -526,16 +522,21 @@ private:
 
             //display managment
             VtkDisplayHighlighters drawer;
-            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContour;
+            std::vector<std::string> drawnContour;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContourTarget;
-            std::vector<vtkSmartPointer<VtkDisplayActor>> drawnControlPoints;
+            std::vector<std::string> drawnControlPoints;
             boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsTarget;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightSource;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightTarget;
             boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_previewmodels;
 
-            void updateCurrentBodySegmentDisplay();
             std::vector<std::string> m_drawnLand, m_drawnSegment;
+
+            void hightlight_bodysegment(std::string const& segname, bool truefalse = true);
+            void hightlight_bodysection(std::string const& sectionname, bool truefalse = true);
+            void hightlight_bodydim(std::string const& dimname, bool truefalse = true);
+            void hightlight_bodysectiondim(std::string const& sectiondimname, bool truefalse = true);
+
 
 
         };

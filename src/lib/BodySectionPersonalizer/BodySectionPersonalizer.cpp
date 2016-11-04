@@ -852,3 +852,16 @@ void BodySectionPersonalizer::BodySegment_removeDistLandmark(std::string const& 
 double BodySectionPersonalizer::BodySegment_getValue(std::string const& segname) const {
     return getBodySegment(segname).getValue(m_hbm);
 }
+
+bool BodySectionPersonalizer::hasBodySegment(std::string const& name) const {
+    return (m_bodysegment.find(name) != m_bodysegment.end());
+}
+
+bool BodySectionPersonalizer::hasBodySection(std::string const& name) const {
+    return (m_bodysection.find(name) != m_bodysection.end());
+}
+
+bool BodySectionPersonalizer::hasBodyDimension(std::string const& name) const {
+    return (m_bodydimension.find(name) != m_bodydimension.end());
+}
+

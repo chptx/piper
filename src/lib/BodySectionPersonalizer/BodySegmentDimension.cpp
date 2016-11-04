@@ -241,3 +241,7 @@ void BodySegment::setTargetValue(double const& value) {
 bool BodySegment::isTargetValueDefined() const {
     return m_targetvalue != -1.0;
 }
+
+double const& BodySegment::getTargetValue() const {
+    return m_targetvalue;
+}
