@@ -17,7 +17,29 @@
         </target>
     </targetList>
 	<BodyDimDB></BodyDimDB>
-    <BodySectionDimension>
+    <BodySectionDimension> 
+         <segment name="segment_1">
+            <proximalLandmark>landmark1</proximalLandmark>
+            <distalLandmark>landmark2</distalLandmark>
+        </segment>
+        <section name="CALF_CIRC_L1">
+            <segmentsupport name="segment_1">
+                <position>0.69999999999999996</position>
+            </segmentsupport>
+            <skinRegion>Skin_left_arm </skinRegion>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
+            <orient>20</orient>
+            <rotaxis>90</rotaxis>
+        </section>
+        <section name="CALF_CIRC_L2">
+            <segmentsupport name="segment_1">
+                <position>0.52000000000000002</position>
+            </segmentsupport>
+            <skinRegion>Skin_left_arm </skinRegion>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </section>
         <dimension name="CALF_CIRC_UP"  type="circ">
             <referencesection name="CALF_CIRC_L1"/>
             <sectiondimension name="CALF_CIRC_L1">1.0</sectiondimension> 
@@ -26,31 +48,7 @@
         <dimension name="CALF_CIRC_DOWN"  type="width">
             <referencesection name="CALF_CIRC_L2"/>
             <sectiondimension name="CALF_CIRC_L2">0.4</sectiondimension> 
-        </dimension> 
-        <section name="CALF_CIRC_L1">
-            <segment>
-                <proximalLandmark>landmark1 </proximalLandmark>
-                <distalLandmark>landmark2 </distalLandmark>
-                <position>0.47999999999999998</position>
-            </segment>
-            <frame name="global"/>
-            <skinRegion>Skin_left_arm </skinRegion>
-            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
-            <orient>20</orient>
-            <rotaxis>90</rotaxis>
-        </section>
-        <section name="CALF_CIRC_L2">
-            <segment>
-                <proximalLandmark>landmark1 </proximalLandmark>
-                <distalLandmark>landmark2 </distalLandmark>
-                <position>0.52000000000000002</position>
-            </segment>
-            <frame name="global"/>
-            <skinRegion>Skin_left_arm </skinRegion>
-            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
-            <orient>0</orient>
-            <rotaxis>0</rotaxis>
-        </section>
+        </dimension>
     </BodySectionDimension>
 	<moduleParameter>
 		<parameterValue module="PhysPosi" parameter="boneCollision">true</parameterValue>
