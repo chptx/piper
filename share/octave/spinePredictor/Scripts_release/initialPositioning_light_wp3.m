@@ -1,14 +1,11 @@
-function [systemTarget,splineRef1, splineParameters]=initialPositioning_light_wp3(systemPath)
-
+function [systemTarget,splineRef1, splineParameters, systemTSacr, systemTC0]=initialPositioning_light_wp3(systemPath)
 
 
 %% Path to the main files
 currentdir = pwd;
 if ~exist('systemPath','var')
-    systemPath = [currentdir '/../Datas/CS.dat']; % Default spine coordinate system path.
+    systemPath = [currentdir '\..\Datas\CS.dat']; % Default spine coordinate system path.
 end
-
-
 
 %% Reference spline parameters
 N = 1000; % Number of points in each spline (thoraco-lumbar and cervical).
@@ -22,11 +19,9 @@ htl = 4.46E+02;
 hc = 97.59;
 thetac = 15;
 
-
 %% Creation of the bodyspine and the coordinate system associated
-systemVert = csfile2system(systemPath);
+[systemVert, systemVSacr, systemVC0] = csfile2system(systemPath);
 l = lengthcurve(systemOrig(systemVert)); % Length of the spine.
-
 
 %% Reference spline creation
 fprintf('Creating the reference spline...\n');
@@ -57,21 +52,29 @@ while abs(ltarget-l)/l > 0.0001 % 0.01% error tolerated on the spline's length.
             cond1 = 0;
         end
         dh = dh+delta;
-
+        
     end
 end
 splineRef = [Qtl;Qc(2:end,:)];
 fprintf('Done.\n');
-
 
 %% Creation of the transformed spine's CS
 [systemTarget,] = spline2vert(systemOrig(systemVert),splineRef,0,0);
 R = rotMatrix(systemTarget{1},systemVert{1});
 systemTarget = rotSystem(systemTarget,R);
 systemTarget = transSystem(systemTarget,systemVert{1}(1,:));
-
 splineRef1 = translation((R*splineRef')',systemVert{1}(1,:));
-
 splineParameters = {sL5, tL5, sC7, tC7, sC1, tC1, htl, hc, thetac, R};
+
+%% Specific case of C0 and Sacrum/Hip bones
+if  isempty(systemVC0{1}) == false
+    RC1_ini2trgt = rotMatrix(systemVert{end},systemTarget{end});
+    vectC12C0_ini = systemVC0{1}(1,:) - systemVert{end}(1,:);
+    systemTC0 = rotSystem(systemVC0,RC1_ini2trgt);
+    systemTC0{1}(1,:) = systemTarget{end}(1,:) + (RC1_ini2trgt*vectC12C0_ini')' ;
+else systemTC0 = systemVC0;
+end
+
+systemTSacr = systemVSacr;
 
 end

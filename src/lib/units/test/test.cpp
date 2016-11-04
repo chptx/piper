@@ -10,7 +10,8 @@ TEST(units_test, convertLength) {
 }
 
 TEST(units_test, convertWeight) {
-    EXPECT_DOUBLE_EQ(1500., units::convert(1.5, units::Mass::kg, units::Mass::mg));
+    EXPECT_DOUBLE_EQ(1500., units::convert(1.5, units::Mass::kg, units::Mass::g));
+    EXPECT_DOUBLE_EQ(1500000., units::convert(1.5, units::Mass::kg, units::Mass::mg));
     EXPECT_DOUBLE_EQ(1.5, units::convert(15., units::Mass::cg, units::Mass::dg));
 }
 
@@ -48,5 +49,5 @@ TEST(units_test, MassUnit) {
     EXPECT_EQ(units::Mass::kg, test);
     double testvalue = 7;
     units::convert(test, units::Mass::mg, testvalue);
-    EXPECT_EQ(7000, testvalue);
+    EXPECT_EQ(7000000, testvalue);
 }

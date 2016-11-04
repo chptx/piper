@@ -121,10 +121,6 @@ ModuleLayout {
             Layout.fillWidth: true
             action: controlToolWindow.sofaSceneAnimateAction
         }
-        Button {
-            Layout.fillWidth: true
-            action: startDeformation
-        }
 
         GroupBox {
             title: "Mouse manipulator"
@@ -135,15 +131,18 @@ ModuleLayout {
                 }
                 MouseInteractorToolButton {
                     action: fixedBoneToolWindow.interactor
+                    defaultInteractor: cameraInteractor
                 }
                 MouseInteractorToolButton {
                     action: landmarkToolWindow.interactor
+                    defaultInteractor: cameraInteractor
                 }
 //                MouseInteractorToolButton {
 //                    action: frameToolWindow.interactor
 //                }
                 MouseInteractorToolButton {
                     action: spineToolWindow.interactor
+                    defaultInteractor: cameraInteractor
                 }
             }
         }
@@ -202,6 +201,10 @@ ModuleLayout {
         Item {
             Layout.fillHeight: true
         }
+        Button {
+            Layout.fillWidth: true
+            action: startDeformation
+        }
     }
 
     ControlToolWindow {
@@ -227,6 +230,7 @@ ModuleLayout {
     }
     PredictorToolWindow {
         id:predictorToolWindow
+        frameToolWindow: frameToolWindow
     }
     TargetToolWindow {
         id: targetToolWindow

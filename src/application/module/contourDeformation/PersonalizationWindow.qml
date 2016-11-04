@@ -491,7 +491,7 @@ ModuleToolWindow
                             tooltip: "Start"
                             onClicked: {
                                     viewMod.checked = true;
-                                    myContourDeformation.ui_personalize(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
+                                    myContourDeformation.personalizeBusyIndicator(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
                                                           a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
                                                           a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
 
@@ -539,54 +539,54 @@ ModuleToolWindow
                 }
             }
 
-                GroupBox{
-                    id: gebod
-                    ColumnLayout{
-                        Layout.alignment: Qt.AlignTop
-                        RowLayout{
-                            Label{text:"Thigh Circumference"}
-                            SpinBox {
-                                id: thighCircum;
-                                decimals: 2
-                                minimumValue: 0.50
-                                maximumValue: 2.00
-                                stepSize: 0.10
-                                value: 1.00
-                                onValueChanged: {
-                               myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
-                                       }
-                                   }
-                               }
-                            RowLayout{
-                                Label{text:"Calf Circumference"}
-                                SpinBox {
-                                    id: calfCircum;
-                                    decimals: 2
-                                    minimumValue: 0.50
-                                    maximumValue: 2.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                   myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
-                                           }
-                                       }
-                                   }
-                            RowLayout{
-                                Label{text:"Forearm Circumference"}
-                                SpinBox {
-                                    id: forearmCircum;
-                                    decimals: 2
-                                    minimumValue: 0.50
-                                    maximumValue: 2.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                   myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
-                                           }
-                                       }
+            GroupBox{
+                id: gebod
+                ColumnLayout{
+                    Layout.alignment: Qt.AlignTop
+                    RowLayout{
+                        Label{text:"Thigh Circumference"}
+                        SpinBox {
+                            id: thighCircum;
+                            decimals: 2
+                            minimumValue: 0.50
+                            maximumValue: 2.00
+                            stepSize: 0.10
+                            value: 1.00
+                            onValueChanged: {
+                                myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
                             }
+                        }
+                    }
+                    RowLayout{
+                        Label{text:"Calf Circumference"}
+                        SpinBox {
+                            id: calfCircum;
+                            decimals: 2
+                            minimumValue: 0.50
+                            maximumValue: 2.00
+                            stepSize: 0.10
+                            value: 1.00
+                            onValueChanged: {
+                            myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
+                                    }
+                                }
+                            }
+                    RowLayout{
+                        Label{text:"Forearm Circumference"}
+                        SpinBox {
+                            id: forearmCircum;
+                            decimals: 2
+                            minimumValue: 0.50
+                            maximumValue: 2.00
+                            stepSize: 0.10
+                            value: 1.00
+                            onValueChanged: {
+                                myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
+                            }
+                        }
                     }
                 }
+            }
         }
-        }
+    }
 }

@@ -3,5 +3,5 @@
 The PIPER application offer versatile workflows by sequencing different modules. The following pages explore different workflows to guide the user.
 
 - \subpage workflowPositioningSpinePrediction
-
+- \subpage workflowAnthropoPersonalizationRegression
 */

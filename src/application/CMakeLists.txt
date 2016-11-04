@@ -217,10 +217,6 @@ if(WIN32)
 	INSTALL(DIRECTORY "${XMLLINT_DIR}/" DESTINATION bin COMPONENT Runtime)
 endif(WIN32)
 
-#installing tetgen
-if(WIN32)
-	INSTALL(DIRECTORY "${TETGEN_DIR}/" DESTINATION bin COMPONENT Runtime)
-endif(WIN32)
 
 #copying DTD and SOFA SCENES + DLLS to VS directory to ease debugging
 if(MSVC_IDE)
@@ -290,7 +286,7 @@ if(WIN32)
         SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
         CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
     else()
-        SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
+        SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;
         SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
         SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
         SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 

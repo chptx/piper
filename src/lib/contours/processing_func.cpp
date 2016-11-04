@@ -1229,14 +1229,11 @@ namespace piper {
 
 
 		std::vector<double> ProcessingFunc::getAbcdOfContourPlane(Contour cont){
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			std::vector<double> abcd;
 			vector<NodePtr> plane_temp;
 			cont.get_points_for_plane();
 			plane_temp = cont.plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			abcd = generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			return abcd;
 		}
 
@@ -1295,7 +1292,6 @@ namespace piper {
 			double q[3];
 
 			result = SolveP3(q, x11, x22, x33);
-			std::cout << "q0" << q[0] << "   q1" << q[1] << "   q2"  << q[2] << endl;
 /*			if (result == 1 && q[0] <= 1 && q[0] >= 0){
 				std::cout << q[0] << "q0 " << std::endl;
 				return q[0];
@@ -1329,7 +1325,7 @@ namespace piper {
 		*/
 
 			if (result == 1){
-					std::cout << q[0] << "q0 " << std::endl;
+					std::cout << std::endl;
 			}
 			else if (result == 3){
 				if (q[0] <= 1 && q[0] >= 0){
@@ -1629,6 +1625,7 @@ namespace piper {
 			return result;
 		}
 	
+
 
 
 

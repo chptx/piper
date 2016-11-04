@@ -105,8 +105,8 @@ if(WIN32)
 	endif(MSVC_IDE)
 	get_filename_component(XMLLINT_DIR_DEFAULT "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
 	SET(XMLLINT_DIR "${XMLLINT_DIR_DEFAULT}" CACHE PATH "path to xmllint binary")
-    get_filename_component(TETGEN_DIR_DEFAULT "${CMAKE_SOURCE_DIR}/../extsoft/tetgen" ABSOLUTE)
-    SET(TETGEN_DIR "${TETGEN_DIR_DEFAULT}" CACHE PATH "path to tetgen binary")
+#    get_filename_component(TETGEN_DIR_DEFAULT "${CMAKE_SOURCE_DIR}/../extsoft/tetgen" ABSOLUTE)
+#    SET(TETGEN_DIR "${TETGEN_DIR_DEFAULT}" CACHE PATH "path to tetgen binary")
 endif(WIN32)
 
 # redistributed external libs
@@ -230,11 +230,11 @@ if(DOXYGEN_FOUND)
 
 # upload targets (usefull en jenkins slaves)
     add_custom_target(doc-upload-gforge
-        COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc_api/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
+        COMMAND rsync -rl --delete ${PIPER_BUILD_SHARE_DIR}/doc_api/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
         COMMENT "copy html doc to gforge web server"
     )
     add_custom_target(user-guide-upload-gforge
-        COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
+        COMMAND rsync -rl --delete ${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
         COMMENT "copy pdf user manual to gforge web server"
     )
 else()

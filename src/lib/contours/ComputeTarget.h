@@ -10,6 +10,9 @@
 #else
 #	define CONTOURS_EXPORT
 #endif
+
+#include <Eigen/Dense>
+#include <Eigen/Geometry>
 #include "hbm/HumanBodyModel.h"
 #include "hbm/target.h"
 #include "ContoursHbmInterface.h"
@@ -54,6 +57,10 @@ namespace piper {
 
 			double computeJointAngle(hbm::Metadata& c_meta, hbm::FEModel& c_fem, std::vector<std::string> landmarkvec, std::string landmark_parent, std::string landmark_child);
 
+private :
+
+           Eigen::Quaterniond QuaternionRot(Eigen::Vector3d x1, Eigen::Vector3d y1, Eigen::Vector3d z1,
+                                      Eigen::Vector3d x2, Eigen::Vector3d y2, Eigen::Vector3d z2);
 
 		};
 

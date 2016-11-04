@@ -111,26 +111,36 @@ namespace piper {
     }
 
  
-    void ContourGen::ComputeSkeleton()
+    bool ContourGen::ComputeSkeleton()
 	{
+        bool status = true;
 
-        //Parse the control
+        //Parse the control line xml
         if(m_meta.ctrl_line.root == nullptr)
         {
-			std::cout << "parsing starts" << std::endl;
-            bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
+            pInfo() << INFO << "ContourCL Parsing starts";
+            //TODO: remove this when file menu is implemented.
+            status = parsecontcl.readContourCLxml(m_fem, m_meta);
             pInfo() << INFO << "Parsing status "  << status;
         }
-
-        //parser.parseHbmSkeleton(m_fem, m_meta);
         
-        //Populate the VTK DS from the intitalized hierarchy
-		std::cout << "populate vtk constructs" << std::endl;
+        if(status == true)
+        {
+            //Populate the VTK DS from the intitalized hierarchy
+            pDebug() << "Populate VTK constructs for contourCL";
 
-        PopulateVTKConstructs(m_fem,m_meta);
-        
-        //Refresh the display
-        Context::instance().display().Refresh();
+            PopulateVTKConstructs(m_fem,m_meta);
+
+            //Refresh the display
+            Context::instance().display().Refresh();
+        }
+        else
+        {
+             pCritical() << " Parsing Error or File not present";
+        }
+
+        return status;
+
 	}
 
 
@@ -1376,6 +1386,7 @@ std::cout << __LINE__ << std::endl;
 
 		current_br->brcont.push_back(contour);
 
+#ifdef DEBUGGING
 		if (current_br->name == "footl"){
 			std::ofstream finally("finally.txt");
 			for (int k = 0; k < current_br->brcont.size(); k++){
@@ -1384,7 +1395,7 @@ std::cout << __LINE__ << std::endl;
 				}
 			}
 		}
-
+#endif
 	
 	}
 
@@ -1406,6 +1417,8 @@ std::cout << __LINE__ << std::endl;
             contour->contour_points.push_back(node);
         }
         current_br->childrenjts.at(index)->jointcont.push_back(contour);
+
+#ifdef DEBUGGING
 		if (current_br->childrenjts.at(index)->name == "kneel"){
 			std::ofstream finallyj("finallyj.k");
 			std::ofstream f2("f2.txt");
@@ -1420,6 +1433,7 @@ std::cout << __LINE__ << std::endl;
 			}
 			finallyj << std::endl << "*END";
 		}
+#endif
 
     }
 

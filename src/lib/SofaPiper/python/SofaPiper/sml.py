@@ -49,10 +49,6 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")
-                    rigidInfo = piper.sofa.generateRigid(hbmModel, entity.name(), SofaPython.units.density_from_SI(1000.))
-                    solid.mass = rigidInfo[0]
-                    solid.com = rigidInfo[1:4]
-                    solid.inertia = rigidInfo[11:18]
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Articular_capsule"):
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
@@ -88,7 +84,6 @@ class Model(SofaPython.sml.Model):
 
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():
-            print "Joint: ", entityJoint.name()
             joint = SofaPython.sml.Model.JointGeneric()
             joint.id = entityJoint.name()
             joint.name = entityJoint.name()
@@ -122,7 +117,6 @@ class Model(SofaPython.sml.Model):
 
         # create contacts from piper entities contact
         for entityContact in hbmModel.metadata().contacts().values():
-            print "Contact: ", entityContact.name(), entityContact.typeStr()
             if not ( piper.anatomyDB.getReferenceName(entityContact.entity1()) in self.solids and piper.anatomyDB.getReferenceName(entityContact.entity2()) in self.solids ):
                 piper.app.logWarning("missing entity in contact " + entityContact.name() + " - ignored")
                 continue
@@ -146,7 +140,11 @@ class Model(SofaPython.sml.Model):
                 contact.surfaces[0].group = groupName
                 # create a group in the entity mesh to represent the contact surface
                 meshGroup = SofaPython.sml.Model.Mesh.Group()
-                meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity1(), entityContact.group1())
+                try:
+                    meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity1(), entityContact.group1())
+                except BaseException, e:
+                    piper.app.logWarning(str(e)+" - ignored contact "+entityContact.name())
+                    continue
                 contact.surfaces[0].mesh.group[groupName] = meshGroup
             # contact with entity2
             contact.surfaces[1] = SofaPython.sml.Model.Surface()
@@ -157,55 +155,55 @@ class Model(SofaPython.sml.Model):
                 contact.surfaces[1].group = groupName
                 # create a group in the entity mesh to represent the contact surface
                 meshGroup = SofaPython.sml.Model.Mesh.Group()
-                meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity2(), entityContact.group2())
+                try:
+                    meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity2(), entityContact.group2())
+                except BaseException, e:
+                    piper.app.logWarning(str(e)+" - ignored contact "+entityContact.name())
+                    continue
                 contact.surfaces[1].mesh.group[groupName] = meshGroup
 
             self.surfaceLinks[contact.id]=contact
 
+    def addBoneCollision(self):
         # create collision between bones for bones anatomically involved in the same joint
-        if piper.sofa.project().moduleParameter().getBool("PhysPosi","boneCollision"):
-            boneCollisions = list()
-            for joint in piper.anatomyDB.getJointList():
-                bones = piper.anatomyDB.getSubPartOfList(joint, "Bone")
-                if len(bones) != 2:
-                    continue
-                # look for bones in the current model, also look for partOf
-                boneSolid0=None
-                if bones[0] in self.solids:
-                    boneSolid0 = self.solids[bones[0]]
-                else:
-                    for bone in piper.anatomyDB.getPartOfList(bones[0], "Bone"):
-                        if bone in self.solids:
-                            boneSolid0 = self.solids[bone]
-                boneSolid1=None
-                if bones[1] in self.solids:
-                    boneSolid1 = self.solids[bones[1]]
-                else:
-                    for bone in piper.anatomyDB.getPartOfList(bones[1], "Bone"):
-                        if bone in self.solids:
-                            boneSolid1 = self.solids[bone]
+        boneCollisions = list()
+        for joint in piper.anatomyDB.getJointList():
+            bones = piper.anatomyDB.getSubPartOfList(joint, "Bone")
+            if len(bones) != 2:
+                continue
+            # look for bones in the current model, also look for partOf
+            boneSolid0=None
+            if bones[0] in self.solids:
+                boneSolid0 = self.solids[bones[0]]
+            else:
+                for bone in piper.anatomyDB.getPartOfList(bones[0], "Bone"):
+                    if bone in self.solids:
+                        boneSolid0 = self.solids[bone]
+            boneSolid1=None
+            if bones[1] in self.solids:
+                boneSolid1 = self.solids[bones[1]]
+            else:
+                for bone in piper.anatomyDB.getPartOfList(bones[1], "Bone"):
+                    if bone in self.solids:
+                        boneSolid1 = self.solids[bone]
 
-                if not boneSolid0 is None and not boneSolid1 is None and not boneSolid0 is boneSolid1:
-                    contact = SofaPython.sml.Model.SurfaceLink()
-                    contact.id = "collision__{0}__{1}".format(bones[0], bones[1])
-                    contact.name = contact.id
-                    contact.tags.add("collision")
-                    # contact with bone[0]
-                    contact.surfaces[0] = SofaPython.sml.Model.Surface()
-                    contact.surfaces[0].solid = boneSolid0
-                    contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
-                    # contact with bone[1]
-                    contact.surfaces[1] = SofaPython.sml.Model.Surface()
-                    contact.surfaces[1].solid = boneSolid1
-                    contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
-                    self.surfaceLinks[contact.id]=contact
-                    boneCollisions.append("{0}/{1} ({2})".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name, joint))
-            if len(boneCollisions):
-                piper.app.logInfo("{0} bone collisions".format(len(boneCollisions)))
-                piper.app.logDebug(', '.join(boneCollisions))
-            else :
-                piper.app.logInfo("No bone collision")
-
-#        if not "skin" in self.solidsByTag:
-#            piper.app.logWarning("The model does not have a skin")
-
+            if not boneSolid0 is None and not boneSolid1 is None and not boneSolid0 is boneSolid1:
+                contact = SofaPython.sml.Model.SurfaceLink()
+                contact.id = "collision__{0}__{1}".format(bones[0], bones[1])
+                contact.name = contact.id
+                contact.tags.add("collision")
+                # contact with bone[0]
+                contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                contact.surfaces[0].solid = boneSolid0
+                contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
+                # contact with bone[1]
+                contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                contact.surfaces[1].solid = boneSolid1
+                contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
+                self.surfaceLinks[contact.id]=contact
+                boneCollisions.append("{0}/{1} ({2})".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name, joint))
+        if len(boneCollisions):
+            piper.app.logInfo("{0} bone collisions".format(len(boneCollisions)))
+            piper.app.logDebug(', '.join(boneCollisions))
+        else :
+            piper.app.logInfo("No bone collision")

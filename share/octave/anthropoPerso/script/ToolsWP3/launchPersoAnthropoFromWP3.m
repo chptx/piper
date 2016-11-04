@@ -1,10 +1,10 @@
-function launchPersoAnthropoFromWP3(inputFile,CodeDir)
+%function launchPersoAnthropoFromWP3(inputFile,CodeDir)
 %
 % % Please uncomment the lines below and comment the first line of this
 % %       file if the script is called from the PIPER application
-% arg_list = argv();
-% inputFile=arg_list{1};
-% CodeDir=arg_list{2};
+ arg_list = argv();
+ inputFile=arg_list{1};
+ CodeDir=arg_list{2};
 %
 %
 if nargin>=2
@@ -64,9 +64,20 @@ if isfield(Input,'Predictor')
     if ~isfield(Input,'MeasurementOfInterest')
         error('Unspecified measurements of interest for the regression')
     end
+    % check that predictors are not also present as MeasurementOfInterest
+    for j=1:length(Input.Predictor)
+        predictor=Input.Predictor{j};
+        Input.MeasurementOfInterest=...
+              Input.MeasurementOfInterest(...
+                      ~strcmp(Input.MeasurementOfInterest,predictor));
+    end    
+    %
     % predictors - Measurements of interest
     requestX=Input.Predictor;
     requestY=Input.MeasurementOfInterest;
+    %
+    
+    
     %
     if ~isfield(Input,'Population')
         error('Unspecified population for generating the regression')

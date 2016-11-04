@@ -10,7 +10,9 @@ import Anatomy.sml.rigidAffine
 import Anatomy.Constraint
 import Flexible.API
 import Compliant.StructuralAPI
+import Compliant.sml
 import ContactMapping.StructuralAPI
+import ContactMapping.sml
 
 import piper.app
 import piper.hbm
@@ -19,6 +21,10 @@ import piper.sofa
 import sceneCommon
 
 Compliant.StructuralAPI.geometric_stiffness = 2
+Compliant.sml.printLog = False
+ContactMapping.sml.printLog = False
+Anatomy.sml.rigidAffine.printLog = False
+
 
 def createSceneAndController(rootNode):
     piper.app.logDebug("Loading simulation...")
@@ -35,17 +41,15 @@ def createSceneAndController(rootNode):
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
     param = sceneCommon.scene.param # shortcut
 
-    param.jointIsComplianceByTag["default"]=True
-    param.jointComplianceByTag["default"]=0
+    param.jointIsComplianceByTag["default"] = True
+    param.jointComplianceByTag["default"] = 1e-10
     param.jointIsComplianceByTag["soft"]=False
     param.jointComplianceByTag["soft"]=1e-4
 
     param.contactCompliance = 1e-4 # s^2/kg
     param.slidingContactRejectBoundary = True
-    param.collisionIsSymmetric=True
 
-
-    if True: # (sceneCommon.currentModule == "physPosiDeform"):
+    if True:
         param.loadShapeFunction = True
     else:
         param.loadShapeFunction = False
@@ -62,6 +66,8 @@ def createSceneAndController(rootNode):
 
     param.color["skin"]=[1.,0.75,0.75,0.7]
 
+    param.collisionCompliance = 1e-10
+    param.collisionIsSymmetric = True
     param.collisionOffset = 0 # m
     param.collisionNbClosestVertex = None # hack to fix crash on bone collision activate / desactivate
 
@@ -92,6 +98,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
     rootNode.createObject('LDLTResponse', name='response')
     rootNode.findData('gravity').value='0 0 0'
+    rootNode.dt = 0.1
 
     # display of sliding contacts via DistanceToMeshMultiMapping
     for slidingContact in sceneCommon.scene.slidingContacts.values():
@@ -102,7 +109,7 @@ def createSceneAndController(rootNode):
 #    if not sceneCommon.scene.nodes["dofAffine"] is None:
 #        sceneCommon.scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
 
-    if True: #sceneCommon.currentModule == "physPosiDeform":
+    if True:
         skinLabels = sceneCommon.scene.entitiesProp.getSolidLabelsByTag(sceneCommon.model, "skin")
         # all model nodes, to be exported
         sceneCommon.allNodes = sceneCommon.scene.nodes["dof"].createChild("allNodes")

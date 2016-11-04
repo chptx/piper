@@ -2,7 +2,7 @@
 #define PIPER_CONTOURDEFORMATION_H
 
 #include "common/Context.h"
-
+#include "common/helper.h"
 #include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
 #include "contours/ContoursHbmInterface.h"
@@ -24,19 +24,33 @@ namespace piper {
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
 				Q_INVOKABLE QString getSeletedContourCLElement();
-                Q_INVOKABLE void ui_skeletonDisplay(int visible);
+                Q_INVOKABLE bool ui_skeletonDisplay(int visible);
                 Q_INVOKABLE void ui_contourDisplay(int visible);
+				Q_INVOKABLE void generateContBusyIndicator(int visible);
+				Q_INVOKABLE void deformContoursBusyIndicator();
+				Q_INVOKABLE void reposBusyIndicator();
+				Q_INVOKABLE void personalizeBusyIndicator(double a1, double a2, double a3, double a4, double a5, double a6, double
+					a7, double a8, double a9, double a10, double a11, double a12, double
+					a13, double a14, double a15, double a16, double a17, double a18, double
 
-                void DisplaySkeleton();
+					b1, double b2, double b3, double b4, double b5, double b6, double
+					b7, double b8, double b9, double b10, double b11, double b12, double
+					b13, double b14, double b15, double b16, double b17);
+
+                bool DisplaySkeleton();
                 void HideSkeleton();
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
+                string tmpPath;
 
 			public slots:
-				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
+				void ui_openContour(const QUrl& modelFile) { 
+//					openContour(modelFile.toLocalFile().toStdString());
+					Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::openContour, this, modelFile.toLocalFile().toStdString()), false, false, false, false, false);
+				}
 				void ui_SaveContour(const QUrl& modelFile) { saveContour(modelFile.toLocalFile().toStdString()); }
 
 				void ui_deformContours();
@@ -47,6 +61,7 @@ namespace piper {
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
+
 
 				QVariantMap ui_getContourCLTree();
 
@@ -112,10 +127,12 @@ namespace piper {
 
 
 
+
 				void displayModel(int value);
 				void setOpacity(float value);
                 void setCLOpacity(float value);
                 void setScale(float value,QString CircumElement);
+                void ComputeJointAngleFromTarget();
 
 				void modelDisplay(int type);
 
