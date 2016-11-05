@@ -13,6 +13,8 @@
 #include "common/Context.h"
 
 
+#include <vtkLine.h>
+#include <vtkPoints.h>
 
 #include "common/message.h"
 #include "common/logging.h"
@@ -28,8 +30,17 @@ namespace piper {
             void ComputeJointAngleFromTarget();
 
         private:
-            double GetLineToPointDistance();
+            //Computes distance of a point from a joint axes
+            double GetAxesToPointDistance(double lineP0[3],double lineP1[3], NodePtr nodep);
+
+            //Gets farthest target from current provided axes
+            NodePtr GetFarthestTargetFromAxes(double lineP0[3],double lineP1[3], std::vector<NodePtr> targets);
+
+            //Get relevant targets for frames.
+            std::vector<NodePtr> ComputeFrameTargets(std::vector<std::pair<double*,double*>> axes,std::vector<NodePtr> imp_targets);
+
             void ComputeImportantTargets();
+
             void CreateFrameFromTargets();
 
         };

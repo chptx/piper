@@ -47,6 +47,60 @@ namespace piper {
 
         }
 
+
+
+
+    double TargetSynth::GetAxesToPointDistance(double lineP0[3],double lineP1[3], NodePtr nodep)
+    {
+        double p[3];
+        p[0] = nodep->getCoordX();
+        p[1] = nodep->getCoordY();
+        p[2] = nodep->getCoordZ();
+
+        double dist = vtkLine::DistanceToLine(p, lineP0, lineP1);
+        return dist;
+
+    }
+
+    NodePtr TargetSynth::GetFarthestTargetFromAxes(double lineP0[3],double lineP1[3], std::vector<NodePtr> targets)
+    {
+        double old_dist,new_dist;
+        old_dist = 0;
+        new_dist = 0;
+        NodePtr fTarget;
+
+        for(auto it = targets.begin(); it != targets.end(); it++)
+        {
+           new_dist = GetAxesToPointDistance(lineP0,lineP1,*it);
+           if(new_dist > old_dist)
+           {
+               fTarget = *it;
+               old_dist = new_dist;
+           }
+
+        }
+
+        return fTarget;
+
+    }
+
+     std::vector<NodePtr> TargetSynth::ComputeFrameTargets(vector<pair<double*,double*>> axes,vector<NodePtr> imp_targets)
+     {
+         vector<NodePtr> frameTargets;
+
+         for(auto it = axes.begin(); it != axes.end(); it++)
+         {
+            NodePtr ftarget = GetFarthestTargetFromAxes(it->first,it->second,imp_targets);
+            frameTargets.push_back(ftarget);
+
+         }
+
+
+        return frameTargets;
+     }
+
+
+
     }
 
 }
