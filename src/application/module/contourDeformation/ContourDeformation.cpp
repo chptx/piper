@@ -958,6 +958,11 @@ namespace piper {
 			refreshDisplay();
 		}
 
+        void ContourDeformation::ui_useLandmarkTargets()
+        {
+            TargetSynth tsynth;
+            tsynth.ComputeJointAngleFromTarget();
+        }
 			
 		QString ContourDeformation::ui_getBRDescription(QString name){
 			ContourCLbr* br = getBodyRegion(name.toStdString());

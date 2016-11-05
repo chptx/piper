@@ -69,6 +69,9 @@ ModuleToolWindow {
                                     {
                                         listView.enabled = true
                                         useTargets.enabled = true
+                                        if( useTargets.enabled)
+                                            myContourDeformation.ui_useLandmarkTargets();
+
                                         fullModelOpacity.value = 0.2
                                         typeBox.enabled = true
                                         myContourDeformation.ui_setReposAngle(0.0);
