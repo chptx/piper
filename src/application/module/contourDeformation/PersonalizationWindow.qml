@@ -22,12 +22,13 @@ ModuleToolWindow
 
             RowLayout{
             Layout.alignment: Qt.AlignTop
+            width: 100
 
             ColumnLayout{
             Layout.alignment: Qt.AlignTop
 
             Rectangle{
-                height:50
+                height:48
                 width: 100
                 color: "transparent"
 
