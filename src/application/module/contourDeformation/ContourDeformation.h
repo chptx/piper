@@ -29,7 +29,7 @@ namespace piper {
 				Q_INVOKABLE void generateContBusyIndicator(int visible);
 				Q_INVOKABLE void deformContoursBusyIndicator();
 				Q_INVOKABLE void reposBusyIndicator();
-				Q_INVOKABLE void personalizeBusyIndicator(double a1, double a2, double a3, double a4, double a5, double a6, double
+				Q_INVOKABLE void personalizeBusyIndicator(const QUrl& bodyData, double a1, double a2, double a3, double a4, double a5, double a6, double
 					a7, double a8, double a9, double a10, double a11, double a12, double
 					a13, double a14, double a15, double a16, double a17, double a18, double
 
@@ -118,7 +118,7 @@ namespace piper {
 				void ui_setReposMap(bool mapping);
 				void ui_setPersMap(bool mapping);
 
-				void ui_personalize(double a1, double a2, double a3, double a4, double a5, double a6, double
+				void ui_personalize(const QUrl& bodyData, double a1, double a2, double a3, double a4, double a5, double a6, double
 					a7, double a8, double a9, double a10, double a11, double a12, double
 					a13, double a14, double a15, double a16, double a17, double a18, double
 
@@ -153,7 +153,7 @@ namespace piper {
 				void refreshDisplay();
 				void deformContours();
 				void performDelaunnay();
-				void personalize(std::vector<double> vals);
+				void personalize(std::vector<double> vals, std::string bodyDataFile);
 				void applyState();
 
 				bool MODIFIED_STATE = false;

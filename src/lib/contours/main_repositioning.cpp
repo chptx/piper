@@ -19,7 +19,7 @@ namespace piper {
 
 
 
-		void MainRepositioning::Personalization(FEModel const& fem, HBM_contours* m_hbm_contours, contour_detail cont_detail, std::vector<double> gebod_value, hbm::Metadata& meta_ent){
+		void MainRepositioning::Personalization(FEModel const& fem, HBM_contours* m_hbm_contours, contour_detail cont_detail, std::vector<double> gebod_value, hbm::Metadata& meta_ent, std::string bodyDataFile){
 
 
 			const int MAXLEN = 512;
@@ -32,7 +32,7 @@ namespace piper {
 			std::map<int, piper::hbm::Contour*> contm = meta_ent.cont_det.contour_map;
 
 
-			ifstream body_data("BodyData.txt");
+			ifstream body_data(bodyDataFile.c_str());
 
 			while (!body_data.eof())
 			{

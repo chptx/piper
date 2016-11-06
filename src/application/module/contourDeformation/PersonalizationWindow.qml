@@ -8,16 +8,303 @@ import Piper 1.0
 
 ModuleToolWindow 
 {
-    title: "Repositioning"
+    title: "Personalization"
     
-    minimumHeight : 200
-    minimumWidth : 250
+    minimumHeight : 500
+    minimumWidth : 890
+
+    MessageDialog{
+        id: messageDialog
+        visible: false
+        title: ""
+        text: ""
+    }
 
             RowLayout{
             Layout.alignment: Qt.AlignTop
+
+            ColumnLayout{
+            Layout.alignment: Qt.AlignTop
+
+            Rectangle{
+                height:50
+                width: 100
+                color: "transparent"
+
+                GroupBox{
+//                    height: parent.height ; width: parent.width
+                    ColumnLayout{
+                        Button{
+                            text:"Load Personalization Contours"
+                            onClicked: {
+                                openContourDialog.open()
+                            }
+                        }
+                        FileDialog {
+                            id: openContourDialog
+                            title: qsTr("Open Contour File...")
+                            nameFilters: ["Contour files (*.txt *.xml)"]
+                            onAccepted: {
+                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                contextMetaManager.openContour(openContourDialog.fileUrl);
+                                // Hiding the white contours
+                                for(var i=1; i<35; i++)
+                                    contextMetaManager.contourBodyRegionDisplay(0,i - 1)
+                                //messageDialog.text = "Contours data file Loaded."
+                                //messageDialog.visible= true
+                                // setting pre-processing true
+                                myContourDeformation.ui_setPersMap(true)
+                            }
+                        }
+
+                        Button{
+                            text:"Load body dimensions"
+                            onClicked:{
+                                openBodyDataDialog.open()
+                            }
+                        }
+                        FileDialog {
+                            id: openBodyDataDialog
+                            title: qsTr("Open Contour File...")
+                            nameFilters: ["Contour files (*.txt *.xml)"]
+                            onAccepted: {
+
+                                messageDialog.text = "Body data file Loaded."
+                                messageDialog.visible= true
+
+                            }
+                        }
+                    }
+                }
+
+
+            }
+
+            Rectangle{
+                visible:false
+                height:50
+                width: 100
+                color:"transparent"
+                GroupBox{
+                    width:parent.width
+                    title: "Open Contour File"
+                    height:parent.height;
+                    RowLayout {
+                        id: buttonsColumn
+                        width:childrenRect.width
+                        anchors.centerIn: parent
+                        Action {
+                            id: openContourAction
+                            text: qsTr("Open Contour file")
+                            tooltip: qsTr("Open contour file")
+                            iconSource: "qrc:///icon/document-open.png"
+                            onTriggered: openContourDialog.open()
+                        }
+                        ToolButton { action: openContourAction }
+
+                        Action {
+                            id: saveConotourAction
+                            text: qsTr("Save Contour as")
+                            iconSource: "qrc:///icon/document-save.png"
+                            onTriggered: saveAsDialog.open()
+                        }
+                        ToolButton { action: saveConotourAction }
+                        FileDialog {
+                            id: saveAsDialog
+                            title: qsTr("Save contour as...")
+                            selectExisting: false
+                            nameFilters: ["Contour files (*.xml)"]
+                            onAccepted: {
+                                myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)
+                            }
+                        }
+                    }
+
+                }
+            }
+
+
+
+                GroupBox{
+                width:gebod.width
+                title:"Options"
+                    ColumnLayout{
+                        ExclusiveGroup { id: persVals }
+                        RadioButton {id: five; text: "5th Percentile"; exclusiveGroup: persVals ;property int a: 0;
+                            onClicked:{
+                                a1.text = "691.2";	a2.text = "1.671";	a3.text = "1.361";	a4.text = "1.212";	a5.text = "0.9929";	a6.text = "0.8907";
+                                a7.text = "0.196";	a8.text = "0.1548";	a9.text = "0.223";	a10.text = "0.3768";	a11.text = "0.3953";	a12.text = "0.239";
+                                a13.text = "0.3188";	a14.text = "0.2178";	a15.text = "0.2983";	a16.text = "0.2326";	a17.text = "0.3398";	a18.text = "0.3095";
+
+                                b1.text = "0.467";	b2.text = "0.309";	b3.text = "0.3016";	b4.text = "0.2746";	b5.text = "0.1706";	b6.text = "0.5213";
+                                b7.text = "0.5718";	b8.text = "0.4726";	b9.text = "0.3725";	b10.text = "0.3629";	b11.text = "0.2174";	b12.text = "0.1283";
+                                b13.text = "0.0942";	b14.text = "0.2569";	b15.text = "0.0861";	b16.text = "0.1822";	b17.text = "0.0269";
+                            }
+                        }
+                        RadioButton {id: fifty; text: "50th Percentile"; exclusiveGroup: persVals;property int a: 1;
+                            onClicked:{
+                                a1.text = "772.1";	a2.text = "1.773";	a3.text = "1.452";	a4.text = "1.298";	a5.text = "1.065";	a6.text = "0.9319";
+                                a7.text = "0.1987";	a8.text = "0.156";	a9.text = "0.2277";	a10.text = "0.3835";	a11.text = "0.4073";	a12.text = "0.2452";
+                                a13.text = "0.3278";	a14.text = "0.2231";	a15.text = "0.3096";	a16.text = "0.2397";	a17.text = "0.3526";	a18.text = "0.3297";
+
+                                b1.text = "0.494";	b2.text = "0.3151";	b3.text = "0.3125";	b4.text = "0.2815";	b5.text = "0.1759";	b6.text = "0.5576";
+                                b7.text = "0.5882";	b8.text = "0.488";	b9.text = "0.3869";	b10.text = "0.3719";	b11.text = "0.2241";	b12.text = "0.1372";
+                                b13.text = "0.0977";	b14.text = "0.2703";	b15.text = "0.0889";	b16.text = "0.191";	b17.text = "0.0276";
+                            }
+                        }
+                        RadioButton {id: seventyfive; text: "75th Percentile"; exclusiveGroup: persVals;property int a: 2;
+                            onClicked:{
+                                a1.text = "805.2";	a2.text = "1.815";	a3.text = "1.489";	a4.text = "1.333";	a5.text = "1.094";	a6.text = "0.9488";
+                                a7.text = "0.1998";	a8.text = "0.1565";	a9.text = "0.2297";	a10.text = "0.3862";	a11.text = "0.4122";	a12.text = "0.2478";
+                                a13.text = "0.3315";	a14.text = "0.2252";	a15.text = "0.3142";	a16.text = "0.2426";	a17.text = "0.3579";	a18.text = "0.338";
+
+                                b1.text = "0.505";	b2.text = "0.3176";	b3.text = "0.3169";	b4.text = "0.2844";	b5.text = "0.178";	b6.text = "0.5725";
+                                b7.text = "0.595";	b8.text = "0.4943";	b9.text = "0.3927";	b10.text = "0.3756";	b11.text = "0.2269";	b12.text = "0.1408";
+                                b13.text = "0.0991";	b14.text = "0.2758";	b15.text = "0.0901";	b16.text = "0.1946";	b17.text = "0.0279";
+                            }
+                        }
+                        RadioButton {id: nintyfive; text: "95th Percentile"; exclusiveGroup: persVals;property int a: 3;
+                            onClicked:{
+                                a1.text = "853";	a2.text = "1.875";	a3.text = "1.543";	a4.text = "1.384";	a5.text = "1.137";	a6.text = "0.9731";
+                                a7.text = "0.2014";	a8.text = "0.1572";	a9.text = "0.2325";	a10.text = "0.3901";	a11.text = "0.4193";	a12.text = "0.2515";
+                                a13.text = "0.33669";	a14.text = "0.2283";	a15.text = "0.3208";	a16.text = "0.2468";	a17.text = "0.3655";	a18.text = "0.3499";
+
+                                b1.text = "0.521";	b2.text = "0.3212";	b3.text = "0.3233";	b4.text = "0.2884";	b5.text = "0.1811";	b6.text = "0.5939";
+                                b7.text = "0.6047";	b8.text = "0.5034";	b9.text = "0.4012";	b10.text = "0.3809";	b11.text = "0.2308";	b12.text = "0.1461";
+                                b13.text = "0.1012";	b14.text = "0.2836";	b15.text = "0.0917";	b16.text = "0.1998";	b17.text = "0.0283";
+                            }
+                        }
+                        RadioButton {id: geBodVals; text: "BodyDim TargetGen"; exclusiveGroup: persVals;property int a: 4;
+                            property variant vals;
+                            onClicked:{
+                                vals = myContourDeformation.ui_setGebodVals();
+                                a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
+                                a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
+                                a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
+
+                                b1.text = vals.FOREARM_HAND_LENGTH;	b2.text = vals.BICEPS_CIRCUMFERENCE;	b3.text = vals.ELBOW_CIRCUMFERENCE;	b4.text = vals.FOREARM_CIRCUMFERENCE;	b5.text = vals.WRIST_CIRCUMFERENCE;	b6.text = vals.KNEE_HEIGHT_SEATED;
+                                b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
+                                b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
+                            }
+                        }
+                        CheckBox {id: persMap;  text: "Pre-processing"; checked: false; visible:false;
+                            onClicked:
+                            {
+                                myContourDeformation.ui_setPersMap(checked)
+                            }
+                        }
+                        Button {
+                            id: applyButton
+                            text: "Start"
+                            tooltip: "Start"
+                            onClicked: {
+                                    viewMod.checked = true;
+                                    myContourDeformation.personalizeBusyIndicator( openBodyDataDialog.fileUrl ,a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
+                                                          a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
+                                                          a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
+
+                                                          b1.text,	b2.text,	b3.text,	b4.text,	b5.text,	b6.text,
+                                                          b7.text,	b8.text,	b9.text,	b10.text,	b11.text,	b12.text,
+                                                          b13.text,	b14.text,	b15.text,	b16.text,	b17.text
+                                                          );
+                                    modelViews.enabled = true;
+                            }
+                        }
+                        GroupBox{
+                            id: modelViews
+                            visible: false
+                            enabled: false
+                            title:"Views"
+                            ColumnLayout{
+                                RowLayout {
+                                    ExclusiveGroup { id: radioView }
+                                    RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
+                                        onClicked:{
+                                            myContourDeformation.ui_setModifiedState(a);
+                                        }
+                                    }
+                                }
+                                RowLayout {
+                                    RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
+                                        onClicked:{
+                                            myContourDeformation.ui_setModifiedState(a);
+                                        }
+                                    }
+                                }
+                                RowLayout{
+                                    Button {
+                                        id: persApply
+                                        text: "Apply"
+                                        tooltip: "Apply"
+                                        onClicked: {
+                                            myContourDeformation.ui_applyState();
+                                            viewOrg.checked = true;
+                                            modelViews.enabled = false;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                }
+            }
+
+                GroupBox{
+                    visible: false
+                    id: gebod
+                    ColumnLayout{
+                        Layout.alignment: Qt.AlignTop
+                        RowLayout{
+                            Label{text:"Thigh Circumference"}
+                            SpinBox {
+                                id: thighCircum;
+                                decimals: 2
+                                minimumValue: 0.50
+                                maximumValue: 2.00
+                                stepSize: 0.10
+                                value: 1.00
+                                onValueChanged: {
+                               myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
+                                       }
+                                   }
+                               }
+                            RowLayout{
+                                Label{text:"Calf Circumference"}
+                                SpinBox {
+                                    id: calfCircum;
+                                    decimals: 2
+                                    minimumValue: 0.50
+                                    maximumValue: 2.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                   myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
+                                           }
+                                       }
+                                   }
+                            RowLayout{
+                                Label{text:"Forearm Circumference"}
+                                SpinBox {
+                                    id: forearmCircum;
+                                    decimals: 2
+                                    minimumValue: 0.50
+                                    maximumValue: 2.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                   myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
+                                           }
+                                       }
+                            }
+                    }
+                }
+        }
+
+
+
             GroupBox{
                 title:"Clipping"
                 RowLayout{
+
             ColumnLayout {
                           id: entitiesButtonsColumn
                           enabled:true
@@ -416,177 +703,6 @@ ModuleToolWindow
                       }
             }
             }
-            ColumnLayout{
-            Layout.alignment: Qt.AlignTop
-                GroupBox{
-                title:"Options"
-                    ColumnLayout{
-                        ExclusiveGroup { id: persVals }
-                        RadioButton {id: five; text: "5th Percentile"; exclusiveGroup: persVals ;property int a: 0;
-                            onClicked:{
-                                a1.text = "691.2";	a2.text = "1.671";	a3.text = "1.361";	a4.text = "1.212";	a5.text = "0.9929";	a6.text = "0.8907";
-                                a7.text = "0.196";	a8.text = "0.1548";	a9.text = "0.223";	a10.text = "0.3768";	a11.text = "0.3953";	a12.text = "0.239";
-                                a13.text = "0.3188";	a14.text = "0.2178";	a15.text = "0.2983";	a16.text = "0.2326";	a17.text = "0.3398";	a18.text = "0.3095";
 
-                                b1.text = "0.467";	b2.text = "0.309";	b3.text = "0.3016";	b4.text = "0.2746";	b5.text = "0.1706";	b6.text = "0.5213";
-                                b7.text = "0.5718";	b8.text = "0.4726";	b9.text = "0.3725";	b10.text = "0.3629";	b11.text = "0.2174";	b12.text = "0.1283";
-                                b13.text = "0.0942";	b14.text = "0.2569";	b15.text = "0.0861";	b16.text = "0.1822";	b17.text = "0.0269";
-                            }
-                        }
-                        RadioButton {id: fifty; text: "50th Percentile"; exclusiveGroup: persVals;property int a: 1;
-                            onClicked:{
-                                a1.text = "772.1";	a2.text = "1.773";	a3.text = "1.452";	a4.text = "1.298";	a5.text = "1.065";	a6.text = "0.9319";
-                                a7.text = "0.1987";	a8.text = "0.156";	a9.text = "0.2277";	a10.text = "0.3835";	a11.text = "0.4073";	a12.text = "0.2452";
-                                a13.text = "0.3278";	a14.text = "0.2231";	a15.text = "0.3096";	a16.text = "0.2397";	a17.text = "0.3526";	a18.text = "0.3297";
-
-                                b1.text = "0.494";	b2.text = "0.3151";	b3.text = "0.3125";	b4.text = "0.2815";	b5.text = "0.1759";	b6.text = "0.5576";
-                                b7.text = "0.5882";	b8.text = "0.488";	b9.text = "0.3869";	b10.text = "0.3719";	b11.text = "0.2241";	b12.text = "0.1372";
-                                b13.text = "0.0977";	b14.text = "0.2703";	b15.text = "0.0889";	b16.text = "0.191";	b17.text = "0.0276";
-                            }
-                        }
-                        RadioButton {id: seventyfive; text: "75th Percentile"; exclusiveGroup: persVals;property int a: 2;
-                            onClicked:{
-                                a1.text = "805.2";	a2.text = "1.815";	a3.text = "1.489";	a4.text = "1.333";	a5.text = "1.094";	a6.text = "0.9488";
-                                a7.text = "0.1998";	a8.text = "0.1565";	a9.text = "0.2297";	a10.text = "0.3862";	a11.text = "0.4122";	a12.text = "0.2478";
-                                a13.text = "0.3315";	a14.text = "0.2252";	a15.text = "0.3142";	a16.text = "0.2426";	a17.text = "0.3579";	a18.text = "0.338";
-
-                                b1.text = "0.505";	b2.text = "0.3176";	b3.text = "0.3169";	b4.text = "0.2844";	b5.text = "0.178";	b6.text = "0.5725";
-                                b7.text = "0.595";	b8.text = "0.4943";	b9.text = "0.3927";	b10.text = "0.3756";	b11.text = "0.2269";	b12.text = "0.1408";
-                                b13.text = "0.0991";	b14.text = "0.2758";	b15.text = "0.0901";	b16.text = "0.1946";	b17.text = "0.0279";
-                            }
-                        }
-                        RadioButton {id: nintyfive; text: "95th Percentile"; exclusiveGroup: persVals;property int a: 3;
-                            onClicked:{
-                                a1.text = "853";	a2.text = "1.875";	a3.text = "1.543";	a4.text = "1.384";	a5.text = "1.137";	a6.text = "0.9731";
-                                a7.text = "0.2014";	a8.text = "0.1572";	a9.text = "0.2325";	a10.text = "0.3901";	a11.text = "0.4193";	a12.text = "0.2515";
-                                a13.text = "0.33669";	a14.text = "0.2283";	a15.text = "0.3208";	a16.text = "0.2468";	a17.text = "0.3655";	a18.text = "0.3499";
-
-                                b1.text = "0.521";	b2.text = "0.3212";	b3.text = "0.3233";	b4.text = "0.2884";	b5.text = "0.1811";	b6.text = "0.5939";
-                                b7.text = "0.6047";	b8.text = "0.5034";	b9.text = "0.4012";	b10.text = "0.3809";	b11.text = "0.2308";	b12.text = "0.1461";
-                                b13.text = "0.1012";	b14.text = "0.2836";	b15.text = "0.0917";	b16.text = "0.1998";	b17.text = "0.0283";
-                            }
-                        }
-                        RadioButton {id: geBodVals; text: "BodyDim TargetGen"; exclusiveGroup: persVals;property int a: 4;
-                            property variant vals;
-                            onClicked:{
-                                vals = myContourDeformation.ui_setGebodVals();
-                                a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
-                                a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
-                                a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
-
-                                b1.text = vals.FOREARM_HAND_LENGTH;	b2.text = vals.BICEPS_CIRCUMFERENCE;	b3.text = vals.ELBOW_CIRCUMFERENCE;	b4.text = vals.FOREARM_CIRCUMFERENCE;	b5.text = vals.WRIST_CIRCUMFERENCE;	b6.text = vals.KNEE_HEIGHT_SEATED;
-                                b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
-                                b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
-                            }
-                        }
-                        CheckBox {id: persMap;  text: "Pre-processing"; checked: false;
-                            onClicked:
-                            {
-                                myContourDeformation.ui_setPersMap(checked)
-                            }
-                        }
-                        Button {
-                            id: applyButton
-                            text: "Start"
-                            tooltip: "Start"
-                            onClicked: {
-                                    viewMod.checked = true;
-                                    myContourDeformation.personalizeBusyIndicator(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
-                                                          a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
-                                                          a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
-
-                                                          b1.text,	b2.text,	b3.text,	b4.text,	b5.text,	b6.text,
-                                                          b7.text,	b8.text,	b9.text,	b10.text,	b11.text,	b12.text,
-                                                          b13.text,	b14.text,	b15.text,	b16.text,	b17.text
-                                                          );
-                                    modelViews.enabled = true;
-                            }
-                        }
-                        GroupBox{
-                            id: modelViews
-                            enabled: false
-                            title:"Views"
-                            ColumnLayout{
-                                RowLayout {
-                                    ExclusiveGroup { id: radioView }
-                                    RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
-                                        onClicked:{
-                                            myContourDeformation.ui_setModifiedState(a);
-                                        }
-                                    }
-                                }
-                                RowLayout {
-                                    RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
-                                        onClicked:{
-                                            myContourDeformation.ui_setModifiedState(a);
-                                        }
-                                    }
-                                }
-                                RowLayout{
-                                    Button {
-                                        id: persApply
-                                        text: "Apply"
-                                        tooltip: "Apply"
-                                        onClicked: {
-                                            myContourDeformation.ui_applyState();
-                                            viewOrg.checked = true;
-                                            modelViews.enabled = false;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                }
-            }
-
-                GroupBox{
-                    id: gebod
-                    ColumnLayout{
-                        Layout.alignment: Qt.AlignTop
-                        RowLayout{
-                            Label{text:"Thigh Circumference"}
-                            SpinBox {
-                                id: thighCircum;
-                                decimals: 2
-                                minimumValue: 0.50
-                                maximumValue: 2.00
-                                stepSize: 0.10
-                                value: 1.00
-                                onValueChanged: {
-                               myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
-                                       }
-                                   }
-                               }
-                            RowLayout{
-                                Label{text:"Calf Circumference"}
-                                SpinBox {
-                                    id: calfCircum;
-                                    decimals: 2
-                                    minimumValue: 0.50
-                                    maximumValue: 2.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                   myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
-                                           }
-                                       }
-                                   }
-                            RowLayout{
-                                Label{text:"Forearm Circumference"}
-                                SpinBox {
-                                    id: forearmCircum;
-                                    decimals: 2
-                                    minimumValue: 0.50
-                                    maximumValue: 2.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                   myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
-                                           }
-                                       }
-                            }
-                    }
-                }
-        }
         }
 }
