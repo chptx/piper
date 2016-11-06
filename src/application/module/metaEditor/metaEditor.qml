@@ -134,6 +134,12 @@ ModuleLayout
         }
         ModuleToolWindowButton
         {
+            text: "Complete ContourCL"
+            tooltip: "Define the required ContourCl elements"
+            toolWindow: completeContourCLWindow
+        }
+        ModuleToolWindowButton
+        {
             text:"\&Compute Quality"
             toolWindow: qualityColorationWindow
             shortcutChar: "Q"
@@ -164,6 +170,9 @@ ModuleLayout
         onAccepted: visible = false
     }
     */
+        CompleteContourCLWindow{
+            id:completeContourCLWindow
+        }
         QualityColorationWindow
         {
             id: qualityColorationWindow
