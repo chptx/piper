@@ -605,7 +605,7 @@ ModuleToolWindow {
                         }
                     }
                     RowLayout{
-                        CheckBox {text: "Perform Pre-processing"; checked: false;
+                        CheckBox {text: "Perform Pre-processing"; checked: false; visible: false
                             id:prePros
                             enabled: false
                             onCheckedChanged:
