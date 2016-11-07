@@ -21,8 +21,6 @@
             <name>Left_femur_length</name>
             <units length="m" />
             <value>300</value>
-            <landmarkSource>Left_femur_head</landmarkSource>
-            <landmarkTarget>Left_femur_medial_epicondyle</landmarkTarget>
         </target>
         <target type="FixedBone">
             <name>Fixed_pelvis</name>
