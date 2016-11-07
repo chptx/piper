@@ -2851,6 +2851,24 @@ namespace piper {
             pskeleton->SetScalingValue(value,CircumElement.toStdString());
         }
 
+		QVariantMap ContourDeformation::ui_setGebodVals(){
+			QVariantMap map;
+			if (Context::instance().project().target().anthropometricLength.size() > 0){
+				for (auto it = Context::instance().project().target().anthropometricLength.begin(); it != Context::instance().project().target().anthropometricLength.end(); ++it){
+
+					//replacing '-' with '_' in target names
+					std::string name = (*it).name();
+					std::replace(name.begin(), name.end(), '-', '_');
+
+					map.insert(QString::fromUtf8(name.c_str()), QString::number((*it).value()));
+					cout << (*it).name().c_str() << " :: " << (*it).value() << "\n";
+				}
+			}
+			else
+				pInfo() << "Target dimensions not generated";
+			return map;
+		}
+
 	}
 }
 

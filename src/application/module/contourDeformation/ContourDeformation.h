@@ -61,6 +61,7 @@ namespace piper {
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
+				QVariantMap ui_setGebodVals();
 
 				bool ui_validateContourCLXml(const QUrl& modelFile);
 				void ui_loadContourCLXml(const QUrl& modelFile);
