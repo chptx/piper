@@ -25,9 +25,10 @@ using namespace piper::hbm;
 #define ACTION_LMB_CLICK "LMB"
 #define ACTION_RMB_CLICK "RMB"
 #define ACTION_MMB_CLICK "MMB"
-#define ACTION_LMB_DOUBLECLICK "LBMD"
-#define ACTION_RMB_DOUBLECLICK "RBMD"
-#define ACTION_MMB_DOUBLECLICK "MBMD"
+// double click codes must be single click + "D"
+#define ACTION_LMB_DOUBLECLICK "LMBD"
+#define ACTION_RMB_DOUBLECLICK "RMBD"
+#define ACTION_MMB_DOUBLECLICK "MMBD"
 #define ACTION_MW_SCROLL "MW"
 
 namespace piper {

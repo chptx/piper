@@ -2766,7 +2766,6 @@ namespace piper {
 
 			pInfo() << "Parallelization starts";
 			pInfo() << "size " << m_meta.cont_det.contour_map.size();
-			std::cout << "hello";
 			main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals, m_meta);
 			//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 			std::set<Id> totnodes;

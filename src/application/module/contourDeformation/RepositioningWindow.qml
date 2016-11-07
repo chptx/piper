@@ -522,7 +522,6 @@ ModuleToolWindow {
                             id: generateFullBodyContours
                             text: qsTr("Generate contours")
                             onClicked: {
-                                setBusyIndicator(true)
                                 console.log("jointComboBox.currentIndex = "+jointComboBox.currentIndex)
                                 console.log("typeComboBox.currentIndex = "+typeComboBox.currentIndex)
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
@@ -532,8 +531,7 @@ ModuleToolWindow {
                                 }else if(root.targetParametersGiven === true){
                                     deformContoursButton.enabled = true
                                 }
-                                    setBusyIndicator(false)
-                                }
+                            }
                         }
 
 
@@ -616,14 +614,6 @@ ModuleToolWindow {
 
         }
     }
-
-    BusyIndicator {
-        id: busyIndicator
-        anchors.centerIn: parent
-        width: 100
-        height: width
-        running: false
-   }
 
     MessageDialog {
         id: messageDialog
@@ -923,10 +913,6 @@ ModuleToolWindow {
             root.targetParametersGiven = true
 
         }
-    }
-
-    function setBusyIndicator(value){
-        busyIndicator.running = value
     }
 }
 

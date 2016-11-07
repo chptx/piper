@@ -642,7 +642,8 @@ namespace piper {
         actor->GetProperty()->SetEdgeVisibility(renderEdges);
         // register the actor
         actors[name] = actor;
-        this->resetCamera = resetCamera;
+        if (resetCamera) // if reset camera was already requested and this reset camera is false, do not overwrite the request to reset!
+            this->resetCamera = resetCamera;
         if (rw && isPickable) // new item in the scene, re-render scene-picker, but only if it is not a non-pickable item
             rw->scenePickerUpToDate = false;
         // if normals are currently being rendered, create the normal actor for this actor
