@@ -25,8 +25,9 @@ OutputPointFile = arg_list{6};
 pkg load io
 
 InputCP = dlmread(InputPointFile, " ");
+ScaleFactor = TargetAge(1) / CurrentAge(1);
 
-ScaleFactor = TargetAge / CurrentAge;
-OutputPoint = InputCP*ScaleFactor
+OutputPoint = InputCP;
+OutputPoint(:,2:4) = OutputPoint(:,2:4)*ScaleFactor(1)
 
 dlmwrite(OutputPointFile, OutputPoint, " ");
