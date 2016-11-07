@@ -12,7 +12,7 @@ import piper.BodyDimTargetGen 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
 
-//import "qrc:///module//bodyDimTargetGen" 1.0
+import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -72,9 +72,9 @@ ApplicationWindow {
         settingsWindow.height = applicationWindow.height
     }
 
-//     BodyDimTargetGen {
-//         id: myBodyDimTargetGen
-//     }
+     BodyDimTargetGen {
+         id: myBodyDimTargetGen
+     }
 
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
@@ -914,16 +914,16 @@ ApplicationWindow {
     }
 
 
-//    FileDialog {
-//        id: openDataBase
-//        title: qsTr("Open anthropometric database")
-//        nameFilters: ["Model files (*.xml)"]
-//onAccepted: {
-//        console.log("Open anthropometric database.")
-//        myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-//}
+    FileDialog {
+        id: openDataBase
+        title: qsTr("Open anthropometric database")
+        nameFilters: ["Model files (*.xml)"]
+        onAccepted: {
+            console.log("Open anthropometric database.")
+            myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
+        }
 
-//    }
+    }
 
     FileDialog {
         id: saveAsDialog

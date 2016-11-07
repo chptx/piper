@@ -265,7 +265,7 @@ namespace piper {
 
         QList<double > BodyDimTargetGen::variableRange(QString subject, QString equation, QString variable){
             QList<double> range;
-            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnitStr();
+            _bodyDb->_conv.outputLengthUnit = units::LengthUnit::unitToStr(Context::instance().project().model().metadata().lengthUnit());
             _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM et libunit
             _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM et libunit
 
