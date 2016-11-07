@@ -999,7 +999,7 @@ namespace piper {
         {
             for (auto it = actors.begin(); it != actors.end(); it++)
             {
-                if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable())
+                if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable() && it->second->GetVisibility())
                 {
                     if (selectCells)
                         deselectCells(it->second);
@@ -1013,7 +1013,7 @@ namespace piper {
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
             vtkSmartPointer<VtkDisplayActor>  actor = it->second;
-            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable()) // if it is active and pickable, perform the selection on it
+            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable() && it->second->GetVisibility()) // if it is active and pickable, perform the selection on it
             {
                 if (selectPoints) // if only points are to be selected, we can avoid doing the selection if the points array is shared with some other dataset that has already been processed
                 {
