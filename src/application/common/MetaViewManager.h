@@ -35,7 +35,12 @@ namespace piper {
 			QList<QString> getEntityList();
 			QList<QString> getLandmarkList();
 			QList<QString> getLandmarkTypeList();
+			QList<QString> getAnatomyDBEntityList();
 			QList<QString> getAnatomyDBLandmarksList();
+			QList<QString> getAnatomyDBJointList();
+
+			QVariantMap  ui_getUndefinedContourCLElements();
+			 
 			QString getAnatomyDBDescription(QString);			
 			QList<int> getFrameList();
 			QList<QString> getJointList();
@@ -48,7 +53,7 @@ namespace piper {
 			QList<QString> getTargetList();
 			QList<QString> getTargetTypeList();
 
-			QList<QString> getAnatomyDBEntityList();
+			
 
 			//DISPLAY ---
             /// <summary>

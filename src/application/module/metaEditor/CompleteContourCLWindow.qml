@@ -104,7 +104,7 @@ ModuleToolWindow
                     //checkable: true
                     onClicked:
                     {
-                        console.log("selected row = "+tableView.selection)
+                        console.log("Selected element = "+(tableView.row.element)//+" Selected type = "+(this.tableView.row).type)
                     }
                 }
             }
