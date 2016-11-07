@@ -87,14 +87,6 @@ ModuleLayout
                 {
                     Layout.row: 1
                     Layout.column : 0
-                    iconSource: "qrc:///icon/editor-frame.png"
-                    tooltip: "Frame Editor"
-                    toolWindow: editorFrameWindow
-                }
-                ModuleToolWindowButton
-                {
-                    Layout.row: 1
-                    Layout.column : 1
                     iconSource: "qrc:///icon/editor-joint.png"
                     tooltip: "Joint Editor"
                     toolWindow: editorJointWindow
@@ -120,7 +112,7 @@ ModuleLayout
                         }
                     }
                 }
-                TextField 
+                TextField
                 {
                     id: selectedProgram
                     Layout.fillWidth: true
@@ -130,6 +122,16 @@ ModuleLayout
                 */
                     }
                 }
+                ModuleToolWindowButton
+                {
+                    visible:false
+                    Layout.row: 1
+                    Layout.column : 1
+                    iconSource: "qrc:///icon/editor-frame.png"
+                    tooltip: "Frame Editor"
+                    toolWindow: editorFrameWindow
+                }
+
             }
         }
         ModuleToolWindowButton
