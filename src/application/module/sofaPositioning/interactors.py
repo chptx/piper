@@ -531,8 +531,8 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
 
 
     def setPolyline(self, polylineFilePath):
-        if self.polyline is None:
-            self.addController()
+        self.removeController() # workaround a bug in sofa simulation which occurs when the size of the polyline changes
+        self.addController()
         polyline = []
         edges = []
         with open(polylineFilePath, 'r') as polylineFile:
@@ -540,13 +540,6 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                 polyline += map(float, pointData.split(','))
                 if i>0:
                     edges += [i-1,i]
-#        if -1 == self.polylineSize:
-#            self.polylineSize = len(polyline)
-#        piper.app.logDebug("polyline size " + str(len(polyline)))
-#        piper.app.logDebug("edges size " + str(len(edges)))
-#        if len(polyline) > self.polylineSize:
-#            polyline = polyline[0:self.polylineSize]
-#            edges = edges[0:self.polylineSize-1]
         self.mapping.initialPoints=""
         self.polyline.dofs.position = SofaPython.Tools.listToStr(polyline)
         self.mapping.reinit()
