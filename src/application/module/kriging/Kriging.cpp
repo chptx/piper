@@ -1023,7 +1023,7 @@ namespace piper {
             double age, ageTarget;
             std::string ageUnit;
 
-            pInfo() << START << "Apply Octave script to generate target cotrol points from current set of source control points.";
+            pInfo() << START << "Apply Octave script to generate target control points from current set of source control points.";
             //check if model hbm is defined
             if (!hbm.metadata().anthropometry().age.isDefined()) {
                 pCritical() << "Age metadata is not defined: script is not applied!";
