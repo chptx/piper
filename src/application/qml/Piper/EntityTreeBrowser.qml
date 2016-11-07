@@ -12,7 +12,7 @@ import Piper 1.0
 ColumnLayout
 {
     id:root
-    property int selectMode : SelectionMode.MultiSelection
+    property int selectMode : SelectionMode.SingleSelection
     property int nbSelected : 0
     property var itemSelected : []
     property var indexNewList: 0
@@ -23,8 +23,40 @@ ColumnLayout
     property alias searchTree : searchTree
     property alias selectionButtons : selectionButtons
     property alias treeModel : entityTreeModel
-    property bool anatomyDB:false
-    property bool alterRowColor: true
+
+    property bool display:true
+
+    property string database : ""
+
+    property var anatomyDBEntities : []
+    property var ansurEntities : []
+
+    onSelectModeChanged: {
+        if(selectMode==SelectionMode.MultiSelection)
+            itemSelectionModel.model = entityTreeModel.model
+    }
+
+
+    onDatabaseChanged: {
+        if(root.database=="AnatomyDB"){
+            //itemSelectionModel.model = NULL
+            if(anatomyDBEntities.length===0)
+                entityTreeModel.updateEntityList()
+            //treeModel = entityTreeModel
+            treeView.model = entityTreeModel.model
+            itemSelectionModel.model = entityTreeModel.model
+            searchTree.treeModel = entityTreeModel
+        }else if(root.database=="Ansur" || root.database=="None" ){
+            if(ansurEntities.length===0)
+                entityTreeModel2.updateEntityList()
+            //treeModel = entityTreeModel2
+            treeView.model = entityTreeModel2.model
+            itemSelectionModel.model = entityTreeModel2.model
+            searchTree.treeModel = entityTreeModel2
+        }
+
+    }
+
 
 
 
@@ -61,13 +93,33 @@ ColumnLayout
 
         function  updateEntityList(entities)
         {
-            var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
+            var regions = []
             var entities
-            if(!root.anatomyDB)
-                entities = contextMetaManager.getEntityList();
-            else
-                entities =  contextMetaManager.getAnatomyDBEntityList();
+            if(root.display==true){
+                regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
+                entities = contextMetaManager.getEntityList()
+
+            }
+            else{
+                regions = []
+                if(root.database=="AnatomyDB"){
+                    busyIndicator.running = true
+                    if(root.anatomyDBEntities.length === 0){
+
+                        root.anatomyDBEntities = contextMetaManager.getAnatomyDBEntityList()
+
+                    }
+                    entities = root.anatomyDBEntities
+                    busyIndicator.running = false
+                }
+                if(root.database=="Ansur")
+                    entities = [ ];
+                if(root.database=="none")
+                    entities = [ ];
+            }
             qdataList = regions.concat(entities);
+
+
         } 
 
         function  updateTreeWithCustomList(dataList) 
@@ -77,6 +129,115 @@ ColumnLayout
         
      
     }
+
+    ItemSelectionModel{
+                id:itemSelectionModel
+                model: entityTreeModel.model
+
+                function selectAll() {
+                    var allIndexes=model.getAllIndexes();
+                    for (var i=0; i<allIndexes.length; ++i)
+                        select(allIndexes[i], ItemSelectionModel.Select);
+                }
+
+                function invertSelection() {
+                    var allIndexes = model.getLeafIndexes(); // only toggle if it is a leaf - toggling parents will select/deselect all children making the button useless
+                    for (var i=0; i<allIndexes.length; ++i) {
+                        select(allIndexes[i], ItemSelectionModel.Toggle);
+                    }
+                }
+
+
+                function selectSingleEntity(entityName) {
+                    var list = model.getLeafIndexes()
+                    for (var i = 0; i < list.length; i++)
+                    {
+                        if (model.data(list[i]) == qsTr(entityName))
+                        {
+                            setCurrentIndex(list[i], ItemSelectionModel.Select);
+                            treeView.focus = true;
+                            break;
+                        }
+                    }
+                }
+
+                onSelectionChanged:
+                {
+                    //SELECTION
+                    for (var i=0; i<selected.length; ++i)
+                    {
+                        if (visualizeSelected)
+                            contextMetaManager.entityDisplay(1, model.data(selected[i].topLeft));
+                        // select children if any
+                        var childrenIndexes = model.getChildrenIndexes(selected[i].topLeft, false);
+                        for (var j=0; j<childrenIndexes.length; ++j)
+                            select(childrenIndexes[j], ItemSelectionModel.Select);
+
+                        itemSelected[nbSelected] = model.data(selected[i].topLeft);
+                        nbSelected++;
+                    }
+                    //DESELECTION
+                    for (var i=0; i<deselected.length; ++i)
+                    {
+                        if (visualizeSelected)
+                            contextMetaManager.entityDisplay(0, model.data(deselected[i].topLeft));
+                        var childrenIndexes = model.getChildrenIndexes(deselected[i].topLeft, false);
+                        for (var j=0; j<childrenIndexes.length; ++j)
+                            select(childrenIndexes[j], ItemSelectionModel.Deselect);
+
+                        for(var u =0; u<nbSelected; ++u)
+                        {
+                            if(model.data(deselected[i].topLeft) == itemSelected[u])
+                                    itemSelected[u] = "";
+                        }
+                    }
+                }
+            }
+
+        AnatomicTreeModel {
+            id: entityTreeModel2
+
+            function  updateEntityList(entities)
+            {
+                var regions = []
+                var entities
+                if(display==true){
+                    regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
+                    entities = contextMetaManager.getEntityList()
+
+                }
+                else{
+                    regions = []
+                    if(root.database=="AnatomyDB"){
+                        busyIndicator.running = true
+                        if(root.anatomyDBEntities.length === 0){
+
+                            root.anatomyDBEntities = contextMetaManager.getAnatomyDBEntityList()
+
+                        }
+                        entities = root.anatomyDBEntities
+                        busyIndicator.running = false
+                    }
+                    if(root.database=="Ansur")
+                        entities = [ ];
+                    if(root.database=="none")
+                        entities = [ ];
+                }
+                qdataList = regions.concat(entities);
+
+
+            }
+
+            function  updateTreeWithCustomList(dataList)
+            {
+                qdataList = dataList;
+            }
+
+
+        }
+
+
+
     SearchTree 
     {
         id: searchTree
@@ -86,86 +247,26 @@ ColumnLayout
         treeModel: entityTreeModel
         treeView: treeView
 
+        displayNavigationArrows : false
+        useButtonForSearching: true
+
         Component.onCompleted: this.forceActiveFocus()
     }
+
     TreeView 
     {
         id: treeView
 
         Layout.fillWidth: true
         Layout.fillHeight : true
-        alternatingRowColors:  alterRowColor
+
         model: entityTreeModel.model
 
 
         selectionMode: selectMode
-        selection: ItemSelectionModel
-        {
-            model: entityTreeModel.model
 
-            function selectAll() {
-                var allIndexes=model.getAllIndexes();
-                for (var i=0; i<allIndexes.length; ++i)
-                    select(allIndexes[i], ItemSelectionModel.Select);
-            }
+        selection:itemSelectionModel
 
-            function invertSelection() {
-                var allIndexes = model.getLeafIndexes(); // only toggle if it is a leaf - toggling parents will select/deselect all children making the button useless
-                for (var i=0; i<allIndexes.length; ++i) {
-                    select(allIndexes[i], ItemSelectionModel.Toggle);
-                }
-            }
-
-
-            function selectSingleEntity(entityName) {
-                var list = model.getLeafIndexes()
-                for (var i = 0; i < list.length; i++)
-                {
-                    if (model.data(list[i]) === qsTr(entityName))
-                    {
-                        setCurrentIndex(list[i], ItemSelectionModel.Select);
-                        treeView.focus = true;
-                        break;
-                    }
-                }
-            }
-            
-            onSelectionChanged: 
-            {
-                //SELECTION
-                for (var i=0; i<selected.length; ++i) 
-                {
-                    if (visualizeSelected)
-                        contextMetaManager.entityDisplay(1, model.data(selected[i].topLeft));
-                    // select children if any
-                    var childrenIndexes = model.getChildrenIndexes(selected[i].topLeft, false);
-                    for (var j=0; j<childrenIndexes.length; ++j)
-                        select(childrenIndexes[j], ItemSelectionModel.Select);
-
-                    itemSelected[nbSelected] = model.data(selected[i].topLeft);
-                    nbSelected++;
-                }
-                //DESELECTION
-                for (var i=0; i<deselected.length; ++i) 
-                {
-                    if (visualizeSelected)
-                        contextMetaManager.entityDisplay(0, model.data(deselected[i].topLeft));
-                    var childrenIndexes = model.getChildrenIndexes(deselected[i].topLeft, false);
-                    for (var j=0; j<childrenIndexes.length; ++j)
-                        select(childrenIndexes[j], ItemSelectionModel.Deselect);
-
-                    for(var u =0; u<nbSelected; ++u)
-                    {
-                        if (model.data(deselected[i].topLeft) === itemSelected[u])
-                        {
-                            itemSelected.splice(u, 1); // remove 1 object at location 'u' from itemSelected
-                            nbSelected--; // decrease counter of selected elements
-                            break;
-                        }
-                    }
-                }
-            }
-        }
 
         Connections
         {

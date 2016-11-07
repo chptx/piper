@@ -145,6 +145,40 @@ namespace piper {
 
 
 
+	bool ContourGen::ComputeSkeleton(string file)
+	{
+		bool status = true;
+
+		//Parse the control line xml
+		if (m_meta.ctrl_line.root == nullptr)
+		{
+			pInfo() << INFO << "ContourCL Parsing starts";
+			//TODO: remove this when file menu is implemented.
+			status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
+			pInfo() << INFO << "Parsing status " << status;
+		}
+
+		if (status == true)
+		{
+			//Populate the VTK DS from the intitalized hierarchy
+			pDebug() << "Populate VTK constructs for contourCL";
+
+			PopulateVTKConstructs(m_fem, m_meta);
+
+			//Refresh the display
+			Context::instance().display().Refresh();
+		}
+		else
+		{
+			pCritical() << " Parsing Error or File not prseent";
+		}
+
+		return status;
+
+	}
+
+
+
     void ContourGen::ComputeContours()
     {
         //Init hierarchy
