@@ -151,6 +151,9 @@ namespace kriging {
         Q_INVOKABLE void generateTargetPoints(QUrl  scriptpath);
         void doGenerateTargetPoints(std::string const& scriptpath);
 
+        Q_INVOKABLE void generateChidScalingTargetPoints();
+        void doGenerateChidScalingTargetPoints();
+
         void updateDisplay();
 
 
@@ -207,6 +210,7 @@ namespace kriging {
         void initModuleGUI();
         void doInitModuleData(std::string const& initdate="none");
         void doSetResultinHistory(std::string const& historyName);
+        void exportControlPointsSource(std::string const& controlPointSource, QString const& filepath);
     };
 
 

@@ -19,6 +19,7 @@
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 #include "common/KrigingTargetGenerator.h"
+#include "common/ChildScaling.h"
 
 #include "kriging/KrigingPiperInterface.h"
 #include "kriging/CtrlPtLoader.h"
@@ -1038,39 +1039,11 @@ namespace piper {
             }
             ageTarget = targets.age.begin()->value();
             // export control point in basic csv format
-            QString filepath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsSource.txt");
-            if (m_currentControlPointSource == "") {
-                pCritical() << "No control points are selected: script is not applied!";
-                return;
-            }
-            QFileInfo infofile(filepath);
-            QUrl urlfile = QUrl::fromLocalFile(filepath);
-            QFile file(urlfile.path());
-            if (infofile.exists())
-                file.remove();
-            //Stream declaration to write in a csv file
-            ofstream myfile;
-            //create the csv input file in the piper temp folder
-            myfile.open(filepath.toStdString());
 
-            VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getGroupNodeId();
-            if (vid.size() > 0)
-            for (auto const& id : vid) {
-                Coord const& coord = hbm.fem().getNode(id).get();
-                std::string key;
-                IdKey idfe;
-                hbm.fem().getInfoId<Node>(id, key, idfe);
-                myfile << idfe.id << " " << key << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
-            }
-            else { //the set of control points has been imported in kriging module
-                VCoord const& vcoord = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getControlPt3dCont();
-                int count = 1;
-                for (auto const& coord : vcoord) {
-                    myfile << count << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
-                    count++;
-                }
-            }
-            myfile.close();
+            QString filepath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsSource.txt");
+            exportControlPointsSource(m_currentControlPointSource, filepath);
+
+
 
             QString outputFilePath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsTarget.txt");
             QFileInfo infofiletarget(outputFilePath);
@@ -1098,5 +1071,104 @@ namespace piper {
 
             pInfo() << DONE;
         }
+
+        void Kriging::generateChidScalingTargetPoints() {
+            doGenerateChidScalingTargetPoints();
+            //setOperationSignals(true);
+            //void(*generateChidScalingTargetPointsWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
+            //    = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)() >;
+
+            //Context::instance().performAsynchronousOperation(std::bind(generateChidScalingTargetPointsWrapper, this,
+            //    &piper::kriging::Kriging::doGenerateChidScalingTargetPoints),
+            //    false, false, false, false, false);
+
+        }
+
+        void Kriging::doGenerateChidScalingTargetPoints() {
+            pInfo() << START << "Apply Octave script to generate target control points from current set of source control points to scale the child model.";
+
+            piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
+
+            // export target in temp directory
+            QString targetfilepath = QString::fromStdString(piper::tempDirectoryPath() + "/pipertarget.ptt");
+            QFileInfo infofile(targetfilepath);
+            QFile file(targetfilepath);
+            if (infofile.exists())
+                file.remove();
+            Context::instance().project().target().write(targetfilepath.toStdString());
+
+            //export current control point source (should be one defined on child for scaling and imported as txt file!!!!)
+            QString controlpointfilepath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsSource.txt");
+            exportControlPointsSource(m_currentControlPointSource, controlpointfilepath);
+
+            //get age target (avoid export pmd file and read it in octave
+            double age = hbm.metadata().anthropometry().age.value();
+
+            //path of the output file
+            QString outputFilePath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsTarget.txt");
+            QFileInfo infofiletarget(outputFilePath);
+            QFile filetarget(outputFilePath);
+            if (infofiletarget.exists())
+                filetarget.remove();
+
+
+            // lanuch octave scripth
+            ChildScaling myChildScaling;
+
+            // load result
+            myChildScaling.compute(age, targetfilepath, controlpointfilepath, outputFilePath);
+
+            // read target in outputfile and make association
+            if (!infofiletarget.exists()) {
+                pCritical() << "Target control point file is not created: can not be loaded!";
+                return;
+            }
+            std::string source = m_currentControlPointSource;
+            std::string target = m_currentControlPointSource + "_target";
+            doLoadTargetPoint(outputFilePath.toStdString(), target);
+            setAssoSourceTarget(QString::fromStdString(target), QString::fromStdString(source));
+
+            pInfo() << DONE;
+        }
+
+
+        void Kriging::exportControlPointsSource(std::string const& controlPointSource, QString const& filepath) {
+            if (m_currentControlPointSource == "") {
+                pCritical() << "No control points are selected: script is not applied!";
+                return;
+            }
+            piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
+            
+            QFileInfo infofile(filepath);
+            QUrl urlfile = QUrl::fromLocalFile(filepath);
+            QFile file(urlfile.path());
+            if (infofile.exists())
+                file.remove();
+            //Stream declaration to write in a csv file
+            ofstream myfile;
+            //create the csv input file in the piper temp folder
+            myfile.open(filepath.toStdString());
+
+            VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getGroupNodeId();
+            if (vid.size() > 0) {
+                for (auto const& id : vid) {
+                    Coord const& coord = hbm.fem().getNode(id).get();
+                    std::string key;
+                    IdKey idfe;
+                    hbm.fem().getInfoId<Node>(id, key, idfe);
+                    myfile << idfe.id << " " << key << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                }
+            }
+            else { //the set of control points has been imported in kriging module
+                VCoord const& vcoord = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getControlPt3dCont();
+                int count = 1;
+                for (auto const& coord : vcoord) {
+                    myfile << count << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                    count++;
+                }
+            }
+            myfile.close();
+        }
+
     }
 }
