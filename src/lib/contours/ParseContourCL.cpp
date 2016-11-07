@@ -185,6 +185,7 @@ namespace piper {
 			}
 			string bname;
 			string bname_info;
+			string bname_type;
 			string jtname;
 			string jtname_info;
 			vector<string> landmarknames;
@@ -194,14 +195,41 @@ namespace piper {
 			vector<string> j_circumferences;
 			vector<string> j_circumferences_info;
 			vector<string> flexionaxes;
+			vector<string> skinentity;
+			vector<string> skinentity_info;
+			vector<string> dofa;
+			vector<string> dofb;
+			vector<string> dofc;
+			vector<string> dofa_info;
+			vector<string> dofb_info;
+			vector<string> dofc_info;
+			string joint_type;
 
 			bname = element->Attribute("name");
 			tempbr->name = bname;
+#define DEBUGGING
+
+#pragma region BR_DESCRIPTION
+			///br description
 			if (element->Attribute("info")){
 				bname_info = element->Attribute("info");
 				tempbr->description = bname_info;
 			}
-			
+#pragma endregion
+
+#pragma region BR_TYPE
+			///br type
+			if (element->Attribute("type")){
+				bname_type = element->Attribute("type");
+				tempbr->brtype = bname_type;
+#ifdef DEBUGGING
+				std::cout << tempbr->brtype << std::endl;
+#endif
+			}
+#pragma endregion
+
+#pragma region BR_CONTROLPOINTLANDMARKS
+			///br controlpoint landmarks
 			tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpointlandmark");
 			if (element1 == nullptr){
 				return XML_ERROR_PARSING_ELEMENT;
@@ -227,16 +255,14 @@ namespace piper {
 				element1 = element1->NextSiblingElement("ctrlpointlandmark");
 			}
 
-
-	
-
-
 			tempbr->cplandmarks = landmarknames;
 			tempbr->cplandmarks_info = landmarknames_info;
 			landmarknames.clear();
+			landmarknames_info.clear();
+#pragma endregion
 
-
-
+#pragma region BR_SKINGMVEC
+			///vector of skin entity
 			element1 = element->FirstChildElement("skingm");
 			string skingm_info;
 			if (element1 != NULL){
@@ -254,6 +280,26 @@ namespace piper {
 				c_meta.ctrl_line.undefinedCLElements[tempbr->skingenericmetadata] = values;
 			}
 
+
+			while (element1 != nullptr){
+				string vecskin = element1->GetText();
+				skinentity.push_back(vecskin);
+				element1 = element1->NextSiblingElement("skingm");
+			}
+			tempbr->vecskinentity = skinentity;
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->vecskinentity.size(); i++){
+				std::cout << tempbr->vecskinentity.at(i) << " : " <<   std::endl;;
+
+			}
+#endif
+			skinentity.clear();
+			skinentity_info.clear();
+#pragma endregion
+
+
+#pragma region CIRCUMFERENCE 
 			element1 = element->FirstChildElement("circumference");
 
 			if (element1 != NULL){
@@ -283,14 +329,114 @@ namespace piper {
 
 			tempbr->circumfvec = circumferences;
 			tempbr->circumfvec_info = circumferences_info;
-			
+			circumferences.clear();
+			circumferences_info.clear();
+#pragma endregion			
 
+#pragma region DOF1
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof1");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+
+				element1 = element1->NextSiblingElement("dof1");
+			}
+
+			tempbr->dof1 = dofa;
+			tempbr->dof1_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof1.size(); i++){
+				std::cout << tempbr->dof1.at(i) << " : " << tempbr->dof1_info.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF2
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof2");
+
+			while (element1 != nullptr){
+				string axis2 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis2_info = element1->Attribute("info");
+					dofb_info.push_back(axis2_info);
+				}
+				dofb.push_back(axis2);
+
+				element1 = element1->NextSiblingElement("dof2");
+			}
+
+			tempbr->dof2 = dofb;
+			tempbr->dof2_info = dofb_info;
+			dofb.clear();
+			dofb_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof2.size(); i++){
+				std::cout << tempbr->dof2.at(i) << " : " << tempbr->dof2_info.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF3
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof3");
+
+			while (element1 != nullptr){
+				string axis3 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis3_info = element1->Attribute("info");
+					dofc_info.push_back(axis3_info);
+				}
+				dofc.push_back(axis3);
+
+				element1 = element1->NextSiblingElement("dof3");
+			}
+
+			tempbr->dof3 = dofc;
+			tempbr->dof3_info = dofc_info;
+			dofc.clear();
+			dofc_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof3.size(); i++){
+				std::cout << tempbr->dof3.at(i) << " : " << tempbr->dof3_info.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+			/// Joint
 			element1 = element->FirstChildElement("joint");
 
+			/// name attribute
 			while (element1 != nullptr){
 				jtname = element1->Attribute("name");
 				ContourCLj* tempj = new  ContourCLj;
 				tempj->name = jtname;
+
+#pragma region J_TYPE
+				///j type
+				if (element1->Attribute("type")){
+					joint_type = element1->Attribute("type");
+					tempj->j_type = joint_type;
+#ifdef DEBUGGING
+					std::cout << tempj->j_type << std::endl;
+#endif
+				}
+#pragma endregion
+
 				tinyxml2::XMLElement* element2 = element1->FirstChildElement("entityjoint");
 				if (element2 != NULL){
 					tempj->entityjointname = element2->GetText();

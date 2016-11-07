@@ -133,7 +133,6 @@ namespace piper {
 				void setOpacity(float value);
                 void setCLOpacity(float value);
                 void setScale(float value,QString CircumElement);
-                void ComputeJointAngleFromTarget();
 
 				void modelDisplay(int type);
 
