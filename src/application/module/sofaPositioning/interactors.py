@@ -398,11 +398,11 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.ctrlpNode.createObject("MeshTopology", name="topology", position="@ctrlp.position", edges=SofaPython.Tools.listToStr(ctrlpDisplayEdges)) # just to display bezier curve controls
 
         # create the constraint between the vertebra centers and the spline
-        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.spline, compliance=1e-2, isCompliance=False, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.spline, compliance=1e-3, isCompliance=False, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
         self.contact.closestPoints.drawMode=1
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         self.contact.node.removeObject(self.contact.compliance)
-        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=1e-2, errorMin=SofaPython.units.length_from_SI(0.005))
+        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=1e-3, errorMin=SofaPython.units.length_from_SI(0.005))
         return True
 
     def removeController(self):
