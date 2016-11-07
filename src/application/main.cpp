@@ -194,6 +194,7 @@ int main(int argc, char *argv[])
 
         // register singletons into qml context
 		engine.rootContext()->setContextProperty("context", &Context::instance());
+        engine.rootContext()->setContextProperty("project", &Context::instance().project());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
         engine.rootContext()->setContextProperty("contextVtkDisplay", &Context::instance().display());
         engine.rootContext()->setContextProperty("contextMetaManager", &Context::instance().metaManager());
