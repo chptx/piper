@@ -53,10 +53,13 @@ namespace piper {
         vtkSmartPointer<vtkDataSetSurfaceFilter> temp = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
         this->OriginalCellIdsArrayName = temp->GetOriginalCellIdsName();
         this->OriginalPointIdsArrayName = temp->GetOriginalPointIdsName();
+        mConnect = vtkSmartPointer<vtkEventQtSlotConnect>::New();
 	}
 
 	VtkDisplay::~VtkDisplay()
 	{
+
+        mConnect->Disconnect();
 	}
     
     void VtkDisplay::setupScene()
@@ -2061,8 +2064,18 @@ namespace piper {
 
     void VtkDisplay::PickCameraFocus()
     {
-        double *focalPoint = activeCamera->GetFocalPoint();
-        vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle())->InitSurfacePointPick(focalPoint);
+        vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle())->InitSurfacePointPick();
+
+        mConnect->Connect(rw->GetInteractor()->GetInteractorStyle(), vtkCommand::UserEvent + VTKEVENT_SURF_POINT_PICKED,
+            this, SLOT(UpdateCameraFocus(vtkObject*, unsigned long, void*, void*)));
+    }
+
+
+    void VtkDisplay::UpdateCameraFocus(vtkObject*, unsigned long, void*, void* call_data)
+    {
+        activeCamera->SetFocalPoint(static_cast<double *>(call_data));
+        rw->scenePickerUpToDate = false; // invalidate picking renderer 
+        Render();
     }
 
     QString VtkDisplay::SetPickingType(int type)
@@ -2096,6 +2109,9 @@ namespace piper {
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));
         case -1:
         default:
+            // disconnect the signal for setting camera focus
+            mConnect->Disconnect(rw->GetInteractor()->GetInteractorStyle(), vtkCommand::UserEvent + VTKEVENT_SURF_POINT_PICKED,
+                this, SLOT(UpdateCameraFocus(vtkObject*, unsigned long, void*, void*)));
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NONE, false, false));
         }
