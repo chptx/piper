@@ -22,4 +22,8 @@ namespace piper {
         pInfo() << DONE;
     }
 
+    void KrigingTargetGenerator::compute(QString ScriptPath, QString ControlPointSet, double age, double ageTarget, QString ageUnit, QString inputCPFile, QString outputCPFile) {
+        compute(Context::instance().octaveProcessPtr(), ScriptPath, ControlPointSet, age, ageTarget, ageUnit, inputCPFile, outputCPFile);
+    }
+
 }

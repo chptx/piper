@@ -48,6 +48,7 @@ namespace piper {
         */
         Q_INVOKABLE void compute(piper::OctaveProcess* op, QString ScriptPath, QString ControlPointSet, double age, double ageTarget, QString ageUnit, QString inputCPFile, QString outputCPFile);
 
+        Q_INVOKABLE void compute(QString ScriptPath, QString ControlPointSet, double age, double ageTarget, QString ageUnit, QString inputCPFile, QString outputCPFile);
     };
 
 }
