@@ -95,6 +95,7 @@ ModuleToolWindow
             }
             TableViewColumn
             {
+                visible: false
                 role: "apply"
                 title: "CREATE"
                 width:50
@@ -104,7 +105,7 @@ ModuleToolWindow
                     //checkable: true
                     onClicked:
                     {
-                        console.log("Selected element = "+(tableView.row.element)//+" Selected type = "+(this.tableView.row).type)
+                        console.log("Selected element = "+(tableView.row.element))//+" Selected type = "+(this.tableView.row).type)
                     }
                 }
             }
@@ -140,6 +141,39 @@ ModuleToolWindow
                 }
             }
         }
+        GroupBox{
+            ColumnLayout{
+                Button{
+                    property ModuleToolWindow toolWindow
+                    text:"Create element"
+                    onClicked:
+                    {
+                        var type = listModel.get(tableView.currentRow).type
+                        type = type.split(" ")
+                        type = type[type.length-1]
+                        if(type=="landmark")
+                            toolWindow = editorLandmarkWindow
+                        else if(type=="Metadata")
+                            toolWindow = editorGenericMetadataWindow
+                        toolWindow.show()
+                        //console.log("Selected element = "+listModel.get(tableView.currentRow).element)//+" Selected type = "+(this.tableView.row).type)
+                    }
+                }
+            }
+        }
+
+    }
+    EditorEntityWindow
+    {
+        id: editorEntityWindow
+    }
+    EditorLandmarkWindow
+    {
+        id: editorLandmarkWindow
+    }
+    EditorGenericMetadataWindow
+    {
+        id: editorGenericMetadataWindow
     }
 
 

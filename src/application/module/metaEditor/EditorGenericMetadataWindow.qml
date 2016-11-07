@@ -10,6 +10,7 @@ ModuleToolWindow
 {
     title: "GenericMetadata Editor"
 
+    property string createGMD: ""
     minimumHeight : 200
     minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
