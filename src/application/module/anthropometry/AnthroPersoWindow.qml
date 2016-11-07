@@ -9,11 +9,15 @@ import Piper 1.0
 ModuleToolWindow 
 {
     title: "Anthropometry"
-    Component.onCompleted: adjustWindowSizeToContent(400, 400)
 
     AnthroPerso{
         id: ap
+        anchors.fill: parent
+        implicitWidth : 500
+        implicitHeight : 500
     }
+           
+    Component.onCompleted: adjustWindowSizeToContent(20, 20)
 }
 
        

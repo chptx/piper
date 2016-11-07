@@ -38,19 +38,17 @@ Item
         myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
         predictorList.alterRowColor = false
     }
-    //ScrollView 
-    //{
-        //height: root.height
-        //width: root.width
-        //contentItem: root
+    ScrollView 
+    {
+        height: root.height
+        width: root.width
+        contentItem: root
     
         GridLayout 
         {
             id: firstGrid
             rows: 5
             columns: 2
-            anchors.left: root.left
-            anchors.leftMargin: 10
 
             ColumnLayout
             {
@@ -58,25 +56,29 @@ Item
                 Layout.column: 0 
                 RowLayout 
                 { 
+                    Layout.row: 0
                     CheckBox 
                     {
-                        text: qsTr("Hide parameters")
+                        text: qsTr("Hide directories")
                         checked: true
                         onClicked: {
                             if(checked === false)
-                                paramBox.visible= true
+                                directoriesParamsRow.visible= true
                             else 
-                                paramBox.visible= false
+                                directoriesParamsRow.visible= false
                         }
                     }
-
-                    Layout.row: 0
+                }
+                RowLayout
+                {
+                    Layout.row: 1
+                    id: directoriesParamsRow
+                    visible: false
                     GroupBox
                     {   
                         Layout.column: 0
-                        title: "Parameter"   
+                        title: "Directories"   
                         id: paramBox
-                        visible: false
                         GridLayout 
                         {
                             rows: 3
@@ -143,10 +145,13 @@ Item
                                     iconSource: "qrc:///icon/document-open.png"
                                     onClicked:
                                     {
+                                        selectRegressDirFileDialog.open()
+                                    }
+                                    Component.onCompleted:
+                                    {
                                         myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
                                         selectRegressDirFileDialog.folder= regressionDirPath
-                                        selectRegressDirFileDialog.open()
-                                    } 
+                                    }
                                 }                           
                             }
                         }
@@ -154,7 +159,7 @@ Item
                 }
                 RowLayout
                 {
-                    Layout.row: 1
+                    Layout.row: 2
                     id: choseBetweenSelectOrGenerateRegFileRow
                     GridLayout 
                     {
@@ -279,7 +284,7 @@ Item
                             {
                                 id: selectExistingRegFileTextfield
                                 Layout.column: 1
-                                Layout.fillWidth: true
+                                //Layout.fillWidth: true
                                 placeholderText: qsTr("Select existing regression file")
                                 readOnly: true
                             }
@@ -290,7 +295,8 @@ Item
                                 iconSource: "qrc:///icon/document-open.png"
                                 onClicked:
                                 {
-                                    selectRegressFileFiledialog.folder = regressionDirPath
+                                    //selectRegressFileFiledialog.folder = regressionDirPath
+                                    selectRegressFileFiledialog.folder = selectRegressDirFileDialog.folder
                                     selectRegressFileFiledialog.open()
                                 } 
                             }
@@ -299,7 +305,7 @@ Item
                 }
                 RowLayout
                 {
-                    Layout.row: 2
+                    Layout.row: 3
                     id: regressionInformationRow
                     anchors.top: choseBetweenSelectOrGenerateRegFileRow.bottom
                     anchors.topMargin: 10
@@ -608,7 +614,7 @@ Item
                 RowLayout
                 {
                     id: sampleInformationRow
-                    Layout.row: 6
+                    Layout.row: 5
                     visible: false
 
 
@@ -909,83 +915,71 @@ Item
                         }
                     }
                 }
-            }
-        }
-     //}
-     ScrollView 
-     {
-        contentItem: secondGrid
-        anchors.left: root.left
-        anchors.leftMargin: 855
-        height: 700
-        width: 560
-
-        GridLayout
-        {
-            id: secondGrid
-            ColumnLayout
-            {
-                Layout.column: 1
-
-                GroupBox
+            
+                RowLayout
                 {
-                    id: repeaterGroupBox
-                    //title: "Set predictors"
+                    Layout.column: 1
                     Layout.row: 0
-                    visible: false
-                    GridLayout
+                    anchors.top: sampleInformationRow.bottom
+                    anchors.topMargin: 10
+
+                    GroupBox
                     {
-                        rows:1
-                        columns: 3
-                       
-                        RowLayout
+                        id: repeaterGroupBox
+                        //title: "Set predictors"
+                        Layout.row: 0
+                        visible: false
+                        GridLayout
                         {
-                            id: repeaterRectRow
-                            Layout.row:0
-                            anchors.topMargin: 10
-                            Grid 
+                            rows:1
+                            columns: 3
+                       
+                            RowLayout
                             {
-                                id: repeaterGrid
-                                rows: selectedPredictorItemsArray.length;
-                                columns: 2
-                                Repeater 
-                                { 
-                                    id: fixedRepeat
-                                    Rectangle
+                                id: repeaterRectRow
+                                Layout.row:0
+                                anchors.topMargin: 10
+                                Grid 
+                                {
+                                    id: repeaterGrid
+                                    rows: selectedPredictorItemsArray.length;
+                                    columns: 4
+                                    Repeater 
                                     { 
-                                        id: rectRepeatFixed
-                                        height: 25
-                                        width: 260
-                                        Label
-                                        {
-                                            id: labRepeat
-                                            //text: selectedPredictorItemsList[index]
-                                            Layout.fillWidth: true
-                                            anchors.left: rectRepeatFixed.left
-                                            anchors.leftMargin: 10
-                                            font.pixelSize: 10
-                                        }
-                                        TextField 
-                                        {
-                                            placeholderText: qsTr("Predictor input value")
-                                            readOnly: false
-                                            inputMask : qsTr("9999")
-                                            anchors.left: labRepeat.right
-                                            anchors.leftMargin: 20
-                                            anchors.right: rectRepeatFixed.right
-                                            anchors.rightMargin: 5
+                                        id: fixedRepeat
+                                        Rectangle
+                                        { 
+                                            id: rectRepeatFixed
+                                            height: 25
+                                            width: 260
+                                            Label
+                                            {
+                                                id: labRepeat
+                                                Layout.fillWidth: true
+                                                anchors.left: rectRepeatFixed.left
+                                                anchors.leftMargin: 10
+                                                font.pixelSize: 10
+                                            }
+                                            TextField 
+                                            {
+                                                placeholderText: qsTr("Predictor input value")
+                                                readOnly: false
+                                                inputMask : qsTr("9999")
+                                                anchors.left: labRepeat.right
+                                                anchors.leftMargin: 20
+                                                anchors.right: rectRepeatFixed.right
+                                                anchors.rightMargin: 5
+                                            }
                                         }
                                     }
                                 }
-                            }
-                        }            
+                            }            
+                        }
                     }
                 }
             }
         }
     }
-
-
 
     FileDialog 
     {
@@ -1114,19 +1108,19 @@ Item
             if(sampleTypeCombo.currentIndex === 0 && meanOnlyFileText.text!=="")
             {
                     userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"
-                    userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
+                    userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".ptt,,,,,,,,,"
             }
             if(sampleTypeCombo.currentIndex === 1 && sampledOutputFileText.text!=="")
             {           
                 userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+sampleTypeCombo.currentText+",,,,,,,,,"                                                        
-                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".xml,,,,,,,,,"
+                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".ptt,,,,,,,,,"
                 userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesFixedValueSlider.value+",,,,,,,,,"
             }
             if(sampleTypeCombo.currentIndex === 2 && meanOnlyFileText.text!=="" &&  sampledOutputFileText.text!=="")
             {                                 
                 userInputArray[nbLines++] = "SampleInformation,SampleOutputType,"+'"'+sampleTypeCombo.currentText+'"'+",,,,,,,,,"                                 
-                userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".xml,,,,,,,,,"
-                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".xml,,,,,,,,,"
+                userInputArray[nbLines++] = "SampleInformation,SampleMeanOnlyXMLFilename,"+meanOnlyFileText.text+".ptt,,,,,,,,,"
+                userInputArray[nbLines++] = "SampleInformation,SampleSampledOutputXMLFilename,"+sampledOutputFileText.text+".ptt,,,,,,,,,"
                 userInputArray[nbLines++] = "SampleInformation,NbOutputSamples,"+nbSamplesFixedValueSlider.value+",,,,,,,,,"
             }
         }
@@ -1253,4 +1247,5 @@ Item
         }
         return true
     } 
+
 }

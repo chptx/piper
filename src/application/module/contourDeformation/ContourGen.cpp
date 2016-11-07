@@ -136,7 +136,7 @@ namespace piper {
         }
         else
         {
-             pCritical() << " Parsing Error or File not prseent";
+             pCritical() << " Parsing Error or File not present";
         }
 
         return status;
