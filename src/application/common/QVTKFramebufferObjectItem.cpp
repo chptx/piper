@@ -39,6 +39,7 @@ public:
     ~QVTKFramebufferObjectRenderer()
     {
         m_vtkRenderWindow->QtParentRenderer = 0;
+        glFrontFace(GL_CCW); // restore default settings
     }
 
     virtual void synchronize(QQuickFramebufferObject * item)
@@ -246,13 +247,11 @@ void vtkInternalOpenGLRenderWindow::SetFramebufferObject(QOpenGLFramebufferObjec
 
 void QVTKFrameBufferObjectItem::Start()
 {
-    m_win->PushState();
     m_win->OpenGLInitState();
 }
 
 void QVTKFrameBufferObjectItem::End()
 {
-    m_win->PopState();
 }
 
 

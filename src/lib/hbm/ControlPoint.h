@@ -77,7 +77,8 @@ public :
 
     void setControlPointRole(ControlPointRole iControlPointRole);
 
-     std::vector<Coord> & getControlPt3dCont() ;
+    std::vector<Coord> & getControlPt3dCont();
+    std::vector<Coord> const& getControlPt3dCont() const;
      std::vector<double> & getWeight() ;
 
 

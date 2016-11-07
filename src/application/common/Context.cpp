@@ -471,6 +471,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             entitiesLoadedInDisplay = loadEntities;
             landmarksLoadedInDisplay = loadLandmarks;
             genericMetadatasLoadedInDisplay = loadGenericMetadatas;
+            m_display.Refresh(); // if the project was not empty and was cleaned now, call refresh to get rid of the old actors
             emit visDataLoaded();
         }
     }
