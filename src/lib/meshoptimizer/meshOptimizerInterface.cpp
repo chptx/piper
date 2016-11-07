@@ -507,10 +507,7 @@ namespace piper {
                 for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
                     ctrlPtWeight[i] = paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE] ? -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(i),
                         bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(referencePoints->GetPoint(i))))) : paramDouble[SMOOTH_OPT_KRIG_NUGGET_INTERNALP];
-				// now rewrite nugget values for nodes that belong to bones to 0
-				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
-					ctrlPtWeight[*it] = 0;
-                // now rewrite nugget values for nodes that belong to skin to 0 - controlNodesCandidates currently contains only skin nodes
+                // now rewrite nugget values for nodes that belong to chosen entities to 0
                 for (auto it = controlNodesCandidates.begin(); it != controlNodesCandidates.end(); it++)
                     ctrlPtWeight[*it] = 0;
 
