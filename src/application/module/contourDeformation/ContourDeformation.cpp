@@ -1054,7 +1054,6 @@ namespace piper {
 
 				// Knee 
 			case 1:{
-				pInfo() << INFO << " Knee main jo bhi ho";
 				// Flexion
 				pInfo() << "Flexion";
 				switch (reposSide){
@@ -1100,7 +1099,7 @@ namespace piper {
 						}
 						else
 						{
-							pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
+							pInfo() << "Left Knee Repositioning starts for angle ";
 
 #ifdef CONTOUR_INPUT
                             main_repo.Left_Leg_Repositioning(flexion_angle, fem1,
@@ -1116,17 +1115,23 @@ namespace piper {
 
 							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
 							m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
-							pInfo() << angle;
-//							flexion_angle = 58.328 - flexion_angle;
+
+							pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
+							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+
 							double angle_limit = angle + flexion_angle;
+							pInfo() << "User wants to do a flexion of " << flexion_angle;
 
 							if (angle_limit > 180){
 								flexion_angle = 180 - angle;
+								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
 							else if (angle_limit < 120){
 								flexion_angle = 120 - angle;
+								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
-							pInfo() << "flexion angle " << flexion_angle;
+
+							pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
                             main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
                                                                               m_meta,tmpPath);
 						}
