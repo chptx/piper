@@ -114,17 +114,34 @@ namespace piper {
 
             Context::instance().project().target().anthropometricLength.clear();
             for (auto itDim = _lastTargetDimensionResult->begin(); itDim != _lastTargetDimensionResult->end(); ++itDim){
-                AnthropometricLengthTarget target;
-                target.setName((*itDim).first);
-                try{
-                    target.setValue((*itDim).second);
-                    target.setUnit(units::LengthUnit::strToUnit(_bodyDb->_conv.outputLengthUnit));
+                if ((*itDim).first == "AGE") {
+                    AgeTarget agetarget;
+                    agetarget.setName((*itDim).first);
+                    try{
+                        agetarget.setValue((*itDim).second);
+                        agetarget.setUnit(units::AgeUnit::strToUnit(_bodyDb->_conv.outputAgeUnit));
+                        agetarget.convertToUnit(Context::instance().project().model().metadata().ageUnit());
+                    }
+                    catch (std::exception e) {
+                        pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what();
+                        emit infoChanged();
+                    }
+                    Context::instance().project().target().age.push_back(agetarget);
                 }
-                catch (std::exception e) {
-                    pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what() ;
-                    emit infoChanged();
+                else {
+                    AnthropometricLengthTarget target;
+                    target.setName((*itDim).first);
+                    try{
+                        target.setValue((*itDim).second);
+                        target.setUnit(units::LengthUnit::strToUnit(_bodyDb->_conv.outputLengthUnit));
+                        target.convertToUnit(Context::instance().project().model().metadata().lengthUnit());
+                    }
+                    catch (std::exception e) {
+                        pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what();
+                        emit infoChanged();
+                    }
+                    Context::instance().project().target().anthropometricLength.push_back(target);
                 }
-                Context::instance().project().target().anthropometricLength.push_back(target);
             }
 
             bool targetWasUpdated = Context::instance().project().target().anthropometricLength.size() != tempOldTargetList.size();
