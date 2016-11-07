@@ -1,6 +1,0 @@
-<!ENTITY % bodysection SYSTEM "./bodysection.ent">
-
-<!ELEMENT piper-bodysection (BodySectionDimension)>
-<!ATTLIST piper-bodysection version CDATA #REQUIRED>
-
-%bodysection;

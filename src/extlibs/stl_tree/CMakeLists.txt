@@ -10,7 +10,7 @@ ENDIF()
 add_subdirectory(include)
 
 # tutorial examples
-add_subdirectory(examples)
+# add_subdirectory(examples)
 
 # testing programs
 # add_subdirectory(tests)

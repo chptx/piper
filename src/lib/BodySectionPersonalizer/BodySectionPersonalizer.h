@@ -2,13 +2,13 @@
 #define BODYSECTIONPERSONALIZER
 
 #ifdef WIN32
-#	ifdef BodySectionPersonalizer_EXPORTS
-#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllexport )
+#	ifdef AnthropoModel_EXPORTS
+#		define ANTHROPOMODEL_EXPORT __declspec( dllexport )
 #	else
-#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllimport )
+#		define ANTHROPOMODEL_EXPORT __declspec( dllimport )
 #	endif
 #else
-#	define BODYSECTIONPERSONALIZER_EXPORT
+#	define ANTHROPOMODEL_EXPORT
 #endif
 
 #include "hbm/target.h"
@@ -19,7 +19,7 @@ namespace piper {
     namespace bodypersonalizer {
 
 
-        class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
+        class ANTHROPOMODEL_EXPORT BodySectionPersonalizer {
         public:
             BodySectionPersonalizer() : m_hbm(nullptr) {};
             BodySectionPersonalizer(hbm::HumanBodyModel* hbmref);

@@ -2,13 +2,13 @@
 #define BODYSEGMENTDIMENSION
 
 #ifdef WIN32
-#	ifdef BodySectionPersonalizer_EXPORTS
-#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllexport )
+#	ifdef AnthropoModel_EXPORTS
+#		define ANTHROPOMODEL_EXPORT __declspec( dllexport )
 #	else
-#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllimport )
+#		define ANTHROPOMODEL_EXPORT __declspec( dllimport )
 #	endif
 #else
-#	define BODYSECTIONPERSONALIZER_EXPORT
+#	define ANTHROPOMODEL_EXPORT
 #endif
 
 
@@ -24,7 +24,7 @@ namespace piper {
         *
         * @author Erwan Jolivet @date 2016
         */
-        class BODYSECTIONPERSONALIZER_EXPORT BodySegment {
+        class ANTHROPOMODEL_EXPORT BodySegment {
 
         public:
             BodySegment(std::string const& name);

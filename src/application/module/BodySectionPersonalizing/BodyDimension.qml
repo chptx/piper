@@ -27,7 +27,7 @@ ModuleToolWindow
 
 
     function deselectAllBodydim() {
-        _myBodySectionPersonalizing.setCurrentBodysectiondim("")
+        _myBodySectionPersonalizing.setCurrentAnthropoComp("")
         _myBodySectionPersonalizing.setCurrentBodydim("")
 
     }
@@ -43,7 +43,7 @@ ModuleToolWindow
         }
         TableView {
             id: bodydimTableView
-            Layout.fillWidth : true
+            Layout.fillWidth: true
             height: 240
             model: _myBodySectionPersonalizing.modelBodydim
             headerVisible: true
@@ -81,7 +81,7 @@ ModuleToolWindow
                 title: "Name"
                 movable: false
                 resizable: true
-                width: 200
+                width: 160
             }
             TableViewColumn {
                 id: col_type
@@ -89,7 +89,7 @@ ModuleToolWindow
                 title: "Type"
                 resizable: false
                 movable: false
-                width: 80
+                width: 140
                 delegate: Item {
                     ComboBox {
                         id: typeCombo
@@ -129,7 +129,7 @@ ModuleToolWindow
             TableViewColumn {
                 id: col_ref
                 role:"RefRole"
-                title: "Ref Body Section"
+                title: "Ref Anthropo Comp"
                 resizable: false
                 movable: false
                 width: 140
@@ -138,14 +138,21 @@ ModuleToolWindow
                         id: typeComboRef
                         enabled: false
                         anchors.fill:parent
-                        model: _myBodySectionPersonalizing.listBodysection
+                        property bool spy
+                        model: _myBodySectionPersonalizing.listAnthropoComp
                         Component.onCompleted: {
                             currentIndex= find(bodydimTableView.model.getRef(styleData.row))
                         }
+                        onModelChanged: currentIndex= find(bodydimTableView.model.getRef(styleData.row))
                         onActivated: {
                             if (bodydimTableView.currentRow > -1 && index > 0) {
-                                _myBodySectionPersonalizing.setBodydimRef(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeComboRef.textAt(index))
-                                _myBodySectionPersonalizing.setCurrentBodysectiondim( typeComboRef.textAt(index))
+                                spy = _myBodySectionPersonalizing.setBodydimRef(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeComboRef.textAt(index))
+                                if (spy)
+                                    _myBodySectionPersonalizing.setCurrentAnthropoComp( typeComboRef.textAt(index))
+                                else {
+                                    console.log("spy false " + typeComboRef.find("Select"))
+                                    index = typeComboRef.find("Select")
+                                }
                             }
                             else if (bodydimTableView.currentRow > -1 && index == 0) {
                                 _myBodySectionPersonalizing.removeBodydimRef(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeComboRef.textAt(index))
@@ -154,8 +161,9 @@ ModuleToolWindow
                         Connections {
                             target: bodydimTableView
                             onCurrentRowChanged: {
-                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
+                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row) {
                                     typeComboRef.enabled=true
+                                }
                                 else
                                     typeComboRef.enabled=false
                             }
@@ -217,43 +225,43 @@ ModuleToolWindow
             enabled: false
             Layout.fillWidth : true
 
-            title: "Current Body dimension:"
+            title: "Current Body Dimension:"
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 0
                 Label {
                     id: bodydimsectionText
                     Layout.fillWidth : true
-                   width: 17
-                    text: "Associated Body Sections:"
+                    width: 17
+                    text: "Associated Anthropo Component:"
                     horizontalAlignment: TextInput.AlignHCenter
                 }
                 ComboTableSpinComponent {
                     id: bodydimsectionTableView
                     Layout.fillWidth : true
                     implicitTableHeight: 90
-                    internalComboList: _myBodySectionPersonalizing.listBodysection
-                    internalTableModel: _myBodySectionPersonalizing.modelBodysectiondim
+                    internalComboList: _myBodySectionPersonalizing.listAnthropoComp
+                    internalTableModel: _myBodySectionPersonalizing.modelAnthropoComp
                     onAddInTable: {
                         if (bodydimTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.addBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
-                            _myBodySectionPersonalizing.setCurrentBodysectiondim( comboItem)
+                            _myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
+                            _myBodySectionPersonalizing.setCurrentAnthropoComp( comboItem)
                         }
                     }
                     onSetCurrentItem: {
                         if (bodydimTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.setCurrentBodysectiondim( tableItem)
+                            _myBodySectionPersonalizing.setCurrentAnthropoComp( tableItem)
                     }
                     onRemoveCurrentItem: {
                         if (bodydimTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.removeBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
+                            _myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
                     }
                     onSetWeight: {
-                        _myBodySectionPersonalizing.setBodysectiondimWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
+                        _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
                     }
                     Connections {
                         target: _myBodySectionPersonalizing
-                        onCurrentBodySectiondimChanged: bodydimsectionTableView.setCurrent( _myBodySectionPersonalizing.getCurrentBodySectionDim())
+                        onCurrentAnthropoCompChanged: bodydimsectionTableView.setCurrent( _myBodySectionPersonalizing.getCurrentAnthropoComp())
                     }
                 }
             }
@@ -322,17 +330,15 @@ ModuleToolWindow
             width: parent.width
             TextField {
                 id: newname
-                width: parent.width / 2
                 Layout.fillWidth: true
-                anchors.left: parent.left
-                anchors.right: parent.right
                 focus: true
                 text: ""
             }
             ComboBox {
                 id: newtypeCombo
-                width: parent.width / 2
+                Layout.fillWidth: true
                 model: mylistetype
+                Component.onCompleted: width=120
             }
 
         }

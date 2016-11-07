@@ -1,0 +1,35 @@
+<!ELEMENT anthropometricModel (anthropoComponent*)>
+
+<!ELEMENT anthropoComponent (name,
+       ((proximalLandmark,interLandmark?,distalLandmark) |
+        (AnthropoBodySegment,skinRegion,controlPoint,orient,rotaxis) |
+        (type,componentReference,component+))
+        )>
+        
+<!ATTLIST anthropoComponent type (AnthropoBodySegment|AnthropoBodySection|AnthropoBodyDimension) #REQUIRED>
+
+<!ELEMENT name (#PCDATA)>
+
+<!-- AnthropoBodySegment -->
+<!ELEMENT proximalLandmark (#PCDATA)>
+<!ELEMENT interLandmark (#PCDATA)>
+<!ELEMENT distalLandmark (#PCDATA)>
+
+
+<!-- AnthropoBodySection -->
+<!ELEMENT AnthropoBodySegment (#PCDATA)>
+<!ATTLIST AnthropoBodySegment name CDATA #REQUIRED>
+<!ELEMENT skinRegion (#PCDATA)>
+<!ELEMENT controlPoint (#PCDATA)>
+<!ATTLIST controlPoint center CDATA #REQUIRED>
+<!ATTLIST controlPoint minmaxWidth CDATA #REQUIRED>
+<!ATTLIST controlPoint minmaxDepth CDATA #REQUIRED>
+<!ELEMENT orient (#PCDATA)>
+<!ELEMENT rotaxis (#PCDATA)>
+
+<!-- AnthropoBodyDimension -->
+<!ELEMENT type (#PCDATA)>
+<!ELEMENT componentReference (#PCDATA)>
+<!ATTLIST componentReference name CDATA #REQUIRED>
+<!ELEMENT component (name,weight)>
+<!ELEMENT weight (#PCDATA)>

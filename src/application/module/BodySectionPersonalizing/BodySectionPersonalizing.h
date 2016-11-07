@@ -1,5 +1,5 @@
 #include "hbm/HumanBodyModel.h"
-#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
+#include "BodySectionPersonalizer/AnthropoModel.h"
 #include "common/VtkDisplay.h"
 
 #include <vtkAxesActor.h>
@@ -13,7 +13,7 @@
 
 namespace piper {
 
-    namespace BodySectionPersonalizing {
+    namespace anthropoPersonalizing {
 
 
        
@@ -54,8 +54,8 @@ namespace piper {
 		};
 
         struct ModelcomboItem {
-            ModelcomboItem(QString const& name, bodypersonalizer::BodyDimensionType const& type, QString const& ref);
-            ModelcomboItem(QString const& name, bodypersonalizer::BodyDimensionType const& type);
+            ModelcomboItem(QString const& name, anthropometricmodel::AnthropoDimensionType const& type, QString const& ref);
+            ModelcomboItem(QString const& name, anthropometricmodel::AnthropoDimensionType const& type);
             QString m_name;
             QString m_type;
             QString m_ref;
@@ -91,7 +91,7 @@ namespace piper {
             Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(const std::vector<std::string>& bodydimname, const std::vector<bodypersonalizer::BodyDimensionType>& bodydimtype,
+            void construct(const std::vector<std::string>& bodydimname, const std::vector<anthropometricmodel::AnthropoDimensionType>& bodydimtype,
                 const std::vector<std::string>& bodydimref);
             void clear();
             //private:
@@ -143,11 +143,11 @@ namespace piper {
 
 
 		struct ModelBodySectionSourceTargetItem {
-            ModelBodySectionSourceTargetItem(std::string const& dimName, bodypersonalizer::BodyDimensionType const& dimType, std::string const& sectionName, double value);
-            ModelBodySectionSourceTargetItem(std::string const& dimName, bodypersonalizer::BodyDimensionType const& dimType, std::string const& sectionName, double value, double valuetarget);
+            ModelBodySectionSourceTargetItem(std::string const& dimName, anthropometricmodel::AnthropoDimensionType const& dimType, std::string const& compName, double value);
+            ModelBodySectionSourceTargetItem(std::string const& dimName, anthropometricmodel::AnthropoDimensionType const& dimType, std::string const& compName, double value, double valuetarget);
 			QString m_nameDimension;
 			QString m_typeDimension;
-			QString m_nameSection;
+			QString m_nameComp;
 			double m_valueSource;
             double m_valueTarget;
 		};
@@ -159,7 +159,7 @@ namespace piper {
 			BodySectionSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(5){}
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-            Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameSection; }
+            Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameComp; }
             Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
 			int rowCount(const QModelIndex &parent) const;
 			int columnCount(const QModelIndex &parent) const;
@@ -177,7 +177,7 @@ namespace piper {
 			Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(bodypersonalizer::BodySectionPersonalizer const& personalizer);
+            void construct(anthropometricmodel::AnthropoModel& personalizer);
 			void clear();
 			//private:
 			QList<ModelBodySectionSourceTargetItem*> items;
@@ -186,9 +186,10 @@ namespace piper {
 		};
 
         struct ModelBodyLengthSourceTargetItem {
-            ModelBodyLengthSourceTargetItem(std::string const& dimName, double value);
-            ModelBodyLengthSourceTargetItem(std::string const& dimName, double value, double valuetarget);
+            ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& compName, double value);
+            ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& compName, double value, double valuetarget);
             QString m_nameDimension;
+            QString m_nameComp;
             double m_valueSource;
             double m_valueTarget;
         };
@@ -197,15 +198,17 @@ namespace piper {
         {
             Q_OBJECT
         public:
-            BodyLengthSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(3){}
+            BodyLengthSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(4){}
             //implement abstract method of QAbstractTableModel
             QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+            Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameComp; }
             Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
             int rowCount(const QModelIndex &parent) const;
             int columnCount(const QModelIndex &parent) const;
             QHash<int, QByteArray> roleNames() const;
             enum Roles {
                 NameDimRole = Qt::UserRole + 1,
+                NameSectionRole,
                 ValueSourceLengthRole,
                 ValueTargetLengthRole,
 
@@ -215,7 +218,7 @@ namespace piper {
             Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(bodypersonalizer::BodySectionPersonalizer const& personalizer);
+            void construct(anthropometricmodel::AnthropoModel & personalizer);
             void clear();
             //private:
             QList<ModelBodyLengthSourceTargetItem*> items;
@@ -280,7 +283,8 @@ namespace piper {
 
                 // BODY DIMENSION
 				Q_PROPERTY(ModelTableCombo* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
-                Q_PROPERTY(ModelAssBodySection* modelBodysectiondim READ modelBodysectiondim NOTIFY modelBodysectiondimChanged)
+                Q_PROPERTY(QStringList listAnthropoComp READ listAnthropoComp NOTIFY listAnthropoCompChanged)
+                Q_PROPERTY(ModelAssBodySection* modelAnthropoComp READ modelAnthropoComp NOTIFY modelAnthropoCompChanged)
 
 				//source target
                 Q_PROPERTY(BodySectionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
@@ -309,8 +313,8 @@ namespace piper {
             ~BodySectionPersonalizing();
 
             Q_INVOKABLE void InitModuleData();
-            Q_INVOKABLE void importBodySection(QUrl filename);
-            Q_INVOKABLE void exportBodySection(QUrl filename);
+            Q_INVOKABLE void importAnthropoModel(QUrl filename);
+            Q_INVOKABLE void exportAnthropoModel(QUrl filename);
             Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
 
@@ -321,7 +325,7 @@ namespace piper {
 
             //BODY SEGMENT
             Q_INVOKABLE ModelTable* modelBodySegment() const;
-            Q_INVOKABLE QStringList listBodySegment() const;
+            Q_INVOKABLE QStringList listBodySegment();
             Q_INVOKABLE QString currentBodySegment() const;
             Q_INVOKABLE ModelTable* lislandmarkprox() const;
             Q_INVOKABLE ModelTable* lislandmarkdist() const;
@@ -337,7 +341,7 @@ namespace piper {
 
             //BODY SECTION
             Q_INVOKABLE ModelTable* modelBodysection() const;
-			Q_INVOKABLE QStringList listBodysection() const;
+			Q_INVOKABLE QStringList listBodysection();
 			Q_INVOKABLE void setCurrentBodysection(QString const& sectionname);
 			Q_INVOKABLE bool renameBodysection(QString const& oldname, QString const& newname);
 			Q_INVOKABLE void deleteBodysection(QString const& sectionname);
@@ -356,21 +360,22 @@ namespace piper {
 
 
             Q_INVOKABLE ModelTableCombo* modelBodydim();
-            Q_INVOKABLE ModelAssBodySection* modelBodysectiondim() const;
+            Q_INVOKABLE ModelAssBodySection* modelAnthropoComp() const;
+            Q_INVOKABLE QStringList listAnthropoComp();
 			Q_INVOKABLE void setCurrentBodydim(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
-            Q_INVOKABLE void setBodydimRef(QString const& dimname, QString const& dimref);
+            Q_INVOKABLE bool setBodydimRef(QString const& dimname, QString const& dimref);
             Q_INVOKABLE void removeBodydimRef(QString const& dimname);
             Q_INVOKABLE bool renameBodydim(QString const& oldname, QString const& newname);
             Q_INVOKABLE void deleteBodydim(QString const& sectionname);
             Q_INVOKABLE bool newBodydim(QString const& sectionname, QString const& type);
             
 
-			Q_INVOKABLE void setCurrentBodysectiondim(QString const& dimname);
-            Q_INVOKABLE void setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight = 1.0);
-            Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection, const QVariant &weight=1.0);
-			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
-            Q_INVOKABLE QString getCurrentBodySectionDim() const;
+            Q_INVOKABLE void setCurrentAnthropoComp(QString const& compname);
+            Q_INVOKABLE void setAnthropoCompWeight(QString const& dimname, QString const& compname, const QVariant &weight = 1.0);
+            Q_INVOKABLE void addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight = 1.0);
+            Q_INVOKABLE void removeAnthropoComp(QString const& nameBodydim, QString const& compname);
+            Q_INVOKABLE QString getCurrentAnthropoComp() const;
             Q_INVOKABLE QString getCurrentBodyDim() const;
             
 
@@ -381,6 +386,8 @@ namespace piper {
             Q_INVOKABLE void setOptionShowTarget(const QVariant &value);
             Q_INVOKABLE void setOptionShowTargetControlPoint(const QVariant &value);
             Q_INVOKABLE void setOptionScaleSkeleton(const QVariant &value);
+            Q_INVOKABLE static bool isSegmentDimensionType(QString const& type);
+
 
             // TARGETS
 			Q_INVOKABLE void loadTargets();
@@ -396,13 +403,14 @@ namespace piper {
             Q_INVOKABLE void krige();
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
 
+
             void InitModuleDisplay();
             void setOperationSignals( bool moduleData);
 
 
         public slots:        
             void updateBodysectionDisplay();
-			void updateBodysectioncontrolPoints();
+			//void updateBodysectioncontrolPoints();
 
             QString bodySegment() const;
             bool optionCenter() const;
@@ -451,9 +459,9 @@ namespace piper {
             // BODY DIM
 			void modelBodydimChanged();
             void currentBodydimChanged();
-            void currentBodySectiondimChanged();
-			void modelBodysectiondimChanged();
-
+            void currentAnthropoCompChanged();
+			void modelAnthropoCompChanged();
+            void listAnthropoCompChanged();
 
             // TARGETS
             void bodySectionSourceTargetChanged();
@@ -464,7 +472,7 @@ namespace piper {
 
 private:
             bool visualizationOn;
-            bodypersonalizer::BodySectionPersonalizer& myBodySectionpersonalizer;
+            anthropometricmodel::AnthropoModel& m_anthropoModel;
             piper::hbm::Nodes m_nodes;
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
@@ -486,10 +494,11 @@ private:
 			std::string m_currentBodysection;
 
             ModelTableCombo* m_modelBodydim;
-            ModelAssBodySection* m_modelBodysectiondim;
+            ModelAssBodySection* m_modelAnthropoComp;
+            ListModel* m_listAnthropoComp;
             // current body dim
             std::string m_currentBodydim;
-            std::string m_currentBodySectiondim;
+            std::string m_currentAnthropoComp;
 
 
             BodySectionSourceTargetTable* m_BodySectionSourceTarget;
@@ -510,8 +519,8 @@ private:
 
 
 
-			void doImportBodySectionfile(std::string const& filename);
-            void doExportBodySection(std::string const& filename) const;
+            void doImportAnthropoModel(std::string const& filename);
+            void doExportAnthropoModel(std::string const& filename) const;
             void validateXml(std::string const& file);
             void doSetResultinHistory(std::string const& historyName);
 
@@ -536,10 +545,10 @@ private:
             void hightlight_bodysegment(std::string const& segname, bool truefalse = true);
             void hightlight_bodysection(std::string const& sectionname, bool truefalse = true);
             void hightlight_bodydim(std::string const& dimname, bool truefalse = true);
-            void hightlight_bodysectiondim(std::string const& sectiondimname, bool truefalse = true);
+            void hightlight_anthropoComp(std::string const& compname, bool truefalse = true);
 
-
-
+            static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
+            static bool isSegmentDimensionType(std::string const& type);
         };
 
 
@@ -548,9 +557,9 @@ private:
 
 } // namespace piper
 
-Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelTable*)
-Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelTableCombo*)
-Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::BodySectionSourceTargetTable*)
-Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::BodyLengthSourceTargetTable*)
-Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelAssBodySection*)
-Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ListModel*)
+Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ModelTable*)
+Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ModelTableCombo*)
+Q_DECLARE_METATYPE(piper::anthropoPersonalizing::BodySectionSourceTargetTable*)
+Q_DECLARE_METATYPE(piper::anthropoPersonalizing::BodyLengthSourceTargetTable*)
+Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ModelAssBodySection*)
+Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ListModel*)

@@ -1,42 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<piper-bodysection version="0.6">
-    <BodySectionDimension>
-        <segment name="shoulder_elbow">
+<piper-anthropometricModel version="0.6">
+    <anthropometricModel>
+        <anthropoComponent type="AnthropoBodySegment">
+            <name>shoulder_elbow</name>
             <proximalLandmark>Tip_Left_acromion</proximalLandmark>
             <distalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus</distalLandmark>
-        </segment>
-        <segment name="forearm_hand">
+        </anthropoComponent>
+        <anthropoComponent type="AnthropoBodySegment">
+            <name>forearm_hand</name>
             <proximalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus </proximalLandmark>
             <interLandmark>Styloid_process_of_left_radius Styloid_process_of_left_ulna </interLandmark>
             <distalLandmark>Hand_DM3_L Hand_DL3_L </distalLandmark>
-        </segment>
-        <section name="section_1">
-            <segmentsupport name="shoulder_elbow">
-                <position>0.69999999999999996</position>
-            </segmentsupport>
+        </anthropoComponent>
+        <anthropoComponent type="AnthropoBodySection">
+            <name>section_1</name>
+            <AnthropoBodySegment name="shoulder_elbow">0.69999999999999996</AnthropoBodySegment>
             <skinRegion>Skin_of_left_free_upper_limb </skinRegion>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
-        </section>
-        <section name="section_2">
-            <segmentsupport name="forearm">
-                <position>0.5</position>
-            </segmentsupport>
+        </anthropoComponent>
+        <anthropoComponent type="AnthropoBodySection">
+            <name>section_2</name>
+            <AnthropoBodySegment name="forearm_hand">0.5</AnthropoBodySegment>
             <skinRegion>Skin_of_left_free_upper_limb </skinRegion>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
-        </section>        
-
-        <dimension name="dim_1" type="circ">
-            <referencesection name="section_1"/>
-            <sectiondimension name="section_1">1</sectiondimension>
-            <sectiondimension name="section_2">0.7</sectiondimension>
-        </dimension>
-        <dimension name="dim_2" type="width">
-            <referencesection name="section_2"/>
-            <sectiondimension name="section_2">0.7</sectiondimension>
-        </dimension>       
-    </BodySectionDimension>
-</piper-bodysection>
+        </anthropoComponent>        
+        <anthropoComponent type="AnthropoBodyDimension">
+            <name>dim_1</name>
+            <type>circ</type>
+            <componentReference name="section_1"/>
+            <component>
+                <name>section_1</name>
+                <weight>1</weight>
+            </component>
+            <component>
+                <name>section_2</name>
+                <weight>0.7</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="AnthropoBodyDimension">
+            <name>dim_2</name>
+            <type>width</type>
+            <componentReference name="section_2"/>
+            <component>
+                <name>section_2</name>
+                <weight>0.7</weight>
+            </component>
+        </anthropoComponent>             
+    </anthropometricModel>
+</piper-anthropometricModel>

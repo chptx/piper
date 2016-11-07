@@ -44,7 +44,7 @@ ModuleLayout
                 Button {
                     id: loadButton
                     Layout.fillWidth: true
-                    action: importBodySectionAction
+                    action: importAnthropoModel
                 }
                 ModuleToolWindowButton {
                     id: targetDimensionButton
@@ -211,9 +211,9 @@ ModuleLayout
             id: blankingWindow
         }
         Action {
-            id: importBodySectionAction
-            text: qsTr("Import Body Sections")
-            tooltip: qsTr("Import Body Sections and Body Dimensions described in xml file")
+            id: importAnthropoModel
+            text: qsTr("Import Anthropo. Model")
+            tooltip: qsTr("Import Anthropometric Model")
             onTriggered: {
                 openBodySectionDialog.open()
             }
@@ -222,7 +222,7 @@ ModuleLayout
             id: openBodySectionDialog
             title: qsTr("Import Body Section file")
             nameFilters: [ "xml files (*.xml)" ]
-            onAccepted: myBodySectionPersonalizing.importBodySection(openBodySectionDialog.fileUrl)
+            onAccepted: myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
         }
         Action {
             id: exportAction

@@ -17,39 +17,56 @@
         </target>
     </targetList>
 	<BodyDimDB></BodyDimDB>
-    <BodySectionDimension> 
-         <segment name="segment_1">
+    <anthropometricModel>
+        <anthropoComponent type="AnthropoBodySegment">
+            <name>seg_1</name>
             <proximalLandmark>landmark1</proximalLandmark>
             <distalLandmark>landmark2</distalLandmark>
-        </segment>
-        <section name="CALF_CIRC_L1">
-            <segmentsupport name="segment_1">
-                <position>0.69999999999999996</position>
-            </segmentsupport>
+        </anthropoComponent>
+        <anthropoComponent type="AnthropoBodySegment">
+            <name>forearm_hand</name>
+            <proximalLandmark>landmark1</proximalLandmark>
+            <distalLandmark>landmark1 landmark2 </distalLandmark>
+        </anthropoComponent>
+        <anthropoComponent type="AnthropoBodySection">
+            <name>section_1</name>
+            <AnthropoBodySegment name="shoulder_elbow">0.69999999999999996</AnthropoBodySegment>
             <skinRegion>Skin_left_arm </skinRegion>
-            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
-            <orient>20</orient>
-            <rotaxis>90</rotaxis>
-        </section>
-        <section name="CALF_CIRC_L2">
-            <segmentsupport name="segment_1">
-                <position>0.52000000000000002</position>
-            </segmentsupport>
-            <skinRegion>Skin_left_arm </skinRegion>
-            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
-        </section>
-        <dimension name="CALF_CIRC_UP"  type="circ">
-            <referencesection name="CALF_CIRC_L1"/>
-            <sectiondimension name="CALF_CIRC_L1">1.0</sectiondimension> 
-            <sectiondimension name="CALF_CIRC_L2">0.6</sectiondimension> 
-        </dimension>
-        <dimension name="CALF_CIRC_DOWN"  type="width">
-            <referencesection name="CALF_CIRC_L2"/>
-            <sectiondimension name="CALF_CIRC_L2">0.4</sectiondimension> 
-        </dimension>
-    </BodySectionDimension>
+        </anthropoComponent>
+        <anthropoComponent type="AnthropoBodySection">
+            <name>section_2</name>
+            <AnthropoBodySegment name="forearm_hand">0.5</AnthropoBodySegment>
+            <skinRegion>Skin_left_arm </skinRegion>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>        
+        <anthropoComponent type="AnthropoBodyDimension">
+            <name>dim_1</name>
+            <type>circ</type>
+            <componentReference name="section_1"/>
+            <component>
+                <name>section_1</name>
+                <weight>1</weight>
+            </component>
+            <component>
+                <name>section_2</name>
+                <weight>0.7</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="AnthropoBodyDimension">
+            <name>dim_2</name>
+            <type>width</type>
+            <componentReference name="section_2"/>
+            <component>
+                <name>section_2</name>
+                <weight>0.7</weight>
+            </component>
+        </anthropoComponent>             
+    </anthropometricModel>
 	<moduleParameter>
 		<parameterValue module="PhysPosi" parameter="boneCollision">true</parameterValue>
 		<parameterValue module="PhysPosi" parameter="autoStopNbIterationMax">50</parameterValue>

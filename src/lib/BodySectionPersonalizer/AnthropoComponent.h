@@ -1,0 +1,521 @@
+#ifndef PIPER_ANTHROPOCOMPONENT_H
+#define PIPER_ANTHROPOCOMPONENT_H
+
+#ifdef WIN32
+#	ifdef AnthropoModel_EXPORTS
+#		define ANTHROPOMODEL_EXPORT __declspec( dllexport )
+#	else
+#		define ANTHROPOMODEL_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define ANTHROPOMODEL_EXPORT
+#endif
+
+#include "hbm/types.h"
+
+#include <tinyxml/tinyxml2.h>
+#include <Eigen/Geometry>
+
+#include <vtkSmartPointer.h>
+#include <vtkCutter.h>
+
+#include <vector>
+#include <array>
+#include <map>
+
+namespace piper {
+
+    namespace hbm {
+        class HumanBodyModel;
+    }
+    namespace anthropometricmodel {
+        typedef Eigen::Isometry3d SectionFrame;
+
+        /*!
+        *  \brief Defined type of body section dimension
+        *
+        */
+        enum class AnthropoDimensionType {
+            SECTION_CIRC = 0,     ///< defined a skin circumference
+            SECTION_WIDTH,     ///< defined a  width
+            SECTION_DEPTH,     ///< defined a  depth
+            SEGMENT_LENGTH,     ///< defined a  length
+            SEGMENT_LENGTHMULTI,     ///< defined a length on multi linear segment
+        };
+
+        /*!
+        *  \brief Defined string equivalent to AnthropoDimensionType
+        *
+        */
+        static const std::array<std::string, 5> AnthropoDimensionType_str = { { "SECTION_CIRC", "SECTION_WIDTH", "SECTION_DEPTH", "SEGMENT_LENGTH", "SEGMENT_LENGTHMULTI" } };
+
+        enum class AnthropoComponentType {
+            SEGMENT = 0,     ///< 
+            SECTION,     ///< 
+            DIMENSION,     ///< 
+        };
+        /** Base class for classes which anthropometric component (body section & body segment).
+        *
+        * A anthropometric component classe should define
+        * - a static std::string type(); to return a string representation of their type.
+        * - a checkmetadata to check if metadata used to defined the anthropometric component exist
+        * It is used to write/read the target to/from an xml file.
+        */
+        class ANTHROPOMODEL_EXPORT AbstractAnthropoComponent {
+        public:
+
+            AbstractAnthropoComponent() {}
+            virtual ~AbstractAnthropoComponent() {}
+
+            void setName(std::string const& name) { m_name = name; }
+            std::string const& name() const { return m_name; }
+
+            /// parse this target from \a element
+            virtual void parseXml(const tinyxml2::XMLElement* element);
+
+            /// add xml representation of this target to \a element
+            virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+            /*!
+            *  \brief check if metadata that support body segment definition are defined
+            *
+            * \param model: a human body model
+            */
+            virtual void checkmetadata(piper::hbm::HumanBodyModel const * const model) = 0;
+
+        protected:
+            /// a component has a name
+            std::string m_name;
+
+        };
+
+
+        /**
+        * @brief The AnthropoBodySegment class stores the description of a body segment to define an anthropometric length.
+        *
+        * @author Erwan Jolivet @date 2016
+        */
+        class ANTHROPOMODEL_EXPORT AnthropoBodySegment: public AbstractAnthropoComponent {
+
+        public:
+            /// @return a string representation of the target type
+            static std::string type() { return "AnthropoBodySegment"; }
+
+            AnthropoBodySegment() : AbstractAnthropoComponent() {}
+
+            /*!
+            *  \brief write the AnthropoBodySegment in xml format
+            *
+            */
+            virtual void serializeXml(tinyxml2::XMLElement* element) const;
+            /*!
+            *  \brief write the AnthropoBodySegment in xml format
+            *
+            */
+            void parseXml(const tinyxml2::XMLElement* element);
+            /*!
+            *  \brief check if metadata that support body segment definition are defined
+            *
+            * \param model: a human body model
+            */
+            virtual void checkmetadata(piper::hbm::HumanBodyModel const * const model);
+            /*!
+            *  \brief get vector of segment extremity (proximal to distal)
+            *
+            * \param model: a human body model
+            * \return: vector of coord
+            */
+            std::vector<piper::hbm::Coord> getSegmentCoord(piper::hbm::HumanBodyModel const*const model) const;
+            /*!
+            *  \brief define a frame on the segment extremity at normalized position
+            *
+            * \param model: a human body model
+            * \param position: normalized position between 0.0 and 1.0
+            * \return: local frame at the requested position
+            */
+            SectionFrame getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const;
+            /*!
+            *  \brief get list of proximal landmark names
+            *
+            * \return: vector of landmark names
+            */
+            std::vector<std::string> const& getProxLandmarks() const { return m_proxlandmark; }
+            /*!
+            *  \brief get list of distal landmark names
+            *
+            * \return: vector of landmark names
+            */
+            std::vector<std::string> const& getDistLandmarks() const { return m_distlandmark; }
+            /*!
+            *  \brief add a proximal landmark
+            *
+            * \param newname: name of the landmark
+            */
+            void addProxLandmarks(std::string const& name);
+            /*!
+            *  \brief remove a proximal landmark
+            *
+            * \param newname: name of the landmark to be removed
+            */
+            void removeProxLandmarks(std::string const& name);
+            /*!
+            *  \brief add a distal landmark
+            *
+            * \param newname: name of the landmark
+            */
+            void addDistLandmarks(std::string const& name);
+            /*!
+            *  \brief remove a distal landmark
+            *
+            * \param newname: name of the landmark to be removed
+            */
+            void removeDistLandmarks(std::string const& name);
+        private:
+            typedef std::vector<std::string> listlandmark;
+            listlandmark m_proxlandmark;
+            listlandmark m_distlandmark;
+            std::vector<listlandmark> m_interlandmark;
+        };
+
+        /**
+        * @brief The AnthropoBodySection class stores the description of a body section to define an anthropometric body width or depth or circ.
+        *
+        * @author Erwan Jolivet @date 2016
+        */
+        class ANTHROPOMODEL_EXPORT AnthropoBodySection : public AbstractAnthropoComponent {
+
+        public:
+            /// @return a string representation of the target type
+            static std::string type() { return "AnthropoBodySection"; }
+
+            AnthropoBodySection();
+
+
+            /*!
+            *  \brief write the AnthropoBodySection in xml format
+            *
+            */
+            virtual void serializeXml(tinyxml2::XMLElement* element) const;
+            /*!
+            *  \brief write the AnthropoBodySection in xml format
+            *
+            */
+            void parseXml(const tinyxml2::XMLElement* element);
+            /*!
+            *  \brief check if metadata that support body section definition are defined
+            *
+            * \param model: a human body model
+            */
+            virtual void checkmetadata(piper::hbm::HumanBodyModel const * const model);
+            /*!
+            *  \brief get name of the body segment that support the body section
+            *
+            * \return: The string that identifies the name of the body segment
+            */
+            std::string const& bodySegment() const { return m_segment; }
+            /*!
+            *  \brief set name of the body segment that support the body section
+            *
+            * \param bodysegmentname: The string that identifies the name of the body segment
+            */
+            void setBodySegment(std::string const& bodysegmentname);
+            /*!
+            *  \brief check if a control point is defined at center of the body section
+            *
+            * \return: return true if a control point is defined at center of the body section
+            */
+            bool hasControlPointatCenter() const;
+            /*!
+            *  \brief set control pointsat center of the body section
+            *
+            * \param truefalse: true to define a control point
+            */
+            void setControlPointatCenter(bool const& truefalse);
+            /*!
+            *  \brief check if control points are defined on min/max width of the body section contour
+            *
+            * \return: return true if control points are defined on min/max width of the body section contour
+            */
+            bool hasControlPointatMinMaxWidth() const;
+            /*!
+            *  \brief set control points on min/max width of the body section contour
+            *
+            * \param truefalse: true to define control points
+            */
+            void setControlPointatMinMaxWidth(bool const& truefalse);
+            /*!
+            *  \brief check if control points are defined on min/max depth of the body section contour
+            *
+            * \return: return true if control points are defined on min/max depth of the body section contour
+            */
+            bool hasControlPointatMinMaxDepth() const;
+            /*!
+            *  \brief set control points on min/max depth of the body section contour
+            *
+            * \param truefalse: true to define control points
+            */
+            void setControlPointatMinMaxDepth(bool const& truefalse);
+            /*!
+            *  \brief get angular position of control points defined on the body section contour
+            *
+            * \return: return vector of angles in degre that define control points on the body section contour
+            */
+            std::vector<double> const& getcontrolPointsPosition() const;
+            /*!
+            *  \brief get angular position of control points defined on the body section contour
+            *
+            * \param values: vector of angles in degree that define control points on the body section contour
+            */
+            void setcontrolPointsPosition(std::vector<double> const& values);
+            /*!
+            *  \brief get name  of the skin entities used to define the skin region
+            *
+            * \return: vector of skin entity names
+            */
+            std::vector<std::string> const& getSkinEntity() const;
+            /*!
+            *  \brief set name of the skin entities used to define the skin region
+            *
+            * \param entitiesname: vector of skin entity names
+            */
+            void setSkinEntity(std::vector<std::string> const& entitiesname);
+            /*!
+            *  \brief add skin entity used to define the skin region
+            *
+            * \param entityname: name of skin entity to add
+            */ 
+            void setSkinEntity(std::string const& entityname);
+            /*!
+            *  \brief remove skin entity used to define the skin region
+            *
+            * \param entityname: name of skin entity to remove
+            */
+            void removeSkinEntity(std::string const& entityname);
+            /*!
+            *  \brief get angle that defines axial rotation of the body section
+            *
+            * \return: the angle value in degre
+            */
+            double getRotationAngleAxial() const;
+            /*!
+            *  \brief set angle that defines axial rotation of the body section
+            *
+            * \param value: the angle value in degre
+            */
+            void setRotationAngleAxial(double const& value);
+            /*!
+            *  \brief get angle that defines the tilt of of the body section
+            *
+            * \return: the angle value in degre
+            */
+            double getTiltangle() const;
+            /*!
+            *  \brief set angle that defines tilt of the body section
+            *
+            * \param value: the angle value in degre
+            */
+            void setTiltangle(double const& value);
+            /*!
+            *  \brief get the normalized position of the bodysection along the body segment
+            *
+            * \return: the normalized position
+            */
+            double getPosition() const;
+            /*!
+            *  \brief set the normalized position of the origin of the reference frame
+            *
+            * \param value: the normalized position between 0.0 and 1.0
+            */
+            void setPosition(double const& value);
+            /*!
+            *  \brief get the value of the body section for a AnthropoDimensionType
+            *
+            * \param hbm: pointer to an hbm
+            * \param type: type of dimension
+            * \return value: value of the dimension
+            */
+            double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type, AnthropoBodySegment const& segment);
+            /*!
+            *  \brief get the vtk contour
+            *
+            * \param hbm: pointer to an hbm
+            * \param type: type of dimension
+            * \return: the vtk cutter
+            */
+            vtkSmartPointer<vtkCutter>& getVTKsection(piper::hbm::HumanBodyModel *const model, AnthropoBodySegment const& segment);
+            /*!
+            *  \brief reset body section contour
+            *
+            */
+            void resetContour() { m_isComputed = false; }
+            /*!
+            *  \brief get control points defined on body section
+            *
+            * \return: vector of coord that defines control points
+            */
+            std::vector<piper::hbm::Coord> const& getControlPoints() const;
+            /*!
+            *  \brief get matrix 4*4 that defines the body section local frame
+            *
+            * \return: pointer to the first element of the matrix
+            */
+            double const* getLocalFrameMatrix() const;
+            /*!
+            *  \brief check if minimal information is provided to compute a body section
+            *
+            * \return: true is a body section contour can be computed
+            */
+            bool isContourDefined() const;
+        private:
+            std::string m_segment;
+            double m_position;
+            std::vector<std::string> m_skinregion;
+            //control point
+            bool m_minmaxWidth, m_minmaxDepth, m_center;
+            std::vector<double> m_pos_controlpoints;
+            //section center and normale
+            double m_rotY, m_rotaxis;
+            bool m_isComputed;
+
+            SectionFrame m_sectionentity;
+            Eigen::Matrix3Xd m_contour;
+            vtkSmartPointer<vtkCutter> m_cutter;
+            std::vector<piper::hbm::Coord> m_controlpoints;
+
+
+            void compute(piper::hbm::HumanBodyModel *const model, AnthropoBodySegment const& segment);
+            struct sort_pred {
+                bool operator()(const std::pair<size_t, double> &left, const std::pair<size_t, double> &right) {
+                    return left.second < right.second;
+                }
+            };
+
+            static double angulardistance(double const& v1, double const& v2);
+
+        };
+
+ 
+        /**
+        * @brief The BodySegment class stores the description of a body dimension.
+        *
+        * @author Erwan Jolivet @date 2016
+        */
+        class ANTHROPOMODEL_EXPORT AnthropoBodyDimension : public AbstractAnthropoComponent {
+
+        public:
+            /// @return a string representation of the target type
+            static std::string type() { return "AnthropoBodyDimension"; }
+
+            AnthropoBodyDimension();
+
+            /*!
+            *  \brief write the AnthropoBodyDimension in xml format
+            *
+            */
+            virtual void serializeXml(tinyxml2::XMLElement* element) const;
+            /*!
+            *  \brief write the AnthropoBodyDimension in xml format
+            *
+            */
+            void parseXml(const tinyxml2::XMLElement* element);
+            /*!
+            *  \brief check if metadata that support body section definition are defined
+            *
+            * \param model: a human body model
+            */
+            virtual void checkmetadata(piper::hbm::HumanBodyModel const * const model) {};
+            /*!
+            *  \brief get the target value for body dimension
+            *
+            * \return: the target value
+            */
+            double const& getTargetValue() const;
+            /*!
+            *  \brief get anthropometric component associated wth the body dimension with weight
+            *
+            * \return: map of anthropometric component weight with anthropometric component name
+            */
+            std::map<std::string, double> const& getAnthropoComponent() const;
+            /*!
+            *  \brief set anthropometric dimension type
+            *
+            * \param type: the AnthropoDimensionType
+            */
+            void setType(AnthropoDimensionType const& type);
+            /*!
+            *  \brief set anthropometric dimension type
+            *
+            * \param type: string that defines the type
+            */
+            void setType(std::string const& type);
+            /*!
+            *  \brief get the type of the anthropometric dimension
+            *
+            * \return: the AnthropoDimensionType
+            */
+            AnthropoDimensionType const& getType() const;
+            /*!
+            *  \brief set a anthropometric component with weight
+            *
+            * \param name: the name of the anthropometric component
+            * \param weight: weight associated with the anthropometric component
+            */
+            void setAnthropoComponent(std::string const& name, double const& weight = 1.0);
+            /*!
+            *  \brief set a anthropometric component
+            *
+            * \param name: the name of the anthropometric component
+            */
+            void removeAnthropoComponent(std::string const& name);
+            /*!
+            *  \brief set a anthropometric component used to compute scale factor (target value / value of anthropometric dimensions on current hbm) 
+            *
+            * \param name: the name of the anthropometric component
+            */
+            void setReferenceAnthropoComponent(std::string const& name);
+            /*!
+            *  \brief get the anthropometric component used to compute scale factor (target value / value of anthropometric dimensions on current hbm)
+            *
+            * \return: the name of the anthropometric component
+            */
+            std::string const& getReferenceAnthropoComponent() const;
+            /*!
+            *  \brief remove the anthropometric component used to compute scale factor (target value / value of anthropometric dimensions on current hbm)
+            *
+            */
+            void removeReferenceAnthropoComponent();
+            /*!
+            *  \brief return true if the anthropometric component used to compute scale factor is defined.
+            *
+            */
+            bool isReferenceAnthropoComponentDefined() const;
+            /*!
+            *  \brief set target value of the body section
+            *
+            * \param value: target value of the body section
+            */
+            void setTargetValue(double const& value);
+            /*!
+            *  \brief return true if a target value is defined
+            *
+            */
+            bool isTargetValueDefined() const;
+
+            static AnthropoDimensionType AnthropoBodyDimensionTypefromString(std::string const& typestr);
+
+        private:
+            //member with accessor
+            AnthropoDimensionType m_type;
+            std::map<std::string, double> m_component;
+            std::string m_componentReference;
+            double m_targetvalue;
+
+
+
+        };
+
+
+    }
+}
+
+#endif

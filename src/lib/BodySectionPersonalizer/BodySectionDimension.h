@@ -2,13 +2,13 @@
 #define BODYSECTIONDIMENSION
 
 #ifdef WIN32
-#	ifdef BodySectionPersonalizer_EXPORTS
-#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllexport )
+#	ifdef AnthropoModel_EXPORTS
+#		define ANTHROPOMODEL_EXPORT __declspec( dllexport )
 #	else
-#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllimport )
+#		define ANTHROPOMODEL_EXPORT __declspec( dllimport )
 #	endif
 #else
-#	define BODYSECTIONPERSONALIZER_EXPORT
+#	define ANTHROPOMODEL_EXPORT
 #endif
 
 
@@ -37,7 +37,7 @@ namespace piper {
         */
         static const std::array<std::string, 4> BodyDimensionType_str = { { "CIRC", "WIDTH", "DEPTH" } };
 
-        BODYSECTIONPERSONALIZER_EXPORT BodyDimensionType getBodyDimensionTypeFromString(std::string const& typestr);
+        ANTHROPOMODEL_EXPORT BodyDimensionType getBodyDimensionTypeFromString(std::string const& typestr);
 
         class BodySection;
 
@@ -48,7 +48,7 @@ namespace piper {
         *
         * @author Erwan Jolivet @date 2016
         */
-        class BODYSECTIONPERSONALIZER_EXPORT BodySectionTarget {
+        class ANTHROPOMODEL_EXPORT BodySectionTarget {
         public:
 
             /*!
@@ -123,7 +123,7 @@ namespace piper {
         *
         * @author Erwan Jolivet @date 2016
         */
-        class BODYSECTIONPERSONALIZER_EXPORT BodySectionDimension {
+        class ANTHROPOMODEL_EXPORT BodySectionDimension {
         public:
 
             /*!
@@ -200,7 +200,7 @@ namespace piper {
             void parseXml(tinyxml2::XMLElement* element);
         };
 
-        class BODYSECTIONPERSONALIZER_EXPORT BodySection {
+        class ANTHROPOMODEL_EXPORT BodySection {
             friend class BodySectionTarget;
 
         public:

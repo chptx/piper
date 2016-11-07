@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.12)
-project(BodySectionPersonalizer)
+project(AnthropoModel)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
@@ -11,12 +11,16 @@ if(MSVC)
 endif()
 
 SET(HEADER_FILES BodySectionPersonalizer.h
+    AnthropoModel.h
+    AnthropoComponent.h
 	BodySectionDimension.h
     BodySegmentDimension.h
     AnthropoTree.h
 	)
 
 SET(SOURCE_FILES BodySectionPersonalizer.cpp 
+    AnthropoModel.cpp
+    AnthropoComponent.cpp
 	BodySectionDimension.cpp
     BodySegmentDimension.cpp
     AnthropoTree.cpp)
@@ -34,6 +38,6 @@ if(WIN32)
 else()
 	install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
 endif()
-install(FILES ${HEADER_FILES} DESTINATION include/piper/BodySectionPersonalizer)
+install(FILES ${HEADER_FILES} DESTINATION include/piper/AnthropoModel)
 
 add_subdirectory(test)
