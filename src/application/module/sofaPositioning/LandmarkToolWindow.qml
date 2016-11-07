@@ -18,6 +18,7 @@ ModuleToolWindow {
     title: "Landmark Controller"
 
     property var dofControllerComponent: Qt.createComponent("qrc:///module/sofaPositioning/DofController.qml");
+    property var landmarkNames: []
 
     // current selected spline control point
     property string currentLandmarkCtrlpName: ""
@@ -174,6 +175,7 @@ ModuleToolWindow {
 //                && frameListModel.count>0
 //                && frameCombo.currentIndex>=0
                 && landmarkCombo.currentIndex>=0
+                && (-1 !== landmarkNames.indexOf(landmarkCombo.editText))
                 && (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked ) )
             addControllerButton.enabled=true;
         else
@@ -198,7 +200,7 @@ ModuleToolWindow {
 
     function init() {
         landmarkListModel.clear();
-        var landmarkNames = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getLandmarkNames");
+        landmarkNames = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getLandmarkNames");
         for (var i=0; i < landmarkNames.length; i++) {
             landmarkListModel.append({text: landmarkNames[i]});
         }
@@ -265,8 +267,10 @@ ModuleToolWindow {
                         id: landmarkCombo
                         Layout.fillWidth: true
                         //                tooltip: "Select landmark"
+                        editable: true
                         model: landmarkListModel
                         onCurrentIndexChanged : root.updateEnabled()
+                        onEditTextChanged: root.updateEnabled()
                     }
                     Button {
                         id: addControllerButton
