@@ -346,11 +346,22 @@ Item
                                         {
                                             predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
                                             predictorBox.visible= true;
+                                            if(nbBinsCombo.currentIndex !==0)
+                                            {
+                                                repeatBinsGrid.visible = true
+                                                repeatBinsGridSNYDER.visible = false
+                                            }
+                                         
                                         }
                                         else if(currentText ==="SNYDER")
                                         {
                                             predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
                                             predictorBox.visible= true;
+                                             if(nbBinsCombo.currentIndex !==0)
+                                            {
+                                                repeatBinsGrid.visible = false
+                                                repeatBinsGridSNYDER.visible = true
+                                            }
                                         }
                                         else
                                         {
@@ -598,7 +609,7 @@ Item
                                     Label
                                     {
                                         id: popPorcentageLabelSNYDER
-                                        anchors.top: popCriteriasParamsSNYDER.top
+                                        anchors.top: popCriteriasParams.top
                                         anchors.topMargin: 14
                                         anchors.left: popCriteriasParams.left
                                         anchors.leftMargin: 5
@@ -607,9 +618,9 @@ Item
                                     TextField 
                                     {
                                         id: popPorcentageTxtSNYDER
-                                        anchors.top: popCriteriasParamsSNYDER.top
+                                        anchors.top: popCriteriasParams.top
                                         anchors.topMargin: 8
-                                        anchors.left: popPorcentageLabel.right
+                                        anchors.left: popPorcentageLabelSNYDER.right
                                         anchors.leftMargin: 5
                                         placeholderText: qsTr("% of population")
                                         readOnly: false
@@ -639,7 +650,7 @@ Item
                                         id: genderComboSNYDER
                                         anchors.top: popPorcentageTxtSNYDER.bottom
                                         anchors.topMargin: 8
-                                        anchors.left: popPorcentageLabel.right
+                                        anchors.left: popPorcentageLabelSNYDER.right
                                         anchors.leftMargin: 5
                                         model: [ " ", "Male", "Female" ]
                                         width: 75
@@ -658,7 +669,7 @@ Item
                                         id: raceComboSNYDER
                                         anchors.top: genderComboSNYDER.bottom
                                         anchors.topMargin: 8
-                                        anchors.left: popPorcentageLabel.right
+                                        anchors.left: popPorcentageLabelSNYDER.right
                                         anchors.leftMargin: 5
                                         model: [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
                                         width: 75
@@ -678,7 +689,7 @@ Item
                                         id: ageRangeComboSNYDER
                                         anchors.top: raceComboSNYDER.bottom
                                         anchors.topMargin: 8
-                                        anchors.left: popPorcentageLabel.right
+                                        anchors.left: popPorcentageLabelSNYDER.right
                                         anchors.leftMargin: 5
                                         model: [" ", "[0,5]","[6,10]","[11,15]","[15,19]"]
                                         width: 75
@@ -1241,7 +1252,7 @@ Item
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
         
         //Dealing with the criterias in one line
-        for(var i=0; i<rectNbBinsRepeat.count; ++i)
+        for(var i=0; i<rectNbBinsRepeatANSUR.count; ++i)
         {
             var nbCriterias =0;
             var subString = ""
