@@ -1641,9 +1641,8 @@ std::cout << __LINE__ << std::endl;
 
         //TODO: Find necessary contours required for a joint
         double no_of_contours = JOINT_CONTOUR_COUNT;
-		if (current_br->name == "head"){
+		if (current_br->name == "head")
 			no_of_contours = 16;
-		}
 
         pDebug() << current_br->name;
 
