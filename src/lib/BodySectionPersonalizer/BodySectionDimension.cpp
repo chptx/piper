@@ -493,7 +493,7 @@ namespace piper {
         }
         std::vector<std::string> m_prox_axis_old = m_prox_axis;
         m_prox_axis.clear();
-        for (auto const& landmark : m_dist_axis_old) {
+        for (auto const& landmark : m_prox_axis_old) {
             std::vector<std::string> syn;
             if (anatomydb::isLandmark(landmark))
                 syn = anatomydb::getSynonymList(landmark);
