@@ -24,10 +24,9 @@ namespace piper {
     void ContourGen::Init()
     {
         Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
-        Context::instance().display().SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
-        vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
-            Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
-        style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
+        //Context::instance().display().SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
+        //vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
+        //style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
 
         //Do cleanup
         RemoveSkeletonActors();
