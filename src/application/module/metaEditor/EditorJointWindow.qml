@@ -20,6 +20,12 @@ ModuleToolWindow
     property variant frames;
 
     GroupBox{
+        ListModel{
+            id: typeList
+            ListElement { text: "SOFT";}
+            ListElement { text: "HARD";}
+        }
+
         ListModel
         {
             id:entityList
@@ -48,7 +54,7 @@ ModuleToolWindow
                     Layout.alignment : Qt.AlignVCenter
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: "Entity 1"
+                    text: "Constrained DOF Type"
                     Layout.row: 0
                     Layout.column: 0
                 }
@@ -57,7 +63,7 @@ ModuleToolWindow
                     Layout.alignment : Qt.AlignVCenter
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: "Entity 1 Frame"
+                    text: "Entity 1"
                     Layout.row: 1
                     Layout.column: 0
                 }
@@ -66,7 +72,7 @@ ModuleToolWindow
                     Layout.alignment : Qt.AlignVCenter
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: "Entity 2"
+                    text: "Entity 1 Frame"
                     Layout.row: 2
                     Layout.column: 0
                 }
@@ -75,16 +81,33 @@ ModuleToolWindow
                     Layout.alignment : Qt.AlignVCenter
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: "Entity 2 Frame"
+                    text: "Entity 2"
                     Layout.row: 3
                     Layout.column: 0
+                }
+                Label
+                {
+                    Layout.alignment : Qt.AlignVCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: "Entity 2 Frame"
+                    Layout.row: 4
+                    Layout.column: 0
+                }
+                ComboBox {
+                    id: typeCombo
+                    currentIndex: 0
+                    model: typeList
+                    width: 200
+                    Layout.row: 0
+                    Layout.column: 1
                 }
                 ComboBox {
                     id: entity1Combo
                     currentIndex: 0
                     model: entityList
                     width: 200
-                    Layout.row: 0
+                    Layout.row: 1
                     Layout.column: 1
                     Component.onCompleted:
                     {
@@ -101,7 +124,7 @@ ModuleToolWindow
                     currentIndex: 0
                     model: frame2List
                     width: 200
-                    Layout.row: 1
+                    Layout.row: 2
                     Layout.column: 1
                     Component.onCompleted:
                     {
@@ -118,7 +141,7 @@ ModuleToolWindow
                     currentIndex: 0
                     model: entity2List
                     width: 200
-                    Layout.row: 2
+                    Layout.row: 3
                     Layout.column: 1
                     Component.onCompleted:
                     {
@@ -135,7 +158,7 @@ ModuleToolWindow
                     currentIndex: 0
                     model: frame2List
                     width: 200
-                    Layout.row: 3
+                    Layout.row: 4
                     Layout.column: 1
                     Component.onCompleted:
                     {
@@ -156,7 +179,7 @@ ModuleToolWindow
                 enabled: false
                 onClicked:
                 {
-                    myMetaEditor.addJoint(jointName.text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2Combo.currentIndex).text)
+                    myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2Combo.currentIndex).text)
                     newJointList.append({role: jointName.text})
                 }
             }
