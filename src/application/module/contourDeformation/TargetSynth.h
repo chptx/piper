@@ -28,6 +28,7 @@ namespace piper {
 
         public:
             void ComputeJointAngleFromTarget();
+            TargetSynth();
 
         private:
             //Computes distance of a point from a joint axes
@@ -39,9 +40,18 @@ namespace piper {
             //Get relevant targets for frames.
             std::vector<NodePtr> ComputeFrameTargets(std::vector<std::pair<double*,double*>> axes,std::vector<NodePtr> imp_targets);
 
+            std::vector<std::string> GetTransformedLandmarks();
+
+            void ComputeTargetBR(std::vector<std::string>& targetList);
+
             void ComputeImportantTargets();
 
             void CreateFrameFromTargets();
+
+            void LogBRTargets();
+
+        private:
+            std::map<std::string,std::vector<std::string>> m_br_targets;
 
         };
 

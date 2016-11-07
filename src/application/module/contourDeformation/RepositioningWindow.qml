@@ -69,9 +69,6 @@ ModuleToolWindow {
                                     {
                                         listView.enabled = true
                                         useTargets.enabled = true
-                                        if( useTargets.enabled)
-                                            myContourDeformation.ui_useLandmarkTargets();
-
                                         fullModelOpacity.value = 0.2
                                         typeBox.enabled = true
                                         myContourDeformation.ui_setReposAngle(0.0);
@@ -106,7 +103,7 @@ ModuleToolWindow {
                                     root.setReposSideLabel(0)
                                     root.setReposTypeLabel(0)
                                     root.setReposAngleLabel(0)
-
+                                    myContourDeformation.ui_useLandmarkTargets();
                                 }else{
                                     listView.model = model1
                                     tableViewColumn.title = "Repositioning : Select Joint "

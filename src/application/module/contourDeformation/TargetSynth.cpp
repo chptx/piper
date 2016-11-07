@@ -1,24 +1,22 @@
 #include "TargetSynth.h"
+#include "hbm/types.h"
+#include "anatomyDB/query.h"
+
 
 using namespace std;
 
 namespace piper {
     namespace contourdeformation {
 
-        void TargetSynth::ComputeJointAngleFromTarget()
+    TargetSynth::TargetSynth()
+    {
+
+    }
+
+    void TargetSynth::ComputeJointAngleFromTarget()
         {
+            ComputeImportantTargets();
 
-            if (!Context::instance().project().target().empty())
-            {
-                TargetList const& targetList = Context::instance().project().target();
-                for (hbm::LandmarkTarget const& target : targetList.landmark)
-                {
-                    pInfo() << "Landmark Target " << target.landmark;
-                    //target.value();
-
-
-                }
-             }
 
             //Get Initial Landmark Target List
 
@@ -98,6 +96,128 @@ namespace piper {
 
         return frameTargets;
      }
+
+
+     void TargetSynth::ComputeImportantTargets()
+     {
+
+
+         std::vector<std::string> trans_lmarks = GetTransformedLandmarks();
+
+         ComputeTargetBR(trans_lmarks);
+
+         LogBRTargets();
+
+
+
+     }
+
+
+      //Compute a map of BR and corresponding targets, using AnatomyDB
+     void TargetSynth::ComputeTargetBR(std::vector<std::string>& targetList)
+     {
+         std::map<string,vector<string>> m_br_targets;
+         std::vector<std::string> hierarchy;
+
+
+         //Populate a map of BR having corresponding targets
+        for(auto it = targetList.begin(); it != targetList.end(); it++)
+         {
+             std::cout << *it << std::endl;
+             if(anatomydb::isLandmark(*it))
+             {
+
+               hierarchy = anatomydb::getLandmarkBoneList(*it);
+
+               //Take immediate parent
+               string parent_bony_ent = hierarchy[0];
+
+               //Get all the targets of a BR together
+               m_br_targets[parent_bony_ent].push_back(*it);
+               std::cout << parent_bony_ent<< std::endl;
+
+
+             }
+
+         }
+
+
+     }
+
+     void TargetSynth::LogBRTargets()
+     {
+
+         for(auto it = m_br_targets.begin(); it != m_br_targets.end(); it++)
+         {
+             pair< string, vector <string> > currentbr = *it;
+
+              std::cout << currentbr.first << std::endl;
+             for(auto it2 = currentbr.second.begin(); it2 != currentbr.second.end(); it2++)
+             {
+                 std::cout <<"    " << *it2<< std::endl;
+
+             }
+
+
+         }
+
+
+     }
+
+     //Get transformed landmarks
+     std::vector<std::string> TargetSynth::GetTransformedLandmarks()
+     {
+         FEModel& m_fem = Context::instance().project().model().fem();
+         Metadata& m_meta = Context::instance().project().model().metadata();
+         string l_name;
+         std::vector<std::string> transformed_landmarks;
+
+
+         //Init anatomyDB
+         anatomydb::init();
+
+         if (!Context::instance().project().target().empty())
+         {
+
+             TargetList const& targetList = Context::instance().project().target();
+             for (hbm::LandmarkTarget const& target : targetList.landmark)
+             {
+                 l_name = target.landmark;
+
+                 if(anatomydb::isLandmark(l_name))
+                 {
+
+                     //Get initial coord of landmark
+                     Coord  i_coord = m_meta.landmark(l_name).position(m_fem);
+
+                     //Get target coords
+                     map<unsigned int, double> t_coord_map = target.value();
+                     Coord t_coord;
+                     for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
+                         t_coord << it->second;
+
+                     //Check if not equal, then push to transformed target list
+                    if (!(i_coord-t_coord).isApprox(Coord::Zero()))
+                        transformed_landmarks.push_back(l_name);
+
+
+                 }
+             }
+
+
+         }
+         else
+         {
+             pCritical() << "Target List Empty";
+
+         }
+
+         return transformed_landmarks;
+
+
+     }
+
+
 
 
 
