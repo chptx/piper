@@ -122,13 +122,13 @@ using namespace std;
             {
                 OctaveProcess & op = Context::instance().octaveProcess();
                 op.setMatlabCompatibleMode(false);
-                op.setScriptPath("/AnthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
+                op.setScriptPath("/anthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
 
                 //Octave console output 
                 op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::WriteOnly);
 
                 //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
-                op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
+                op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/anthropoPerso/script");
                 try {
                     if (!op.executeScript())
                         pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
@@ -175,7 +175,7 @@ using namespace std;
             {
                 OctaveProcess & op = Context::instance().octaveProcess();
                 op.setMatlabCompatibleMode(false);
-                op.setScriptPath("/AnthropoPerso/script/ToolsWP3/infoRegression.m");
+                op.setScriptPath("/anthropoPerso/script/ToolsWP3/infoRegression.m");
 
                 //Octave console output 
                 op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::WriteOnly);
