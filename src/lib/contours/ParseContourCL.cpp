@@ -272,7 +272,7 @@ namespace piper {
 					//circumferences_info.push_back(circumfi_info);
 				}
 			}
-			if (!c_meta.hasGenericmetadata(tempbr->skingenericmetadata)){
+			if (!c_meta.hasEntity(tempbr->skingenericmetadata)){
 				std::vector<std::string> values;
 				values.push_back("Skin Generic Metadata");
 				values.push_back(tempbr->name);

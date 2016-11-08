@@ -360,7 +360,7 @@ ModuleToolWindow
                                   text: "WAIST HEIGHT"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "1.0925 m"
                               }
                               TextField { id:a5;
                                   placeholderText: qsTr("0")
@@ -371,7 +371,7 @@ ModuleToolWindow
                                   text: "SEATED HEIGHT"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.9357 m"
                               }
                               TextField { id:a6;
                                   placeholderText: qsTr("0")
@@ -382,7 +382,7 @@ ModuleToolWindow
                                   text: "HEAD LENGTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.1970 m"
                               }
                               TextField { id:a7;
                                   placeholderText: qsTr("0")
@@ -393,7 +393,7 @@ ModuleToolWindow
                                   text: "HEAD BREADTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.1595 m"
                               }
                               TextField { id:a8;
                                   placeholderText: qsTr("0")
@@ -404,7 +404,7 @@ ModuleToolWindow
                                   text: "HEAD TO CHIN HEIGHT"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.2351 m"
                               }
                               TextField { id:a9;
                                   placeholderText: qsTr("0")
@@ -415,7 +415,7 @@ ModuleToolWindow
                                   text: "NECK CIRCUMFERENCE"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.3835 m"
                               }
                               TextField { id:a10;
                                   placeholderText: qsTr("0")
@@ -426,7 +426,7 @@ ModuleToolWindow
                                   text: "SHOULDER BREADTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.3172 m"
                               }
                               TextField { id:a11;
                                   placeholderText: qsTr("0")
@@ -437,7 +437,7 @@ ModuleToolWindow
                                   text: "CHEST DEPTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.2432 m"
                               }
                               TextField { id:a12;
                                   placeholderText: qsTr("0")
@@ -448,7 +448,7 @@ ModuleToolWindow
                                   text: "CHEST BREADTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.3638 m"
                               }
                               TextField { id:a13;
                                   placeholderText: qsTr("0")
@@ -459,7 +459,7 @@ ModuleToolWindow
                                   text: "WAIST DEPTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.2284 m"
                               }
                               TextField { id:a14;
                                   placeholderText: qsTr("0")
@@ -470,7 +470,7 @@ ModuleToolWindow
                                   text: "WAIST BREADTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.2705 m"
                               }
                               TextField { id:a15;
                                   placeholderText: qsTr("0")
@@ -481,7 +481,7 @@ ModuleToolWindow
                                   text: "BUTTOCK DEPTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.2473 m"
                               }
                               TextField { id:a16;
                                   placeholderText: qsTr("0")
@@ -489,10 +489,10 @@ ModuleToolWindow
                           }
                           RowLayout{
                               Label {
-                                  text: "HEIGHT BREADTH, STANDING"
+                                  text: "HIP BREADTH, STANDING"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.3578 m"
                               }
                               TextField { id:a17;
                                   placeholderText: qsTr("0")
@@ -503,7 +503,7 @@ ModuleToolWindow
                                   text: "SHOULDER TO ELBOW LENGTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.3597 m"
                               }
                               TextField { id:a18;
                                   placeholderText: qsTr("0")
@@ -574,7 +574,7 @@ ModuleToolWindow
                                   text: "KNEE HEIGHT, SEATED"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.4972 m"
                               }
                               TextField { id:b6;
                                   placeholderText: qsTr("0")
@@ -585,7 +585,7 @@ ModuleToolWindow
                                   text: "THIGH CIRCUMFERENCE"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.6094 m"
                               }
                               TextField { id:b7;
                                   placeholderText: qsTr("0")
@@ -596,7 +596,7 @@ ModuleToolWindow
                                   text: "UPPER LEG CIRCUMFERENCE"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.5007 m"
                               }
                               TextField { id:b8;
                                   placeholderText: qsTr("0")
@@ -607,7 +607,7 @@ ModuleToolWindow
                                   text: "KNEE CIRCUMFERENCE"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.3922 m"
                               }
                               TextField { id:b9;
                                   placeholderText: qsTr("0")
@@ -618,7 +618,7 @@ ModuleToolWindow
                                   text: "CALF CIRCUMFERENCE"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.3826 m"
                               }
                               TextField { id:b10;
                                   placeholderText: qsTr("0")
@@ -629,7 +629,7 @@ ModuleToolWindow
                                   text: "ANKLE CIRCUMFERENCE"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.2257 m"
                               }
                               TextField { id:b11;
                                   placeholderText: qsTr("0")
@@ -640,7 +640,7 @@ ModuleToolWindow
                                   text: "ANKLE HEIGHT, OUTSIDE"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.1022 m"
                               }
                               TextField { id:b12;
                                   placeholderText: qsTr("0")
@@ -651,7 +651,7 @@ ModuleToolWindow
                                   text: "FOOT BREADTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.0977 m"
                               }
                               TextField { id:b13;
                                   placeholderText: qsTr("0")
@@ -662,7 +662,7 @@ ModuleToolWindow
                                   text: "FOOT LENGTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.2703 m"
                               }
                               TextField { id:b14;
                                   placeholderText: qsTr("0")
@@ -673,7 +673,7 @@ ModuleToolWindow
                                   text: "HAND BREADTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.0889 m"
                               }
                               TextField { id:b15;
                                   placeholderText: qsTr("0")
@@ -684,7 +684,7 @@ ModuleToolWindow
                                   text: "HAND LENGTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.191 m"
                               }
                               TextField { id:b16;
                                   placeholderText: qsTr("0")
@@ -695,7 +695,7 @@ ModuleToolWindow
                                   text: "HAND DEPTH"
                               }
                               Label {
-                                  text: "1.3111 m"
+                                  text: "0.0276 m"
                               }
                               TextField { id:b17;
                                   placeholderText: qsTr("0")
