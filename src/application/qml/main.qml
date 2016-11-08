@@ -759,7 +759,7 @@ ApplicationWindow {
                 textFormat: TextEdit.RichText
                 frameVisible: true
                 readOnly: true
-                text: context.logMessage
+                text: ""
                 function scroll_to_bottom() {
                     logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
                     return;
@@ -767,10 +767,20 @@ ApplicationWindow {
                 function onImportantMessageReceived() {
                     visible=true;
                 }
+                function clear() {
+                    logMessage.text = "";
+                }
+
                 Component.onCompleted: {
-                    context.logMessageChanged.connect(logMessage.scroll_to_bottom);
                     context.importantMessageReceived.connect(logMessage.onImportantMessageReceived);
                     onHeightChanged.connect(logMessage.scroll_to_bottom);
+                }
+                Connections {
+                    target: context
+                    onNewLogMessage : {
+                        logMessage.append(message);
+                        logMessage.scroll_to_bottom();
+                    }
                 }
 
                 ColumnLayout {
@@ -791,9 +801,7 @@ ApplicationWindow {
                     Button {
                         Layout.fillWidth: true
                         text: "clear"
-                        onClicked: {
-                            context.clearLog();
-                        }
+                        onClicked: logMessage.clear()
                     }
 
                     states: State {
