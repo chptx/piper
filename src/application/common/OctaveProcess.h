@@ -52,11 +52,17 @@ public:
         /// @returns octave --version first line
         QString version();
 
-        /** execute the script
+        /** Execute the script.
+         * This function is blocking and will block until the script has finished. It is usefull in test or batch mode. To run a script from the GUI application prefer startScript().
          * \return True in case the script is finished, false in case the process took more than MAX_SCRIPT_RUNTIME ms - the process is still running in such a case!
          * \throw a std::runtime_error on failure including standard output and standard error in its message
+         * \see startScript()
          */
         bool executeScript();
+
+        /** Start script execution and return. This function is non blocking, when the execution has finished the QProcess::finished() signal is sent.
+         */
+        void startScript();
 
     private:
         bool m_matlabCompatibleMode;
