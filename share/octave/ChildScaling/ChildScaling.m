@@ -1,11 +1,11 @@
-arg_list = argv();
-
+%
 % close all
 % clear all
 % clc
-% 
+ 
+arg_list = argv();
 
-age = arg_list{1}; 
+age = str2double(arg_list{1}); 
 targetFile = arg_list{2}; 
 InputPointFile = arg_list{3}; 
 OutputPointFile = arg_list{4};
@@ -67,10 +67,8 @@ AnthropometricLength.('FOOT_LENGTH') =181.6;
 
 % get source control point
 ControlPoints = dlmread(InputPointFile, " ");
-ControlPoints(202,1)
 % compute tatget point
-ControlPointsTarget = ChildScaling_compute(ControlPoints,age,AnthropometricLength, TargetAge, TargetAnthropometricLength);
-
+ControlPointsTarget = ChildScaling_compute(ControlPoints,age,AnthropometricLength, TargetAge.AGE, TargetAnthropometricLength);
 %write outputfile
 dlmwrite(OutputPointFile, ControlPointsTarget(:,2:4), " "); 
 

@@ -1,4 +1,4 @@
-function node_out = ChildScaling_compute(nodes,Source_Age,AnthropometricLength, Age, TargetAnthropometricLength);
+function nodes = ChildScaling_compute(nodes,Source_Age,AnthropometricLength, Age, TargetAnthropometricLength);
 
 
 %========== Functions =====================================================
@@ -43,7 +43,7 @@ Head_Length_Source = AnthropometricLength.('HEAD_LENGTH');
 Head_Breadth_Source = AnthropometricLength.('HEAD_BREADTH');
 Seated_Height_Source = AnthropometricLength.('SEATED_HEIGHT');
 Head_to_Chin_Height_Source = AnthropometricLength.('HEAD_TO_CHIN_HEIGHT');
-Buttock_Depth_Source = AnthropometricLength.('BUTTOCK_DEPTH')
+Buttock_Depth_Source = AnthropometricLength.('BUTTOCK_DEPTH');
 Hipp_Breadth_Source = AnthropometricLength.('HIP_BREADTH_STANDING');
 Waist_Depth_Source = AnthropometricLength.('WAIST_DEPTH');
 Waist_Breadth_Source = AnthropometricLength.('WAIST_BREADTH');
@@ -153,7 +153,7 @@ Neck_Circumference = TargetAnthropometricLength.('NECK_CIRCUMFERENCE');
 ID = nodes(:,1); %Node number ID
 Lower_Body_ID = [find(ID==23):find(ID==58),find(ID==60):find(ID==67),...
     find(ID==71):find(ID==87),find(ID==92):find(ID==196),find(ID==198):find(ID==202)];
-Lower_Body_ID = ID;
+%Lower_Body_ID = ID;
 node =  nodes(Lower_Body_ID,:);
 node_out = node; 
 node_out(:,2:end) = 0;
@@ -554,357 +554,357 @@ clear O72 R72 S72b temp leg;
  
 nodes(Lower_Body_ID,:) = node_out;
 
-%
-%%=========== Scaling Neck =================================================
-%%--- Vertebral Body diameter [mm] (Kasai et al. 1996) (male) -------
-%Body_diameter_M =[
-%    8.79 0.86
-%    9.77 1.08
-%    10.95 0.45
-%    11.32 1.12
-%    12.05 0.58
-%    12.33 0.74
-%    12.83 0.88
-%    13.30 0.67
-%    13.78 0.53
-%    14.13 0.66
-%    14.68 0.49
-%    15.70 0.70
-%    16.56 0.82
-%    17.60 0.90
-%    17.73 0.85
-%    17.77 0.77
-%    18.01 0.58
-%    18.23 0.45];
-%
-%x = 1:18;
-%Mean_D_Age = interp1(x,Body_diameter_M(:,1),Age);
-%
-%%--- Vertebral Body cevical length [mm] (Kasai et al. 1996) (male) --
-%Cervical_length_M =[
-%19.5 1.8
-%28.2 2.1
-%34.4 2.3
-%39.3 1.7
-%42.9 2.2
-%45.2 1.4
-%47.0 1.7
-%49.1 1.3
-%50.9 2.3
-%53.1 1.9
-%55.0 2.2
-%57.0 2.0
-%61.1 1.5
-%65.9 2.4
-%68.2 1.5
-%68.9 1.8
-%70.2 1.9
-%70.7 2.7];
-%
-%Mean_L_Age = interp1(x,Cervical_length_M(:,1),Age);
-%
-%%--- Facet angels [deg] (Kasai et al. 1996) [c7 c6 c5 c4 c3] --------
-%Facet_Angles_M =[
-%    66.9 4.2 63.8 3.9 57.1 3.6 53.2 3.0 42.1 2.6
-%    59.0 4.0 55.9 5.3 53.2 3.2 49.4 3.1 38.3 3.2
-%    51.9 4.3 50.2 2.1 50.1 3.8 44.9 4.5 34.8 2.6
-%    48.9 4.9 47.9 3.6 48.3 3.1 42.5 2.0 32.6 2.9
-%    46.1 2.4 45.4 3.1 46.2 3.8 39.9 2.0 30.4 2.5
-%    45.0 2.9 43.9 3.4 44.0 3.7 39.1 2.8 29.8 2.3
-%    43.8 2.8 43.1 3.9 42.9 4.0 38.2 2.3 29.5 3.0
-%    42.7 2.8 43.2 3.4 43.0 2.3 37.7 2.3 29.1 3.7
-%    42.0 3.7 42.0 3.9 42.8 3.1 37.4 2.9 28.6 2.8
-%    41.0 3.1 42.0 3.4 42.0 3.7 37.3 2.8 27.6 3.1
-%    39.6 3.5 41.1 3.3 42.0 3.6 36.6 3.3 27.3 2.8
-%    40.8 3.8 40.1 2.2 42.0 3.3 36.8 3.7 26.6 2.8
-%    39.8 3.0 40.4 2.2 42.1 2.8 37.2 2.8 27.1 3.5
-%    40.3 4.1 40.8 3.6 42.1 4.9 36.7 3.2 27.3 3.4
-%    39.9 4.0 41.0 3.5 40.6 3.2 35.1 1.9 27.3 4.0
-%    40.1 3.5 41.1 3.5 41.2 3.4 35.3 2.0 28.2 3.7
-%    39.2 3.4 41.2 2.4 40.8 3.1 36.2 3.7 27.4 4.3
-%    39.5 4.2 41.2 4.1 42.3 2.5 36.1 4.5 27.4 4.0];
-%
-%Mean_F_Age = interp1(x,Facet_Angles_M(:,1:2:end),Age);
-%
-%%--- NECK HEIGHT GEBOD (from old Kriging points) --------------------
-%Neck_Height_Age = interp1([1.5 3 6],[83.6746 92.04 107.028],Age);
-%Neck_Height_Source = interp1([1.5 3 6],[83.6746 92.04 107.028],Source_Age);
-%
-%%--- NECK CIRCUMFERENCE GEBOD ---------------------------------------
-%Neck_Circ_Age = interp1([1.5 3 6],[219.5 238.5 260],Age);
-%
-%%--- C2 Canal Diameter [mm] (Wang et al. 2001) (male) ---------------
-%Mean_C2_Canal_Age = interp1([1.5 3 6],[13.6 14.2 15.4],Age);
-%Mean_C2_Canal_Source = interp1([1.5 3 6],[13.6 14.2 15.4],Source_Age);
-%
-%%===== Scale Control points ===============================================
-%%--------------------------------------------------------------------
-%neck_nodes = [301080 301081 301082 301083 301084 301085 301086 301087];
-%% _b -> bottow, _t -> topp of vertebrae
-%% _a -> anterior, _p -> posterior
-%b_nodes = [301111; 301107; 301103; 301099; 301095; 301091];
-%t_nodes = [301110; 301106; 301102; 301098; 301094; 301090];
-%p_nodes = [301108; 301104; 301100; 301096; 301092; 301088];
-%a_nodes = [301109; 301105; 301101; 301097; 301093; 301089];
-%at_nodes = [301052; 301056; 301060; 301064; 301068; 301074];
-%pt_nodes = [301053; 301057; 301061; 301065; 301069; 301071];
-%ab_nodes = [301050; 301055; 301059; 301063; 301067; 301073];
-%pb_nodes = [301051; 301054; 301058; 301062; 301066; 301070];
-%C2_b_Nodes = [301075 301072];
-%Extra_nodes = [301001 301077 301076 301020 301078 301079 301021 301002
-%    301003 301004 301022 301023 301024 301025 0 0
-%    301005 301006 301026 301027 301028 301029 0 0
-%    301007 301008 301030 301031 301032 301033 0 0
-%    301009 301010 301034 301035 301036 301037 0 0
-%    301011 301012 301038 301039 301040 301041 0 0
-%    301014 301015 301042 301043 301044 301045 0 0];
-%
-%Extra_nodes2 = [301013 301016 301017 301018 301019 301046 301047 301048 301049];
-%
-%r_nodes = [301022 301025; 301027 301028; 301030 301031; 301034 301035; 301038 301039];
-%l_nodes = [301023 301024; 301026 301029; 301032 301033; 301036 301037; 301041 301040];
-%
-%%--- Rigid Translation [dx dz] --------------------------------------
-%Origo_Source = nodes(find(ID==301050),2:4);
-%Origo_3YO = [-6.901844 -1.901066e-004 196.57156];
-%Origo_1_5YO = [Origo_3YO(1)+7 Origo_3YO(2) Origo_3YO(3)-33];
-%Origo_6YO = [Origo_3YO(1)-5.5 Origo_3YO(2) Origo_3YO(3)+56.5];
-%Origo_Age = interp1([1.5 3 6],[Origo_1_5YO; Origo_3YO; Origo_6YO],Age);
-%Translation_Age = Origo_Age-Origo_Source;
-%nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) = nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) + Translation_Age;
-%
-%%------ Measure length of spine on Source control points ------------
-%Spine_length_Source = norm(nodes(find(ID==301051),2:4)-nodes(find(ID==301013),2:4));
-%
-%%----------- Neck Circumference -------------------------------------
-%Neck_F = nodes([find(ID==301080) find(ID==301082)],2:4);
-%Neck_B = nodes([find(ID==301081) find(ID==301083)],2:4);
-%Neck_R = nodes([find(ID==301084) find(ID==301085)],2:4);
-%Neck_L = nodes([find(ID==301086) find(ID==301087)],2:4);
-%
-%Depth = (norm(Neck_B(1,:)-Neck_F(1,:))+norm(Neck_B(2,:)-Neck_F(2,:)))/2;
-%Width = (norm(Neck_R(1,:)-Neck_L(1,:))+norm(Neck_R(2,:)-Neck_L(2,:)))/2;
-%a = Width/2;
-%b = Depth/2;
-%lambda = (a-b)/(a+b);
-%Neck_Circ_FE = pi*(a+b)*(1+3*lambda^2/(10+sqrt(4-3*lambda^2)));
-%scale_Circ = Neck_Circ_FE/Neck_Circ_Age;
-%
-%FB_u = (Neck_F(1,:)-Neck_B(1,:));
-%n_depth_u = (FB_u)/norm(FB_u);
-%scaled_FB_u = norm(FB_u)*scale_Circ;
-%d = (scaled_FB_u-norm(FB_u))/2;
-%nodes(find(ID==301080),2:4) = nodes(find(ID==301080),2:4)+n_depth_u*d;
-%nodes(find(ID==301081),2:4) = nodes(find(ID==301081),2:4)-n_depth_u*d;
-%FB_l = (Neck_F(2,:)-Neck_B(2,:));
-%n_depth_l = (FB_l)/norm(FB_l);
-%scaled_FB_l = norm(FB_l)*scale_Circ;
-%d = (scaled_FB_l-norm(FB_l))/2;
-%nodes(find(ID==301082),2:4) = nodes(find(ID==301082),2:4)+n_depth_l*d;
-%nodes(find(ID==301083),2:4) = nodes(find(ID==301083),2:4)-n_depth_l*d;
-%
-%RL_u = (Neck_R(1,:)-Neck_L(1,:));
-%n_width_u = RL_u/norm(RL_u);
-%scaled_RL_u = norm(RL_u)*scale_Circ;
-%d = (scaled_RL_u-norm(RL_u))/2;
-%nodes(find(ID==301084),2:4) = nodes(find(ID==301084),2:4)+n_width_u*d;
-%nodes(find(ID==301086),2:4) = nodes(find(ID==301086),2:4)-n_width_u*d;
-%
-%RL_l = (Neck_R(2,:)-Neck_L(2,:));
-%n_width_l = RL_l/norm(RL_l);
-%scaled_RL_l = norm(RL_l)*scale_Circ;
-%d = (scaled_RL_l-norm(RL_l))/2;
-%nodes(find(ID==301085),2:4) = nodes(find(ID==301085),2:4)+n_width_u*d;
-%nodes(find(ID==301087),2:4) = nodes(find(ID==301087),2:4)-n_width_u*d;
-%
-%%----------- Vertebral diameter -------------------------------------
-%for i = 1:6
-%    p = nodes([find(ID==p_nodes(i))],2:4);
-%    a = nodes([find(ID==a_nodes(i))],2:4);
-%    
-%    vect_dia = p-a;
-%    dist_dia(i) = norm(vect_dia);
-%    dir_dia(i,:) = vect_dia/dist_dia(i);
-%end
-%
-%p = nodes([find(ID==C2_b_Nodes(2))],2:4);
-%a = nodes([find(ID==C2_b_Nodes(1))],2:4);
-%
-%vect_dia = p-a;
-%dist_dia(7) = norm(vect_dia);
-%dir_dia(7,:) = vect_dia/dist_dia(7);
-%
-%mean_D = sum(dist_dia(2:6))/5;
-%scale_D = Mean_D_Age/mean_D;
-%dia_Scaled = dist_dia*scale_D;
-%
-%
-%for i = 1:7
-%    if i<7
-%        nodes(find(ID==p_nodes(i)),2:4) = nodes(find(ID==a_nodes(i)),2:4)+dia_Scaled(i)*dir_dia(i,:);
-%        
-%        nodes(find(ID==pt_nodes(i)),2:4) = nodes(find(ID==pt_nodes(i)),2:4)+(dia_Scaled(i)-dist_dia(i))*dir_dia(i,:);
-%        nodes(find(ID==pb_nodes(i)),2:4) = nodes(find(ID==pb_nodes(i)),2:4)+(dia_Scaled(i)-dist_dia(i))*dir_dia(i,:);
-%        
-%        nodes(find(ID==b_nodes(i)),2:4) = nodes(find(ID==b_nodes(i)),2:4)+(dia_Scaled(i)-dist_dia(i))/2*dir_dia(i,:);
-%        nodes(find(ID==t_nodes(i)),2:4) = nodes(find(ID==t_nodes(i)),2:4)+(dia_Scaled(i)-dist_dia(i))/2*dir_dia(i,:);
-%    else
-%        nodes(find(ID==C2_b_Nodes(2)),2:4) = nodes(find(ID==C2_b_Nodes(1)),2:4)+dia_Scaled(i)*dir_dia(i,:);
-%    end
-%    if i==1
-%        for t = 1:size(Extra_nodes,2)
-%            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+(dia_Scaled(i)-dist_dia(i))*dir_dia(i,:);
-%        end
-%    elseif i>1
-%        for t = 1:size(Extra_nodes,2)-2
-%            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+(dia_Scaled(i)-dist_dia(i))*dir_dia(i,:);
-%        end
-%    end
-%end
-%
-%%----------- Vertebral canal diameter -------------------------------
-%
-%C2_aCanal = nodes([find(ID==C2_b_Nodes(2))],[2 4]);
-%C2_pCanal = nodes([find(ID==Extra_nodes(7,1))],[2 4]);
-%
-%vect_Canal = C2_aCanal-C2_pCanal;
-%dist_Canal = norm(vect_Canal);
-%dir_Canal = vect_Canal/dist_Canal;
-%
-%Canal_Scale = Mean_C2_Canal_Age/Mean_C2_Canal_Source;
-%Canal_Scaled = dist_Canal*Canal_Scale;
-%Offset = Canal_Scaled-dist_Canal;
-%
-%for i = 1:7
-%    if i==1
-%        for t = 1:size(Extra_nodes,2)
-%            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+Offset*dir_dia(i,:);
-%        end
-%    elseif i>1
-%        for t = 1:size(Extra_nodes,2)-2
-%            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+Offset*dir_dia(i,:);
-%        end
-%    end
-%end
-%
-%%----------- Vertebral height ---------------------------------------
-%for i = 1:6
-%    b = nodes([find(ID==b_nodes(i,1))],2:4);
-%    t = nodes([find(ID==t_nodes(i,1))],2:4);
-%    
-%    vect_height = t-b;
-%    length_height(i) = norm(vect_height);
-%    dir_height(i,:) = vect_height/length_height(i);
-%end
-%
-%Length = sum(length_height(2:end));
-%Scale_L = Mean_L_Age/Length;
-%Length_Scaled = length_height*Scale_L;
-%
-%for i = 1:6
-%    nodes(find(ID==t_nodes(i)),2:4) = nodes(find(ID==b_nodes(i)),2:4)+Length_Scaled(i)*dir_height(i,:);
-%    nodes(find(ID==at_nodes(i)),2:4) = nodes(find(ID==at_nodes(i)),2:4)+(Length_Scaled(i)-length_height(i))*dir_height(i,:);
-%    nodes(find(ID==pt_nodes(i)),2:4) = nodes(find(ID==pt_nodes(i)),2:4)+(Length_Scaled(i)-length_height(i))*dir_height(i,:);
-%    nodes(find(ID==a_nodes(i)),2:4) = nodes(find(ID==a_nodes(i)),2:4)+(Length_Scaled(i)-length_height(i))/2*dir_height(i,:);
-%    nodes(find(ID==p_nodes(i)),2:4) = nodes(find(ID==p_nodes(i)),2:4)+(Length_Scaled(i)-length_height(i))/2*dir_height(i,:);
-%    if i==1
-%        for t = 1:size(Extra_nodes,2)
-%            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+(Length_Scaled(i)-length_height(i))*dir_height(i,:);
-%        end
-%    elseif i>1
-%        for t = 1:size(Extra_nodes,2)-2
-%            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+(Length_Scaled(i)-length_height(i))*dir_height(i,:);
-%        end
-%    end
-%end
-%
-%
-%%----------- C2 Vertebral height --------------
-%
-%%height of the second cervical vertebra was measured from the inferior
-%%aspect of of the vertebral body to the tip of the dens
-%%nodes(find(ID==Extra_nodes2(1)),2:4) = nodes(find(ID==Extra_nodes2(1)),2:4)+(Dp_Scaled(i)-length_p(i))*Dir_p(i,:);
-%
-%%----------- Facet angles -------------------------------------------
-%clear b t
-%for i = 1:5    
-%    fb(i,:) = nodes([find(ID==r_nodes(i,2))],2:4);
-%    ft = nodes([find(ID==r_nodes(i,1))],2:4);    
-%    Facet_vector = fb(i,:)-ft;     
-%    alpha_f(i) = atand(Facet_vector(1)/Facet_vector(3));
-%        
-%    b = nodes([find(ID==b_nodes(i+1,1))],2:4);
-%    t = nodes([find(ID==t_nodes(i+1,1))],2:4);    
-%    Body_vector = b-t;
-%    alpha_body(i) = atand(Body_vector(1)/Body_vector(3));
-%       
-%    Facet_vector = Facet_vector([1 3]);
-%    Body_vector = Body_vector([1 3]); 
-%    
-%    d_f(i) = norm(Facet_vector);
-%    
-%    Facet_angle(i) = acosd((dot(Facet_vector,Body_vector))/(norm(Facet_vector)*norm(Body_vector)));            
-%end
-%
-%scale_f = fliplr(Mean_F_Age)./Facet_angle;
-%Scaled_facet = Facet_angle.*scale_f;
-%Adjust_angle = Facet_angle-Scaled_facet;
-%alpha_f_new = alpha_f-Adjust_angle;
-%
-%x1 = d_f.*sind(alpha_f); 
-%z1 = d_f.*cosd(alpha_f);
-%x2 = d_f.*sind(alpha_f_new); 
-%z2 = d_f.*cosd(alpha_f_new);
-%
-%x = x1-x2;
-%z = z1-z2;
-%
-%facets_t_scaled = [fb(:,1)+x' fb(:,3)+z'];
-%
-%for i = 1:5
-%    nodes(find(ID==r_nodes(i,2)),2) = facets_t_scaled(i,1);
-%    nodes(find(ID==r_nodes(i,2)),4) = facets_t_scaled(i,2);
-%    nodes(find(ID==l_nodes(i,2)),2) = facets_t_scaled(i,1);
-%    nodes(find(ID==l_nodes(i,2)),4) = facets_t_scaled(i,2);
-%end
-%
-%%----------- Cervical Length ----------------------------------------
-%Scale_lit = Neck_Height_Age/Neck_Height_Source;
-%Spine_Vector = nodes(find(ID==b_nodes(1)),2:4)-nodes(find(ID==Extra_nodes2(1)),2:4);
-%Spine_current_length = norm(Spine_Vector);
-%Spine_Direction = -Spine_Vector/Spine_current_length;
-%Scaled_baseline_length = Spine_length_Source*Scale_lit;
-%Scale_Current = Scaled_baseline_length/Spine_current_length;
-%Scaled_Current_length = Scale_Current*Spine_current_length;
-%Distribut_offset = (Scaled_Current_length-Spine_current_length)/6;
-%
-%for i = 1:6
-%    for k = 1:7-i
-%        if i+k<7
-%            nodes(find(ID==b_nodes(i+k)),2:4) = nodes(find(ID==b_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
-%            nodes(find(ID==t_nodes(i+k)),2:4) = nodes(find(ID==t_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
-%            nodes(find(ID==a_nodes(i+k)),2:4) = nodes(find(ID==a_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
-%            nodes(find(ID==p_nodes(i+k)),2:4) = nodes(find(ID==p_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
-%            nodes(find(ID==at_nodes(i+k)),2:4) = nodes(find(ID==at_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
-%            nodes(find(ID==pt_nodes(i+k)),2:4) = nodes(find(ID==pt_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
-%            nodes(find(ID==ab_nodes(i+k)),2:4) = nodes(find(ID==ab_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
-%            nodes(find(ID==pb_nodes(i+k)),2:4) = nodes(find(ID==pb_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
-%        end
-%        for t = 1:size(Extra_nodes,2)
-%            if isempty(nodes(find(ID==Extra_nodes(i+k,t)),2:4))<1
-%                nodes(find(ID==Extra_nodes(i+k,t)),2:4) = nodes(find(ID==Extra_nodes(i+k,t)),2:4)+Distribut_offset*Spine_Direction;
-%            end
-%        end
-%    end
-%    
-%    for m = 1:length(C2_b_Nodes)
-%        nodes(find(ID==C2_b_Nodes(m)),2:4) = nodes(find(ID==C2_b_Nodes(m)),2:4)+Distribut_offset*Spine_Direction;
-%    end
-%    
-%    for t = 1:size(Extra_nodes2,2)
-%        nodes(find(ID==Extra_nodes2(t)),2:4) = nodes(find(ID==Extra_nodes2(t)),2:4)+Distribut_offset*Spine_Direction;
-%    end
-%end
+
+%=========== Scaling Neck =================================================
+%--- Vertebral Body diameter [mm] (Kasai et al. 1996) (male) -------
+Body_diameter_M =[
+    8.79 0.86
+    9.77 1.08
+    10.95 0.45
+    11.32 1.12
+    12.05 0.58
+    12.33 0.74
+    12.83 0.88
+    13.30 0.67
+    13.78 0.53
+    14.13 0.66
+    14.68 0.49
+    15.70 0.70
+    16.56 0.82
+    17.60 0.90
+    17.73 0.85
+    17.77 0.77
+    18.01 0.58
+    18.23 0.45];
+
+x = 1:18;
+Mean_D_Age = interp1(x,Body_diameter_M(:,1),Age);
+
+%--- Vertebral Body cevical length [mm] (Kasai et al. 1996) (male) --
+Cervical_length_M =[
+19.5 1.8
+28.2 2.1
+34.4 2.3
+39.3 1.7
+42.9 2.2
+45.2 1.4
+47.0 1.7
+49.1 1.3
+50.9 2.3
+53.1 1.9
+55.0 2.2
+57.0 2.0
+61.1 1.5
+65.9 2.4
+68.2 1.5
+68.9 1.8
+70.2 1.9
+70.7 2.7];
+
+Mean_L_Age = interp1(x,Cervical_length_M(:,1),Age);
+
+%--- Facet angels [deg] (Kasai et al. 1996) [c7 c6 c5 c4 c3] --------
+Facet_Angles_M =[
+    66.9 4.2 63.8 3.9 57.1 3.6 53.2 3.0 42.1 2.6
+    59.0 4.0 55.9 5.3 53.2 3.2 49.4 3.1 38.3 3.2
+    51.9 4.3 50.2 2.1 50.1 3.8 44.9 4.5 34.8 2.6
+    48.9 4.9 47.9 3.6 48.3 3.1 42.5 2.0 32.6 2.9
+    46.1 2.4 45.4 3.1 46.2 3.8 39.9 2.0 30.4 2.5
+    45.0 2.9 43.9 3.4 44.0 3.7 39.1 2.8 29.8 2.3
+    43.8 2.8 43.1 3.9 42.9 4.0 38.2 2.3 29.5 3.0
+    42.7 2.8 43.2 3.4 43.0 2.3 37.7 2.3 29.1 3.7
+    42.0 3.7 42.0 3.9 42.8 3.1 37.4 2.9 28.6 2.8
+    41.0 3.1 42.0 3.4 42.0 3.7 37.3 2.8 27.6 3.1
+    39.6 3.5 41.1 3.3 42.0 3.6 36.6 3.3 27.3 2.8
+    40.8 3.8 40.1 2.2 42.0 3.3 36.8 3.7 26.6 2.8
+    39.8 3.0 40.4 2.2 42.1 2.8 37.2 2.8 27.1 3.5
+    40.3 4.1 40.8 3.6 42.1 4.9 36.7 3.2 27.3 3.4
+    39.9 4.0 41.0 3.5 40.6 3.2 35.1 1.9 27.3 4.0
+    40.1 3.5 41.1 3.5 41.2 3.4 35.3 2.0 28.2 3.7
+    39.2 3.4 41.2 2.4 40.8 3.1 36.2 3.7 27.4 4.3
+    39.5 4.2 41.2 4.1 42.3 2.5 36.1 4.5 27.4 4.0];
+
+Mean_F_Age = interp1(x,Facet_Angles_M(:,1:2:end),Age);
+
+%--- NECK HEIGHT GEBOD (from old Kriging points) --------------------
+Neck_Height_Age = interp1([1.5 3 6],[83.6746 92.04 107.028],Age);
+Neck_Height_Source = interp1([1.5 3 6],[83.6746 92.04 107.028],Source_Age);
+
+%--- NECK CIRCUMFERENCE GEBOD ---------------------------------------
+Neck_Circ_Age = interp1([1.5 3 6],[219.5 238.5 260],Age);
+
+%--- C2 Canal Diameter [mm] (Wang et al. 2001) (male) ---------------
+Mean_C2_Canal_Age = interp1([1.5 3 6],[13.6 14.2 15.4],Age);
+Mean_C2_Canal_Source = interp1([1.5 3 6],[13.6 14.2 15.4],Source_Age);
+
+%===== Scale Control points ===============================================
+%--------------------------------------------------------------------
+neck_nodes = [301080 301081 301082 301083 301084 301085 301086 301087];
+% _b -> bottow, _t -> topp of vertebrae
+% _a -> anterior, _p -> posterior
+b_nodes = [301111; 301107; 301103; 301099; 301095; 301091];
+t_nodes = [301110; 301106; 301102; 301098; 301094; 301090];
+p_nodes = [301108; 301104; 301100; 301096; 301092; 301088];
+a_nodes = [301109; 301105; 301101; 301097; 301093; 301089];
+at_nodes = [301052; 301056; 301060; 301064; 301068; 301074];
+pt_nodes = [301053; 301057; 301061; 301065; 301069; 301071];
+ab_nodes = [301050; 301055; 301059; 301063; 301067; 301073];
+pb_nodes = [301051; 301054; 301058; 301062; 301066; 301070];
+C2_b_Nodes = [301075 301072];
+Extra_nodes = [301001 301077 301076 301020 301078 301079 301021 301002
+    301003 301004 301022 301023 301024 301025 0 0
+    301005 301006 301026 301027 301028 301029 0 0
+    301007 301008 301030 301031 301032 301033 0 0
+    301009 301010 301034 301035 301036 301037 0 0
+    301011 301012 301038 301039 301040 301041 0 0
+    301014 301015 301042 301043 301044 301045 0 0];
+
+Extra_nodes2 = [301013 301016 301017 301018 301019 301046 301047 301048 301049];
+
+r_nodes = [301022 301025; 301027 301028; 301030 301031; 301034 301035; 301038 301039];
+l_nodes = [301023 301024; 301026 301029; 301032 301033; 301036 301037; 301041 301040];
+
+%--- Rigid Translation [dx dz] --------------------------------------
+Origo_Source = nodes(find(ID==301050),2:4);
+Origo_3YO = [-6.901844 -1.901066e-004 196.57156];
+Origo_1_5YO = [Origo_3YO(1)+7 Origo_3YO(2) Origo_3YO(3)-33];
+Origo_6YO = [Origo_3YO(1)-5.5 Origo_3YO(2) Origo_3YO(3)+56.5];
+Origo_Age = interp1([1.5 3 6],[Origo_1_5YO; Origo_3YO; Origo_6YO],Age);
+Translation_Age = Origo_Age-Origo_Source;
+nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) = nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) + Translation_Age;
+
+%------ Measure length of spine on Source control points ------------
+Spine_length_Source = norm(nodes(find(ID==301051),2:4)-nodes(find(ID==301013),2:4));
+
+%----------- Neck Circumference -------------------------------------
+Neck_F = nodes([find(ID==301080) find(ID==301082)],2:4);
+Neck_B = nodes([find(ID==301081) find(ID==301083)],2:4);
+Neck_R = nodes([find(ID==301084) find(ID==301085)],2:4);
+Neck_L = nodes([find(ID==301086) find(ID==301087)],2:4);
+
+Depth = (norm(Neck_B(1,:)-Neck_F(1,:))+norm(Neck_B(2,:)-Neck_F(2,:)))/2;
+Width = (norm(Neck_R(1,:)-Neck_L(1,:))+norm(Neck_R(2,:)-Neck_L(2,:)))/2;
+a = Width/2;
+b = Depth/2;
+lambda = (a-b)/(a+b);
+Neck_Circ_FE = pi*(a+b)*(1+3*lambda^2/(10+sqrt(4-3*lambda^2)));
+scale_Circ = Neck_Circ_FE/Neck_Circ_Age;
+
+FB_u = (Neck_F(1,:)-Neck_B(1,:));
+n_depth_u = (FB_u)/norm(FB_u);
+scaled_FB_u = norm(FB_u)*scale_Circ;
+d = (scaled_FB_u-norm(FB_u))/2;
+nodes(find(ID==301080),2:4) = nodes(find(ID==301080),2:4)+n_depth_u*d;
+nodes(find(ID==301081),2:4) = nodes(find(ID==301081),2:4)-n_depth_u*d;
+FB_l = (Neck_F(2,:)-Neck_B(2,:));
+n_depth_l = (FB_l)/norm(FB_l);
+scaled_FB_l = norm(FB_l)*scale_Circ;
+d = (scaled_FB_l-norm(FB_l))/2;
+nodes(find(ID==301082),2:4) = nodes(find(ID==301082),2:4)+n_depth_l*d;
+nodes(find(ID==301083),2:4) = nodes(find(ID==301083),2:4)-n_depth_l*d;
+
+RL_u = (Neck_R(1,:)-Neck_L(1,:));
+n_width_u = RL_u/norm(RL_u);
+scaled_RL_u = norm(RL_u)*scale_Circ;
+d = (scaled_RL_u-norm(RL_u))/2;
+nodes(find(ID==301084),2:4) = nodes(find(ID==301084),2:4)+n_width_u*d;
+nodes(find(ID==301086),2:4) = nodes(find(ID==301086),2:4)-n_width_u*d;
+
+RL_l = (Neck_R(2,:)-Neck_L(2,:));
+n_width_l = RL_l/norm(RL_l);
+scaled_RL_l = norm(RL_l)*scale_Circ;
+d = (scaled_RL_l-norm(RL_l))/2;
+nodes(find(ID==301085),2:4) = nodes(find(ID==301085),2:4)+n_width_u*d;
+nodes(find(ID==301087),2:4) = nodes(find(ID==301087),2:4)-n_width_u*d;
+
+%----------- Vertebral diameter -------------------------------------
+for i = 1:6
+    p = nodes([find(ID==p_nodes(i))],2:4);
+    a = nodes([find(ID==a_nodes(i))],2:4);
+    
+    vect_dia = p-a;
+    dist_dia(i) = norm(vect_dia);
+    dir_dia(i,:) = vect_dia/dist_dia(i);
+end
+
+p = nodes([find(ID==C2_b_Nodes(2))],2:4);
+a = nodes([find(ID==C2_b_Nodes(1))],2:4);
+
+vect_dia = p-a;
+dist_dia(7) = norm(vect_dia);
+dir_dia(7,:) = vect_dia/dist_dia(7);
+
+mean_D = sum(dist_dia(2:6))/5;
+scale_D = Mean_D_Age/mean_D;
+dia_Scaled = dist_dia*scale_D;
+
+
+for i = 1:7
+    if i<7
+        nodes(find(ID==p_nodes(i)),2:4) = nodes(find(ID==a_nodes(i)),2:4)+dia_Scaled(i)*dir_dia(i,:);
+        
+        nodes(find(ID==pt_nodes(i)),2:4) = nodes(find(ID==pt_nodes(i)),2:4)+(dia_Scaled(i)-dist_dia(i))*dir_dia(i,:);
+        nodes(find(ID==pb_nodes(i)),2:4) = nodes(find(ID==pb_nodes(i)),2:4)+(dia_Scaled(i)-dist_dia(i))*dir_dia(i,:);
+        
+        nodes(find(ID==b_nodes(i)),2:4) = nodes(find(ID==b_nodes(i)),2:4)+(dia_Scaled(i)-dist_dia(i))/2*dir_dia(i,:);
+        nodes(find(ID==t_nodes(i)),2:4) = nodes(find(ID==t_nodes(i)),2:4)+(dia_Scaled(i)-dist_dia(i))/2*dir_dia(i,:);
+    else
+        nodes(find(ID==C2_b_Nodes(2)),2:4) = nodes(find(ID==C2_b_Nodes(1)),2:4)+dia_Scaled(i)*dir_dia(i,:);
+    end
+    if i==1
+        for t = 1:size(Extra_nodes,2)
+            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+(dia_Scaled(i)-dist_dia(i))*dir_dia(i,:);
+        end
+    elseif i>1
+        for t = 1:size(Extra_nodes,2)-2
+            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+(dia_Scaled(i)-dist_dia(i))*dir_dia(i,:);
+        end
+    end
+end
+
+%----------- Vertebral canal diameter -------------------------------
+
+C2_aCanal = nodes([find(ID==C2_b_Nodes(2))],[2 4]);
+C2_pCanal = nodes([find(ID==Extra_nodes(7,1))],[2 4]);
+
+vect_Canal = C2_aCanal-C2_pCanal;
+dist_Canal = norm(vect_Canal);
+dir_Canal = vect_Canal/dist_Canal;
+
+Canal_Scale = Mean_C2_Canal_Age/Mean_C2_Canal_Source;
+Canal_Scaled = dist_Canal*Canal_Scale;
+Offset = Canal_Scaled-dist_Canal;
+
+for i = 1:7
+    if i==1
+        for t = 1:size(Extra_nodes,2)
+            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+Offset*dir_dia(i,:);
+        end
+    elseif i>1
+        for t = 1:size(Extra_nodes,2)-2
+            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+Offset*dir_dia(i,:);
+        end
+    end
+end
+
+%----------- Vertebral height ---------------------------------------
+for i = 1:6
+    b = nodes([find(ID==b_nodes(i,1))],2:4);
+    t = nodes([find(ID==t_nodes(i,1))],2:4);
+    
+    vect_height = t-b;
+    length_height(i) = norm(vect_height);
+    dir_height(i,:) = vect_height/length_height(i);
+end
+
+Length = sum(length_height(2:end));
+Scale_L = Mean_L_Age/Length;
+Length_Scaled = length_height*Scale_L;
+
+for i = 1:6
+    nodes(find(ID==t_nodes(i)),2:4) = nodes(find(ID==b_nodes(i)),2:4)+Length_Scaled(i)*dir_height(i,:);
+    nodes(find(ID==at_nodes(i)),2:4) = nodes(find(ID==at_nodes(i)),2:4)+(Length_Scaled(i)-length_height(i))*dir_height(i,:);
+    nodes(find(ID==pt_nodes(i)),2:4) = nodes(find(ID==pt_nodes(i)),2:4)+(Length_Scaled(i)-length_height(i))*dir_height(i,:);
+    nodes(find(ID==a_nodes(i)),2:4) = nodes(find(ID==a_nodes(i)),2:4)+(Length_Scaled(i)-length_height(i))/2*dir_height(i,:);
+    nodes(find(ID==p_nodes(i)),2:4) = nodes(find(ID==p_nodes(i)),2:4)+(Length_Scaled(i)-length_height(i))/2*dir_height(i,:);
+    if i==1
+        for t = 1:size(Extra_nodes,2)
+            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+(Length_Scaled(i)-length_height(i))*dir_height(i,:);
+        end
+    elseif i>1
+        for t = 1:size(Extra_nodes,2)-2
+            nodes(find(ID==Extra_nodes(i,t)),2:4) = nodes(find(ID==Extra_nodes(i,t)),2:4)+(Length_Scaled(i)-length_height(i))*dir_height(i,:);
+        end
+    end
+end
+
+
+%----------- C2 Vertebral height --------------
+
+%height of the second cervical vertebra was measured from the inferior
+%aspect of of the vertebral body to the tip of the dens
+%nodes(find(ID==Extra_nodes2(1)),2:4) = nodes(find(ID==Extra_nodes2(1)),2:4)+(Dp_Scaled(i)-length_p(i))*Dir_p(i,:);
+
+%----------- Facet angles -------------------------------------------
+clear b t
+for i = 1:5    
+    fb(i,:) = nodes([find(ID==r_nodes(i,2))],2:4);
+    ft = nodes([find(ID==r_nodes(i,1))],2:4);    
+    Facet_vector = fb(i,:)-ft;     
+    alpha_f(i) = atand(Facet_vector(1)/Facet_vector(3));
+        
+    b = nodes([find(ID==b_nodes(i+1,1))],2:4);
+    t = nodes([find(ID==t_nodes(i+1,1))],2:4);    
+    Body_vector = b-t;
+    alpha_body(i) = atand(Body_vector(1)/Body_vector(3));
+       
+    Facet_vector = Facet_vector([1 3]);
+    Body_vector = Body_vector([1 3]); 
+    
+    d_f(i) = norm(Facet_vector);
+    
+    Facet_angle(i) = acosd((dot(Facet_vector,Body_vector))/(norm(Facet_vector)*norm(Body_vector)));            
+end
+
+scale_f = fliplr(Mean_F_Age)./Facet_angle;
+Scaled_facet = Facet_angle.*scale_f;
+Adjust_angle = Facet_angle-Scaled_facet;
+alpha_f_new = alpha_f-Adjust_angle;
+
+x1 = d_f.*sind(alpha_f); 
+z1 = d_f.*cosd(alpha_f);
+x2 = d_f.*sind(alpha_f_new); 
+z2 = d_f.*cosd(alpha_f_new);
+
+x = x1-x2;
+z = z1-z2;
+
+facets_t_scaled = [fb(:,1)+x' fb(:,3)+z'];
+
+for i = 1:5
+    nodes(find(ID==r_nodes(i,2)),2) = facets_t_scaled(i,1);
+    nodes(find(ID==r_nodes(i,2)),4) = facets_t_scaled(i,2);
+    nodes(find(ID==l_nodes(i,2)),2) = facets_t_scaled(i,1);
+    nodes(find(ID==l_nodes(i,2)),4) = facets_t_scaled(i,2);
+end
+
+%----------- Cervical Length ----------------------------------------
+Scale_lit = Neck_Height_Age/Neck_Height_Source;
+Spine_Vector = nodes(find(ID==b_nodes(1)),2:4)-nodes(find(ID==Extra_nodes2(1)),2:4);
+Spine_current_length = norm(Spine_Vector);
+Spine_Direction = -Spine_Vector/Spine_current_length;
+Scaled_baseline_length = Spine_length_Source*Scale_lit;
+Scale_Current = Scaled_baseline_length/Spine_current_length;
+Scaled_Current_length = Scale_Current*Spine_current_length;
+Distribut_offset = (Scaled_Current_length-Spine_current_length)/6;
+
+for i = 1:6
+    for k = 1:7-i
+        if i+k<7
+            nodes(find(ID==b_nodes(i+k)),2:4) = nodes(find(ID==b_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
+            nodes(find(ID==t_nodes(i+k)),2:4) = nodes(find(ID==t_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
+            nodes(find(ID==a_nodes(i+k)),2:4) = nodes(find(ID==a_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
+            nodes(find(ID==p_nodes(i+k)),2:4) = nodes(find(ID==p_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
+            nodes(find(ID==at_nodes(i+k)),2:4) = nodes(find(ID==at_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
+            nodes(find(ID==pt_nodes(i+k)),2:4) = nodes(find(ID==pt_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
+            nodes(find(ID==ab_nodes(i+k)),2:4) = nodes(find(ID==ab_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
+            nodes(find(ID==pb_nodes(i+k)),2:4) = nodes(find(ID==pb_nodes(i+k)),2:4)+Distribut_offset*Spine_Direction;
+        end
+        for t = 1:size(Extra_nodes,2)
+            if isempty(nodes(find(ID==Extra_nodes(i+k,t)),2:4))<1
+                nodes(find(ID==Extra_nodes(i+k,t)),2:4) = nodes(find(ID==Extra_nodes(i+k,t)),2:4)+Distribut_offset*Spine_Direction;
+            end
+        end
+    end
+    
+    for m = 1:length(C2_b_Nodes)
+        nodes(find(ID==C2_b_Nodes(m)),2:4) = nodes(find(ID==C2_b_Nodes(m)),2:4)+Distribut_offset*Spine_Direction;
+    end
+    
+    for t = 1:size(Extra_nodes2,2)
+        nodes(find(ID==Extra_nodes2(t)),2:4) = nodes(find(ID==Extra_nodes2(t)),2:4)+Distribut_offset*Spine_Direction;
+    end
+end
 
 
 %%------ Write to k-file ---------------------------------------------
