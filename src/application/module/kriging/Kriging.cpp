@@ -1156,7 +1156,7 @@ namespace piper {
                     std::string key;
                     IdKey idfe;
                     hbm.fem().getInfoId<Node>(id, key, idfe);
-                    myfile << idfe.id << " " << key << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                    myfile << idfe.id << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
                 }
             }
             else { //the set of control points has been imported in kriging module
