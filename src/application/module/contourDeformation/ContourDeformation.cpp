@@ -1924,8 +1924,8 @@ namespace piper {
 							}
 							double angle = flexion_angle;
 							pInfo() << "Flexion angle" << angle;
-							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
 							main_repo.LeftElbowContourCL(angle, fem1, m_meta, tmpPath);
+							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
 
 						}
 
@@ -2765,7 +2765,6 @@ namespace piper {
 			pInfo() << "size " << m_meta.cont_det.contour_map.size();
 			main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals, m_meta);
 			//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
-			std::cout << "after personalize" << std::endl;
 			std::set<Id> totnodes;
 			Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
@@ -2798,9 +2797,6 @@ namespace piper {
             pskeleton = ContourGen::getInstance();
             pskeleton->Init();
             ret_status = pskeleton->ComputeSkeleton();
-
-            //Testing Targets
-            ComputeJointAngleFromTarget();
             return ret_status;
         }
 
@@ -2815,48 +2811,6 @@ namespace piper {
         {
             pskeleton = ContourGen::getInstance();
             pskeleton->SetScalingValue(value,CircumElement.toStdString());
-        }
-
-        void ContourDeformation::ComputeJointAngleFromTarget()
-        {
-
-            if (!Context::instance().project().target().empty())
-            {
-                TargetList const& targetList = Context::instance().project().target();
-                for (hbm::LandmarkTarget const& target : targetList.landmark)
-                {
-                    pInfo() << "Landmark Target " << target.landmark;
-                    //target.value();
-
-
-                }
-             }
-
-            //Get Initial Landmark Target List
-
-
-            //Create frame from target F1
-
-
-            //Get Final Landmark Target List
-
-
-            //Create frame Landmark Target F2
-
-
-            //Get Refrence Frame F
-
-
-            //Compute transformation between F-F1
-
-
-            //Compute transformation between F-F2
-
-
-            //Compute resultant transformations
-
-
-
         }
 
 	}

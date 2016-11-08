@@ -18,6 +18,7 @@ ModuleToolWindow {
     title: "Frame Controller"
 
     property var dofControllerComponent: Qt.createComponent("qrc:///module/sofaPositioning/DofController.qml");
+    property var frameNames: []
 
     function frameControllerDofId(controllerName,i) {
         var id = "frame_"+controllerName+String(i)+"Input";
@@ -36,6 +37,8 @@ ModuleToolWindow {
         if (frameListModel.count>0
                 && frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0
                 && frame1Combo.currentIndex!==frame2Combo.currentIndex
+                && (-1 !== frameNames.indexOf(frame1Combo.editText))
+                && (-1 !== frameNames.indexOf(frame2Combo.editText))
                 && (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked
                   || dofRxCheckBox.checked || dofRyCheckBox.checked || dofRzCheckBox.checked ) )
             addControllerButton.enabled=true;
@@ -51,8 +54,7 @@ ModuleToolWindow {
 
     function init() {
         frameListModel.clear();
-        var frameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getFrameNames");
-//                console.log("FrameController "+frameNames);
+        frameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getFrameNames");
         for (var i=0; i < frameNames.length; i++) {
             frameListModel.append({text: frameNames[i]});
         }
@@ -227,15 +229,19 @@ ModuleToolWindow {
                     ComboBox {
                         id: frame1Combo
                         Layout.fillWidth: true
+                        editable: true
                         model: frameListModel
                         onCurrentIndexChanged : root.updateEnabled()
+                        onEditTextChanged: root.updateEnabled()
                     }
                     Label {text: "to"}
                     ComboBox {
                         id: frame2Combo
                         Layout.fillWidth: true
+                        editable: true
                         model: frameListModel
                         onCurrentIndexChanged : root.updateEnabled()
+                        onEditTextChanged: root.updateEnabled()
                     }
                     Button {
                         id: addControllerButton

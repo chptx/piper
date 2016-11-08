@@ -145,6 +145,9 @@ ModuleLayout {
                     defaultInteractor: cameraInteractor
                 }
             }
+            Component.onCompleted: {
+                enabled = context.hasModel;
+            }
         }
 
         UpdateModel {

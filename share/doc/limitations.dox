@@ -12,6 +12,7 @@
 
 \subsection secLimitationsPhysPosiInter Physics based Interactive Positioning
 - The gui of the joint controller only offers to control rotational degrees of freedom, no translation.
+- There is no way to save spine spline positioning target
 
 \subsection secLimitationsPhysPosiDeform Physics based Positioning Deformation
 - This is a temporary module, it may produce bad quality elements

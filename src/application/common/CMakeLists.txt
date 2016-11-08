@@ -27,6 +27,7 @@ set(HEADER_FILES
 # Classes to call octave scripts
     OctaveProcess.h
     SpinePredictor.h
+    KrigingTargetGenerator.h
 )
 
 set(SOURCE_FILES
@@ -49,6 +50,7 @@ set(SOURCE_FILES
 # Classes to call octave scripts
     OctaveProcess.cpp
     SpinePredictor.cpp
+    KrigingTargetGenerator.cpp
 )
 
 if(WIN32) # TODO: move it to application/

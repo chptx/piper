@@ -53,10 +53,13 @@ namespace piper {
         vtkSmartPointer<vtkDataSetSurfaceFilter> temp = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
         this->OriginalCellIdsArrayName = temp->GetOriginalCellIdsName();
         this->OriginalPointIdsArrayName = temp->GetOriginalPointIdsName();
+        mConnect = vtkSmartPointer<vtkEventQtSlotConnect>::New();
 	}
 
 	VtkDisplay::~VtkDisplay()
 	{
+
+        mConnect->Disconnect();
 	}
     
     void VtkDisplay::setupScene()
@@ -996,7 +999,7 @@ namespace piper {
         {
             for (auto it = actors.begin(); it != actors.end(); it++)
             {
-                if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable())
+                if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable() && it->second->GetVisibility())
                 {
                     if (selectCells)
                         deselectCells(it->second);
@@ -1010,7 +1013,7 @@ namespace piper {
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
             vtkSmartPointer<VtkDisplayActor>  actor = it->second;
-            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable()) // if it is active and pickable, perform the selection on it
+            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable() && it->second->GetVisibility()) // if it is active and pickable, perform the selection on it
             {
                 if (selectPoints) // if only points are to be selected, we can avoid doing the selection if the points array is shared with some other dataset that has already been processed
                 {
@@ -2061,8 +2064,18 @@ namespace piper {
 
     void VtkDisplay::PickCameraFocus()
     {
-        double *focalPoint = activeCamera->GetFocalPoint();
-        vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle())->InitSurfacePointPick(focalPoint);
+        vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle())->InitSurfacePointPick();
+
+        mConnect->Connect(rw->GetInteractor()->GetInteractorStyle(), vtkCommand::UserEvent + VTKEVENT_SURF_POINT_PICKED,
+            this, SLOT(UpdateCameraFocus(vtkObject*, unsigned long, void*, void*)));
+    }
+
+
+    void VtkDisplay::UpdateCameraFocus(vtkObject*, unsigned long, void*, void* call_data)
+    {
+        activeCamera->SetFocalPoint(static_cast<double *>(call_data));
+        rw->scenePickerUpToDate = false; // invalidate picking renderer 
+        Render();
     }
 
     QString VtkDisplay::SetPickingType(int type)
@@ -2096,6 +2109,9 @@ namespace piper {
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));
         case -1:
         default:
+            // disconnect the signal for setting camera focus
+            mConnect->Disconnect(rw->GetInteractor()->GetInteractorStyle(), vtkCommand::UserEvent + VTKEVENT_SURF_POINT_PICKED,
+                this, SLOT(UpdateCameraFocus(vtkObject*, unsigned long, void*, void*)));
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NONE, false, false));
         }

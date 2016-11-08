@@ -15,7 +15,7 @@ v0.7.0 - 11/2016
 
 v0.6 - 10/2016 - alpha version
 ------------------------------
-- [phys-posi-inter] mouse interaction with the model
+- [phys-posi-inter] new limited mouse interaction with the model
 - [phys-posi-inter] new spine predictor
 - [phys-posi-inter] new spine controller
 - [phys-posi-inter] new anatomical landmark controllers

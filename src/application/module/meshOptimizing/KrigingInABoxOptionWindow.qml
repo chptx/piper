@@ -46,7 +46,7 @@ ModuleToolWindow
                 anchors.margins : 10
                 id: entityBrowser
                 defaultEntity : "Skin"
-                treeViewTitle : "Select target entities (bones are used as targets regardless of selection)"
+                treeViewTitle : "Select target entities"
             }
         }
         GroupBox
@@ -123,7 +123,7 @@ ModuleToolWindow
                     Layout.row: 3
                     Layout.columnSpan : 2
                     id: checkboxNuggetByDistance
-                    text : qsTr("Compute nuggets of internal flesh nodes based on distance to bones?")                 
+                    text : qsTr("Compute nuggets of internal flesh nodes based on distance to bones")                 
                     onClicked : 
                     {
                         internalNodeNuggetInput.enabled = !checked
@@ -157,7 +157,7 @@ ModuleToolWindow
                     Layout.row: 5
                     Layout.columnSpan : 2
                     id: decimateControlPoints
-                    text : qsTr("Decimate control points (no neighbouring node of a control point will be a control point)?")                 
+                    text : qsTr("Decimate control points (no neighbouring node of a control point will be a control point)")                 
                     onClicked :  myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), checked)
                 }
                 CheckBox
@@ -165,7 +165,7 @@ ModuleToolWindow
                     Layout.row: 6
                     Layout.columnSpan : 2
                     id: useProgressiveKriging
-                    text : qsTr("Use progressive kriging?\n(If a node is affected by more than one box, its final position after kriging by one box will be used as input for the next kriging.\nIf not checked, the initial position will be the same for all boxes and final position will be set as an average of the computed positions)")                 
+                    text : qsTr("Use progressive kriging\n(If a node is affected by more than one box, its final position after kriging by one box will be used as input for the next kriging.\nIf not checked, the initial position will be the same for all boxes and final position will be set as an average of the computed positions)")                 
                     onClicked :  myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), checked)
                 }
                 CheckBox

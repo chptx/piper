@@ -30,6 +30,7 @@ set(HEADER_FILES
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
+    module/contourDeformation/TargetSynth.h
 	module/metaEditor/MetaEditor.h
 )
 
@@ -46,6 +47,7 @@ set(SOURCE_FILES
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
+    module/contourDeformation/TargetSynth.cpp
 	module/metaEditor/MetaEditor.cpp
 )
 

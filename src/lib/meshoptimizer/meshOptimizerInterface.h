@@ -114,7 +114,6 @@ namespace piper {
             /// but it is not know beforehand exactly what points will end up being used (it can change based on the chosen "spliting policy" of the boxes),
             /// so define them for all the points.</param>
             /// <param name="OBBNodes">A set of oriented bounding boxes inside which to smooth the transformation using kriging.</param>
-            /// <param name="fixedNodes">IDs of nodes to which not to apply the kriging. Commonly this will contain IDs of bone nodes.</param>
             /// <param name="useProgressiveKriging">If a node is contained in more boxes, kriging of each box will assign new position to that node. This means multiple values
             /// for one point. The available solution is either progressive handling - this variable set to <c>true</c> - or cummulative (this variable set to <c>false</c>).
             /// Progressive handling = position computed in one box will be used as the target for the next box.
@@ -128,7 +127,7 @@ namespace piper {
             /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
             void doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
                 hbm::VId &controlNodesCandidates, boost::container::vector<double> &ctrlPtWeight,
-                boost::container::vector<vtkOBBNodePtr> &OBBNodes, hbm::VId &fixedNodes,
+                boost::container::vector<vtkOBBNodePtr> &OBBNodes, 
                 bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap);
 
             /// <summary>

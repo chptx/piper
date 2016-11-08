@@ -25,9 +25,10 @@ using namespace piper::hbm;
 #define ACTION_LMB_CLICK "LMB"
 #define ACTION_RMB_CLICK "RMB"
 #define ACTION_MMB_CLICK "MMB"
-#define ACTION_LMB_DOUBLECLICK "LBMD"
-#define ACTION_RMB_DOUBLECLICK "RBMD"
-#define ACTION_MMB_DOUBLECLICK "MBMD"
+// double click codes must be single click + "D"
+#define ACTION_LMB_DOUBLECLICK "LMBD"
+#define ACTION_RMB_DOUBLECLICK "RMBD"
+#define ACTION_MMB_DOUBLECLICK "MMBD"
 #define ACTION_MW_SCROLL "MW"
 
 namespace piper {
@@ -617,17 +618,8 @@ namespace piper {
 
     void vtkMousePickStylePIPER::PickSurfacePoint()
     {
-        if (freePointTarget != NULL)
-        {
-            double found[3];
-            if (this->parent->GetPickedPointOnMesh(this->Interactor->GetEventPosition(), found))
-            {
-                freePointTarget[0] = found[0];
-                freePointTarget[1] = found[1];
-                freePointTarget[2] = found[2];
-                this->parent->Render();
-            }
-        }
+        if (this->parent->GetPickedPointOnMesh(this->Interactor->GetEventPosition(), freePointTarget))
+            this->InvokeEvent(vtkCommand::UserEvent + VTKEVENT_SURF_POINT_PICKED, freePointTarget);
     }
 
 	void vtkMousePickStylePIPER::CreatePointWC()
@@ -673,9 +665,8 @@ namespace piper {
         this->parent = parent;
     }
 
-    void vtkMousePickStylePIPER::InitSurfacePointPick(double *pickTarget)
+    void vtkMousePickStylePIPER::InitSurfacePointPick()
     {
-        this->freePointTarget = pickTarget;
         targetType = SELECTION_TARGET::CREATE_POINTS;
         if (this->parent)
             this->parent->SelectionTargetChanged(SELECTION_TARGET::CREATE_POINTS);
