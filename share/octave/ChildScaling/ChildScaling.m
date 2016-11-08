@@ -5,12 +5,22 @@ arg_list = argv();
 % clc
 % 
 
-age = arg_list{1}; 
-targetFile = arg_list{2}; 
-InputPointFile = arg_list{3}; 
-OutputPointFile = arg_list{4};
-jar1 = arg_list{5}; 
-jar2 = arg_list{6}; 
+%age = arg_list{1}; 
+%targetFile = arg_list{2}; 
+%InputPointFile = arg_list{3}; 
+%OutputPointFile = arg_list{4};
+%jar1 = arg_list{5}; 
+%jar2 = arg_list{6}; 
+
+%% Uncomment for GUI checking
+age = 6;
+targetFile = 'J:\child_scaling\target_example.ptt';
+InputPointFile = 'J:\child_scaling\controlpointsSource.txt';
+OutputPointFile = 'J:\child_scaling\controlpointsTarget.txt';
+jar1 = 'D:\Users\Wan\DevCpp\01-PIPER\piper\piper-exe2\share\octave\xerces-2_11_0\xercesImpl.jar'; 
+jar2 = 'D:\Users\Wan\DevCpp\01-PIPER\piper\piper-exe2\share\octave\xerces-2_11_0\xml-apis.jar'; 
+
+
 
 % add java path for octave xml parser
 javaaddpath(jar1);

@@ -153,6 +153,7 @@ Neck_Circumference = TargetAnthropometricLength.('NECK_CIRCUMFERENCE');
 ID = nodes(:,1); %Node number ID
 Lower_Body_ID = [find(ID==23):find(ID==58),find(ID==60):find(ID==67),...
     find(ID==71):find(ID==87),find(ID==92):find(ID==196),find(ID==198):find(ID==202)];
+Lower_Body_ID = ID;
 node =  nodes(Lower_Body_ID,:);
 node_out = node; 
 node_out(:,2:end) = 0;
