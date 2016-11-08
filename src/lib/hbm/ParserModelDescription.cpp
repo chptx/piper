@@ -554,6 +554,7 @@ namespace piper {
                     else {
                         for (int i = 0; i < vcoord.size(); i++) {
                             std::shared_ptr<Node> nd = std::make_shared<Node>();
+                            nd->setCoord(vcoord[i]);
                             femodel->set<Node>(nd, key[0], vidkey[0][i]);
                             ctrlPt.addNodeId(nd->getId());
                         }
