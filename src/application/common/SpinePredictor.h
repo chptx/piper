@@ -51,6 +51,9 @@ public:
      */
     void compute(piper::OctaveProcess* op, QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity);
 
+    /** Non blocking version of compute()
+     * \sa compute()
+     */
     Q_INVOKABLE void startCompute(QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity);
 
 signals:
