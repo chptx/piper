@@ -50,6 +50,8 @@ namespace piper {
 
             void LogBRTargets();
 
+            void LevelTraverseContourCL();
+
         private:
             std::map<std::string,std::vector<std::string>> m_br_targets;
 

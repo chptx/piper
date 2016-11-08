@@ -102,12 +102,13 @@ namespace piper {
      {
 
 
-         std::vector<std::string> trans_lmarks = GetTransformedLandmarks();
+         //std::vector<std::string> trans_lmarks = GetTransformedLandmarks();
 
-         ComputeTargetBR(trans_lmarks);
+        //ComputeTargetBR(trans_lmarks);
 
-         LogBRTargets();
+         //LogBRTargets();
 
+         LevelTraverseContourCL();
 
 
      }
@@ -163,6 +164,33 @@ namespace piper {
 
 
      }
+
+     void TargetSynth::LevelTraverseContourCL()
+     {
+         Metadata& m_meta = Context::instance().project().model().metadata();
+         std::queue<ContourCLbr*> myqueue;
+         myqueue.push(m_meta.ctrl_line.root);
+         while (myqueue.size() != 0)
+         {
+             ContourCLbr* current_br = myqueue.front();
+             myqueue.pop();
+             pDebug() << "Body Region: " << current_br->name ;
+             for (int i = 0; i < current_br->childrenjts.size(); i++)
+             {
+                 //Get the spline type joint skeleton
+                 std::string name(current_br->childrenjts.at(i)->name);
+                 myqueue.push(current_br->childrenjts.at(i)->childbodyregion);
+             }
+         }
+
+     }
+
+
+
+
+
+
+
 
      //Get transformed landmarks
      std::vector<std::string> TargetSynth::GetTransformedLandmarks()
