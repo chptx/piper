@@ -52,6 +52,8 @@ namespace piper {
 
             void LevelTraverseContourCL();
 
+           void traverseCL(ContourCLbr* root);
+
         private:
             std::map<std::string,std::vector<std::string>> m_br_targets;
 

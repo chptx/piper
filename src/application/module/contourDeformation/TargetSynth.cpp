@@ -110,6 +110,9 @@ namespace piper {
 
          LevelTraverseContourCL();
 
+         Metadata& m_meta = Context::instance().project().model().metadata();
+         traverseCL(m_meta.ctrl_line.root);
+
 
      }
 
@@ -187,7 +190,27 @@ namespace piper {
 
 
 
+     // A recursive function to traverse Ternary Search Tree
+     void TargetSynth::traverseCL(ContourCLbr* root)
+     {
+         if (root)
+         {
+             std::cout << "Body Region: " << root->name << std::endl;
 
+             // First traverse the left subtree
+             if(root->childrenjts.size() >= 1)
+             traverseCL(root->childrenjts.at(0)->childbodyregion);
+
+
+             // Traverse middle subtree
+             if(root->childrenjts.size() >= 2)
+             traverseCL(root->childrenjts.at(1)->childbodyregion);
+
+             // Finally Traverse the right subtree
+             if(root->childrenjts.size() >= 3)
+             traverseCL(root->childrenjts.at(2)->childbodyregion);
+         }
+     }
 
 
 
