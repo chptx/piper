@@ -64,6 +64,12 @@ public:
          */
         void startScript();
 
+        /// \return true if last script execution finished successfully
+        bool isLastExecutionSuccessful() const;
+
+        /// Build a standard error message to retrieve when the script finishes with error
+        QString errorMessage();
+
     private:
         bool m_matlabCompatibleMode;
         bool m_persist;

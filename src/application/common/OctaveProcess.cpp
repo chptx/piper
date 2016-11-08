@@ -92,6 +92,19 @@ namespace piper
             start();
     }
 
+    bool OctaveProcess::isLastExecutionSuccessful() const {
+        return QProcess::NormalExit == exitStatus() && 0 == exitCode();
+    }
+
+    QString OctaveProcess::errorMessage() {
+        QString message;
+        QTextStream stream(&message, QIODevice::Append);
+        stream <<  "Octave script " << scriptPath() << " finished abnormally" << endl
+               << readAllStandardOutput() << endl
+               << readAllStandardError();
+        return message;
+    }
+
     //Start the octave QProcess
     bool OctaveProcess::canBeStarted()
     {
