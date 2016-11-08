@@ -5,7 +5,7 @@ This module implements a lightweight physics simulation which enables the user t
 - \b Parameters: voxelSize, voxelCoarsening, affine density
 - \b Metadata: 
   - Required: 
-    - bones entities and a set of skin entities (as defined in \ref pageAppendixEntity)
+    - bones entities and a single or a set of skin entities including Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb (to know why see \ref secModulePhysPosiInterHowTo), entities name must be in \ref pageAppendixEntity
     - some landmarks are required for the \ref secModulePhysPosiInterPredictorsSpine
   - Optional: any joint, contact or landmark
 - <b>Input Targets</b>:
@@ -141,5 +141,9 @@ The computation of model nodes must be activated first, then the PIPER model nod
 \subsection secModulePhysPosiInterHowToSequence How to reach a complex position ?
 You can concentrate on positioning a sub part of the HBM, then fix the corresponding bones and continue the positioning task on an other sub part of the HBM.
 
+\subsection secModulePhysPosiInterHowToSkin The skin of the arm looks attached to the body, how to fix it ?
+
+Depending of the initial position of your HBM, the rasterization process used to set up the simulation might \e attach close parts of the skin.
+To get ride of this kindd of problems you can split your skin entity in several entities, at least close skin parts should be put in seperate entities.
 
 */

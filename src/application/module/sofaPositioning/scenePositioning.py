@@ -46,6 +46,7 @@ def createSceneAndController(rootNode):
     param.jointIsComplianceByTag["soft"]=False
     param.jointComplianceByTag["soft"]=1e-4
 
+    param.parallel = True
     param.contactCompliance = 1e-4 # s^2/kg
     param.slidingContactRejectBoundary = True
 
@@ -87,7 +88,7 @@ def createSceneAndController(rootNode):
     # predictors
     rootNode.createObject('PythonScriptController', name="spinePredictorQmlInteractor", filename="interactors.py", classname="SpinePredictorQmlInteractor")
 
-    rootNode.createObject("OrderIndependentTransparencyManager")
+#    rootNode.createObject("OrderIndependentTransparencyManager")
 
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
