@@ -106,7 +106,8 @@ ModuleToolWindow {
 
         }
         TargetLoad {
-            Layout.fillWidth: true
+//            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignRight
             targetLoader: targetLoader
         }
     }

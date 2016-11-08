@@ -24,24 +24,6 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        DisplayGroupBox
-        {
-            Layout.fillWidth: true
-        }
-        ModuleToolWindowButton
-        {
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
-            shortcutChar: "P"
-        }
-        ModuleToolWindowButton
-        {
-            id: blankButton
-            text:"\&Blank elements"
-            toolWindow: blankingWindow
-            shortcutChar: "B"
-        }
         GroupBox
         {
             Layout.fillWidth: true
@@ -132,12 +114,6 @@ ModuleLayout
                 }
             }
         }
-        ModuleToolWindowButton
-        {
-            text:"\&Compute Quality"
-            toolWindow: qualityColorationWindow
-            shortcutChar: "Q"
-        }
     /*
     FileDialog 
     {
@@ -164,18 +140,6 @@ ModuleLayout
         onAccepted: visible = false
     }
     */
-        QualityColorationWindow
-        {
-            id: qualityColorationWindow
-        }
-        PickersOptionWindow
-        {
-            id: pickingWindow
-        }
-        BlankingOptionWindow
-        {
-            id: blankingWindow
-        }
         EditorEntityWindow
         {
             id: editorEntityWindow
@@ -183,6 +147,11 @@ ModuleLayout
         EditorLandmarkWindow
         {
             id: editorLandmarkWindow
+            Component.onCompleted:
+            {
+                if (vtkCommonTools)
+                    editorLandmarkWindow.pickingWindow = vtkCommonTools.pickers
+            }
         }
         EditorGenericMetadataWindow
         {
@@ -199,6 +168,16 @@ ModuleLayout
         EditorContourWindow
         {
             id: editorContourWindow
+        }
+        VtkViewerCommonTools
+        {
+            id: vtkCommonTools
+            anchors.bottom: parent.bottom
+            Component.onCompleted:
+            {
+                if (editorLandmarkWindow)
+                    editorLandmarkWindow.pickingWindow = vtkCommonTools.pickers
+            }
         }
         GroupBox{
             Layout.fillWidth: true
@@ -241,12 +220,6 @@ ModuleLayout
                 }
             }
 
-        }
-        DispSettingsGroupBox
-        {
-            anchors.bottom: parent.bottom
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
         }
         Item {Layout.fillHeight: true}
     }

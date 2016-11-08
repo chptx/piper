@@ -48,7 +48,7 @@ public:
      * \see OctaveProcess
      * \todo better interface without duplicated parameters gravityVector / alignOnGravity
      */
-    Q_INVOKABLE void compute(piper::OctaveProcess* op, QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity);
+    void compute(piper::OctaveProcess* op, QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity);
 
     Q_INVOKABLE void compute(QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity);
 

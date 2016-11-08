@@ -153,6 +153,7 @@
         <file>qml/Piper/LandmarkTreeBrowser.qml</file>
         <file>qml/Piper/DisplayConfigurationsWindow.qml</file>
         <file>qml/Piper/ColorPicker.qml</file>
+        <file>qml/Piper/VtkViewerCommonTools.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
         <file>icon/module_personalizing_Anthropo.png</file>

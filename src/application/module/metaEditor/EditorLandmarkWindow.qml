@@ -17,7 +17,7 @@ ModuleToolWindow
     property int nb: 0;
     property string landmarkName : ""
     property string lmrkType : ""
-
+    property PickersOptionWindow pickingWindow
 
     MessageDialog {
         id: messageDialog

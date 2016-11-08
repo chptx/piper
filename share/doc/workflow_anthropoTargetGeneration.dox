@@ -1,17 +1,19 @@
-/*! \page workflowAnthropoPersonalizationRegression Generating regression and/or target files with Anthropometric module
+/*! \page workflowAnthropoPersonalizationRegression Model personalization using anthropetry database
 
 <b>WORKFLOW</b>
 
-In order to generate target files of coherent anthropometric dimensions you can use the anthropometry module. The first step to do that is to create a regression file.\n
+This workflow will show you how to generate target files of coherent anthropometric dimensions by using the anthropometry module. Then you can use the body section module and the Kriging module to personalize a 3D human body model inside Piper.\n
 \n
 <b>1) Open anthropometry module:</b>\n
 \n
+
 If you click on the checkbox "hide parameters", it will show you this module parameters. These consist in two file choosers that will allow you to set a folder for the regression file generation, and for the sample generation (that we'll see later).Two default directories are automaticaly setted within the Piper subfolders, you can let it as it is right now.\n
 \n 
+Open \subpage moduleAnthropometricPersonalization documentation.\n
+\n
 <b>2) Generate a new regression file:</b>\n
 \n
-First click on "Generate a new regression file". A textbox will appear where you can set the regression filename you want.
-Then, in the "regression information" section, select ANSUR in the "Anthropometric DataSet" combobox. This will make a list of predictors appear, now you can select the predictors you want youre regression file to be based upon. Select for example "BMI" and "ANKLE_CIRC". Now that you selected some predictors, you have to determine what part of the population you want to work with. Select a "Number of bins" in the population descriptor. Bins represent some subparts of the population, where you can specify the % of population represented by this bin. Then for every bins you selected you will have to define some criterias like the gender, age etc... Please note that you have to define the same amount of criterias in each bins. For example you can set two bins, representing 50% of population each, with both males and females\n
+To generate a proper target file, you will need fist to generate a regression file. If you already defined a regression file, you can skip to the 2Bis section. So, click on "Generate a new regression file". A textbox will appear where you can set the regression filename you want. Then, in the "regression information" section, select ANSUR in the "Anthropometric DataSet" combobox. This will make a list of predictors appear, now you can select the predictors you want youre regression file to be based upon. Select for example "BMI" and "ANKLE_CIRC". Now that you selected some predictors, you have to determine what part of the population you want to work with. Select a "Number of bins" in the population descriptor. Bins represent some subparts of the population, where you can specify the % of population represented by this bin. Then for every bins you selected you will have to define some criterias like the gender, age etc... Please note that you have to define the same amount of criterias in each bins. For example you can set two bins, representing 50% of population each, with both males and females.\n
 \n
 If your goal is to genrate a regression file that you can use later, then click on the "generate regression" button, that will generate the regression file in the regression folder from the parameters section.\n
 \n
@@ -27,14 +29,38 @@ If you clicked on "define samples information" instead of "generate regression",
 		Will give you to choose between "meanOnly", "sampledOutput" or both. Set a name for the sample type you chose, and make sure to set a number of samples for the 'SampledOutput' type (if you chose this options).
 		\n\n
 	- <b>Select a "sample input type" :</b> \n 
-		"Fixed predictor" will allow you to set values for the predictor that has been selected in the regression file you use currently. That means, that the generated targets values will be impacted by the values you set here for predictors.	"Sampled predictor" will let you determine the number of samples of sets of targets you wish to generate. Choose normal for "sample input type"
+		"Fixed predictor" will allow you to set values for the predictor that has been selected in the regression file you use currently (list below). That means, that the generated targets values will be impacted by the values you set here for predictors. "Sampled predictor" will let you determine the number of samples of sets of targets you wish to generate. Choose normal for "sample input type".
 		\n\n  
 
 	- <b>Select "Normal" for "sample output type":</b> \n 
-\n
+		\n\n
+
+
 
 <b>4) Generate files:</b>\n
 \n
-Once your regression and sample informations are defined, you can click on the green arrow button. It will create the sample files in the sample directory, and the regression file in the regression directory.\n
+Once your regression and sample informations are defined, you can click on the green arrow button. It will create the sample files in the sample directory, and the regression file in the regression directory.
+Once y'ouve generated some samples/target files with the anthropometry module, you are now able to use them accross piper modules to personalize your model. The following workflow will work if you use the GHBMC model.\n
+\n
 
+<b>5) Open body section module:</b>\n
+
+\n
+Once you're in the bodysection module, load an existing project containing the GHBMC model, or import it to start a new project.
+\n\n
+Open \subpage modulebodysection documentation.\n
+\n
+<b>6) Import body section:</b>\n
+\n
+Click on the "import body section" button on top of the right menu. Now you can browse to the GHBMC model subfolders, to select the "GHBM_Body_section.xml" file.
+\n\n
+<b>7) Load target file:</b>\n
+\n
+To load the target files generated within the anthropometry module, click on "target" in the left hand corner. Then click on "Import target" in the submenu, and browse to the sample/target file you wish to apply on the model. Your target file is now imported into Piper. Now you can click on "Target Dimensions" button on the right menu, then click on "Load Target" to load the target file inside the project you're working on.
+\n\n
+<b>8) Apply deformation:</b>\n
+\n
+To apply a deformation on the model using the target file you selected, click on the "Kriging deformation" button on the right menu, or load the "Kriging" module. You can now click on "Preview" to see what changes will be applied, in red, to the current model. Or you can skip the preview phase by clicking on "Apply" below that will directly apply the deformation on the model. 
+\n\n
+Open \subpage modulekriging documentation.\n
 */

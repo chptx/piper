@@ -13,6 +13,8 @@
 
 #include <string>
 
+#include <QObject>
+
 #include "hbm/HumanBodyModel.h"
 #include "hbm/EnvironmentModels.h"
 #include "hbm/target.h"
@@ -30,8 +32,9 @@ namespace piper {
  * @todo manage several target lists
  * @author Thomas Lemaire @date 2016
  */
-class PIPERCOMMON_EXPORT Project
+class PIPERCOMMON_EXPORT Project : public QObject
 {
+    Q_OBJECT
 
 public:
     Project() {}
@@ -39,6 +42,7 @@ public:
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model() { return m_model; }
+    hbm::HumanBodyModel const& model() const { return m_model; }
     hbm::EnvironmentModels& environment() { return m_env; }
     /// @return the current TargetList
     hbm::TargetList& target() { return m_target; }
@@ -71,6 +75,8 @@ public:
     void setBodyDimDBFileName(std::string filename) { m_bodyDimDBFileName = filename; }
 
     void addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, units::Length lengthUnit);
+
+    Q_INVOKABLE bool isGravityDefined() const { return model().metadata().isGravityDefined(); }
 
 private:
 
