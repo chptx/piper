@@ -119,6 +119,7 @@ namespace piper {
 				std::string _name;
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
+                VCoord vcoord;
                 //nugget ? TODO
 
 			};
