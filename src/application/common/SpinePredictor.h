@@ -14,6 +14,7 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QProcess>
 
 namespace piper {
 
@@ -50,9 +51,17 @@ public:
      */
     void compute(piper::OctaveProcess* op, QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity);
 
-    Q_INVOKABLE void compute(QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity);
+    Q_INVOKABLE void startCompute(QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity);
 
+signals:
+    /// This signal is emitted when a startCompute() finishes successfully
+    void computeFinished();
 
+private:
+    void setupOctaveProcess(piper::OctaveProcess* op, QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity);
+
+private slots:
+    void onScriptFinished(int exitCode, QProcess::ExitStatus exitStatus);
 
 
 };
