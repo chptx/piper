@@ -10,47 +10,45 @@ ModuleToolWindow
 {
     title: "GenericMetadata Editor"
 
+    property string create: ""
     minimumHeight : 200
     minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
+
+    onCreateChanged: {
+        addElementSetName.text = create
+    }
 
     ExclusiveGroup
     {
         id: group
     }
 
+    GroupBox{
+        title: "Create A New Generic Meta Data"
+
+
     ColumnLayout
     {
         width: parent.width
         Layout.fillHeight: true
 
-        GroupBox{
-            title: "Create a new Generic Meta Data"
+
             RowLayout
             {
-                Label
-                {
-                    text: "Name : "
-                }
+//                Label
+//                {
+//                    text: "Name : "
+//                }
                 TextField
                 {
                     id:addElementSetName;
-                    placeholderText: qsTr("Name")
+                    placeholderText: qsTr("Generic Metadata Name")
                 }
-                Button
-                {
-                    id: addElements
-                    text: "Add"
-                    tooltip: "Add"
-                    onClicked:
-                    {
-                        myMetaEditor.addGenericMetadata(addElementSetName.text);
-                        newGMDModel.append({role: addElementSetName.text});
-                    }
-                }
+
             }
-        }
+
 
         RowLayout {
             GroupBox{
@@ -312,6 +310,17 @@ ModuleToolWindow
             }
         }
 
+        Button
+        {
+            id: addElements
+            text: "Add"
+            tooltip: "Add"
+            onClicked:
+            {
+                myMetaEditor.addGenericMetadata(addElementSetName.text);
+                newGMDModel.append({role: addElementSetName.text});
+            }
+        }
 
         RowLayout
         {
@@ -355,12 +364,13 @@ ModuleToolWindow
         }
 
         GroupBox{
-            title : "Description"
+            title : "Hints for pickers"
             Label{
                 id:hintLabel
-                text : ""
+                text : "No picker selected"
             }
         }
 
     }
+   }
 }

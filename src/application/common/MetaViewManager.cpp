@@ -227,6 +227,26 @@ namespace piper {
 		return dataList;
 	}
 
+	QVariantMap  MetaViewManager::ui_getUndefinedContourCLElements(){
+		std::cout << "ui_getUndefinedContourCLElements called , map : \n";
+		QVariantMap map;
+		Metadata& m_meta = Context::instance().project().model().metadata();
+		std::map<std::string, std::vector<std::string>> undefined = m_meta.ctrl_line.undefinedCLElements;
+		typedef std::map<std::string, std::vector<std::string>>::iterator it_type;
+		for (it_type iterator = undefined.begin(); iterator != undefined.end(); iterator++) {
+			QList<QString> row;
+			std::cout << iterator->first << " ";
+			//row.append(QString::fromStdString(iterator->first));
+			for (unsigned int i = 0; i < iterator->second.size(); i++){
+				row.append(QString::fromStdString(iterator->second.at(i)));
+				std::cout << iterator->second.at(i) << " ";
+			}
+			map.insert(QString::fromStdString(iterator->first), QVariant(row));
+		}
+		return map;
+	} 
+
+
 
 	/// <summary>
 	/// Fill GenericMetadata QML List
@@ -315,6 +335,23 @@ namespace piper {
 		return dataList;
 
 	}
+
+	/*<summary>
+	Fill All joints from anatomy DB to QML List
+	</summary>
+	<returns>QList of QStrings containing All Landmarks of anatomy DB</returns>*/
+	QList<QString>  MetaViewManager::getAnatomyDBJointList(){
+		std::vector<std::string> jointList;
+		QList<QString> dataList;
+		anatomydb::getJointList(jointList);
+		for (int i = 0; i < jointList.size(); i++) {
+			 dataList.append(QString::fromStdString(jointList[i]));
+		}
+		return dataList;
+	}
+
+
+	 
 
 	/*<summary>
 	Fill the description from  anatomy DB

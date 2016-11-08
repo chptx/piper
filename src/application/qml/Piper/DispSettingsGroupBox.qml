@@ -12,7 +12,7 @@ GroupBox
         {
             Layout.row: 0
             Layout.column : 0
-            iconSource: "qrc:///icon/display-config.png"
+            iconSource: "qrc:///icon/reset-camera.png"
             tooltip: "Reset Camera"
             onClicked:
             {
@@ -24,7 +24,7 @@ GroupBox
             id: buttonUseParallel
             Layout.row: 0
             Layout.column : 1
-            iconSource: "qrc:///icon/display-config.png"
+            iconSource: "qrc:///icon/parallel-projection.png"
             tooltip: "Toggle use parallel projection"
             checkable: true
             onClicked :  contextVtkDisplay.useParallelProjection = buttonUseParallel.checked
@@ -42,7 +42,7 @@ GroupBox
             Layout.column : 2
             tooltip: "Click on a surface of a mesh to set the clicked point as camera rotation center"
             checkable: true
-            iconSource: "qrc:///icon/picker-node.png"
+            iconSource: "qrc:///icon/rotation-center.png"
             onClicked:
             {
                 if (checked) 
@@ -64,7 +64,7 @@ GroupBox
             id: buttonRenderEdges
             Layout.row: 1
             Layout.column : 0
-            iconSource: "qrc:///icon/display-config.png"
+            iconSource: "qrc:///icon/element-edges.png"
             tooltip: "Toggle see element edges"
             checkable: true
             onClicked :  contextVtkDisplay.renderEdges = buttonRenderEdges.checked
@@ -80,7 +80,7 @@ GroupBox
             id: buttonRenderNormals
             Layout.row: 1
             Layout.column : 1
-            iconSource: "qrc:///icon/display-config.png"
+            iconSource: "qrc:///icon/element-normal.png"
             tooltip: "Toggle see element normals"
             checkable: true
             checked: buttonRenderNormals.checked = contextVtkDisplay.renderNormals
