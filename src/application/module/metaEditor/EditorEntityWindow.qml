@@ -13,8 +13,8 @@ ModuleToolWindow
     title: "Entity Editor"
     id: entityEditor
 
-    minimumHeight : 400
-    minimumWidth : 450
+    minimumHeight : 350
+    minimumWidth : 250
 
     property int nb: 0;
     property string selectedNode
@@ -22,6 +22,12 @@ ModuleToolWindow
     property  variant map
     property variant selectedObject
     property string newName //: entityBrowser.searchTree.searchText
+
+    property string create: ""
+
+    onCreateChanged: {
+            entityName.text = create
+    }
 
     
     ListModel{
@@ -33,68 +39,77 @@ ModuleToolWindow
 //        anchors.fill: parent
 //        orientation: Qt.Horizontal
 
-
+        GroupBox{
+            title: "Create A New Entity"
 
             ColumnLayout{
                 width: parent.width
                 Layout.fillHeight: true
 
 
-
-                RowLayout{
-                    Label
-                    {
-                        text: "Select Database : "
-                    }
-                    ComboBox {
-                        width: parent.width
-                        model: [ "None", "Anatomy DB",  "Ansur"]
-                        onCurrentTextChanged:  {
-                            switch(currentText){
-                                case "Anatomy DB":
-                                    dbDescription.message = "Use Anatomy DB for seraching a name for a new landmark";
-                                    entityBrowser.database = "AnatomyDB"
-                                    entityBrowser.treeViewTitle = "Anatomy DB Entities"
-                                    entityBrowser.treeView.visible = false
-                                    break;
-
-                                case "Ansur":
-                                    dbDescription.message = "Use Ansur DB for seraching a name for a new landmark";
-                                    entityBrowser.database = "Ansur"
-                                    entityBrowser.treeViewTitle = "Ansur DB Entities"
-                                    entityBrowser.treeView.visible = false
-                                    break;
-
-                               case "None":
-                                    dbDescription.message = "Disable searching";
-                                    entityBrowser.database = "none"
-                                    entityBrowser.treeView.visible = false
-                                    break;
-
-                            }
-                        }
-                    }
-
-                    Button{
-                        id:dbDescription
-                        property string message: ""
-                        iconSource:  "qrc:///icon/information-icon.png"
-                        onClicked: {
-                             messageDialog.text =  dbDescription.message
-                             messageDialog.visible = true
-                        }
-                    }
-
-
+                TextField
+                {
+                    id:entityName;
+                    placeholderText: qsTr("Entity Name")
+                    Layout.row: 0
+                    Layout.column : 0
                 }
 
 
+//                RowLayout{
+//                    Label
+//                    {
+//                        text: "Select Database : "
+//                    }
+//                    ComboBox {
+//                        width: parent.width
+//                        model: [ "None", "Anatomy DB",  "Ansur"]
+//                        onCurrentTextChanged:  {
+//                            switch(currentText){
+//                                case "Anatomy DB":
+//                                    dbDescription.message = "Use Anatomy DB for seraching a name for a new landmark";
+//                                    entityBrowser.database = "AnatomyDB"
+//                                    entityBrowser.treeViewTitle = "Anatomy DB Entities"
+//                                    entityBrowser.treeView.visible = false
+//                                    break;
 
-                             EntityTreeBrowser{
-                                 id: entityBrowser
-                                 visualizeSelected:false
-                                 display:false
-                             }
+//                                case "Ansur":
+//                                    dbDescription.message = "Use Ansur DB for seraching a name for a new landmark";
+//                                    entityBrowser.database = "Ansur"
+//                                    entityBrowser.treeViewTitle = "Ansur DB Entities"
+//                                    entityBrowser.treeView.visible = false
+//                                    break;
+
+//                               case "None":
+//                                    dbDescription.message = "Disable searching";
+//                                    entityBrowser.database = "none"
+//                                    entityBrowser.treeView.visible = false
+//                                    break;
+
+//                            }
+//                        }
+//                    }
+
+//                    Button{
+//                        id:dbDescription
+//                        property string message: ""
+//                        iconSource:  "qrc:///icon/information-icon.png"
+//                        onClicked: {
+//                             messageDialog.text =  dbDescription.message
+//                             messageDialog.visible = true
+//                        }
+//                    }
+
+
+//                }
+
+
+
+//                             EntityTreeBrowser{
+//                                 id: entityBrowser
+//                                 visualizeSelected:false
+//                                 display:false
+//                             }
 
 
 
@@ -103,7 +118,8 @@ ModuleToolWindow
 
 
            GroupBox{
-               z:-1
+               title: "Select elements interactively"
+//               z:-1
                ColumnLayout{                   
                    RowLayout{
                       visible: false
@@ -309,22 +325,22 @@ ModuleToolWindow
                                }
                            }
                        }
-                       RowLayout{
-                           Button
-                           {
-                               id: addElementSet
-                               text: "Create entity using selected elements"
-                               tooltip: "Create Entity"
-                               onClicked:{
-                                   if(entityBrowser.searchTree.searchText != ""){
-                                          myMetaEditor.addEntity(entityBrowser.searchTree.searchText);
-                                          newEntityList.append({role: entityBrowser.searchTree.searchText});
-                                   }
-                               }
-                           }
+//                       RowLayout{
+//                           Button
+//                           {
+//                               id: addElementSet
+//                               text: "Create entity using selected elements"
+//                               tooltip: "Create Entity"
+//                               onClicked:{
+//                                   if(entityBrowser.searchTree.searchText != ""){
+//                                          myMetaEditor.addEntity(entityBrowser.searchTree.searchText);
+//                                          newEntityList.append({role: entityBrowser.searchTree.searchText});
+//                                   }
+//                               }
+//                           }
 
                            
-                       }
+//                       }
                     }
                    ColumnLayout{
                        id: entitiesByGroup
@@ -445,6 +461,19 @@ ModuleToolWindow
                    }
            }           
         }
+           Button
+           {
+               id: addElementSet
+               text: "Add"
+               tooltip: "Create Entity"
+               onClicked:{
+                   if(entityName.text != ""){
+                          myMetaEditor.addEntity(entityName.text);
+                          newEntityList.append({role: entityName.text});
+                   }
+               }
+           }
+
         RowLayout
         {
             ListModel
@@ -487,6 +516,6 @@ ModuleToolWindow
         }
 
     }
-
+    }
 }
 

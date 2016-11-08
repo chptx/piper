@@ -20,6 +20,7 @@ ModuleToolWindow
     property variant frames;
 
     GroupBox{
+        title: "Create A New Joint"
         ListModel{
             id: typeList
             ListElement { text: "SOFT";}

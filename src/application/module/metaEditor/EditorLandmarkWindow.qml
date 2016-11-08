@@ -11,13 +11,18 @@ ModuleToolWindow
     id:mainWindow
     title: "Landmark Editor"
 
-    minimumHeight : 200
-    minimumWidth : 450
+    minimumHeight : 350
+    minimumWidth : 260
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
-    property string landmarkName : ""
-    property string lmrkType : ""
+    //property string landmarkName : ""
+    //property string lmrkType : ""
 
+    property string create : ""
+
+    onCreateChanged: {
+        landmarkName.text = create
+    }
 
 
     MessageDialog {
@@ -30,6 +35,8 @@ ModuleToolWindow
 
     }
 
+    GroupBox{
+        title: "Create A New Landmark"
     GridLayout
     {
         width: parent.width
@@ -37,129 +44,139 @@ ModuleToolWindow
         //anchors.centerIn: parent
         anchors.leftMargin: 5
 
-                    ColumnLayout {
+                    TextField
+                    {
+                        id:landmarkName;
+                        placeholderText: qsTr("Landmark Name")
                         Layout.row: 0
                         Layout.column : 0
-                        RowLayout{
-                            Label
-                            {
-                                text: "Select Database : "
-
-                            }
-                            ComboBox {
-                                width: parent.width
-                                model: [  "None","Anatomy DB", "Ansur"]
-                                onCurrentTextChanged:  {
-                                    switch(currentText){
-                                        case "Anatomy DB":
-                                            dbDescription.message = "Use Anatomy DB for seraching a name for a new landmark";
-                                            landmarkBrowser.database = "AnatomyDB"
-                                            landmarkBrowser.treeViewTitle = "Anatomy DB Landmarks"
-                                            landmarkDescription.visible = true
-                                            landmarkBrowser.treeView.visible = false
-                                            break;
-
-                                        case "Ansur":
-                                            dbDescription.message = "Use Ansur DB for seraching a name for a new landmark";
-                                            landmarkBrowser.database = "Ansur"
-                                            landmarkDescription.visible = true
-                                            landmarkBrowser.treeViewTitle = "Ansur DB Landmarks"
-                                             landmarkBrowser.treeView.visible = false
-                                            break;
-
-                                       case "None":
-                                            dbDescription.message = "Disable searching";
-                                            landmarkBrowser.database = "none"
-                                            landmarkDescription.visible = false
-                                            landmarkBrowser.treeView.visible = false
-                                            break;
-
-                                    }
-                                }
-                            }
-
-                            Button{
-                                id:dbDescription
-                                property string message: ""
-                                iconSource:  "qrc:///icon/information-icon.png"
-                                onClicked: {
-                                     messageDialog.text =  dbDescription.message
-                                     messageDialog.visible = true
-                                }
-                            }
-
-                        }
                     }
+
+//                    ColumnLayout {
+//                        Layout.row: 0
+//                        Layout.column : 0
+//                        RowLayout{
+//                            Label
+//                            {
+//                                text: "Select Database : "
+
+//                            }
+//                            ComboBox {
+//                                width: parent.width
+//                                model: [  "None","Anatomy DB", "Ansur"]
+//                                onCurrentTextChanged:  {
+//                                    switch(currentText){
+//                                        case "Anatomy DB":
+//                                            dbDescription.message = "Use Anatomy DB for seraching a name for a new landmark";
+//                                            landmarkBrowser.database = "AnatomyDB"
+//                                            landmarkBrowser.treeViewTitle = "Anatomy DB Landmarks"
+//                                            landmarkDescription.visible = true
+//                                            landmarkBrowser.treeView.visible = false
+//                                            break;
+
+//                                        case "Ansur":
+//                                            dbDescription.message = "Use Ansur DB for seraching a name for a new landmark";
+//                                            landmarkBrowser.database = "Ansur"
+//                                            landmarkDescription.visible = true
+//                                            landmarkBrowser.treeViewTitle = "Ansur DB Landmarks"
+//                                             landmarkBrowser.treeView.visible = false
+//                                            break;
+
+//                                       case "None":
+//                                            dbDescription.message = "Disable searching";
+//                                            landmarkBrowser.database = "none"
+//                                            landmarkDescription.visible = false
+//                                            landmarkBrowser.treeView.visible = false
+//                                            break;
+
+//                                    }
+//                                }
+//                            }
+
+//                            Button{
+//                                id:dbDescription
+//                                property string message: ""
+//                                iconSource:  "qrc:///icon/information-icon.png"
+//                                onClicked: {
+//                                     messageDialog.text =  dbDescription.message
+//                                     messageDialog.visible = true
+//                                }
+//                            }
+
+//                        }
+//                    }
+
+
+//        ColumnLayout{
+//            Layout.row: 1
+//            Layout.column : 0
+//            RowLayout{
+
+//                visible:true
+//                property bool isInited: false
+
+//                LandmarkTreeBrowser
+//                {
+
+
+//                    id: landmarkBrowser
+//                    visualizeSelected : true
+
+
+//                    function checkIfPresentInHBM(landmark)
+//                    {
+//                        var vals = contextMetaManager.getLandmarkList();
+//                        for(var i =0; i<vals.length; i++)
+//                            if(landmark === vals[i])
+//                                return true;
+//                        return false;
+//                    }
+
+//                 }
+
+//                function initialize() {
+//                    if (!isInited)
+//                    {
+//                        landmarkBrowser.treeModel.updateEntityList();
+//                        //landmarkBrowser.treeView.selection.selectAll();
+//                        isInited = true
+//                    }
+//                }
+
+//                Connections {
+//                    target: context
+//                    onVisDataLoaded: {
+//                        landmarkBrowser.treeModel.updateEntityList();
+//                        //landmarkBrowser.treeView.selection.selectAll();
+//                    }
+//                }
+
+//                Button{
+//                    id:landmarkDescription
+//                    iconSource:  "qrc:///icon/information-icon.png"
+//                    onClicked: {
+//                        if(landmarkBrowser.searchText === "")
+//                            messageDialog.text = "Please select a landmark"
+//                        if( landmarkBrowser.searchText !== ""){
+//                                var found = false
+//                                for(var i=0; i<landmarkBrowser.anatomyDBLandmarks.length; i++)
+//                                    if(landmarkBrowser.searchText === landmarkBrowser.anatomyDBLandmarks[i])
+//                                        found = true
+//                                if(found==true)
+//                                    messageDialog.text = contextMetaManager.getAnatomyDBDescription(landmarkBrowser.searchText)
+//                         }
+//                         messageDialog.visible = true
+//                    }
+//                }
+//            }
+//        }
 
 
         ColumnLayout{
+//            z:-1
+//            Layout.row: 2
+//            Layout.column : 0
             Layout.row: 1
-            Layout.column : 0
-            RowLayout{
-
-                visible:true
-                property bool isInited: false
-
-                LandmarkTreeBrowser
-                {
-
-
-                    id: landmarkBrowser
-                    visualizeSelected : true
-
-
-                    function checkIfPresentInHBM(landmark)
-                    {
-                        var vals = contextMetaManager.getLandmarkList();
-                        for(var i =0; i<vals.length; i++)
-                            if(landmark === vals[i])
-                                return true;
-                        return false;
-                    }
-
-                 }
-
-                function initialize() {
-                    if (!isInited)
-                    {
-                        landmarkBrowser.treeModel.updateEntityList();
-                        //landmarkBrowser.treeView.selection.selectAll();
-                        isInited = true
-                    }
-                }
-
-                Connections {
-                    target: context
-                    onVisDataLoaded: {
-                        landmarkBrowser.treeModel.updateEntityList();
-                        //landmarkBrowser.treeView.selection.selectAll();
-                    }
-                }
-
-                Button{
-                    id:landmarkDescription
-                    iconSource:  "qrc:///icon/information-icon.png"
-                    onClicked: {
-                        if(landmarkBrowser.searchText === "")
-                            messageDialog.text = "Please select a landmark"
-                        if( landmarkBrowser.searchText !== ""){
-                                var found = false
-                                for(var i=0; i<landmarkBrowser.anatomyDBLandmarks.length; i++)
-                                    if(landmarkBrowser.searchText === landmarkBrowser.anatomyDBLandmarks[i])
-                                        found = true
-                                if(found==true)
-                                    messageDialog.text = contextMetaManager.getAnatomyDBDescription(landmarkBrowser.searchText)
-                         }
-                         messageDialog.visible = true
-                    }
-                }
-            }
-        }
-
-
-        ColumnLayout{
-            z:-1
-            Layout.row: 2
             Layout.column : 0
 
             RowLayout {
@@ -232,7 +249,9 @@ ModuleToolWindow
         }
 
             ColumnLayout{
-                Layout.row: 3
+//                Layout.row: 3
+//                Layout.column : 0
+                Layout.row: 2
                 Layout.column : 0
 
                 ExclusiveGroup{
@@ -312,7 +331,7 @@ ModuleToolWindow
                     {
                         id: pickButton
 
-                        text:"\&Select Points"
+                        text:"\&Select Nodes"
                         toolWindow: pickingWindow
                         shortcutChar: "P"
                     }
@@ -589,8 +608,10 @@ ModuleToolWindow
 
         RowLayout
         {
-            Layout.row: 4
-            Layout.column :0
+//            Layout.row: 4
+//            Layout.column :0
+            Layout.row: 3
+            Layout.column : 0
             width: parent.width
             Button
             {
@@ -605,7 +626,9 @@ ModuleToolWindow
         }
         RowLayout
         {
-            Layout.row: 5
+//            Layout.row: 5
+//            Layout.column : 0
+            Layout.row: 4
             Layout.column : 0
             Button
             {
@@ -614,8 +637,11 @@ ModuleToolWindow
                 tooltip: "Add"
                 onClicked:
                 {                    
-                    myMetaEditor.addLandmark(landmarkBrowser.searchText, mainWindow.lmrkType);
-                    listModel.append({role: landmarkBrowser.searchText});
+//                    myMetaEditor.addLandmark(landmarkBrowser.searchText, mainWindow.lmrkType);
+//                    listModel.append({role: landmarkBrowser.searchText});
+                                        myMetaEditor.addLandmark(landmarkName.text, mainWindow.lmrkType);
+                                        listModel.append({role: landmarkName.text});
+
                 }
             }
             Button
@@ -629,7 +655,9 @@ ModuleToolWindow
         }
         RowLayout
         {
-            Layout.row: 6
+//            Layout.row: 6
+//            Layout.column : 0
+            Layout.row: 5
             Layout.column : 0
             ListModel
             {
@@ -672,4 +700,5 @@ ModuleToolWindow
 
 
     }
+   }
 }

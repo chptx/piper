@@ -10,8 +10,8 @@ ModuleToolWindow
 {
     title: "Target Display Options"
 
-    minimumHeight : 200
-    minimumWidth : 350
+    minimumHeight : 250
+    minimumWidth : 750
     //Component.onCompleted: setCurrentWindowSizeFixed()
 
     MessageDialog{
@@ -155,6 +155,7 @@ ModuleToolWindow
                             toolWindow = editorLandmarkWindow
                         else if(type=="Metadata")
                             toolWindow = editorGenericMetadataWindow
+                        toolWindow.create = listModel.get(tableView.currentRow).element
                         toolWindow.show()
                         //console.log("Selected element = "+listModel.get(tableView.currentRow).element)//+" Selected type = "+(this.tableView.row).type)
                     }
