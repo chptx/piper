@@ -151,24 +151,20 @@ namespace piper {
 			MAPPING_PERSONALIZATION = mapping;
 		}
 
-		void ContourDeformation::personalizeBusyIndicator(double a1, double a2, double a3, double a4, double a5, double a6,
-			double a7, double a8, double a9, double a10, double a11, double a12,
-			double a13, double a14, double a15, double a16, double a17, double a18,
+		void ContourDeformation::personalizeBusyIndicator(const QUrl& bodyData, double a1, double a2, double a3, double a4, double a5, double a6, double
+			a7, double a8, double a9, double a10, double a11, double a12, double
+			a13, double a14, double a15, double a16, double a17, double a18, double
 
-			double b1, double b2, double b3, double b4, double b5, double b6,
-			double b7, double b8, double b9, double b10, double b11, double b12,
-			double b13, double b14, double b15, double b16, double b17)
-		{
-			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_personalize, this, a1, a2, a3, a4,  a5,  a6,
-				 a7,  a8,  a9,  a10,  a11,  a12,
-				 a13,  a14,  a15,  a16,  a17,  a18,
+			b1, double b2, double b3, double b4, double b5, double b6, double
+			b7, double b8, double b9, double b10, double b11, double b12, double
+			b13, double b14, double b15, double b16, double b17){
 
-				 b1,  b2,  b3,  b4,  b5,  b6,
-				 b7,  b8,  b9,  b10,  b11,  b12,
-				 b13,  b14,  b15,  b16,  b17), false, false, false, false, false);
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_personalize, this, bodyData,  a1,  a2,  a3,  a4,  a5,  a6,  a7,  a8,  a9,  a10,  a11,  a12,
+				a13,  a14,  a15,  a16,  a17,  a18, b1,  b2,  b3,  b4,  b5,  b6,	 b7,  b8,  b9,  b10,  b11,  b12, b13,  b14,  b15,  b16,  b17), false, false, false, false, false);
+			
 		}
 
-		void ContourDeformation::ui_personalize(double a1, double a2, double a3, double a4, double a5, double a6,
+		void ContourDeformation::ui_personalize(const QUrl& bodyData, double a1, double a2, double a3, double a4, double a5, double a6,
 			double a7, double a8, double a9, double a10, double a11, double a12,
 			double a13, double a14, double a15, double a16, double a17, double a18,
 
@@ -180,6 +176,8 @@ namespace piper {
 
 			std::vector<double> vals;
 
+			std::string bodyDataFile = bodyData.toLocalFile().toStdString();
+
 			vals.push_back(a1); vals.push_back(a2); vals.push_back(a3); vals.push_back(a4); vals.push_back(a5); vals.push_back(a6);
 			vals.push_back(a7); vals.push_back(a8); vals.push_back(a9); vals.push_back(a10); vals.push_back(a11); vals.push_back(a12);
 			vals.push_back(a13); vals.push_back(a14); vals.push_back(a15); vals.push_back(a16); vals.push_back(a17); vals.push_back(a18);
@@ -188,7 +186,7 @@ namespace piper {
 			vals.push_back(b7); vals.push_back(b8); vals.push_back(b9); vals.push_back(b10); vals.push_back(b11); vals.push_back(b12);
 			vals.push_back(b13); vals.push_back(b14); vals.push_back(b15); vals.push_back(b16); vals.push_back(b17);
 
-			personalize(vals);
+			personalize(vals, bodyDataFile);
 
 			refreshDisplay();
 
@@ -2775,8 +2773,8 @@ namespace piper {
 			m_meta.map_mod_coord.clear();
 		}
 
-		void ContourDeformation::personalize(std::vector<double> vals){
-
+		void ContourDeformation::personalize(std::vector<double> vals, std::string bodyDataFile){
+			//std::cout << "personalize called with bodydata file url = "+bodyDataFile;
 			FEModel const& fem = Context::instance().project().model().fem(); //shortcut
 			FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
@@ -2784,7 +2782,9 @@ namespace piper {
 
 			pInfo() << "Parallelization starts";
 			pInfo() << "size " << m_meta.cont_det.contour_map.size();
-			main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals, m_meta);
+
+			main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals, m_meta, bodyDataFile);
+
 			//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 			std::set<Id> totnodes;
 			Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
@@ -2811,6 +2811,46 @@ namespace piper {
 		}
 
 
+// Check if the file is a contourCl XML file or not
+		bool ContourDeformation::ui_validateContourCLXml(const QUrl& modelFile){
+			std::string filename = modelFile.toLocalFile().toStdString();
+			ifstream infile(filename);
+
+			if (infile.good())
+			{
+				string sLine;
+				getline(infile, sLine);
+				infile.close();
+				if (sLine == "<hbmSkeleton>"){
+					pInfo() << "The file selected is a contourCl xml file." << endl;
+					return true;
+				}
+				else{
+					pInfo() << "The file selected is not a contourCL xml file." << endl;
+					return false;
+				}
+			}
+			else
+				return false;
+
+			
+		}
+
+		void  ContourDeformation::ui_loadContourCLXml(const QUrl& modelFile){
+			 
+			std::string file = modelFile.toLocalFile().toStdString();
+			pskeleton = ContourGen::getInstance();
+			pskeleton->Init();
+			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
+			if (main_repo.is_file_exist(file.c_str())){
+				pskeleton->ComputeSkeleton(file);
+			}
+			else{
+				pInfo()	<< "file does not exist\n";
+			}
+
+			  
+		}
 ///Parse and Display vtk based skeleton
         bool ContourDeformation::DisplaySkeleton()
         {
@@ -2833,6 +2873,24 @@ namespace piper {
             pskeleton = ContourGen::getInstance();
             pskeleton->SetScalingValue(value,CircumElement.toStdString());
         }
+
+		QVariantMap ContourDeformation::ui_setGebodVals(){
+			QVariantMap map;
+			if (Context::instance().project().target().anthropometricLength.size() > 0){
+				for (auto it = Context::instance().project().target().anthropometricLength.begin(); it != Context::instance().project().target().anthropometricLength.end(); ++it){
+
+					//replacing '-' with '_' in target names
+					std::string name = (*it).name();
+					std::replace(name.begin(), name.end(), '-', '_');
+
+					map.insert(QString::fromUtf8(name.c_str()), QString::number((*it).value()));
+					cout << (*it).name().c_str() << " :: " << (*it).value() << "\n";
+				}
+			}
+			else
+				pInfo() << "Target dimensions not generated";
+			return map;
+		}
 
 	}
 }

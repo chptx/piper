@@ -11,20 +11,32 @@ ModuleToolWindow
     id:mainWindow
     title: "Landmark Editor"
 
-    minimumHeight : 200
-    minimumWidth : 250
+    minimumHeight : 350
+    minimumWidth : 260
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
-    property string landmarkName : ""
-    property string lmrkType : ""
+    //property string landmarkName : ""
+    //property string lmrkType : ""
+
+    property string create : ""
+
+    onCreateChanged: {
+        landmarkName.text = create
+    }
 
 
     MessageDialog {
         id: messageDialog
-        title: "Information"
-        Component.onCompleted: visible = false
+        visible: false
+        title: "Alert"
+        text: " text for message dialog "
+        onAccepted: {
+        }
+
     }
 
+    GroupBox{
+        title: "Create A New Landmark"
     GridLayout
     {
         width: parent.width
@@ -32,148 +44,141 @@ ModuleToolWindow
         //anchors.centerIn: parent
         anchors.leftMargin: 5
 
-        ColumnLayout {
-            Layout.row: 0
-            Layout.column : 0
-            RowLayout{
-                Label
-                {
-                    text: "Select Database : "
-                }
-                ComboBox {
-                    id: comboBoxDatabase
-                    width: parent.width
-                    model: [ "Anatomy DB", "Ansur", "Any", "None"]
-                    currentIndex: 0
-                }
-
-                CheckBox {
-                        text: qsTr("Description")
-                        checked: false
-                        onCheckedChanged: {
-                            if(checked)
-                               dbDescription.visible = true;
-                            else
-                               dbDescription.visible = false;
-                        }
-
-                }
-            }
-            Label{
-                id: dbDescription
-                visible: false
-                text: "This is Anatomy DB"
-                color:"blue"
-                Connections
-                {
-                    target: comboBoxDatabase
-                    onCurrentIndexChanged: {
-                        switch (comboBoxDatabase.currentIndex){
-                            case 0: {
-                                dbDescription.text = "This is Anatomy DB";
-                                landmarkBrowser.database = "anatomyDB"
-                                break;
-                            }
-                            case 1: {
-                                dbDescription.text = "This is Ansur DB";
-                                landmarkBrowser.database = "ansurDB"
-                                break;
-                            }
-                            case 2: {
-                                dbDescription.text = "Use any DB";
-                                landmarkBrowser.database = "any"
-                                break;
-                            }
-                            case 3: {
-                                dbDescription.text = "Use no DB";
-                                landmarkBrowser.database = "none"
-                                break;
-                            }
-                        }
+                    TextField
+                    {
+                        id:landmarkName;
+                        placeholderText: qsTr("Landmark Name")
+                        Layout.row: 0
+                        Layout.column : 0
                     }
-                }
-            }
 
-        }
+//                    ColumnLayout {
+//                        Layout.row: 0
+//                        Layout.column : 0
+//                        RowLayout{
+//                            Label
+//                            {
+//                                text: "Select Database : "
+
+//                            }
+//                            ComboBox {
+//                                width: parent.width
+//                                model: [  "None","Anatomy DB", "Ansur"]
+//                                onCurrentTextChanged:  {
+//                                    switch(currentText){
+//                                        case "Anatomy DB":
+//                                            dbDescription.message = "Use Anatomy DB for seraching a name for a new landmark";
+//                                            landmarkBrowser.database = "AnatomyDB"
+//                                            landmarkBrowser.treeViewTitle = "Anatomy DB Landmarks"
+//                                            landmarkDescription.visible = true
+//                                            landmarkBrowser.treeView.visible = false
+//                                            break;
+
+//                                        case "Ansur":
+//                                            dbDescription.message = "Use Ansur DB for seraching a name for a new landmark";
+//                                            landmarkBrowser.database = "Ansur"
+//                                            landmarkDescription.visible = true
+//                                            landmarkBrowser.treeViewTitle = "Ansur DB Landmarks"
+//                                             landmarkBrowser.treeView.visible = false
+//                                            break;
+
+//                                       case "None":
+//                                            dbDescription.message = "Disable searching";
+//                                            landmarkBrowser.database = "none"
+//                                            landmarkDescription.visible = false
+//                                            landmarkBrowser.treeView.visible = false
+//                                            break;
+
+//                                    }
+//                                }
+//                            }
+
+//                            Button{
+//                                id:dbDescription
+//                                property string message: ""
+//                                iconSource:  "qrc:///icon/information-icon.png"
+//                                onClicked: {
+//                                     messageDialog.text =  dbDescription.message
+//                                     messageDialog.visible = true
+//                                }
+//                            }
+
+//                        }
+//                    }
+
+
+//        ColumnLayout{
+//            Layout.row: 1
+//            Layout.column : 0
+//            RowLayout{
+
+//                visible:true
+//                property bool isInited: false
+
+//                LandmarkTreeBrowser
+//                {
+
+
+//                    id: landmarkBrowser
+//                    visualizeSelected : true
+
+
+//                    function checkIfPresentInHBM(landmark)
+//                    {
+//                        var vals = contextMetaManager.getLandmarkList();
+//                        for(var i =0; i<vals.length; i++)
+//                            if(landmark === vals[i])
+//                                return true;
+//                        return false;
+//                    }
+
+//                 }
+
+//                function initialize() {
+//                    if (!isInited)
+//                    {
+//                        landmarkBrowser.treeModel.updateEntityList();
+//                        //landmarkBrowser.treeView.selection.selectAll();
+//                        isInited = true
+//                    }
+//                }
+
+//                Connections {
+//                    target: context
+//                    onVisDataLoaded: {
+//                        landmarkBrowser.treeModel.updateEntityList();
+//                        //landmarkBrowser.treeView.selection.selectAll();
+//                    }
+//                }
+
+//                Button{
+//                    id:landmarkDescription
+//                    iconSource:  "qrc:///icon/information-icon.png"
+//                    onClicked: {
+//                        if(landmarkBrowser.searchText === "")
+//                            messageDialog.text = "Please select a landmark"
+//                        if( landmarkBrowser.searchText !== ""){
+//                                var found = false
+//                                for(var i=0; i<landmarkBrowser.anatomyDBLandmarks.length; i++)
+//                                    if(landmarkBrowser.searchText === landmarkBrowser.anatomyDBLandmarks[i])
+//                                        found = true
+//                                if(found==true)
+//                                    messageDialog.text = contextMetaManager.getAnatomyDBDescription(landmarkBrowser.searchText)
+//                         }
+//                         messageDialog.visible = true
+//                    }
+//                }
+//            }
+//        }
+
 
         ColumnLayout{
+//            z:-1
+//            Layout.row: 2
+//            Layout.column : 0
             Layout.row: 1
             Layout.column : 0
-            RowLayout{
 
-                visible:true
-                property bool isInited: false
-
-                LandmarkTreeBrowser
-                {
-
-                    anchors.fill: parent
-                    id: landmarkBrowser
-                    visualizeSelected : true
-
-                    //Checks if the landmark selected is already present in HBM
-                    function checkIfPresentInHBM(landmark)
-                    {
-                        var vals = contextMetaManager.getLandmarkList();
-                        for(var i =0; i<vals.length; i++)
-                            if(landmark === vals[i])
-                                return true;
-                        return false;
-                    }
-
-                    onSearchTextChanged:{
-                        mainWindow.landmarkName = searchText
-                        if(checkIfPresentInHBM(searchText)){
-                            messageDialog.text = "This landmark is present in the HBM\n Editing this landmark is not possible"
-                        }
-
-                    }
-                }
-
-                function initialize() {
-                    if (!isInited)
-                    {
-                        landmarkBrowser.treeModel.updateEntityList();
-                        landmarkBrowser.treeView.selection.selectAll();
-                        isInited = true
-                    }
-                }
-
-                Connections {
-                    target: context
-                    onVisDataLoaded: {
-                        landmarkBrowser.treeModel.updateEntityList();
-                        landmarkBrowser.treeView.selection.selectAll();
-                    }
-                }
-
-                CheckBox {
-                        text: qsTr("Description")
-                        checked: false
-                        onCheckedChanged: {
-                            if(mainWindow.landmarkName!="")
-                               landmarkDescription.text = contextMetaManager.getAnatomyDBDescription(mainWindow.landmarkName)
-                            if(checked==false)
-                               landmarkDescription.visible = false;
-                            else
-                               landmarkDescription.visible = true;
-                        }
-
-                }
-            }
-            Label{
-                id: landmarkDescription
-                visible: false
-                text: "Please enter the name of the landmark"
-                color:"blue"
-            }
-
-        }
-
-
-        ColumnLayout{
-            Layout.row: 2
-            Layout.column : 0
             RowLayout {
 
                 Label
@@ -187,79 +192,146 @@ ModuleToolWindow
                     currentIndex: -1
                     onCurrentIndexChanged: {
                         switch(currentIndex){
-                            case 0: {
+                            case 0:
                                 mainWindow.lmrkType = "sphere"
-                                typeDescription.text = "This is Sphere";
-                                pickers.visible = true
+                                typeDescription.message = "A sphere type landmark ";
+                                //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
                                 break;
-                            }
-                            case 1: {
+
+                            case 1:
                                 mainWindow.lmrkType = "barycentre"
-                                typeDescription.text = "This is Barycentre";
-                                pickers.visible = true
+                                typeDescription.message = "A bary centre type landmark ";
+                                //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
                                 break;
-                            }
-                            case 2: {
+
+                            case 2:
                                 mainWindow.lmrkType = "point"
-                                typeDescription.text = "This is Point";
-                                pickers.visible = true
+                                typeDescription.message = "A point type landmark ";
+                                //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
                                 break;
-                            }
-                            case 3: {
+
+                            case 3:
                                 mainWindow.lmrkType = "centroid_points"
-                                typeDescription.text = "This is Centroid of points";
-                                pickers.visible = true
+                                typeDescription.message = "A centroid of points type landmark ";
+                                //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
                                 break;
-                            }
-                            case 4: {
+
+                            case 4:
                                 mainWindow.lmrkType = "centroid_section"
-                                typeDescription.text = "Centroid of section";
-                                pickers.visible = false
+                                typeDescription.message = "A Centroid of section";
+                                //pickers.visible = false
                                 centroidOfSectionParameters.visible = true
                                 break;
-                            }
+
 
                         }
                     }
                 }
-                CheckBox {
-                        text: qsTr("Description")
-                        checked: false
-                        onCheckedChanged: {
 
-                            if(checked==false)
-                               typeDescription.visible = false;
-                            else
-                               typeDescription.visible = true;
-                        }
-
+                Button{
+                    id:typeDescription
+                    property string message: ""
+                    iconSource:  "qrc:///icon/information-icon.png"
+                    onClicked: {
+                         messageDialog.text =  typeDescription.message
+                         messageDialog.visible = true
+                    }
                 }
+
+
             }
-            Label{
-                id: typeDescription
-                visible: false
-                text: "This is Sphere"
-                color:"blue"
-            }
+
 
         }
 
             ColumnLayout{
-                Layout.row: 3
+//                Layout.row: 3
+//                Layout.column : 0
+                Layout.row: 2
                 Layout.column : 0
+
+                ExclusiveGroup{
+                    id : group
+                }
+
+                Column{
+
+                    visible: false
+
+                        Row{
+
+                            Label{
+                                text: "Single node picker : "
+                            }
+
+                            Button{
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                Layout.row: 1
+                                Layout.column : 2
+                                tooltip: "Node Picker"
+                                checkable: true
+                                exclusiveGroup: group
+                                iconSource: "qrc:///icon/picker-node.png"
+                                onClicked:
+                                {
+                                    if (checked)
+                                        hintLabel.text = contextVtkDisplay.SetPickingType(0);
+                                    else
+                                        hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                                }
+                            }
+                        }
+
+                        Row{
+
+                            Label{
+                                text: "Box node picker : "
+                            }
+
+                            Button
+                            {
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                Layout.row: 3
+                                Layout.column : 2
+                                tooltip: "Box Node Picker"
+                                checkable: true
+                                exclusiveGroup: group
+                                iconSource: "qrc:///icon/box-node.png"
+                                onClicked:
+                                {
+                                    if (checked)
+                                        hintLabel.text = contextVtkDisplay.SetPickingType(7);
+                                     else
+                                        hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                                }
+                            }
+                        }
+
+
+                }
+
+                Label{
+                    id:hintLabel
+                    visible:false
+                }
+
 
                 RowLayout
                 {
                     id:pickers
+                    visible: true
                     width: parent.width
+
+
                     ModuleToolWindowButton
                     {
                         id: pickButton
-                        text:"\&Select Points"
+
+                        text:"\&Select Nodes"
                         toolWindow: pickingWindow
                         shortcutChar: "P"
                     }
@@ -536,8 +608,10 @@ ModuleToolWindow
 
         RowLayout
         {
-            Layout.row: 4
-            Layout.column :0
+//            Layout.row: 4
+//            Layout.column :0
+            Layout.row: 3
+            Layout.column : 0
             width: parent.width
             Button
             {
@@ -552,7 +626,9 @@ ModuleToolWindow
         }
         RowLayout
         {
-            Layout.row: 5
+//            Layout.row: 5
+//            Layout.column : 0
+            Layout.row: 4
             Layout.column : 0
             Button
             {
@@ -561,12 +637,16 @@ ModuleToolWindow
                 tooltip: "Add"
                 onClicked:
                 {                    
-                    myMetaEditor.addLandmark(mainWindow.landmarkName, mainWindow.lmrkType);
-                    listModel.append({role: mainWindow.landmarkName});
+//                    myMetaEditor.addLandmark(landmarkBrowser.searchText, mainWindow.lmrkType);
+//                    listModel.append({role: landmarkBrowser.searchText});
+                                        myMetaEditor.addLandmark(landmarkName.text, mainWindow.lmrkType);
+                                        listModel.append({role: landmarkName.text});
+
                 }
             }
             Button
             {
+                visible: false
                 id: removePointSet
                 text: "Remove"
                 tooltip: "Remove"
@@ -575,7 +655,9 @@ ModuleToolWindow
         }
         RowLayout
         {
-            Layout.row: 6
+//            Layout.row: 6
+//            Layout.column : 0
+            Layout.row: 5
             Layout.column : 0
             ListModel
             {
@@ -618,4 +700,5 @@ ModuleToolWindow
 
 
     }
+   }
 }
