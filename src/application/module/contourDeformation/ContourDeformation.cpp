@@ -1110,28 +1110,30 @@ namespace piper {
 #endif
 
 							std::vector<std::string> landmarkvec;
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+							if (m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.size() == 2){
+								landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+								landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
-							m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
+								double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
+								m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
 
-							pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
-							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+								pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
+								pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
-							double angle_limit = angle + flexion_angle;
-							pInfo() << "User wants to do a flexion of " << flexion_angle;
+								double angle_limit = angle + flexion_angle;
+								pInfo() << "User wants to do a flexion of " << flexion_angle;
 
-							if (angle_limit > 180){
-								flexion_angle = 180 - angle;
-								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
-							}
-							else if (angle_limit < 120){
-								flexion_angle = 120 - angle;
-								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
-							}
-							else{
-								pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
+								if (angle_limit > 180){
+									flexion_angle = 180 - angle;
+									pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
+								}
+								else if (angle_limit < 120){
+									flexion_angle = 120 - angle;
+									pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
+								}
+								else{
+									pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
+								}
 							}
                             main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
                                                                               m_meta,tmpPath);
@@ -1207,30 +1209,32 @@ namespace piper {
 
 
 						std::vector<std::string> landmarkvec;
-						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+						if (m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.size() == 2){
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
-						m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
+							m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
 
-						pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
-						pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+							pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
+							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
 
-						//							flexion_angle = 58.328 - flexion_angle;
-						double angle_limit = angle + flexion_angle;
-						pInfo() << "User wants to do a flexion of " << flexion_angle;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle + flexion_angle;
+							pInfo() << "User wants to do a flexion of " << flexion_angle;
 
-						if (angle_limit > 180){
-							flexion_angle = 180 - angle;
-							pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
-						}
-						else if (angle_limit < 100){
-							flexion_angle = 100 - angle;
-							pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
-						}
-						else{
-							pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
+							if (angle_limit > 180){
+								flexion_angle = 180 - angle;
+								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
+							}
+							else if (angle_limit < 100){
+								flexion_angle = 100 - angle;
+								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
+							}
+							else{
+								pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
+							}
 						}
 						flexion_angle = -flexion_angle;
 						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
