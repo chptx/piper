@@ -59,21 +59,16 @@ Item
                     Layout.row: 0
                     CheckBox 
                     {
-                        text: qsTr("Hide directories")
-                        checked: true
-                        onClicked: {
-                            if(checked === false)
-                                directoriesParamsRow.visible= true
-                            else 
-                                directoriesParamsRow.visible= false
-                        }
+                        id: showDirectories
+                        text: qsTr("Show directories")
+                        checked: false
                     }
                 }
                 RowLayout
                 {
                     Layout.row: 1
                     id: directoriesParamsRow
-                    visible: false
+                    visible: showDirectories.checked
                     GroupBox
                     {   
                         Layout.column: 0
