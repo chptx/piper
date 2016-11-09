@@ -321,7 +321,7 @@ namespace piper {
             double norm = units::convert(1e-3, units::Length::m, unit); // normalize to a small value (1e-3m)
 			// find frame defined by freenodes
 			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
-				if ((*it)->isCompletelyDefined()) {
+                if (!(*it)->hasOnlyOrigin()) {
 					Id id = (*it)->getFirstDirectionId();
 					//Id curid=it->first;
 					//IdFormat idf=Frame::getIdFormat( curid);
