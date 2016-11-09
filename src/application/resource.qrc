@@ -78,6 +78,11 @@
         <file>icon/editor-joint.png</file>
         <file>icon/display-config.png</file>
         <file>icon/configure.png</file>
+		<file>icon/element-edges.png</file>
+		<file>icon/parallel-projection.png</file>
+		<file>icon/reset-camera.png</file>
+		<file>icon/element-normal.png</file>
+		<file>icon/rotation-center.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
         <file>icon/module_personalizing_kriging_clicked.png</file>
         <file>icon/arrow-right.png</file>
@@ -99,6 +104,7 @@
         <file>module/metaEditor/EditorFrameWindow.qml</file>
         <file>module/metaEditor/EditorJointWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
+        <file>module/metaEditor/CompleteContourCLWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
         <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>

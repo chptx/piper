@@ -86,8 +86,9 @@ ModuleToolWindow {
                     enabled: project.isGravityDefined()
                     checked: project.isGravityDefined()
                 }
-
                 Button {
+                    Layout.columnSpan: 2
+                    Layout.alignment: Qt.AlignRight
                     text: "Update"
                     tooltip: "Update the target spine posture"
                     enabled: sourcePosture.currentIndex !== targetPosture.currentIndex
@@ -97,7 +98,12 @@ ModuleToolWindow {
                         if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)
                             && sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
                             // context.octaveProcessPtr(),
-                            spinePredictor.compute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", alignOnGravity.checked);
+                            spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", alignOnGravity.checked);
+                        }
+                    }
+                    Connections {
+                        target: spinePredictor
+                        onComputeFinished: {
                             sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
                             var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
                             for (var i=0; i<3; ++i)
@@ -106,7 +112,6 @@ ModuleToolWindow {
                         }
                     }
                 }
-
             }
         }
     }

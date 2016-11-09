@@ -35,6 +35,7 @@
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
+#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include "EnvManager.h"

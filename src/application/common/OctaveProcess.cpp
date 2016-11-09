@@ -67,9 +67,7 @@ namespace piper
 
     bool OctaveProcess::executeScript()
     {
-        prepareOctaveProcess();
-        if (QProcess::Running != state())
-            start();
+        startScript();
         if (waitForStarted()) {
             if (waitForFinished(MAX_SCRIPT_RUNTIME))
             {
@@ -86,6 +84,25 @@ namespace piper
         else
             throw std::runtime_error("Octave process cannot be started");
         return false;
+    }
+
+    void OctaveProcess::startScript() {
+        prepareOctaveProcess();
+        if (QProcess::Running != state())
+            start();
+    }
+
+    bool OctaveProcess::isLastExecutionSuccessful() const {
+        return QProcess::NormalExit == exitStatus() && 0 == exitCode();
+    }
+
+    QString OctaveProcess::errorMessage() {
+        QString message;
+        QTextStream stream(&message, QIODevice::Append);
+        stream <<  "Octave script " << scriptPath() << " finished abnormally" << endl
+               << readAllStandardOutput() << endl
+               << readAllStandardError();
+        return message;
     }
 
     //Start the octave QProcess

@@ -171,11 +171,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         emit operationFinished();
     }
 
-    void Context::clearLog()
-    {
-        m_logMessage.clear();
-        emit logMessageChanged();
-    }
     void Context::log(QString const& message) {
         pInfo() << message;
     }
@@ -222,7 +217,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::newEmptyProject()
     {
-        clearLog();
         clearProject();
         pInfo() << INFO << "New empty project" ;
     }

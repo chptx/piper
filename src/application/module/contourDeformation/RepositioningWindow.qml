@@ -58,7 +58,44 @@ ModuleToolWindow {
             GroupBox{
                 id : groupBox
                 ColumnLayout{
+
+                    Button {
+                        id:loadContourCLButton
+                        text :"Load ContourCL file"
+                        onClicked: {
+                            openContourCLXMLDialog.open()
+                        }
+                    }
+
+                    FileDialog {
+                        id: openContourCLXMLDialog
+                        title: qsTr("Open ContourCL xml File...")
+                        nameFilters: ["Contour files (*.xml)"]
+                        onAccepted: {
+                            console.log(openContourCLXMLDialog.fileUrl.toString());
+                            root.contoursLoaded = false
+                            if(myContourDeformation.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
+                                   myContourDeformation.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
+                                   listView.enabled = true
+                                   useTargets.enabled = true
+                                   fullModelOpacity.value = 0.2
+                                   typeBox.enabled = true
+                                   myContourDeformation.ui_setReposAngle(0.0);
+                                   // Performing pre-processing at all times
+                                   myContourDeformation.ui_setReposMap(true)
+                                   angle.value = 0.0
+                                   messageDialog.text = "ContourCL File Loaded."
+
+
+                            }else{
+                                   messageDialog.text = "Invalid contourCL xml file!"
+                            }
+                        }
+                    }
+
+
                     RowLayout{
+                        visible: false
                         CheckBox {
                             id: showSkeleton
                             text: qsTr("Create ContourCL")
@@ -103,7 +140,7 @@ ModuleToolWindow {
                                     root.setReposSideLabel(0)
                                     root.setReposTypeLabel(0)
                                     root.setReposAngleLabel(0)
-
+                                    myContourDeformation.ui_useLandmarkTargets();
                                 }else{
                                     listView.model = model1
                                     tableViewColumn.title = "Repositioning : Select Joint "
@@ -566,6 +603,7 @@ ModuleToolWindow {
                         }
                     }
                     RowLayout{
+                        visible: false
                         CheckBox {text: "Perform Pre-processing"; checked: false;
                             id:prePros
                             enabled: false

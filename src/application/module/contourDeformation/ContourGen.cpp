@@ -24,10 +24,9 @@ namespace piper {
     void ContourGen::Init()
     {
         Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
-        Context::instance().display().SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
-        vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
-            Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
-        style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
+        //Context::instance().display().SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
+        //vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
+        //style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
 
         //Do cleanup
         RemoveSkeletonActors();
@@ -140,6 +139,40 @@ namespace piper {
         }
 
         return status;
+
+	}
+
+
+
+	bool ContourGen::ComputeSkeleton(string file)
+	{
+		bool status = true;
+
+		//Parse the control line xml
+		if (m_meta.ctrl_line.root == nullptr)
+		{
+			pInfo() << INFO << "ContourCL Parsing starts";
+			//TODO: remove this when file menu is implemented.
+			status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
+			pInfo() << INFO << "Parsing status " << status;
+		}
+
+		if (status == true)
+		{
+			//Populate the VTK DS from the intitalized hierarchy
+			pDebug() << "Populate VTK constructs for contourCL";
+
+			PopulateVTKConstructs(m_fem, m_meta);
+
+			//Refresh the display
+			Context::instance().display().Refresh();
+		}
+		else
+		{
+			pCritical() << " Parsing Error or File not prseent";
+		}
+
+		return status;
 
 	}
 

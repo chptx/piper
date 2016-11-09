@@ -31,7 +31,7 @@ namespace piper {
 
 			void addEntity(QString name);
 			void addLandmark(QString name, QString type);
-			void addJoint(QString name, QString entity1, int entity1Frame, QString entity2, int entity2Frame);
+			void addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame);
 			void getCentroid(QString name, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
 			void addGenericMetadata(QString name);
 

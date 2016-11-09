@@ -336,11 +336,17 @@ namespace piper {
 		/// <summary>
 		/// Add newly created Joint to FEM
 		/// </summary>
-		void MetaEditor::addJoint(QString name, QString entity1, int entity1Frame, QString entity2, int entity2Frame){
+		void MetaEditor::addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame){
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
 
 			EntityJoint joint = EntityJoint(name.toStdString());
+			if (contrainedType.toStdString() == "HARD"){
+				joint.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::HARD);
+			}
+			else{
+				joint.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::SOFT);
+			}			
 			joint.setEntity1(entity1.toStdString());
 			joint.setEntity2(entity2.toStdString());
 			joint.setEntity1FrameId(entity1Frame);
@@ -715,6 +721,13 @@ namespace piper {
 				for (Metadata::JointCont::const_iterator it = joints.begin(); it != joints.end(); ++it) {
 					if (std::find(new_joints.begin(), new_joints.end(), it->second.name()) != new_joints.end()){
 						element = model.NewElement("joint");
+						if (it->second.getConstrainedDofType() == piper::hbm::BaseJointMetadata::ConstrainedDofType::HARD){
+							element->SetAttribute("type", "HARD");
+						}
+						else{
+							element->SetAttribute("type", "SOFT");
+						}
+						
 						element->SetAttribute("name", it->second.name().c_str());
 
 						element->SetAttribute("entity1", it->second.getEntity1().c_str());
@@ -886,7 +899,7 @@ namespace piper {
 				tinyxml2::XMLElement* joint;
 				joint = model.FirstChildElement("piper")->FirstChildElement("joint");
 				while (joint != nullptr) {
-					addJoint(joint->Attribute("name"), joint->Attribute("entity1"), std::stoi(joint->Attribute("entity1frameid")), joint->Attribute("entity2"), std::stoi(joint->Attribute("entity2frameid")));
+					addJoint(joint->Attribute("name"), joint->Attribute("type"), joint->Attribute("entity1"), std::stoi(joint->Attribute("entity1frameid")), joint->Attribute("entity2"), std::stoi(joint->Attribute("entity2frameid")));
 					joint = joint->NextSiblingElement("joint");
 				}
 

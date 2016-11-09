@@ -127,7 +127,6 @@ ModuleToolWindow {
 
         vertebraTableView.model: vertebraList
         interactorButton.action: root.interactor
-        interactorButton.defaultInteractor: cameraInteractor
         addButton.enabled: vertebraTableView.selection.count >= 2 && !removeButton.enabled
         removeButton.enabled: false
 
