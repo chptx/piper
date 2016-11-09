@@ -16,7 +16,7 @@ ModuleToolWindow
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
     //property string landmarkName : ""
-    //property string lmrkType : ""
+    property string lmrkType : ""
 
     property string create : ""
 
@@ -644,13 +644,20 @@ ModuleToolWindow
 
                 }
             }
-            Button
-            {
-                visible: false
-                id: removePointSet
+            Button{
+                id: remove
                 text: "Remove"
-                tooltip: "Remove"
-                onClicked:{}
+                tooltip: "Remove landmark"
+                onClicked:{
+
+                    for(var i=0; i<listModel.count; i++){
+                        if(listModel.get(i).role == tableView.currentRow.landmark){
+                             listModel.remove(i)
+
+                              //myMetaEditor.removeEntity(tableView.currentRow.landmark);
+                        }
+                    }
+                }
             }
         }
         RowLayout

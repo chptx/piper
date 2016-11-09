@@ -461,15 +461,32 @@ ModuleToolWindow
                    }
            }           
         }
-           Button
-           {
-               id: addElementSet
-               text: "Add"
-               tooltip: "Create Entity"
-               onClicked:{
-                   if(entityName.text != ""){
-                          myMetaEditor.addEntity(entityName.text);
-                          newEntityList.append({role: entityName.text});
+
+           RowLayout{
+               Button
+               {
+                   id: addElementSet
+                   text: "Add"
+                   tooltip: "Create Entity"
+                   onClicked:{
+                       if(entityName.text != ""){
+                              myMetaEditor.addEntity(entityName.text);
+                              newEntityList.append({role: entityName.text});
+                       }
+                   }
+               }
+               Button{
+                   id: removeElementSet
+                   text: "Remove"
+                   tooltip: "Remove Entity"
+                   onClicked:{
+
+                       for(var i=0; i<newEntityList.count; i++){
+                           if(newEntityList.get(i).role == editorListView.currentRow.role){
+                                newEntityList.remove(i)
+                                 //myMetaEditor.removeEntity(editorListView.currentRow.role);
+                           }
+                       }
                    }
                }
            }
