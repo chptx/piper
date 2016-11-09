@@ -6,18 +6,12 @@ arg_list = argv();
 % 
 
 ControlPointSetName = arg_list{1}; 
-CurrentAge = arg_list{2}; 
-TargetAge = arg_list{3}; 
-UnitAge = arg_list{4}; 
-InputPointFile = arg_list{5}; 
-OutputPointFile = arg_list{6}; 
+InputPointFile = arg_list{2}; 
+OutputPointFile = arg_list{3}; 
 
 
 %% Uncomment for GUI checking
 %ControlPointSetName = 'tutu' 
-%CurrentAge = 6; 
-%TargetAge = 3; 
-%UnitAge = 'year'; 
 %currentdir = pwd; % Because Octave has bugs concerning relative paths...
 %InputPointFile = [currentdir '\KrigingTarget_ControlPointData.txt'];
 %OutputPointFile = [currentdir '\KrigingTarget_ControlPointData_output.txt'];
@@ -25,7 +19,7 @@ OutputPointFile = arg_list{6};
 pkg load io
 
 InputCP = dlmread(InputPointFile, " ");
-ScaleFactor = TargetAge(1) / CurrentAge(1);
+ScaleFactor = 0.5;
 
 OutputPoint = InputCP;
 OutputPoint(:,2:4) = OutputPoint(:,2:4)*ScaleFactor(1)
