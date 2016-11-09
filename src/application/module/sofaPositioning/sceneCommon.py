@@ -124,7 +124,7 @@ def addControllableFrameWorld():
     """ add a world reference frame in [0,0,0,0,0,0,1] """
     controllableFrames["W_Origin"] = Compliant.StructuralAPI.RigidBody(scene.node, "Origin")
     controllableFrames["W_Origin"].setManually([0,0,0,0,0,0,1])
-    controllableFrames["W_Origin"].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+    controllableFrames["W_Origin"].dofs.showObjectScale = 2*SofaPython.units.length_from_SI(scene.param.showRigidScale)
     controllableFrames["W_Origin"].setFixed()
 
 def addAnatomicalFrames():
