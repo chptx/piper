@@ -758,7 +758,7 @@ Item
                         text: "Generate Regression"
                         onClicked: 
                         {
-                        /*
+                            
                             if(generateNewRegFileTextfield.text == "")
                                 context.logWarning("Please set a name for the regression file.")
                             else if(regressDirText.text == "")
@@ -772,7 +772,7 @@ Item
                             else if(checkIfPopulationDefined() == false)
                                 context.logWarning("Please define criterias for a population in order to generate a new regression file")
                             else
-                        */
+                            
                                 sendInputDataToCpp()   
                         }
                     }
@@ -1067,7 +1067,7 @@ Item
                         onClicked:
                         {
                             selectedPredictorItemsArray = predictorList.getSelectedItems()
-                            /*
+                            
                             if(openExistingRegFile.checked == false && generateNewRegFile.checked === false)
                                 context.logWarning("Please either select a regression file or generate a new one")
                             if(selectExistingRegFileTextfield.currentText === "" && generateNewRegFileTextfield.currentText === "")
@@ -1095,7 +1095,6 @@ Item
                             else if(sampleTypeCombo.currentIndex === 2 && (meanOnlyFileText.text ==="" ||  sampledOutputFileText.text ===""))
                                 context.logWarning("Please set a name for the mean only and/or sampled output sample you are trying to generate")
                             else
-                            */
                                 sendInputDataToCpp() 
                         }
                     }
@@ -1252,40 +1251,81 @@ Item
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
         
         //Dealing with the criterias in one line
-        for(var i=0; i<rectNbBinsRepeatANSUR.count; ++i)
+
+        for(var i=0; i<nbBinsCombo.currentText; ++i)
         {
             var nbCriterias =0;
             var subString = ""
-
-            if(rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex !== 0)
+            if(anthroDataCombo.currentText === "ANSUR")
             {
-                subString += ",criteria,GENDER,value,"+rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex
-                nbCriterias++
-            }
+                if(rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex !== 0)
+                {
+                    subString += ",criteria,GENDER,value,"+rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex
+                    nbCriterias++
+                }
 
-            if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR" )
-            {
-                if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Hispanic")
-                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,3"
+                if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentIndex !== 0 )
+                {
+                    if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Hispanic")
+                        subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,3"
 
-                else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Black")
-                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,2"
+                    else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Black")
+                        subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,2"
                 
-                else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "White")
-                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,1"
+                    else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "White")
+                        subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,1"
 
-                else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Asian")
-                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,4"
+                    else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Asian")
+                        subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,4"
                     
-                nbCriterias++
+                    nbCriterias++
+                }
+                //Add age criterias to substring
+                if(rectNbBinsRepeatANSUR.itemAt(i).children[7].currentIndex !== 0)
+                {
+                    subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeatANSUR.itemAt(i).children[7].currentText+'"'
+                    nbCriterias++
+                }
+                userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeatANSUR.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
             }
-            //Add age criterias to substring
-            if(rectNbBinsRepeatANSUR.itemAt(i).children[7].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR")
+            if(anthroDataCombo.currentText === "SNYDER")
             {
-                subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeatANSUR.itemAt(i).children[7].currentText+'"'
-                nbCriterias++
+                if(rectNbBinsRepeatSNYDER.itemAt(i).children[3].currentIndex !== 0)
+                {
+                    subString += ",criteria,Gender,value,"+rectNbBinsRepeatSNYDER.itemAt(i).children[3].currentIndex
+                    nbCriterias++
+                }
+
+                if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentIndex !== 0 )
+                {
+                    subString += ",criteria,Race,value,"
+
+                    if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "Oriental")
+                        subString += "3"
+
+                    else if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "Black")
+                        subString += "2"
+                
+                    else if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "White")
+                        subString += "1"
+
+                    else if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "American Indian")
+                        subString += "4"
+
+                     else if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "Other")
+                        subString += "5"
+                    
+                    nbCriterias++
+                }
+
+                //Add age criterias to substring
+                if(rectNbBinsRepeatSNYDER.itemAt(i).children[7].currentIndex !== 0)
+                {
+                    subString += ",criteria,Age_In_Years,value,"+'"'+rectNbBinsRepeatSNYDER.itemAt(i).children[7].currentText+'"'
+                    nbCriterias++
+                }
+                userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeatSNYDER.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
             }
-            userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeatANSUR.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
         } 
             
         if(sampleTypeCombo.currentIndex !== -10)
@@ -1411,25 +1451,47 @@ Item
 
     function checkIfPopulationDefined()
     {
-        for(var i=0; i<rectNbBinsRepeatANSUR.count; ++i)
+        if(anthroDataCombo.currentText === "ANSUR")
         {
-            if(rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeatANSUR.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeatANSUR.itemAt(i).children[7].currentIndex == 0)
+            for(var i=0; i<rectNbBinsRepeatANSUR.count; ++i)
             {
-                return false;
+                if(rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeatANSUR.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeatANSUR.itemAt(i).children[7].currentIndex == 0)
+                {
+                    return false;
+                }
             }
         }
+        if(anthroDataCombo.currentText === "SNYDER")
+        {
+            for(var i=0; i<rectNbBinsRepeatSNYDER.count; ++i)
+            {
+                if(rectNbBinsRepeatSNYDER.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeatSNYDER.itemAt(i).children[7].currentIndex == 0)
+                {
+                    return false;
+                }
+            }
+        }
+        
         return true
     }
 
     function checkIfPredictorsDefined()
     {
-        for(var i=0; i<fixedRepeat.count; ++i)
-        {
-            if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text == "")
+        //if(anthroDataCombo.currentText === "ANSUR")
+        //{
+            for(var i=0; i<fixedRepeat.count; ++i)
             {
-                return false
+                if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text == "")
+                {
+                    return false
+                }
             }
+        //}
+        if(anthroDataCombo.currentText === "SNYDER")
+        {
+
         }
+        
         return true
     } 
 
