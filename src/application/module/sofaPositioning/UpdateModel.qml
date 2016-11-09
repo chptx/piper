@@ -5,7 +5,7 @@ import QtQuick.Controls 1.2
 import Piper 1.0
 
 GroupBox {
-    title: "Model"
+    title: "Update model"
     ColumnLayout {
         width: parent.width
         CheckBox {

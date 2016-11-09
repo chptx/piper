@@ -88,9 +88,6 @@ ModuleLayout {
             Layout.fillWidth: true
             action: controlToolWindow.sofaSceneAnimateAction
         }
-        UpdateModel {
-            Layout.fillWidth: true
-        }
         ModuleToolWindowButton {
             text: "\&Control"
             shortcutChar: "C"
@@ -109,6 +106,9 @@ ModuleLayout {
 
         Item {
             Layout.fillHeight: true
+        }
+        UpdateModel {
+            Layout.fillWidth: true
         }
     }
     ControlToolWindow {
