@@ -156,7 +156,7 @@ ModuleToolWindow {
             }
         }
         Button {
-            enabled: boneCollisionSwitch.checked
+//            enabled: boneCollisionSwitch.checked
             text: "Check"
             tooltip: "Check collision"
             onClicked: {
