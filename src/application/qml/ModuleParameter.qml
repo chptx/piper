@@ -8,7 +8,6 @@ Dialog {
     title: "Modules Parameters"
     standardButtons: StandardButton.Close
     visible: false
-    width: 400
 
     function initParameterValue() {
         param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
@@ -39,7 +38,8 @@ Dialog {
             GridLayout {
                 columns: 2
                 Label {
-                    text: "max iterations: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "max iterations:"
                 }
                 SpinBox {
                     id: param_PhysPosiInter_autoStopNbIterationMax
@@ -50,7 +50,8 @@ Dialog {
                     onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
                 }
                 Label {
-                    text: "velocity (m/s): "
+                    Layout.alignment: Qt.AlignRight
+                    text: "velocity (m/s):"
                 }
                 TextField {
                     id: param_PhysPosiInter_autoStopVelocity
@@ -69,16 +70,17 @@ Dialog {
             title: "Physics based Positioning"
             GridLayout {
                 columns: 2
-
                 Label {
-                    text: "bone collision: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "bone collision:"
                 }
                 Switch {
                     id: param_PhysPosiInter_boneCollisionEnabled
                     onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollisionEnabled = checked; }
                 }
                 Label {
-                    text: "Number of collision vertices: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "Number of collision vertices:"
                 }
                 SpinBox {
                     id: param_PhysPosiInter_boneCollisionNbVertex
@@ -89,7 +91,8 @@ Dialog {
                     onValueChanged: { moduleParameter.PhysPosiInter_boneCollisionNbVertex = parseInt(value); }
                 }
                 Label {
-                    text: "voxel size: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "voxel size:"
                 }
                 SpinBox {
                     id: param_PhysPosiInter_voxelSize
@@ -101,6 +104,7 @@ Dialog {
                     onValueChanged: { moduleParameter.PhysPosiInter_voxelSize=value; }
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "voxel coarsening:"
                 }
                 SpinBox {
@@ -114,7 +118,8 @@ Dialog {
                 }
 
                 Label {
-                    text: "affine density: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "affine density:"
                 }
                 SpinBox {
                     id: param_PhysPosiInter_affineDensity
@@ -133,15 +138,16 @@ Dialog {
             GridLayout {
                 columns: 2
                 Label {
-                    text: "bone collision: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "bone collision:"
                 }
                 Switch {
                     id: param_PhysPosiDefo_boneCollisionEnabled
                     onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
                 }
-
                 Label {
-                    text: "Number of collision vertices: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "Number of collision vertices:"
                 }
                 SpinBox {
                     id: param_PhysPosiDefo_boneCollisionNbVertex
@@ -153,7 +159,8 @@ Dialog {
                 }
 
                 Label {
-                    text: "voxel size: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "voxel size:"
                 }
                 SpinBox {
                     id: param_PhysPosiDefo_voxelSize
@@ -165,7 +172,8 @@ Dialog {
                     onValueChanged: { moduleParameter.PhysPosiDefo_voxelSize = value; }
                 }
                 Label {
-                    text: "affine density: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "affine density:"
                 }
                 SpinBox {
                     id: param_PhysPosiDefo_affineDensity
