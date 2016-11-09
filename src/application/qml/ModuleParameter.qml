@@ -14,10 +14,12 @@ Dialog {
         param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
         param_PhysPosiInter_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
+        param_PhysPosiInter_boneCollisionNbVertex.value = moduleParameter.PhysPosiInter_boneCollisionNbVertex;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
         param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
+        param_PhysPosiDefo_boneCollisionNbVertex.value = moduleParameter.PhysPosiDefo_boneCollisionNbVertex;
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
     }
@@ -76,6 +78,17 @@ Dialog {
                     onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollisionEnabled = checked; }
                 }
                 Label {
+                    text: "Number of collision vertices: "
+                }
+                SpinBox {
+                    id: param_PhysPosiInter_boneCollisionNbVertex
+                    minimumValue: 1
+                    maximumValue: 10000
+                    decimals: 0
+                    stepSize: 1
+                    onValueChanged: { moduleParameter.PhysPosiInter_boneCollisionNbVertex = parseInt(value); }
+                }
+                Label {
                     text: "voxel size: "
                 }
                 SpinBox {
@@ -126,6 +139,19 @@ Dialog {
                     id: param_PhysPosiDefo_boneCollisionEnabled
                     onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
                 }
+
+                Label {
+                    text: "Number of collision vertices: "
+                }
+                SpinBox {
+                    id: param_PhysPosiDefo_boneCollisionNbVertex
+                    minimumValue: 1
+                    maximumValue: 10000
+                    decimals: 0
+                    stepSize: 1
+                    onValueChanged: { moduleParameter.PhysPosiDefo_boneCollisionNbVertex = parseInt(value); }
+                }
+
                 Label {
                     text: "voxel size: "
                 }
