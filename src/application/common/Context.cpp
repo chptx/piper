@@ -165,6 +165,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         m_project.clear();
         setProjectFile(QUrl());
+        emit projectFileChanged();
         emit modelChanged();
         emit envChanged();
         emit targetChanged();
