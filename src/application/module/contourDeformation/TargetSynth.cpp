@@ -102,22 +102,29 @@ namespace piper {
      {
 
 
-         std::vector<std::string> trans_lmarks = GetTransformedLandmarks();
+        m_trans_lmarks = GetTransformedLandmarks();
 
-         ComputeTargetBR(trans_lmarks);
+        //ComputeTargetEntityMap(m_trans_lmarks);
+        //LogBRTargets(m_bone_targets);
 
-         LogBRTargets();
+        //ComputeBREntityMap();
+        //LogBRTargets(m_br_bones);
 
+         //LogBRTargets();
+
+         //LevelTraverseContourCL();
+
+         Metadata& m_meta = Context::instance().project().model().metadata();
+         traverseCL(m_meta.ctrl_line.root);
 
 
      }
 
 
       //Compute a map of BR and corresponding targets, using AnatomyDB
-     void TargetSynth::ComputeTargetBR(std::vector<std::string>& targetList)
+     void TargetSynth::ComputeTargetEntityMap(std::vector<std::string>& targetList)
      {
-         std::map<string,vector<string>> m_br_targets;
-         std::vector<std::string> hierarchy;
+         vector<std::string> hierarchy;
 
 
          //Populate a map of BR having corresponding targets
@@ -127,14 +134,13 @@ namespace piper {
              if(anatomydb::isLandmark(*it))
              {
 
-               hierarchy = anatomydb::getLandmarkBoneList(*it);
+                hierarchy = anatomydb::getLandmarkBoneList(*it);
+                //Take immediate parent
+                string parent_bony_ent = hierarchy[0];
 
-               //Take immediate parent
-               string parent_bony_ent = hierarchy[0];
-
-               //Get all the targets of a BR together
-               m_br_targets[parent_bony_ent].push_back(*it);
-               std::cout << parent_bony_ent<< std::endl;
+                //Get all the targets of a BR together
+                m_bone_targets[parent_bony_ent].push_back(*it);
+                std::cout << parent_bony_ent<< std::endl;
 
 
              }
@@ -144,10 +150,33 @@ namespace piper {
 
      }
 
-     void TargetSynth::LogBRTargets()
+
+
+
+     void TargetSynth::ComputeBREntityMap()
+     {
+         vector<std::string> hierarchy;
+
+         for(auto it = m_bone_targets.begin(); it != m_bone_targets.end(); it++)
+         {
+             //Get BR hierarchy
+             hierarchy = anatomydb::getPartOfList(it->first,"Region");
+
+             if(hierarchy.size() > 0)
+             {
+                 //Take immediate parent and push it to map, may be this is not corresponding to contourCL ??
+                 m_br_bones[hierarchy[0]].push_back(it->first);
+             }
+
+         }
+
+
+     }
+
+     void TargetSynth::LogBRTargets( map<string,vector<string>> mymap)
      {
 
-         for(auto it = m_br_targets.begin(); it != m_br_targets.end(); it++)
+         for(auto it = mymap.begin(); it != mymap.end(); it++)
          {
              pair< string, vector <string> > currentbr = *it;
 
@@ -163,6 +192,138 @@ namespace piper {
 
 
      }
+
+     //API to get Landmarks belonging to a BR
+    vector < string > TargetSynth::GetBRLandmarks(string brname)
+    {
+        std::vector<std::string> bone_list;
+        std::vector<std::string> landmark_list;
+
+        bone_list = anatomydb::getSubPartOfList(brname,"Bone");
+
+
+        for(auto it = bone_list.begin(); it != bone_list.end(); it++)
+        {
+            //Get list of bones for BR
+            std::vector<std::string> l_list = anatomydb::getSubPartOfList(*it,"Landmark");
+
+            //Get list of landmarks for all the bones of BR
+            for(auto itr = l_list.begin(); itr != l_list.end(); itr++)
+                landmark_list.push_back(*itr);
+
+        }
+
+        return landmark_list;
+    }
+
+
+     void TargetSynth::LogVec(std::vector<std::string>& logvec)
+     {
+
+         for(auto it = logvec.begin(); it != logvec.end(); it++)
+         {
+             std::cout << *it << std::endl;
+
+         }
+
+
+     }
+
+     string TargetSynth::GetAnatomyBR(string brname)
+     {
+         string db_name;
+        /*
+             "pelvis"
+        "thorax"
+       "neck"
+         "head"
+              */
+             if(brname == "upperarml")
+                 db_name = "Left_arm";
+             else if(brname == "forearml" )
+                db_name = "Left_forearm";
+             else if(brname == "handl" )
+                db_name = "Left_hand";
+             else if (brname ==  "upperarmr" )
+                db_name = "Right_arm";
+             else if(brname ==  "forearmr" )
+                db_name = "Right_forearm";
+             else if(brname == "handr" )
+                db_name = "Right_hand";
+             else if(brname == "thighl" )
+                db_name = "Left_thigh";
+             else if(brname == "ankletocalfl" )
+                db_name = "Left_leg";
+             else if(brname == "footl" )
+                db_name = "Left_foot";
+             else if(brname == "thighr" )
+                db_name = "Right_thigh";
+             else if(brname == "ankletocalfr" )
+                db_name = "Right_leg";
+             else if(brname == "footr" )
+                db_name = "Right_foot";
+
+         return db_name;
+
+     }
+
+     void TargetSynth::LevelTraverseContourCL()
+     {
+         Metadata& m_meta = Context::instance().project().model().metadata();
+         std::queue<ContourCLbr*> myqueue;
+         myqueue.push(m_meta.ctrl_line.root);
+         while (myqueue.size() != 0)
+         {
+             ContourCLbr* current_br = myqueue.front();
+             myqueue.pop();
+             pDebug() << "Body Region: " << current_br->name ;
+             for (int i = 0; i < current_br->childrenjts.size(); i++)
+             {
+                 //Get the spline type joint skeleton
+                 std::string name(current_br->childrenjts.at(i)->name);
+                 myqueue.push(current_br->childrenjts.at(i)->childbodyregion);
+             }
+         }
+
+     }
+
+
+
+     // A recursive function to traverse Ternary Search Tree
+     void TargetSynth::traverseCL(ContourCLbr* root)
+     {
+         if (root)
+         {
+             std::cout << "Body Region: " << root->name << std::endl;
+
+             string brname = GetAnatomyBR(root->name);
+             if(!brname.empty())
+             {
+                 std::vector < std::string > landmark_list = GetBRLandmarks(brname);
+                 std::vector < std::string > tran_llist = GetTransformedLandmarksofBR(landmark_list);
+                 if(!tran_llist.empty())
+                    LogVec(tran_llist);
+
+             }
+
+
+             // First traverse the left subtree
+             if(root->childrenjts.size() >= 1)
+             traverseCL(root->childrenjts.at(0)->childbodyregion);
+
+
+             // Traverse middle subtree
+             if(root->childrenjts.size() >= 2)
+             traverseCL(root->childrenjts.at(1)->childbodyregion);
+
+             // Finally Traverse the right subtree
+             if(root->childrenjts.size() >= 3)
+             traverseCL(root->childrenjts.at(2)->childbodyregion);
+         }
+     }
+
+
+
 
      //Get transformed landmarks
      std::vector<std::string> TargetSynth::GetTransformedLandmarks()
@@ -197,7 +358,7 @@ namespace piper {
                          t_coord << it->second;
 
                      //Check if not equal, then push to transformed target list
-                    if (!(i_coord-t_coord).isApprox(Coord::Zero()))
+                   if (!(i_coord-t_coord).isApprox(Coord::Zero()))
                         transformed_landmarks.push_back(l_name);
 
 
@@ -215,6 +376,26 @@ namespace piper {
          return transformed_landmarks;
 
 
+     }
+
+
+
+
+     //Check if the landmark is present in the list of transformed-thresholded landmarks
+     std::vector<std::string> TargetSynth::GetTransformedLandmarksofBR(std::vector<std::string> landmark_list)
+     {
+         std::vector<std::string> transformed_BR_landmarks;
+         for(auto it = landmark_list.begin(); it != landmark_list.end(); it++)
+         {
+             for(auto it2 = m_trans_lmarks.begin(); it2 != m_trans_lmarks.end(); it2++)
+             {
+                 if(*it2 == *it)
+                 transformed_BR_landmarks.push_back(*it);
+             }
+
+         }
+
+         return transformed_BR_landmarks;
      }
 
 

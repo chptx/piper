@@ -42,16 +42,32 @@ namespace piper {
 
             std::vector<std::string> GetTransformedLandmarks();
 
-            void ComputeTargetBR(std::vector<std::string>& targetList);
+            void ComputeTargetEntityMap(std::vector<std::string>& targetList);
+
+            void ComputeBREntityMap();
 
             void ComputeImportantTargets();
 
             void CreateFrameFromTargets();
 
-            void LogBRTargets();
+            std::vector < std::string > GetBRLandmarks(std::string brname);
+
+            std::string GetAnatomyBR(std::string brname);
+
+            void LogBRTargets(std::map<std::string,std::vector<std::string> > mymap);
+
+            void LogVec(std::vector<std::string>& logvec);
+
+            void LevelTraverseContourCL();
+
+           void traverseCL(ContourCLbr* root);
+
+           std::vector<std::string> GetTransformedLandmarksofBR(std::vector<std::string> landmark_list);
 
         private:
-            std::map<std::string,std::vector<std::string>> m_br_targets;
+            std::map<std::string,std::vector<std::string>> m_bone_targets;
+            std::map<std::string,std::vector<std::string>> m_br_bones;
+            std::vector<std::string> m_trans_lmarks;
 
         };
 
