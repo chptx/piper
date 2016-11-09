@@ -11,7 +11,7 @@ TEST(ModuleParameter_test, init) {
     EXPECT_EQ(1000, parameter.getUInt("PhysPosiDefo","affineDensity"));
     EXPECT_DOUBLE_EQ(8e-3, parameter.getDouble("PhysPosiInter", "voxelSize"));
     EXPECT_EQ(2,  parameter.getUInt("PhysPosiInter","voxelCoarsening"));
-    EXPECT_FALSE(parameter.getBool("PhysPosiDefo", "boneCollision"));
+    EXPECT_FALSE(parameter.getBool("PhysPosiDefo", "boneCollisionEnabled"));
 }
 
 TEST(ModuleParameter_test, parseXml) {
@@ -31,7 +31,7 @@ TEST(ModuleParameter_test, serializeXml) {
     {
         // save an xml file with parameters
         ModuleParameter parameter;
-        parameter.set("PhysPosiDefo", "boneCollision", true);
+        parameter.set("PhysPosiDefo", "boneCollisionEnabled", true);
         parameter.set("PhysPosiInter", "affineDensity", 560.);
 
         tinyxml2::XMLDocument xmlDocument;
@@ -50,7 +50,7 @@ TEST(ModuleParameter_test, serializeXml) {
         ASSERT_FALSE(xmlDocument.Error());
 
         paramete.parseXml(xmlDocument.RootElement());
-        EXPECT_TRUE(paramete.getBool("PhysPosiDefo", "boneCollision"));
+        EXPECT_TRUE(paramete.getBool("PhysPosiDefo", "boneCollisionEnabled"));
         EXPECT_DOUBLE_EQ(560, paramete.getDouble("PhysPosiInter", "affineDensity"));
     }
 
