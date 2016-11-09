@@ -2,7 +2,7 @@
 #include "hbm/types.h"
 #include "anatomyDB/query.h"
 
-
+using namespace Eigen;
 using namespace std;
 
 namespace piper {
@@ -120,6 +120,46 @@ namespace piper {
 
      }
 
+
+     Matrix3d TargetSynth::GetFrame(vector<Id> NodeIds)
+     {
+         FEModel& m_fem = Context::instance().project().model().fem();
+
+         //Get Origin
+        Node const& nodeorigin = m_fem.getNode(NodeIds[0]);
+
+        //Get First dir
+        Node const& nodefirstdir = m_fem.getNode(NodeIds[1]);
+
+        //Get Second point in plane
+        Node const& nodeseconddir = m_fem.getNode(NodeIds[2]);
+
+
+        Vector3d First((nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordX()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordX()));
+        Vector3d Second((nodeseconddir.getCoordX() - nodeorigin.getCoordX()), (nodeseconddir.getCoordY() - nodeorigin.getCoordX()), (nodeseconddir.getCoordZ() - nodeorigin.getCoordX()));
+
+        //Get Third Direction
+        Vector3d Third = First.cross(Second);
+
+        //Get Second Dir
+        Second = Third.cross(First);
+
+        //Normalize
+        First.normalize();
+        Second.normalize();
+        Third.normalize();
+
+        Matrix3d coordFrame(3,3);
+        coordFrame << First[0],First[1],First[2]
+                   , Second[0],Second[1],Second[2]
+                   ,Third[0],Third[1],Third[2];
+
+        std::cout << coordFrame;
+
+        return coordFrame;
+
+
+     }
 
       //Compute a map of BR and corresponding targets, using AnatomyDB
      void TargetSynth::ComputeTargetEntityMap(std::vector<std::string>& targetList)
@@ -296,8 +336,9 @@ namespace piper {
          {
              std::cout << "Body Region: " << root->name << std::endl;
 
-             string brname = GetAnatomyBR(root->name);
-             if(!brname.empty())
+             //string brname = GetAnatomyBR(root->name);
+             string brname = root->name;
+             if(!brname.empty() && brname != "thorax")//thorax not supporte yet
              {
                  std::vector < std::string > landmark_list = GetBRLandmarks(brname);
                  std::vector < std::string > tran_llist = GetTransformedLandmarksofBR(landmark_list);

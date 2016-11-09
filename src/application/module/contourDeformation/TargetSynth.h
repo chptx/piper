@@ -46,6 +46,8 @@ namespace piper {
 
             void ComputeBREntityMap();
 
+            Eigen::Matrix3d GetFrame(std::vector<Id> NodeIds);
+
             void ComputeImportantTargets();
 
             void CreateFrameFromTargets();
