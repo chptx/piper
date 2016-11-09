@@ -219,6 +219,8 @@ namespace piper {
             , model_targetPoints(new ModelTableTarget())
             , m_currentTargetPoints("")
         {
+            
+            connect(&Context::instance(), &Context::modelUpdated, this, &Kriging::updateDisplay);
             connect(&Context::instance(), &Context::targetChanged, this, &Kriging::updateTargets);
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
@@ -547,7 +549,7 @@ namespace piper {
         }
 
         void Kriging::setResultinHistory(QString const& historyName) {
-            setOperationSignals(false);
+            setOperationSignals(true);
             void(*setResultinHistoryWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& > ;
 
@@ -680,8 +682,11 @@ namespace piper {
 
 
         void Kriging::updateDisplay() {
+            std::cout << " update display" << std::endl;
             Context::instance().display().RemoveNonpersistentActors();
-            Context::instance().display().Refresh();
+            m_ControlPointsMesh.clear();
+            m_TargetPointsMesh.clear();
+            m_TargetAssoMesh.clear();
             updateDisplayControlPointsSource();
             updateDisplayTargetPoints();
             updateDisplayCurrentControlPointsSource();
@@ -1034,7 +1039,6 @@ namespace piper {
             piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
             piper::hbm::TargetList& targets = Context::instance().project().target();
 
-            double age, ageTarget;
             std::string ageUnit;
 
             pInfo() << START << "Apply Octave script to generate target control points from current set of source control points.";
