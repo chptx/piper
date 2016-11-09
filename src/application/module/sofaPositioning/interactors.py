@@ -38,6 +38,11 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
 #        SimulationControlInteractor.doUpdateBoneCollisionActivation = True
 #        SimulationControlInteractor.boneCollisionActivated = activated
 
+    def setBoneCollisionNbVertex(self, nbVertex):
+        for contact in sceneCommon.scene.collisionContacts.values():
+            if not contact.closestKeepNSmallestEngine is None:
+                contact.closestKeepNSmallestEngine.keepNSmallest = int(nbVertex)
+
     def checkBoneCollision(self):
         violated = dict()
         maxViolatedName = None
