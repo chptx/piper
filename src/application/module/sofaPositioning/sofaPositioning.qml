@@ -131,18 +131,15 @@ ModuleLayout {
                 }
                 MouseInteractorToolButton {
                     action: fixedBoneToolWindow.interactor
-                    defaultInteractor: cameraInteractor
                 }
                 MouseInteractorToolButton {
                     action: landmarkToolWindow.interactor
-                    defaultInteractor: cameraInteractor
                 }
 //                MouseInteractorToolButton {
 //                    action: frameToolWindow.interactor
 //                }
                 MouseInteractorToolButton {
                     action: spineToolWindow.interactor
-                    defaultInteractor: cameraInteractor
                 }
             }
             Component.onCompleted: {
