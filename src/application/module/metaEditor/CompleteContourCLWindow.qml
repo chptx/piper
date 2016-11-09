@@ -31,21 +31,7 @@ ModuleToolWindow
             id:listModel
         }
 
-        FileDialog {
-            id: openContourCLXMLDialog
-            title: qsTr("Open ContourCL xml File...")
-            nameFilters: ["Contour files (*.xml)"]
-            onAccepted: {
-//                console.log(openContourCLXMLDialog.fileUrl.toString());
-//                if(myContourDeformation.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
-//                       myContourDeformation.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
-//                       messageDialog.text = "ContourCL File Loaded."
-//                       tableView.getList()
-//                }else{
-//                       messageDialog.text = "Invalid contourCL xml file!"
-//                }
-//                messageDialog.visible = true
-            }
+
         }
         TableView
         {
