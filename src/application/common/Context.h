@@ -209,7 +209,7 @@ signals:
      * \sa Context::setOperationSignals
      */
     void modelUpdated();
-    /** This signal is emitted when the metadata change, with no impact on model (ipycally textual metadata)
+    /** This signal is emitted when the metadata change, with no impact on model (tipycally textual metadata)
     * \sa Context::modelChanged()
     * \sa Context::setOperationSignals
     */
