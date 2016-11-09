@@ -86,8 +86,9 @@ ModuleToolWindow {
                     enabled: project.isGravityDefined()
                     checked: project.isGravityDefined()
                 }
-
                 Button {
+                    Layout.columnSpan: 2
+                    Layout.alignment: Qt.AlignRight
                     text: "Update"
                     tooltip: "Update the target spine posture"
                     enabled: sourcePosture.currentIndex !== targetPosture.currentIndex
