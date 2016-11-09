@@ -524,11 +524,23 @@ namespace piper {
             Context::instance().addNewHistory(QString::fromStdString(historyName));
             Context::instance().display().RemoveNonpersistentActors();
             // copy new nodes coordinates in the current model in history
-            if (m_nodes.size() > 0) {
-                for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
-                    femodel.getNode((*it)->getId()).set((*it)->get());
-            }
+            femodel.getNodes() = m_nodes;
             femodel.updateVTKRepresentation();
+            // ugly workaround assuming that kirging is used only in scaling workflow!!!!! done for Beta version
+            TargetList const& target = Context::instance().project().target();
+            Metadata& metadata = Context::instance().project().model().metadata();
+            //look for age target
+            if (target.age.size() == 1) {
+                if (metadata.anthropometry().age.isDefined())
+                    metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
+                    metadata.anthropometry().age.setValue(target.age.begin()->value());
+            }
+            //lokk for height target
+            if (target.height.size() == 1) {
+                if (metadata.anthropometry().height.isDefined())
+                    metadata.anthropometry().height.convertToUnit(metadata.lengthUnit());
+                metadata.anthropometry().height.setValue(target.height.begin()->value());
+            }
             std::string curmodel = Context::instance().currentModel().toStdString();
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
             //emit Context::instance().modelUpdated();
