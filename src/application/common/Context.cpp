@@ -171,11 +171,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         emit operationFinished();
     }
 
-    void Context::clearLog()
-    {
-        m_logMessage.clear();
-        emit logMessageChanged();
-    }
     void Context::log(QString const& message) {
         pInfo() << message;
     }
@@ -222,7 +217,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::newEmptyProject()
     {
-        clearLog();
         clearProject();
         pInfo() << INFO << "New empty project" ;
     }
@@ -625,7 +619,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         //If some scene elements have been selected
         if (result == true)
         {
-            std::string dirPath = "D:/mear/Music/exportTest2/";
+            std::string dirPath = tempDirectoryPath().toStdString() + "/exportTest2";
             const std::vector<std::string>  vs;
             tempModelSelection.exportModel(dirPath, vs);
             //tempModelSelection.exportModelCustom(dirPath, vs, tempModelSelection.fem(),tempModelSelection.metadata());

@@ -80,6 +80,7 @@ set(QML_FILES
     qml/Piper/LandmarkTreeBrowser.qml
     qml/Piper/OctaveScriptChooser.qml
     qml/Piper/DispSettingsGroupBox.qml
+    qml/Piper/VtkViewerCommonTools.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml

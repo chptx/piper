@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.0
 
 GroupBox
 {
-    title: "Display settings"
+    title: "Viewer settings"
     GridLayout
     {
         anchors.centerIn: parent

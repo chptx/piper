@@ -14,3 +14,4 @@ LandmarkTreeBrowser    1.0 LandmarkTreeBrowser.qml
 OctaveScriptChooser    1.0 OctaveScriptChooser.qml
 DispSettingsGroupBox    1.0 DispSettingsGroupBox.qml
 BlankingOptionWindow    1.0 BlankingOptionWindow.qml
+VtkViewerCommonTools    1.0 VtkViewerCommonTools.qml

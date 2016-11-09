@@ -24,10 +24,6 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        DisplayGroupBox
-        {
-            Layout.fillWidth: true
-        }
         ModuleToolWindowButton
         {
             text:"\&Repos"
@@ -46,28 +42,9 @@ ModuleLayout
             toolWindow: personalizationWindow
             shortcutChar: "Q"
         }
-        ModuleToolWindowButton
+        VtkViewerCommonTools
         {
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
-            shortcutChar: "P"
-        }
-        ModuleToolWindowButton
-        {
-            id: blankButton
-            text:"\&Blank elements"
-            toolWindow: blankingWindow
-            shortcutChar: "B"
-        }
-
-        PickersOptionWindow
-        {
-            id: pickingWindow
-        }
-        BlankingOptionWindow
-        {
-            id: blankingWindow
+            anchors.bottom: parent.bottom
         }
         RepositioningWindow
         {
@@ -79,12 +56,6 @@ ModuleLayout
         }
         ContourCLWindow{
             id:contourCLWindow
-        }
-        DispSettingsGroupBox
-        {
-            anchors.bottom: parent.bottom
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
         }
     }
 }
