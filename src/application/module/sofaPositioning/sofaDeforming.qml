@@ -16,20 +16,27 @@ ModuleLayout {
 
     property bool scenePreparation: true
 
+    function loadSimulation() {
+        if (!context.hasModel) {
+            sofaScene.source = "";
+        }
+        else {
+            var sceneFile = "file:scenePrepareDeforming.py"
+            scenePreparation=true;
+            if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+                sofaScene.reload()
+            else
+                sofaScene.source = sceneFile;
+        }
+    }
+
     Component.onCompleted: {
-        if (!context.hasModel)
-            return;
-        var sceneFile = "file:scenePrepareDeforming.py"
-        scenePreparation=true;
-        if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
-            sofaScene.reload()
-        else
-            sofaScene.source = sceneFile;
+        loadSimulation();
         SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
         visible = true;
     }
     Component.onDestruction: {
-        sofaScene.source = "file:empty.scn";
+//        sofaScene.source = "file:empty.scn";  // TODO find a way to free sofa ressources
     }
 
     Connections {
@@ -53,6 +60,11 @@ ModuleLayout {
                 }
             }
         }
+    }
+
+    Connections {
+        target: context
+        onModelChanged: loadSimulation();
     }
 
     content: DynamicSplitView {
