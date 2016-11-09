@@ -1038,18 +1038,7 @@ namespace piper {
             std::string ageUnit;
 
             pInfo() << START << "Apply Octave script to generate target control points from current set of source control points.";
-            //check if model hbm is defined
-            if (!hbm.metadata().anthropometry().age.isDefined()) {
-                pCritical() << "Age metadata is not defined: script is not applied!";
-                return;
-            }
-            age = hbm.metadata().anthropometry().age.value();
-            //check if target age is defined
-            if (targets.age.size() == 0) {
-                pCritical() << "Age target is not defined: script is not applied!";
-                return;
-            }
-            ageTarget = targets.age.begin()->value();
+
             // export control point in basic csv format
 
             QString filepath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsSource.txt");
@@ -1068,7 +1057,6 @@ namespace piper {
 
             myGenerator.compute(QString::fromStdString(scriptpath),
                 QString::fromStdString(m_currentControlPointSource),
-                age, ageTarget, QString::fromStdString(units::AgeUnit::unitToStr(hbm.metadata().ageUnit()).c_str()),
                 filepath, outputFilePath);
 
             // read target in outputfile and make association
@@ -1114,6 +1102,11 @@ namespace piper {
             exportControlPointsSource(m_currentControlPointSource, controlpointfilepath);
 
             //get age target (avoid export pmd file and read it in octave
+            //check if model hbm is defined
+            if (!hbm.metadata().anthropometry().age.isDefined()) {
+                pCritical() << "Age metadata is not defined: script is not applied!";
+                return;
+            }
             double age = hbm.metadata().anthropometry().age.value();
 
             //path of the output file
