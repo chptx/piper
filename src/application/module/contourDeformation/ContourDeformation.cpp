@@ -1525,7 +1525,6 @@ namespace piper {
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
 							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
 
-//							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighl_distal");
 							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
 							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;;
 							pInfo() << "Absolute angle" << angle;
