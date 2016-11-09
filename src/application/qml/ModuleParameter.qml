@@ -13,11 +13,11 @@ Dialog {
     function initParameterValue() {
         param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
         param_PhysPosiInter_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
-        param_PhysPosiInter_boneCollision.checked = moduleParameter.PhysPosiInter_boneCollision;
+        param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
-        param_PhysPosiDefo_boneCollision.checked = moduleParameter.PhysPosiDefo_boneCollision;
+        param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
     }
@@ -72,8 +72,8 @@ Dialog {
                     text: "bone collision: "
                 }
                 Switch {
-                    id: param_PhysPosiInter_boneCollision
-                    onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollision = checked; }
+                    id: param_PhysPosiInter_boneCollisionEnabled
+                    onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollisionEnabled = checked; }
                 }
                 Label {
                     text: "voxel size: "
@@ -123,8 +123,8 @@ Dialog {
                     text: "bone collision: "
                 }
                 Switch {
-                    id: param_PhysPosiDefo_boneCollision
-                    onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollision = checked; }
+                    id: param_PhysPosiDefo_boneCollisionEnabled
+                    onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
                 }
                 Label {
                     text: "voxel size: "

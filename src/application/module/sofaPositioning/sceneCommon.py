@@ -56,7 +56,7 @@ def init(moduleName) :
     piper.anatomyDB.FrameFactory.instance().landmark().clear()
     global model
     model = SofaPiper.sml.Model()
-    if piper.sofa.project().moduleParameter().getBool(currentModule, "boneCollision"):
+    if piper.sofa.project().moduleParameter().getBool(currentModule, "boneCollisionEnabled"):
         model.addBoneCollision()
     global scene
     scene = None
