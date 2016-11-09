@@ -143,25 +143,29 @@ ModuleToolWindow {
             onValueChanged: {
                 if (sofaScene.ready)
                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollisionNbVertex", value);
-            }
-            Component.onCompleted: {
-                if ("Positioning" === currentModuleName) {
-                    value = moduleParameter.PhysPosiInter_boneCollisionNbVertex;
-                    enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
-                }
-                else {
-                    value = moduleParameter.PhysPosiDefo_boneCollisionNbVertex;
-                    enabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
-                }
-            }
+            }            
         }
         Button {
+            id: boneCollisionCheck
 //            enabled: boneCollisionSwitch.checked
             text: "Check"
             tooltip: "Check collision"
             onClicked: {
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkBoneCollision");
                 context.importantMessageReceived();
+            }
+        }
+
+        Component.onCompleted: {
+            if ("Positioning" === currentModuleName) {
+                boneCollisionNbVertex.value = moduleParameter.PhysPosiInter_boneCollisionNbVertex;
+                boneCollisionNbVertex.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
+                boneCollisionCheck.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
+            }
+            else {
+                boneCollisionNbVertex.value = moduleParameter.PhysPosiDefo_boneCollisionNbVertex;
+                boneCollisionNbVertex.enabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
+                boneCollisionCheck.enabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
             }
         }
     }
