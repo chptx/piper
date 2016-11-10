@@ -197,6 +197,8 @@ namespace piper {
 			vector<string> flexionaxes;
 			vector<string> skinentity;
 			vector<string> skinentity_info;
+			vector<string> reflandmark;
+			vector<string> reflandmarkinfo;
 			vector<string> dofa;
 			vector<string> dofb;
 			vector<string> dofc;
@@ -332,6 +334,35 @@ namespace piper {
 			circumferences.clear();
 			circumferences_info.clear();
 #pragma endregion			
+
+
+#pragma region reflandmark
+			///degree of freedom 1 & 3
+			element1 = element->FirstChildElement("reflandmark");
+
+			while (element1 != nullptr){
+				string ref = element1->GetText();
+				if (element1->Attribute("info")){
+					string ref_info = element1->Attribute("info");
+					reflandmarkinfo.push_back(ref_info);
+				}
+				reflandmark.push_back(ref);
+
+				element1 = element1->NextSiblingElement("reflandmark");
+			}
+
+			tempbr->reference_landmark = reflandmark;
+			tempbr->reference_landmark_info = reflandmarkinfo;
+			reflandmark.clear();
+			reflandmarkinfo.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->reference_landmark.size(); i++){
+				std::cout << tempbr->reference_landmark.at(i) << " : " << tempbr->reference_landmark_info.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
 
 #pragma region DOF1
 			///degree of freedom 1
