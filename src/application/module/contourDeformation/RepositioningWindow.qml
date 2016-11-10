@@ -251,7 +251,7 @@ ModuleToolWindow {
                                 //listView.model = model2;
                                 //jointComboBox.model = ["Hip"]
                                 messageDialog.text = "Contour File Loaded."
-                                messageDialog.visible= true
+                                //messageDialog.visible= true
                                 root.contoursLoaded = true
                             }
                         }
@@ -261,7 +261,7 @@ ModuleToolWindow {
                             iconSource: "qrc:///icon/document-save.png"
                             onTriggered: saveAsDialog.open()
                         }
-                        ToolButton { action: saveConotourAction }
+                        ToolButton { visible: false; action: saveConotourAction }
                         FileDialog {
                             id: saveAsDialog
                             title: qsTr("Save contour as...")
