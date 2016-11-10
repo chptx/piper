@@ -88,6 +88,7 @@ namespace piper
 
     void OctaveProcess::startScript() {
         prepareOctaveProcess();
+        pDebug() << "Starting octave process with arguments: " << arguments();
         if (QProcess::Running != state())
             start();
     }
