@@ -175,7 +175,7 @@ if(DOXYGEN_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating user guide with Doxygen"
     VERBATIM)
-    install(DIRECTORY ${DOXYGEN_OUTPUT_DIRECTORY}/html DESTINATION share/doc/piper)
+    install(DIRECTORY ${DOXYGEN_OUTPUT_DIRECTORY}/html DESTINATION share/doc)
 
     find_package(LATEX)
     if(PDFLATEX_COMPILER)
@@ -184,7 +184,7 @@ if(DOXYGEN_FOUND)
             WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc/latex
             COMMENT "Generating user manual pdf with LaTeX")
         add_dependencies(user-guide-pdf user-guide)
-#        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc/piper)
+#        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc)
     endif()
 
     set(Python_ADDITIONAL_VERSIONS "2.7")
