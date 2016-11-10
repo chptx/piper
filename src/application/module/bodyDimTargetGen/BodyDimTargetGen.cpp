@@ -245,7 +245,7 @@ namespace piper {
             if (_reader.isDbLoaded()) {
                 if (_bodyDb->m_subjects.find(subject.toStdString()) != _bodyDb->m_subjects.end()){
                     if (_bodyDb->m_subjects.at(subject.toStdString()).m_equations.find(equation.toStdString()) != _bodyDb->m_subjects.at(subject.toStdString()).m_equations.end()){
-                        return _bodyDb->m_subjects.at(subject.toStdString()).m_equations.at(equation.toStdString()).m_variables.size();
+                        return (int)(_bodyDb->m_subjects.at(subject.toStdString()).m_equations.at(equation.toStdString()).m_variables.size());
                     }
                 }
 

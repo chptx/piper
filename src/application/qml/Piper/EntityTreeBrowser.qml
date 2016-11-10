@@ -32,8 +32,8 @@ ColumnLayout
     property var ansurEntities : []
 
     onSelectModeChanged: {
-        if(selectMode==SelectionMode.MultiSelection)
-            itemSelectionModel.model = entityTreeModel.model
+        //if(selectMode==SelectionMode.MultiSelection)
+            //itemSelectionModel.model = entityTreeModel.model
     }
 
 

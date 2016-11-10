@@ -36,7 +36,7 @@ Item
         regressionDirPath = "file:/"+myAnthropometryModule.getAbsoluteRegressionPath()
 
         myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
-        predictorList.alterRowColor = false
+        //predictorList.alterRowColor = false
     }
     ScrollView 
     {
@@ -344,8 +344,7 @@ Item
                                         }
                                         else
                                         {
-                                            //predictorBox.visible= false;
-                                                                                    predictorBox.visible= false;
+                                            predictorBox.visible= false;
                                             selectedPredictorItemsArray =[]
                                             selectedPredictorItemsList = []
                                             predictorList.itemSelected = []
@@ -367,6 +366,9 @@ Item
                                     EntityTreeBrowser
                                     {
                                         id: predictorList
+                                        selectMode: SelectionMode.MultiSelection
+                                        treeView.alternatingRowColors: false
+                                        
                                     }
                                 }
                             }
@@ -565,6 +567,7 @@ Item
                     visible: false
                     Button
                     {     
+                        id: regGenButton
                         Layout.column: 0
                         tooltip: qsTr("Generate")
 

@@ -30,6 +30,10 @@ This simulation is run in the <a href="https://www.sofa-framework.org/">SOFA Fra
 
 These parameters let degrade the precision of the deformation field, which is not of first interest in this module, in favor of loading time and interactivity.
 
+\subsection secModulePhysPosiInterParamBoneColEnabled bone collision
+Enable/disable bone collision
+\subsection secModulePhysPosiInterParamBoneColNbVertex Number of collision vertices
+Default number of closest vertices considered to avoid bone collision, if this number is too low bones can \e oscillate between two collisions. The value can also be changed during the positioning in \ref secPhysPosiInterControl
 \subsection secModulePhysPosiInterParamVoxelSize voxel size
 The input HBM geometry is rasterized in a 3D grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
 \subsection secModulePhysPosiInterParamVoxelCoarsening voxel coarsening
@@ -48,10 +52,10 @@ This module UI is composed of a \ref secDisplay3D and several toolbox windows wh
 
 \subsection secPhysPosiInterControl Simulation control
 
-The positioning process can be started, stopped and reset. The \e Deformation button sends you directly to the \ref modulePhysPosiDeform executing the following sequence:
--# the current user-defined targets are saved to the application target list
--# the \ref modulePhysPosiDeform is started
--# the previously saved targets are loaded in the Deformation module
+- The positioning process can be started, stopped and reset
+- The simulation time step can be adjusted, increase it if you are in a hurry, reduce it when the simulation gets unstable
+- The \ref secModulePhysPosiInterParamBoneColNbVertex can be changed
+
 \image html modulePhysPosi_simulationController.png "Positioning controller"
 \image latex modulePhysPosi_simulationController.png "Positioning controller" width=0.4\textwidth
 
@@ -130,7 +134,12 @@ Several types of targets can be created in the application target list:
 
 \section secModulePhysPosiInterUpdate Model nodes update
 
-The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref moduleContourDeformation for this purpose.
+The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref moduleContourDeformation for this purpose. 
+
+The \e Deformation button sends you directly to the \ref modulePhysPosiDeform executing the following sequence:
+-# the current user-defined targets are saved to the application target list
+-# the \ref modulePhysPosiDeform is started
+-# the previously saved targets are loaded in the Deformation module
 
 \section secModulePhysPosiInterHowTo How to...
 

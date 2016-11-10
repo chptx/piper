@@ -19,9 +19,9 @@ The functions available in batch mode are documented in \ref batch. Some example
 
 \include target.py
 
-\subsection secBatchExample02 Hip positioning
+\subsection secBatchExample02 Physics based positioning
 
-\include child_positioning_hip.py
+\include child_positioning_physics.py
 
 
 

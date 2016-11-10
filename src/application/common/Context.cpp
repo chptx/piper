@@ -6,6 +6,8 @@
 #include <QTimer>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
+#include <QUrl>
+#include <QDesktopServices>
 
 #include <vtkMath.h>
 
@@ -165,6 +167,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         m_project.clear();
         setProjectFile(QUrl());
+        emit projectFileChanged();
         emit modelChanged();
         emit envChanged();
         emit targetChanged();
@@ -200,19 +203,22 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     void Context::showUserGuide() {
-        if (QProcess::NotRunning == m_qtAssistantProcess.state()) {
-            // let's start
-            m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
-            m_qtAssistantProcess.setArguments(QStringList() << "-collectionFile" << qtHelpFilePath());
-            m_qtAssistantProcess.start();
-            if (!m_qtAssistantProcess.waitForStarted()) {
-                pWarning() << "The documentation browser cannot be started";
-                return;
-            }
-        }
-        else {
-            // TODO find a way to ask the windowing system to raise the assistant window above other windows
-        }
+//        if (QProcess::NotRunning == m_qtAssistantProcess.state()) {
+//            // let's start
+//            m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
+//            m_qtAssistantProcess.setArguments(QStringList() << "-collectionFile" << qtHelpFilePath());
+//            m_qtAssistantProcess.start();
+//            if (!m_qtAssistantProcess.waitForStarted()) {
+//                pWarning() << "The documentation browser cannot be started";
+//                return;
+//            }
+//        }
+//        else {
+//            // TODO find a way to ask the windowing system to raise the assistant window above other windows
+//        }
+        QUrl docUrl(QCoreApplication::applicationDirPath()+"/../share/doc/html/index.html");
+        if (!QDesktopServices::openUrl(docUrl))
+            pWarning() << "Documentation is not found, check your installation";
     }
 
     void Context::newEmptyProject()
