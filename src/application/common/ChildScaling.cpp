@@ -30,7 +30,6 @@ namespace piper {
         QString jar2 = piper::octaveScriptDirectoryPath() + QString::fromStdString("/xerces-2_11_0/xml-apis.jar");
 
         op->setScriptPath("ChildScaling/ChildScaling.m");
-        std::cout << targetfile.toStdString() << std::endl;
         op->setScriptArguments(QStringList() << QString::number(age) << targetfile << inputCPFile << outputCPFile << jar1 << jar2);
         pInfo() << START << "Generate Target Points for Child Scaling";
         try {

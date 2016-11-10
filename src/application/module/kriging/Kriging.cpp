@@ -682,7 +682,6 @@ namespace piper {
 
 
         void Kriging::updateDisplay() {
-            std::cout << " update display" << std::endl;
             Context::instance().display().RemoveNonpersistentActors();
             m_ControlPointsMesh.clear();
             m_TargetPointsMesh.clear();
