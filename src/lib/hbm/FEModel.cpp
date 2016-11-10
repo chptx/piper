@@ -680,6 +680,11 @@ namespace piper {
         void FEModel::getInfoId<FEModelParameter>(const Id& idpiper, string& key, IdKey& id) const{
             m_registorModelparameter.getId_FE(idpiper, key, id);
         }
+
+        template< >
+        std::map<hbm::Id, IdKey> FEModel::computePiperIdToIdKeyMap<Node>() const {
+            return m_registorNode.computePiperIdToIdKeyMap();
+        }
         
         
         template<>

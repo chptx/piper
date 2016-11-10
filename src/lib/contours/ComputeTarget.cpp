@@ -82,12 +82,16 @@ namespace piper {
 			pointonplane.push_back(jointcenter[2]);
 
 			Coord proja, projb;
+			std::cout << "A";
 			normal = computeNormalFromLandmarks(c_meta, c_fem, flexionaxes);
 			proja = conthbm.landmarkProjectionOnPlane(landmark_child, c_fem, c_meta, normal, pointonplane);
 			projb = conthbm.landmarkProjectionOnPlane(landmark_parent, c_fem, c_meta, normal, pointonplane);
 			planepoints.push_back(jointcenter);
 			planepoints.push_back(proja);
 			planepoints.push_back(projb);
+			std::cout << "jc: " << jointcenter[0] << "  " << jointcenter[1] << "  " << jointcenter[2] << std::endl;
+			std::cout << landmark_child << " :  " << proja[0] << "  " << proja[1] << "  " << proja[2] << std::endl;
+			std::cout << landmark_parent << " :  "<< projb[0] << "  " << projb[1] << "  " << projb[2] << std::endl;
 			return planepoints;
 		}
 
@@ -130,10 +134,15 @@ namespace piper {
 		}
 
 		double ComputeTarget::computeJointAngle(hbm::Metadata& c_meta, hbm::FEModel& c_fem, std::vector<std::string> landmarkvec, std::string landmark_parent, std::string landmark_child){
+			std::cout << "1";
 			Coord jointcenter = computeJoinntCenter(c_meta, c_fem, landmarkvec);
+			std::cout << "2";
 			std::vector<Coord> planepoints = projPointsOnPlane1(jointcenter, landmarkvec, landmark_parent, landmark_child, c_meta, c_fem);
+			std::cout << "3";
 
 			double angle = angleTargetLandmark(planepoints);
+			std::cout << "4";
+
 			return angle;
 		}
 
