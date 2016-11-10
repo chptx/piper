@@ -1800,6 +1800,29 @@ namespace piper {
 					}
 					else{
 
+/*						std::vector<std::string> landmarkvec;
+						landmarkvec.push_back();
+						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
+						pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
+
+						//							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
+						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
+						m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;;
+						pInfo() << "Absolute angle" << angle;
+						//							flexion_angle = 58.328 - flexion_angle;
+						double angle_limit = angle + flexion_angle;
+
+
+						if (angle_limit > 180){
+							flexion_angle = 180 - angle;
+						}
+						else if (angle_limit < 100){
+							flexion_angle = 100 - angle;
+						}
+
+						*/
+						std::cout << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1_info.at(0);
+
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
