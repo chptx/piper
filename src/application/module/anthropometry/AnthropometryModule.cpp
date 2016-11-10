@@ -125,7 +125,7 @@ using namespace std;
                 op.setScriptPath("/anthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
 
                 //Octave console output 
-                op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::WriteOnly);
+                op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat");
 
                 //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
                 op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/anthropoPerso/script");
@@ -133,8 +133,8 @@ using namespace std;
                     if (!op.executeScript())
                         pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
                 }
-                catch (std::exception const& e) {
-                                                                             
+                catch (std::exception const& e) 
+                {                                                                             
                     pCritical() << e.what();
                     return;
                 }
