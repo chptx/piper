@@ -495,7 +495,8 @@ namespace piper {
 
              //string brname = GetAnatomyBR(root->name);
              string brname = root->name;
-             if(!brname.empty() && brname != "thorax")//thorax not supported yet
+             if(!brname.empty() && brname != "thorax"
+                     && brname != "pelvis" && brname != "head" && brname != "neck")//thorax not supported yet
                  Process(root);
 
 
