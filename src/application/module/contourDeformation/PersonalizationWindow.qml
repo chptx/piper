@@ -318,6 +318,15 @@ ModuleToolWindow
                             }
                     }
                 }
+
+                ModuleToolWindowButton
+                {
+                    text:"\&Help"
+                    toolWindow: personalizationHelpWindow
+                    shortcutChar: "H"
+                }
+
+
         }
 
 
@@ -727,5 +736,7 @@ ModuleToolWindow
 
 
         }
-
+            PersonalizationHelp{
+                id:personalizationHelpWindow
+            }
 }

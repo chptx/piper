@@ -650,6 +650,14 @@ ModuleToolWindow {
                 }
             }
         }
+
+        ModuleToolWindowButton
+        {
+            text:"\&Help"
+            toolWindow: reposHelpWindow
+            shortcutChar: "H"
+        }
+
     }
     
     onSelectedCLElementChanged: {
@@ -668,6 +676,10 @@ ModuleToolWindow {
         text: " text for message dialog "
         onAccepted: {
         }
+    }
+
+    ReposHelp{
+        id:reposHelpWindow
     }
 
 
