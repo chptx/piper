@@ -2,7 +2,7 @@
 #include "hbm/types.h"
 #include "anatomyDB/query.h"
 
-
+using namespace Eigen;
 using namespace std;
 
 namespace piper {
@@ -48,28 +48,46 @@ namespace piper {
 
 
 
-    double TargetSynth::GetAxesToPointDistance(double lineP0[3],double lineP1[3], NodePtr nodep)
+    double TargetSynth::GetAxesToPointDistance(Coord a1, Coord a2, Coord l)
     {
-        double p[3];
-        p[0] = nodep->getCoordX();
-        p[1] = nodep->getCoordY();
-        p[2] = nodep->getCoordZ();
+        double p[3],lineP0[3],lineP1[3];
+
+        lineP0[0] = a1[0];
+        lineP0[1] = a1[1];
+        lineP0[2] = a1[2];
+
+        lineP1[0]= a2[0];
+        lineP1[1]= a2[1];
+        lineP1[2]= a2[2];
+
+
+        p[0] = l[0];
+        p[1] = l[1];
+        p[2] = l[2];
 
         double dist = vtkLine::DistanceToLine(p, lineP0, lineP1);
         return dist;
 
     }
 
-    NodePtr TargetSynth::GetFarthestTargetFromAxes(double lineP0[3],double lineP1[3], std::vector<NodePtr> targets)
+    string TargetSynth::GetFarthestTargetFromAxes(vector <string> axis, vector <string> l_mark_targets)
     {
+        FEModel& m_fem = Context::instance().project().model().fem();
+        Metadata& m_meta = Context::instance().project().model().metadata();
+
+        Coord a1 = m_meta.landmark(axis[0]).position(m_fem);
+        Coord a2 = m_meta.landmark(axis[1]).position(m_fem);
+
+
         double old_dist,new_dist;
         old_dist = 0;
         new_dist = 0;
-        NodePtr fTarget;
+        string fTarget;
 
-        for(auto it = targets.begin(); it != targets.end(); it++)
+        for(auto it = l_mark_targets.begin(); it != l_mark_targets.end(); it++)
         {
-           new_dist = GetAxesToPointDistance(lineP0,lineP1,*it);
+           Coord l = m_meta.landmark(*it).position(m_fem);
+           new_dist = GetAxesToPointDistance(a1,a2,l);
            if(new_dist > old_dist)
            {
                fTarget = *it;
@@ -85,6 +103,7 @@ namespace piper {
      std::vector<NodePtr> TargetSynth::ComputeFrameTargets(vector<pair<double*,double*>> axes,vector<NodePtr> imp_targets)
      {
          vector<NodePtr> frameTargets;
+         /*
 
          for(auto it = axes.begin(); it != axes.end(); it++)
          {
@@ -93,6 +112,7 @@ namespace piper {
 
          }
 
+         */
 
         return frameTargets;
      }
@@ -120,6 +140,101 @@ namespace piper {
 
      }
 
+
+
+     Matrix3d TargetSynth::GetFrame(vector <string> l_mark, bool isTarget)
+     {
+
+         FEModel& m_fem = Context::instance().project().model().fem();
+         Metadata& m_meta = Context::instance().project().model().metadata();
+
+         //Get Origin
+         Coord  nodeorigin ;
+        //Get First dir
+        Coord  nodefirstdir;
+
+        //Get Second point in plane
+        Coord  nodeseconddir;
+
+         if(isTarget)
+         {
+
+
+             TargetList const& targetList = Context::instance().project().target();
+             for (hbm::LandmarkTarget const& target : targetList.landmark)
+             {
+                 if(target.landmark == l_mark[0] )
+                 {
+                     //Get target coords
+                     map<unsigned int, double> t_coord_map = target.value();
+
+                     for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
+                         nodeorigin << it->second;
+                 }
+                 else if(target.landmark == l_mark[1] )
+                 {
+                     //Get target coords
+                     map<unsigned int, double> t_coord_map = target.value();
+
+                     for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
+                         nodefirstdir << it->second;
+                 }
+                 else if(target.landmark == l_mark[2] )
+                 {
+                     //Get target coords
+                     map<unsigned int, double> t_coord_map = target.value();
+
+                     for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
+                         nodeseconddir << it->second;
+                 }
+             }
+
+
+
+
+         }
+
+         else
+         {
+             //Get Origin
+            nodeorigin = m_meta.landmark(l_mark[0]).position(m_fem);
+
+            //Get First dir
+          nodefirstdir = m_meta.landmark(l_mark[1]).position(m_fem);
+
+            //Get Second point in plane
+            nodeseconddir = m_meta.landmark(l_mark[2]).position(m_fem);
+
+
+         }
+
+
+
+        Vector3d First = nodefirstdir - nodeorigin;
+        Vector3d Second = nodeseconddir - nodeorigin;
+
+        //Get Third Direction
+        Vector3d Third = First.cross(Second);
+
+        //Get Second Dir
+        Second = Third.cross(First);
+
+        //Normalize
+        First.normalize();
+        Second.normalize();
+        Third.normalize();
+
+        Matrix3d coordFrame(3,3);
+        coordFrame << First[0],First[1],First[2]
+                   , Second[0],Second[1],Second[2]
+                   ,Third[0],Third[1],Third[2];
+
+        std::cout << coordFrame;
+
+        return coordFrame;
+
+
+     }
 
       //Compute a map of BR and corresponding targets, using AnatomyDB
      void TargetSynth::ComputeTargetEntityMap(std::vector<std::string>& targetList)
@@ -287,6 +402,88 @@ namespace piper {
 
      }
 
+     void TargetSynth::Process(ContourCLbr* root)
+     {
+         FEModel& m_fem = Context::instance().project().model().fem();
+         Metadata& m_meta = Context::instance().project().model().metadata();
+
+         //Get the landmarks
+         std::vector < std::string > landmark_list = GetBRLandmarks(root->name);
+
+         //Filter them
+         std::vector < std::string > tran_llist = GetTransformedLandmarksofBR(landmark_list);
+
+
+         if(!tran_llist.empty())
+         {
+             pDebug() << " Get transformed targets for " << root->name;
+
+             //LogVec(tran_llist);
+
+
+             //The axes of rotaopn is located at parent joint
+             ContourCLj* p_joint;
+             p_joint = m_meta.ctrl_line.findparentJoint(root->name);
+             if (p_joint == nullptr){
+                 std::cout << "\n No joint corresponds to this information" << std::endl;
+                 pInfo() << "no joint corresponds to this information";
+                 return;
+             }
+             else{
+                 std::cout << "\nParent Joint : " << p_joint->name << std::endl;
+                 pInfo() << p_joint->name;
+             }
+
+             //Only one target for this BR
+             if(tran_llist.size() == 1)
+             {
+
+                 //Compute flexion angle of rotation
+                 if(!(p_joint->flexionaxeslandmarks.empty()))
+                 {
+                     double angle = FindPrimaryRotationAngle(p_joint->flexionaxeslandmarks, tran_llist[0]);
+                     std::cout << "angle: "<< angle << std::endl;
+                   // piper::contours::ComputeTarget comptargets;
+                   // double absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, landmarkvec, target, foundjoint->joint_splinet1);
+                 }
+
+
+             }
+             else if(tran_llist.size() == 2)
+             {
+                 //Compute  angle of rotation
+                 if(!(p_joint->flexionaxeslandmarks.empty()))
+                 {
+                     string t_landmark = GetFarthestTargetFromAxes(p_joint->flexionaxeslandmarks,tran_llist);
+                     double angle = FindPrimaryRotationAngle(p_joint->flexionaxeslandmarks, t_landmark);
+                     std::cout << "angle: " << angle << std::endl;
+                 }
+
+
+             }
+             else if(tran_llist.size() >= 3)
+             {
+                 if(!(p_joint->flexionaxeslandmarks.empty()))
+                 {
+                     string t_landmark = GetFarthestTargetFromAxes(p_joint->flexionaxeslandmarks,tran_llist);
+                     double angle = FindPrimaryRotationAngle(p_joint->flexionaxeslandmarks, t_landmark);
+                     std::cout << "angle: "<< angle << std::endl;
+                 }
+
+
+             }
+
+
+         }
+         else
+         {
+             pDebug() << " No transformed targets for " << root->name;
+
+         }
+
+
+
+     }
 
 
      // A recursive function to traverse Ternary Search Tree
@@ -296,15 +493,10 @@ namespace piper {
          {
              std::cout << "Body Region: " << root->name << std::endl;
 
-             string brname = GetAnatomyBR(root->name);
-             if(!brname.empty())
-             {
-                 std::vector < std::string > landmark_list = GetBRLandmarks(brname);
-                 std::vector < std::string > tran_llist = GetTransformedLandmarksofBR(landmark_list);
-                 if(!tran_llist.empty())
-                    LogVec(tran_llist);
-
-             }
+             //string brname = GetAnatomyBR(root->name);
+             string brname = root->name;
+             if(!brname.empty() && brname != "thorax")//thorax not supported yet
+                 Process(root);
 
 
              // First traverse the left subtree
@@ -372,12 +564,8 @@ namespace piper {
              pCritical() << "Target List Empty";
 
          }
-
          return transformed_landmarks;
-
-
      }
-
 
 
 
@@ -396,6 +584,141 @@ namespace piper {
          }
 
          return transformed_BR_landmarks;
+     }
+
+
+     /// Case when, one landmark is present, we assume it is flexion only
+     vector < double > TargetSynth::FindAxesRotationAngle(vector <string> axes1, vector <string> axes2,
+                                               vector <string> axes3,vector <string> l_mark)
+     {
+         Matrix3d frame_i = GetFrame(l_mark,false);
+         Matrix3d frame_f = GetFrame(l_mark,true);
+
+         Quaterniond qq = QuaternionRot(frame_i.row(0), frame_i.row(1), frame_i.row(2),
+                                        frame_f.row(0), frame_f.row(1), frame_f.row(2));
+
+         Vector3d euler = qq.toRotationMatrix().eulerAngles(2, 1, 0);
+          double yaw_abduction = euler[0];
+          double pitch_flexion= euler[1];
+          double roll_twist = euler[2];
+
+     }
+
+
+     double TargetSynth::FindPrimaryRotationAngle(vector <string> axes_landmark, string l_mark)
+     {
+          FEModel& m_fem = Context::instance().project().model().fem();
+          Metadata& m_meta = Context::instance().project().model().metadata();
+
+
+          //Get axes coords
+          Coord  axes[2];
+          axes[0] = m_meta.landmark(axes_landmark[0]).position(m_fem);
+          axes[1] = m_meta.landmark(axes_landmark[1]).position(m_fem);
+
+          std::cout <<" axes[0] " <<  axes[0] << std::endl;
+          std::cout <<"axes[1] " << axes[1] << std::endl;
+
+          Coord origin = (axes[0] + axes[1] )/2;
+          Coord normal = axes[1] - axes[0];
+          normal.normalize();
+
+          std::cout <<"origin " << origin << std::endl;
+          std::cout <<"normal " << normal << std::endl;
+
+          //Get initial coord of landmark
+          Coord  i_coord = m_meta.landmark(l_mark).position(m_fem);
+
+          std::cout <<"i_coord " << i_coord << std::endl;
+
+
+
+          //Get target coords of landmark
+          Coord t_coord;
+          TargetList const& targetList = Context::instance().project().target();
+          for (hbm::LandmarkTarget const& target : targetList.landmark)
+          {
+              if(target.landmark == l_mark)
+              {
+                  //Get target coords
+                  map<unsigned int, double> t_coord_map = target.value();
+
+                  for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
+                      t_coord << it->second;
+              }
+          }
+
+
+          std::cout <<"t_coord " << t_coord << std::endl;
+
+          vtkSmartPointer<vtkPlane> plane =
+                vtkSmartPointer<vtkPlane>::New();
+            plane->SetOrigin(origin[0], origin[1], origin[2]);
+            plane->SetNormal(normal[0], normal[1], normal[2]);
+
+            double initial[3] = {i_coord[0], i_coord[1], i_coord[2]};
+            double final[3] = {t_coord[0],t_coord[1],t_coord[2]};
+
+            double d_origin[3] = {origin[0], origin[1], origin[2]};
+            double d_normal[3] = {normal[0], normal[1], normal[2]};
+            double projected_i[3];
+            double projected_f[3];
+
+            plane->ProjectPoint(initial, d_origin, d_normal, projected_i);
+            plane->ProjectPoint(final, d_origin, d_normal, projected_f);
+
+            Coord proj_i,proj_f;
+            proj_i << projected_i[0],projected_i[1],projected_i[2] ;
+            std::cout <<"proj_i " << proj_i << std::endl;
+
+
+            proj_f << projected_f[0],projected_f[1],projected_f[2]  ;
+            std::cout <<"proj_f " << proj_f << std::endl;
+
+
+            Coord vec_i = proj_i - origin;
+            Coord vec_f = proj_f - origin;
+            vec_i.normalize();
+            vec_f.normalize();
+
+            std::cout <<"vec_i " << vec_i << std::endl;
+
+            std::cout <<"vec_f " << vec_f << std::endl;
+
+            double angle = acos(vec_i.dot(vec_f));
+
+            return angle*57.29578;//return in degree
+
+     }
+
+
+
+     /// Case when, three or more than three landmarks present
+     /// Determine rotation quaternion from coordinate system 1 (vectors
+     /// x1, y1, z1) to coordinate system 2 (vectors x2, y2, z2)
+     /// This code is derived from https://goo.gl/Ezm6Kh
+     /// And is based on paper https://goo.gl/cjVWem
+     Quaterniond TargetSynth::QuaternionRot(Vector3d x1, Vector3d y1, Vector3d z1,
+                               Vector3d x2, Vector3d y2, Vector3d z2) {
+
+         Matrix3d M = x1*x2.transpose() + y1*y2.transpose() + z1*z2.transpose();
+
+         Matrix4d N;
+         N << M(0,0)+M(1,1)+M(2,2)   ,M(1,2)-M(2,1)          , M(2,0)-M(0,2)         , M(0,1)-M(1,0),
+              M(1,2)-M(2,1)          ,M(0,0)-M(1,1)-M(2,2)   , M(0,1)+M(1,0)         , M(2,0)+M(0,2),
+              M(2,0)-M(0,2)          ,M(0,1)+M(1,0)          ,-M(0,0)+M(1,1)-M(2,2)  , M(1,2)+M(2,1),
+              M(0,1)-M(1,0)          ,M(2,0)+M(0,2)          , M(1,2)+M(2,1)         ,-M(0,0)-M(1,1)+M(2,2);
+
+         EigenSolver<Matrix4d> N_es(N);
+         Vector4d::Index maxIndex;
+         N_es.eigenvalues().real().maxCoeff(&maxIndex);
+
+         Vector4d ev_max = N_es.eigenvectors().col(maxIndex).real();
+
+         Quaterniond quat(ev_max(0), ev_max(1), ev_max(2), ev_max(3));
+         quat.normalize();
+
+         return quat;
      }
 
 
