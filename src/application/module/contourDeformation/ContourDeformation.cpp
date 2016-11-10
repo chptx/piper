@@ -1825,7 +1825,7 @@ namespace piper {
 
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+//						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 						pInfo() << "Vertebrae and skull moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
 						pInfo() << "Contours moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
 

@@ -195,7 +195,7 @@ namespace piper {
 
             //Uncomment following code to test contour for particular BR or Joint
             //GetContoursforJoint("kneel");
-            //GetContourforBR("neck");
+            //GetContourforBR("Neck");
 
             IsContourCreated = true;
         }
@@ -362,7 +362,7 @@ namespace piper {
 			else{
 				vtkSmartPointer<vtkLineSource> lineSource =
 					vtkSmartPointer<vtkLineSource>::New();
-				if (name == "neck"){
+				if (name == "Neck"){
                     pDebug() << "entered clbrelement func";
 				}
 				for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
@@ -374,7 +374,7 @@ namespace piper {
 					p[2] = newnode->getCoordZ();
 					points->InsertNextPoint(p);
 				}
-				if (name == "neck"){
+				if (name == "Neck"){
                     pDebug() << "pushed the coordinates into points";
 				}
 
@@ -385,7 +385,7 @@ namespace piper {
 				std::stringstream liname;
 				//concatenate _linelem to the bodyregion
 				liname << name << "_linelem";
-				if (name == "neck"){
+				if (name == "Neck"){
                    pDebug() << "cancatinating lineem";
 				}
                 Context::instance().display().AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
@@ -393,7 +393,7 @@ namespace piper {
                 Context::instance().display().SetObjectWidth(liname.str(), 5);
 				liname.str(std::string());
 				liname.clear();
-				if (name == "neck"){
+				if (name == "Neck"){
                    pDebug() << "end of add cl br element function";
 				}
 
@@ -1094,11 +1094,11 @@ std::cout << __LINE__ << std::endl;
                    pDebug() << BodyRegion ;
 
 
-					if (current_br->name == "thighl" || current_br->name == "thighr")
+					if (current_br->name == "Left_thigh" || current_br->name == "Right_thigh")
 						number_of_contours = THIGH_CONTOUR_COUNT;
-					else if (current_br->name == "ankletocalfr" || current_br->name == "ankletocalfl")
+					else if (current_br->name == "Right_leg" || current_br->name == "Left_leg")
 						number_of_contours = CALF_CONTOUR_COUNT;
-					else if (current_br->name == "footr" || current_br->name == "footl")
+					else if (current_br->name == "Right_foot" || current_br->name == "footl")
 						number_of_contours = FOOT_CONTOUR_COUNT;
                     else
                         number_of_contours = DEFAULT_CONTOUR_COUNT;
@@ -1116,7 +1116,7 @@ std::cout << __LINE__ << std::endl;
                             vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
                             //Extend contours for foot beyond the given landmark
-                            if (current_br->name == "footr" || current_br->name == "footl")
+                            if (current_br->name == "Right_foot" || current_br->name == "Left_foot")
                             {
                                 Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
                                 Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
@@ -1146,7 +1146,7 @@ std::cout << __LINE__ << std::endl;
                                 if(contour_no == number_of_contours)
                                 {
 
-                                    if(current_br->name == "footr" || current_br->name == "footl")
+                                    if(current_br->name == "Right_foot" || current_br->name == "Left_foot")
                                     {
                                         for(int i = 0 ; i < 1; i++)
                                         {
@@ -1161,7 +1161,7 @@ std::cout << __LINE__ << std::endl;
 
                                     }
 
-                                    if(current_br->name == "handr" || current_br->name == "handl")
+                                    if(current_br->name == "Right_hand" || current_br->name == "Left_hand")
                                     {
                                         for(int i = 0 ; i < 5; i++)
                                         {
@@ -1177,7 +1177,7 @@ std::cout << __LINE__ << std::endl;
                                     }
 
 
-              /*                      if(current_br->name == "forearml" || current_br->name == "forearmr")
+              /*                      if(current_br->name == "Left_forearm" || current_br->name == "forearmr")
                                     {
                                         for(int i = 0 ; i < 11; i++)
                                         {
@@ -1197,7 +1197,7 @@ std::cout << __LINE__ << std::endl;
                                 }
 
 
-                                if(current_br->name == "handr" || current_br->name == "handl")
+                                if(current_br->name == "Right_hand" || current_br->name == "Left_hand")
                                 {
                                       if(contour_no < SKIP_CONTOUR)
                                           continue;
@@ -1420,7 +1420,7 @@ std::cout << __LINE__ << std::endl;
 		current_br->brcont.push_back(contour);
 
 #ifdef DEBUGGING
-		if (current_br->name == "footl"){
+		if (current_br->name == "Left_foot"){
 			std::ofstream finally("finally.txt");
 			for (int k = 0; k < current_br->brcont.size(); k++){
 				for (int j = 0; j < current_br->brcont.at(k)->contour_points.size(); j++){
@@ -1641,7 +1641,7 @@ std::cout << __LINE__ << std::endl;
 
         //TODO: Find necessary contours required for a joint
         double no_of_contours = JOINT_CONTOUR_COUNT;
-		if (current_br->name == "head")
+		if (current_br->name == "Head")
 			no_of_contours = 16;
 
         pDebug() << current_br->name;
@@ -1690,8 +1690,8 @@ std::cout << __LINE__ << std::endl;
                     Normal[1] = curr_p1[1] - curr_p2[1];
                     Normal[2] = curr_p1[2] - curr_p2[2];
 
-                    //for head only
-                    if(contour_count == no_of_contours && current_br->name == "head")
+                    //for Head only
+                    if(contour_count == no_of_contours && current_br->name == "Head")
                     {
                         //Cut location
                         translate[0] = 10.0*(curr_p[0] - old_p[0]) ;
