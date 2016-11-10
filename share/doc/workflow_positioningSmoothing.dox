@@ -20,7 +20,7 @@
 \image latex workflow_positioningSmoothing_screenshot01.png "Positionned child model" width=0.8\textwidth
 -# Update the model nodes coordinates (\ref secModulePhysPosiInterUpdate)
 -# Start the \b Smoothing module
-  -# In <em>Crease Detection</em> select the imported from history model as baseline and select \e Skin_of_left_free_upper_limb entity to be processed - Compute Quality (see \ref \ref creasedetection)
+  -# In <em>Crease Detection</em> select the imported from history model as baseline and select \e Skin_of_left_free_upper_limb entity to be processed - Compute Quality (see \ref creasedetection)
   -# In <em>Smooth Surface</em> select the \e Skin_of_left_free_upper_limb entity and check <em>Smooth only selected</em> - Smooth Surface (see \ref surfacesmooth)
 -# You should get something similar to the following screenshot:
 \image html workflow_positioningSmoothing_screenshot02.png "Smoothed skin of the arm"
