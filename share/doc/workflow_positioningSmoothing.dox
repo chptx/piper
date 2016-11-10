@@ -20,7 +20,7 @@
 \image latex workflow_positioningSmoothing_screenshot01.png "Positionned child model" width=0.8\textwidth
 -# Update the model nodes coordinates (\ref secModulePhysPosiInterUpdate)
 -# Start the \b Smoothing module
-  -# In <em>Crease Detection</em> select the imported from history model as baseline and select <i>Left_upper_limb -> Skin_of_left_free_upper_limb </i> and <i> Body_proper -> Skin_of_trunk</i> entities to be processed, then press Compute Quality (see \ref creasedetection for details)
+  -# In <em>Crease Detection</em> select the imported from history model as baseline and select <i>Left_upper_limb -> Skin_of_left_free_upper_limb </i> and <i> Body_proper -> Skin_of_trunk</i> entities to be processed, check both the "Generate boxes..." and "Merge boxes..." checkboxes on the bottom of the window, then press Compute Quality (see \ref creasedetection for details)
   -# In <em>Smooth Surface</em> select the same two entities as in the previous step, check <em>Smooth only selected</em>, then press Smooth Surface (see \ref surfacesmooth for details). You should get something similar to the following screenshot:
 \image html workflow_positioningSmoothing_screenshot02.png "Smoothed skin of the arm"
 \image latex workflow_positioningSmoothing_screenshot02.png "Smoothed skin of the arm" width=0.8\textwidth
@@ -31,8 +31,8 @@
 \image html workflow_positioningSmoothing_screenshot04.png "Box for transformation smoothing"
 \image latex workflow_positioningSmoothing_screenshot04.png "Box for transformation smoothing" width=0.8\textwidth
   -# Open the \ref meshoptimTranssmoothing window and select the whole \e Body_proper and \e Left_upper_limb regions - not only the skin, but whole regions, this way both the bones and the skin will be used as targets. Press <i>Smooth by kriging</i>, wait for the result, then compute the element quality again using the same color-scale. As you can see in the followin figure, the element quality will increase significantly:
-\image html workflow_positioningSmoothing_screenshot05.png "After transormation smoothing"
-\image latex workflow_positioningSmoothing_screenshot05.png "After transormation smoothing" width=0.8\textwidth
+\image html workflow_positioningSmoothing_screenshot05.png "After transformation smoothing"
+\image latex workflow_positioningSmoothing_screenshot05.png "After transformation smoothing" width=0.8\textwidth
 
 Now you can apply step 6 in a similar way to smooth the abdominal region as well - or do it all at once, the \ref meshoptimTranssmoothing will process all boxes that you create!
 */
