@@ -125,35 +125,57 @@ namespace piper {
 		/// Add newly created Entity to FEM
 		/// </summary>
 		void MetaEditor::addEntity(QString name){
-			if (!Context::instance().project().model().empty()) {
-				// Check for selected entities
+			if (!Context::instance().project().model().empty()) {				
 				FEModel& m_fem = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
 				FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
-				GroupElements2DPtr newgroup = m_fem.get_GroupElements2DPtr();
-				VId vid;
-				Entity newEntity(name.toStdString());
-				SId nid_content;
+
+				GroupElements1DPtr new_ge1D = m_fem.get_GroupElements1DPtr();
+				GroupElements2DPtr new_ge2D = m_fem.get_GroupElements2DPtr();
+				GroupElements3DPtr new_ge3D = m_fem.get_GroupElements3DPtr();
+				VId vid1D, vid2D, vid3D;				
+				SId sId1D, sId2D, sId3D;
+
+				// Check for selected entities
 				std::vector <std::string> selectedActorNames = Context::instance().display().GetSelectedActorNames();
 				for (auto it = selectedActorNames.begin(); it != selectedActorNames.end(); ++it){			
-					VId idgroupe = m_meta.entity(*it).get_groupElement2D();
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content.insert(m_fem.getGroupElements2D(*it).get().begin(), m_fem.getGroupElements2D(*it).get().end());					
-				}
-				for (auto it = nid_content.begin(); it != nid_content.end(); ++it)
-				{
-					vid.push_back(*it);
-				}
-				newgroup->set(vid);
-				m_fem.set(newgroup);
-				newEntity.get_groupElement2D().push_back(newgroup->getId());
+					VId ge1D = m_meta.entity(*it).get_groupElement1D();
+					VId ge2D = m_meta.entity(*it).get_groupElement2D();
+					VId ge3D = m_meta.entity(*it).get_groupElement3D();
 
-				m_meta.addEntity(newEntity);				
-				vtkSmartPointer<vtkUnstructuredGrid> entityMesh = m_fvtk->addEntityMesh(newEntity, m_fem, false);
-				
+					for (auto it = ge1D.begin(); it != ge1D.end(); ++it)
+						sId1D.insert(m_fem.getGroupElements1D(*it).get().begin(), m_fem.getGroupElements1D(*it).get().end());
+					for (auto it = ge2D.begin(); it != ge2D.end(); ++it)
+						sId2D.insert(m_fem.getGroupElements2D(*it).get().begin(), m_fem.getGroupElements2D(*it).get().end());
+					for (auto it = ge3D.begin(); it != ge3D.end(); ++it)
+						sId3D.insert(m_fem.getGroupElements3D(*it).get().begin(), m_fem.getGroupElements3D(*it).get().end());
+				}
+
+				for (auto it = sId1D.begin(); it != sId1D.end(); ++it)
+					vid1D.push_back(*it);
+				for (auto it = sId2D.begin(); it != sId2D.end(); ++it)
+					vid2D.push_back(*it);
+				for (auto it = sId3D.begin(); it != sId3D.end(); ++it)
+					vid3D.push_back(*it);
+
+				new_ge2D->set(vid2D);
+				new_ge2D->set(vid2D);
+				new_ge2D->set(vid2D);
+
+				m_fem.set(new_ge1D);
+				m_fem.set(new_ge2D);
+				m_fem.set(new_ge3D);
+
+				//Create new Entity
+				Entity newEntity(name.toStdString());
+				newEntity.get_groupElement1D().push_back(new_ge1D->getId());
+				newEntity.get_groupElement2D().push_back(new_ge2D->getId());
+				newEntity.get_groupElement3D().push_back(new_ge3D->getId());
+				m_meta.addEntity(newEntity);	
+
+				vtkSmartPointer<vtkUnstructuredGrid> entityMesh = m_fvtk->addEntityMesh(newEntity, m_fem, false);				
 				Context::instance().display().AddVtkPointSet(entityMesh, name.toStdString(), true, DISPLAY_MODE::ENTITIES, true, true);
 				Context::instance().display().SetObjectColor(name.toStdString(), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
-
 				if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::ENTITIES))
 				{
 					Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::ENTITIES);

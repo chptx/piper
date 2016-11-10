@@ -421,7 +421,11 @@ namespace piper {
             /// \return vector of node id
             VId freenodes() const;
 
+			GroupElements1DPtr get_GroupElements1DPtr();
+
 			GroupElements2DPtr get_GroupElements2DPtr();
+
+			GroupElements3DPtr get_GroupElements3DPtr();
 
         private:
 
