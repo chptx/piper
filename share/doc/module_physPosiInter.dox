@@ -30,9 +30,9 @@ This simulation is run in the <a href="https://www.sofa-framework.org/">SOFA Fra
 
 These parameters let degrade the precision of the deformation field, which is not of first interest in this module, in favor of loading time and interactivity.
 
-\subsection secModulePhysPosiInterParamBoneCol bone collision
+\subsection secModulePhysPosiInterParamBoneColEnabled bone collision
 Enable/disable bone collision
-\subsection secModulePhysPosiInterParamBoneCol Number of collision vertices
+\subsection secModulePhysPosiInterParamBoneColNbVertex Number of collision vertices
 Default number of closest vertices considered to avoid bone collision, if this number is too low bones can \e oscillate between two collisions. The value can also be changed during the positioning in \ref secPhysPosiInterControl
 \subsection secModulePhysPosiInterParamVoxelSize voxel size
 The input HBM geometry is rasterized in a 3D grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
@@ -54,7 +54,7 @@ This module UI is composed of a \ref secDisplay3D and several toolbox windows wh
 
 - The positioning process can be started, stopped and reset
 - The simulation time step can be adjusted, increase it if you are in a hurry, reduce it when the simulation gets unstable
-- The \ref secModulePhysPosiInterParamBoneCol can be changed
+- The \ref secModulePhysPosiInterParamBoneColNbVertex can be changed
 
 \image html modulePhysPosi_simulationController.png "Positioning controller"
 \image latex modulePhysPosi_simulationController.png "Positioning controller" width=0.4\textwidth
