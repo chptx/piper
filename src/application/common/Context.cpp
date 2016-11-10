@@ -217,8 +217,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 //            // TODO find a way to ask the windowing system to raise the assistant window above other windows
 //        }
         QUrl docUrl(QCoreApplication::applicationDirPath()+"/../share/doc/html/index.html");
-        pDebug() << docUrl;
-        QDesktopServices::openUrl(docUrl);
+        if (!QDesktopServices::openUrl(docUrl))
+            pWarning() << "Documentation is not found, check your installation";
     }
 
     void Context::newEmptyProject()
