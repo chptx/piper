@@ -528,11 +528,13 @@ namespace piper {
         }
 
 
-        void FEModelVTK::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
+		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
             bool spy = m_fem.setMeshDef_INDEX();
-            addEntityMeshInternal(entity, m_fem, resetNodes);
+			vtkSmartPointer<vtkUnstructuredGrid> entityMesh = addEntityMeshInternal(entity, m_fem, resetNodes);
             if (spy)
                 m_fem.setMeshDef_NID();
+
+			return entityMesh;
         }
 
         /// <summary>
@@ -540,7 +542,7 @@ namespace piper {
         /// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
         /// meshDef_INDEX must be turned on because otherwise node IDs of cells will not match correctly the node IDs stored as the mesh points.
         /// </summary>
-        void FEModelVTK::addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes)
+		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes)
         {
             //Get the elements for an Entity
             VId const& groupElement1D = entity.get_groupElement1D();
@@ -624,6 +626,8 @@ namespace piper {
 
             // adds the entity to the list based on its name
             m_entitymesh[entity.name()] = entityMesh;
+
+			return entityMesh;
         }
 #pragma endregion
 

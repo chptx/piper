@@ -421,6 +421,8 @@ namespace piper {
             /// \return vector of node id
             VId freenodes() const;
 
+			GroupElements2DPtr get_GroupElements2DPtr();
+
         private:
 
             void setMeshDef_type(const MeshDefType meshdeftype);

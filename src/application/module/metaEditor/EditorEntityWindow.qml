@@ -286,6 +286,25 @@ ModuleToolWindow
                                    else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                                }
                            }
+						   Button
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               Layout.row: 2
+                               Layout.column : 0
+                               tooltip: "Entity Picker"
+                               checkable: true
+                               iconSource: "qrc:///icon/picker-entity.png"
+                               onClicked:
+                               {
+                                   if (checked)
+                                   {
+                                       pickerButtons.uncheckPickerButtons();
+                                       checked = true;
+                                       hintLabel.text = contextVtkDisplay.SetPickingType(3);
+                                   }
+                                   else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                               }
+                           }
                            // uncheck all the buttons in the pickerButtons panel
                            function uncheckPickerButtons()
                            {
