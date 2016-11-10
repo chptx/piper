@@ -1,0 +1,29 @@
+/*! \page workflowPositioningSmoothing Model positioning and smoothing
+
+-# Import the Child model using the \c Child_model.pmr and \c Child_model.dyn files (see \ref secGuiMenuProject)
+-# In the module parameters (\ref secGuimoduleParam), set bone collision off and voxel size to 6mm for <em>Physics based Positioning</em>
+-# Start the \b Positioning module and do some positioning tasks, for instance :
+  -# Head positioning:
+    - Fix both legs (\ref secPhysPosiInterBone)
+    - Display <em>World frames</em> to see the reference coordinate system (\ref secModulePhysPosiInterDisplay)
+    - Add a frame controller between \e W_Origin and \e B_Skull on x and y (\ref secPhysPosiInterFrame)
+    - Set x value to 400mm
+    - Run the positioning until it is stable (\ref secPhysPosiInterControl)
+  -# Left arm positioning
+    - Fix all bones except the left arm, be sure to fix scapula and clavicle too
+    - Display <em>Joint frames</em> to see the joint axis
+    - Add joint controller for \e Left_wirst, \e Left_elbow and \e Left_glenohumeral (\ref secPhysPosiInterJoint)
+    - set \e Left_elbow ry to -45° and \e Left_glenohumeral ry to -45°
+    - Run the positioning until it is stable
+-# You should get something similar to the following screenshot:
+\image html workflow_positioningSmoothing_screenshot01.png "Positionned child model"
+\image latex workflow_positioningSmoothing_screenshot01.png "Positionned child model" width=0.8\textwidth
+-# Update the model nodes coordinates (\ref secModulePhysPosiInterUpdate)
+-# Start the \b Smoothing module
+  -# In <em>Crease Detection</em> select the imported from history model as baseline and select \e Skin_of_left_free_upper_limb entity to be processed - Compute Quality (see \ref creasedetection)
+  -# In <em>Smooth Surface</em> select the \e Skin_of_left_free_upper_limb entity and check <em>Smooth only selected</em> - Smooth Surface (see \ref surfacesmooth)
+-# You should get something similar to the following screenshot:
+\image html workflow_positioningSmoothing_screenshot02.png "Smoothed skin of the arm"
+\image latex workflow_positioningSmoothing_screenshot02.png "Smoothed skin of the arm" width=0.8\textwidth
+
+*/

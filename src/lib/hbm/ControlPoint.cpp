@@ -235,6 +235,10 @@ std::vector<double> & InteractionControlPoint::getWeight() {
     return weightCont;
 }
 
+std::vector<Coord> const& InteractionControlPoint::getControlPt3dCont() const{
+    return point3dCont;
+}
+
 }
 }
 

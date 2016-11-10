@@ -49,16 +49,23 @@ ModuleLayout {
         }
     }
 
+    function loadSimulation() {
+        if (!context.hasModel) {
+            sofaScene.source = "";
+        }
+        else {
+            var sceneFile = "file:scenePreparePositioning.py"
+            scenePreparation=true;
+            if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+                sofaScene.reload()
+            else
+                sofaScene.source = sceneFile;
+            cameraInteractor.trigger();
+        }
+    }
+
     Component.onCompleted: {
-        if (!context.hasModel)
-            return;
-        var sceneFile = "file:scenePreparePositioning.py"
-        scenePreparation=true;
-        if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
-            sofaScene.reload()
-        else
-            sofaScene.source = sceneFile;
-        cameraInteractor.trigger();
+        loadSimulation();
         visible = true;
     }
     Component.onDestruction: {
@@ -71,6 +78,8 @@ ModuleLayout {
             if (!sofaScene.ready)
                 return;
             if (!context.hasModel)
+                return;
+            if ("" === sofaScene.source)
                 return;
             if (scenePreparation) {
                 scenePreparation = false;
@@ -87,6 +96,11 @@ ModuleLayout {
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
             }
         }
+    }
+
+    Connections {
+        target: context
+        onModelChanged: loadSimulation();
     }
 
     // [TL] TODO optimal solution, just send one event, but QML does not find the updatePosition() function !?
@@ -131,24 +145,20 @@ ModuleLayout {
                 }
                 MouseInteractorToolButton {
                     action: fixedBoneToolWindow.interactor
-                    defaultInteractor: cameraInteractor
                 }
                 MouseInteractorToolButton {
                     action: landmarkToolWindow.interactor
-                    defaultInteractor: cameraInteractor
                 }
 //                MouseInteractorToolButton {
 //                    action: frameToolWindow.interactor
 //                }
                 MouseInteractorToolButton {
                     action: spineToolWindow.interactor
-                    defaultInteractor: cameraInteractor
                 }
             }
-        }
-
-        UpdateModel {
-            Layout.fillWidth: true
+            Component.onCompleted: {
+                enabled = context.hasModel;
+            }
         }
 
         ModuleToolWindowButton {
@@ -200,6 +210,9 @@ ModuleLayout {
         }
         Item {
             Layout.fillHeight: true
+        }
+        UpdateModel {
+            Layout.fillWidth: true
         }
         Button {
             Layout.fillWidth: true

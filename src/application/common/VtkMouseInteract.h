@@ -30,6 +30,8 @@
 class vtkDataSetMapper;
 class vtkActor2D;
 
+#define VTKEVENT_SURF_POINT_PICKED 1 // code of a custom vtk event invoked after surface point has been picked
+
 namespace piper {
 
     class VtkDisplay;
@@ -92,10 +94,9 @@ namespace piper {
         
         /// <summary>
         /// Initializes picking of "free points", i.e. any point on the surface of a mesh. When user clicks the pick button (default LMB),
-        /// the coordinates of the pick will be written into the provided pickTarget.
+        /// the coordinates of the pick will be sent along with the (vtkCommand::UserEvent + VTKEVENT_SURF_POINT_PICKED) signal.
         /// </summary>
-        /// <param name="pickTarget">Pointer to a double[3] to which to write the picked point.</param>
-        void InitSurfacePointPick(double *pickTarget);
+        void InitSurfacePointPick();
 
         /// <summary>
         /// Sets the type of the picking.
@@ -213,7 +214,7 @@ namespace piper {
         bool useRBP = false; // set to true to activate RBP
         bool useBox = false; // set to true to activate box
 
-        double *freePointTarget = NULL; // for free point picking - a buffer to which the next picked point is written
+        double freePointTarget[3]; // for free point picking - a buffer to which the next picked point is written
 
 		struct point{
 			double cords[3];

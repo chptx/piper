@@ -63,6 +63,9 @@ class Model(SofaPython.sml.Model):
 
         if isSkinMultiEntities:
             for region, piperEntities in skinEntitiesByRegion.iteritems():
+                if (not len(piperEntities)):
+                    piper.app.logWarning("No skin entity defined for region {0}".format(region))
+                    continue
                 solid = SofaPython.sml.Model.Solid()
                 solid.id = piper.anatomyDB.getReferenceName(region)
                 solid.name = piper.anatomyDB.getReferenceName(region)

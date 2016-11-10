@@ -100,7 +100,7 @@ Item {
             var item = indexList[currentSearchIndex]
             scrollTo(item.index)
         }else{
-            console.log("IndexList access out of bounds : ", currentSearchIndex, " for list of size ", indexList.length)
+            //console.log("IndexList access out of bounds : ", currentSearchIndex, " for list of size ", indexList.length)
             return 0
         }
     }

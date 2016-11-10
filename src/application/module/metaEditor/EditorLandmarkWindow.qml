@@ -15,15 +15,14 @@ ModuleToolWindow
     minimumWidth : 260
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
-    //property string landmarkName : ""
-    //property string lmrkType : ""
+    property string lmrkType : ""
 
     property string create : ""
 
     onCreateChanged: {
         landmarkName.text = create
     }
-
+    property PickersOptionWindow pickingWindow
 
     MessageDialog {
         id: messageDialog

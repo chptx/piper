@@ -5,7 +5,7 @@ v0.7.0 - 11/2016
 ----------------
 - [phys-posi-inter] updated spine predictor, with pelvis orientation
 - [phys-posi-inter] spine target is reached progressively to improve simulation stability
-- [phys-posi-inter] let the user access more parameters (timestep)
+- [phys-posi-inter] let the user control more simulation parameters (timestep, number of vertices for bone collision)
 - [smoothing] allowed selecting multiple entities as targets for optimization by all smoothing techniques
 - [3D viewer] Element blanking to allow exploration of inside of the model
 - [3D viewer] Display settings: setting camera focal point, resetting camera, switching projection type
@@ -15,7 +15,7 @@ v0.7.0 - 11/2016
 
 v0.6 - 10/2016 - alpha version
 ------------------------------
-- [phys-posi-inter] mouse interaction with the model
+- [phys-posi-inter] new limited mouse interaction with the model
 - [phys-posi-inter] new spine predictor
 - [phys-posi-inter] new spine controller
 - [phys-posi-inter] new anatomical landmark controllers

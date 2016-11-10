@@ -3,7 +3,6 @@
 
 using namespace std;
 using namespace piper::hbm;
-using namespace Eigen;
 namespace piper {
 	namespace contours {
 
@@ -137,35 +136,6 @@ namespace piper {
 			double angle = angleTargetLandmark(planepoints);
 			return angle;
 		}
-
-
-        /// Determine rotation quaternion from coordinate system 1 (vectors
-        /// x1, y1, z1) to coordinate system 2 (vectors x2, y2, z2)
-        /// This code is derived from https://goo.gl/Ezm6Kh
-        /// And is based on paper https://goo.gl/cjVWem
-        Quaterniond ComputeTarget::QuaternionRot(Vector3d x1, Vector3d y1, Vector3d z1,
-                                  Vector3d x2, Vector3d y2, Vector3d z2) {
-
-            Matrix3d M = x1*x2.transpose() + y1*y2.transpose() + z1*z2.transpose();
-
-            Matrix4d N;
-            N << M(0,0)+M(1,1)+M(2,2)   ,M(1,2)-M(2,1)          , M(2,0)-M(0,2)         , M(0,1)-M(1,0),
-                 M(1,2)-M(2,1)          ,M(0,0)-M(1,1)-M(2,2)   , M(0,1)+M(1,0)         , M(2,0)+M(0,2),
-                 M(2,0)-M(0,2)          ,M(0,1)+M(1,0)          ,-M(0,0)+M(1,1)-M(2,2)  , M(1,2)+M(2,1),
-                 M(0,1)-M(1,0)          ,M(2,0)+M(0,2)          , M(1,2)+M(2,1)         ,-M(0,0)-M(1,1)+M(2,2);
-
-            EigenSolver<Matrix4d> N_es(N);
-            Vector4d::Index maxIndex;
-            N_es.eigenvalues().real().maxCoeff(&maxIndex);
-
-            Vector4d ev_max = N_es.eigenvectors().col(maxIndex).real();
-
-            Quaterniond quat(ev_max(0), ev_max(1), ev_max(2), ev_max(3));
-            quat.normalize();
-
-            return quat;
-        }
-
 
 
 	}
