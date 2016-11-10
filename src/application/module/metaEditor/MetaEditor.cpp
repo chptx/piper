@@ -20,6 +20,7 @@
 #include <set>
 #include <tinyxml/tinyxml2.h>
 #include "version.h"
+#include "lib/hbm/Group.h"
 #include "lib/hbm/Helper.h"
 
 #include <vtkProperty.h>
@@ -32,6 +33,42 @@
 #include "vtkCellData.h"
 #include "vtkPointData.h"
 #include <boost/container/list.hpp>
+
+#include <utility>
+
+#include <tinyxml/tinyxml2.h>
+
+#include "common/message.h"
+#include "common/logging.h"
+
+#include "anatomyDB/query.h"
+
+#include <fstream>
+
+// for visualization
+#include <vtkLookupTable.h>
+#include <vtkCellData.h>
+#include <vtkPointData.h>
+#include <vtkPolyData.h>
+#include "lib/hbm/VtkSelectionTools.h"
+#include <vtkFloatArray.h>
+#include <vtkCellArray.h>
+#include <vtkColorTransferFunction.h>
+#include <vtkBitArray.h>
+#include <vtkDoubleArray.h>
+#include <iostream>
+
+#include <QDebug>
+#include <QString>
+#include <QTextStream>
+#include <QFileInfo>
+#include <QProcess>
+#include <QCoreApplication>
+#include <QtQuick>
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
+
+#include <boost/container/map.hpp>
 
 using namespace piper::hbm;
 using namespace piper::metaeditor;
@@ -88,99 +125,63 @@ namespace piper {
 		/// Add newly created Entity to FEM
 		/// </summary>
 		void MetaEditor::addEntity(QString name){
-			if (!Context::instance().project().model().empty()) {
+			if (!Context::instance().project().model().empty()) {				
 				FEModel& m_fem = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
-
 				FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
-				vtkSmartPointer<vtkUnstructuredGrid> m_mesh = m_fvtk->getVTKMesh();
-				Entity newEntity(name.toStdString());
 
-				vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
-				vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-				entityMesh->Allocate();
-				vtkSmartPointer<vtkIntArray> origCellIds = vtkSmartPointer<vtkIntArray>::New();
-				origCellIds->SetName(ORIGINAL_CELL_IDS);
-				origCellIds->Initialize();
-				vtkIdType list[8];
+				GroupElements1DPtr new_ge1D = m_fem.get_GroupElements1DPtr();
+				GroupElements2DPtr new_ge2D = m_fem.get_GroupElements2DPtr();
+				GroupElements3DPtr new_ge3D = m_fem.get_GroupElements3DPtr();
+				VId vid1D, vid2D, vid3D;				
+				SId sId1D, sId2D, sId3D;
 
-				auto actors = Context::instance().display().GetDisplayActors();
-				for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
-				{
-					if (it->second->HasSelectedCells())
-					{
-						auto sel_primitives = st->ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false); // get the selection array for cells of the original dataset of the actor
-						for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++) // for each cell
-						{
-							if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED) // if that cell is selected, add it to the element
-							{
-								vtkCell *cell = it->second->GetOriginalDataSet()->GetCell(i);
-								int type = cell->GetCellType();
+				// Check for selected entities
+				std::vector <std::string> selectedActorNames = Context::instance().display().GetSelectedActorNames();
+				for (auto it = selectedActorNames.begin(); it != selectedActorNames.end(); ++it){			
+					VId ge1D = m_meta.entity(*it).get_groupElement1D();
+					VId ge2D = m_meta.entity(*it).get_groupElement2D();
+					VId ge3D = m_meta.entity(*it).get_groupElement3D();
 
-								if (type == VTK_LINE) {//1D
-									newEntity.get_groupElement1D().push_back(i);
-
-									Element1D const& elem = m_fem.getElement1D(i);
-									ElemDef const& elemDef = elem.get();
-									for (auto n = 0; n < elemDef.size(); ++n)
-										list[n] = elemDef[n];
-
-									entityMesh->InsertNextCell(VTK_LINE, 2, list);
-									origCellIds->InsertNextValue(i);
-								}
-								else if ((type == VTK_TRIANGLE) || (type == VTK_QUAD)) {//2D
-									newEntity.get_groupElement2D().push_back(i);
-
-									Element2D const& elem = m_fem.getElement2D(i);
-									ElemDef const& elemDef = elem.get();
-									for (auto n = 0; n < elemDef.size(); ++n)
-										list[n] = elemDef[n];
-
-									if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
-										entityMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
-									else
-										entityMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
-									origCellIds->InsertNextValue(i);
-								}
-								else { //3D
-									newEntity.get_groupElement3D().push_back(i);
-
-									Element3D const& elem = *(m_fem.get<Element3D>(i));
-									ElemDef const& elemDef = elem.get();
-									for (auto n = 0; n < elemDef.size(); ++n)
-										list[n] = elemDef[n];
-
-									if (elem.getType() == ELT_HEXA)
-										entityMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
-									else if (elem.getType() == ELT_PENTA)
-										entityMesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
-									else if (elem.getType() == ELT_TETRA)
-										entityMesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
-									else if (elem.getType() == ELT_PYRA)
-										entityMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
-									else continue;
-									origCellIds->InsertNextValue(i);
-								}
-							}
-						}
-					}
+					for (auto it = ge1D.begin(); it != ge1D.end(); ++it)
+						sId1D.insert(m_fem.getGroupElements1D(*it).get().begin(), m_fem.getGroupElements1D(*it).get().end());
+					for (auto it = ge2D.begin(); it != ge2D.end(); ++it)
+						sId2D.insert(m_fem.getGroupElements2D(*it).get().begin(), m_fem.getGroupElements2D(*it).get().end());
+					for (auto it = ge3D.begin(); it != ge3D.end(); ++it)
+						sId3D.insert(m_fem.getGroupElements3D(*it).get().begin(), m_fem.getGroupElements3D(*it).get().end());
 				}
-				m_meta.addEntity(newEntity);
-				new_entities.push_back(name.toStdString());
 
-				entityMesh->GetCellData()->AddArray(origCellIds);
-				entityMesh->SetPoints(m_mesh->GetPoints());
-				for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
-					entityMesh->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
+				for (auto it = sId1D.begin(); it != sId1D.end(); ++it)
+					vid1D.push_back(*it);
+				for (auto it = sId2D.begin(); it != sId2D.end(); ++it)
+					vid2D.push_back(*it);
+				for (auto it = sId3D.begin(); it != sId3D.end(); ++it)
+					vid3D.push_back(*it);
 
+				new_ge2D->set(vid2D);
+				new_ge2D->set(vid2D);
+				new_ge2D->set(vid2D);
+
+				m_fem.set(new_ge1D);
+				m_fem.set(new_ge2D);
+				m_fem.set(new_ge3D);
+
+				//Create new Entity
+				Entity newEntity(name.toStdString());
+				newEntity.get_groupElement1D().push_back(new_ge1D->getId());
+				newEntity.get_groupElement2D().push_back(new_ge2D->getId());
+				newEntity.get_groupElement3D().push_back(new_ge3D->getId());
+				m_meta.addEntity(newEntity);	
+
+				vtkSmartPointer<vtkUnstructuredGrid> entityMesh = m_fvtk->addEntityMesh(newEntity, m_fem, false);				
 				Context::instance().display().AddVtkPointSet(entityMesh, name.toStdString(), true, DISPLAY_MODE::ENTITIES, true, true);
 				Context::instance().display().SetObjectColor(name.toStdString(), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
-
 				if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::ENTITIES))
 				{
 					Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::ENTITIES);
 				}
 				Context::instance().display().Refresh(false);
+				Context::instance().display().RemoveNonpersistentActors();
 			}
 		}
 
