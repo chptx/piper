@@ -67,6 +67,8 @@ namespace piper {
 				void ui_loadContourCLXml(const QUrl& modelFile);
 				QVariantMap ui_getContourCLTree();
 
+				void ui_loadAnthropometicTargetFile(const QUrl& modelFile);
+
 				QList<QString> ui_getCtrlPtLandmarks(QString);
 				void ui_addCtrlPtLandmark(QString, QString, QString);
 				void ui_editCtrlPtLandmark(QString, QString, QString);

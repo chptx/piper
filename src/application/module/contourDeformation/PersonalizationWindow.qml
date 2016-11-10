@@ -75,6 +75,26 @@ ModuleToolWindow
 
                             }
                         }
+
+
+                        Button{
+                            text:"Load body dimensions"
+                            onClicked:{
+                                openAnthropometricBodySectionTargetFileDialog.open()
+                            }
+                        }
+                        FileDialog {
+                            id: openAnthropometricBodySectionTargetFileDialog
+                            title: qsTr("Open Contour File...")
+                            nameFilters: ["Contour files (*.txt *.ptt *.xml)"]
+                            onAccepted: {
+                                myContourDeformation.ui_loadAnthropometicTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl)
+                                messageDialog.text = "Target file Loaded."
+                                messageDialog.visible= true
+
+                            }
+                        }
+
                     }
                 }
 

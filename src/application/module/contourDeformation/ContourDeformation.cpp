@@ -2828,6 +2828,28 @@ namespace piper {
 
 			  
 		}
+
+		void ContourDeformation::ui_loadAnthropometicTargetFile(const QUrl& modelFile){
+			std::cout << " ui_loadAnthropometicTargetFile() called !\n";
+			std::string type,name,value;
+			std::string file = modelFile.toLocalFile().toStdString();
+			tinyxml2::XMLDocument xmlDoc;
+			tinyxml2::XMLError eResult = xmlDoc.LoadFile(file.c_str());
+			if (eResult == tinyxml2::XML_SUCCESS){
+				tinyxml2::XMLNode * pRoot = xmlDoc.FirstChild();
+				tinyxml2::XMLElement * pElement = pRoot->FirstChildElement("targetList");
+				while (pElement != NULL){
+					pElement = pRoot->FirstChildElement("target");
+					type = pElement->Attribute("type");
+					name = pElement->Attribute("name");
+					value = pElement->Attribute("value");
+					if (type == "AnthropometricBodySection")
+						std::cout << "Target : " << name << "\t Value : " << value << std::endl;
+					pElement = pElement->NextSiblingElement("target");
+				}
+			}
+		}
+
 ///Parse and Display vtk based skeleton
         bool ContourDeformation::DisplaySkeleton()
         {
