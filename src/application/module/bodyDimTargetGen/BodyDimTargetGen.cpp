@@ -241,7 +241,7 @@ namespace piper {
             return _equationsName;
         }
 
-        int BodyDimTargetGen::equationNBVariables(QString subject, QString equation){
+        size_t BodyDimTargetGen::equationNBVariables(QString subject, QString equation){
             if (_reader.isDbLoaded()) {
                 if (_bodyDb->m_subjects.find(subject.toStdString()) != _bodyDb->m_subjects.end()){
                     if (_bodyDb->m_subjects.at(subject.toStdString()).m_equations.find(equation.toStdString()) != _bodyDb->m_subjects.at(subject.toStdString()).m_equations.end()){

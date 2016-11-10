@@ -24,7 +24,7 @@ public:
     Q_INVOKABLE QStringList variablesName();
     Q_INVOKABLE QVariant subjectHasVariable(QString subject, QString variable);
     Q_INVOKABLE QStringList equationsName(QString subject);
-    Q_INVOKABLE int equationNBVariables(QString subject, QString equation);
+    Q_INVOKABLE size_t equationNBVariables(QString subject, QString equation);
     Q_INVOKABLE QVariant equationHasVariable(QString subject, QString equation, QString variable);
     Q_INVOKABLE QList<double > variableRange(QString subject, QString equation, QString variable);
     Q_INVOKABLE QString variableUnit(QString subject, QString equation, QString variable);
