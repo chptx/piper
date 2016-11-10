@@ -12365,7 +12365,7 @@ namespace piper {
 
 
 					lselector[i] = repo.perform_rotation(lselector[i], angle*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_b, lpatella);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallelization
+					lselector[i] = repo.perform_rotation(lselector[i], (2 * angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallelization
 				}
 				else
 				{
@@ -12420,12 +12420,12 @@ namespace piper {
 
 
 
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
+					rselector[i] = repo.perform_rotation(rselector[i], (0)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
 					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), flexion_axis_hip_a, rpatella);//parallelization
 				}
 				else
 				{
-					rselector[i] = repo.perform_rotation(rselector[i], angle / 3, flexion_axis_hip_a, rpatella);
+					rselector[i] = repo.perform_rotation(rselector[i], 0, flexion_axis_hip_a, rpatella);
 				}
 
 			}// replaced 185 by max_y 
@@ -12456,7 +12456,7 @@ namespace piper {
 				a = hipn.at(i);
 
 				if (hipn.at(i)->getCoordY()>0){
-					a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, rpatella);//rigid
+					a = repo.perform_rotation(a, 0, flexion_axis_hip_a, rpatella);//rigid
 
 
 					a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, rpatella);//parallelization
@@ -12464,7 +12464,7 @@ namespace piper {
 				}
 				else{
 					a = repo.perform_rotation(a, (angle)*final, flexion_axis_hip_b, lpatella);//rigid
-					a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallilization
+					a = repo.perform_rotation(a, 2 * (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallilization
 				}
 
 
