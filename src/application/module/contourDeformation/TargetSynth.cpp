@@ -588,7 +588,7 @@ namespace piper {
 
 
      /// Case when, one landmark is present, we assume it is flexion only
-     vector < double > TargetSynth::FindAxesRotationAngle(vector <string> axes1, vector <string> axes2,
+ /*    vector < double > TargetSynth::FindAxesRotationAngle(vector <string> axes1, vector <string> axes2,
                                                vector <string> axes3,vector <string> l_mark)
      {
          Matrix3d frame_i = GetFrame(l_mark,false);
@@ -602,7 +602,9 @@ namespace piper {
           double pitch_flexion= euler[1];
           double roll_twist = euler[2];
 
+		 return euler;
      }
+	 */
 
 
      double TargetSynth::FindPrimaryRotationAngle(vector <string> axes_landmark, string l_mark)
