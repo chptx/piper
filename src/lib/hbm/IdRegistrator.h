@@ -16,6 +16,7 @@
 #include <iostream>
 #include <string>
 #include <unordered_map>
+#include <map>
 #include <boost/functional/hash.hpp>
 #include <boost/unordered_map.hpp>
 #include <memory>
