@@ -99,6 +99,10 @@ Item
                                     {
                                         sampleDirText.text = sampleDirPath
                                     }
+                                    onTextChanged:
+                                    {
+                                        updateEnabledCreateTargetsButton() 
+                                    }
                                 }
                                 Button 
                                 {
@@ -131,6 +135,10 @@ Item
                                     Component.onCompleted: 
                                     {
                                         text = regressionDirPath.toString()
+                                    }
+                                    onTextChanged:
+                                    {
+                                        updateEnabledCreateTargetsButton() 
                                     }
                                 }
                                 Button 
@@ -189,6 +197,7 @@ Item
                                 anchors.leftMargin: 25
                                 onClicked:
                                 {
+                                    updateEnabledCreateTargetsButton() 
                                     generateNewRegFileRow.visible= true
                                     selectExistingRegFileRow.visible= false
                                     regressionInformationRow.visible= true
@@ -227,6 +236,7 @@ Item
                                 anchors.leftMargin: 25
                                 onClicked:
                                 {
+                                    updateEnabledCreateTargetsButton() 
                                     nbBinsCombo.currentIndex= 0
                                     anthroDataCombo.currentIndex= 0
                                     regressionInformationRow.visible= false
@@ -262,6 +272,10 @@ Item
                                 Layout.column: 1
                                 //Layout.fillWidth: true
                                 placeholderText: qsTr("Set regression mat filename")
+                                onTextChanged:
+                                {
+                                    updateEnabledCreateTargetsButton() 
+                                }
                             }
                         }
                         RowLayout
@@ -282,6 +296,10 @@ Item
                                 //Layout.fillWidth: true
                                 placeholderText: qsTr("Select existing regression file")
                                 readOnly: true
+                                onTextChanged:
+                                {
+                                    updateEnabledCreateTargetsButton() 
+                                }
                             }
                             Button 
                             {
@@ -329,6 +347,7 @@ Item
                                     model: [" ", "ANSUR"]
                                     onCurrentIndexChanged:
                                     {
+                                        updateEnabledCreateTargetsButton() 
                                         if(currentIndex === 0)
                                         {
                                             predictorBox.visible= false;
@@ -368,7 +387,10 @@ Item
                                         id: predictorList
                                         selectMode: SelectionMode.MultiSelection
                                         treeView.alternatingRowColors: false
-                                        
+                                        treeView.onClicked:
+                                        {                                        
+                                            updateEnabledCreateTargetsButton() 
+                                        }
                                     }
                                 }
                             }
@@ -393,7 +415,8 @@ Item
                             anchors.left: nbBinsLabel.right
                             anchors.leftMargin: 10
                             onCurrentIndexChanged:
-                            {
+                            {   
+                                updateEnabledCreateTargetsButton() 
                                 if(openExistingRegFile.checked== true)
                                     currentIndex = 0
                             }
@@ -448,6 +471,10 @@ Item
                                             if(nbBinsCombo.currentText === "3")
                                                 text= "33.3333"
                                         }
+                                        onTextChanged:
+                                        {
+                                             updateEnabledCreateTargetsButton() 
+                                        }
                                     }
                                     Label
                                     {
@@ -468,6 +495,10 @@ Item
                                         anchors.leftMargin: 5
                                         model: [ " ", "Male", "Female" ]
                                         width: 75
+                                        onCurrentIndexChanged:
+                                        {
+                                            updateEnabledCreateTargetsButton() 
+                                        }
                                     }
                                     Label 
                                     {
@@ -487,6 +518,10 @@ Item
                                         anchors.leftMargin: 5
                                         model: [ " ", "Hispanic", "Black", "White" , "Asian" ]
                                         width: 75
+                                        onCurrentIndexChanged:
+                                        {
+                                            updateEnabledCreateTargetsButton() 
+                                        }
                                     }
 
                                     Label 
@@ -508,6 +543,10 @@ Item
                                         anchors.leftMargin: 5
                                         model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
                                         width: 75
+                                        onCurrentIndexChanged:
+                                        {
+                                            updateEnabledCreateTargetsButton() 
+                                        }
                                     }
 
                                     /* Not implemented in the scripts yet
@@ -570,24 +609,11 @@ Item
                         id: regGenButton
                         Layout.column: 0
                         tooltip: qsTr("Generate")
-
+                        enabled: false
                         text: "Generate Regression"
                         onClicked: 
                         {
-                            if(generateNewRegFileTextfield.text == "")
-                                context.logWarning("Please set a name for the regression file.")
-                            else if(regressDirText.text == "")
-                                context.logWarning("Please select a regression folder.")
-                            else if(anthroDataCombo.currentIndex ==0)
-                                context.logWarning("Please select an anthropometric dataset.")
-                            else if(generateNewRegFile.checked === true && predictorList.getSelectedItems().length == 0)
-                                context.logWarning("You must select some predictors in order to generate regression file")
-                            else if(nbBinsCombo.currentIndex == 0)
-                                context.logWarning("Please define a population in order to generate a new regression file")
-                            else if(checkIfPopulationDefined() == false)
-                                context.logWarning("Please define criterias for a population in order to generate a new regression file")
-                            else
-                                sendInputDataToCpp()   
+                            sendInputDataToCpp()   
                         }
                     }
                     Label
@@ -646,6 +672,7 @@ Item
                                     model: [ "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
                                     onCurrentIndexChanged:
                                     {
+                                        updateEnabledCreateTargetsButton() 
                                         if( currentIndex == 0)
                                         {
                                             meanOnlyFileSelectRow.visible = true
@@ -685,6 +712,10 @@ Item
                                     Layout.column: 1
                                     Layout.fillWidth: true
                                     placeholderText: qsTr("Set meanOnly file name")
+                                    onTextChanged:
+                                    {
+                                        updateEnabledCreateTargetsButton() 
+                                    }
                                 }
                             }
                             RowLayout
@@ -705,6 +736,10 @@ Item
                                     Layout.column: 1
                                     placeholderText: qsTr("Set sampledOutput file name")
                                     Layout.fillWidth: true
+                                    onTextChanged:
+                                    {
+                                        updateEnabledCreateTargetsButton() 
+                                    }
                                 }
                             }
                             RowLayout
@@ -734,6 +769,7 @@ Item
                                     validator: IntValidator { bottom:0; top: 1000}  
                                     onTextChanged: 
                                     {
+                                        updateEnabledCreateTargetsButton() 
                                         if(nbSamplesFixedValueText.text =="")
                                             nbSamplesFixedValueSlider.value = 0
                                         else
@@ -759,6 +795,7 @@ Item
                                     model: [ "Fixed Predictor", "Sampled Predictor" ]
                                     onCurrentIndexChanged:
                                     {
+                                        updateEnabledCreateTargetsButton() 
                                         showHideItemsFixedOrSampledPred(currentIndex)
                                     }
                                 }
@@ -788,6 +825,10 @@ Item
                                             Layout.fillWidth: true
                                             currentIndex: -10
                                             model: [ "Normal" ]
+                                            onCurrentIndexChanged:
+                                            {
+                                                updateEnabledCreateTargetsButton() 
+                                            }
                                         }
                                     }
                                     RowLayout 
@@ -817,7 +858,8 @@ Item
                                             Layout.column: 2
                                             validator: IntValidator { bottom:0; top: 1000}  
                                             onTextChanged: 
-                                            {
+                                            {   
+                                                updateEnabledCreateTargetsButton() 
                                                 if(nbSamplesSampledValueText.text =="")
                                                     nbSamplesSampledValueSlider.value = 0
                                                 else
@@ -844,6 +886,10 @@ Item
                                     placeholderText: qsTr("Sample input value")
                                     readOnly: false
                                     visible: false
+                                    onTextChanged: 
+                                    {   
+                                        updateEnabledCreateTargetsButton() 
+                                    }
                                 }
                             }
                             RowLayout
@@ -866,6 +912,10 @@ Item
                                         Layout.fillWidth: true
                                         currentIndex: -10
                                         model: [ "Normal" ]
+                                        onCurrentIndexChanged:
+                                        {
+                                            updateEnabledCreateTargetsButton() 
+                                        }
                                     }
                                 }
                             }
@@ -875,41 +925,12 @@ Item
                     {
                         id: generateData
                         tooltip: qsTr("Generate")
-                        height: 20
-                        width: 20
                         iconSource: "qrc:///icon/arrow-right.png"
+                        enabled: false
                         onClicked:
                         {
                             selectedPredictorItemsArray = predictorList.getSelectedItems()
-
-                            if(openExistingRegFile.checked == false && generateNewRegFile.checked === false)
-                                context.logWarning("Please either select a regression file or generate a new one")
-                            if(selectExistingRegFileTextfield.currentText === "" && generateNewRegFileTextfield.currentText === "")
-                                context.logWarning("Please either define a regression file name or select an existing one")
-                            else if(sampleTypeCombo.currentText == "")
-                                context.logWarning("Please select a sample type.")
-                            else if(sampleInputTypeCombo.currentText == "")
-                                context.logWarning("Please select a sample input type.")
-                            else if(generateNewRegFile.checked === true && predictorList.getSelectedItems().length == 0)
-                                context.logWarning("You must select some predictors in order to generate regression file")
-                            else if(generateNewRegFile.checked === true  && nbBinsCombo.currentIndex == 0)
-                                context.logWarning("Please define a population in order to generate a new regression file")
-                            else if(generateNewRegFile.checked === true  && checkIfPopulationDefined()== false)
-                                context.logWarning("Please define criterias for a population in order to generate a new regression file")
-                            else if(checkIfPredictorsDefined()== false && sampleInputTypeCombo.currentIndex === 0)
-                                context.logWarning("Please define some values for the selected predictors")
-                            else if(openExistingRegFile.checked === true && selectExistingRegFileTextfield.text === "")
-                                context.logWarning("Please select an exisiting regression file to continue, or generate a new one")
-                            else if(openExistingRegFile.checked === true && selectExistingRegFileTextfield.text === "")
-                                context.logWarning("Please select an exisiting regression file to continue, or generate a new one")
-                            else if(sampleTypeCombo.currentIndex === 0 && meanOnlyFileText.text ==="")
-                                context.logWarning("Please set a name for the mean only sample you are trying to generate")
-                            else if(sampleTypeCombo.currentIndex === 1 && sampledOutputFileText.text ==="")
-                                context.logWarning("Please set a name for the sampled output sample you are trying to generate")
-                            else if(sampleTypeCombo.currentIndex === 2 && (meanOnlyFileText.text ==="" ||  sampledOutputFileText.text ===""))
-                                context.logWarning("Please set a name for the mean only and/or sampled output sample you are trying to generate")
-                            else
-                                sendInputDataToCpp() 
+                            sendInputDataToCpp() 
                         }
                     }
                 }
@@ -967,6 +988,10 @@ Item
                                                 anchors.leftMargin: 20
                                                 anchors.right: rectRepeatFixed.right
                                                 anchors.rightMargin: 5
+                                                onTextChanged:
+                                                {
+                                                    updateEnabledCreateTargetsButton() 
+                                                }
                                             }
                                         }
                                     }
@@ -1040,7 +1065,8 @@ Item
             {
                 userInputArray[nbLines++] = "RegressionInformation,Predictor,"+selectedPredictorItemsList[i]+",,,,,,,,,"
             }
-        }else if(generateNewRegFile.checked == true && sampleInputTypeCombo.currentIndex === 0)
+        }
+        else if(generateNewRegFile.checked == true && sampleInputTypeCombo.currentIndex === 0)
         {
                 for(var i=0; i<fixedRepeat.count; ++i)
                 {
@@ -1238,7 +1264,7 @@ Item
     {
         for(var i=0; i<fixedRepeat.count; ++i)
         {
-            if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text == "")
+            if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text === "")
             {
                 return false
             }
@@ -1246,4 +1272,40 @@ Item
         return true
     } 
 
+    
+  function updateEnabledCreateRegressionButton() 
+  {    
+      if(generateNewRegFileTextfield.text !== ""
+          && regressDirText.text !== ""
+          && anthroDataCombo.currentIndex !==0
+          && nbBinsCombo.currentIndex !== 0
+          && myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.getSelectedItems()).length !== 0
+          && checkIfPopulationDefined() !== false)
+          {
+               regGenButton.enabled=true
+               return true
+          }
+          else
+          {
+              regGenButton.enabled=false
+              return false
+          }
+    }
+
+    function updateEnabledCreateTargetsButton() 
+    {    
+          if( ((updateEnabledCreateRegressionButton() && generateNewRegFile.checked) || (generateNewRegFile.checked===false && selectExistingRegFileTextfield.currentText !== ""))
+              && ((sampleTypeCombo.currentIndex === 0) && (meanOnlyFileText.text !== "") || ((sampleTypeCombo.currentIndex === 1) && (sampledOutputFileText.text !=="")) || ((sampleTypeCombo.currentIndex === 2) && (meanOnlyFileText.text !=="") && (sampledOutputFileText.text !=="")))
+              && (sampleOutputCombo.currentIndex === 0)
+              && ((sampleInputTypeCombo.currentIndex === 0 && checkIfPredictorsDefined()=== true) || (sampleInputTypeCombo.currentIndex === 1 && sampleInputCombo.currentText !== "")))
+           {
+               generateData.enabled=true
+               return true
+          }
+          else
+          {
+              generateData.enabled=false
+              return false
+          }                                
+    }
 }
