@@ -6,18 +6,30 @@
 * @author Sukhraj Singh @date 2016
 */
 
+//std includes
 #include <vector>
+
+
+//vtk includes
+#include <vtkSmartPointer.h>
+#include <vtkPlane.h>
+#include <vtkLine.h>
+#include <vtkPoints.h>
+
+//eigen includes
+#include <Eigen/Dense>
+#include <Eigen/Geometry>
+
+
+//hbm includes
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
 #include "hbm/EntityJoint.h"
 #include "common/Context.h"
-
-
-#include <vtkLine.h>
-#include <vtkPoints.h>
-
 #include "common/message.h"
 #include "common/logging.h"
+
+
 
 using namespace piper::hbm;
 //using namespace piper::contours;
@@ -65,6 +77,11 @@ namespace piper {
            void traverseCL(ContourCLbr* root);
 
            std::vector<std::string> GetTransformedLandmarksofBR(std::vector<std::string> landmark_list);
+
+           double FindPrimaryRotationAngle(std::vector<std::string> axes, std::string l_mark);
+
+           Eigen::Quaterniond QuaternionRot(Eigen::Vector3d x1, Eigen::Vector3d y1, Eigen::Vector3d z1,
+                                      Eigen::Vector3d x2, Eigen::Vector3d y2, Eigen::Vector3d z2);
 
         private:
             std::map<std::string,std::vector<std::string>> m_bone_targets;

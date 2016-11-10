@@ -121,6 +121,10 @@ namespace piper {
      }
 
 
+
+
+
+
      Matrix3d TargetSynth::GetFrame(vector<Id> NodeIds)
      {
          FEModel& m_fem = Context::instance().project().model().fem();
@@ -437,6 +441,103 @@ namespace piper {
          }
 
          return transformed_BR_landmarks;
+     }
+
+
+
+     /// Case when, one landmark is present, we assume it is flexion only
+     double TargetSynth::FindPrimaryRotationAngle(vector <string> axes_landmark, string l_mark)
+     {
+          FEModel& m_fem = Context::instance().project().model().fem();
+          Metadata& m_meta = Context::instance().project().model().metadata();
+
+
+          //Get axes coords
+          Coord  axes[2];
+          axes[0] = m_meta.landmark(axes_landmark[0]).position(m_fem);
+          axes[1] = m_meta.landmark(axes_landmark[0]).position(m_fem);
+
+          Coord origin = (axes[0] + axes[1] )/2;
+          Coord normal = axes[1] - axes[0];
+          normal.normalize();
+
+          //Get initial coord of landmark
+          Coord  i_coord = m_meta.landmark(l_mark).position(m_fem);
+
+          //Get target coords of landmark
+          Coord t_coord;
+          TargetList const& targetList = Context::instance().project().target();
+          for (hbm::LandmarkTarget const& target : targetList.landmark)
+          {
+              if(target.landmark == l_mark )
+              {
+                  //Get target coords
+                  map<unsigned int, double> t_coord_map = target.value();
+
+                  for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
+                      t_coord << it->second;
+              }
+          }
+
+
+          vtkSmartPointer<vtkPlane> plane =
+                vtkSmartPointer<vtkPlane>::New();
+            plane->SetOrigin(origin[0], origin[1], origin[2]);
+            plane->SetNormal(normal[0], normal[1], normal[2]);
+
+            double initial[3] = {i_coord[0], i_coord[1], i_coord[2]};
+            double final[3] = {t_coord[0],t_coord[1],t_coord[2]};
+
+            double d_origin[3] = {origin[0], origin[1], origin[2]};
+            double d_normal[3] = {normal[0], normal[1], normal[2]};
+            double projected_i[3];
+            double projected_f[3];
+
+            plane->ProjectPoint(initial, d_origin, d_normal, projected_i);
+            plane->ProjectPoint(final, d_origin, d_normal, projected_f);
+
+            Coord proj_i,proj_f;
+            proj_i << projected_i[0],projected_i[1],projected_i[2] ;
+            proj_f << projected_i[0],projected_i[1],projected_i[2]  ;
+
+
+            Coord vec_i = proj_i - origin;
+            Coord vec_f = proj_f - origin;
+
+            double angle = acos(vec_i.dot(vec_f));
+
+            return angle;
+
+     }
+
+
+
+     /// Case when, three or more than three landmarks present
+     /// Determine rotation quaternion from coordinate system 1 (vectors
+     /// x1, y1, z1) to coordinate system 2 (vectors x2, y2, z2)
+     /// This code is derived from https://goo.gl/Ezm6Kh
+     /// And is based on paper https://goo.gl/cjVWem
+     Quaterniond TargetSynth::QuaternionRot(Vector3d x1, Vector3d y1, Vector3d z1,
+                               Vector3d x2, Vector3d y2, Vector3d z2) {
+
+         Matrix3d M = x1*x2.transpose() + y1*y2.transpose() + z1*z2.transpose();
+
+         Matrix4d N;
+         N << M(0,0)+M(1,1)+M(2,2)   ,M(1,2)-M(2,1)          , M(2,0)-M(0,2)         , M(0,1)-M(1,0),
+              M(1,2)-M(2,1)          ,M(0,0)-M(1,1)-M(2,2)   , M(0,1)+M(1,0)         , M(2,0)+M(0,2),
+              M(2,0)-M(0,2)          ,M(0,1)+M(1,0)          ,-M(0,0)+M(1,1)-M(2,2)  , M(1,2)+M(2,1),
+              M(0,1)-M(1,0)          ,M(2,0)+M(0,2)          , M(1,2)+M(2,1)         ,-M(0,0)-M(1,1)+M(2,2);
+
+         EigenSolver<Matrix4d> N_es(N);
+         Vector4d::Index maxIndex;
+         N_es.eigenvalues().real().maxCoeff(&maxIndex);
+
+         Vector4d ev_max = N_es.eigenvectors().col(maxIndex).real();
+
+         Quaterniond quat(ev_max(0), ev_max(1), ev_max(2), ev_max(3));
+         quat.normalize();
+
+         return quat;
      }
 
 
