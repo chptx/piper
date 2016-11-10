@@ -1541,6 +1541,7 @@ namespace piper {
 							
 							flexion_angle = -flexion_angle;
 
+							reposAngle = flexion_angle;
 							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
 
@@ -1583,12 +1584,12 @@ namespace piper {
 							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
 
 //							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
+
 							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
 							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;;
 							pInfo() << "Absolute angle" << angle;
-							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
-
+							pInfo() << "target absolute angle: " << angle_limit;
 
 							if (angle_limit > 180){
 								flexion_angle = 180 - angle;
@@ -1598,7 +1599,7 @@ namespace piper {
 							}
 
 
-	
+							reposAngle = flexion_angle;
 
 							pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
 						}
