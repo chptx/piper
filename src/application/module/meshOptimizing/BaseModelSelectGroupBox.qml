@@ -92,6 +92,7 @@ GroupBox
             {
                 title: "Model History"
             }
+            onModelChanged: selection.select(0)
         }
         onAccepted : tableView.selection.forEach(function(rowIndex) { myMeshoptimizing.loadBaselineMeshFromHistory(tableView.model[rowIndex]) })
     }
