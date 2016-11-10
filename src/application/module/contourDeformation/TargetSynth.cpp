@@ -48,28 +48,46 @@ namespace piper {
 
 
 
-    double TargetSynth::GetAxesToPointDistance(double lineP0[3],double lineP1[3], NodePtr nodep)
+    double TargetSynth::GetAxesToPointDistance(Coord a1, Coord a2, Coord l)
     {
-        double p[3];
-        p[0] = nodep->getCoordX();
-        p[1] = nodep->getCoordY();
-        p[2] = nodep->getCoordZ();
+        double p[3],lineP0[3],lineP1[3];
+
+        lineP0[0] = a1[0];
+        lineP0[1] = a1[1];
+        lineP0[2] = a1[2];
+
+        lineP1[0]= a2[0];
+        lineP1[1]= a2[1];
+        lineP1[2]= a2[2];
+
+
+        p[0] = l[0];
+        p[1] = l[1];
+        p[2] = l[2];
 
         double dist = vtkLine::DistanceToLine(p, lineP0, lineP1);
         return dist;
 
     }
 
-    NodePtr TargetSynth::GetFarthestTargetFromAxes(double lineP0[3],double lineP1[3], std::vector<NodePtr> targets)
+    string TargetSynth::GetFarthestTargetFromAxes(vector <string> axis, vector <string> l_mark_targets)
     {
+        FEModel& m_fem = Context::instance().project().model().fem();
+        Metadata& m_meta = Context::instance().project().model().metadata();
+
+        Coord a1 = m_meta.landmark(axis[0]).position(m_fem);
+        Coord a2 = m_meta.landmark(axis[1]).position(m_fem);
+
+
         double old_dist,new_dist;
         old_dist = 0;
         new_dist = 0;
-        NodePtr fTarget;
+        string fTarget;
 
-        for(auto it = targets.begin(); it != targets.end(); it++)
+        for(auto it = l_mark_targets.begin(); it != l_mark_targets.end(); it++)
         {
-           new_dist = GetAxesToPointDistance(lineP0,lineP1,*it);
+           Coord l = m_meta.landmark(*it).position(m_fem);
+           new_dist = GetAxesToPointDistance(a1,a2,l);
            if(new_dist > old_dist)
            {
                fTarget = *it;
@@ -85,6 +103,7 @@ namespace piper {
      std::vector<NodePtr> TargetSynth::ComputeFrameTargets(vector<pair<double*,double*>> axes,vector<NodePtr> imp_targets)
      {
          vector<NodePtr> frameTargets;
+         /*
 
          for(auto it = axes.begin(); it != axes.end(); it++)
          {
@@ -93,6 +112,7 @@ namespace piper {
 
          }
 
+         */
 
         return frameTargets;
      }
@@ -384,49 +404,74 @@ namespace piper {
 
      void TargetSynth::Process(ContourCLbr* root)
      {
+         FEModel& m_fem = Context::instance().project().model().fem();
+         Metadata& m_meta = Context::instance().project().model().metadata();
+
+         //Get the landmarks
          std::vector < std::string > landmark_list = GetBRLandmarks(root->name);
+
+         //Filter them
          std::vector < std::string > tran_llist = GetTransformedLandmarksofBR(landmark_list);
+
+
          if(!tran_llist.empty())
          {
              pDebug() << " Get transformed targets for " << root->name;
 
              //LogVec(tran_llist);
 
+
+             //The axes of rotaopn is located at parent joint
+             ContourCLj* p_joint;
+             p_joint = m_meta.ctrl_line.findparentJoint(root->name);
+             if (p_joint == nullptr){
+                 std::cout << "\n No joint corresponds to this information" << std::endl;
+                 pInfo() << "no joint corresponds to this information";
+                 return;
+             }
+             else{
+                 std::cout << "\nParent Joint : " << p_joint->name << std::endl;
+                 pInfo() << p_joint->name;
+             }
+
              //Only one target for this BR
              if(tran_llist.size() == 1)
              {
+
                  //Compute flexion angle of rotation
-                 double angle = FindPrimaryRotationAngle(root->dof1, tran_llist);
-                 std::cout << angle << std::endl;
+                 if(!(p_joint->flexionaxeslandmarks.empty()))
+                 {
+                     double angle = FindPrimaryRotationAngle(p_joint->flexionaxeslandmarks, tran_llist[0]);
+                     std::cout << "angle: "<< angle << std::endl;
+                   // piper::contours::ComputeTarget comptargets;
+                   // double absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, landmarkvec, target, foundjoint->joint_splinet1);
+                 }
+
 
              }
              else if(tran_llist.size() == 2)
              {
                  //Compute  angle of rotation
-
+                 if(!(p_joint->flexionaxeslandmarks.empty()))
+                 {
+                     string t_landmark = GetFarthestTargetFromAxes(p_joint->flexionaxeslandmarks,tran_llist);
+                     double angle = FindPrimaryRotationAngle(p_joint->flexionaxeslandmarks, t_landmark);
+                     std::cout << "angle: " << angle << std::endl;
+                 }
 
 
              }
-             else if(tran_llist.size() == 3)
+             else if(tran_llist.size() >= 3)
              {
-               //Get frame and find angles
-
-                 FindAxesRotationAngle(root->dof1, root->dof2, root->dof3,tran_llist);
-
-
+                 if(!(p_joint->flexionaxeslandmarks.empty()))
+                 {
+                     string t_landmark = GetFarthestTargetFromAxes(p_joint->flexionaxeslandmarks,tran_llist);
+                     double angle = FindPrimaryRotationAngle(p_joint->flexionaxeslandmarks, t_landmark);
+                     std::cout << "angle: "<< angle << std::endl;
+                 }
 
 
              }
-             else if(tran_llist.size() > 3)
-             {
-                 //Apply heuristic, to get relevant frame
-
-                 //Get frame and find angles
-
-             }
-
-
-
 
 
          }
@@ -552,11 +597,15 @@ namespace piper {
          Quaterniond qq = QuaternionRot(frame_i.row(0), frame_i.row(1), frame_i.row(2),
                                         frame_f.row(0), frame_f.row(1), frame_f.row(2));
 
+         Vector3d euler = qq.toRotationMatrix().eulerAngles(2, 1, 0);
+          double yaw_abduction = euler[0];
+          double pitch_flexion= euler[1];
+          double roll_twist = euler[2];
 
      }
 
-     /// Case when, one landmark is present, we assume it is flexion only
-     double TargetSynth::FindPrimaryRotationAngle(vector <string> axes_landmark, vector <string> l_mark)
+
+     double TargetSynth::FindPrimaryRotationAngle(vector <string> axes_landmark, string l_mark)
      {
           FEModel& m_fem = Context::instance().project().model().fem();
           Metadata& m_meta = Context::instance().project().model().metadata();
@@ -565,21 +614,31 @@ namespace piper {
           //Get axes coords
           Coord  axes[2];
           axes[0] = m_meta.landmark(axes_landmark[0]).position(m_fem);
-          axes[1] = m_meta.landmark(axes_landmark[0]).position(m_fem);
+          axes[1] = m_meta.landmark(axes_landmark[1]).position(m_fem);
+
+          std::cout <<" axes[0] " <<  axes[0] << std::endl;
+          std::cout <<"axes[1] " << axes[1] << std::endl;
 
           Coord origin = (axes[0] + axes[1] )/2;
           Coord normal = axes[1] - axes[0];
           normal.normalize();
 
+          std::cout <<"origin " << origin << std::endl;
+          std::cout <<"normal " << normal << std::endl;
+
           //Get initial coord of landmark
-          Coord  i_coord = m_meta.landmark(l_mark[0]).position(m_fem);
+          Coord  i_coord = m_meta.landmark(l_mark).position(m_fem);
+
+          std::cout <<"i_coord " << i_coord << std::endl;
+
+
 
           //Get target coords of landmark
           Coord t_coord;
           TargetList const& targetList = Context::instance().project().target();
           for (hbm::LandmarkTarget const& target : targetList.landmark)
           {
-              if(target.landmark == l_mark[0] )
+              if(target.landmark == l_mark)
               {
                   //Get target coords
                   map<unsigned int, double> t_coord_map = target.value();
@@ -589,6 +648,8 @@ namespace piper {
               }
           }
 
+
+          std::cout <<"t_coord " << t_coord << std::endl;
 
           vtkSmartPointer<vtkPlane> plane =
                 vtkSmartPointer<vtkPlane>::New();
@@ -608,15 +669,25 @@ namespace piper {
 
             Coord proj_i,proj_f;
             proj_i << projected_i[0],projected_i[1],projected_i[2] ;
-            proj_f << projected_i[0],projected_i[1],projected_i[2]  ;
+            std::cout <<"proj_i " << proj_i << std::endl;
+
+
+            proj_f << projected_f[0],projected_f[1],projected_f[2]  ;
+            std::cout <<"proj_f " << proj_f << std::endl;
 
 
             Coord vec_i = proj_i - origin;
             Coord vec_f = proj_f - origin;
+            vec_i.normalize();
+            vec_f.normalize();
+
+            std::cout <<"vec_i " << vec_i << std::endl;
+
+            std::cout <<"vec_f " << vec_f << std::endl;
 
             double angle = acos(vec_i.dot(vec_f));
 
-            return angle;
+            return angle*57.29578;//return in degree
 
      }
 

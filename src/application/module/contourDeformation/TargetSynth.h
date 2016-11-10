@@ -28,7 +28,7 @@
 #include "common/Context.h"
 #include "common/message.h"
 #include "common/logging.h"
-
+#include "contours/ComputeTarget.h"
 
 
 using namespace piper::hbm;
@@ -47,10 +47,10 @@ namespace piper {
             void Process(ContourCLbr *root);
 
             //Computes distance of a point from a joint axes
-            double GetAxesToPointDistance(double lineP0[3],double lineP1[3], NodePtr nodep);
+            double GetAxesToPointDistance(Coord a1, Coord a2, Coord l);
 
             //Gets farthest target from current provided axes
-            NodePtr GetFarthestTargetFromAxes(double lineP0[3],double lineP1[3], std::vector<NodePtr> targets);
+            std::string GetFarthestTargetFromAxes( std::vector <std::string> axis, std::vector <std::string> l_mark_targets);
 
             //Get relevant targets for frames.
             std::vector<NodePtr> ComputeFrameTargets(std::vector<std::pair<double*,double*>> axes,std::vector<NodePtr> imp_targets);
@@ -81,7 +81,7 @@ namespace piper {
 
            std::vector<std::string> GetTransformedLandmarksofBR(std::vector<std::string> landmark_list);
 
-           double FindPrimaryRotationAngle(std::vector<std::string> axes, std::vector<std::string> l_mark);
+           double FindPrimaryRotationAngle(std::vector<std::string> axes, std::string l_mark);
 
            std::vector < double > FindAxesRotationAngle(std::vector <std::string> axes1, std::vector <std::string> axes2,
                                                      std::vector <std::string> axes3, std::vector<std::string> l_mark);
