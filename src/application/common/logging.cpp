@@ -132,7 +132,8 @@ void appendCategory(QTextStream& stream, const QMessageLogContext &context)
 
 void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
-    static QTextStream stream(&Context::instance().m_logMessage, QIODevice::Append);
+    QString message;
+    QTextStream stream(&message, QIODevice::Append);
     if (LoggingParameter::VerboseLevel::VERY_VERBOSE == LoggingParameter::instance().verboseLevel())
         appendCategory(stream, context);
     switch (type) {
@@ -152,7 +153,8 @@ void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, c
         Context::instance().importantMessageReceived();
         break;
     }
-    Context::instance().logMessageChanged();
+//    Context::instance().logMessageChanged();
+    Context::instance().newLogMessage(message);
 }
 
 void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)

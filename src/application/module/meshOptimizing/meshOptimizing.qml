@@ -148,43 +148,12 @@ ModuleLayout
         DefaultVtkViewer { }
     }
 
-    Component
+    Component 
     {
         id: viewerToolbox
-            
-        ColumnLayout
+        
+        VtkViewerCommonTools
         {
-            DisplayGroupBox
-            {
-                id: displayButtons
-                Layout.fillWidth: true
-            }
-            ModuleToolWindowButton
-            {
-                id: pickButton
-                text:"\&Picking"
-                toolWindow: pickingWindow
-                shortcutChar: "P"
-            }
-            ModuleToolWindowButton
-            {
-                id: blankButton
-                text:"\&Blank elements"
-                toolWindow: blankingWindow
-                shortcutChar: "B"
-            }
-            ModuleToolWindowButton 
-            {
-                id: qualButton
-                text:"\&Compute Quality"
-                toolWindow: qualityColorationWindow
-                shortcutChar: "Q"
-            }
-            DispSettingsGroupBox
-            {
-                anchors.bottom: parent.bottom
-                Layout.fillWidth : true
-            }
         }
     }
     content: viewerContent
@@ -228,6 +197,7 @@ ModuleLayout
                                 root.content = surfSmoothTableContent
                             }
                             subModuleControl.sourceComponent = diagnosticToolbox
+                            subModuleControl.anchors.bottom = undefined // reset the positioning used for viewerTools
                         }
                     }
                 }
@@ -247,6 +217,7 @@ ModuleLayout
                         {
                             root.content = viewerContent
                             subModuleControl.sourceComponent = viewerToolbox
+                            subModuleControl.anchors.bottom = subModuleControl.parent.bottom
                         }
                     }
                     Connections 
@@ -347,24 +318,13 @@ ModuleLayout
             id: subModuleControl
             Layout.fillWidth: true
             sourceComponent: viewerToolbox
+            anchors.bottom: parent.bottom
         }
 
         Item
         {
             Layout.fillHeight: true
         }
-    }
-    QualityColorationWindow 
-    {
-        id: qualityColorationWindow
-    }
-    PickersOptionWindow
-    {
-        id: pickingWindow
-    }
-    BlankingOptionWindow
-    {
-        id: blankingWindow
     }
     MesquiteOptionWindow
     {

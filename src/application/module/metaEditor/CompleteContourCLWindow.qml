@@ -32,7 +32,7 @@ ModuleToolWindow
         }
 
 
-        }
+
         TableView
         {
             id: tableView
@@ -148,8 +148,8 @@ ModuleToolWindow
                 }
             }
         }
-
     }
+
     EditorEntityWindow
     {
         id: editorEntityWindow

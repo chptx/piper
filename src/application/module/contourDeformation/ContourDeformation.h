@@ -12,6 +12,7 @@
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
 #include "ContourGen.h"
+#include "TargetSynth.h"
 
 namespace piper {
 	namespace contourdeformation {
@@ -61,6 +62,7 @@ namespace piper {
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
+                void ui_useLandmarkTargets();
 				QVariantMap ui_setGebodVals();
 
 				bool ui_validateContourCLXml(const QUrl& modelFile);

@@ -18,6 +18,7 @@
 #include "common/logging.h"
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
+#include "common/KrigingTargetGenerator.h"
 
 #include "kriging/KrigingPiperInterface.h"
 #include "kriging/CtrlPtLoader.h"
@@ -1023,7 +1024,7 @@ namespace piper {
             double age, ageTarget;
             std::string ageUnit;
 
-            pInfo() << START << "Apply Octave script to generate target cotrol points from current set of source control points.";
+            pInfo() << START << "Apply Octave script to generate target control points from current set of source control points.";
             //check if model hbm is defined
             if (!hbm.metadata().anthropometry().age.isDefined()) {
                 pCritical() << "Age metadata is not defined: script is not applied!";
@@ -1053,6 +1054,7 @@ namespace piper {
             myfile.open(filepath.toStdString());
 
             VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getGroupNodeId();
+            if (vid.size() > 0)
             for (auto const& id : vid) {
                 Coord const& coord = hbm.fem().getNode(id).get();
                 std::string key;
@@ -1060,11 +1062,15 @@ namespace piper {
                 hbm.fem().getInfoId<Node>(id, key, idfe);
                 myfile << idfe.id << " " << key << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
             }
+            else { //the set of control points has been imported in kriging module
+                VCoord const& vcoord = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getControlPt3dCont();
+                int count = 1;
+                for (auto const& coord : vcoord) {
+                    myfile << count << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                    count++;
+                }
+            }
             myfile.close();
-
-            OctaveProcess & op = Context::instance().octaveProcess();
-            op.setMatlabCompatibleMode(false);
-            op.setScriptPath(QString::fromStdString(scriptpath));
 
             QString outputFilePath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsTarget.txt");
             QFileInfo infofiletarget(outputFilePath);
@@ -1072,20 +1078,13 @@ namespace piper {
             QFile filetarget(urlfiletarget.path());
             if (infofiletarget.exists())
                 filetarget.remove();
-            QString str_age, str_ageTarget;
-            QStringList args;
-            args << QString::fromStdString(m_currentControlPointSource) <<
-                str_age.setNum(age) << str_ageTarget.setNum(ageTarget) << units::AgeUnit::unitToStr(hbm.metadata().ageUnit()).c_str() <<
-                filepath << outputFilePath;
-            op.setScriptArguments(args);
 
-            try {
-                op.executeScript();
-            }
-            catch (std::exception const& e) {
-                pCritical() << e.what();
-                return;
-            }
+            KrigingTargetGenerator myGenerator;
+
+            myGenerator.compute(QString::fromStdString(scriptpath),
+                QString::fromStdString(m_currentControlPointSource),
+                age, ageTarget, QString::fromStdString(units::AgeUnit::unitToStr(hbm.metadata().ageUnit()).c_str()),
+                filepath, outputFilePath);
 
             // read target in outputfile and make association
             if (!infofiletarget.exists()) {

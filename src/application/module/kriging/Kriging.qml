@@ -85,27 +85,6 @@ ModuleLayout
             }
 
         }
-        DisplayGroupBox
-        {
-            anchors.top: deformationtools.bottom
-            Layout.fillWidth: true
-            anchors.left: parent.left
-            anchors.right: parent.right
-        }
-        ModuleToolWindowButton
-        {
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
-            shortcutChar: "P"
-        }
-        ModuleToolWindowButton
-        {
-            id: blankButton
-            text:"\&Blank elements"
-            toolWindow: blankingWindow
-            shortcutChar: "B"
-        }
         Action {
             id: applyKrigingAction
             text: "Apply"
@@ -160,14 +139,6 @@ ModuleLayout
             sizeWidth: 200
             tableHeight: 180
         }
-        PickersOptionWindow
-        {
-            id: pickingWindow
-        }
-        BlankingOptionWindow
-        {
-            id: blankingWindow
-        }
         Item
         {
             Kriging
@@ -196,12 +167,10 @@ ModuleLayout
                     }
                 }
             }
-        }
-        DispSettingsGroupBox
+        }        
+        VtkViewerCommonTools
         {
             anchors.bottom: parent.bottom
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
         }
     }
 }

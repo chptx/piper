@@ -52,7 +52,7 @@ ColumnLayout
             var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
             var entities = contextMetaManager.getEntityList();
             qdataList = regions.concat(entities);
-        }       
+        }
     }
     SearchTree {
                 id: searchTree
@@ -121,7 +121,7 @@ ColumnLayout
                 }
             }
         }
-            
+
 //        Connections
 //        {
 //            target: context

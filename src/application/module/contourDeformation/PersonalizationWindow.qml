@@ -27,10 +27,10 @@ ModuleToolWindow
             ColumnLayout{
             Layout.alignment: Qt.AlignTop
 
-            Rectangle{
-                height:48
-                width: 100
-                color: "transparent"
+//            Rectangle{
+//                height:48
+//                width: 100
+//                color: "transparent"
 
                 GroupBox{
 //                    height: parent.height ; width: parent.width
@@ -78,7 +78,7 @@ ModuleToolWindow
 
 
                         Button{
-                            text:"Load body dimensions"
+                            text:"Load target file"
                             onClicked:{
                                 openAnthropometricBodySectionTargetFileDialog.open()
                             }
@@ -99,7 +99,7 @@ ModuleToolWindow
                 }
 
 
-            }
+            //}
 
             Rectangle{
                 visible:false

@@ -154,7 +154,7 @@ ModuleToolWindow {
                                     root.setReposSideLabel(0)
                                     root.setReposTypeLabel(0)
                                     root.setReposAngleLabel(0)
-
+                                    myContourDeformation.ui_useLandmarkTargets();
                                 }else{
                                     listView.model = model1
                                     tableViewColumn.title = "Repositioning : Select Joint "

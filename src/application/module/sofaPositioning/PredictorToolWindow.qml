@@ -31,6 +31,8 @@ ModuleToolWindow {
                 if (checked) {
                     pelvicOrientationController = frameToolWindow.addController("W_Origin", "Pelvic_frame", [0,0,0,1,1,1]);
                     context.logInfo("Pelvic orientation controller added automatically");
+                    if (!project.isGravityDefined())
+                        context.logWarning("No gravity defined in the model, posture alignment on gravity is not available");
                 }
                 else if (null !== pelvicOrientationController) {
                     pelvicOrientationController.remove();
@@ -74,7 +76,19 @@ ModuleToolWindow {
                         text: postureValue.value.toFixed(1)
                     }
                 }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    enabled: project.isGravityDefined()
+                    text:"Align on gravity:"
+                }
+                Switch {
+                    id: alignOnGravity
+                    enabled: project.isGravityDefined()
+                    checked: project.isGravityDefined()
+                }
                 Button {
+                    Layout.columnSpan: 2
+                    Layout.alignment: Qt.AlignRight
                     text: "Update"
                     tooltip: "Update the target spine posture"
                     enabled: sourcePosture.currentIndex !== targetPosture.currentIndex
@@ -84,7 +98,12 @@ ModuleToolWindow {
                         if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)
                             && sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
                             // context.octaveProcessPtr(),
-                            spinePredictor.compute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", false);
+                            spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", alignOnGravity.checked);
+                        }
+                    }
+                    Connections {
+                        target: spinePredictor
+                        onComputeFinished: {
                             sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
                             var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
                             for (var i=0; i<3; ++i)
@@ -93,7 +112,6 @@ ModuleToolWindow {
                         }
                     }
                 }
-
             }
         }
     }

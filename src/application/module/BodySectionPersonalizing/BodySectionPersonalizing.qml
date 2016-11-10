@@ -149,33 +149,9 @@ ModuleLayout
                 }
             }
         }
-        DisplayGroupBox
-        {
-            id: myDisplayGroupBox
-            anchors.top: displaymodule.bottom
-            Layout.fillWidth: true
-            anchors.left: parent.left
-            anchors.right: parent.right
-        }
-        ModuleToolWindowButton
-        {
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
-            shortcutChar: "P"
-        }
-        ModuleToolWindowButton
-        {
-            id: blankButton
-            text:"\&Blank elements"
-            toolWindow: blankingWindow
-            shortcutChar: "B"
-        }
-        DispSettingsGroupBox
+        VtkViewerCommonTools
         {
             anchors.bottom: parent.bottom
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
         }
         Listmodeldimensiontype {
             id: mylistetype
@@ -191,14 +167,6 @@ ModuleLayout
         }
         Krigingdeformation {
             id: krigingdeformation
-        }
-        PickersOptionWindow
-        {
-            id: pickingWindow
-        }
-        BlankingOptionWindow
-        {
-            id: blankingWindow
         }
         Action {
             id: importBodySectionAction
