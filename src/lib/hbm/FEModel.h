@@ -421,6 +421,8 @@ namespace piper {
             /// \return vector of node id
             VId freenodes() const;
 
+			GroupNodePtr get_GroupNodePtr();
+
 			GroupElements1DPtr get_GroupElements1DPtr();
 
 			GroupElements2DPtr get_GroupElements2DPtr();
