@@ -122,25 +122,76 @@ namespace piper {
 
 
 
-
-
-
-     Matrix3d TargetSynth::GetFrame(vector<Id> NodeIds)
+     Matrix3d TargetSynth::GetFrame(vector <string> l_mark, bool isTarget)
      {
+
          FEModel& m_fem = Context::instance().project().model().fem();
+         Metadata& m_meta = Context::instance().project().model().metadata();
 
          //Get Origin
-        Node const& nodeorigin = m_fem.getNode(NodeIds[0]);
-
+         Coord  nodeorigin ;
         //Get First dir
-        Node const& nodefirstdir = m_fem.getNode(NodeIds[1]);
+        Coord  nodefirstdir;
 
         //Get Second point in plane
-        Node const& nodeseconddir = m_fem.getNode(NodeIds[2]);
+        Coord  nodeseconddir;
+
+         if(isTarget)
+         {
 
 
-        Vector3d First((nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordX()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordX()));
-        Vector3d Second((nodeseconddir.getCoordX() - nodeorigin.getCoordX()), (nodeseconddir.getCoordY() - nodeorigin.getCoordX()), (nodeseconddir.getCoordZ() - nodeorigin.getCoordX()));
+             TargetList const& targetList = Context::instance().project().target();
+             for (hbm::LandmarkTarget const& target : targetList.landmark)
+             {
+                 if(target.landmark == l_mark[0] )
+                 {
+                     //Get target coords
+                     map<unsigned int, double> t_coord_map = target.value();
+
+                     for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
+                         nodeorigin << it->second;
+                 }
+                 else if(target.landmark == l_mark[1] )
+                 {
+                     //Get target coords
+                     map<unsigned int, double> t_coord_map = target.value();
+
+                     for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
+                         nodefirstdir << it->second;
+                 }
+                 else if(target.landmark == l_mark[2] )
+                 {
+                     //Get target coords
+                     map<unsigned int, double> t_coord_map = target.value();
+
+                     for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
+                         nodeseconddir << it->second;
+                 }
+             }
+
+
+
+
+         }
+
+         else
+         {
+             //Get Origin
+            nodeorigin = m_meta.landmark(l_mark[0]).position(m_fem);
+
+            //Get First dir
+          nodefirstdir = m_meta.landmark(l_mark[1]).position(m_fem);
+
+            //Get Second point in plane
+            nodeseconddir = m_meta.landmark(l_mark[2]).position(m_fem);
+
+
+         }
+
+
+
+        Vector3d First = nodefirstdir - nodeorigin;
+        Vector3d Second = nodeseconddir - nodeorigin;
 
         //Get Third Direction
         Vector3d Third = First.cross(Second);
@@ -331,6 +382,63 @@ namespace piper {
 
      }
 
+     void TargetSynth::Process(ContourCLbr* root)
+     {
+         std::vector < std::string > landmark_list = GetBRLandmarks(root->name);
+         std::vector < std::string > tran_llist = GetTransformedLandmarksofBR(landmark_list);
+         if(!tran_llist.empty())
+         {
+             pDebug() << " Get transformed targets for " << root->name;
+
+             //LogVec(tran_llist);
+
+             //Only one target for this BR
+             if(tran_llist.size() == 1)
+             {
+                 //Compute flexion angle of rotation
+                 double angle = FindPrimaryRotationAngle(root->dof1, tran_llist);
+                 std::cout << angle << std::endl;
+
+             }
+             else if(tran_llist.size() == 2)
+             {
+                 //Compute  angle of rotation
+
+
+
+             }
+             else if(tran_llist.size() == 3)
+             {
+               //Get frame and find angles
+
+                 FindAxesRotationAngle(root->dof1, root->dof2, root->dof3,tran_llist);
+
+
+
+
+             }
+             else if(tran_llist.size() > 3)
+             {
+                 //Apply heuristic, to get relevant frame
+
+                 //Get frame and find angles
+
+             }
+
+
+
+
+
+         }
+         else
+         {
+             pDebug() << " No transformed targets for " << root->name;
+
+         }
+
+
+
+     }
 
 
      // A recursive function to traverse Ternary Search Tree
@@ -342,14 +450,8 @@ namespace piper {
 
              //string brname = GetAnatomyBR(root->name);
              string brname = root->name;
-             if(!brname.empty() && brname != "thorax")//thorax not supporte yet
-             {
-                 std::vector < std::string > landmark_list = GetBRLandmarks(brname);
-                 std::vector < std::string > tran_llist = GetTransformedLandmarksofBR(landmark_list);
-                 if(!tran_llist.empty())
-                    LogVec(tran_llist);
-
-             }
+             if(!brname.empty() && brname != "thorax")//thorax not supported yet
+                 Process(root);
 
 
              // First traverse the left subtree
@@ -417,12 +519,8 @@ namespace piper {
              pCritical() << "Target List Empty";
 
          }
-
          return transformed_landmarks;
-
-
      }
-
 
 
 
@@ -444,9 +542,21 @@ namespace piper {
      }
 
 
+     /// Case when, one landmark is present, we assume it is flexion only
+     vector < double > TargetSynth::FindAxesRotationAngle(vector <string> axes1, vector <string> axes2,
+                                               vector <string> axes3,vector <string> l_mark)
+     {
+         Matrix3d frame_i = GetFrame(l_mark,false);
+         Matrix3d frame_f = GetFrame(l_mark,true);
+
+         Quaterniond qq = QuaternionRot(frame_i.row(0), frame_i.row(1), frame_i.row(2),
+                                        frame_f.row(0), frame_f.row(1), frame_f.row(2));
+
+
+     }
 
      /// Case when, one landmark is present, we assume it is flexion only
-     double TargetSynth::FindPrimaryRotationAngle(vector <string> axes_landmark, string l_mark)
+     double TargetSynth::FindPrimaryRotationAngle(vector <string> axes_landmark, vector <string> l_mark)
      {
           FEModel& m_fem = Context::instance().project().model().fem();
           Metadata& m_meta = Context::instance().project().model().metadata();
@@ -462,14 +572,14 @@ namespace piper {
           normal.normalize();
 
           //Get initial coord of landmark
-          Coord  i_coord = m_meta.landmark(l_mark).position(m_fem);
+          Coord  i_coord = m_meta.landmark(l_mark[0]).position(m_fem);
 
           //Get target coords of landmark
           Coord t_coord;
           TargetList const& targetList = Context::instance().project().target();
           for (hbm::LandmarkTarget const& target : targetList.landmark)
           {
-              if(target.landmark == l_mark )
+              if(target.landmark == l_mark[0] )
               {
                   //Get target coords
                   map<unsigned int, double> t_coord_map = target.value();

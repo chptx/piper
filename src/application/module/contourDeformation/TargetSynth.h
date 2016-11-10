@@ -43,6 +43,9 @@ namespace piper {
             TargetSynth();
 
         private:
+
+            void Process(ContourCLbr *root);
+
             //Computes distance of a point from a joint axes
             double GetAxesToPointDistance(double lineP0[3],double lineP1[3], NodePtr nodep);
 
@@ -58,7 +61,7 @@ namespace piper {
 
             void ComputeBREntityMap();
 
-            Eigen::Matrix3d GetFrame(std::vector<Id> NodeIds);
+            Eigen::Matrix3d GetFrame(std::vector < std::string > l_mark, bool isTarget);
 
             void ComputeImportantTargets();
 
@@ -78,8 +81,10 @@ namespace piper {
 
            std::vector<std::string> GetTransformedLandmarksofBR(std::vector<std::string> landmark_list);
 
-           double FindPrimaryRotationAngle(std::vector<std::string> axes, std::string l_mark);
+           double FindPrimaryRotationAngle(std::vector<std::string> axes, std::vector<std::string> l_mark);
 
+           std::vector < double > FindAxesRotationAngle(std::vector <std::string> axes1, std::vector <std::string> axes2,
+                                                     std::vector <std::string> axes3, std::vector<std::string> l_mark);
            Eigen::Quaterniond QuaternionRot(Eigen::Vector3d x1, Eigen::Vector3d y1, Eigen::Vector3d z1,
                                       Eigen::Vector3d x2, Eigen::Vector3d y2, Eigen::Vector3d z2);
 
