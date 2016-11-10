@@ -168,7 +168,7 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_GENERATE_TODOLIST "NO")
     set(DOXYGEN_SHOW_NAMESPACES "NO")
     set(DOXYGEN_SHOW_FILES "NO")
-    set(DOXYGEN_SEARCHENGINE "NO")
+    set(DOXYGEN_SEARCHENGINE "YES")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_user_guide @ONLY)
     add_custom_target(user-guide
     COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_user_guide
