@@ -1138,6 +1138,8 @@ namespace piper {
 									pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
 								}
 							}
+
+							reposAngle = flexion_angle;
                             main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
                                                                               m_meta,tmpPath);
 						}
@@ -1240,6 +1242,7 @@ namespace piper {
 							}
 						}
 						flexion_angle = -flexion_angle;
+						reposAngle = flexion_angle;
 						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
 //						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 
@@ -1313,8 +1316,8 @@ namespace piper {
 								pInfo() << "User wants to do a flexion of " << flexion_angle;
 
 								if (angle_limit > 126){
-									pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at ankle joint. The max angle limit is 126 degree angle between tibia and second metatarsal of foot skeleton. So the maximum flexion which can occur from the current position is " << flexion_angle;
 									flexion_angle = 180 - angle;
+									pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at ankle joint. The max angle limit is 126 degree angle between tibia and second metatarsal of foot skeleton. So the maximum flexion which can occur from the current position is " << flexion_angle;
 								}
 								else if (angle_limit < 81){
 									flexion_angle = 81 - angle;
@@ -1326,6 +1329,7 @@ namespace piper {
 
 								pInfo() << "flexion angle " << flexion_angle;
 							}
+							reposAngle = flexion_angle;
 							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 
 						}
@@ -1371,16 +1375,27 @@ namespace piper {
 
 							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet2);
 							m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointangle;
+
+							pInfo() << "current angle between tibia and second metatarsal of footskeleton is :" << angle << " The max and min angle between tibia and second metatarsal of foot skeleton can be 126 and 81 degree respectively.";
+							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+
+
 							pInfo() << "Absolute angle" << angle;
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
 
 							if (angle_limit > 126){
 								flexion_angle = 180 - angle;
+								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at ankle joint. The max angle limit is 126 degree angle between tibia and second metatarsal of foot skeleton. So the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
 							else if (angle_limit < 81){
 								flexion_angle = 81 - angle;
+								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at ankle joint. The min angle limit is 81 degree angle between tibia and second metatarsal of foot skeleton. So the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
+							else{
+								pInfo() << "flexion angle is in the permissible limits: " << flexion_angle;
+							}
+							reposAngle = flexion_angle;
 							flexion_angle = -flexion_angle;
 							pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
 							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
@@ -1526,7 +1541,11 @@ namespace piper {
 							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
 
 							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
-							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;;
+							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;
+
+							pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
+							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+
 							pInfo() << "Absolute angle" << angle;
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
@@ -1534,14 +1553,19 @@ namespace piper {
 							
 							if (angle_limit > 180){
 								flexion_angle = 180 - angle;
+								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
+
 							}
 							else if (angle_limit < 100){
 								flexion_angle = 100 - angle;
+								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
+
 							}
-							
-							flexion_angle = -flexion_angle;
 
 							reposAngle = flexion_angle;
+
+							flexion_angle = -flexion_angle;
+
 							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
 
@@ -1586,16 +1610,25 @@ namespace piper {
 //							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
 
 							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
-							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;;
+							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;
+
+							pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
+							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+
+							pInfo() << "Absolute angle" << angle;
+
+
 							pInfo() << "Absolute angle" << angle;
 							double angle_limit = angle + flexion_angle;
 							pInfo() << "target absolute angle: " << angle_limit;
 
 							if (angle_limit > 180){
 								flexion_angle = 180 - angle;
+								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
 							else if (angle_limit < 100){
 								flexion_angle = 100 - angle;
+								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
 
 
@@ -1821,6 +1854,29 @@ namespace piper {
 							flexion_angle = 100 - angle;
 						}
 
+						pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
+						pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+
+						pInfo() << "Absolute angle" << angle;
+
+
+						pInfo() << "Absolute angle" << angle;
+						double angle_limit = angle + flexion_angle;
+						pInfo() << "target absolute angle: " << angle_limit;
+
+						if (angle_limit > 180){
+						flexion_angle = 180 - angle;
+						pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
+						}
+						else if (angle_limit < 100){
+						flexion_angle = 100 - angle;
+						pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
+						}
+
+
+						reposAngle = flexion_angle;
+
+
 						*/
 //						std::cout << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1_info.at(0);
 
@@ -1831,19 +1887,28 @@ namespace piper {
 						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(1);
 						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1);
 						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
+
+						pInfo() << "current angle between the center of the inferior plate of T1 and C2 about Left and Right point of inferior plate of T1 is :" << angle << " The max and min angle can be 35 and 20 degree respectively.";
+						pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+
+						pInfo() << "Absolute angle" << angle;
+
 						pInfo() << "Absolute angle" << angle;
 
 						double angle_limit = angle + flexion_angle;
 
 						if (angle_limit > 35){
 							flexion_angle = 35 - angle;
+							pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at cervical joint. The max angle limit is 35 degree so the maximum extension which can occur from the current position is " << flexion_angle;
 						}
 						else if (angle_limit < -20){
 							flexion_angle = -20 - angle;
+							pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at cervical joint. The min angle limit is -20.00 degree angle between so the maximum flexion which can occur from the current position is " << flexion_angle;
 						}
 
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
+						reposAngle = flexion_angle;
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
 //						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
@@ -1902,18 +1967,24 @@ namespace piper {
 						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof2.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof2.at(1);
 						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3);
 						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3));
+
+						pInfo() << "current angle between the center of the inferior plate of T1 and C2 is :" << angle << " The max and min angle can be 35 and 20 degree respectively.";
+						pInfo() << "User needs to input the amount of lateral flexion or extension which he wants with respect to current position.";
+
 						pInfo() << "Absolute angle" << angle;
 
 						double angle_limit = angle + flexion_angle;
 
-						if (angle_limit > 35){
-							flexion_angle = 35 - angle;
+						if (angle_limit > 20){
+							flexion_angle = 20 - angle;
+							pInfo() << "But as it exceeds the max angle limit by which one can do the lateral flexion at cervical joint. The max angle limit is 20.00 degree so the maximum extension which can occur from the current position is " << flexion_angle;
 						}
 						else if (angle_limit < -20){
 							flexion_angle = -20 - angle;
+							pInfo() << "But as it exceeds the min angle limit by which one can do the lateral flexion at cervical joint. The min angle limit is -20.00 degree angle between so the maximum flexion which can occur from the current position is " << flexion_angle;
 						}
 
-
+						reposAngle = flexion_angle;
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta, tmpPath);
@@ -2011,19 +2082,48 @@ namespace piper {
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
+							/*
+							pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
+							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+
+							pInfo() << "Absolute angle" << angle;
+							//							flexion_angle = 58.328 - flexion_angle;
+							double angle_limit = angle + flexion_angle;
+
+
+							if (angle_limit > 180){
+							flexion_angle = 180 - angle;
+							pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
+
+							}
+							else if (angle_limit < 100){
+							flexion_angle = 100 - angle;
+							pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
+
+							}
+
+
+							*/
+
 							double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarml_proximal", "forearml_distal");
+							pInfo() << "current angle between humerus axis and radius axis is :" << angle1 << " The max and min angle between the axes can be 160 and 85 degree respectively.";
+							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+
 							pInfo() << "Absolute angle" << angle1;
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle1 + flexion_angle;
 
-							if (angle_limit > 160){
-								flexion_angle = 160 - angle1;
+							if (angle_limit > 150){
+								flexion_angle = 150 - angle1;
+								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 150 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
 							else if (angle_limit < 85){
 								flexion_angle = 85 - angle1;
+								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
 							double angle = flexion_angle;
 							pInfo() << "Flexion angle" << angle;
+							reposAngle = flexion_angle;
 							flexion_angle = -flexion_angle;
 							main_repo.LeftElbowContourCL(angle, fem1, m_meta, tmpPath);
 							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
@@ -2060,16 +2160,22 @@ namespace piper {
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
 							double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarmr_proximal", "forearmr_distal");
+							pInfo() << "current angle between humerus axis and radius axis is :" << angle1 << " The max and min angle between the axes can be 160 and 85 degree respectively.";
+							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+
 							pInfo() << "Absolute angle" << angle1;
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle1 + flexion_angle;
 
 							if (angle_limit > 150){
 								flexion_angle = 150 - angle1;
+								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 160 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
 							else if (angle_limit < 85){
 								flexion_angle = 85 - angle1;
+								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
+							reposAngle = flexion_angle;
 							flexion_angle = -flexion_angle;
 							double angle = flexion_angle;
 							pInfo() << "Flexion angle" << angle;
