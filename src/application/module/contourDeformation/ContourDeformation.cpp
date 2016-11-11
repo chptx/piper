@@ -1100,6 +1100,9 @@ namespace piper {
 						{
 							pCritical() << "Missing Left_full_leg genericmetadata";
 						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+						}
 						else
 						{
 							pInfo() << "Left Knee Repositioning starts for angle ";
@@ -1199,6 +1202,9 @@ namespace piper {
 					{
 						pCritical() << "Missing Right_full_leg genericmetadata";
 					}
+					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+						pCritical() << "Missing " <<  m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+					}
 					else{
 #ifdef CONTOUR_INPUT
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
@@ -1296,6 +1302,9 @@ namespace piper {
 						{
 							pCritical() << "Missing Left_FootFlesh genericmetadata";
 						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+						}
 						else{
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
 								std::vector<std::string> landmarkvec;
@@ -1367,6 +1376,9 @@ namespace piper {
 						else if (!m_meta.hasGenericmetadata("Right_Foot"))
 						{
 							pCritical() << "Missing Right_Foot genericmetadata";
+						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
 						}
 						else{
 							std::vector<std::string> landmarkvec;
@@ -1448,6 +1460,9 @@ namespace piper {
 						{
 							pCritical() << "Missing Left_FootFlesh genericmetadata";
 						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+						}
 						else{
 
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
@@ -1489,6 +1504,9 @@ namespace piper {
 						else if (!m_meta.hasGenericmetadata("Right_Foot"))
 						{
 							pCritical() << "Missing Right_Foot genericmetadata";
+						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
 						}
 						else{
 
@@ -1532,6 +1550,9 @@ namespace piper {
 						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
 							pCritical() << "Missing lower_full_leg_hip genericmetadata";
+						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
 						}
 						else{
 
@@ -1598,6 +1619,9 @@ namespace piper {
 						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
 							pCritical() << "Missing lower_full_leg_hip genericmetadata";
+						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
 						}
 						else{
 							pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
@@ -1666,6 +1690,9 @@ namespace piper {
 						{
 							pCritical() << "Missing lower_full_leg_hip genericmetadata";
 						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+						}
 						else{
 
 
@@ -1698,6 +1725,9 @@ namespace piper {
 						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
 							pCritical() << "Missing lower_full_leg_hip genericmetadata";
+						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
 						}
 						else{
 
@@ -1741,6 +1771,9 @@ namespace piper {
 						{
 							pCritical() << "Missing lower_full_leg_hip genericmetadata";
 						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+						}
 						else{
 							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
@@ -1770,6 +1803,9 @@ namespace piper {
 						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
 						{
 							pCritical() << "Missing lower_full_leg_hip genericmetadata";
+						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
 						}
 						else{
 							pInfo() << "Right Hip Twisting starts for angle " << flexion_angle;
@@ -1831,6 +1867,12 @@ namespace piper {
 					else if (!m_meta.hasEntity("First_thoracic_vertebra"))
 					{
 						pCritical() << "Missing First_thoracic_vertebra entity";
+					}
+					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+					}
+					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
 					}
 					else{
 
@@ -1958,6 +2000,12 @@ namespace piper {
 					{
 						pCritical() << "Missing First_thoracic_vertebra entity";
 					}
+					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+					}
+					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+					}
 					else{
 
 						std::vector<std::string> landmarkvec;
@@ -2031,6 +2079,12 @@ namespace piper {
 					{
 						pCritical() << "Missing First_thoracic_vertebra entity";
 					}
+					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+					}
+					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+					}
 					else{
 						pInfo() << "Neck Lateral Flexion of Contours start";
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
@@ -2075,6 +2129,9 @@ namespace piper {
 						else if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
 						{
 							pCritical() << "Missing Left_arm_Flesh genericmetadata";
+						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
 						}
 						else{
 							pInfo() << "Left Elbow Flexion of Contours starts";
@@ -2154,6 +2211,9 @@ namespace piper {
 						{
 							pCritical() << "Missing Right_arm_Flesh genericmetadata";
 						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+						}
 						else{
 							std::vector<std::string> landmarkvec;
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
@@ -2221,6 +2281,9 @@ namespace piper {
 						{
 							pCritical() << "Missing Left_arm_Flesh genericmetadata";
 						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb region";
+						}
 						else{
 							double angle = flexion_angle;
 							main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
@@ -2231,7 +2294,6 @@ namespace piper {
 					}
 						   //right
 					case 1:{
-						pInfo() << "Right " << endl;
 
 						pInfo() << "Left " << endl;
 						if (!m_meta.hasEntity("Right_radius"))
@@ -2253,6 +2315,9 @@ namespace piper {
 						else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
 						{
 							pCritical() << "Missing Right_arm_Flesh genericmetadata";
+						}
+						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
 						}
 						else{
 
@@ -2291,7 +2356,9 @@ namespace piper {
 					else if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
 						pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
 					}
-
+					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb region";
+					}
 					else{
 						double angle = flexion_angle;
 						main_repo.LeftWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
@@ -2317,6 +2384,9 @@ namespace piper {
 					}
 					else if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
 						pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
+					}
+					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
 					}
 					else{
 						double angle = -flexion_angle;
