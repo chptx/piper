@@ -2888,6 +2888,57 @@ namespace piper {
 		}
 
 
+		bool ContourDeformation::ui_validateBodyDataFile(const QUrl& modelFile){
+			std::string filename = modelFile.toLocalFile().toStdString();
+			ifstream infile(filename);
+			if (infile.good())
+			{
+				string sLine;
+				getline(infile, sLine);
+				infile.close();
+				if (sLine == "PERSONALIZATION-DATA"){
+					pInfo() << "Valid BodyData file." << endl;
+					return true;
+				}
+				else{
+					pInfo() << "The file selected is not a BodyData file." << endl;
+					return false;
+				}
+			}
+			else
+				return false;
+		}
+
+		void ContourDeformation::ui_populateGebodPercentileMAp(const QUrl& modelFile){
+			/*std::string filename = modelFile.toLocalFile().toStdString();
+			const int MAXLEN = 512;
+			char line[MAXLEN];
+			char end[MAXLEN] = { '#' };
+			double value;
+			vector<double> body_value, ratios;
+			int ankle_id = 4;
+			int calf_id = 144;
+
+			std::map<int, piper::hbm::Contour*> contm = meta_ent.cont_det.contour_map;
+
+
+			ifstream body_data(filename.c_str());
+			body_data.getline(line, MAXLEN, '\n');
+
+			while (!body_data.eof())
+			{
+				body_data.getline(line, MAXLEN, '\n');
+				istringstream iss_line(line);
+				if (strcmp(line, end) == 0)
+					break;
+				iss_line >> value;
+				body_value.push_back(value);
+			}
+			body_data.close();*/
+
+		}
+
+
 // Check if the file is a contourCl XML file or not
 		bool ContourDeformation::ui_validateContourCLXml(const QUrl& modelFile){
 			std::string filename = modelFile.toLocalFile().toStdString();
@@ -2928,6 +2979,31 @@ namespace piper {
 
 			  
 		}
+
+		void ContourDeformation::ui_loadAnthropometicTargetFile(const QUrl& modelFile){
+			std::string type,name,value;
+			std::string file = modelFile.toLocalFile().toStdString();
+			std::cout << " ui_loadAnthropometicTargetFile() called for file : "<<file<<std::endl;
+			tinyxml2::XMLDocument xmlDoc;
+			tinyxml2::XMLError eResult = xmlDoc.LoadFile(file.c_str());
+			if (eResult == tinyxml2::XML_SUCCESS){
+				tinyxml2::XMLNode * pRoot = xmlDoc.FirstChild();
+				tinyxml2::XMLElement * pElement = pRoot->FirstChildElement("targetList");
+				while (pElement != NULL){
+					pElement = pRoot->FirstChildElement("target");
+					type = pElement->Attribute("type");
+					name = pElement->Attribute("name");
+					value = pElement->Attribute("value");
+					if (type == "AnthropometricBodySection")
+						std::cout << "Target : " << name << "\t Value : " << value << std::endl;
+					pElement = pElement->NextSiblingElement("target");
+				}
+			}
+			else{
+				std::cout << "Something went wrong here !";
+			}
+		}
+
 ///Parse and Display vtk based skeleton
         bool ContourDeformation::DisplaySkeleton()
         {

@@ -310,17 +310,40 @@ ModuleToolWindow
             }
         }
 
-        Button
-        {
-            id: addElements
-            text: "Add"
-            tooltip: "Add"
-            onClicked:
+        RowLayout{
+
+            Button
             {
-                myMetaEditor.addGenericMetadata(addElementSetName.text);
-                newGMDModel.append({role: addElementSetName.text});
+                id: addElements
+                text: "Add"
+                tooltip: "Add"
+                onClicked:
+                {
+                    myMetaEditor.addGenericMetadata(addElementSetName.text);
+                    newGMDModel.append({role: addElementSetName.text});
+                }
             }
+
+            Button{
+                id: remove
+                text: "Remove"
+                tooltip: "Remove landmark"
+                onClicked:{
+
+                    for(var i=0; i<newGMDModel.count; i++){
+                        if(newGMDModel.get(i).role == newGMBView.currentRow.elementSets){
+                             newGMDModel.remove(i)
+
+                              //myMetaEditor.removeEntity(newGMBView.currentRow.elementSets);
+                        }
+                    }
+                }
+            }
+
+
         }
+
+
 
         RowLayout
         {

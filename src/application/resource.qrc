@@ -120,6 +120,9 @@
         <file>module/contourDeformation/RepositioningWindow.qml</file>
         <file>module/contourDeformation/PersonalizationWindow.qml</file>
         <file>module/contourDeformation/EditLandmarkTargetWindow.qml</file>
+        <file>module/contourDeformation/ContourDeformationHelp.qml</file>
+        <file>module/contourDeformation/ReposHelp.qml</file>
+        <file>module/contourDeformation/PersonalizationHelp.qml</file>
         <file>icon/module_metadata_editor.png</file>
         <file>module/metaEditor/metaEditor.qml</file>
         <file>module/check/SetOctaveFilesWindow.qml</file>

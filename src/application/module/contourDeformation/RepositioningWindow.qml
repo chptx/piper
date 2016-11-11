@@ -85,10 +85,24 @@ ModuleToolWindow {
                                    myContourDeformation.ui_setReposMap(true)
                                    angle.value = 0.0
                                    messageDialog.text = "ContourCL File Loaded."
-
+                                   var vals = contextMetaManager.ui_getUndefinedContourCLElements()
+                                   var complete = true
+                                   var message = "The following metadata are missing , please create them in the metaeditor for proper functioning :\n\nMETADATA\t\t\t\tTYPE\n"
+                                   for(var elem in vals){
+                                        if(elem ==  "")
+                                            elem = "Missing name"+"\t"+vals[elem][0]+"\n"
+                                        else
+                                            message += elem+"\t"+vals[elem][0]+"\n"
+                                        complete = false
+                                   }
+                                   if(complete==false){
+                                       messageDialog.text = message
+                                       messageDialog.visible = true
+                                   }
 
                             }else{
                                    messageDialog.text = "Invalid contourCL xml file!"
+                                   messageDialog.visible = true
                             }
                         }
                     }
@@ -237,7 +251,7 @@ ModuleToolWindow {
                                 //listView.model = model2;
                                 //jointComboBox.model = ["Hip"]
                                 messageDialog.text = "Contour File Loaded."
-                                messageDialog.visible= true
+                                //messageDialog.visible= true
                                 root.contoursLoaded = true
                             }
                         }
@@ -247,7 +261,7 @@ ModuleToolWindow {
                             iconSource: "qrc:///icon/document-save.png"
                             onTriggered: saveAsDialog.open()
                         }
-                        ToolButton { action: saveConotourAction }
+                        ToolButton { visible: false; action: saveConotourAction }
                         FileDialog {
                             id: saveAsDialog
                             title: qsTr("Save contour as...")
@@ -593,13 +607,7 @@ ModuleToolWindow {
                                     root.enableReposParameters(false)
                                 }
                             }
-                            Button{
-                                iconSource:  "qrc:///icon/information-icon.png"
-                                onClicked: {
-                                        messageDialog.text = " Deform the contours for the seleted joint\n Generate the contours before repositioning  "
-                                        messageDialog.visible = true
-                                }
-                            }
+
                         }
                     }
                     RowLayout{
@@ -642,6 +650,14 @@ ModuleToolWindow {
                 }
             }
         }
+
+        ModuleToolWindowButton
+        {
+            text:"\&Help"
+            toolWindow: reposHelpWindow
+            shortcutChar: "H"
+        }
+
     }
     
     onSelectedCLElementChanged: {
@@ -660,6 +676,10 @@ ModuleToolWindow {
         text: " text for message dialog "
         onAccepted: {
         }
+    }
+
+    ReposHelp{
+        id:reposHelpWindow
     }
 
 

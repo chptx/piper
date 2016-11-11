@@ -67,7 +67,14 @@ namespace piper {
 
 				bool ui_validateContourCLXml(const QUrl& modelFile);
 				void ui_loadContourCLXml(const QUrl& modelFile);
+
+				bool ui_validateBodyDataFile(const QUrl& modelFile);
+				void ui_populateGebodPercentileMAp(const QUrl& modelFile);
+
+				
 				QVariantMap ui_getContourCLTree();
+
+				void ui_loadAnthropometicTargetFile(const QUrl& modelFile);
 
 				QList<QString> ui_getCtrlPtLandmarks(QString);
 				void ui_addCtrlPtLandmark(QString, QString, QString);
