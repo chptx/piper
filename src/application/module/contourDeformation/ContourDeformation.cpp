@@ -1847,7 +1847,7 @@ namespace piper {
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
 //						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
-						pInfo() << " Final Absolute angle" << angle;
+//						pInfo() << " Final Absolute angle" << angle;
 
 						pInfo() << "Vertebrae and skull moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
 						pInfo() << "Contours moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
@@ -1894,9 +1894,33 @@ namespace piper {
 						pCritical() << "Missing First_thoracic_vertebra entity";
 					}
 					else{
+
+						std::vector<std::string> landmarkvec;
+						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof2.at(0));
+
+						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof2.at(1));
+						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof2.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof2.at(1);
+						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3);
+						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3));
+						pInfo() << "Absolute angle" << angle;
+
+						double angle_limit = angle + flexion_angle;
+
+						if (angle_limit > 35){
+							flexion_angle = 35 - angle;
+						}
+						else if (angle_limit < -20){
+							flexion_angle = -20 - angle;
+						}
+
+
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta, tmpPath);
+
+						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3));
+						pInfo() << "Final Absolute angle" << angle;
+
 					}
 					break;
 				}
@@ -2097,7 +2121,6 @@ namespace piper {
 						}
 						else{
 							double angle = flexion_angle;
-
 							main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
 
 							main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
