@@ -94,7 +94,6 @@
         <file>icon/module_physics_positioning_interactive_clicked.png</file>
         <file>module/sofaPositioning/DofController.qml</file>
         <file>module/sofaPositioning/TargetLoad.qml</file>
-        <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
