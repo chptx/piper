@@ -26,7 +26,7 @@ ModuleLayout
     {
         ModuleToolWindowButton
         {
-            text:"\&Repos"
+            text:"\&Positioning"
             toolWindow: repositioningWindow
             shortcutChar: "Q"
         }

@@ -9,6 +9,8 @@ import Piper 1.0
 ModuleToolWindow {
        id : root
        height: 400
+       title : "GEBOD Personalization "
+
        ColumnLayout{
 
 
