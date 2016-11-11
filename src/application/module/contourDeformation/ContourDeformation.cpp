@@ -2029,10 +2029,6 @@ namespace piper {
 							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
 
 						}
-
-
-
-
 						break;
 					}
 						   //Right
