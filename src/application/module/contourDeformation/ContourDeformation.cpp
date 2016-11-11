@@ -2638,13 +2638,13 @@ namespace piper {
 									else{
 										pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
 
-/*										m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+										m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
 										m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
 										hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
 										hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
 										main_repo.ReposContourHipAbductionRight(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
 										main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
-										*/
+										
 										pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
 									}
 
