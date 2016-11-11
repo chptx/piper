@@ -17,7 +17,7 @@ ModuleToolWindow {
                    TextArea {
                        id:textArea
                        width: 240
-                       anchors.fill: root
+                       //anchors.fill: root
                        text:
                            " Load ContourCL file :   \n " +
                            " Use Targets : \n " +

@@ -84,7 +84,6 @@ set(QML_FILES
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
-    module/vtkDisplay/vtkDisplay.qml
     module/anthropometry/Anthropometry.qml
 #
 # physics positioning

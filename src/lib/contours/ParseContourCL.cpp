@@ -195,8 +195,11 @@ namespace piper {
 			vector<string> j_circumferences;
 			vector<string> j_circumferences_info;
 			vector<string> flexionaxes;
+			vector<string> twistaxes;
 			vector<string> skinentity;
 			vector<string> skinentity_info;
+			vector<string> reflandmark;
+			vector<string> reflandmarkinfo;
 			vector<string> dofa;
 			vector<string> dofb;
 			vector<string> dofc;
@@ -204,6 +207,7 @@ namespace piper {
 			vector<string> dofb_info;
 			vector<string> dofc_info;
 			string joint_type;
+			std::vector<string> taxis_info;
 
 			bname = element->Attribute("name");
 			tempbr->name = bname;
@@ -332,6 +336,35 @@ namespace piper {
 			circumferences.clear();
 			circumferences_info.clear();
 #pragma endregion			
+
+
+#pragma region reflandmark
+			///degree of freedom 1 & 3
+			element1 = element->FirstChildElement("reflandmark");
+
+			while (element1 != nullptr){
+				string ref = element1->GetText();
+				if (element1->Attribute("info")){
+					string ref_info = element1->Attribute("info");
+					reflandmarkinfo.push_back(ref_info);
+				}
+				reflandmark.push_back(ref);
+
+				element1 = element1->NextSiblingElement("reflandmark");
+			}
+
+			tempbr->reference_landmark = reflandmark;
+			tempbr->reference_landmark_info = reflandmarkinfo;
+			reflandmark.clear();
+			reflandmarkinfo.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->reference_landmark.size(); i++){
+				std::cout << tempbr->reference_landmark.at(i) << " : " << tempbr->reference_landmark_info.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
 
 #pragma region DOF1
 			///degree of freedom 1
@@ -490,8 +523,34 @@ namespace piper {
 
 
 				tempj->flexionaxeslandmarks = flexionaxes;
+				
+#pragma region TWISTAXES
+				element2 = element1->FirstChildElement("twistaxis");
+				while (element2 != nullptr){
+					string twist = element2->GetText();
+					twistaxes.push_back(twist);
+					string twistaxes__info;
+					if (element2->Attribute("info")){
+						twistaxes__info = element2->Attribute("info");
+						taxis_info.push_back(twistaxes__info);
+					}
 
-			
+					if (!c_meta.hasLandmark(twist)){
+						std::vector<std::string> values;
+						values.push_back("Twist Axis landmark");
+						values.push_back(tempj->name);
+						values.push_back(twistaxes__info);
+						c_meta.ctrl_line.undefinedCLElements[twist] = values;
+					}
+
+					element2 = element2->NextSiblingElement("twistaxis");
+					
+				}
+				tempj->twistaxeslandmarks = twistaxes;
+				tempj->twistaxeslandmarks_info= taxis_info;
+
+#pragma endregion
+				
 
 				tempj->joint_circum_vec = j_circumferences;
 				tempj->joint_circum_vec_info = j_circumferences_info;
