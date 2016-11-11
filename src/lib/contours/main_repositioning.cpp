@@ -24,6 +24,7 @@ namespace piper {
 
 			const int MAXLEN = 512;
 			char line[MAXLEN];
+			char end[MAXLEN] = { '#' };
 			double value;
 			vector<double> body_value, ratios;
 			int ankle_id = 4;
@@ -33,11 +34,14 @@ namespace piper {
 
 
 			ifstream body_data(bodyDataFile.c_str());
+			body_data.getline(line, MAXLEN, '\n');
 
 			while (!body_data.eof())
 			{
 				body_data.getline(line, MAXLEN, '\n');
 				istringstream iss_line(line);
+				if (strcmp(line, end) == 0)
+					break;
 				iss_line >> value;
 				body_value.push_back(value);
 			}

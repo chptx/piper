@@ -2847,6 +2847,27 @@ namespace piper {
 		}
 
 
+		bool ContourDeformation::ui_validateBodyDataFile(const QUrl& modelFile){
+			std::string filename = modelFile.toLocalFile().toStdString();
+			ifstream infile(filename);
+			if (infile.good())
+			{
+				string sLine;
+				getline(infile, sLine);
+				infile.close();
+				if (sLine == "PERSONALIZATION-DATA"){
+					pInfo() << "Valid BodyData file." << endl;
+					return true;
+				}
+				else{
+					pInfo() << "The file selected is not a BodyData file." << endl;
+					return false;
+				}
+			}
+			else
+				return false;
+		}
+
 // Check if the file is a contourCl XML file or not
 		bool ContourDeformation::ui_validateContourCLXml(const QUrl& modelFile){
 			std::string filename = modelFile.toLocalFile().toStdString();
