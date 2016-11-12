@@ -55,7 +55,7 @@ namespace piper {
 				pInfo() << "computeBrAngle result " << tempbr->brangle;
 				*/
 
-				bool enableReposType = false;
+				bool enableReposButton = false;
 				
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
