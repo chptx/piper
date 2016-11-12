@@ -95,7 +95,7 @@ namespace piper {
 			pInfo() << START << "Contour Deformation starts";
 			deformContours();
 			pskeleton->UpdateContoursListForBR();
-			refreshDisplay();
+            //refreshDisplay();
 
 		}
 
