@@ -868,18 +868,20 @@ namespace piper {
 		}
 
 
-		void FEModelVTK::addGenericMetadataMesh(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes) {
+		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::addGenericMetadataMesh(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes) {
 			bool spy = m_fem.setMeshDef_INDEX();
-			addGenericMetadataMeshInternal(genericMetadata, m_fem, resetNodes);
+			vtkSmartPointer<vtkUnstructuredGrid> mesh = addGenericMetadataMeshInternal(genericMetadata, m_fem, resetNodes);
 			if (spy)
 				m_fem.setMeshDef_NID();
+
+			return mesh;
 		}
 
 		/// <summary>
 		/// Converts a single selected genericMetadata of one FEModel to a vtk representation. 
 		/// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
 		/// </summary>
-		void FEModelVTK::addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes)
+		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes)
 		{
 			//Get the elements for an GenericMetadata
 			VId const& groupElement1D = genericMetadata.get_groupElement1D();
@@ -963,6 +965,8 @@ namespace piper {
 			genericMetadataMesh->SetPoints(m_mesh->GetPoints());
 			// adds the genericMetadata to the list based on its name
 			m_genericmetadatamesh[genericMetadata.name()] = genericMetadataMesh;
+
+			return genericMetadataMesh;
 		}
 #pragma endregion //genericMetadata
 

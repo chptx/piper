@@ -122,9 +122,9 @@ namespace piper {
 
 #pragma region AddingNewObjects
 		/// <summary>
-		/// Add newly created Entity to FEM
+		/// Get the Piper IDs of selected elements/entities
 		/// </summary>
-		void MetaEditor::addEntity(QString name){
+		void MetaEditor::getSelectedElementIDs(QString name, int type){
 			if (!Context::instance().project().model().empty()) {				
 				FEModel& m_fem = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
@@ -193,11 +193,20 @@ namespace piper {
 					}
 				}
 
-				makeEntity(name.toStdString(), vid1D, vid2D, vid3D);
+				if (type == 0){
+					addEntity(name.toStdString(), vid1D, vid2D, vid3D);
+				}
+				else{
+					addGenericMetadata(name.toStdString(), vid1D, vid2D, vid3D);
+				}
+				
 			}
 		}
 
-		void MetaEditor::makeEntity(std::string name, VId vid1D, VId vid2D, VId vid3D){
+		/// <summary>
+		/// Add newly created Entity to FEM
+		/// </summary>
+		void MetaEditor::addEntity(std::string name, VId vid1D, VId vid2D, VId vid3D){
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
@@ -426,111 +435,52 @@ namespace piper {
 		/// <summary>
 		/// Add newly created GenericMetadata to FEM
 		/// </summary>
-		void MetaEditor::addGenericMetadata(QString name){
+		void MetaEditor::addGenericMetadata(std::string name, VId vid1D, VId vid2D, VId vid3D){
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
-
 			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
-			vtkSmartPointer<vtkUnstructuredGrid> m_mesh = m_fvtk->getVTKMesh();
-			GenericMetadata newGenericMetadata(name.toStdString());
 
-			vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
-			vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-			entityMesh->Allocate();
-			vtkSmartPointer<vtkIntArray> origCellIds = vtkSmartPointer<vtkIntArray>::New();
-			origCellIds->SetName(ORIGINAL_CELL_IDS);
-			origCellIds->Initialize();
-			vtkIdType list[8];
+			GroupElements1DPtr new_ge1D = m_fem.get_GroupElements1DPtr();
+			GroupElements2DPtr new_ge2D = m_fem.get_GroupElements2DPtr();
+			GroupElements3DPtr new_ge3D = m_fem.get_GroupElements3DPtr();
 
-			auto actors = Context::instance().display().GetDisplayActors();
-			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
-			{
-				if (it->second->HasSelectedCells())
+			if (vid1D.size() > 0 || vid2D.size() > 0 || vid3D.size() > 0){
+				//Create new GenericMetadata
+				GenericMetadata newGenericMetadata(name);
+
+				if (vid1D.size() > 0){
+					new_ge1D->set(vid1D);
+					m_fem.set(new_ge1D);
+					newGenericMetadata.get_groupElement1D().push_back(new_ge1D->getId());
+				}
+				if (vid2D.size() > 0){
+					new_ge2D->set(vid2D);
+					m_fem.set(new_ge2D);
+					newGenericMetadata.get_groupElement2D().push_back(new_ge2D->getId());
+				}
+				if (vid3D.size() > 0){
+					new_ge3D->set(vid3D);
+					m_fem.set(new_ge3D);
+					newGenericMetadata.get_groupElement3D().push_back(new_ge3D->getId());
+				}
+
+				m_meta.addGenericmetadata(newGenericMetadata);
+
+				vtkSmartPointer<vtkUnstructuredGrid> genericMetadataMesh = m_fvtk->addGenericMetadataMesh(newGenericMetadata, m_fem, false);
+				Context::instance().display().AddVtkPointSet(genericMetadataMesh, name, true, DISPLAY_MODE::GENERICMETADATA, true, true);
+				Context::instance().display().SetObjectColor(name, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+				if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::GENERICMETADATA))
 				{
-					auto sel_primitives = st->ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false); // get the selection array for cells of the original dataset of the actor
-					for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++) // for each cell
-					{
-						if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED) // if that cell is selected, add it to the element
-						{
-							vtkCell *cell = it->second->GetOriginalDataSet()->GetCell(i);
-							int type = cell->GetCellType();
-
-							if (type == VTK_LINE) {//1D
-								newGenericMetadata.get_groupElement1D().push_back(i);
-
-								Element1D const& elem = m_fem.getElement1D(i);
-								ElemDef const& elemDef = elem.get();
-								for (auto n = 0; n < elemDef.size(); ++n)
-									list[n] = elemDef[n];
-
-								entityMesh->InsertNextCell(VTK_LINE, 2, list);
-								origCellIds->InsertNextValue(i);
-							}
-							else if ((type == VTK_TRIANGLE) || (type == VTK_QUAD)) {//2D
-								newGenericMetadata.get_groupElement2D().push_back(i);
-
-								Element2D const& elem = m_fem.getElement2D(i);
-								ElemDef const& elemDef = elem.get();
-								for (auto n = 0; n < elemDef.size(); ++n)
-									list[n] = elemDef[n];
-
-								if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
-									entityMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
-								else
-									entityMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
-								origCellIds->InsertNextValue(i);
-							}
-							else { //3D
-								newGenericMetadata.get_groupElement3D().push_back(i);
-
-								Element3D const& elem = *(m_fem.get<Element3D>(i));
-								ElemDef const& elemDef = elem.get();
-								for (auto n = 0; n < elemDef.size(); ++n)
-									list[n] = elemDef[n];
-
-								if (elem.getType() == ELT_HEXA)
-									entityMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
-								else if (elem.getType() == ELT_PENTA)
-									entityMesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
-								else if (elem.getType() == ELT_TETRA)
-									entityMesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
-								else if (elem.getType() == ELT_PYRA)
-									entityMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
-								else continue;
-								origCellIds->InsertNextValue(i);
-							}
-						}
-					}					
+					Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::GENERICMETADATA);
 				}
-				if (it->second->HasSelectedPoints()){
-					auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
-					for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
-					{
-						if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
-						{
-							newGenericMetadata.get_groupNode().push_back(i);
-						}
-					}
-				}
+				Context::instance().display().Refresh(false);
+				Context::instance().display().RemoveNonpersistentActors();
+
+				new_genericmetadatas.push_back(name);
 			}
-			m_meta.addGenericmetadata(newGenericMetadata);
-			new_genericmetadatas.push_back(name.toStdString());
-
-			entityMesh->GetCellData()->AddArray(origCellIds);
-			entityMesh->SetPoints(m_mesh->GetPoints());
-			for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
-				entityMesh->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
-
-			Context::instance().display().AddVtkPointSet(entityMesh, name.toStdString(), true, DISPLAY_MODE::GENERICMETADATA, true, true);
-			Context::instance().display().SetObjectColor(name.toStdString(), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
-
-			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::GENERICMETADATA))
-			{
-				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::GENERICMETADATA);
+			else{
+				pInfo() << INFO << QStringLiteral("Empty GenericMetadata");
 			}
-			Context::instance().display().Refresh(false);
-			Context::instance().display().RemoveNonpersistentActors();
-			getCentroid(name, DISPLAY_MODE::GENERICMETADATA);
 		}
 #pragma endregion
 
@@ -606,8 +556,8 @@ namespace piper {
 				// ------------------------------------------------------------------------------
 				//ENTITIES
 				// ------------------------------------------------------------------------------
-				SId sId1D, sId2D, sId3D;
 				if (new_entities.size() > 0){
+					SId sId1D, sId2D, sId3D;
 					for (auto it = new_entities.begin(); it != new_entities.end(); ++it){
 						Entity entity = m_meta.entity(*it);
 
@@ -717,77 +667,75 @@ namespace piper {
 					}
 				}
 
-				//GENERICMETADATA
-				//--------------------------
-				Metadata::GenericMetadataCont const& genericmetadatas = Context::instance().project().model().metadata().genericmetadatas();
-				for (Metadata::GenericMetadataCont::const_iterator it = genericmetadatas.begin(); it != genericmetadatas.end(); ++it) {
-					if (std::find(new_genericmetadatas.begin(), new_genericmetadatas.end(), it->second.name()) != new_genericmetadatas.end()){
-						element = model.NewElement("genericmetadata");
-						element->SetAttribute("name", it->second.name().c_str());
+				// ------------------------------------------------------------------------------
+				//GENERICMETADATAS
+				// ------------------------------------------------------------------------------
+				if (new_genericmetadatas.size() > 0){
+					SId sId1D, sId2D, sId3D;
+					for (auto it = new_genericmetadatas.begin(); it != new_genericmetadatas.end(); ++it){
+						GenericMetadata genericMetadata = m_meta.genericmetadata(*it);
 
-						VId group = it->second.get_groupNode();
-						tinyxml2::XMLElement* gElement = model.NewElement("gNodes");
-                        for (auto itGroup = group.begin(); itGroup != group.end(); ++itGroup) {
-							tinyxml2::XMLElement* ele = model.NewElement("n");
-                            Node const& elem = m_fem.getNode(*itGroup);
+						element = model.NewElement("genericMetadata");
+						element->SetAttribute("name", genericMetadata.name().c_str());
 
-							hbm::IdKey idfe;
-							std::string key;
-                            m_fem.getInfoId<hbm::Node>(*itGroup, key, idfe);
+						VId ge1D = genericMetadata.get_groupElement1D();
+						VId ge2D = genericMetadata.get_groupElement2D();
+						VId ge3D = genericMetadata.get_groupElement3D();
 
-							ele->SetAttribute("id", idfe.infoId().c_str());
-							ele->SetAttribute("key", key.c_str());
-							gElement->InsertEndChild(ele);
-						}
-						element->InsertEndChild(gElement);
-
-						group = it->second.get_groupElement1D();
-						gElement = model.NewElement("g1D");
-                        for (auto itGroup = group.begin(); itGroup != group.end(); ++itGroup) {
-							tinyxml2::XMLElement* ele = model.NewElement("e");
-                            Element1D const& elem = m_fem.getElement1D(*itGroup);
-
-							hbm::IdKey idfe;
-							std::string key;
-                            m_fem.getInfoId<hbm::Element1D>(*itGroup, key, idfe);
-
-							ele->SetAttribute("id", idfe.infoId().c_str());
-							ele->SetAttribute("key", key.c_str());
-							gElement->InsertEndChild(ele);
-						}
-						element->InsertEndChild(gElement);
-
-						group = it->second.get_groupElement2D();
-						gElement = model.NewElement("g2D");
-                        for (auto itGroup = group.begin(); itGroup != group.end(); ++itGroup) {
-							tinyxml2::XMLElement* ele = model.NewElement("e");
-                            Element2D const& elem = m_fem.getElement2D(*itGroup);
-							hbm::IdKey idfe;
-							std::string key;
-                            m_fem.getInfoId<hbm::Element2D>(*itGroup, key, idfe);
-							ele->SetAttribute("id", idfe.infoId().c_str());
-							ele->SetAttribute("key", key.c_str());
-							gElement->InsertEndChild(ele);
-						}
-						element->InsertEndChild(gElement);
-
-						group = it->second.get_groupElement3D();
-						gElement = model.NewElement("g3D");
-                        for (auto itGroup = group.begin(); itGroup != group.end(); ++itGroup) {
-							tinyxml2::XMLElement* ele = model.NewElement("e");
-                            Element3D const& elem = m_fem.getElement3D(*itGroup);
-							hbm::IdKey idfe;
-							std::string key;
-                            m_fem.getInfoId<hbm::Element3D>(*itGroup, key, idfe);
-
-							ele->SetAttribute("id", idfe.infoId().c_str());
-							ele->SetAttribute("key", key.c_str());
-							gElement->InsertEndChild(ele);
-						}
-						element->InsertEndChild(gElement);
-
-						xmlPiper->InsertEndChild(element);
+						for (auto it = ge1D.begin(); it != ge1D.end(); ++it)
+							sId1D.insert(m_fem.getGroupElements1D(*it).get().begin(), m_fem.getGroupElements1D(*it).get().end());
+						for (auto it = ge2D.begin(); it != ge2D.end(); ++it)
+							sId2D.insert(m_fem.getGroupElements2D(*it).get().begin(), m_fem.getGroupElements2D(*it).get().end());
+						for (auto it = ge3D.begin(); it != ge3D.end(); ++it)
+							sId3D.insert(m_fem.getGroupElements3D(*it).get().begin(), m_fem.getGroupElements3D(*it).get().end());
 					}
+
+					tinyxml2::XMLElement* gElement = model.NewElement("g1D");
+					for (auto it = sId1D.begin(); it != sId1D.end(); ++it){
+						tinyxml2::XMLElement* ele = model.NewElement("e");
+						Element1D const& elem = m_fem.getElement1D(*it);
+
+						hbm::IdKey idfe;
+						std::string key;
+						m_fem.getInfoId<hbm::Element1D>(*it, key, idfe);
+
+						ele->SetAttribute("id", idfe.infoId().c_str());
+						ele->SetAttribute("key", key.c_str());
+						gElement->InsertEndChild(ele);
+					}
+					element->InsertEndChild(gElement);
+
+					gElement = model.NewElement("g2D");
+					for (auto it = sId2D.begin(); it != sId2D.end(); ++it){
+						tinyxml2::XMLElement* ele = model.NewElement("e");
+						Element2D const& elem = m_fem.getElement2D(*it);
+
+						hbm::IdKey idfe;
+						std::string key;
+						m_fem.getInfoId<hbm::Element2D>(*it, key, idfe);
+
+						ele->SetAttribute("id", idfe.infoId().c_str());
+						ele->SetAttribute("key", key.c_str());
+						gElement->InsertEndChild(ele);
+					}
+					element->InsertEndChild(gElement);
+
+					gElement = model.NewElement("g3D");
+					for (auto it = sId3D.begin(); it != sId3D.end(); ++it){
+						tinyxml2::XMLElement* ele = model.NewElement("e");
+						Element3D const& elem = m_fem.getElement3D(*it);
+
+						hbm::IdKey idfe;
+						std::string key;
+						m_fem.getInfoId<hbm::Element3D>(*it, key, idfe);
+
+						ele->SetAttribute("id", idfe.infoId().c_str());
+						ele->SetAttribute("key", key.c_str());
+						gElement->InsertEndChild(ele);
+					}
+					element->InsertEndChild(gElement);
+
+					xmlPiper->InsertEndChild(element);
 				}
 
 				//JOINTS
@@ -883,7 +831,7 @@ namespace piper {
 							element = element->NextSiblingElement("e");
 						}
 
-						makeEntity(name, vid1D, vid2D, vid3D);
+						addEntity(name, vid1D, vid2D, vid3D);
 					}
 					entity = entity->NextSiblingElement("entity");
 				}
@@ -911,62 +859,51 @@ namespace piper {
 					landmark = landmark->NextSiblingElement("landmark");
 				}
 
+				// ------------------------------------------------------------------------------
 				//GENERICMETADATAS
-				//--------------------------
-				tinyxml2::XMLElement* genericmetadata;
-				genericmetadata = model.FirstChildElement("piper")->FirstChildElement("genericmetadata");
-				while (genericmetadata != nullptr) {
-					if (genericmetadata != nullptr && (new_genericmetadatas.size() == 0 || std::find(new_genericmetadatas.begin(), new_genericmetadatas.end(), genericmetadata->Attribute("name")) == new_genericmetadatas.end())){
+				// ------------------------------------------------------------------------------
+				tinyxml2::XMLElement* genericMetadata;
+				xmlPiper = model.FirstChildElement("piper");
+				genericMetadata = model.FirstChildElement("piper")->FirstChildElement("genericMetadata");
+				while (genericMetadata != nullptr) {
+					if (genericMetadata != nullptr && (new_genericmetadatas.size() == 0 || std::find(new_genericmetadatas.begin(), new_genericmetadatas.end(), genericMetadata->Attribute("name")) == new_genericmetadatas.end())){
 						tinyxml2::XMLElement* element;
-						std::string name = genericmetadata->Attribute("name");
+						std::string name = genericMetadata->Attribute("name");
+						VId vid1D, vid2D, vid3D;
 
-						VId gNode;
-						element = genericmetadata->FirstChildElement("gNode");
-						element = element->FirstChildElement("n");
-						while (element != nullptr) {
-							IdKey id = IdKey(std::atof(element->Attribute("id")));
-							const std::string& key = element->Attribute("key");
-							auto ele = m_fem.get<hbm::Node>(key, id);
-							gNode.push_back(ele->getId());
-							element = element->NextSiblingElement("n");
-						}
-
-						VId g1D;
-						element = genericmetadata->FirstChildElement("g1D");
+						element = genericMetadata->FirstChildElement("g1D");
 						element = element->FirstChildElement("e");
 						while (element != nullptr) {
 							IdKey id = IdKey(std::atof(element->Attribute("id")));
 							const std::string& key = element->Attribute("key");
 							auto ele = m_fem.get<hbm::Element1D>(key, id);
-							g1D.push_back(ele->getId());
+							vid1D.push_back(ele->getId());
 							element = element->NextSiblingElement("e");
 						}
 
-						VId g2D;
-						element = genericmetadata->FirstChildElement("g2D");
+						element = genericMetadata->FirstChildElement("g2D");
 						element = element->FirstChildElement("e");
 						while (element != nullptr) {
 							IdKey id = IdKey(std::atof(element->Attribute("id")));
 							const std::string& key = element->Attribute("key");
 							auto ele = m_fem.get<hbm::Element2D>(key, id);
-							g2D.push_back(ele->getId());
+							vid2D.push_back(ele->getId());
 							element = element->NextSiblingElement("e");
 						}
 
-						VId g3D;
-						element = genericmetadata->FirstChildElement("g3D");
+						element = genericMetadata->FirstChildElement("g3D");
 						element = element->FirstChildElement("e");
 						while (element != nullptr) {
 							IdKey id = IdKey(std::atof(element->Attribute("id")));
 							const std::string& key = element->Attribute("key");
 							auto ele = m_fem.get<hbm::Element3D>(key, id);
-							g3D.push_back(ele->getId());
+							vid3D.push_back(ele->getId());
 							element = element->NextSiblingElement("e");
 						}
 
-						loadGenericMetadata(name, gNode, g1D, g2D, g3D);
+						addGenericMetadata(name, vid1D, vid2D, vid3D);
 					}
-					genericmetadata = genericmetadata->NextSiblingElement("genericmetadata");
+					genericMetadata = genericMetadata->NextSiblingElement("genericMetadata");
 				}
 
 				//JOINTS
@@ -1015,110 +952,6 @@ namespace piper {
 				Context::instance().display().RemoveNonpersistentActors();
 
 				loadCentroid(name, gNode);
-			}
-		}
-
-		/// <summary>
-		/// Add newly created GenericMetadata to FEM
-		/// </summary>
-		void MetaEditor::loadGenericMetadata(std::string name, VId gNode, VId g1D, VId g2D, VId g3D){
-			if (!Context::instance().project().model().empty()) {
-				FEModel& m_fem = Context::instance().project().model().fem();
-				Metadata& m_meta = Context::instance().project().model().metadata();
-
-				FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
-				vtkSmartPointer<vtkUnstructuredGrid> m_mesh = m_fvtk->getVTKMesh();
-				GenericMetadata newGenericMetadata(name);
-
-				vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-				entityMesh->Allocate();
-				vtkSmartPointer<vtkIntArray> origCellIds = vtkSmartPointer<vtkIntArray>::New();
-				origCellIds->SetName(ORIGINAL_CELL_IDS);
-				origCellIds->Initialize();
-				vtkIdType list[8];
-
-				//add Nodes
-				for (auto const& i : gNode) {
-					newGenericMetadata.get_groupElement1D().push_back(i);
-
-					Element1D const& elem = m_fem.getElement1D(i);
-					ElemDef const& elemDef = elem.get();
-					for (auto n = 0; n < elemDef.size(); ++n)
-						list[n] = elemDef[n];
-
-					entityMesh->InsertNextCell(VTK_LINE, 2, list);
-					origCellIds->InsertNextValue(i);
-				}
-
-				//add 1D elements
-				for (auto const& i : g1D) {
-					newGenericMetadata.get_groupElement1D().push_back(i);
-
-					Element1D const& elem = m_fem.getElement1D(i);
-					ElemDef const& elemDef = elem.get();
-					for (auto n = 0; n < elemDef.size(); ++n)
-						list[n] = elemDef[n];
-
-					entityMesh->InsertNextCell(VTK_LINE, 2, list);
-					origCellIds->InsertNextValue(i);
-				}
-
-				//add 2D elements
-				for (auto const& i : g2D) {
-					newGenericMetadata.get_groupElement1D().push_back(i);
-
-					Element2D const& elem = m_fem.getElement2D(i);
-					ElemDef const& elemDef = elem.get();
-					for (auto n = 0; n < elemDef.size(); ++n)
-						list[n] = elemDef[n];
-
-					if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
-						entityMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
-					else
-						entityMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
-					origCellIds->InsertNextValue(i);
-				}
-
-				//add 3D elements
-				for (auto const& i : g2D) {
-					newGenericMetadata.get_groupElement3D().push_back(i);
-
-					Element3D const& elem = *(m_fem.get<Element3D>(i));
-					ElemDef const& elemDef = elem.get();
-					for (auto n = 0; n < elemDef.size(); ++n)
-						list[n] = elemDef[n];
-
-					if (elem.getType() == ELT_HEXA)
-						entityMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
-					else if (elem.getType() == ELT_PENTA)
-						entityMesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
-					else if (elem.getType() == ELT_TETRA)
-						entityMesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
-					else if (elem.getType() == ELT_PYRA)
-						entityMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
-					else continue;
-					origCellIds->InsertNextValue(i);
-				}
-
-				m_meta.addGenericmetadata(newGenericMetadata);
-				new_genericmetadatas.push_back(name);
-
-				entityMesh->GetCellData()->AddArray(origCellIds);
-				entityMesh->SetPoints(m_mesh->GetPoints());
-				for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
-					entityMesh->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
-
-				Context::instance().display().AddVtkPointSet(entityMesh, name, true, DISPLAY_MODE::GENERICMETADATA, true, true);
-				Context::instance().display().SetObjectColor(name, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
-
-				if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::GENERICMETADATA))
-				{
-					Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::GENERICMETADATA);
-				}
-				Context::instance().display().Refresh(false);
-				if (gNode.size() > 0){
-					loadCentroid(name, gNode, DISPLAY_MODE::GENERICMETADATA);
-				}				
 			}
 		}
 

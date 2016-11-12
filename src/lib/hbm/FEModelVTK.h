@@ -346,7 +346,7 @@ namespace piper
 			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
-			void addGenericMetadataMesh(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
+			vtkSmartPointer<vtkUnstructuredGrid> addGenericMetadataMesh(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
 			
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
@@ -405,7 +405,7 @@ namespace piper
 			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
-			void addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
+			vtkSmartPointer<vtkUnstructuredGrid> addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
         };
 
     }
