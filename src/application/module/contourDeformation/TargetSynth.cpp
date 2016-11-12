@@ -10,36 +10,14 @@ namespace piper {
 
     TargetSynth::TargetSynth()
     {
+        Metadata& m_meta = Context::instance().project().model().metadata();
+        markUnprocessed(m_meta.ctrl_line.root);
 
     }
 
     void TargetSynth::ComputeJointAngleFromTarget()
         {
             ComputeImportantTargets();
-
-
-            //Get Initial Landmark Target List
-
-
-            //Create frame from target F1
-
-
-            //Get Final Landmark Target List
-
-
-            //Create frame Landmark Target F2
-
-
-            //Get Refrence Frame F
-
-
-            //Compute transformation between F-F1
-
-
-            //Compute transformation between F-F2
-
-
-            //Compute resultant transformations
 
         }
 
@@ -489,7 +467,7 @@ namespace piper {
                     if(absolutefinalangle > 1)//atleast 1 degree ??
                     {
                         m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
-                        return absolutefinalangle;
+
                     }
 
 
@@ -527,7 +505,6 @@ namespace piper {
                      if(absolutefinalangle > 1)//atleast 1 degree ??
                      {
                          m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
-                         return absolutefinalangle;
                      }
 
                  }
@@ -560,7 +537,6 @@ namespace piper {
                      if(absolutefinalangle > 1)//atleast 1 degree ??
                      {
                          m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
-                         return absolutefinalangle;
                      }
 
                  }
@@ -581,8 +557,31 @@ namespace piper {
 
          }
 
+         root->Isprocessed = true;
+         return absolutefinalangle;
+
+     }
 
 
+     void TargetSynth::markUnprocessed(ContourCLbr* root)
+     {
+         if (root)
+         {
+             root->Isprocessed = false;
+
+             // First traverse the left subtree
+             if(root->childrenjts.size() >= 1)
+             traverseCL(root->childrenjts.at(0)->childbodyregion);
+
+
+             // Traverse middle subtree
+             if(root->childrenjts.size() >= 2)
+             traverseCL(root->childrenjts.at(1)->childbodyregion);
+
+             // Finally Traverse the right subtree
+             if(root->childrenjts.size() >= 3)
+             traverseCL(root->childrenjts.at(2)->childbodyregion);
+         }
      }
 
 
@@ -596,7 +595,8 @@ namespace piper {
              string brname = GetAnatomyBR(root->name);
              //string brname = root->name;
              if(!brname.empty() && brname != "thorax"
-                     && brname != "pelvis" && brname != "head" && brname != "neck")//thorax not supported yet
+                     && brname != "pelvis" && brname != "head" && brname != "neck"
+                     && root->Isprocessed == false)//thorax not supported yet
                  Process(root);
 
 
@@ -875,6 +875,12 @@ namespace piper {
 
          return quat;
      }
+
+
+      std::pair<int,std::string> TargetSynth::GetBRandAngle()
+      {
+            return m_resultantAngleBr;
+      }
 
 
 

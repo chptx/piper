@@ -40,6 +40,8 @@ namespace piper {
 
         public:
             void ComputeJointAngleFromTarget();
+            std::pair<int,std::string> GetBRandAngle();
+
             TargetSynth();
 
         private:
@@ -85,6 +87,8 @@ namespace piper {
 
            double FindPrimaryRotationAngle(std::vector<std::string> axes, std::string l_mark);
 
+           void markUnprocessed(ContourCLbr* root);
+
            std::vector < double > FindAxesRotationAngle(std::vector <std::string> axes1, std::vector <std::string> axes2,
                                                      std::vector <std::string> axes3, std::vector<std::string> l_mark);
            Eigen::Quaterniond QuaternionRot(Eigen::Vector3d x1, Eigen::Vector3d y1, Eigen::Vector3d z1,
@@ -95,6 +99,7 @@ namespace piper {
             std::map<std::string,std::vector<std::string>> m_br_bones;
             std::vector<std::string> m_trans_lmarks;
             std::pair<int,std::string> m_resultantAngleBr;
+            std::string m_nextbr;
 
         };
 

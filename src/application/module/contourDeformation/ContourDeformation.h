@@ -170,6 +170,7 @@ namespace piper {
 			private:
                 ContourGen* pskeleton = NULL;
 				void openTargetFile(std::string const& filePath);
+                TargetSynth m_tsynth;
 
 			protected:
 				void openContour(std::string const& modelFile);

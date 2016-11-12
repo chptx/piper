@@ -58,6 +58,7 @@ namespace piper {
 			std::vector<std::string> dof3_info;
 			std::vector<std::string> reference_landmark;
 			std::vector<std::string> reference_landmark_info;
+            bool Isprocessed;
 			double brangle;
 
         public:
