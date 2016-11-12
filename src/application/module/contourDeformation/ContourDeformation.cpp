@@ -986,7 +986,7 @@ namespace piper {
             //TargetSynth tsynth;
             m_tsynth.ComputeJointAngleFromTarget();
             std::pair<int,std::string> brangle = m_tsynth.GetBRandAngle();
-            pInfo() << brangle.first << " " << brangle.second;
+            pInfo() << brangle.first << "   " << brangle.second;
         }
 			
 		QString ContourDeformation::ui_getBRDescription(QString name){

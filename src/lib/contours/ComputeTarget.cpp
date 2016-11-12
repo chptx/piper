@@ -127,9 +127,6 @@ namespace piper {
             vec_i << a2[0], a2[1], a2[2];
             vec_f << a3[0], a3[1], a3[2];
 
-            std::cout <<"vec_i " << vec_i << std::endl;
-            std::cout <<"vec_f " << vec_f << std::endl;
-
             if(vec_i.isApprox(Coord::Zero()) || vec_f.isApprox(Coord::Zero()))
                     angle = 0;
             else

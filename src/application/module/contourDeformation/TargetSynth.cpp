@@ -597,7 +597,11 @@ namespace piper {
              if(!brname.empty() && brname != "thorax"
                      && brname != "pelvis" && brname != "head" && brname != "neck"
                      && root->Isprocessed == false)//thorax not supported yet
-                 Process(root);
+             {
+                 if(Process(root) > 1)//Dont process further if angle comes
+                     return;
+             }
+
 
 
              // First traverse the left subtree
