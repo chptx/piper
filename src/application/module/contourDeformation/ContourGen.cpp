@@ -2205,8 +2205,7 @@ std::cout << __LINE__ << std::endl;
 
              }
          }
-
-        Context::instance().display().Refresh();
+        Context::instance().display().Render();
 
      }
 
