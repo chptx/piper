@@ -31,22 +31,8 @@ ModuleToolWindow
             id:listModel
         }
 
-        FileDialog {
-            id: openContourCLXMLDialog
-            title: qsTr("Open ContourCL xml File...")
-            nameFilters: ["Contour files (*.xml)"]
-            onAccepted: {
-//                console.log(openContourCLXMLDialog.fileUrl.toString());
-//                if(myContourDeformation.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
-//                       myContourDeformation.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
-//                       messageDialog.text = "ContourCL File Loaded."
-//                       tableView.getList()
-//                }else{
-//                       messageDialog.text = "Invalid contourCL xml file!"
-//                }
-//                messageDialog.visible = true
-            }
-        }
+
+
         TableView
         {
             id: tableView
@@ -154,7 +140,7 @@ ModuleToolWindow
                         if(type=="landmark")
                             toolWindow = editorLandmarkWindow
                         else if(type=="Metadata")
-                            toolWindow = editorGenericMetadataWindow
+                            toolWindow = editorEntityWindow
                         toolWindow.create = listModel.get(tableView.currentRow).element
                         toolWindow.show()
                         //console.log("Selected element = "+listModel.get(tableView.currentRow).element)//+" Selected type = "+(this.tableView.row).type)
@@ -162,8 +148,8 @@ ModuleToolWindow
                 }
             }
         }
-
     }
+
     EditorEntityWindow
     {
         id: editorEntityWindow

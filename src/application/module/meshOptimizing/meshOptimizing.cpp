@@ -728,24 +728,9 @@ namespace piper {
                         boxSelectionUpToDate = true;
                         boxesUpToDate = true;
                     }
-                    if (visualizeSkinOnly)
-                    {
-                        Context::instance().display().AddVtkPointSet(polyModel, VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
-                        Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES);
-                        Context::instance().display().SetActorVisible(fullModelName, false);
-                        Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);
-                        Context::instance().display().HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
-                    }
-                    else
-                    {
-                        if (!Context::instance().display().HasActor(fullModelName))
-                            Context::instance().display().AddVtkPointSet(contextModel, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
-                        Context::instance().display().UpdateActor(fullModelName);
-                        Context::instance().display().SetActorVisible(fullModelName, true);
-                        Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
+                    Context::instance().display().UpdateActor(fullModelName);
 
-                        Context::instance().display().HighlightSelectedPoints(fullModelName, 0.5);
-                    }
+                    Context::instance().display().HighlightSelectedPoints(fullModelName, 0.5);
                 }
 
                     break;
@@ -866,8 +851,6 @@ namespace piper {
 
         void MeshOptimizing::setOptionGenerateBoxesAndSelect(const QVariant &value) {
             generateBoxesAndSelect = value.toBool();
-            if (generateBoxesAndSelect) // if it is on, we have to visualize whole model - "skin only visualization" has to be turned off
-                visualizeSkinOnly = false;
 
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())
@@ -888,8 +871,6 @@ namespace piper {
             }
 
             emit optionGenerateBoxesAndSelectChanged();
-            if (generateBoxesAndSelect) // if it is on, we have to visualize whole model - "skin only visualization" has to be turned off
-                emit optionVisualizeSkinOnlyChanged();
         }
 
         void MeshOptimizing::optionMesqSelectLowQuality() {
@@ -944,18 +925,6 @@ namespace piper {
             boxSelectionUpToDate = false;
             if (generateBoxesAndSelect)
                 setOptionGenerateBoxesAndSelect(true); // force rebuilding of the boxes
-        }
-
-        void MeshOptimizing::setOptionVisualizeSkinOnly(const QVariant &value) {
-            visualizeSkinOnly = value.toBool();
-            emit optionVisualizeSkinOnlyChanged();
-            if (visualizeSkinOnly) // if it is on, we cannot properly visualize selection by boxes - "selection by boxes visualization" has to be turned off
-                generateBoxesAndSelect = false;
-            // if there is already something to visualize, re-setup it based on the new visualization option
-            if (myoptimizer->isQualityComputed())
-                setupVisualization(); 
-
-            emit optionGenerateBoxesAndSelectChanged();
         }
 
         void MeshOptimizing::setOptionVisualizationOn(const QVariant &value) {
@@ -1293,10 +1262,6 @@ namespace piper {
 
         bool MeshOptimizing::optionMergeBoxes() const {
             return mergeBoxes;
-        }
-
-        bool MeshOptimizing::optionVisualizeSkinOnly() const {
-            return visualizeSkinOnly;
         }
 
         bool MeshOptimizing::optionVisualizationOn() const {
