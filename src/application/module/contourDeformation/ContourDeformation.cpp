@@ -442,6 +442,23 @@ namespace piper {
 			return NULL;
 		}
 
+		void ContourDeformation::computeJtAngles(std::string name){
+			ContourCLj* tempj = getJoint(name);
+			std::vector<std::string> landmarkvec;
+			landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
+			landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
+			double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
+			pInfo() << angle;
+			tempj->jointangle = angle;
+			pInfo() << tempj->name;
+			pInfo() << tempj->jointangle;
+
+			
+
+			
+
+		}
+
 		QList<QString> ContourDeformation::ui_getCtrlPtLandmarks(QString name ){
 			//std::cout << "\n ui_getCtrlPtLandmarks called for "+name.toStdString();
 			QList<QString> list;
@@ -1106,6 +1123,10 @@ namespace piper {
 						else
 						{
 							pInfo() << "Left Knee Repositioning starts for angle ";
+
+							computeJtAngles("kneel");
+							pInfo() << "computeJointANgle func result" << m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle;
+
 
 #ifdef CONTOUR_INPUT
                             main_repo.Left_Leg_Repositioning(flexion_angle, fem1,

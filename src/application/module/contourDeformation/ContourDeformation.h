@@ -46,6 +46,8 @@ namespace piper {
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
                 string tmpPath;
+				void computeJtAngles(std::string name);
+//				std::vector<double> computeBrAngles(std::string name);
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { 
