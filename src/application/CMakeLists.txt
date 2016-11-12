@@ -81,6 +81,7 @@ set(QML_FILES
     qml/Piper/OctaveScriptChooser.qml
     qml/Piper/DispSettingsGroupBox.qml
     qml/Piper/VtkViewerCommonTools.qml
+    qml/Piper/SpinSliderComponent.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
@@ -116,7 +117,6 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
-    module/BodySectionPersonalizing/SpinSliderComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml
@@ -138,6 +138,8 @@ set(QML_FILES
     module/metaEditor/EditorGenericMetadataWindow.qml
     module/metaEditor/EditorLandmarkWindow.qml
     module/anthropometry/AnthroPerso.qml
+    module/anthropometry/AnthroPersoTool.qml
+    module/anthropometry/AnthroPersoChild.qml
     module/anthropometry/AnthroPersoWindow.qml
 )
 

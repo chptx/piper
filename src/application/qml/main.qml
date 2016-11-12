@@ -398,7 +398,7 @@ ApplicationWindow {
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/anthropometry/AnthroPerso.qml");
+                moduleLoader.setSource("qrc:///module/anthropometry/AnthroPersoTool.qml");
             }
         }
 

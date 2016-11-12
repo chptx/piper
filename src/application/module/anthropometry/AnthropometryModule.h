@@ -1,5 +1,8 @@
 #include <QObject>
 
+#include "kriging/KrigingPiperInterface.h"
+#include <vtkPolyData.h>
+
 namespace piper {
 
 class AnthropometryModule : public QObject
@@ -30,6 +33,47 @@ private:
     void doCreateTargets(QStringList userInputArray);
     void generateTargetFileFromCsvFile();
     int m_testOctaveComputeResult;
+
+};
+
+
+class AnthroChildScaling : public QObject
+{
+    Q_OBJECT
+
+
+public:
+    AnthroChildScaling();
+    ~AnthroChildScaling();
+
+    Q_INVOKABLE double getModelAge() const;
+    Q_INVOKABLE QStringList getListControlpointset() const;
+    Q_INVOKABLE void setListControlpointset(QString const& setname);
+    Q_INVOKABLE void generatePreview(double const& targetage);
+    Q_INVOKABLE void init();
+    Q_INVOKABLE void krige();
+    Q_INVOKABLE void setResultinHistory(QString const& historyName);
+
+
+private:
+    KrigingPiperInterface m_kriging;
+    VCoord coord_source, coord_target;
+    VId id_source;
+    std::string m_setname;
+    std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
+    Nodes preview_source, preview_target, hbm_nodes;
+    bool previewDone;
+    double m_targetage;
+
+    void doInit();
+    void doLoadTargetPoint(std::string const& filename, std::string const& name);
+    void initPreview();
+    void updatePreview();
+    void doKrige();
+    void doSetResultinHistory(std::string const& historyName);
+
+signals:
+    void deformed();
 
 };
 

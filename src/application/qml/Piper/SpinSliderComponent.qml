@@ -10,15 +10,13 @@ ColumnLayout {
     property int maxValue
     property int decimals
     property string title
+    property alias updateValueWhileDragging: mySlider.updateValueWhileDragging
 
     property alias valueComponent: mySpin.value
     property double internal_value
 
-
-
     width: parent.width
     height: parent.height
-
 
     Label {
         id: myTitle
