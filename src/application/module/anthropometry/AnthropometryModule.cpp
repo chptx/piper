@@ -526,11 +526,7 @@ using namespace std;
             if (Context::instance().hasModel() && m_preview.size() == 0) {
                 initPreview();
             }
-            std::cout << " before source " << preview_source.begin()->get()->get() << std::endl;
-            std::cout << " before target " << preview_target.begin()->get()->get() << std::endl;
             m_kriging.applyDeformation(preview_source, &preview_target);
-            std::cout << " after source " << preview_source.begin()->get()->get() << std::endl;
-            std::cout << " after target " << preview_target.begin()->get()->get() << std::endl;
             for (auto & cur : m_preview) {
                 vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
                 bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == MeshDefType::INDEX;
