@@ -29,11 +29,12 @@ namespace piper {
 			//DISPLAY --
 			void modelDisplay(int type);
 
-			void addEntity(QString name);
+			void getSelectedElementIDs(QString name, int type=0);
+			void addEntity(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D);
 			void addLandmark(QString name, QString type);
 			void addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame);
 			void getCentroid(QString name, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
-			void addGenericMetadata(QString name);
+			void addGenericMetadata(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D);
 
 			/// <summary>
 			/// For each actor, if it has at least three selected points, it takes the first three selected points and creates a frame from them.
@@ -53,9 +54,7 @@ namespace piper {
 			void openMetadata(std::string const& modelFile);
 			void saveMetadata(std::string const& modelFile);
 
-			void loadEntity(std::string name, piper::hbm::VId g1D, piper::hbm::VId g2D, piper::hbm::VId g3D);
 			void loadLandmark(std::string name, std::string type, piper::hbm::VId gNode);
-			void loadGenericMetadata(std::string name, piper::hbm::VId gNode, piper::hbm::VId g1D, piper::hbm::VId g2D, piper::hbm::VId g3D);
 			void loadCentroid(std::string name, piper::hbm::VId gNode, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
 
 		};
