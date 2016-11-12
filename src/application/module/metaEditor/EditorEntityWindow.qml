@@ -286,6 +286,25 @@ ModuleToolWindow
                                    else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                                }
                            }
+						   Button
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               Layout.row: 2
+                               Layout.column : 0
+                               tooltip: "Entity Picker"
+                               checkable: true
+                               iconSource: "qrc:///icon/picker-entity.png"
+                               onClicked:
+                               {
+                                   if (checked)
+                                   {
+                                       pickerButtons.uncheckPickerButtons();
+                                       checked = true;
+                                       hintLabel.text = contextVtkDisplay.SetPickingType(3);
+                                   }
+                                   else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                               }
+                           }
                            // uncheck all the buttons in the pickerButtons panel
                            function uncheckPickerButtons()
                            {
@@ -461,15 +480,32 @@ ModuleToolWindow
                    }
            }           
         }
-           Button
-           {
-               id: addElementSet
-               text: "Add"
-               tooltip: "Create Entity"
-               onClicked:{
-                   if(entityName.text != ""){
-                          myMetaEditor.addEntity(entityName.text);
-                          newEntityList.append({role: entityName.text});
+
+           RowLayout{
+               Button
+               {
+                   id: addElementSet
+                   text: "Add"
+                   tooltip: "Create Entity"
+                   onClicked:{
+                       if(entityName.text != ""){
+                              myMetaEditor.addEntity(entityName.text);
+                              newEntityList.append({role: entityName.text});
+                       }
+                   }
+               }
+               Button{
+                   id: removeElementSet
+                   text: "Remove"
+                   tooltip: "Remove Entity"
+                   onClicked:{
+
+                       for(var i=0; i<newEntityList.count; i++){
+                           if(newEntityList.get(i).role == editorListView.currentRow.role){
+                                newEntityList.remove(i)
+                                 //myMetaEditor.removeEntity(editorListView.currentRow.role);
+                           }
+                       }
                    }
                }
            }

@@ -1,0 +1,16 @@
+/*! \page workflowContourDeformationHipPositioning Model positioning and personalization
+
+-# a) IMPORT THE GHBM MODEL 
+  -# 1) import a HBM from its vendor format files (see Project menu)
+  -# 2) check and explore the imported model with the Check Module
+-# b) REPOSITIONING BY SELECTING A JOINT (knee,ankle,cervical,elbow and wrist joints) 
+  -# 1) Open GBOD Personalization window by clicking on the "Personalize" button on the right panel.
+  -# 2) Click on the button with the "File icon" and load  the Contours from piper \piper_model\GHBM\metadata\contour_input_for_personalization folder
+  -# 3) Load the BodyData.txt file from piper_model/GHBM/metadata/BodyData folder 
+  -# 4) Click on the button with the "File icon" and load  the contour file present in piper_model/GHBM/metadata/contours_for_hip folder
+  -# 5) Choose a percentile from the option tab.
+  -# 6) Check the "pre-processing" check-box if pre-processed information is not present
+  -# 7) Click on the start button to personalize the model.
+
+\image html moduleContourDeformationPersonalizationSteps.png "Contour Deformation pERSONALIZATION Workflow"
+

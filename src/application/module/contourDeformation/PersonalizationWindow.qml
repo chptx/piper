@@ -27,10 +27,10 @@ ModuleToolWindow
             ColumnLayout{
             Layout.alignment: Qt.AlignTop
 
-            Rectangle{
-                height:48
-                width: 100
-                color: "transparent"
+//            Rectangle{
+//                height:48
+//                width: 100
+//                color: "transparent"
 
                 GroupBox{
 //                    height: parent.height ; width: parent.width
@@ -75,11 +75,31 @@ ModuleToolWindow
 
                             }
                         }
+
+
+                        Button{
+                            text:"Load target file"
+                            onClicked:{
+                                openAnthropometricBodySectionTargetFileDialog.open()
+                            }
+                        }
+                        FileDialog {
+                            id: openAnthropometricBodySectionTargetFileDialog
+                            title: qsTr("Open Contour File...")
+                            nameFilters: ["Contour files (*.txt *.ptt *.xml)"]
+                            onAccepted: {
+                                myContourDeformation.ui_loadAnthropometicTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl)
+                                messageDialog.text = "Target file Loaded."
+                                messageDialog.visible= true
+
+                            }
+                        }
+
                     }
                 }
 
 
-            }
+            //}
 
             Rectangle{
                 visible:false
@@ -298,6 +318,15 @@ ModuleToolWindow
                             }
                     }
                 }
+
+                ModuleToolWindowButton
+                {
+                    text:"\&Help"
+                    toolWindow: personalizationHelpWindow
+                    shortcutChar: "H"
+                }
+
+
         }
 
 
@@ -707,5 +736,7 @@ ModuleToolWindow
 
 
         }
-
+            PersonalizationHelp{
+                id:personalizationHelpWindow
+            }
 }

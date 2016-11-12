@@ -130,7 +130,7 @@ namespace piper
 			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
-			void addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes);
+			vtkSmartPointer<vtkUnstructuredGrid> addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes);
 			
 			/// <summary>
 			/// Creates a vtk representation of all the nodes of the selected FE model and stores them in the m_points variable.
@@ -376,7 +376,7 @@ namespace piper
 			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
-			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+			vtkSmartPointer<vtkUnstructuredGrid> addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
 
 
 

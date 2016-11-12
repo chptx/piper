@@ -42,6 +42,7 @@ namespace piper {
 			std::vector<hbm::Node> initial_node_list;
 			std::vector<hbm::Node> final_node_list;
 			std::vector<tet_element> vtk_tet_list;
+			std::map<int, std::vector<double>> gebodValues;
 			VtkDelaunay vtkdelaunay;
 			void ProcessDelaunay(bool IsModified, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
 
