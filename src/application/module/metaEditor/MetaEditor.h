@@ -30,6 +30,7 @@ namespace piper {
 			void modelDisplay(int type);
 
 			void addEntity(QString name);
+			void makeEntity(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D);
 			void addLandmark(QString name, QString type);
 			void addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame);
 			void getCentroid(QString name, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
@@ -53,7 +54,6 @@ namespace piper {
 			void openMetadata(std::string const& modelFile);
 			void saveMetadata(std::string const& modelFile);
 
-			void loadEntity(std::string name, piper::hbm::VId g1D, piper::hbm::VId g2D, piper::hbm::VId g3D);
 			void loadLandmark(std::string name, std::string type, piper::hbm::VId gNode);
 			void loadGenericMetadata(std::string name, piper::hbm::VId gNode, piper::hbm::VId g1D, piper::hbm::VId g2D, piper::hbm::VId g3D);
 			void loadCentroid(std::string name, piper::hbm::VId gNode, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
