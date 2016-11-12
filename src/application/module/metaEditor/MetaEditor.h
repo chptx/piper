@@ -29,6 +29,7 @@ namespace piper {
 			//DISPLAY --
 			void modelDisplay(int type);
 
+			void addEntityBusyIndicator(QString name);
 			void addEntity(QString name);
 			void addLandmark(QString name, QString type);
 			void addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame);

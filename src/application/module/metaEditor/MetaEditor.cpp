@@ -120,6 +120,10 @@ namespace piper {
 		}
 #pragma endregion
 
+		void MetaEditor::addEntityBusyIndicator(QString name){
+			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::addEntity, this, name), false, false, false, false, false);
+		}
+
 #pragma region AddingNewObjects
 		/// <summary>
 		/// Add newly created Entity to FEM

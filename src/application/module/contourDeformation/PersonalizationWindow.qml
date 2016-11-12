@@ -8,7 +8,7 @@ import Piper 1.0
 
 ModuleToolWindow 
 {
-    title: "Personalization"
+    title: "GEBOD Personalization"
     
     minimumHeight : 500
     minimumWidth : 890
@@ -69,7 +69,7 @@ ModuleToolWindow
                             title: qsTr("Open Contour File...")
                             nameFilters: ["Contour files (*.txt *.xml)"]
                             onAccepted: {
-
+                                myContourDeformation.ui_populateGebodPercentileMap(openBodyDataDialog.fileUrl)
                                 messageDialog.text = "Body data file Loaded."
                                 messageDialog.visible= true
 

@@ -489,7 +489,7 @@ ModuleToolWindow
                    tooltip: "Create Entity"
                    onClicked:{
                        if(entityName.text != ""){
-                              myMetaEditor.addEntity(entityName.text);
+                              myMetaEditor.addEntityBusyIndicator(entityName.text);
                               newEntityList.append({role: entityName.text});
                        }
                    }

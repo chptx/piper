@@ -442,23 +442,23 @@ ModuleToolWindow {
                         angleInfoButton.joint = currentIndex+1;
                         switch(currentText){
                             case "Knee":
-                                typeComboBox.model = [ "Flexion" ]
+                                typeComboBox.model = [ "Flexion/Extension" ]
                                 break;
                             case "Ankle":
-                                typeComboBox.model = [ "Flexion", "Twisting" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Inversion/Aversion" ]
                                 break;
                             case "Hip":
-                                typeComboBox.model = [ "Flexion", "Abduction","Twisting" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Abduction/Adduction","Lateral/Medial Rotation" ]
                                 break;
                             case "Neck":
-                                typeComboBox.model = [ "Flexion", "Twisting", "Lateral Flexion" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Rotation", "Lateral Flexion" ]
                                 selectReposSide.enabled = false
                                 break;
                             case "Elbow":
-                                typeComboBox.model = [ "Flexion", "Twisting" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Pronation/Supination" ]
                                 break;
                             case "Wrist":
-                                typeComboBox.model = [ "Flexion" ]
+                                typeComboBox.model = [ "Flexion/Extension" ]
                                 break;
 
                         }
@@ -498,18 +498,30 @@ ModuleToolWindow {
                     }
                     ComboBox {
                         id:typeComboBox
-                        model: [ "Flexion" ]
+                        model: [ "Flexion/Extension" ]
                         currentIndex: -1
                         onCurrentIndexChanged: {
                             angleInfoButton.type = currentIndex
                             switch(currentText){
-                                case "Flexion":
+                                case "Flexion/Extension":
                                     myContourDeformation.ui_setReposType(0)
                                     break;
-                                case "Abduction":
+                                case "Abduction/Adduction":
                                     myContourDeformation.ui_setReposType(1)
                                     break;
+                                case "Lateral/Medial Rotation":
+                                    myContourDeformation.ui_setReposType(2)
+                                    break;
                                 case "Twisting":
+                                    myContourDeformation.ui_setReposType(2)
+                                    break;
+                                case "Rotation":
+                                    myContourDeformation.ui_setReposType(2)
+                                    break;
+                                case "Pronation/Supination":
+                                    myContourDeformation.ui_setReposType(2)
+                                    break;
+                                case "Inversion/Aversion":
                                     myContourDeformation.ui_setReposType(2)
                                     break;
                                 case "Lateral Flexion":
@@ -589,7 +601,7 @@ ModuleToolWindow {
                         Row{
                             Button {
                                 id : deformContoursButton
-                                text: "Deform Contours"
+                                text: "Deform Contours and Bones"
                                 tooltip: "Deform Contours"
                                 enabled: false
                                 onClicked: {
@@ -688,99 +700,154 @@ ModuleToolWindow {
     }
 
     function generateTextForAngleInfo(joint,type,side,angleComputed,deformAngle,min_angle,max_angle){
+            var string = "The input angle is with respect to the current position\n"
             switch(joint){
                 //Knee
+
+                // The flexion/extension angle at the knee joint is defined as the angle between the femur and the tibia
+
                 case 1:
-                    if(side){
-                        min_angle =120
-                        max_angle =180
-                    }else{
-                        min_angle =100
-                        max_angle =180
-                    }
-                    messageDialog.text =  "\nAt the knee joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                            messageDialog.text += "\nAngle computed =  "+angleComputed
+                     messageDialog.text = string + "\nThe flexion/extension angle at the knee joint is defined as the angle between the femur and the tibia"
+//                    if(side){
+//                        min_angle =120
+//                        max_angle =180
+//                    }else{
+//                        min_angle =100
+//                        max_angle =180
+//                    }
+//                    messageDialog.text =  "\nAt the knee joint the angle between the femur axis and  is tibia axis "+min_angle+" - "+max_angle+" degrees"
+//                    if(useTargetSwitch.checked==true)
+//                            messageDialog.text += "\nAngle computed =  "+angleComputed
 //                            if(angleComputed<min_angle || angleComputed>max_angle)
 //                                    messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                     break
 
                 //Ankle
+
+               //The flexion/extension angle at the ankle joint is defined as the angle between the tibia axis and the second metatarsal axis of foot skeleton"
+               //The pronation/supination angle at the ankle joint is defined as the angle about the axis passing through the center of the lower plate of the\n talus bone and the lower plate of the calcenous bone"
+
+
                 case 2:
-                    if(side){
-                        min_angle =81
-                        max_angle =126
-                    }else{
-                        min_angle =81
-                        max_angle =126
-                    }
-                    messageDialog.text = "\nAt the ankle joint the angle between the tibia and the foot is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
-//                            if(angleComputed<min_angle || angleComputed>max_angle)
-//                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                    if(type==0)
+                         messageDialog.text = string + "\nThe flexion/extension angle at the ankle joint is defined as the angle between the tibia axis and the second metatarsal axis of foot skeleton"
+                    else
+                         messageDialog.text = string + "\nThe pronation/supination angle at the ankle joint is defined as the angle about the axis passing through the center of the lower plate of the\n talus bone and the lower plate of the calcenous bone"
+//                    if(side){
+//                        min_angle =81
+//                        max_angle =126
+//                    }else{
+//                        min_angle =81
+//                        max_angle =126
+//                    }
+//                    messageDialog.text = "\nAt the ankle joint the angle between the tibia and the foot is limited to "+min_angle+" - "+max_angle+" degrees"
+//                    if(useTargetSwitch.checked==true)
+//                        messageDialog.text += "\nAngle computed =  "+angleComputed
+////                            if(angleComputed<min_angle || angleComputed>max_angle)
+////                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                         break
 
                 // Hip
+
+                // The flexion/extension angle at the hip joint is defined as the angle between the femur diphysis axis and the axis passing through the sacrum and coccyx of the pelvic griddle projected onto the sagital plane of the body.
+                // The medial/lateral roatation at the hip joint is defined as the angle about the axis passing through the greater trochanter of femur and the center point of the anterior surface of patela
+                // The abduction/aduction angle at the hip joint is defined as the angle between the femur diphysis axis and the axis passing through the sacrum and coccyx of the pelvic griddle projected onto the lateral plane of the body.
+
+
                 case 3:
-                        if(side){
-                            min_angle =100
-                            max_angle =180
-                        }else{
-                            min_angle =100
-                            max_angle =180
-                        }
-                    messageDialog.text =  "\nAt the hip joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
-//                            if(angle<min_angle || angle>max_angle)
-//                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                    if(type==0)
+                        messageDialog.text = string + "The flexion/extension angle at the hip joint is defined as the angle between the femur diphysis axis and the axis passing through the sacrum and coccyx of the pelvic griddle projected onto the sagital plane of the body."
+                    if(type==2)
+                        messageDialog.text = string + "The medial/lateral roatation at the hip joint is defined as the angle about the axis passing through the greater trochanter of femur and the center point of the anterior surface of patela"
+                    if(type==1)
+                        messageDialog.text = string + "The abduction/aduction angle at the hip joint is defined as the angle between the femur diphysis axis and the axis passing through the sacrum and coccyx of the pelvic griddle projected onto the lateral plane of the body."
+
+//                        if(side){
+//                            min_angle =100
+//                            max_angle =180
+//                        }else{
+//                            min_angle =100
+//                            max_angle =180
+//                        }
+//                    messageDialog.text =  "\nAt the hip joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+//                    if(useTargetSwitch.checked==true)
+//                        messageDialog.text += "\nAngle computed =  "+angleComputed
+////                            if(angle<min_angle || angle>max_angle)
+////                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                     break
 
                 // Neck
+                // The flexion/extension angle at the cervical joint is defined as the angle between the center lower plate of T1 vertebra and the center lower plate of the C2 vertebra about an axis passing throught the left and right inferior plate of T1.
+                // The lateral-rotation angle in cervical region is defined as the angle about center upper plate of T1 and center lower plate of T1.
+                // The lateral flexion/extension angle in cervical region is defined as the angle between the the center lower plate of T1 vertebra and the center lower plate of the C2 vertebra about an axis passing throught the anterior and posterior side of inferior plates of T1.
+
+
+
                 case 4:
-                        if(side){
-                            min_angle = -30
-                            max_angle = 30
-                        }else{
-                            min_angle =-30
-                            max_angle =30
-                        }
-                    messageDialog.text =  "\nAt the neck the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
+                    if(type==0)
+                        messageDialog.text = string + "The flexion/extension angle at the cervical joint is defined as the angle between the center lower plate of T1 vertebra and the center lower plate of the C2 vertebra about an axis passing throught the left and right inferior plate of T1."
+                    if(type==2)
+                        messageDialog.text = string + "The lateral-rotation angle in cervical region is defined as the angle about center upper plate of T1 and center lower plate of T1."
+                    if(type==1)
+                        messageDialog.text = string + "The lateral flexion/extension angle in cervical region is defined as the angle between the the center lower plate of T1 vertebra and the center lower plate of the C2 vertebra about an axis passing throught the anterior and posterior side of inferior plates of T1."
+//                        if(side){
+//                            min_angle = -30
+//                            max_angle = 30
+//                        }else{
+//                            min_angle =-30
+//                            max_angle =30
+//                        }
+//                    messageDialog.text =  "\nAt the neck the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+//                    if(useTargetSwitch.checked==true)
+//                        messageDialog.text += "\nAngle computed =  "+angleComputed
 //                           if(angle<min_angle || angle>max_angle)
 //                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                     break
 
                 // Elbow
+
+                    //The flexion/extension angle at the elbow joint is defined as the angle between the humerus axis and the radius axis of forearm skeleton"
+                    //The pronation/supination angle at the elbow joint is defined as the angle about the axis passing through the diphysis axis of radius bone at it's proximal location and diphysis axis of the ulna bone at its distal location "
+
+
                 case 5:
-                        if(side){
-                            min_angle =85
-                            max_angle =160
-                        }else{
-                            min_angle =85
-                            max_angle =150
-                        }
-                    messageDialog.text =  "\nAt the elbow joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
-//                           if(angle<min_angle || angle>max_angle)
+                    if (type == 0)
+                        messageDialog.text = string + "The flexion/extension angle at the elbow joint is defined as the angle between the humerus axis and the radius axis of forearm skeleton"
+                    else
+                        messageDialog.text = string + "The pronation/supination angle at the elbow joint is defined as the angle about the axis passing through the diphysis axis of radius bone at it's proximal location and diphysis axis of the ulna bone at its distal location "
+//                        if(side){
+//                            min_angle =85
+//                            max_angle =160
+//                        }else{
+//                            min_angle =85
+//                            max_angle =150
+//                        }
+//                    messageDialog.text =  "\nAt the elbow joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+//                    if(useTargetSwitch.checked==true)
+//                        messageDialog.text += "\nAngle computed =  "+angleComputed
+////                           if(angle<min_angle || angle>max_angle)
 //                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                     break
 
                 // Wrist
+
+                    //The flexion/extension angle at the wrist joint is defined as the angle between the radius axis and the axis passing through the third distal phalange"
+
+
+
                 case 6:
-                        if(side){
-                            min_angle =-20
-                            max_angle =20
-                        }else{
-                            min_angle =-20
-                            max_angle =20
-                        }
-                    messageDialog.text =  "\nAt the wrist joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
+                    if (type == 0)
+                        messageDialog.text = string + "The flexion/extension angle at the wrist joint is defined as the angle between the radius axis and the axis passing through the third distal phalange"
+//                        if(side){
+//                            min_angle =-20
+//                            max_angle =20
+//                        }else{
+//                            min_angle =-20
+//                            max_angle =20
+//                        }
+//                    messageDialog.text =  "\nAt the wrist joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
+//                    if(useTargetSwitch.checked==true)
+//                        messageDialog.text += "\nAngle computed =  "+angleComputed
 //                            if(angle<min_angle || angle>max_angle)
 //                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
                     break

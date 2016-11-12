@@ -69,7 +69,7 @@ namespace piper {
 				void ui_loadContourCLXml(const QUrl& modelFile);
 
 				bool ui_validateBodyDataFile(const QUrl& modelFile);
-				void ui_populateGebodPercentileMAp(const QUrl& modelFile);
+				QVariantMap ui_populateGebodPercentileMap(const QUrl& modelFile);
 
 				
 				QVariantMap ui_getContourCLTree();

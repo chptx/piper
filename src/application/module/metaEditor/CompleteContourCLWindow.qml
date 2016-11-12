@@ -8,7 +8,7 @@ import Piper 1.0
 
 ModuleToolWindow
 {
-    title: "Target Display Options"
+    title: "Create Missing Metadata for Contour Deformation Module"
 
     minimumHeight : 250
     minimumWidth : 750
@@ -131,7 +131,7 @@ ModuleToolWindow
             ColumnLayout{
                 Button{
                     property ModuleToolWindow toolWindow
-                    text:"Create element"
+                    text:"Create object"
                     onClicked:
                     {
                         var type = listModel.get(tableView.currentRow).type
@@ -139,7 +139,7 @@ ModuleToolWindow
                         type = type[type.length-1]
                         if(type=="landmark")
                             toolWindow = editorLandmarkWindow
-                        else if(type=="Metadata")
+                        else if(type=="Entity")
                             toolWindow = editorGenericMetadataWindow
                         toolWindow.create = listModel.get(tableView.currentRow).element
                         toolWindow.show()

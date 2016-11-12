@@ -108,4 +108,5 @@ ModuleToolWindow
             isInited = true
         }
     }
+
 }
