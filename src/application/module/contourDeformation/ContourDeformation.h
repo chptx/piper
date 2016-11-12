@@ -43,6 +43,20 @@ namespace piper {
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
+				/*
+				refernce for getjtangle
+				ContourCLj* tempj = getJoint("asd");
+				computeJtAngles("kneel");
+				pInfo() << "computeJointANgle func result" << tempj->jointangle;
+				*/
+				/*						
+				ContourCLbr* tempbr = getBodyRegion("Neck");
+				computeBrAngles("Neck");
+				pInfo() << "computeBrAngle result " << tempbr->brangle;
+				*/
+
+				bool enableReposType = false;
+				
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
                 string tmpPath;

@@ -457,8 +457,6 @@ namespace piper {
 		void ContourDeformation::computeBrAngles(std::string name){
 			ContourCLbr* tempbr = getBodyRegion(name);
 			std::vector<std::string> landmarkvec;
-
-			std::vector<std::string> landmarkvec;
 			landmarkvec.push_back(tempbr->dof1.at(0));
 			landmarkvec.push_back(tempbr->dof1.at(1));
 			double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempbr->reference_landmark.at(0), tempbr->reference_landmark.at(1));
@@ -1134,9 +1132,6 @@ namespace piper {
 						{
 							pInfo() << "Left Knee Repositioning starts for angle ";
 
-							computeJtAngles("kneel");
-							pInfo() << "computeJointANgle func result" << m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle;
-
 
 #ifdef CONTOUR_INPUT
                             main_repo.Left_Leg_Repositioning(flexion_angle, fem1,
@@ -1176,6 +1171,7 @@ namespace piper {
 							reposAngle = flexion_angle;
                             main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
                                                                               m_meta,tmpPath);
+							enableReposButton = true;
 						}
 						
 					break;
@@ -1281,6 +1277,7 @@ namespace piper {
 						flexion_angle = -flexion_angle;
 						reposAngle = flexion_angle;
 						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
+						enableReposButton = true;
 //						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 
 //						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
@@ -1371,6 +1368,7 @@ namespace piper {
 							}
 							reposAngle = flexion_angle;
 							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
+							enableReposButton = true;
 
 						}
 
@@ -1442,6 +1440,7 @@ namespace piper {
 							flexion_angle = -flexion_angle;
 							pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
 							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
+							enableReposButton = true;
 						}
 
 
@@ -1498,6 +1497,7 @@ namespace piper {
 
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
 							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
+							enableReposButton = true;
 
 						}
 			
@@ -1543,6 +1543,7 @@ namespace piper {
 
 							pInfo() << "Right Foot twisting starts for angle " << flexion_angle << endl;
 							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
+							enableReposButton = true;
 
 						}
 						break;
@@ -1622,6 +1623,7 @@ namespace piper {
 
 
 							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+							enableReposButton = true;
 
 
 						}
@@ -1690,6 +1692,7 @@ namespace piper {
 							reposAngle = flexion_angle;
 
 							pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
+							enableReposButton = true;
 						}
 						break;
 					}
@@ -1732,6 +1735,7 @@ namespace piper {
 
 
 							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+							enableReposButton = true;
 
 
 						}
@@ -1768,7 +1772,7 @@ namespace piper {
 
 
 							pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
-
+							enableReposButton = true;
 
 						}
 
@@ -1810,7 +1814,7 @@ namespace piper {
 
 
 							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-
+							enableReposButton = true;
 
 						}
 
@@ -1843,7 +1847,7 @@ namespace piper {
 
 
 							pInfo() << "Right Hip Twisting ends for angle " << flexion_angle;
-
+							enableReposButton = true;
 
 						}
 
@@ -1953,6 +1957,7 @@ namespace piper {
 						*/
 //						std::cout << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1_info.at(0);
 
+
 						std::vector<std::string> landmarkvec;
 						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(0));
 
@@ -1989,7 +1994,7 @@ namespace piper {
 
 						pInfo() << "Vertebrae and skull moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
 						pInfo() << "Contours moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
-
+						enableReposButton = true;
 
 					}
 
@@ -2042,7 +2047,7 @@ namespace piper {
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta, tmpPath);
-
+						enableReposButton = true;
 
 					}
 					break;
@@ -2123,7 +2128,7 @@ namespace piper {
 						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3));
 						pInfo() << "Final Absolute angle" << angle;
-
+						enableReposButton = true;
 					}
 
 					break;
@@ -2218,7 +2223,7 @@ namespace piper {
 							flexion_angle = -flexion_angle;
 							main_repo.LeftElbowContourCL(angle, fem1, m_meta, tmpPath);
 							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-
+							enableReposButton = true;
 						}
 						break;
 					}
@@ -2275,7 +2280,7 @@ namespace piper {
 							pInfo() << "Flexion angle" << angle;
 							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
 							main_repo.RightElbowContourCL(angle, fem1, m_meta, tmpPath);
-
+							enableReposButton = true;
 						}
 
 
@@ -2323,6 +2328,7 @@ namespace piper {
 							main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
 
 							main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
+							enableReposButton = true;
 						}
 						break;
 					}
@@ -2360,7 +2366,7 @@ namespace piper {
 							main_repo.RightElbowTwist(angle, fem, fem1, m_meta);
 
 							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
-
+							enableReposButton = true;
 						}
 
 						break;
@@ -2397,6 +2403,7 @@ namespace piper {
 						double angle = flexion_angle;
 						main_repo.LeftWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
 						main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+						enableReposButton = true;
 					}
 
 					
@@ -2426,6 +2433,7 @@ namespace piper {
 						double angle = -flexion_angle;
 						main_repo.RightWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
 						main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+						enableReposButton = true;
 					}
 				}
 				}
