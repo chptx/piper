@@ -64,6 +64,7 @@ namespace piper {
 				void ui_setReposAngle(double n);
                 void ui_useLandmarkTargets();
 				QVariantMap ui_setGebodVals();
+				QVariantMap ui_setTargetVals();
 
 				bool ui_validateContourCLXml(const QUrl& modelFile);
 				void ui_loadContourCLXml(const QUrl& modelFile);
@@ -137,13 +138,16 @@ namespace piper {
                 void setCLOpacity(float value);
                 void setScale(float value,QString CircumElement);
 
-				void modelDisplay(int type);
+				void modelDisplay(int type);				
+				void openTargetFile(const QUrl& modelFile) { openTargetFile(modelFile.toLocalFile().toStdString()); }
 
 			signals:
 				void displayChanged();
 
 			private:
                 ContourGen* pskeleton = NULL;
+				void openTargetFile(std::string const& filePath);
+
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
@@ -197,6 +201,8 @@ namespace piper {
 				int maxBodyRegions = 34;
 
                 boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
+
+				QVariantMap targetMap;
 		};
 
 	}
