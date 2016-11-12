@@ -38,6 +38,9 @@ ModuleToolWindow
         onModelUpdated: contextVtkDisplay.Refresh();
     }
     ColumnLayout {
+        anchors.fill: parent
+        anchors.margins : itemMargin
+
         SpinSliderComponent {
             id: ageTarget
             title: "Target Age in months"
@@ -89,7 +92,7 @@ ModuleToolWindow
         }
         Button {
             id:previewButton
-            //anchors.margins : itemMargin
+            anchors.margins : itemMargin
             Layout.fillWidth : true
             tooltip: qsTr("Generate target dimension. Skin only is deformed for preview.")
             action: previewAction
@@ -98,12 +101,13 @@ ModuleToolWindow
         {
             id: applyKrigingButton
             action: applyKrigingAction
-            Layout.fillWidth: true
+            anchors.margins : itemMargin
+            Layout.fillWidth : true
         }
         Button {
             id: goKrigingButton
-            anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.margins : itemMargin
+            Layout.fillWidth : true
             iconSource: "qrc:///icon/arrow-right.png"
             text: "Go to Kriging Module"
             onClicked: krigingAction.trigger();

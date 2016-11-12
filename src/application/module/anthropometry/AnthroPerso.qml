@@ -37,7 +37,7 @@ ModuleToolWindow
         _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
         //predictorList.alterRowColor = false
 
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent(500, 500)
 
     }
     ScrollView 
