@@ -452,12 +452,22 @@ namespace piper {
 			tempj->jointangle = angle;
 			pInfo() << tempj->name;
 			pInfo() << tempj->jointangle;
-
-			
-
-			
-
 		}
+
+		void ContourDeformation::computeBrAngles(std::string name){
+			ContourCLbr* tempbr = getBodyRegion(name);
+			std::vector<std::string> landmarkvec;
+
+			std::vector<std::string> landmarkvec;
+			landmarkvec.push_back(tempbr->dof1.at(0));
+			landmarkvec.push_back(tempbr->dof1.at(1));
+			double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempbr->reference_landmark.at(0), tempbr->reference_landmark.at(1));
+			pInfo() << angle;
+			tempbr->brangle = angle;
+			pInfo() << tempbr->name;
+			pInfo() << tempbr->brangle;
+		}
+		
 
 		QList<QString> ContourDeformation::ui_getCtrlPtLandmarks(QString name ){
 			//std::cout << "\n ui_getCtrlPtLandmarks called for "+name.toStdString();
