@@ -983,11 +983,12 @@ namespace piper {
 
         void ContourDeformation::ui_useLandmarkTargets()
         {
+            pInfo();
             pInfo() << START << "Angle computation from targets ";
             //TargetSynth tsynth;
             m_tsynth.ComputeJointAngleFromTarget();
             std::pair<int,std::string> brangle = m_tsynth.GetBRandAngle();
-            pInfo() << INFO << "Angle " << brangle.first << " Bodyregion " << brangle.second;
+            pInfo() << INFO << "Angle " << brangle.first <<"\xB0"<< " For Bodyregion " << brangle.second;
             pInfo() << DONE << "Angle computation from targets ";
         }
 			
