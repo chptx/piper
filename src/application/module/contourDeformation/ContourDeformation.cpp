@@ -107,15 +107,17 @@ namespace piper {
 		void ContourDeformation::ui_perfomDelaunnay(){
 			pInfo() << START << "Perform Delaunnay";
 			performDelaunnay();	
- 
+			pInfo() << "End Delaunnay";
 			refreshDisplay();
+			pInfo() << "refreshDisplay";
 			DisplaySkeleton();
+			pInfo() << "End refreshSkeleton";
 
-			if (!Context::instance().project().model().empty()) {
+/*			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
 				m_meta.m_hbm_contours.sort_all();
 				//Draw All Contours		
-			}
+			}*/
 		}
 
 		void ContourDeformation::ui_applyState(){
@@ -1071,11 +1073,11 @@ namespace piper {
 
 
 		void ContourDeformation::refreshDisplay(){
-			
 			fem1.updateVTKRepresentation();
-			
-			if (MAPPING_REPOSITIONING == true)
+
+			if (MAPPING_REPOSITIONING == true){
 				pskeleton->ForceContourGen();
+			}
 			Context::instance().display().Refresh();
 		}
 
@@ -3208,7 +3210,7 @@ namespace piper {
 		}
 
 		void  ContourDeformation::ui_loadContourCLXml(const QUrl& modelFile){
-			 
+			m_meta.ctrl_line.undefinedCLElements.clear();
 			std::string file = modelFile.toLocalFile().toStdString();
 			pskeleton = ContourGen::getInstance();
 			pskeleton->Init();
