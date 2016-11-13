@@ -16,7 +16,7 @@ ModuleToolWindow {
                        id:textArea
                        anchors.fill: parent
                        text:
-                           " Load ContourCL file :\nIt loads the contourCL metadata. It is required for generation of contours around the body and the information require to position the model.\nIn current piper application contourCL is the yellow highlighted line segment. It is basically made up by joining the anatomical landmarks of the human body.\n " +
+                           " Load ContourCL file :\nIt loads the contourCL metadata. It is required for generation of contours around the body and the information required to reposition the model at a specified joint by giving a specific angle wih respect to the current position of the model.\nIn current piper application contourCL is the yellow highlighted line segment. It is basically made up by joining the anatomical landmarks of the human body.\n " +
                            "\nLoad Contours File icon :\nUser can externally load the contours. Curently It is used when one wants to the the repositioning at hip joint. \n " +
                            "\nModule Opacity :\nIt controls the opacity of human body model.\n " +
                            "\nContour CL opacity :\nIt controls the opacity of contourCL and generated contours. \n " +
