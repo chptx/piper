@@ -463,7 +463,7 @@ namespace piper {
                     pDebug() << "Angle: "<< absolutefinalangle;
 
 
-                    if(absolutefinalangle > 1)//atleast 1 degree ??
+                    if(abs(absolutefinalangle) > 1)//atleast 1 degree ??
                     {
                         m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
 
@@ -501,7 +501,7 @@ namespace piper {
                                                                                ftarget,t_landmark);
                      pDebug() << "Angle: "<< absolutefinalangle;
 
-                     if(absolutefinalangle > 1)//atleast 1 degree ??
+                     if(abs(absolutefinalangle) > 1)//atleast 1 degree ??
                      {
                          m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
                      }
@@ -545,7 +545,7 @@ namespace piper {
                      absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, axis,
                                                                                ftarget,t_landmark);
                      pDebug() << "Angle: "<< absolutefinalangle;
-                     if(absolutefinalangle > 1)//atleast 1 degree ??
+                     if(abs(absolutefinalangle) > 1)//atleast 1 degree ??
                      {
                          m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
                      }
@@ -610,7 +610,7 @@ namespace piper {
                      && brname != "pelvis" && brname != "head"
                      && root->Isprocessed == false)//thorax not supported yet
              {
-                 if(Process(root) > 1)//Dont process further if angle comes
+                 if(abs(Process(root)) > 1)//Dont process further if angle comes
                      return;
              }
 
