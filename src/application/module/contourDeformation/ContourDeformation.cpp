@@ -107,15 +107,17 @@ namespace piper {
 		void ContourDeformation::ui_perfomDelaunnay(){
 			pInfo() << START << "Perform Delaunnay";
 			performDelaunnay();	
- 
+			pInfo() << "End Delaunnay";
 			refreshDisplay();
+			pInfo() << "refreshDisplay";
 			DisplaySkeleton();
+			pInfo() << "End refreshSkeleton";
 
-			if (!Context::instance().project().model().empty()) {
+/*			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
 				m_meta.m_hbm_contours.sort_all();
 				//Draw All Contours		
-			}
+			}*/
 		}
 
 		void ContourDeformation::ui_applyState(){
@@ -999,6 +1001,7 @@ namespace piper {
             //TargetSynth tsynth;
             m_tsynth.ComputeJointAngleFromTarget();
             std::pair<int,std::string> brangle = m_tsynth.GetBRandAngle();
+			ContourCLj* tempj = m_meta.ctrl_line.findparentJoint(brangle.second);
             pInfo() << INFO << "Angle " << brangle.first <<" deg "<< " For Bodyregion " << brangle.second;
             pInfo() << DONE << "Angle computation from targets ";
         }
@@ -1079,11 +1082,11 @@ namespace piper {
 
 
 		void ContourDeformation::refreshDisplay(){
-			
 			fem1.updateVTKRepresentation();
-			
-			if (MAPPING_REPOSITIONING == true)
+
+			if (MAPPING_REPOSITIONING == true){
 				pskeleton->ForceContourGen();
+			}
 			Context::instance().display().Refresh();
 		}
 
