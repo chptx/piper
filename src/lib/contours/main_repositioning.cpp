@@ -56,11 +56,6 @@ namespace piper {
 			for (int i = 0; i<gebod_value.size(); i++)
 			{
 
-				if (i != -0)
-					gebod_value.at(i) = gebod_value.at(i) / 1000;
-				else
-					gebod_value.at(i) = gebod_value.at(i)*9.8;
-
 				geboddy << gebod_value.at(i) << std::endl;
 
 				ratios.push_back(gebod_value[i] / body_value[i]);

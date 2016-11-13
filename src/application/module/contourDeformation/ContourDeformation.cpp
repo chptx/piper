@@ -447,26 +447,34 @@ namespace piper {
 
 		void ContourDeformation::computeJtAngles(std::string name){
 			ContourCLj* tempj = getJoint(name);
-			std::vector<std::string> landmarkvec;
-			landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
-			landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
-			double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
-			pInfo() << angle;
-			tempj->jointangle = angle;
-			pInfo() << tempj->name;
-			pInfo() << tempj->jointangle;
+			if (tempj != NULL){
+				std::vector<std::string> landmarkvec;
+				if (tempj->flexionaxeslandmarks.size() == 2 && m_meta.hasLandmark(tempj->flexionaxeslandmarks.at(0)) && m_meta.hasLandmark(tempj->flexionaxeslandmarks.at(1)) && m_meta.hasLandmark(tempj->joint_splinet1) && m_meta.hasLandmark(tempj->joint_splinet2)){
+					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
+					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
+					double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
+					pInfo() << angle;
+					tempj->jointangle = angle;
+					pInfo() << tempj->name;
+					pInfo() << tempj->jointangle;
+				}
+			}
 		}
 
 		void ContourDeformation::computeBrAngles(std::string name){
 			ContourCLbr* tempbr = getBodyRegion(name);
-			std::vector<std::string> landmarkvec;
-			landmarkvec.push_back(tempbr->dof1.at(0));
-			landmarkvec.push_back(tempbr->dof1.at(1));
-			double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempbr->reference_landmark.at(0), tempbr->reference_landmark.at(1));
-			pInfo() << angle;
-			tempbr->brangle = angle;
-			pInfo() << tempbr->name;
-			pInfo() << tempbr->brangle;
+			if (tempbr != NULL){
+				if (tempbr->dof1.size() == 2 && m_meta.hasLandmark(tempbr->dof1.at(0)) && m_meta.hasLandmark(tempbr->dof1.at(1)) && m_meta.hasLandmark(tempbr->reference_landmark.at(0)) && m_meta.hasLandmark(tempbr->reference_landmark.at(1))){
+					std::vector<std::string> landmarkvec;
+					landmarkvec.push_back(tempbr->dof1.at(0));
+					landmarkvec.push_back(tempbr->dof1.at(1));
+					double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempbr->reference_landmark.at(0), tempbr->reference_landmark.at(1));
+					pInfo() << angle;
+					tempbr->brangle = angle;
+					pInfo() << tempbr->name;
+					pInfo() << tempbr->brangle;
+				}
+			}
 		}
 		
 
@@ -3386,12 +3394,18 @@ namespace piper {
 		double ContourDeformation::ui_getJtAngle(QString name){
 			ContourCLj* tempj = getJoint(name.toStdString());
 			computeJtAngles(name.toStdString());
-			return tempj->jointangle;
+			if (tempj != NULL)
+				return tempj->jointangle;
+			else
+				return -900;
 		}
 		double ContourDeformation::ui_getBrAngle(QString name){
 			ContourCLbr* tempbr = getBodyRegion(name.toStdString());
 			computeBrAngles(name.toStdString());
-			return tempbr->brangle;
+			if (tempbr != NULL)
+				return tempbr->brangle;
+			else
+				return -900;
 		}
 
 		bool ContourDeformation::ui_getEnableReposButton(){ return enableReposButton; }

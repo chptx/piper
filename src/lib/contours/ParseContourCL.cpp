@@ -280,13 +280,14 @@ namespace piper {
 					skingm_info = element1->Attribute("info");
 					//circumferences_info.push_back(circumfi_info);
 				}
-			}
-			if (!c_meta.hasEntity(tempbr->skingenericmetadata)){
-				std::vector<std::string> values;
-				values.push_back("Skin Entity");
-				values.push_back(tempbr->name);
-				values.push_back(skingm_info);
-				c_meta.ctrl_line.undefinedCLElements[tempbr->skingenericmetadata] = values;
+				if (!c_meta.hasEntity(tempbr->skingenericmetadata)){
+					std::vector<std::string> values;
+					values.push_back("Skin Entity");
+					values.push_back(tempbr->name);
+					values.push_back(skingm_info);
+					c_meta.ctrl_line.undefinedCLElements[tempbr->skingenericmetadata] = values;
+				}
+
 			}
 
 

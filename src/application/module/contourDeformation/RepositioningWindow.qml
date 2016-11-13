@@ -644,10 +644,17 @@ ModuleToolWindow {
                             text: "Reposition"
                             tooltip: "Reposition"
                             onClicked: {
+                                if( myContourDeformation.ui_getEnableReposButton() === true){
+                                    myContourDeformation.reposBusyIndicator();
+                                    listView.selection.clear()
+                                    listView.currentRow = -1
 
-                                myContourDeformation.reposBusyIndicator();
-                                listView.selection.clear()
-                                listView.currentRow = -1
+                                }else{
+                                    messageDialog.text = "Please first create the metadata required to do positioning at the selected joint."
+                                    messageDialog.visible = true
+
+                                }
+                                myContourDeformation.ui_setEnableReposButton(true)
                                 reposButton.enabled = false
                                 root.enableReposParameters(true)
 
