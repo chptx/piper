@@ -118,7 +118,7 @@ ModuleToolWindow
 
 
            GroupBox{
-               title: "Select elements interactively"
+               title: "Pickers"
 //               z:-1
                ColumnLayout{                   
                    RowLayout{
