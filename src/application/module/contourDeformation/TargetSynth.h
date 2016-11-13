@@ -31,6 +31,7 @@
 #include "contours/ComputeTarget.h"
 
 
+
 using namespace piper::hbm;
 //using namespace piper::contours;
 
@@ -41,6 +42,7 @@ namespace piper {
         public:
             void ComputeJointAngleFromTarget();
             std::pair<int,std::string> GetBRandAngle();
+            void markUnprocessed(ContourCLbr* root);
 
             TargetSynth();
 
@@ -86,8 +88,6 @@ namespace piper {
            std::vector<std::string> GetTransformedLandmarksofBR(std::vector<std::string> landmark_list);
 
            double FindPrimaryRotationAngle(std::vector<std::string> axes, std::string l_mark);
-
-           void markUnprocessed(ContourCLbr* root);
 
            std::vector < double > FindAxesRotationAngle(std::vector <std::string> axes1, std::vector <std::string> axes2,
                                                      std::vector <std::string> axes3, std::vector<std::string> l_mark);

@@ -10,8 +10,6 @@ namespace piper {
 
     TargetSynth::TargetSynth()
     {
-        Metadata& m_meta = Context::instance().project().model().metadata();
-        markUnprocessed(m_meta.ctrl_line.root);
 
     }
 
@@ -86,9 +84,9 @@ namespace piper {
            if(*it == "Head_center_of_left_femur" || *it == "Head_center_of_right_femur") //Some issue with distacne computation with this landmark
                continue;
            Coord l = m_meta.landmark(*it).position(m_fem);
-           std::cout << "Landmark  " << *it <<std::endl;
+           pDebug() << "Landmark  " << *it ;
            new_dist = GetAxesToPointDistance2(a1,a2,l);
-           std::cout << "new_dist  " << new_dist <<std::endl;
+           pDebug() << "new_dist  " << new_dist;
            if(new_dist > old_dist)
            {
                fTarget = *it;
@@ -136,6 +134,7 @@ namespace piper {
 
          //LevelTraverseContourCL();
 
+         m_resultantAngleBr.first = 0;
          Metadata& m_meta = Context::instance().project().model().metadata();
          traverseCL(m_meta.ctrl_line.root);
 
@@ -247,7 +246,7 @@ namespace piper {
          //Populate a map of BR having corresponding targets
         for(auto it = targetList.begin(); it != targetList.end(); it++)
          {
-             std::cout << *it << std::endl;
+             pDebug() << *it;
              if(anatomydb::isLandmark(*it))
              {
 
@@ -257,7 +256,7 @@ namespace piper {
 
                 //Get all the targets of a BR together
                 m_bone_targets[parent_bony_ent].push_back(*it);
-                std::cout << parent_bony_ent<< std::endl;
+                pDebug() << parent_bony_ent;
 
 
              }
@@ -297,10 +296,10 @@ namespace piper {
          {
              pair< string, vector <string> > currentbr = *it;
 
-              std::cout << currentbr.first << std::endl;
+             pDebug() << currentbr.first ;
              for(auto it2 = currentbr.second.begin(); it2 != currentbr.second.end(); it2++)
              {
-                 std::cout <<"    " << *it2<< std::endl;
+                 pDebug() <<"    " << *it2;
 
              }
 
@@ -316,7 +315,7 @@ namespace piper {
         std::vector<std::string> landmark_list;
 
         bone_list = anatomydb::getSubPartOfList(brname,"Bone");
-        std::cout << "Bones for " << brname << std::endl;
+        pDebug() << "Bones for " << brname;
         LogVec(bone_list);
 
 
@@ -340,7 +339,7 @@ namespace piper {
 
          for(auto it = logvec.begin(); it != logvec.end(); it++)
          {
-             std::cout << *it << std::endl;
+             pDebug() << *it ;
 
          }
 
@@ -418,8 +417,8 @@ namespace piper {
          std::vector < std::string > landmark_list = GetBRLandmarks(brname);
          LogVec(landmark_list);
 
-         std::cout << " ========================================= " << std::endl;
-         pInfo() << " Get transformed targets for " << root->name;
+         pDebug() << " ========================================= ";
+         pDebug() << " Get transformed targets for " << root->name;
          //Filter them
          std::vector < std::string > tran_llist = GetTransformedLandmarksofBR(landmark_list);
          LogVec(tran_llist);
@@ -431,19 +430,17 @@ namespace piper {
              ContourCLj* p_joint;
              p_joint = m_meta.ctrl_line.findparentJoint(root->name);
              if (p_joint == nullptr){
-                 std::cout << "\n No joint corresponds to this information" << std::endl;
-                 pInfo() << "no joint corresponds to this information";
+                 pDebug() << "no joint corresponds to this information";
                  return 0;
              }
              else{
-                 std::cout << "\nParent Joint : " << p_joint->name << std::endl;
-                 pInfo() << p_joint->name;
+                 pDebug() << p_joint->name;
              }
 
              //Only one target for this BR
              if(tran_llist.size() == 1)
              {
-                 std::cout << "Its case one" <<std::endl;
+                 pDebug() << "Its case one";
                  //Compute flexion angle of rotation
                  if(!(p_joint->flexionaxeslandmarks.empty()))
                  {
@@ -458,10 +455,10 @@ namespace piper {
                          }
                      }
 
-                    std::cout << "Using " <<  tran_llist[0] << "for angle computation of " << root->name << std::endl;
+                    pDebug() << "Using " <<  tran_llist[0] << "for angle computation of " << root->name ;
                     absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
                                                                               ftarget,tran_llist[0]);
-                    pInfo() << "Angle: "<< absolutefinalangle;
+                    pDebug() << "Angle: "<< absolutefinalangle;
 
 
                     if(absolutefinalangle > 1)//atleast 1 degree ??
@@ -482,7 +479,7 @@ namespace piper {
              }
              else if(tran_llist.size() == 2)
              {
-                 std::cout << "Its case two" <<std::endl;
+                 pDebug() << "Its case two";
                  //Compute  angle of rotation
                  if(!(p_joint->flexionaxeslandmarks.empty()))
                  {
@@ -497,10 +494,10 @@ namespace piper {
                          }
                      }
 
-                     std::cout << "Using " <<  t_landmark << "for angle computation of " << root->name << std::endl;
+                     pDebug() << "Using " <<  t_landmark << "for angle computation of " << root->name;
                      absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
                                                                                ftarget,t_landmark);
-                     pInfo() << "Angle: "<< absolutefinalangle;
+                     pDebug() << "Angle: "<< absolutefinalangle;
 
                      if(absolutefinalangle > 1)//atleast 1 degree ??
                      {
@@ -516,7 +513,7 @@ namespace piper {
              }
              else if(tran_llist.size() >= 3)
              {
-                 std::cout << "Its case three " <<std::endl;
+                 pDebug() << "Its case three ";
                  if(!(p_joint->flexionaxeslandmarks.empty()))
                  {
                      string t_landmark = GetFarthestTargetFromAxes(p_joint->flexionaxeslandmarks,tran_llist);
@@ -530,10 +527,10 @@ namespace piper {
                             ftarget = target;
                          }
                      }
-                     std::cout << "Using " <<  t_landmark << "for angle computation of " << root->name << std::endl;
+                     pDebug() << "Using " <<  t_landmark << "for angle computation of " << root->name ;
                      absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
                                                                                ftarget,t_landmark);
-                     pInfo() << "Angle: "<< absolutefinalangle;
+                     pDebug() << "Angle: "<< absolutefinalangle;
                      if(absolutefinalangle > 1)//atleast 1 degree ??
                      {
                          m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
@@ -567,20 +564,21 @@ namespace piper {
      {
          if (root)
          {
+             pDebug() <<"Marking unprocessed  " << root->name ;
              root->Isprocessed = false;
 
              // First traverse the left subtree
              if(root->childrenjts.size() >= 1)
-             traverseCL(root->childrenjts.at(0)->childbodyregion);
+             markUnprocessed(root->childrenjts.at(0)->childbodyregion);
 
 
              // Traverse middle subtree
              if(root->childrenjts.size() >= 2)
-             traverseCL(root->childrenjts.at(1)->childbodyregion);
+             markUnprocessed(root->childrenjts.at(1)->childbodyregion);
 
              // Finally Traverse the right subtree
              if(root->childrenjts.size() >= 3)
-             traverseCL(root->childrenjts.at(2)->childbodyregion);
+             markUnprocessed(root->childrenjts.at(2)->childbodyregion);
          }
      }
 
@@ -590,7 +588,8 @@ namespace piper {
      {
          if (root)
          {
-             std::cout << "Body Region: " << root->name << std::endl;
+             pDebug() << "Body Region: " << root->name;
+             pDebug() << "root->Isprocessed : " << root->Isprocessed ;
 
              string brname = GetAnatomyBR(root->name);
              //string brname = root->name;
@@ -605,16 +604,16 @@ namespace piper {
 
 
              // First traverse the left subtree
-             if(root->childrenjts.size() >= 1)
+             if(root->childrenjts.size() >= 1 && m_resultantAngleBr.first == 0)
              traverseCL(root->childrenjts.at(0)->childbodyregion);
 
 
              // Traverse middle subtree
-             if(root->childrenjts.size() >= 2)
+             if(root->childrenjts.size() >= 2 && m_resultantAngleBr.first == 0)
              traverseCL(root->childrenjts.at(1)->childbodyregion);
 
              // Finally Traverse the right subtree
-             if(root->childrenjts.size() >= 3)
+             if(root->childrenjts.size() >= 3 && m_resultantAngleBr.first == 0)
              traverseCL(root->childrenjts.at(2)->childbodyregion);
          }
      }
@@ -731,20 +730,20 @@ namespace piper {
           axes[0] = m_meta.landmark(axes_landmark[0]).position(m_fem);
           axes[1] = m_meta.landmark(axes_landmark[1]).position(m_fem);
 
-          std::cout <<" axes[0] " <<  axes[0] << std::endl;
-          std::cout <<"axes[1] " << axes[1] << std::endl;
+          //std::cout <<" axes[0] " <<  axes[0] << std::endl;
+          //std::cout <<"axes[1] " << axes[1] << std::endl;
 
           Coord origin = (axes[0] + axes[1] )/2;
           Coord normal = axes[1] - axes[0];
           normal.normalize();
 
-          std::cout <<"origin " << origin << std::endl;
-          std::cout <<"normal " << normal << std::endl;
+          //std::cout <<"origin " << origin << std::endl;
+          //std::cout <<"normal " << normal << std::endl;
 
           //Get initial coord of landmark
           Coord  i_coord = m_meta.landmark(l_mark).position(m_fem);
 
-          std::cout <<"i_coord " << i_coord << std::endl;
+          //std::cout <<"i_coord " << i_coord << std::endl;
 
 
 
@@ -764,7 +763,7 @@ namespace piper {
           }
 
 
-          std::cout <<"t_coord " << t_coord << std::endl;
+          //std::cout <<"t_coord " << t_coord << std::endl;
 
           vtkSmartPointer<vtkPlane> plane =
                 vtkSmartPointer<vtkPlane>::New();
@@ -818,25 +817,25 @@ namespace piper {
 
             Coord proj_i,proj_f,proj_o;
             proj_i << projected_i[0],projected_i[1],projected_i[2] ;
-            std::cout <<"proj_i " << proj_i << std::endl;
+            //std::cout <<"proj_i " << proj_i << std::endl;
 
 
             proj_f << projected_f[0],projected_f[1],projected_f[2]  ;
-            std::cout <<"proj_f " << proj_f << std::endl;
+            //std::cout <<"proj_f " << proj_f << std::endl;
 
             proj_o << projected_o[0],projected_o[1],projected_o[2]  ;
-            std::cout <<"proj_o " << proj_o << std::endl;
+            //std::cout <<"proj_o " << proj_o << std::endl;
 
             Coord vec_i = proj_i - proj_o;
             Coord vec_f = proj_f - proj_o;
             vec_i.normalize();
             vec_f.normalize();
 
-            std::cout <<"vec_i " << vec_i << std::endl;
+            //std::cout <<"vec_i " << vec_i << std::endl;
 
-            std::cout <<"vec_f " << vec_f << std::endl;
+            //std::cout <<"vec_f " << vec_f << std::endl;
 
-            std::cout << "dot prod "<< vec_i.dot(vec_f);
+            //std::cout << "dot prod "<< vec_i.dot(vec_f);
 
 
             double angle;

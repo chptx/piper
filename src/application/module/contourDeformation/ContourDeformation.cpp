@@ -983,10 +983,12 @@ namespace piper {
 
         void ContourDeformation::ui_useLandmarkTargets()
         {
+            pInfo() << START << "Angle computation from targets ";
             //TargetSynth tsynth;
             m_tsynth.ComputeJointAngleFromTarget();
             std::pair<int,std::string> brangle = m_tsynth.GetBRandAngle();
-            pInfo() << brangle.first << "   " << brangle.second;
+            pInfo() << INFO << "Angle " << brangle.first << " Bodyregion " << brangle.second;
+            pInfo() << DONE << "Angle computation from targets ";
         }
 			
 		QString ContourDeformation::ui_getBRDescription(QString name){
@@ -3192,6 +3194,8 @@ namespace piper {
 			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
 			if (main_repo.is_file_exist(file.c_str())){
 				pskeleton->ComputeSkeleton(file);
+                //Mark All regions as unprocessed when contours are loaded
+                m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
 			}
 			else{
 				pInfo()	<< "file does not exist\n";
