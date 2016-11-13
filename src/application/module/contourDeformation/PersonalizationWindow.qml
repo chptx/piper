@@ -5,19 +5,48 @@ import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
+import piper.BodyDimTargetGen 1.0
+import "qrc:///module//bodyDimTargetGen" 1.0
 
 ModuleToolWindow 
 {
-    title: "Personalization"
+    id : root
+    title: "GEBOD Personalization"
     
     minimumHeight : 500
     minimumWidth : 890
+
+    property bool contoursLoaded: false
+    property bool ratiosLoaded: false
+
+    property var ratios: []
+
+    onContoursLoadedChanged: {
+        if(contoursLoaded==true && ratiosLoaded==true){
+            optionsGroupBox.enabled = true
+            parametersGroupBox.enabled = true
+        }
+    }
+    onRatiosLoadedChanged: {
+        if(contoursLoaded==true && ratiosLoaded==true){
+            optionsGroupBox.enabled = true
+            parametersGroupBox.enabled = true
+        }
+    }
 
     MessageDialog{
         id: messageDialog
         visible: false
         title: ""
         text: ""
+    }
+
+    BodyDimTargetGen {
+        id: myBodyDimTargetGen
+
+//        onValuesChanged:{
+//            root.ratios = myContourDeformation.ui_setGebodVals();
+//        }
     }
 
     RowLayout{
@@ -28,6 +57,7 @@ ModuleToolWindow
             Layout.alignment: Qt.AlignTop
 
             GroupBox{
+                visible: false
                 Layout.fillWidth: true
                 title: "Load Target Flie"
 
@@ -78,11 +108,12 @@ ModuleToolWindow
                                 //messageDialog.visible= true
                                 // setting pre-processing true
                                 myContourDeformation.ui_setPersMap(true)
+                                root.contoursLoaded = true
                             }
                         }
 
                         Button{
-                            text:"Load body dimensions"
+                            text:"Load Personalization Ratios"
                             onClicked:{
                                 openBodyDataDialog.open()
                             }
@@ -92,16 +123,17 @@ ModuleToolWindow
                             title: qsTr("Open Contour File...")
                             nameFilters: ["Contour files (*.txt *.xml)"]
                             onAccepted: {
-
+                                //myContourDeformation.ui_populateGebodPercentileMap(openBodyDataDialog.fileUrl)
                                 messageDialog.text = "Body data file Loaded."
                                 messageDialog.visible= true
+                                root.ratiosLoaded = true
 
                             }
                         }
 
 
                         Button{
-                            text:"Load target file"
+                            text:"Load Anthropometric Target file"
                             onClicked:{
                                 openAnthropometricBodySectionTargetFileDialog.open()
                             }
@@ -111,9 +143,9 @@ ModuleToolWindow
                             title: qsTr("Open Contour File...")
                             nameFilters: ["Contour files (*.txt *.ptt *.xml)"]
                             onAccepted: {
-                                myContourDeformation.ui_loadAnthropometicTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl)
-                                messageDialog.text = "Target file Loaded."
-                                messageDialog.visible= true
+                                myContourDeformation.openTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl);
+                                targetVals.enabled = true
+                                targetValsHint.visible = false
 
                             }
                         }
@@ -166,6 +198,8 @@ ModuleToolWindow
 
 
                 GroupBox{
+                id:optionsGroupBox
+                enabled: false
                 width:gebod.width
                 title:"Options"
                     ColumnLayout{
@@ -217,7 +251,11 @@ ModuleToolWindow
                         RadioButton {id: geBodVals; text: "BodyDim TargetGen"; exclusiveGroup: persVals;property int a: 4;
                             property variant vals;
                             onClicked:{
+                                myBodyDimTargetGenDialog.open()
                                 vals = myContourDeformation.ui_setGebodVals();
+                                //vals = root.ratios
+                                for(var elem in vals )
+                                    console.log(elem+" :- "+vals[elem])
                                 a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
                                 a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
                                 a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
@@ -372,6 +410,8 @@ ModuleToolWindow
 
 
         GroupBox{
+            id:parametersGroupBox
+            enabled: false
             title:"Parameters"
             GridLayout
             {

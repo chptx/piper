@@ -131,6 +131,10 @@ namespace piper {
 		}
 #pragma endregion
 
+		void MetaEditor::getSelectedElementIDsBusyIndicator(QString name, int type){
+			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::getSelectedElementIDs, this, name, type), false, false, false, false, false);
+		}
+
 #pragma region AddingNewObjects
 		/// <summary>
 		/// Get the Piper IDs of selected elements/entities

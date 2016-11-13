@@ -28,8 +28,9 @@ namespace piper {
 
 			//DISPLAY --
 			void modelDisplay(int type);
-
-			void getSelectedElementIDs(QString name, int create = 0);
+			 
+			void getSelectedElementIDsBusyIndicator(QString name, int type); 
+			void getSelectedElementIDs(QString name, int type=0);
 			void addEntity(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D);
 			void getSelectedNodeIDs(QString name, QString type, int create = 0);
 			void addLandmark(std::string name, QString type, piper::hbm::VId vId);

@@ -144,6 +144,9 @@ namespace piper {
 		void ContourDeformation::ui_setReposAngle(double n){
 			reposAngle = n;
 		}
+		double ContourDeformation::ui_getReposAngle(){
+			return reposAngle;
+		}
 		void ContourDeformation::ui_setReposMap(bool mapping){
 			MAPPING_REPOSITIONING = mapping;
 		}
@@ -983,10 +986,13 @@ namespace piper {
 
         void ContourDeformation::ui_useLandmarkTargets()
         {
+            pInfo();
+            pInfo() << START << "Angle computation from targets ";
             //TargetSynth tsynth;
             m_tsynth.ComputeJointAngleFromTarget();
             std::pair<int,std::string> brangle = m_tsynth.GetBRandAngle();
-            pInfo() << brangle.first << "   " << brangle.second;
+            pInfo() << INFO << "Angle " << brangle.first <<" deg "<< " For Bodyregion " << brangle.second;
+            pInfo() << DONE << "Angle computation from targets ";
         }
 			
 		QString ContourDeformation::ui_getBRDescription(QString name){
@@ -3129,32 +3135,49 @@ namespace piper {
 				return false;
 		}
 
-		void ContourDeformation::ui_populateGebodPercentileMAp(const QUrl& modelFile){
-			/*std::string filename = modelFile.toLocalFile().toStdString();
-			const int MAXLEN = 512;
-			char line[MAXLEN];
-			char end[MAXLEN] = { '#' };
-			double value;
-			vector<double> body_value, ratios;
-			int ankle_id = 4;
-			int calf_id = 144;
-
-			std::map<int, piper::hbm::Contour*> contm = meta_ent.cont_det.contour_map;
-
-
-			ifstream body_data(filename.c_str());
-			body_data.getline(line, MAXLEN, '\n');
-
-			while (!body_data.eof())
+		QVariantMap ContourDeformation::ui_populateGebodPercentileMap(const QUrl& modelFile){
+			QVariantMap map;
+			std::vector<std::string> keys;
+			QList<double> values[4];
+			//QVariantMap map;
+			std::cout << "\n\nui_populateGebodPercentileMap called !"; 
+			std::string filename = modelFile.toLocalFile().toStdString();
+			std::cout << filename<< std::endl;
+			std::string line;
+			std::ifstream infile(filename.c_str());
+			bool readingData = false;
+			int lineCount = 0;
+			while (std::getline(infile, line))
 			{
-				body_data.getline(line, MAXLEN, '\n');
-				istringstream iss_line(line);
-				if (strcmp(line, end) == 0)
+				if (line == "*")
 					break;
-				iss_line >> value;
-				body_value.push_back(value);
 			}
-			body_data.close();*/
+			std::getline(infile, line);
+			std::istringstream iss(line);
+			do{
+				std::string sub;
+				iss >> sub;
+				keys.push_back(sub);
+			} while (iss);
+			while (std::getline(infile, line))
+			{
+				double d1, d2, d3;// , d4;
+				std::istringstream iss2(line);
+				iss2 >> d1 >> d2 >> d3;// >> d4;
+				std::cout << d1 << "\t" << d2 << "\t" << d3 << "\t" << endl;// << d4 << endl;
+				values[0].append(d1);
+				values[1].append(d2);
+				values[2].append(d3);
+				//values[4].append(d4);
+				if (line == "#")	break;
+			}
+			map.insert(QString::fromStdString(keys.at(0)), QVariant::fromValue(values[0]));
+			map.insert(QString::fromStdString(keys.at(1)), QVariant::fromValue(values[1]));
+			map.insert(QString::fromStdString(keys.at(2)), QVariant::fromValue(values[2]));
+			//map.insert(QString::fromStdString(keys.at(3)), QVariant::fromValue(values[3]));
+			infile.close();
+			return map;
+			
 
 		}
 
@@ -3192,6 +3215,8 @@ namespace piper {
 			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
 			if (main_repo.is_file_exist(file.c_str())){
 				pskeleton->ComputeSkeleton(file);
+                //Mark All regions as unprocessed when contours are loaded
+                m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
 			}
 			else{
 				pInfo()	<< "file does not exist\n";
@@ -3357,6 +3382,20 @@ namespace piper {
 				pInfo() << DONE;
 			}
 		}
+
+		double ContourDeformation::ui_getJtAngle(QString name){
+			ContourCLj* tempj = getJoint(name.toStdString());
+			computeJtAngles(name.toStdString());
+			return tempj->jointangle;
+		}
+		double ContourDeformation::ui_getBrAngle(QString name){
+			ContourCLbr* tempbr = getBodyRegion(name.toStdString());
+			computeBrAngles(name.toStdString());
+			return tempbr->brangle;
+		}
+
+		bool ContourDeformation::ui_getEnableReposButton(){ return enableReposButton; }
+		void ContourDeformation::ui_setEnableReposButton(bool value){ enableReposButton = value; }
 
 	}
 }

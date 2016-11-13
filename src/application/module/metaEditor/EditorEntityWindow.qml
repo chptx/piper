@@ -494,6 +494,7 @@ ModuleToolWindow
                    }
            }           
         }
+
        RowLayout{
            Button
            {
@@ -502,8 +503,9 @@ ModuleToolWindow
                tooltip: "Create Entity"
                onClicked:{
                    if(entityName.text != ""){
-                       myMetaEditor.getSelectedElementIDs(entityName.text, 0);
+                       myMetaEditor.getSelectedElementIDsBusyIndicator(entityName.text, 0);
                        newEntityList.append({role: entityName.text});
+
                    }
                }
            }
