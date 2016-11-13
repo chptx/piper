@@ -140,10 +140,11 @@ ModuleToolWindow
                         if(type=="landmark")
                             toolWindow = editorLandmarkWindow
                         else if(type=="Entity")
-                            toolWindow = editorGenericMetadataWindow
+                            toolWindow = editorEntityWindow
+                        else if(type=="Metadata")
+                            toolWindow =  editorGenericMetadataWindow
                         toolWindow.create = listModel.get(tableView.currentRow).element
                         toolWindow.show()
-                        //console.log("Selected element = "+listModel.get(tableView.currentRow).element)//+" Selected type = "+(this.tableView.row).type)
                     }
                 }
             }

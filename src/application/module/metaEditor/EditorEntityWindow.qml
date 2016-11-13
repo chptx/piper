@@ -209,15 +209,7 @@ ModuleToolWindow
                            Label
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               text: "Single pick"
-                               Layout.row: 0
-                               Layout.column: 0
-
-                           }
-                           Label
-                           {
-                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               text: "Rubber band"
+                               text: "Entity"
                                Layout.row: 0
                                Layout.column: 1
 
@@ -225,15 +217,56 @@ ModuleToolWindow
                            Label
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               text: "Box"
+                               text: "Element"
                                Layout.row: 0
                                Layout.column: 2
+
+                           }
+                           Label
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               text: "Single Pick"
+                               Layout.row: 1
+                               Layout.column: 0
+                           }
+                           Label
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               text: "Rubber Band"
+                               Layout.row: 2
+                               Layout.column: 0
+                           }
+                           Label
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               text: "Box"
+                               Layout.row: 3
+                               Layout.column: 0
                            }
                            Button
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                                Layout.row: 1
-                               Layout.column : 0
+                               Layout.column : 1
+                               tooltip: "Entity Picker"
+                               checkable: true
+                               iconSource: "qrc:///icon/picker-entity.png"
+                               onClicked:
+                               {
+                                   if (checked)
+                                   {
+                                       pickerButtons.uncheckPickerButtons();
+                                       checked = true;
+                                       hintLabel.text = contextVtkDisplay.SetPickingType(3);
+                                   }
+                                   else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                               }
+                           }
+                           Button
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               Layout.row: 1
+                               Layout.column : 2
                                tooltip: "Element Picker"
                                checkable: true
                                iconSource: "qrc:///icon/picker-element.png"
@@ -251,8 +284,8 @@ ModuleToolWindow
                            Button
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               Layout.row: 1
-                               Layout.column : 1
+                               Layout.row: 2
+                               Layout.column : 2
                                tooltip: "Rubberband Element Picker"
                                checkable: true
                                iconSource: "qrc:///icon/rubberband-element.png"
@@ -270,11 +303,11 @@ ModuleToolWindow
                            Button
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               Layout.row: 1
+                               Layout.row: 3
                                Layout.column : 2
                                tooltip: "Box Element Picker"
                                checkable: true
-                               iconSource: "qrc:///icon/rubberband-element.png"
+                               iconSource: "qrc:///icon/box-element.png"
                                onClicked:
                                {
                                    if (checked)
@@ -285,26 +318,7 @@ ModuleToolWindow
                                    }
                                    else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                                }
-                           }
-						   Button
-                           {
-                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               Layout.row: 2
-                               Layout.column : 0
-                               tooltip: "Entity Picker"
-                               checkable: true
-                               iconSource: "qrc:///icon/picker-entity.png"
-                               onClicked:
-                               {
-                                   if (checked)
-                                   {
-                                       pickerButtons.uncheckPickerButtons();
-                                       checked = true;
-                                       hintLabel.text = contextVtkDisplay.SetPickingType(3);
-                                   }
-                                   else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                               }
-                           }
+                           }						   
                            // uncheck all the buttons in the pickerButtons panel
                            function uncheckPickerButtons()
                            {
@@ -358,7 +372,7 @@ ModuleToolWindow
 //                               }
 //                           }
 
-                           
+
 //                       }
                     }
                    ColumnLayout{
@@ -481,34 +495,35 @@ ModuleToolWindow
            }           
         }
 
-           RowLayout{
-               Button
-               {
-                   id: addElementSet
-                   text: "Add"
-                   tooltip: "Create Entity"
-                   onClicked:{
-                       if(entityName.text != ""){
-                              myMetaEditor.addEntityBusyIndicator(entityName.text);
-                              newEntityList.append({role: entityName.text});
-                       }
+       RowLayout{
+           Button
+           {
+               id: addElementSet
+               text: "Add"
+               tooltip: "Create Entity"
+               onClicked:{
+                   if(entityName.text != ""){
+                       myMetaEditor.getSelectedElementIDsBusyIndicator(entityName.text, 0);
+                       newEntityList.append({role: entityName.text});
+
                    }
                }
-               Button{
-                   id: removeElementSet
-                   text: "Remove"
-                   tooltip: "Remove Entity"
-                   onClicked:{
+           }
+           Button{
+               id: removeElementSet
+               text: "Remove"
+               tooltip: "Remove Entity"
+               onClicked:{
 
-                       for(var i=0; i<newEntityList.count; i++){
-                           if(newEntityList.get(i).role == editorListView.currentRow.role){
-                                newEntityList.remove(i)
-                                 //myMetaEditor.removeEntity(editorListView.currentRow.role);
-                           }
+                   for(var i=0; i<newEntityList.count; i++){
+                       if(newEntityList.get(i).role == editorListView.currentRow.role){
+                            newEntityList.remove(i)
+                             //myMetaEditor.removeEntity(editorListView.currentRow.role);
                        }
                    }
                }
            }
+       }
 
         RowLayout
         {
