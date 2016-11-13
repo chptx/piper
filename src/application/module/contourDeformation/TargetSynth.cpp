@@ -201,7 +201,7 @@ namespace piper {
             nodeorigin = m_meta.landmark(l_mark[0]).position(m_fem);
 
             //Get First dir
-          nodefirstdir = m_meta.landmark(l_mark[1]).position(m_fem);
+            nodefirstdir = m_meta.landmark(l_mark[1]).position(m_fem);
 
             //Get Second point in plane
             nodeseconddir = m_meta.landmark(l_mark[2]).position(m_fem);
@@ -357,6 +357,8 @@ namespace piper {
               */
              if(brname == "Left_arm")
                  db_name = "Left_arm";
+             else if(brname == "Neck")
+                 db_name = "Neck";
              else if(brname == "Left_forearm" )
                 db_name = "Skeleton_of_left_forearm";
              else if(brname == "Left_hand" )
@@ -513,10 +515,22 @@ namespace piper {
              }
              else if(tran_llist.size() >= 3)
              {
+                 vector < string > axis;
                  pDebug() << "Its case three ";
-                 if(!(p_joint->flexionaxeslandmarks.empty()))
+                 if(!(p_joint->flexionaxeslandmarks.empty()) ||
+                         (root->name == "Neck" && !(root->dof1.empty())))
                  {
-                     string t_landmark = GetFarthestTargetFromAxes(p_joint->flexionaxeslandmarks,tran_llist);
+                     string t_landmark;
+                     if(root->name == "Neck")
+                     {
+                         axis =root->dof1;
+                         t_landmark = GetFarthestTargetFromAxes(axis,tran_llist);
+                     }
+                     else
+                     {
+                         axis = p_joint->flexionaxeslandmarks;
+                         t_landmark = GetFarthestTargetFromAxes(axis,tran_llist);
+                     }
 
                      //Get target coords of landmark
                      hbm::LandmarkTarget ftarget;
@@ -528,7 +542,7 @@ namespace piper {
                          }
                      }
                      pDebug() << "Using " <<  t_landmark << "for angle computation of " << root->name ;
-                     absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
+                     absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, axis,
                                                                                ftarget,t_landmark);
                      pDebug() << "Angle: "<< absolutefinalangle;
                      if(absolutefinalangle > 1)//atleast 1 degree ??
@@ -542,7 +556,6 @@ namespace piper {
                      pWarning() << "Flexion axes not defined for " << root->name;
 
                  }
-
 
              }
 
@@ -594,7 +607,7 @@ namespace piper {
              string brname = GetAnatomyBR(root->name);
              //string brname = root->name;
              if(!brname.empty() && brname != "thorax"
-                     && brname != "pelvis" && brname != "head" && brname != "neck"
+                     && brname != "pelvis" && brname != "head"
                      && root->Isprocessed == false)//thorax not supported yet
              {
                  if(Process(root) > 1)//Dont process further if angle comes
