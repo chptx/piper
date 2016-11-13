@@ -701,7 +701,7 @@ namespace piper {
 
 
 		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta){
-			c_meta.ctrl_line.undefinedCLElements.clear();
+			
             c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 
@@ -726,7 +726,7 @@ namespace piper {
 		}
 
 		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta, const char* file){
-			c_meta.ctrl_line.undefinedCLElements.clear();
+			
 			c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 

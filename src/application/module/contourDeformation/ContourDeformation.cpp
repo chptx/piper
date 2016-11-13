@@ -1185,9 +1185,10 @@ namespace piper {
 								}
 							}
 
+							
 							reposAngle = flexion_angle;
-                            main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
-                                                                              m_meta,tmpPath);
+                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
+                                                                             m_meta,tmpPath);
 							enableReposButton = true;
 							hip_process = true;
 						}
@@ -3229,7 +3230,7 @@ namespace piper {
 		}
 
 		void  ContourDeformation::ui_loadContourCLXml(const QUrl& modelFile){
-			 
+			m_meta.ctrl_line.undefinedCLElements.clear();
 			std::string file = modelFile.toLocalFile().toStdString();
 			pskeleton = ContourGen::getInstance();
 			pskeleton->Init();
@@ -3242,6 +3243,7 @@ namespace piper {
 			else{
 				pInfo()	<< "file does not exist\n";
 			}
+
 
 			  
 		}
