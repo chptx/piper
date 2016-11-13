@@ -234,6 +234,8 @@ namespace piper {
                 boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
 
 				QVariantMap targetMap;
+
+				std::string convertUnits(tinyxml2::XMLElement* element);
 		};
 
 	}

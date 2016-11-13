@@ -3288,6 +3288,23 @@ namespace piper {
 			return targetMap;
 		}
 
+		std::string ContourDeformation::convertUnits(tinyxml2::XMLElement* element){
+			tinyxml2::XMLElement* units = element->FirstChildElement("name")->NextSiblingElement("units");
+			if (units->Attribute("length")){
+				std::string type = units->Attribute("length");
+				if (type.compare("mm") == 0){
+					float value = std::stof(units->NextSiblingElement("value")->GetText());
+					return std::to_string(value / 1000);
+				}
+				else{
+					return units->NextSiblingElement("value")->GetText();
+				}
+			}
+			else{
+				return units->NextSiblingElement("value")->GetText();
+			}
+		}
+
 		void ContourDeformation::openTargetFile(std::string const& filePath){
 			if (!Context::instance().project().model().empty()) {
 				map<std::string, std::string> targets;
@@ -3343,12 +3360,12 @@ namespace piper {
 				tinyxml2::XMLElement* target;
 				target = model.FirstChildElement("piper-target")->FirstChildElement("targetList")->FirstChildElement("target");
 				
-				while (target != nullptr) {
+				while (target != nullptr) {					
 					tinyxml2::XMLElement* element = target->FirstChildElement("name");
 					std::string name = element->GetText();	
 					std::replace(name.begin(), name.end(), ' ', '_');//replacing space with '_' in target names
 					std::replace(name.begin(), name.end(), '-', '_');//replacing '-' with '_' in target names
-					std::string value = element->NextSiblingElement("value")->GetText();
+					std::string value = convertUnits(target);
 					if (targets.find(name) == targets.end()) {						
 					}
 					else{

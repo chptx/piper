@@ -29,7 +29,7 @@ ModuleToolWindow
 
             GroupBox{
                 Layout.fillWidth: true
-                title: "Load/Save Target"
+                title: "Load Target Flie"
 
                 ColumnLayout {
                     width:childrenRect.width
@@ -47,6 +47,8 @@ ModuleToolWindow
                         nameFilters: ["Target files (*.ptt)"]
                         onAccepted: {
                             myContourDeformation.openTargetFile(openTargetDialog.fileUrl);
+                            targetVals.enabled = true
+                            targetValsHint.visible = false
                         }
                     }
                 }
@@ -153,7 +155,7 @@ ModuleToolWindow
                             selectExisting: false
                             nameFilters: ["Contour files (*.xml)"]
                             onAccepted: {
-                                myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)
+                                myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)                                
                             }
                         }
                     }
@@ -238,7 +240,15 @@ ModuleToolWindow
                                 b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
                                 b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
                             }
+                            enabled: false;
                         }
+                        Label{
+                            id: targetValsHint;
+                            text: "Load Target File"
+                            font.pixelSize: 10
+                            color: "red"
+                        }
+
                         CheckBox {id: persMap;  text: "Pre-processing"; checked: false; visible:false;
                             onClicked:
                             {
