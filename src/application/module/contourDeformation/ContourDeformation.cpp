@@ -449,26 +449,34 @@ namespace piper {
 
 		void ContourDeformation::computeJtAngles(std::string name){
 			ContourCLj* tempj = getJoint(name);
-			std::vector<std::string> landmarkvec;
-			landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
-			landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
-			double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
-			pInfo() << angle;
-			tempj->jointangle = angle;
-			pInfo() << tempj->name;
-			pInfo() << tempj->jointangle;
+			if (tempj != NULL){
+				std::vector<std::string> landmarkvec;
+				if (tempj->flexionaxeslandmarks.size() == 2 && m_meta.hasLandmark(tempj->flexionaxeslandmarks.at(0)) && m_meta.hasLandmark(tempj->flexionaxeslandmarks.at(1)) && m_meta.hasLandmark(tempj->joint_splinet1) && m_meta.hasLandmark(tempj->joint_splinet2)){
+					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
+					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
+					double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
+					pInfo() << angle;
+					tempj->jointangle = angle;
+					pInfo() << tempj->name;
+					pInfo() << tempj->jointangle;
+				}
+			}
 		}
 
 		void ContourDeformation::computeBrAngles(std::string name){
 			ContourCLbr* tempbr = getBodyRegion(name);
-			std::vector<std::string> landmarkvec;
-			landmarkvec.push_back(tempbr->dof1.at(0));
-			landmarkvec.push_back(tempbr->dof1.at(1));
-			double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempbr->reference_landmark.at(0), tempbr->reference_landmark.at(1));
-			pInfo() << angle;
-			tempbr->brangle = angle;
-			pInfo() << tempbr->name;
-			pInfo() << tempbr->brangle;
+			if (tempbr != NULL){
+				if (tempbr->dof1.size() == 2 && m_meta.hasLandmark(tempbr->dof1.at(0)) && m_meta.hasLandmark(tempbr->dof1.at(1)) && m_meta.hasLandmark(tempbr->reference_landmark.at(0)) && m_meta.hasLandmark(tempbr->reference_landmark.at(1))){
+					std::vector<std::string> landmarkvec;
+					landmarkvec.push_back(tempbr->dof1.at(0));
+					landmarkvec.push_back(tempbr->dof1.at(1));
+					double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, tempbr->reference_landmark.at(0), tempbr->reference_landmark.at(1));
+					pInfo() << angle;
+					tempbr->brangle = angle;
+					pInfo() << tempbr->name;
+					pInfo() << tempbr->brangle;
+				}
+			}
 		}
 		
 
@@ -1160,6 +1168,7 @@ namespace piper {
 								double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
 								m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
 
+
 								pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
 								pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
@@ -1179,10 +1188,12 @@ namespace piper {
 								}
 							}
 
+							
 							reposAngle = flexion_angle;
-                            main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
-                                                                              m_meta,tmpPath);
+                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
+                                                                             m_meta,tmpPath);
 							enableReposButton = true;
+							hip_process = true;
 						}
 						
 					break;
@@ -1292,6 +1303,8 @@ namespace piper {
 //						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 
 //						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
+						hip_process = true;
+
 
 					}
 
@@ -1380,6 +1393,8 @@ namespace piper {
 							reposAngle = flexion_angle;
 							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 							enableReposButton = true;
+							hip_process = true;
+
 
 						}
 
@@ -1452,6 +1467,8 @@ namespace piper {
 							pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
 							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 							enableReposButton = true;
+							hip_process = true;
+
 						}
 
 
@@ -1509,6 +1526,8 @@ namespace piper {
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
 							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
 							enableReposButton = true;
+							hip_process = true;
+
 
 						}
 			
@@ -1555,6 +1574,8 @@ namespace piper {
 							pInfo() << "Right Foot twisting starts for angle " << flexion_angle << endl;
 							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
 							enableReposButton = true;
+							hip_process = true;
+
 
 						}
 						break;
@@ -1596,7 +1617,7 @@ namespace piper {
 						}
 						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
 							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
-						}
+						} 
 						else{
 
 							std::vector<std::string> landmarkvec;
@@ -1635,6 +1656,7 @@ namespace piper {
 
 							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
 							enableReposButton = true;
+
 
 
 						}
@@ -3225,6 +3247,7 @@ namespace piper {
 				pInfo()	<< "file does not exist\n";
 			}
 
+
 			  
 		}
 
@@ -3389,16 +3412,27 @@ namespace piper {
 		double ContourDeformation::ui_getJtAngle(QString name){
 			ContourCLj* tempj = getJoint(name.toStdString());
 			computeJtAngles(name.toStdString());
-			return tempj->jointangle;
+			if (tempj != NULL)
+				return tempj->jointangle;
+			else
+				return -900;
 		}
 		double ContourDeformation::ui_getBrAngle(QString name){
 			ContourCLbr* tempbr = getBodyRegion(name.toStdString());
 			computeBrAngles(name.toStdString());
-			return tempbr->brangle;
+			if (tempbr != NULL)
+				return tempbr->brangle;
+			else
+				return -900;
 		}
 
 		bool ContourDeformation::ui_getEnableReposButton(){ return enableReposButton; }
 		void ContourDeformation::ui_setEnableReposButton(bool value){ enableReposButton = value; }
+
+		bool ContourDeformation::ui_getHipProcess(){ 
+			pInfo() << hip_process;
+			return hip_process; 
+		}
 
 	}
 }

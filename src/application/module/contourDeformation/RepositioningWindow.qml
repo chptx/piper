@@ -9,8 +9,8 @@ import Piper 1.0
 ModuleToolWindow {
     id: root
     title: "Repositioning"
-    minimumHeight : 200
-    minimumWidth : 250
+    minimumHeight : 400
+    minimumWidth : 530
 
     property  bool targetParametersGiven : false
     property string selectedCLElement : ""
@@ -225,6 +225,7 @@ ModuleToolWindow {
                 height:groupBox.height; width: 75
                 color: "transparent"
                 GroupBox{
+                    title: "Load Contours(for hip positioning)"
                     height:parent.height;
                     RowLayout {
                         id: buttonsColumn
@@ -589,19 +590,34 @@ ModuleToolWindow {
                                 console.log("typeComboBox.currentIndex = "+typeComboBox.currentIndex)
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
                                 myContourDeformation.generateContBusyIndicator(1);
-                                if(useTargetSwitch.checked === false){
-                                    deformContoursButton.enabled = true
-                                }else if(root.targetParametersGiven === true){
-                                    deformContoursButton.enabled = true
-                                }
-                            }
+                                if( jointComboBox.currentText == "Hip"){
+                                    if(root.contoursLoaded === false){
+                                        messageDialog.text = "Hip contours are not loaded, please load the hip contours."
+                                        messageDialog.visible = true
+                                    }else if(myContourDeformation.ui_getHipProcess()==true){
+                                        messageDialog.text = "Hip positioning is not possible now."
+                                        messageDialog.visible = true
+                                    }else{
+                                        if(useTargetSwitch.checked === false || root.targetParametersGiven === true){
+                                            deformContoursButton.enabled = true
+                                        }else{
+                                                messageDialog.text = "Please input all the parameters."
+                                       }
+                                    }
+                                }else{
+                                    if(useTargetSwitch.checked === false || root.targetParametersGiven === true){
+                                        deformContoursButton.enabled = true
+                                    }else{
+                                            messageDialog.text = "Please input all the parameters."
+                                   }
+                              }
                         }
-
+                    }
 
                         Row{
                             Button {
                                 id : deformContoursButton
-                                text: "Deform Contours and Bones"
+                                text: "Deform Contours"
                                 tooltip: "Deform Contours"
                                 enabled: false
                                 onClicked: {
@@ -644,10 +660,18 @@ ModuleToolWindow {
                             text: "Reposition"
                             tooltip: "Reposition"
                             onClicked: {
+                                angle.value = myContourDeformation.ui_getReposAngle()
+                                if( myContourDeformation.ui_getEnableReposButton() === true){
+                                    myContourDeformation.reposBusyIndicator();
+                                    listView.selection.clear()
+                                    listView.currentRow = -1
 
-                                myContourDeformation.reposBusyIndicator();
-                                listView.selection.clear()
-                                listView.currentRow = -1
+                                }else{
+                                    messageDialog.text = "Please first create the metadata required to do positioning at the selected joint."
+                                    messageDialog.visible = true
+
+                                }
+                                myContourDeformation.ui_setEnableReposButton(false)
                                 reposButton.enabled = false
                                 root.enableReposParameters(true)
 

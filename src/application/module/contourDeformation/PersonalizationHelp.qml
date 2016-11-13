@@ -10,13 +10,26 @@ ModuleToolWindow {
        id : root
        minimumHeight : 600
        minimumWidth : 900
-       title : "GEBOD Personalization: Body Dimension Descriptions  "
+       title : " Personalization module UI information "
 
        TextArea {
                        id:textArea
                        anchors.fill: parent
-                       text:
-                           "\n\nWEIGHT:\n  " + "Subject stands on scales (nude or wearing lightweight undergarments) with feet parallel and weight distributed equally on both feet." +
+                       text:"\t\t\t\tPersonalization module UI information "+
+                           "\nLoad Personalization Contours : "+
+                           "\nUser needs to load the contours for personalization. The path for the Personalization_Contours is {model}\GHBM\metadata\contour_input_for_personalization"+
+                           "\n\nLoad Body Data : "+
+                            "\nLoad BodyData.txt file from the path : {model}\GHBM\metadata\BodyData\ to enable the personalization process"+
+                            "\n\nLoad Anthropometric Target File : "+
+                            "\nLoad the target file generated from the anthropometric module, it contain the values corresponding to ANSUR body dimensions\nLoad this file when you need to do the personalization using the target ANSUR body dimensions "+
+                            "\n\nGEBOD target generation : "+
+                            "\nThe GEBOD target generation button opens up a window which helps in generating the 35 GEBOD parameter values by adjusting the height, weight and age of a chlid,female or male human body model through regression"+
+                            "\n\nOptions :"+
+                            "\nAt present the user can populate the 35 GEBOD dimension values by selecting among 5th,50th,75th or 95th percentile or by selecting the generated body dimensions or by using the ANSUR target dimensions "+
+                            "\n\nPersonalize : "+
+                            "\nPersonalize button will start the personalization for the full GHBMC model for the given 35 parameter values"+
+                            "\n\n\n\t\t\t\tGEBOD Personalization: Body Dimension Descriptions "+
+                            "\n\nWEIGHT:\n  " + "Subject stands on scales (nude or wearing lightweight undergarments) with feet parallel and weight distributed equally on both feet." +
                            "\n\nSTANDING HEIGHT:\n  " + "Subject stands erect, head in the Frankfort plane, heels together, and weight distributed equally on both feet.
 With the arm of the anthropometer firmly.
 64 MADYMO Utilities Manual Release 7.5 touching the scalp, measure the vertical distance from the standing surface to the top of the head." +

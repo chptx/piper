@@ -148,6 +148,8 @@ namespace piper {
 		//Parse the control line xml
 			//TODO: remove this when file menu is implemented.
 			status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
+			//TODO: remove this when file menu is implemented.
+			status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
 
 		if (status == true)
 		{
