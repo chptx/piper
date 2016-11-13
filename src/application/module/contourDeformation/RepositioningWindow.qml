@@ -605,19 +605,14 @@ ModuleToolWindow {
                                 tooltip: "Deform Contours"
                                 enabled: false
                                 onClicked: {
+                                    deformContoursButton.enabled = false
                                     myContourDeformation.deformContoursBusyIndicator()
-//                                                if(useTargetSwitch.checked==false){
-//                                                     myContourDeformation.deformContoursBusyIndicator()
-
-//                                                }else{
-//                                                    myContourDeformation.ui_deformContoursForLandmarkTarget(targetListModel.get(listView.currentRow).role)
-
-//                                                }
                                     prePros.enabled = true
                                     reposButton.enabled = true
-                                    deformContoursButton.enabled = false
                                     root.enableReposParameters(false)
+
                                 }
+
                             }
 
                         }
@@ -700,114 +695,95 @@ ModuleToolWindow {
     }
 
     function generateTextForAngleInfo(joint,type,side,angleComputed,deformAngle,min_angle,max_angle){
-//            var string = "The input angle is with respect to the current position\n"
-//            switch(joint){
-//                //Knee
+            var string = "The input angle is with respect to the current position\n"
+            switch(joint){
+                //Knee
 
-//                case 1:
-//                     if(side==0)
-//                        var angle = myContourDeformation.ui_getJtAngle("kneel")
-//                     else
-//                        var angle = myContourDeformation.ui_getJtAngle("kneer")
-//                     messageDialog.text = string + "\nThe flexion/extension angle at the knee joint is defined as the angle observed when the diphysis axis of the femur and the dipysis axis of the tibia are projected onto the sagital plane
-//                                                    \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the knee joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+                case 1:
+                     if(side==0)
+                        var angle = myContourDeformation.ui_getJtAngle("kneel")
+                     else
+                        var angle = myContourDeformation.ui_getJtAngle("kneer")
+                     messageDialog.text = string + "\nThe flexion/extension angle at the knee joint is defined as the angle observed when the diphysis axis of the femur and the dipysis axis of the tibia are projected onto the sagital plane
+                                                    \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the knee joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
 
-//                     break
+                     break
 
-//               //Ankle
+               //Ankle
 
-//               //The flexion/extension angle at the ankle joint is defined as the angle between the tibia axis and the second metatarsal axis of foot skeleton"
-//               //The pronation/supination angle at the ankle joint is defined as the angle about the axis passing through the center of the lower plate of the\n talus bone and the lower plate of the calcenous bone"
+                case 2:
+                    if(side==0)
+                       var angle = myContourDeformation.ui_getJtAngle("anklel")
+                    else
+                       var angle = myContourDeformation.ui_getJtAngle("ankler")
+                    if(type==0)
+                         messageDialog.text = string + "\nThe flexion/extension angle at the ankle joint is defined as the angle observed when the diphysis axis of the tibia and the dipysis axis of the second metatarsal are projected onto the sagital plane
+                                                    \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the ankle joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+                    else
+                         messageDialog.text = string + "\nThe inversion/aversion angle at the ankle joint is defined as the angle about the axis passing through the anterior point on upper plate of the talus bone and the posterior point on lower plate of the calcenous bone"
 
+                        break
 
-//                case 2:
-//                    if(side==0)
-//                       var angle = myContourDeformation.ui_getJtAngle("anklel")
-//                    else
-//                       var angle = myContourDeformation.ui_getJtAngle("ankler")
-//                    if(type==0)
-//                         messageDialog.text = string + "\nThe flexion/extension angle at the ankle joint is defined as the angle observed when the diphysis axis of the tibia and the dipysis axis of the second metatarsal are projected onto the sagital plane
-//                                                    \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the ankle joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
-//                    else
-//                         messageDialog.text = string + "\nThe inversion/aversion angle at the ankle joint is defined as the angle about the axis passing through the anterior point on upper plate of the talus bone and the posterior point on lower plate of the calcenous bone"
+                // Hip
 
-//                        break
+                case 3:
+                    if(type==0){
+                        if(side==0)
+                           var angle = myContourDeformation.ui_getJtAngle("hipl")
+                        else
+                           var angle = myContourDeformation.ui_getJtAngle("hipr")
+                         messageDialog.text = string + " \nThe flexion/extension angle at the hip joint is defined as the angle observed when the diphysis axis of the femur and the axis passing through the sacrum and coccyx of the pelvic griddle are projected onto the sagital plane
+                         \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the hip joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+                   }
+                   if(type==2)
+                        messageDialog.text = string + "The medial/lateral roatation at the hip joint is defined as the angle about the axis passing through the greater trochanter of femur and the center point of the anterior surface of patela"
+                    if(type==1)
+                        messageDialog.text = string + " \nThe flexion/extension angle at the hip joint is defined as the angle observed when the diphysis axis of the femur and the axis passing through the sacrum and coccyx of the pelvic griddle are projected onto the frontal plane
+                        \n Please input an angle by which you want to move the hip joint relative to the current position."
 
-//                // Hip
+                    break
 
-//                // The flexion/extension angle at the hip joint is defined as the angle between the femur diphysis axis and the axis passing through the sacrum and coccyx of the pelvic griddle projected onto the sagital plane of the body.
-//                // The medial/lateral roatation at the hip joint is defined as the angle about the axis passing through the greater trochanter of femur and the center point of the anterior surface of patela
-//                // The abduction/aduction angle at the hip joint is defined as the angle between the femur diphysis axis and the axis passing through the sacrum and coccyx of the pelvic griddle projected onto the lateral plane of the body.
+                // Neck
 
+                case 4:
+                    if(type==0){
+                        var angle = myContourDeformation.ui_getBrAngle("Neck")
+                        messageDialog.text = string + " \nThe flexion/extension angle at the cervical joint is defined as the angle observed between center lower plate of T1 vertebra and the center lower plate of the C2 vertebra projected onto the segital plane.
+                      \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the cervical joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+                    }
+                    if(type==2)
+                        messageDialog.text = string + "The lateral-rotation angle in cervical region is defined as the angle between an axis passing throught the anterior and posterior side of inferior plates of T1 and an axis passing throught the anterior and posterior side of inferior plates of C2 projected onto the lateral plane."
+                    if(type==1)
+                        messageDialog.text = string + " \nThe flexion/extension angle at the cervical joint is defined as the angle observed between center lower plate of T1 vertebra and the center lower plate of the C2 vertebra projected onto the frontal plane.
+                      \n Please input an angle by which you want to move the ankle joint relative to the current position\n"
 
-//                case 3:
-//                    if(type==0)
-//                        if(side==0)
-//                           var angle = myContourDeformation.ui_getJtAngle("hipl")
-//                        else
-//                           var angle = myContourDeformation.ui_getJtAngle("hipr")
-//                         messageDialog.text = string + " \nThe flexion/extension angle at the hip joint is defined as the angle observed when the diphysis axis of the femur and the axis passing through the sacrum and coccyx of the pelvic griddle are projected onto the sagital plane
-//                         \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the hip joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
-//                    if(type==2)
-//                        messageDialog.text = string + "The medial/lateral roatation at the hip joint is defined as the angle about the axis passing through the greater trochanter of femur and the center point of the anterior surface of patela"
-//                    if(type==1)
-//                        messageDialog.text = string + " \nThe flexion/extension angle at the hip joint is defined as the angle observed when the diphysis axis of the femur and the axis passing through the sacrum and coccyx of the pelvic griddle are projected onto the frontal plane
-//                        \n Please input an angle by which you want to move the hip joint relative to the current position."
+                    break
 
-//                    break
+                // Elbow
 
-//                // Neck
-//                // The flexion/extension angle at the cervical joint is defined as the angle between the center lower plate of T1 vertebra and the center lower plate of the C2 vertebra about an axis passing throught the left and right inferior plate of T1.
-//                // The lateral-rotation angle in cervical region is defined as the angle about center upper plate of T1 and center lower plate of T1.
-//                // The lateral flexion/extension angle in cervical region is defined as the angle between the the center lower plate of T1 vertebra and the center lower plate of the C2 vertebra about an axis passing throught the anterior and posterior side of inferior plates of T1.
+                case 5:
+                    if (type == 0){
+                        if(side==0)
+                           var angle = myContourDeformation.ui_getJtAngle("elbowl")
+                        else
+                           var angle = myContourDeformation.ui_getJtAngle("elbowr")
+                         messageDialog.text = string + " \nThe flexion/extension angle at the elbow joint is defined as the angle observed when the diphysis axis of the radius and the axis passing through the humerus bone are projected onto the sagital plane
+                         \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the elbow joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+                    }
+                    else
+                        messageDialog.text = string + "The pronation/supination angle at the elbow joint is defined as the angle about the axis passing through the diphysis axis of radius bone at it's proximal location and diphysis axis of the ulna bone at its distal location "
 
+                    break
 
+                // Wrist
 
-//                case 4:
-//                    if(type==0)
-//                        var angle = myContourDeformation.ui_getBrAngle("Neck")
-//                        messageDialog.text = string + " \nThe flexion/extension angle at the cervical joint is defined as the angle observed between center lower plate of T1 vertebra and the center lower plate of the C2 vertebra projected onto the segital plane.
-//                      \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the cervical joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
-//                    if(type==2)
-//                        messageDialog.text = string + "The lateral-rotation angle in cervical region is defined as the angle between an axis passing throught the anterior and posterior side of inferior plates of T1 and an axis passing throught the anterior and posterior side of inferior plates of C2 projected onto the lateral plane."
-//                    if(type==1)
-//                        messageDialog.text = string + " \nThe flexion/extension angle at the cervical joint is defined as the angle observed between center lower plate of T1 vertebra and the center lower plate of the C2 vertebra projected onto the frontal plane.
-//                      \n Please input an angle by which you want to move the ankle joint relative to the current position\n
+                case 6:
+                    if (type == 0)
+                        messageDialog.text = string + "The flexion/extension angle at the wrist joint is defined as the angle between the radius axis and the axis passing through the third distal phalange projected on to the segital plane."
 
-//                    break
+                    break
 
-//                // Elbow
-
-//                    //The flexion/extension angle at the elbow joint is defined as the angle between the humerus axis and the radius axis of forearm skeleton"
-//                    //The pronation/supination angle at the elbow joint is defined as the angle about the axis passing through the diphysis axis of radius bone at it's proximal location and diphysis axis of the ulna bone at its distal location "
-
-
-//                case 5:
-//                    if (type == 0)
-//                        if(side==0)
-//                           var angle = myContourDeformation.ui_getJtAngle("elbowl")
-//                        else
-//                           var angle = myContourDeformation.ui_getJtAngle("elbowr")
-//                         messageDialog.text = string + " \nThe flexion/extension angle at the elbow joint is defined as the angle observed when the diphysis axis of the radius and the axis passing through the humerus bone are projected onto the sagital plane
-//                         \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the elbow joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
-//                    else
-//                        messageDialog.text = string + "The pronation/supination angle at the elbow joint is defined as the angle about the axis passing through the diphysis axis of radius bone at it's proximal location and diphysis axis of the ulna bone at its distal location "
-
-//                    break
-
-//                // Wrist
-
-//                    //The flexion/extension angle at the wrist joint is defined as the angle between the radius axis and the axis passing through the third distal phalange"
-
-
-
-//                case 6:
-//                    if (type == 0)
-//                        messageDialog.text = string + "The flexion/extension angle at the wrist joint is defined as the angle between the radius axis and the axis passing through the third distal phalange projected on to the segital plane."
-
-//                    break
-
-//            }
+            }
     }
 
     function setReposJointLabel(jointNo){

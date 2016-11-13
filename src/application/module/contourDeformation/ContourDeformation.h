@@ -79,7 +79,10 @@ namespace piper {
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
+				double ui_getReposAngle();
                 void ui_useLandmarkTargets();
+				bool ui_getEnableReposButton();
+				void ui_setEnableReposButton(bool);
 				QVariantMap ui_setGebodVals();
 				QVariantMap ui_setTargetVals();
 

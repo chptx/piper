@@ -144,6 +144,9 @@ namespace piper {
 		void ContourDeformation::ui_setReposAngle(double n){
 			reposAngle = n;
 		}
+		double ContourDeformation::ui_getReposAngle(){
+			return reposAngle;
+		}
 		void ContourDeformation::ui_setReposMap(bool mapping){
 			MAPPING_REPOSITIONING = mapping;
 		}
@@ -3368,6 +3371,9 @@ namespace piper {
 			computeBrAngles(name.toStdString());
 			return tempbr->brangle;
 		}
+
+		bool ContourDeformation::ui_getEnableReposButton(){ return enableReposButton; }
+		void ContourDeformation::ui_setEnableReposButton(bool value){ enableReposButton = value; }
 
 	}
 }

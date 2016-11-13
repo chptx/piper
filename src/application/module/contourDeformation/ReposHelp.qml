@@ -14,7 +14,6 @@ ModuleToolWindow {
 
                    TextArea {
                        id:textArea
-                       width: 240
                        anchors.fill: parent
                        text:
                            " Load ContourCL file :\nIt loads the contourCL metadata. It is required for generation of contours around the body and the information require to position the model.\nIn current piper application contourCL is the yellow highlighted line segment. It is basically made up by joining the anatomical landmarks of the human body.\n " +

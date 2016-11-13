@@ -29,37 +29,28 @@ ModuleToolWindow {
                 onCurrentIndexChanged: {
 
                     if(currentText=="Positioning"){
-                         textArea.text = "Steps to re-position the model using the contour deformation module:\n\n"+
-                         "\t1. Copy the contourCL.xml in the bin folder. \n"+
-                         "\t2. Open up PIPER and load the GHBMC model.\n"+
-                         "\t3. Open Repositioning window by clicking on the \"Repos\" button on the right panel.\n"+
-                         "\t4. Click on the \"create contourCL\" check-box to create the contour control line.\n"+
-                         "\t5. Select the joint to be re-positioned. **(Hip repositioning requires contour file to be loaded first)\n"+
-                         "\t6. Select the side.\n"+
-                         "\t7. Select the type of movement intended.\n"+
-                         "\t8. Enter the angle.\n"+
-                         "\t9. Click on the \"Generate contours\" button to create the contours and wait for the contours to be generated.\n"+
-                         "\t10. Click on the \"Deform Contours\" button to deform the contours.\n"+
-                         "\t11. Check the \"Perform  pre-processing\" check-box if pre-processed information is not present.\n"+
-                         "\t12. Click on the \"Reposition\" button to re-position the model to the new position and wait for the re-positioning to be completed.\n"+
-                         "\t13. Repeat steps from 4 through 11 to reposition in any other way.\n";
+                         textArea.text = "Steps to position the model using the contour deformation module:\n\n"+
+                         "\t1. Open up PIPER and load the GHBMC model.\n"+
+                         "\t2. Open Repositioning window by clicking on the \"Repos\" button on the right panel.\n"+
+                         "\t3. Click on the Load Contour CL button and select the ContourCl.xml file from \GHBM\metadata\contourCL folder \n"+
+                         "\t4. Select the joint to be re-positioned. **(Hip repositioning requires contour file to be loaded first)\n"+
+                         "\t5. Select the side.\n"+
+                         "\t6. Select the type of movement intended.\n"+
+                         "\t7. Enter the angle.\n"+
+                         "\t8. Click on the \"Generate contours\" button to create the contours and wait for the contours to be generated.\n"+
+                         "\t9. Click on the \"Deform Contours\" button to deform the contours and wait for the controus to be deformed.\n"+
+                         "\t10. Click on the \"Reposition\" button to move the model to the new position and wait for the positioning to be completed.\n"+
+                         "\t13. Repeat steps from 4 through 10 to position the model in any other way.\n";
 
                     }
                     if(currentText=="Personalization"){
                          textArea.text = "Steps to personalize the model using the contour deformation module:\n\n"+
-                         "\t1. Copy the contourCL.xml in the bin folder. \n"+
-                         "\t2. Open up PIPER and load the GHBMC model.\n"+
-                         "\t3. Open Repositioning window by clicking on the \"Repos\" button on the right panel.\n"+
-                         "\t4. Click on the \"create contourCL\" check-box to create the contour control line.\n"+
-                         "\t5. Select the joint to be re-positioned. **(Hip repositioning requires contour file to be loaded first)\n"+
-                         "\t6. Select the side.\n"+
-                         "\t7. Select the type of movement intended.\n"+
-                         "\t8. Enter the angle.\n"+
-                         "\t9. Click on the \"Generate contours\" button to create the contours and wait for the contours to be generated.\n"+
-                         "\t10. Click on the \"Deform Contours\" button to deform the contours.\n"+
-                         "\t11. Check the \"Perform  pre-processing\" check-box if pre-processed information is not present.\n"+
-                         "\t12. Click on the \"Reposition\" button to re-position the model to the new position and wait for the re-positioning to be completed.\n"+
-                         "\t13. Repeat steps from 4 through 11 to reposition in any other way.\n";
+                         "\t1. Open up PIPER and load the GHBMC model.\n"+
+                         "\t2. Open Personalization window by clicking on the \"Personalization\" button on the right panel.\n"+
+                         "\t3. Click on the \"Load personalization contours\" button and the select the Personalization_Input.txt file to load\n\t   and the create the personalizaiton contours.\n"+
+                         "\t4. Click on the \"Load body data file\" button and the select the BodyData.txt file to load the personalization ratios \n"+
+                         "\t5. Choose a percentile from the option tab.\n"+
+                         "\t6. Click on the start button to personalize the model.\n"
 
                     }
 
@@ -75,20 +66,19 @@ ModuleToolWindow {
              TextArea {
                     id:textArea
                     anchors.fill : parent
-                    text:"Steps to re-position the model using the contour deformation module:\n\n"+
-                    "\t1. Copy the contourCL.xml in the bin folder. \n"+
-                    "\t2. Open up PIPER and load the GHBMC model.\n"+
-                    "\t3. Open Repositioning window by clicking on the \"Repos\" button on the right panel.\n"+
-                    "\t4. Click on the \"create contourCL\" check-box to create the contour control line.\n"+
-                    "\t5. Select the joint to be re-positioned. **(Hip repositioning requires contour file to be loaded first)\n"+
-                    "\t6. Select the side.\n"+
-                    "\t7. Select the type of movement intended.\n"+
-                    "\t8. Enter the angle.\n"+
-                    "\t9. Click on the \"Generate contours\" button to create the contours and wait for the contours to be generated.\n"+
-                    "\t10. Click on the \"Deform Contours\" button to deform the contours.\n"+
-                    "\t11. Check the \"Perform  pre-processing\" check-box if pre-processed information is not present.\n"+
-                    "\t12. Click on the \"Reposition\" button to re-position the model to the new position and wait for the re-positioning to be completed.\n"+
-                    "\t13. Repeat steps from 4 through 11 to reposition in any other way.\n";
+                    text:"Steps to position the model using the contour deformation module:\n\n"+
+                         "\t1. Open up PIPER and load the GHBMC model.\n"+
+                         "\t2. Open Repositioning window by clicking on the \"Repos\" button on the right panel.\n"+
+                         "\t3. Click on the Load Contour CL button and select the ContourCl.xml file from \GHBM\metadata\contourCL folder \n"+
+                         "\t4. Select the joint to be re-positioned. **(Hip repositioning requires contour file to be loaded first)\n"+
+                         "\t5. Select the side.\n"+
+                         "\t6. Select the type of movement intended.\n"+
+                         "\t7. Enter the angle.\n"+
+                         "\t8. Click on the \"Generate contours\" button to create the contours and wait for the contours to be generated.\n"+
+                         "\t9. Click on the \"Deform Contours\" button to deform the contours and wait for the controus to be deformed.\n"+
+                         "\t10. Click on the \"Reposition\" button to move the model to the new position and wait for the positioning to be completed.\n"+
+                         "\t11. Repeat steps from 4 through 10 to position the model in any other way.\n";
+
 
              }
        }
