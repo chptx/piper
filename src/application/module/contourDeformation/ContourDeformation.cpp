@@ -1188,6 +1188,7 @@ namespace piper {
                             main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
                                                                               m_meta,tmpPath);
 							enableReposButton = true;
+							hip_process = true;
 						}
 						
 					break;
@@ -1297,6 +1298,8 @@ namespace piper {
 //						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 
 //						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
+						hip_process = true;
+
 
 					}
 
@@ -1385,6 +1388,8 @@ namespace piper {
 							reposAngle = flexion_angle;
 							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 							enableReposButton = true;
+							hip_process = true;
+
 
 						}
 
@@ -1457,6 +1462,8 @@ namespace piper {
 							pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
 							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 							enableReposButton = true;
+							hip_process = true;
+
 						}
 
 
@@ -1514,6 +1521,8 @@ namespace piper {
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
 							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
 							enableReposButton = true;
+							hip_process = true;
+
 
 						}
 			
@@ -1560,6 +1569,8 @@ namespace piper {
 							pInfo() << "Right Foot twisting starts for angle " << flexion_angle << endl;
 							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
 							enableReposButton = true;
+							hip_process = true;
+
 
 						}
 						break;
@@ -1601,7 +1612,7 @@ namespace piper {
 						}
 						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
 							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
-						}
+						} 
 						else{
 
 							std::vector<std::string> landmarkvec;
@@ -1640,6 +1651,7 @@ namespace piper {
 
 							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
 							enableReposButton = true;
+
 
 
 						}
@@ -3410,6 +3422,11 @@ namespace piper {
 
 		bool ContourDeformation::ui_getEnableReposButton(){ return enableReposButton; }
 		void ContourDeformation::ui_setEnableReposButton(bool value){ enableReposButton = value; }
+
+		bool ContourDeformation::ui_getHipProcess(){ 
+			pInfo() << hip_process;
+			return hip_process; 
+		}
 
 	}
 }

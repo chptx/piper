@@ -62,7 +62,7 @@ namespace piper {
                 string tmpPath;
 				void computeJtAngles(std::string name);
 				void computeBrAngles(std::string name);
-				
+				bool hip_process = false;
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { 
@@ -86,6 +86,7 @@ namespace piper {
 				QVariantMap ui_setGebodVals();
 				QVariantMap ui_setTargetVals();
 
+				bool ui_getHipProcess();
 				double ui_getJtAngle(QString name);
 				double ui_getBrAngle(QString name);
 

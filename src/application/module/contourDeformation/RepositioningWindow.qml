@@ -589,19 +589,23 @@ ModuleToolWindow {
                                 console.log("typeComboBox.currentIndex = "+typeComboBox.currentIndex)
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
                                 myContourDeformation.generateContBusyIndicator(1);
-                                if(useTargetSwitch.checked === false){
-                                    deformContoursButton.enabled = true
-                                }else if(root.targetParametersGiven === true){
-                                    deformContoursButton.enabled = true
-                                }
-                            }
+                                if( jointComboBox.currentText == "Hip" && myContourDeformation.ui_getHipProcess()==true ){
+                                    messageDialog.text = "Hip positioning is not possible now."
+                                    messageDialog.visible = true
+                                }else{
+                                    if(useTargetSwitch.checked === false || root.targetParametersGiven === true){
+                                        deformContoursButton.enabled = true
+                                    }else{
+                                            messageDialog.text = "Please input all the parameters."
+                                   }
+                              }
                         }
-
+                    }
 
                         Row{
                             Button {
                                 id : deformContoursButton
-                                text: "Deform Contours and Bones"
+                                text: "Deform Contours"
                                 tooltip: "Deform Contours"
                                 enabled: false
                                 onClicked: {
