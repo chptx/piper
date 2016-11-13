@@ -32,11 +32,7 @@ ModuleToolWindow
             myAnthroChildScaling.init()
         }
     }
-    Connections
-    {
-        target: context
-        onModelUpdated: contextVtkDisplay.Refresh();
-    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins : itemMargin

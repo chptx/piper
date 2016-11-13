@@ -26,6 +26,10 @@ ModuleToolWindow
 
 
     property AnthropometryModule _myAnthropometryModule
+//    AnthropometryModule
+//    {
+//        id:_myAnthropometryModule
+//    }
 
     Component.onCompleted:
     {
@@ -1002,6 +1006,7 @@ ModuleToolWindow
                         }
                     }
                 }
+
             }
         }
     }
@@ -1029,6 +1034,8 @@ ModuleToolWindow
         onAccepted: 
             selectExistingRegFileTextfield.text = selectRegressFileFiledialog.fileUrl
     } 
+
+
 
      property variant userInputArray: [[]]
 

@@ -14,6 +14,16 @@ public:
     AnthropometryModule();
     int testOctaveComputeResult() const { return m_testOctaveComputeResult; }
 
+    Q_INVOKABLE void loadAnthropoModel(QUrl const& filename);
+    Q_INVOKABLE bool isAnthropoModelDefined() const;
+    Q_INVOKABLE void generatePreview( );
+    Q_INVOKABLE void init();
+    Q_INVOKABLE void krige();
+    Q_INVOKABLE void setResultinHistory(QString const& historyName);
+    Q_INVOKABLE QStringList getListControlpointset() const;
+    Q_INVOKABLE void setListControlpointset(QString const& setname);
+
+
 public slots:
     /// \returns return a list containing reference codes of an anthropometric database
     QList<QVariant> getDataBaseMemberList(QString dbName);
@@ -28,12 +38,31 @@ public slots:
 
 signals:
     void testOctaveComputeResultChanged(int result);
+    void deformed();
+    void anthropoModelLoaded();
 
 private:
     void doCreateTargets(QStringList userInputArray);
     void generateTargetFileFromCsvFile();
     int m_testOctaveComputeResult;
 
+
+    KrigingPiperInterface m_kriging;
+    VCoord coord_source, coord_target;
+    std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
+    Nodes preview_source, preview_target, hbm_nodes;
+    bool previewDone;
+    std::string m_setname;
+
+
+    void doInit();
+    void initPreview();
+    void updatePreview();
+    void doKrige();
+    void doLoadAnthropoModel(std::string const& filename);
+    void doSetResultinHistory(std::string const& historyName);
+    void validateXml(std::string const& file);
+    void doGeneratePreview();
 };
 
 
