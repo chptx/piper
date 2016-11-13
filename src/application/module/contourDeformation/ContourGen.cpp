@@ -146,10 +146,8 @@ namespace piper {
 		bool status = true;
 
 		//Parse the control line xml
-			pInfo() << INFO << "ContourCL Parsing starts";
 			//TODO: remove this when file menu is implemented.
 			status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
-			pInfo() << INFO << "Parsing status " << status;
 
 		if (status == true)
 		{

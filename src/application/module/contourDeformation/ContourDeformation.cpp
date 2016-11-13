@@ -993,6 +993,7 @@ namespace piper {
             //TargetSynth tsynth;
             m_tsynth.ComputeJointAngleFromTarget();
             std::pair<int,std::string> brangle = m_tsynth.GetBRandAngle();
+			ContourCLj* tempj = m_meta.ctrl_line.findparentJoint(brangle.second);
             pInfo() << INFO << "Angle " << brangle.first <<" deg "<< " For Bodyregion " << brangle.second;
             pInfo() << DONE << "Angle computation from targets ";
         }
