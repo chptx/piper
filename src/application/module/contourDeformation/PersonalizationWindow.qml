@@ -25,12 +25,14 @@ ModuleToolWindow
         if(contoursLoaded==true && ratiosLoaded==true){
             optionsGroupBox.enabled = true
             parametersGroupBox.enabled = true
+            targetGroupBox.enabled = true
         }
     }
     onRatiosLoadedChanged: {
         if(contoursLoaded==true && ratiosLoaded==true){
             optionsGroupBox.enabled = true
             parametersGroupBox.enabled = true
+            targetGroupBox.enabled = true
         }
     }
 
@@ -113,7 +115,7 @@ ModuleToolWindow
                         }
 
                         Button{
-                            text:"Load Personalization Ratios"
+                            text:"Load Body Data"
                             onClicked:{
                                 openBodyDataDialog.open()
                             }
@@ -131,7 +133,13 @@ ModuleToolWindow
                             }
                         }
 
+                    }
+                }
 
+                GroupBox{
+                    id : targetGroupBox
+                    enabled: false
+                    ColumnLayout{
                         Button{
                             text:"Load Anthropometric Target file"
                             onClicked:{
@@ -150,8 +158,19 @@ ModuleToolWindow
                             }
                         }
 
+                        Button{
+                            text:"GEBOD target generation"
+                            onClicked:{
+                                 myBodyDimTargetGenDialog.open()
+                                 geBodVals.enabled = true
+                            }
+                        }
+
+
                     }
                 }
+
+
             Rectangle{
                 visible:false
                 height:50
@@ -248,12 +267,11 @@ ModuleToolWindow
                                 b13.text = "0.1012";	b14.text = "0.2836";	b15.text = "0.0917";	b16.text = "0.1998";	b17.text = "0.0283";
                             }
                         }
-                        RadioButton {id: geBodVals; text: "BodyDim TargetGen"; exclusiveGroup: persVals;property int a: 4;
-                            property variant vals;
+                        RadioButton {id: geBodVals; text: "GEBOD target values"; exclusiveGroup: persVals;property int a: 4;
+                            property variant vals
+                            enabled: false
                             onClicked:{
-                                //myBodyDimTargetGenDialog.open()
                                 vals = myContourDeformation.ui_setGebodVals();
-                                //vals = root.ratios
                                 for(var elem in vals ){
                                     if(elem == "WEIGHT")
                                         vals[elem] = ""+parseFloat(vals[elem]) * 9.8
@@ -271,7 +289,7 @@ ModuleToolWindow
                                 b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
                             }
                         }
-                        RadioButton {id: targetVals; text: "Target Values"; exclusiveGroup: persVals;property int a: 4;
+                        RadioButton {id: targetVals; text: "Anthropometric target values"; exclusiveGroup: persVals;property int a: 4;
                             property variant vals;
                             onClicked:{
                                 vals = myContourDeformation.ui_setTargetVals();
@@ -300,8 +318,8 @@ ModuleToolWindow
                         }
                         Button {
                             id: applyButton
-                            text: "Start"
-                            tooltip: "Start"
+                            text: "Personalize"
+                            tooltip: "Start personalization"
                             onClicked: {
                                     viewMod.checked = true;
                                     myContourDeformation.personalizeBusyIndicator( openBodyDataDialog.fileUrl ,a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
