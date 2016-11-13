@@ -188,7 +188,7 @@ ModuleToolWindow
                 ComboBox {
                     id: landmarkType
                     width: parent.width
-                    model: [ "Sphere", "Barycentre", "Point","Centroid of points"]
+                    model: [ "Sphere", "Barycentre", "Point"]
                     currentIndex: -1
                     onCurrentIndexChanged: {
                         switch(currentIndex){
@@ -320,22 +320,92 @@ ModuleToolWindow
                 }
 
 
-                RowLayout
-                {
-                    id:pickers
-                    visible: true
-                    width: parent.width
+                ColumnLayout{
+                    id: entityByElements
+                    GroupBox{
+                        title: "Pickers"
+                        GridLayout
+                        {
+                            id: pickerButtons
+                            Label
+                            {
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                text: "Node"
+                                Layout.row: 0
+                                Layout.column: 1
 
-
-                    ModuleToolWindowButton
-                    {
-                        id: pickButton
-
-                        text:"\&Select Nodes"
-                        toolWindow: pickingWindow
-                        shortcutChar: "P"
+                            }
+                            Label
+                            {
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                text: "Single Pick"
+                                Layout.row: 1
+                                Layout.column: 0
+                            }
+                            Label
+                            {
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                text: "Rubber Band"
+                                Layout.row: 2
+                                Layout.column: 0
+                            }
+                            Label
+                            {
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                text: "Box"
+                                Layout.row: 3
+                                Layout.column: 0
+                            }
+                            Button
+                            {
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                Layout.row: 1
+                                Layout.column : 1
+                                tooltip: "Node Picker"
+                                checkable: true
+                                iconSource: "qrc:///icon/picker-node.png"
+                                onClicked:
+                                {
+                                    if (checked)
+                                    {
+                                        pickerButtons.uncheckPickerButtons();
+                                        checked = true;
+                                        hintLabel.text = contextVtkDisplay.SetPickingType(0);
+                                    }
+                                    else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                                }
+                            }
+                            Button
+                            {
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                Layout.row: 3
+                                Layout.column : 1
+                                tooltip: "Box Node Picker"
+                                checkable: true
+                                iconSource: "qrc:///icon/box-node.png"
+                                onClicked:
+                                {
+                                    if (checked)
+                                    {
+                                        pickerButtons.uncheckPickerButtons();
+                                        checked = true;
+                                        hintLabel.text = contextVtkDisplay.SetPickingType(7);
+                                    }
+                                    else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                                }
+                            }
+                            // uncheck all the buttons in the pickerButtons panel
+                            function uncheckPickerButtons()
+                            {
+                                for (var i = 0; i < pickerButtons.children.length; i++)
+                                {
+                                    if (pickerButtons.children[i].checkable)
+                                        pickerButtons.children[i].checked = false;
+                                }
+                            }
+                        }
                     }
-                }
+                 }
 
                 GroupBox{
                     id: centroidOfSectionParameters
@@ -603,27 +673,6 @@ ModuleToolWindow
                 }
           }
 //        }
-
-
-
-        RowLayout
-        {
-//            Layout.row: 4
-//            Layout.column :0
-            Layout.row: 3
-            Layout.column : 0
-            width: parent.width
-            Button
-            {
-                text: "Preview Centroid"
-                tooltip: "Preview Centroid"
-                checkable: true
-                onClicked:
-                {
-                    myMetaEditor.getCentroid("centroid");
-                }
-            }
-        }
         RowLayout
         {
 //            Layout.row: 5
@@ -639,9 +688,8 @@ ModuleToolWindow
                 {                    
 //                    myMetaEditor.addLandmark(landmarkBrowser.searchText, mainWindow.lmrkType);
 //                    listModel.append({role: landmarkBrowser.searchText});
-                                        myMetaEditor.addLandmark(landmarkName.text, mainWindow.lmrkType);
-                                        listModel.append({role: landmarkName.text});
-
+                        myMetaEditor.getSelectedNodeIDs(landmarkName.text, mainWindow.lmrkType, 0);
+                        listModel.append({role: landmarkName.text});
                 }
             }
             Button{

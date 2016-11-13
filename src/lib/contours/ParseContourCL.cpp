@@ -104,9 +104,9 @@ namespace piper {
 				tempbr->setName(bname);
 				tinyxml2::XMLElement* element1 = element->FirstChildElement("tiger");
 				if (element1 == NULL){
-					cout << "fuckoff";
+					//cout << "fuckoff";
 				}
-				cout << "1uo" << endl;
+				//cout << "1uo" << endl;
 				cout << element1->GetText() << endl;
 /*				cout << "1";
 				tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
@@ -174,11 +174,12 @@ namespace piper {
 
 			c_meta.ctrl_line.printSkele();
 
-			cout << "hey" << endl;
+			//cout << "hey" << endl;
 			return k;
 		}
 
 		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, hbm::FEModel& c_fem, ContourCLj* tj = NULL){
+			
 			ContourCLbr* tempbr = new ContourCLbr;
 			if (tj != NULL){
 				tj->childbodyregion = tempbr;
@@ -208,6 +209,9 @@ namespace piper {
 			vector<string> dofc_info;
 			string joint_type;
 			std::vector<string> taxis_info;
+
+			 
+			
 
 			bname = element->Attribute("name");
 			tempbr->name = bname;
@@ -279,7 +283,7 @@ namespace piper {
 			}
 			if (!c_meta.hasEntity(tempbr->skingenericmetadata)){
 				std::vector<std::string> values;
-				values.push_back("Skin Generic Metadata");
+				values.push_back("Skin Entity");
 				values.push_back(tempbr->name);
 				values.push_back(skingm_info);
 				c_meta.ctrl_line.undefinedCLElements[tempbr->skingenericmetadata] = values;
@@ -696,7 +700,7 @@ namespace piper {
 
 
 		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta){
-
+			c_meta.ctrl_line.undefinedCLElements.clear();
             c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 
@@ -721,7 +725,7 @@ namespace piper {
 		}
 
 		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta, const char* file){
-
+			c_meta.ctrl_line.undefinedCLElements.clear();
 			c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 

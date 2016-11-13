@@ -77,6 +77,17 @@ namespace piper {
 		MetaEditor::MetaEditor()
         {
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES); // show entities by default
+
+			FEModel& m_fem = Context::instance().project().model().fem();
+			Metadata& m_meta = Context::instance().project().model().metadata();
+
+			if (!Context::instance().project().model().empty()) {
+				vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
+				vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
+				for (int i = 0; i < nid->GetNumberOfTuples(); i++){
+					nodeIDs.push_back(vtkIntArray::SafeDownCast(nid)->GetValue(i));
+				}
+			}			
 		}
 
 		MetaEditor::~MetaEditor() { }
@@ -120,11 +131,15 @@ namespace piper {
 		}
 #pragma endregion
 
+		void MetaEditor::getSelectedElementIDsBusyIndicator(QString name, int type){
+			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::getSelectedElementIDs, this, name, type), false, false, false, false, false);
+		}
+
 #pragma region AddingNewObjects
 		/// <summary>
 		/// Get the Piper IDs of selected elements/entities
 		/// </summary>
-		void MetaEditor::getSelectedElementIDs(QString name, int type){
+		void MetaEditor::getSelectedElementIDs(QString name, int create){
 			if (!Context::instance().project().model().empty()) {				
 				FEModel& m_fem = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
@@ -193,7 +208,7 @@ namespace piper {
 					}
 				}
 
-				if (type == 0){
+				if (create == 0){
 					addEntity(name.toStdString(), vid1D, vid2D, vid3D);
 				}
 				else{
@@ -255,17 +270,43 @@ namespace piper {
 		}
 
 		/// <summary>
+		/// Get the Piper IDs of selected nodes
+		/// </summary>
+		void MetaEditor::getSelectedNodeIDs(QString name, QString type, int create){
+			if (!Context::instance().project().model().empty()) {				
+				VId vId;
+				auto actors = Context::instance().display().GetDisplayActors();
+				for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
+				{
+					if (it->second->HasSelectedPoints())
+					{
+						auto sel_primitives = hbm::vtkSelectionTools::ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
+						for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+						{
+							if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+							{
+								vId.push_back(nodeIDs.at(i));
+							}
+						}
+					}
+				}
+				if (create == 0){
+					addLandmark(name.toStdString(), type, vId);
+				}
+			}
+		}
+
+		/// <summary>
 		/// Add newly created Landmark to FEM
 		/// </summary>
-		void MetaEditor::addLandmark(QString name, QString type){
-			if (!Context::instance().project().model().empty()) {
+		void MetaEditor::addLandmark(std::string name, QString type, VId vId){
+			if (vId.size() > 0){
+				FEModel& m_fem = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
-				vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
+				FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
 
 				std::string typeStr = type.toStdString();
 				Landmark::Type m_type;
-				vtkSmartPointer<VtkDisplayActor> actor;
-
 				std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
 				if (!typeStr.compare("point")){
 					m_type = Landmark::Type::POINT;
@@ -282,125 +323,23 @@ namespace piper {
 				else if (!typeStr.compare("centroid_section")){
 					m_type = Landmark::Type::POINT;
 				}
-
-				Landmark landmark(name.toStdString(), m_type);
-
-				auto actors = Context::instance().display().GetDisplayActors();
-				for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
-				{
-					if (it->second->HasSelectedPoints())
-					{
-						auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
-						for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
-						{
-							if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
-							{
-								landmark.get_groupNode().push_back(i);
-							}
-						}
-					}
+				else{
+					m_type = Landmark::Type::SPHERE;
 				}
-				m_meta.addLandmark(landmark);
-				new_landmarks.push_back(name.toStdString());
-				Context::instance().display().RemoveNonpersistentActors();
+				//Create new Landmark
+				Landmark newLandmark(name, m_type);
+				GroupNodePtr new_grp = m_fem.get_GroupNodePtr();
+				new_grp->set(vId);
+				m_fem.set(new_grp);
+				newLandmark.get_groupNode().push_back(new_grp->getId());
+				m_meta.addLandmark(newLandmark);
+				m_fvtk->addLandmark(&newLandmark, m_fem);
 
-				getCentroid(name);
+				new_landmarks.push_back(name);
 			}
-		}
-
-		void MetaEditor::makeFrame(){
-			auto actors = Context::instance().display().GetDisplayActors();
-			vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
-			for (auto it = actors->begin(); it != actors->end(); it++)
-			{
-				vtkSmartPointer<VtkDisplayActor> actor = it->second;
-				if (actor->GetNoSelectedPoints() > 2) // we need three selected points
-				{
-					auto sel_primitives = st->ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
-
-					// get the first three selected points
-					vtkIdType indx[3];
-					for (vtkIdType i = 0, count = 0; count < 3; i++)
-					{
-						if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
-							indx[count++] = i;
-					}
-
-					// the three selected points - origin, d1 and d2
-					double origin[3];
-					double d1[3];
-					double d2[3];
-					actor->GetOriginalDataSet()->GetPoint(indx[0], origin);
-					actor->GetOriginalDataSet()->GetPoint(indx[1], d1);
-					actor->GetOriginalDataSet()->GetPoint(indx[2], d2);
-
-					double dot = d1[0] - origin[0];
-					if (dot > 1.0)
-					{
-						dot = 1.0;
-					}
-					else if (dot < -1.0)
-					{
-						dot = -1.0;
-					}
-					double angleX = vtkMath::DegreesFromRadians(acos(dot));
-
-					// is it supposed to be the same three terms in each axis?
-					double vy1[3] = { d2[0] - origin[0], d2[0] - origin[0], d2[0] - origin[0] };
-					double vy2[3] = { 0, 1, 0 };
-					double doty = vtkMath::Dot(vy1, vy2);
-					if (doty > 1.0)
-					{
-						doty = 1.0;
-					}
-					else if (doty < -1.0)
-					{
-						doty = -1.0;
-					}
-					double angleY = vtkMath::DegreesFromRadians(acos(doty));
-
-					double thirddir[3];
-					vtkMath::Cross(vy1, vy2, thirddir);
-
-					double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
-					double vz2[3] = { 0, 0, 1 };
-					double dotz = vtkMath::Dot(vz1, vz2);
-					if (dotz > 1.0)
-					{
-						dotz = 1.0;
-					}
-					else if (dotz < -1.0)
-					{
-						dotz = -1.0;
-					}
-					double angleZ = vtkMath::DegreesFromRadians(acos(dotz));
-
-					vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-					transform->Translate(origin[0], origin[1], origin[2]);
-					transform->RotateX(angleX);
-					transform->RotateY(angleY);
-					transform->RotateZ(angleZ);
-
-					vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
-
-					// The axes are positioned with a user transform
-					axes->SetUserTransform(transform);
-
-					// axis label		
-					axes->SetXAxisLabelText("");
-					axes->SetYAxisLabelText("");
-					axes->SetZAxisLabelText("");
-
-					double v[3] = { 100.0, 100.0, 100.0 };
-					axes->SetTotalLength(v);
-					std::stringstream name;
-					name << "axes_at_" << origin[0] << "_" << origin[1] << "_" << origin[2];
-					Context::instance().display().AddAxesActor(axes, name.str(), false);
-					Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
-				}
+			else{
+				pInfo() << INFO << QStringLiteral("Empty Landmark");
 			}
-
-			Context::instance().display().Refresh(false);
 		}
 
 		/// <summary>
@@ -483,58 +422,6 @@ namespace piper {
 			}
 		}
 #pragma endregion
-
-		void MetaEditor::getCentroid(QString name, DISPLAY_MODE mode){
-			bool pointsPicked = false;
-
-			vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
-
-			vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
-
-			auto actors = Context::instance().display().GetDisplayActors();
-			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
-			{
-				if (it->second->HasSelectedPoints())
-				{
-					auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false); // get the selection array for cells of the original dataset of the actor
-					for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++) // for each cell
-					{
-						if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED) // if that cell is selected, add it to the element
-						{
-							pts->InsertNextPoint(it->second->GetOriginalDataSet()->GetPoint(i));
-						}
-					}
-					pointsPicked = true;
-				}
-			}
-			if (pointsPicked){
-				vtkSmartPointer<vtkPolyData> polydata = vtkSmartPointer<vtkPolyData>::New();
-				polydata->SetPoints(pts);
-
-				// Compute the center of mass
-				vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter = vtkSmartPointer<vtkCenterOfMass>::New();
-#if VTK_MAJOR_VERSION <= 5
-				centerOfMassFilter->SetInput(polydata);
-#else
-				centerOfMassFilter->SetInputData(polydata);
-#endif
-				centerOfMassFilter->SetUseScalarsAsWeights(false);
-				centerOfMassFilter->Update();
-
-				double center[3];
-				centerOfMassFilter->GetCenter(center);
-
-				vtkSmartPointer<VtkDisplayActor> actor = draw.point(center[0], center[1], center[2], POINTHIGHLIGHT_DEF_RADIUS, 0.0, 0.0, 1.0);
-
-				Context::instance().display().AddActor(actor, name.toStdString(), false, mode, true, false);
-
-				if (!Context::instance().display().IsDisplayModeActive(mode))
-				{
-					Context::instance().display().ActivateDisplayMode(mode);
-				}
-				Context::instance().display().Refresh(false);
-			}			
-		}	
 
 		void MetaEditor::saveMetadata(std::string const& filePath){
 			if (!Context::instance().project().model().empty()) {
@@ -738,8 +625,9 @@ namespace piper {
 					xmlPiper->InsertEndChild(element);
 				}
 
+				// ------------------------------------------------------------------------------
 				//JOINTS
-				//--------------------------
+				// ------------------------------------------------------------------------------
 				Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
 				for (Metadata::JointCont::const_iterator it = joints.begin(); it != joints.end(); ++it) {
 					if (std::find(new_joints.begin(), new_joints.end(), it->second.name()) != new_joints.end()){

@@ -33,6 +33,7 @@ ModuleLayout
         ModuleToolWindowButton
         {
             text:"\& Edit ContourCL "
+            enabled : false
             toolWindow: contourCLWindow
             shortcutChar: "C"
         }
