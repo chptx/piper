@@ -56,7 +56,6 @@ namespace piper {
 				*/
 
 				bool enableReposButton = false;
-				
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
                 string tmpPath;

@@ -660,6 +660,7 @@ ModuleToolWindow {
                             text: "Reposition"
                             tooltip: "Reposition"
                             onClicked: {
+                                angle.value = myContourDeformation.ui_getReposAngle()
                                 if( myContourDeformation.ui_getEnableReposButton() === true){
                                     myContourDeformation.reposBusyIndicator();
                                     listView.selection.clear()
@@ -670,7 +671,7 @@ ModuleToolWindow {
                                     messageDialog.visible = true
 
                                 }
-                                myContourDeformation.ui_setEnableReposButton(true)
+                                myContourDeformation.ui_setEnableReposButton(false)
                                 reposButton.enabled = false
                                 root.enableReposParameters(true)
 
