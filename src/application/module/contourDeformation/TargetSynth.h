@@ -40,14 +40,18 @@ namespace piper {
 
         public:
             void ComputeJointAngleFromTarget();
+            std::pair<int,std::string> GetBRandAngle();
+
             TargetSynth();
 
         private:
 
-            void Process(ContourCLbr *root);
+            int Process(ContourCLbr *root);
 
             //Computes distance of a point from a joint axes
             double GetAxesToPointDistance(Coord a1, Coord a2, Coord l);
+
+            double GetAxesToPointDistance2(Coord a1, Coord a2, Coord l);
 
             //Gets farthest target from current provided axes
             std::string GetFarthestTargetFromAxes( std::vector <std::string> axis, std::vector <std::string> l_mark_targets);
@@ -83,6 +87,8 @@ namespace piper {
 
            double FindPrimaryRotationAngle(std::vector<std::string> axes, std::string l_mark);
 
+           void markUnprocessed(ContourCLbr* root);
+
            std::vector < double > FindAxesRotationAngle(std::vector <std::string> axes1, std::vector <std::string> axes2,
                                                      std::vector <std::string> axes3, std::vector<std::string> l_mark);
            Eigen::Quaterniond QuaternionRot(Eigen::Vector3d x1, Eigen::Vector3d y1, Eigen::Vector3d z1,
@@ -92,6 +98,8 @@ namespace piper {
             std::map<std::string,std::vector<std::string>> m_bone_targets;
             std::map<std::string,std::vector<std::string>> m_br_bones;
             std::vector<std::string> m_trans_lmarks;
+            std::pair<int,std::string> m_resultantAngleBr;
+            std::string m_nextbr;
 
         };
 

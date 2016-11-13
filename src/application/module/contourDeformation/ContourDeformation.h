@@ -43,9 +43,25 @@ namespace piper {
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
+				/*
+				refernce for getjtangle
+				ContourCLj* tempj = getJoint("asd");
+				computeJtAngles("kneel");
+				pInfo() << "computeJointANgle func result" << tempj->jointangle;
+				*/
+				/*						
+				ContourCLbr* tempbr = getBodyRegion("Neck");
+				computeBrAngles("Neck");
+				pInfo() << "computeBrAngle result " << tempbr->brangle;
+				*/
+
+				bool enableReposButton = false;
+				
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
                 string tmpPath;
+				void computeJtAngles(std::string name);
+				void computeBrAngles(std::string name);
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { 
@@ -154,6 +170,7 @@ namespace piper {
 			private:
                 ContourGen* pskeleton = NULL;
 				void openTargetFile(std::string const& filePath);
+                TargetSynth m_tsynth;
 
 			protected:
 				void openContour(std::string const& modelFile);
