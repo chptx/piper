@@ -263,6 +263,7 @@ namespace piper {
 				element1 = element1->NextSiblingElement("ctrlpointlandmark");
 			}
 
+            tempbr->Isprocessed = false;
 			tempbr->cplandmarks = landmarknames;
 			tempbr->cplandmarks_info = landmarknames_info;
 			landmarknames.clear();
