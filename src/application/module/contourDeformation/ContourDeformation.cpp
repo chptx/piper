@@ -3358,6 +3358,17 @@ namespace piper {
 			}
 		}
 
+		double ContourDeformation::ui_getJtAngle(QString name){
+			ContourCLj* tempj = getJoint(name.toStdString());
+			computeJtAngles(name.toStdString());
+			return tempj->jointangle;
+		}
+		double ContourDeformation::ui_getBrAngle(QString name){
+			ContourCLbr* tempbr = getBodyRegion(name.toStdString());
+			computeBrAngles(name.toStdString());
+			return tempbr->brangle;
+		}
+
 	}
 }
 

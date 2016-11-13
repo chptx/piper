@@ -62,6 +62,7 @@ namespace piper {
                 string tmpPath;
 				void computeJtAngles(std::string name);
 				void computeBrAngles(std::string name);
+				
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { 
@@ -81,6 +82,9 @@ namespace piper {
                 void ui_useLandmarkTargets();
 				QVariantMap ui_setGebodVals();
 				QVariantMap ui_setTargetVals();
+
+				double ui_getJtAngle(QString name);
+				double ui_getBrAngle(QString name);
 
 				bool ui_validateContourCLXml(const QUrl& modelFile);
 				void ui_loadContourCLXml(const QUrl& modelFile);
