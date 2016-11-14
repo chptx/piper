@@ -337,7 +337,8 @@ namespace piper {
 				m_fem.set(new_grp);
 				newLandmark.get_groupNode().push_back(new_grp->getId());
 				m_meta.addLandmark(newLandmark);
-				m_fvtk->addLandmark(&newLandmark, m_fem);
+				
+				Context::instance().reloadDisplay();
 
 				new_landmarks.push_back(name);
 			}
