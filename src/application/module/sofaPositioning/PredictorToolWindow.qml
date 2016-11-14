@@ -83,8 +83,10 @@ ModuleToolWindow {
                 }
                 Switch {
                     id: alignOnGravity
-                    enabled: project.isGravityDefined()
-                    checked: project.isGravityDefined()
+//                    enabled: project.isGravityDefined()
+//                    checked: project.isGravityDefined()
+                    enabled: false
+                    checked: false
                 }
                 Button {
                     Layout.columnSpan: 2
