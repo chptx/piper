@@ -104,18 +104,17 @@ ModuleToolWindow
                         FileDialog {
                             id: openContourDialog
                             title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt *.xml)"]
+                            nameFilters: ["Contour files (*.txt)"]
                             onAccepted: {
-                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
-                                contextMetaManager.openContour(openContourDialog.fileUrl);
-                                // Hiding the white contours
-                                for(var i=1; i<35; i++)
-                                    contextMetaManager.contourBodyRegionDisplay(0,i - 1)
-                                //messageDialog.text = "Contours data file Loaded."
-                                //messageDialog.visible= true
-                                // setting pre-processing true
-                                myContourDeformation.ui_setPersMap(true)
-                                root.contoursLoaded = true
+                                if(myContourDeformation.ui_validateFile(openContourDialog.fileUrl,"*POINT")){
+                                    myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                    contextMetaManager.openContour(openContourDialog.fileUrl);
+                                    myContourDeformation.ui_setPersMap(true)
+                                    root.contoursLoaded = true
+                                }else{
+                                    messageDialog.text = "Invalid Personalization Contour File";
+                                    messageDialog.visible = true;
+                                }
                             }
                         }
 
@@ -128,12 +127,16 @@ ModuleToolWindow
                         FileDialog {
                             id: openBodyDataDialog
                             title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt *.xml)"]
+                            nameFilters: ["Contour files (*.txt )"]
                             onAccepted: {
-                                //myContourDeformation.ui_populateGebodPercentileMap(openBodyDataDialog.fileUrl)
-                                messageDialog.text = "Body data file Loaded."
-                                messageDialog.visible= true
-                                root.ratiosLoaded = true
+                                if(myContourDeformation.ui_validateFile(openBodyDataDialog.fileUrl,"PERSONALIZATION-DATA")){
+                                    messageDialog.text = "Body data file Loaded."
+                                    messageDialog.visible= true
+                                    root.ratiosLoaded = true
+                                }else{
+                                    messageDialog.text = "Invalid Body-Data File";
+                                    messageDialog.visible = true;
+                                }
 
                             }
                         }
@@ -154,11 +157,16 @@ ModuleToolWindow
                         FileDialog {
                             id: openAnthropometricBodySectionTargetFileDialog
                             title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt *.ptt *.xml)"]
+                            nameFilters: ["Contour files (*.ptt )"]
                             onAccepted: {
-                                myContourDeformation.openTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl);
-                                targetVals.enabled = true
+                                if(myContourDeformation.ui_validateFile(openAnthropometricBodySectionTargetFileDialog.fileUrl,"<?xml version=\"1.0\" encoding=\"UTF-8\"?>")){
+                                    myContourDeformation.openTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl);
+                                    targetVals.enabled = true
                                 targetValsHint.visible = false
+                                }else{
+                                    messageDialog.text = "Invalid Anthropometric target File";
+                                    messageDialog.visible = true;
+                                }
 
                             }
                         }
