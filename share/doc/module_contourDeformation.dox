@@ -3,6 +3,16 @@
  
 
 This module implements a Contour based approach to position the Human Body Model. The GBP method of mesh modification is based on the use of contours that envelop the body. The module has primarily five aspects: (1) enhancing model visualization features (2) graphical toolbox, (3) contourCL definition and management module, (4) positioning and (5) personalization. 
+The method of mesh modification is based on the use of contours that envelop the body. The contour based deformation (personalization as well as repositioning) method has 4 steps 
+ - 1.	Contour Generation
+ - 2.	Delaunay Mapping
+ - 3.	Contour Transformation
+ - 4.	Remapping. 
+ 
+ - In the first step, contours are generated all around the GHBMC model. These contours and some typical key points (for instance the nodes of the bones in some cases) are used to generate Delaunay Tetrahedrons which cover whole model. 
+ - All the mesh nodes of the model are then mapped to these Delaunay Tetrahedrons using volume coordinates. Third step consist of transformation of these contours as per the desired input (for instance personalization / repositioning parameters). It is expected that the key points (for instance the bone nodes) are also transformed using the same parameters. Figure 1 shows a set of contours for the GHBMC model.
+ - At the end of third step final positions for all contour points as well as all the key points will be available in the final position. Using these transformed contours and key points, the mapped mesh nodes are remapped and their new positions are determined. This completes the deformation process.
+ - The GUI of the module allows users to create and manage, graphical primitives for the purpose of (a) model visualization and (b) contour definition and management (c) personalization and repositioning.
 
 - \b Metadata: 
   - Required: contourCL, Landmarks needed to define contourCL
