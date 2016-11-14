@@ -331,9 +331,14 @@ ModuleToolWindow {
                 width: root.width
             }
         }
-        MouseInteractorToolButton {
+        RowLayout {
             Layout.alignment: Qt.AlignLeft
-            action: interactor
+            MouseInteractorToolButton {
+                action: cameraInteractor
+            }
+            MouseInteractorToolButton {
+                action: interactor
+            }
         }
     }
 

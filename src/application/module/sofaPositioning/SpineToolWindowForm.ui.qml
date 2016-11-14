@@ -8,7 +8,8 @@ ColumnLayout {
     property alias defaultButton: defaultButton
     property alias addButton: addButton
     property alias removeButton: removeButton
-    property alias interactorButton: interactorButton
+    property alias spineInteractorButton: spineInteractorButton
+    property alias cameraInteractorButton: cameraInteractorButton
     property alias selectVertebra: selectVertebra
     property alias selectedVertebraText: selectedVertebraText
     RowLayout {
@@ -55,7 +56,10 @@ ColumnLayout {
         height: 100
         Layout.fillWidth: true
         MouseInteractorToolButton {
-            id: interactorButton
+            id: cameraInteractorButton
+        }
+        MouseInteractorToolButton {
+            id: spineInteractorButton
         }
         Item {
             id: item2
