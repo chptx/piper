@@ -19,7 +19,7 @@ namespace piper {
 			MetaEditor();
 			~MetaEditor();
 
-			public slots:
+		public slots:
 			/// <summary>
 			/// Turns on or off rendering of frames.
 			/// </summary>
@@ -28,17 +28,14 @@ namespace piper {
 
 			//DISPLAY --
 			void modelDisplay(int type);
-
-			void addEntity(QString name);
-			void addLandmark(QString name, QString type);
+			 
+			void getSelectedElementIDsBusyIndicator(QString name, int type); 
+			void getSelectedElementIDs(QString name, int type=0);
+			void addEntity(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D);
+			void getSelectedNodeIDs(QString name, QString type, int create = 0);
+			void addLandmark(std::string name, QString type, piper::hbm::VId vId);
 			void addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame);
-			void getCentroid(QString name, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
-			void addGenericMetadata(QString name);
-
-			/// <summary>
-			/// For each actor, if it has at least three selected points, it takes the first three selected points and creates a frame from them.
-			/// </summary>
-			void makeFrame();
+			void addGenericMetadata(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D);
 
 			void openMetadata(const QUrl& modelFile) { openMetadata(modelFile.toLocalFile().toStdString()); }
 			void saveMetadata(const QUrl& modelFile) { saveMetadata(modelFile.toLocalFile().toStdString()); }		
@@ -53,10 +50,10 @@ namespace piper {
 			void openMetadata(std::string const& modelFile);
 			void saveMetadata(std::string const& modelFile);
 
-			void loadEntity(std::string name, piper::hbm::VId g1D, piper::hbm::VId g2D, piper::hbm::VId g3D);
 			void loadLandmark(std::string name, std::string type, piper::hbm::VId gNode);
-			void loadGenericMetadata(std::string name, piper::hbm::VId gNode, piper::hbm::VId g1D, piper::hbm::VId g2D, piper::hbm::VId g3D);
 			void loadCentroid(std::string name, piper::hbm::VId gNode, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
+
+			std::vector<double> nodeIDs;
 
 		};
 

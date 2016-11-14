@@ -1098,7 +1098,7 @@ std::cout << __LINE__ << std::endl;
 						number_of_contours = THIGH_CONTOUR_COUNT;
 					else if (current_br->name == "Right_leg" || current_br->name == "Left_leg")
 						number_of_contours = CALF_CONTOUR_COUNT;
-					else if (current_br->name == "Right_foot" || current_br->name == "footl")
+					else if (current_br->name == "Right_foot" || current_br->name == "Left_foot")
 						number_of_contours = FOOT_CONTOUR_COUNT;
                     else
                         number_of_contours = DEFAULT_CONTOUR_COUNT;
@@ -2205,8 +2205,7 @@ std::cout << __LINE__ << std::endl;
 
              }
          }
-
-        Context::instance().display().Refresh();
+        Context::instance().display().Render();
 
      }
 

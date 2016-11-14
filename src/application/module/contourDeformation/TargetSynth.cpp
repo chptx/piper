@@ -17,32 +17,6 @@ namespace piper {
         {
             ComputeImportantTargets();
 
-
-            //Get Initial Landmark Target List
-
-
-            //Create frame from target F1
-
-
-            //Get Final Landmark Target List
-
-
-            //Create frame Landmark Target F2
-
-
-            //Get Refrence Frame F
-
-
-            //Compute transformation between F-F1
-
-
-            //Compute transformation between F-F2
-
-
-            //Compute resultant transformations
-
-
-
         }
 
 
@@ -70,6 +44,27 @@ namespace piper {
 
     }
 
+
+   double TargetSynth::GetAxesToPointDistance2(Coord a1, Coord a2, Coord l)
+    {
+         Coord v = a2 - a1;
+         Coord w = l - a1;
+         Coord d(0,0,0);
+
+         double c1 = w.dot(v);
+         double c2;
+         if(!(v.isApprox(Coord::Zero())))
+         {
+
+            c2 = v.dot(v);
+            double b = c1 / c2;
+            Coord Pb = a1 + b * v;
+            d = l-Pb;
+
+         }
+         return d.squaredNorm();
+    }
+
     string TargetSynth::GetFarthestTargetFromAxes(vector <string> axis, vector <string> l_mark_targets)
     {
         FEModel& m_fem = Context::instance().project().model().fem();
@@ -86,8 +81,12 @@ namespace piper {
 
         for(auto it = l_mark_targets.begin(); it != l_mark_targets.end(); it++)
         {
+           if(*it == "Head_center_of_left_femur" || *it == "Head_center_of_right_femur") //Some issue with distacne computation with this landmark
+               continue;
            Coord l = m_meta.landmark(*it).position(m_fem);
-           new_dist = GetAxesToPointDistance(a1,a2,l);
+           pDebug() << "Landmark  " << *it ;
+           new_dist = GetAxesToPointDistance2(a1,a2,l);
+           pDebug() << "new_dist  " << new_dist;
            if(new_dist > old_dist)
            {
                fTarget = *it;
@@ -122,18 +121,20 @@ namespace piper {
      {
 
 
+        //Get a list of transformed landmarks
         m_trans_lmarks = GetTransformedLandmarks();
 
-        //ComputeTargetEntityMap(m_trans_lmarks);
-        //LogBRTargets(m_bone_targets);
+        ComputeTargetEntityMap(m_trans_lmarks);
+        LogBRTargets(m_bone_targets);
 
-        //ComputeBREntityMap();
-        //LogBRTargets(m_br_bones);
+        ComputeBREntityMap();
+        LogBRTargets(m_br_bones);
 
          //LogBRTargets();
 
          //LevelTraverseContourCL();
 
+         m_resultantAngleBr.first = 0;
          Metadata& m_meta = Context::instance().project().model().metadata();
          traverseCL(m_meta.ctrl_line.root);
 
@@ -200,7 +201,7 @@ namespace piper {
             nodeorigin = m_meta.landmark(l_mark[0]).position(m_fem);
 
             //Get First dir
-          nodefirstdir = m_meta.landmark(l_mark[1]).position(m_fem);
+            nodefirstdir = m_meta.landmark(l_mark[1]).position(m_fem);
 
             //Get Second point in plane
             nodeseconddir = m_meta.landmark(l_mark[2]).position(m_fem);
@@ -245,7 +246,7 @@ namespace piper {
          //Populate a map of BR having corresponding targets
         for(auto it = targetList.begin(); it != targetList.end(); it++)
          {
-             std::cout << *it << std::endl;
+             pDebug() << *it;
              if(anatomydb::isLandmark(*it))
              {
 
@@ -255,7 +256,7 @@ namespace piper {
 
                 //Get all the targets of a BR together
                 m_bone_targets[parent_bony_ent].push_back(*it);
-                std::cout << parent_bony_ent<< std::endl;
+                pDebug() << parent_bony_ent;
 
 
              }
@@ -295,16 +296,15 @@ namespace piper {
          {
              pair< string, vector <string> > currentbr = *it;
 
-              std::cout << currentbr.first << std::endl;
+             pDebug() << currentbr.first ;
              for(auto it2 = currentbr.second.begin(); it2 != currentbr.second.end(); it2++)
              {
-                 std::cout <<"    " << *it2<< std::endl;
+                 pDebug() <<"    " << *it2;
 
              }
 
 
          }
-
 
      }
 
@@ -315,6 +315,8 @@ namespace piper {
         std::vector<std::string> landmark_list;
 
         bone_list = anatomydb::getSubPartOfList(brname,"Bone");
+        pDebug() << "Bones for " << brname;
+        LogVec(bone_list);
 
 
         for(auto it = bone_list.begin(); it != bone_list.end(); it++)
@@ -337,7 +339,7 @@ namespace piper {
 
          for(auto it = logvec.begin(); it != logvec.end(); it++)
          {
-             std::cout << *it << std::endl;
+             pDebug() << *it ;
 
          }
 
@@ -353,29 +355,31 @@ namespace piper {
        "neck"
          "head"
               */
-             if(brname == "upperarml")
+             if(brname == "Left_arm")
                  db_name = "Left_arm";
-             else if(brname == "forearml" )
-                db_name = "Left_forearm";
-             else if(brname == "handl" )
-                db_name = "Left_hand";
-             else if (brname ==  "upperarmr" )
+             else if(brname == "Neck")
+                 db_name = "Neck";
+             else if(brname == "Left_forearm" )
+                db_name = "Skeleton_of_left_forearm";
+             else if(brname == "Left_hand" )
+                db_name = "Skeleton_of_left_hand";
+             else if (brname ==  "Right_arm" )
                 db_name = "Right_arm";
-             else if(brname ==  "forearmr" )
-                db_name = "Right_forearm";
-             else if(brname == "handr" )
-                db_name = "Right_hand";
-             else if(brname == "thighl" )
-                db_name = "Left_thigh";
-             else if(brname == "ankletocalfl" )
-                db_name = "Left_leg";
-             else if(brname == "footl" )
+             else if(brname ==  "Right_forearm" )
+                db_name = "Skeleton_of_right_forearm";
+             else if(brname == "Right_hand" )
+                db_name = "Skeleton_of_right_hand";
+             else if(brname == "Left_thigh" )
+                db_name = "Left_free_lower_limb";
+             else if(brname == "Left_leg" )
+                db_name = "Skeleton_of_left_leg";
+             else if(brname == "Left_foot" )
                 db_name = "Left_foot";
-             else if(brname == "thighr" )
-                db_name = "Right_thigh";
-             else if(brname == "ankletocalfr" )
-                db_name = "Right_leg";
-             else if(brname == "footr" )
+             else if(brname == "Right_thigh" )
+                db_name = "Right_free_lower_limb";
+             else if(brname == "Right_leg" )
+                db_name = "Skeleton_of_right_leg";
+             else if(brname == "Right_foot" )
                 db_name = "Right_foot";
 
          return db_name;
@@ -402,74 +406,156 @@ namespace piper {
 
      }
 
-     void TargetSynth::Process(ContourCLbr* root)
+     int TargetSynth::Process(ContourCLbr* root)
      {
          FEModel& m_fem = Context::instance().project().model().fem();
          Metadata& m_meta = Context::instance().project().model().metadata();
+         TargetList const& targetList = Context::instance().project().target();
+         piper::contours::ComputeTarget comptargets;
+         int absolutefinalangle = 0;
 
          //Get the landmarks
-         std::vector < std::string > landmark_list = GetBRLandmarks(root->name);
+         string brname = GetAnatomyBR(root->name);
+         std::vector < std::string > landmark_list = GetBRLandmarks(brname);
+         LogVec(landmark_list);
 
+         pDebug() << " ========================================= ";
+         pDebug() << " Get transformed targets for " << root->name;
          //Filter them
          std::vector < std::string > tran_llist = GetTransformedLandmarksofBR(landmark_list);
-
-
+         LogVec(tran_llist);
          if(!tran_llist.empty())
          {
-             pDebug() << " Get transformed targets for " << root->name;
-
-             //LogVec(tran_llist);
 
 
-             //The axes of rotaopn is located at parent joint
+             //The axes of rotation is located at parent joint
              ContourCLj* p_joint;
              p_joint = m_meta.ctrl_line.findparentJoint(root->name);
              if (p_joint == nullptr){
-                 std::cout << "\n No joint corresponds to this information" << std::endl;
-                 pInfo() << "no joint corresponds to this information";
-                 return;
+                 pDebug() << "no joint corresponds to this information";
+                 return 0;
              }
              else{
-                 std::cout << "\nParent Joint : " << p_joint->name << std::endl;
-                 pInfo() << p_joint->name;
+                 pDebug() << p_joint->name;
              }
 
              //Only one target for this BR
              if(tran_llist.size() == 1)
              {
-
+                 pDebug() << "Its case one";
                  //Compute flexion angle of rotation
                  if(!(p_joint->flexionaxeslandmarks.empty()))
                  {
-                     double angle = FindPrimaryRotationAngle(p_joint->flexionaxeslandmarks, tran_llist[0]);
-                     std::cout << "angle: "<< angle << std::endl;
-                   // piper::contours::ComputeTarget comptargets;
-                   // double absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, landmarkvec, target, foundjoint->joint_splinet1);
+
+                     //Get target coords of landmark
+                     hbm::LandmarkTarget ftarget;
+                     for (hbm::LandmarkTarget const& target : targetList.landmark)
+                     {
+                         if(target.landmark == tran_llist[0])
+                         {
+                            ftarget = target;
+                         }
+                     }
+
+                    pDebug() << "Using " <<  tran_llist[0] << "for angle computation of " << root->name ;
+                    absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
+                                                                              ftarget,tran_llist[0]);
+                    pDebug() << "Angle: "<< absolutefinalangle;
+
+
+                    if(abs(absolutefinalangle) > 1)//atleast 1 degree ??
+                    {
+                        m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
+
+                    }
+
+
+                 }
+                 else
+                 {
+                     pWarning() << "Flexion axes not defined for " << root->name;
+
                  }
 
 
              }
              else if(tran_llist.size() == 2)
              {
+                 pDebug() << "Its case two";
                  //Compute  angle of rotation
                  if(!(p_joint->flexionaxeslandmarks.empty()))
                  {
                      string t_landmark = GetFarthestTargetFromAxes(p_joint->flexionaxeslandmarks,tran_llist);
-                     double angle = FindPrimaryRotationAngle(p_joint->flexionaxeslandmarks, t_landmark);
-                     std::cout << "angle: " << angle << std::endl;
-                 }
+                     //Get target coords of landmark
+                     hbm::LandmarkTarget ftarget;
+                     for (hbm::LandmarkTarget const& target : targetList.landmark)
+                     {
+                         if(target.landmark == t_landmark)
+                         {
+                            ftarget = target;
+                         }
+                     }
 
+                     pDebug() << "Using " <<  t_landmark << "for angle computation of " << root->name;
+                     absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
+                                                                               ftarget,t_landmark);
+                     pDebug() << "Angle: "<< absolutefinalangle;
+
+                     if(abs(absolutefinalangle) > 1)//atleast 1 degree ??
+                     {
+                         m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
+                     }
+
+                 }
+                 else
+                 {
+                     pWarning() << "Flexion axes not defined for " << root->name;
+                 }
 
              }
              else if(tran_llist.size() >= 3)
              {
-                 if(!(p_joint->flexionaxeslandmarks.empty()))
+                 vector < string > axis;
+                 pDebug() << "Its case three ";
+                 if(!(p_joint->flexionaxeslandmarks.empty()) ||
+                         (root->name == "Neck" && !(root->dof1.empty())))
                  {
-                     string t_landmark = GetFarthestTargetFromAxes(p_joint->flexionaxeslandmarks,tran_llist);
-                     double angle = FindPrimaryRotationAngle(p_joint->flexionaxeslandmarks, t_landmark);
-                     std::cout << "angle: "<< angle << std::endl;
-                 }
+                     string t_landmark;
+                     if(root->name == "Neck")
+                     {
+                         axis =root->dof1;
+                         t_landmark = GetFarthestTargetFromAxes(axis,tran_llist);
+                     }
+                     else
+                     {
+                         axis = p_joint->flexionaxeslandmarks;
+                         t_landmark = GetFarthestTargetFromAxes(axis,tran_llist);
+                     }
 
+                     //Get target coords of landmark
+                     hbm::LandmarkTarget ftarget;
+                     for (hbm::LandmarkTarget const& target : targetList.landmark)
+                     {
+                         if(target.landmark == t_landmark)
+                         {
+                            ftarget = target;
+                         }
+                     }
+                     pDebug() << "Using " <<  t_landmark << "for angle computation of " << root->name ;
+                     absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, axis,
+                                                                               ftarget,t_landmark);
+                     pDebug() << "Angle: "<< absolutefinalangle;
+                     if(abs(absolutefinalangle) > 1)//atleast 1 degree ??
+                     {
+                         m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
+                     }
+
+                 }
+                 else
+                 {
+                     pWarning() << "Flexion axes not defined for " << root->name;
+
+                 }
 
              }
 
@@ -481,8 +567,32 @@ namespace piper {
 
          }
 
+         root->Isprocessed = true;
+         return absolutefinalangle;
+
+     }
 
 
+     void TargetSynth::markUnprocessed(ContourCLbr* root)
+     {
+         if (root)
+         {
+             pDebug() <<"Marking unprocessed  " << root->name ;
+             root->Isprocessed = false;
+
+             // First traverse the left subtree
+             if(root->childrenjts.size() >= 1)
+             markUnprocessed(root->childrenjts.at(0)->childbodyregion);
+
+
+             // Traverse middle subtree
+             if(root->childrenjts.size() >= 2)
+             markUnprocessed(root->childrenjts.at(1)->childbodyregion);
+
+             // Finally Traverse the right subtree
+             if(root->childrenjts.size() >= 3)
+             markUnprocessed(root->childrenjts.at(2)->childbodyregion);
+         }
      }
 
 
@@ -491,25 +601,32 @@ namespace piper {
      {
          if (root)
          {
-             std::cout << "Body Region: " << root->name << std::endl;
+             pDebug() << "Body Region: " << root->name;
+             pDebug() << "root->Isprocessed : " << root->Isprocessed ;
 
-             //string brname = GetAnatomyBR(root->name);
-             string brname = root->name;
-             if(!brname.empty() && brname != "thorax")//thorax not supported yet
-                 Process(root);
+             string brname = GetAnatomyBR(root->name);
+             //string brname = root->name;
+             if(!brname.empty() && brname != "thorax"
+                     && brname != "pelvis" && brname != "head"
+                     && root->Isprocessed == false)//thorax not supported yet
+             {
+                 if(abs(Process(root)) > 1)//Dont process further if angle comes
+                     return;
+             }
+
 
 
              // First traverse the left subtree
-             if(root->childrenjts.size() >= 1)
+             if(root->childrenjts.size() >= 1 && m_resultantAngleBr.first == 0)
              traverseCL(root->childrenjts.at(0)->childbodyregion);
 
 
              // Traverse middle subtree
-             if(root->childrenjts.size() >= 2)
+             if(root->childrenjts.size() >= 2 && m_resultantAngleBr.first == 0)
              traverseCL(root->childrenjts.at(1)->childbodyregion);
 
              // Finally Traverse the right subtree
-             if(root->childrenjts.size() >= 3)
+             if(root->childrenjts.size() >= 3 && m_resultantAngleBr.first == 0)
              traverseCL(root->childrenjts.at(2)->childbodyregion);
          }
      }
@@ -517,13 +634,18 @@ namespace piper {
 
 
 
-     //Get transformed landmarks
+     //Get transformed landmarks based o whether they are changes, and also above a threshold
      std::vector<std::string> TargetSynth::GetTransformedLandmarks()
      {
          FEModel& m_fem = Context::instance().project().model().fem();
          Metadata& m_meta = Context::instance().project().model().metadata();
          string l_name;
          std::vector<std::string> transformed_landmarks;
+
+         double threshold = 2.0f;
+         string current_unit = units::LengthUnit::unitToStr(Context::instance().project().model().metadata().lengthUnit());
+         if(current_unit == "mm") // Add other cases for other units
+             threshold = 2.0f;
 
 
          //Init anatomyDB
@@ -549,10 +671,13 @@ namespace piper {
                      for(auto it = t_coord_map.begin(); it != t_coord_map.end(); it++)
                          t_coord << it->second;
 
+                     Coord cord_diff = i_coord-t_coord;
                      //Check if not equal, then push to transformed target list
-                   if (!(i_coord-t_coord).isApprox(Coord::Zero()))
-                        transformed_landmarks.push_back(l_name);
+                   if (!(cord_diff).isApprox(Coord::Zero()) &&  (cord_diff.norm() > threshold))
+                   {
+                       transformed_landmarks.push_back(l_name);
 
+                   }
 
                  }
              }
@@ -618,20 +743,20 @@ namespace piper {
           axes[0] = m_meta.landmark(axes_landmark[0]).position(m_fem);
           axes[1] = m_meta.landmark(axes_landmark[1]).position(m_fem);
 
-          std::cout <<" axes[0] " <<  axes[0] << std::endl;
-          std::cout <<"axes[1] " << axes[1] << std::endl;
+          //std::cout <<" axes[0] " <<  axes[0] << std::endl;
+          //std::cout <<"axes[1] " << axes[1] << std::endl;
 
           Coord origin = (axes[0] + axes[1] )/2;
           Coord normal = axes[1] - axes[0];
           normal.normalize();
 
-          std::cout <<"origin " << origin << std::endl;
-          std::cout <<"normal " << normal << std::endl;
+          //std::cout <<"origin " << origin << std::endl;
+          //std::cout <<"normal " << normal << std::endl;
 
           //Get initial coord of landmark
           Coord  i_coord = m_meta.landmark(l_mark).position(m_fem);
 
-          std::cout <<"i_coord " << i_coord << std::endl;
+          //std::cout <<"i_coord " << i_coord << std::endl;
 
 
 
@@ -651,12 +776,44 @@ namespace piper {
           }
 
 
-          std::cout <<"t_coord " << t_coord << std::endl;
+          //std::cout <<"t_coord " << t_coord << std::endl;
 
           vtkSmartPointer<vtkPlane> plane =
                 vtkSmartPointer<vtkPlane>::New();
             plane->SetOrigin(origin[0], origin[1], origin[2]);
             plane->SetNormal(normal[0], normal[1], normal[2]);
+
+
+#if 0
+
+            vtkSmartPointer<vtkPlaneSource> planeSource =
+               vtkSmartPointer<vtkPlaneSource>::New();
+             planeSource->SetCenter(origin[0], origin[1], origin[2]);
+             planeSource->SetNormal(normal[0], normal[1], normal[2]);
+             planeSource->Update();
+
+             vtkPolyData* pplane = planeSource->GetOutput();
+
+             // Create a mapper and actor
+               vtkSmartPointer<vtkPolyDataMapper> mapper =
+                 vtkSmartPointer<vtkPolyDataMapper>::New();
+
+               mapper->SetInputData(pplane);
+
+               vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+               //vtkSmartPointer<vtkActor> actor =
+                 //vtkSmartPointer<vtkActor>::New();
+               actor->SetMapper(mapper);
+
+               //actor->GetProperty()->SetDiffuseColor(r, g, b);
+               //actor->SetName(name.str());
+
+               Context::instance().display().AddActor(actor,l_mark, false, DISPLAY_MODE::GEBOD, true, false);
+
+            //Context::instance().display().AddVtkPointSet( planeSource->GetOutput(),l_mark,false,DISPLAY_MODE::GEBOD);
+            //Context::instance().display().SetObjectColor(l_mark, 1.0 , 1.0 ,0 ,0.8);
+            //Context::instance().display().SetObjectWidth(l_mark,2.0);
+#endif
 
             double initial[3] = {i_coord[0], i_coord[1], i_coord[2]};
             double final[3] = {t_coord[0],t_coord[1],t_coord[2]};
@@ -665,29 +822,41 @@ namespace piper {
             double d_normal[3] = {normal[0], normal[1], normal[2]};
             double projected_i[3];
             double projected_f[3];
+            double projected_o[3];
 
             plane->ProjectPoint(initial, d_origin, d_normal, projected_i);
             plane->ProjectPoint(final, d_origin, d_normal, projected_f);
+            plane->ProjectPoint(d_origin, d_origin, d_normal, projected_o);
 
-            Coord proj_i,proj_f;
+            Coord proj_i,proj_f,proj_o;
             proj_i << projected_i[0],projected_i[1],projected_i[2] ;
-            std::cout <<"proj_i " << proj_i << std::endl;
+            //std::cout <<"proj_i " << proj_i << std::endl;
 
 
             proj_f << projected_f[0],projected_f[1],projected_f[2]  ;
-            std::cout <<"proj_f " << proj_f << std::endl;
+            //std::cout <<"proj_f " << proj_f << std::endl;
 
+            proj_o << projected_o[0],projected_o[1],projected_o[2]  ;
+            //std::cout <<"proj_o " << proj_o << std::endl;
 
-            Coord vec_i = proj_i - origin;
-            Coord vec_f = proj_f - origin;
+            Coord vec_i = proj_i - proj_o;
+            Coord vec_f = proj_f - proj_o;
             vec_i.normalize();
             vec_f.normalize();
 
-            std::cout <<"vec_i " << vec_i << std::endl;
+            //std::cout <<"vec_i " << vec_i << std::endl;
 
-            std::cout <<"vec_f " << vec_f << std::endl;
+            //std::cout <<"vec_f " << vec_f << std::endl;
 
-            double angle = acos(vec_i.dot(vec_f));
+            //std::cout << "dot prod "<< vec_i.dot(vec_f);
+
+
+            double angle;
+            if(vec_i.isApprox(Coord::Zero()) || vec_i.isApprox(Coord::Zero()))
+                    angle = 0;
+            else
+                angle = acos(vec_i.dot(vec_f));
+
 
             return angle*57.29578;//return in degree
 
@@ -722,6 +891,12 @@ namespace piper {
 
          return quat;
      }
+
+
+      std::pair<int,std::string> TargetSynth::GetBRandAngle()
+      {
+            return m_resultantAngleBr;
+      }
 
 
 

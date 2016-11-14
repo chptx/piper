@@ -26,13 +26,14 @@ ModuleLayout
     {
         ModuleToolWindowButton
         {
-            text:"\&Repos"
+            text:"\&Positioning"
             toolWindow: repositioningWindow
             shortcutChar: "Q"
         }
         ModuleToolWindowButton
         {
             text:"\& Edit ContourCL "
+            enabled : false
             toolWindow: contourCLWindow
             shortcutChar: "C"
         }
@@ -40,7 +41,13 @@ ModuleLayout
         {
             text:"\&Personalize"
             toolWindow: personalizationWindow
-            shortcutChar: "Q"
+            shortcutChar: "P"
+        }
+        ModuleToolWindowButton
+        {
+            text:"\&Help"
+            toolWindow: contourDeformationHelpWindow
+            shortcutChar: "H"
         }
         VtkViewerCommonTools
         {
@@ -56,6 +63,9 @@ ModuleLayout
         }
         ContourCLWindow{
             id:contourCLWindow
+        }
+        ContourDeformationHelp{
+            id:contourDeformationHelpWindow
         }
     }
 }

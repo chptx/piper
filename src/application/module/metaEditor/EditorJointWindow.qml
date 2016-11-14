@@ -172,18 +172,43 @@ ModuleToolWindow
                     }
                 }
             }
-            Button
-            {
-                id: addJointButton
-                text: "Add"
-                tooltip: "Add"
-                enabled: false
-                onClicked:
+
+            RowLayout{
+
+                Button
                 {
-                    myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2Combo.currentIndex).text)
-                    newJointList.append({role: jointName.text})
+                    id: addJointButton
+                    text: "Add"
+                    tooltip: "Add"
+                    enabled: false
+                    onClicked:
+                    {
+                        if(jointName.text != ""){
+                            myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2Combo.currentIndex).text)
+                            newJointList.append({role: jointName.text})
+                        }
+                    }
                 }
+
+                Button{
+                    id: remove
+                    text: "Remove"
+                    tooltip: "Remove Joint"
+                    onClicked:{
+
+                        for(var i=0; i<newJointList.count; i++){
+                            if(newJointList.get(i).role == newJointView.currentRow.role){
+                                 newJointList.remove(i)
+
+                                  //myMetaEditor.removeJoint(newJointView.currentRow.role);
+                            }
+                        }
+                    }
+                }
+
             }
+
+
             RowLayout
             {
                 Layout.row: 6

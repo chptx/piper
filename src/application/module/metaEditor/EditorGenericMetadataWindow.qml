@@ -52,139 +52,183 @@ ModuleToolWindow
 
         RowLayout {
             GroupBox{
-                title: "Select elements interactively"
+                title: "Pickers"
                 ColumnLayout{
-                Row{
-                    Label{
-                        text:"Single Element Picker : "
-                    }
-
-                    Button
+                    id: entityByElements
+                    GridLayout
                     {
-
-                        tooltip: "Element Picker"
-                        checkable: true
-                        iconSource: "qrc:///icon/picker-element.png"
-                        exclusiveGroup: group
-                        onClicked:
+                        id: pickerButtons
+                        Label
                         {
-                            if (checked)
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Entity"
+                            Layout.row: 0
+                            Layout.column: 1
+
+                        }
+                        Label
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Node"
+                            Layout.row: 0
+                            Layout.column: 2
+
+                        }
+                        Label
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Element"
+                            Layout.row: 0
+                            Layout.column: 3
+
+                        }
+                        Label
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Single Pick"
+                            Layout.row: 1
+                            Layout.column: 0
+                        }
+                        Label
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Rubber Band"
+                            Layout.row: 2
+                            Layout.column: 0
+                        }
+                        Label
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Box"
+                            Layout.row: 3
+                            Layout.column: 0
+                        }
+                        Button
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 1
+                            Layout.column : 1
+                            tooltip: "Entity Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/picker-entity.png"
+                            onClicked:
                             {
-                               // pickerButtons.uncheckPickerButtons();
-                                checked = true;
-                                hintLabel.text = contextVtkDisplay.SetPickingType(2);
+                                if (checked)
+                                {
+                                    pickerButtons.uncheckPickerButtons();
+                                    checked = true;
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(3);
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                             }
-                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                        Button
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 1
+                            Layout.column : 2
+                            tooltip: "Node Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/picker-node.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    pickerButtons.uncheckPickerButtons();
+                                    checked = true;
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(0);
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        Button
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 3
+                            Layout.column : 2
+                            tooltip: "Box Node Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/box-node.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    pickerButtons.uncheckPickerButtons();
+                                    checked = true;
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(7);
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        Button
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 1
+                            Layout.column : 3
+                            tooltip: "Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/picker-element.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    pickerButtons.uncheckPickerButtons();
+                                    checked = true;
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(2);
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        Button
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 2
+                            Layout.column : 3
+                            tooltip: "Rubberband Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/rubberband-element.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    pickerButtons.uncheckPickerButtons();
+                                    checked = true;
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(5);
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        Button
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 3
+                            Layout.column : 3
+                            tooltip: "Box Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/box-element.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    pickerButtons.uncheckPickerButtons();
+                                    checked = true;
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(8);
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        // uncheck all the buttons in the pickerButtons panel
+                        function uncheckPickerButtons()
+                        {
+                            for (var i = 0; i < pickerButtons.children.length; i++)
+                            {
+                                if (pickerButtons.children[i].checkable)
+                                    pickerButtons.children[i].checked = false;
+                            }
                         }
                     }
-                }
-                Row{
-                    Label{
-                        text:"Rubberband Element Picker : "
-                    }
-                    Button
-                    {
-
-                        tooltip: "Rubberband Element Picker"
-                        checkable: true
-                        iconSource: "qrc:///icon/rubberband-element.png"
-                        exclusiveGroup: group
-                        onClicked:
-                        {
-                            if (checked)
-                            {
-                                //pickerButtons.uncheckPickerButtons();
-                                checked = true;
-                                hintLabel.text = contextVtkDisplay.SetPickingType(5);
-                            }
-                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                        }
-                    }
-                }
-                Row{
-                    Label{
-                        text:"Box Element Picker : "
-                    }
-                    Button
-                    {
-                        tooltip: "Box Element Picker"
-                        checkable: true
-                        exclusiveGroup: group
-                        iconSource: "qrc:///icon/box-element.png"
-                        onClicked:
-                        {
-                            if (checked)
-                            {
-                               // pickerButtons.uncheckPickerButtons();
-                                checked = true;
-                                hintLabel.text = contextVtkDisplay.SetPickingType(8);
-                               // boxesManagement.enabled = true
-                            }
-                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                        }
-                    }
-                }
+                 }
             }
-            }
-
-            GroupBox{
-                anchors.top: parent.top
-                title: "Select nodes interactively"
-                ColumnLayout{
-                RowLayout{
-                    Label{
-                        text: "Single node picker : "
-                    }
-                    Button
-                    {
-                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                        Layout.row: 1
-                        Layout.column : 2
-                        tooltip: "Node Picker"
-                        checkable: true
-                        exclusiveGroup: group
-                        iconSource: "qrc:///icon/picker-node.png"
-                        onClicked:
-                        {
-                            if (checked)
-                            {
-                               // pickerButtons.uncheckPickerButtons();
-                                checked = true;
-                                hintLabel.text = contextVtkDisplay.SetPickingType(0);
-                            }
-                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                        }
-                    }
-                }
-                RowLayout{
-                    Label{
-                        text: "Box node picker : "
-                    }
-                    Button
-                    {
-                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                        Layout.row: 3
-                        Layout.column : 2
-                        tooltip: "Box Node Picker"
-                        checkable: true
-                        exclusiveGroup: group
-                        iconSource: "qrc:///icon/rubberband-element.png"
-                        onClicked:
-                        {
-                            if (checked)
-                            {
-                               // pickerButtons.uncheckPickerButtons();
-                                checked = true;
-                                hintLabel.text = contextVtkDisplay.SetPickingType(7);
-                               // boxesManagement.enabled = true
-                            }
-                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                        }
-                    }
-                }
-            }
-            }
-
         }
 
 
@@ -310,17 +354,40 @@ ModuleToolWindow
             }
         }
 
-        Button
-        {
-            id: addElements
-            text: "Add"
-            tooltip: "Add"
-            onClicked:
+        RowLayout{
+
+            Button
             {
-                myMetaEditor.addGenericMetadata(addElementSetName.text);
-                newGMDModel.append({role: addElementSetName.text});
+                id: addElements
+                text: "Add"
+                tooltip: "Add"
+                onClicked:
+                {
+                    myMetaEditor.getSelectedElementIDs(addElementSetName.text, 1);
+                    newGMDModel.append({role: addElementSetName.text});
+                }
             }
+
+            Button{
+                id: remove
+                text: "Remove"
+                tooltip: "Remove landmark"
+                onClicked:{
+
+                    for(var i=0; i<newGMDModel.count; i++){
+                        if(newGMDModel.get(i).role == newGMBView.currentRow.elementSets){
+                             newGMDModel.remove(i)
+
+                              //myMetaEditor.removeEntity(newGMBView.currentRow.elementSets);
+                        }
+                    }
+                }
+            }
+
+
         }
+
+
 
         RowLayout
         {
@@ -362,7 +429,24 @@ ModuleToolWindow
                 onClicked: toggleDisplay(row)
             }
         }
-
+        ColumnLayout
+        {
+            CheckBox
+            {
+                id: checkboxSeeHint
+                checked: false
+                text: "See hints"
+                onCheckedChanged:
+                {
+                    hintLabel.visible = checked
+                    if (checked)
+                    {
+                        hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
+                        adjustWindowSizeToContent(20, 20)
+                    }
+                }
+            }
+        }
         GroupBox{
             title : "Hints for pickers"
             Label{

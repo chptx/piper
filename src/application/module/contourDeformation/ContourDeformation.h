@@ -43,9 +43,26 @@ namespace piper {
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
+				/*
+				refernce for getjtangle
+				ContourCLj* tempj = getJoint("asd");
+				computeJtAngles("kneel");
+				pInfo() << "computeJointANgle func result" << tempj->jointangle;
+				*/
+				/*						
+				ContourCLbr* tempbr = getBodyRegion("Neck");
+				computeBrAngles("Neck");
+				pInfo() << "computeBrAngle result " << tempbr->brangle;
+				*/
+
+				bool enableReposButton = false;
+				
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
                 string tmpPath;
+				void computeJtAngles(std::string name);
+				void computeBrAngles(std::string name);
+				
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { 
@@ -62,12 +79,26 @@ namespace piper {
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
+				double ui_getReposAngle();
                 void ui_useLandmarkTargets();
+				bool ui_getEnableReposButton();
+				void ui_setEnableReposButton(bool);
 				QVariantMap ui_setGebodVals();
+				QVariantMap ui_setTargetVals();
+
+				double ui_getJtAngle(QString name);
+				double ui_getBrAngle(QString name);
 
 				bool ui_validateContourCLXml(const QUrl& modelFile);
 				void ui_loadContourCLXml(const QUrl& modelFile);
+
+				bool ui_validateBodyDataFile(const QUrl& modelFile);
+				QVariantMap ui_populateGebodPercentileMap(const QUrl& modelFile);
+
+				
 				QVariantMap ui_getContourCLTree();
+
+				void ui_loadAnthropometicTargetFile(const QUrl& modelFile);
 
 				QList<QString> ui_getCtrlPtLandmarks(QString);
 				void ui_addCtrlPtLandmark(QString, QString, QString);
@@ -137,13 +168,17 @@ namespace piper {
                 void setCLOpacity(float value);
                 void setScale(float value,QString CircumElement);
 
-				void modelDisplay(int type);
+				void modelDisplay(int type);				
+				void openTargetFile(const QUrl& modelFile) { openTargetFile(modelFile.toLocalFile().toStdString()); }
 
 			signals:
 				void displayChanged();
 
 			private:
                 ContourGen* pskeleton = NULL;
+				void openTargetFile(std::string const& filePath);
+                TargetSynth m_tsynth;
+
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
@@ -197,6 +232,10 @@ namespace piper {
 				int maxBodyRegions = 34;
 
                 boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
+
+				QVariantMap targetMap;
+
+				std::string convertUnits(tinyxml2::XMLElement* element);
 		};
 
 	}

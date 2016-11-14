@@ -1578,5 +1578,21 @@ namespace piper {
             m_nodes.renameActiveHistory(stringID);
         }
 
+		GroupNodePtr FEModel::get_GroupNodePtr(){
+			return std::make_shared<GroupNode>();
+		}
+
+		GroupElements1DPtr FEModel::get_GroupElements1DPtr(){
+			return std::make_shared<GroupElements1D>();
+		}
+
+		GroupElements2DPtr FEModel::get_GroupElements2DPtr(){
+			return std::make_shared<GroupElements2D>();
+		}
+
+		GroupElements3DPtr FEModel::get_GroupElements3DPtr(){
+			return std::make_shared<GroupElements3D>();
+		}
+
 	}
 }

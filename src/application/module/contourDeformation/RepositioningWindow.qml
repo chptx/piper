@@ -85,10 +85,24 @@ ModuleToolWindow {
                                    myContourDeformation.ui_setReposMap(true)
                                    angle.value = 0.0
                                    messageDialog.text = "ContourCL File Loaded."
-
+                                   var vals = contextMetaManager.ui_getUndefinedContourCLElements()
+                                   var complete = true
+                                   var message = "The following metadata are missing , please create them in the metaeditor for proper functioning :\n\nMETADATA\t\t\t\tTYPE\n"
+                                   for(var elem in vals){
+                                        if(elem ==  "")
+                                            elem = "Missing name"+"\t"+vals[elem][0]+"\n"
+                                        else
+                                            message += elem+"\t"+vals[elem][0]+"\n"
+                                        complete = false
+                                   }
+                                   if(complete==false){
+                                       messageDialog.text = message
+                                       messageDialog.visible = true
+                                   }
 
                             }else{
                                    messageDialog.text = "Invalid contourCL xml file!"
+                                   messageDialog.visible = true
                             }
                         }
                     }
@@ -237,7 +251,7 @@ ModuleToolWindow {
                                 //listView.model = model2;
                                 //jointComboBox.model = ["Hip"]
                                 messageDialog.text = "Contour File Loaded."
-                                messageDialog.visible= true
+                                //messageDialog.visible= true
                                 root.contoursLoaded = true
                             }
                         }
@@ -247,7 +261,7 @@ ModuleToolWindow {
                             iconSource: "qrc:///icon/document-save.png"
                             onTriggered: saveAsDialog.open()
                         }
-                        ToolButton { action: saveConotourAction }
+                        ToolButton { visible: false; action: saveConotourAction }
                         FileDialog {
                             id: saveAsDialog
                             title: qsTr("Save contour as...")
@@ -428,23 +442,23 @@ ModuleToolWindow {
                         angleInfoButton.joint = currentIndex+1;
                         switch(currentText){
                             case "Knee":
-                                typeComboBox.model = [ "Flexion" ]
+                                typeComboBox.model = [ "Flexion/Extension" ]
                                 break;
                             case "Ankle":
-                                typeComboBox.model = [ "Flexion", "Twisting" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Inversion/Aversion" ]
                                 break;
                             case "Hip":
-                                typeComboBox.model = [ "Flexion", "Abduction","Twisting" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Abduction/Adduction","Lateral/Medial Rotation" ]
                                 break;
                             case "Neck":
-                                typeComboBox.model = [ "Flexion", "Twisting", "Lateral Flexion" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Rotation", "Lateral Flexion" ]
                                 selectReposSide.enabled = false
                                 break;
                             case "Elbow":
-                                typeComboBox.model = [ "Flexion", "Twisting" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Pronation/Supination" ]
                                 break;
                             case "Wrist":
-                                typeComboBox.model = [ "Flexion" ]
+                                typeComboBox.model = [ "Flexion/Extension" ]
                                 break;
 
                         }
@@ -484,18 +498,30 @@ ModuleToolWindow {
                     }
                     ComboBox {
                         id:typeComboBox
-                        model: [ "Flexion" ]
+                        model: [ "Flexion/Extension" ]
                         currentIndex: -1
                         onCurrentIndexChanged: {
                             angleInfoButton.type = currentIndex
                             switch(currentText){
-                                case "Flexion":
+                                case "Flexion/Extension":
                                     myContourDeformation.ui_setReposType(0)
                                     break;
-                                case "Abduction":
+                                case "Abduction/Adduction":
                                     myContourDeformation.ui_setReposType(1)
                                     break;
+                                case "Lateral/Medial Rotation":
+                                    myContourDeformation.ui_setReposType(2)
+                                    break;
                                 case "Twisting":
+                                    myContourDeformation.ui_setReposType(2)
+                                    break;
+                                case "Rotation":
+                                    myContourDeformation.ui_setReposType(2)
+                                    break;
+                                case "Pronation/Supination":
+                                    myContourDeformation.ui_setReposType(2)
+                                    break;
+                                case "Inversion/Aversion":
                                     myContourDeformation.ui_setReposType(2)
                                     break;
                                 case "Lateral Flexion":
@@ -575,31 +601,20 @@ ModuleToolWindow {
                         Row{
                             Button {
                                 id : deformContoursButton
-                                text: "Deform Contours"
+                                text: "Deform Contours and Bones"
                                 tooltip: "Deform Contours"
                                 enabled: false
                                 onClicked: {
+                                    deformContoursButton.enabled = false
                                     myContourDeformation.deformContoursBusyIndicator()
-//                                                if(useTargetSwitch.checked==false){
-//                                                     myContourDeformation.deformContoursBusyIndicator()
-
-//                                                }else{
-//                                                    myContourDeformation.ui_deformContoursForLandmarkTarget(targetListModel.get(listView.currentRow).role)
-
-//                                                }
                                     prePros.enabled = true
                                     reposButton.enabled = true
-                                    deformContoursButton.enabled = false
                                     root.enableReposParameters(false)
+
                                 }
+
                             }
-                            Button{
-                                iconSource:  "qrc:///icon/information-icon.png"
-                                onClicked: {
-                                        messageDialog.text = " Deform the contours for the seleted joint\n Generate the contours before repositioning  "
-                                        messageDialog.visible = true
-                                }
-                            }
+
                         }
                     }
                     RowLayout{
@@ -642,6 +657,14 @@ ModuleToolWindow {
                 }
             }
         }
+
+        ModuleToolWindowButton
+        {
+            text:"\&Help"
+            toolWindow: reposHelpWindow
+            shortcutChar: "H"
+        }
+
     }
     
     onSelectedCLElementChanged: {
@@ -662,107 +685,102 @@ ModuleToolWindow {
         }
     }
 
+    ReposHelp{
+        id:reposHelpWindow
+    }
+
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
     }
 
     function generateTextForAngleInfo(joint,type,side,angleComputed,deformAngle,min_angle,max_angle){
+            var string = "The input angle is with respect to the current position\n"
             switch(joint){
                 //Knee
-                case 1:
-                    if(side){
-                        min_angle =120
-                        max_angle =180
-                    }else{
-                        min_angle =100
-                        max_angle =180
-                    }
-                    messageDialog.text =  "\nAt the knee joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                            messageDialog.text += "\nAngle computed =  "+angleComputed
-//                            if(angleComputed<min_angle || angleComputed>max_angle)
-//                                    messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
-                    break
 
-                //Ankle
+                case 1:
+                     if(side==0)
+                        var angle = myContourDeformation.ui_getJtAngle("kneel")
+                     else
+                        var angle = myContourDeformation.ui_getJtAngle("kneer")
+                     messageDialog.text = string + "\nThe flexion/extension angle at the knee joint is defined as the angle observed when the diphysis axis of the femur and the dipysis axis of the tibia are projected onto the sagital plane
+                                                    \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the knee joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+
+                     break
+
+               //Ankle
+
                 case 2:
-                    if(side){
-                        min_angle =81
-                        max_angle =126
-                    }else{
-                        min_angle =81
-                        max_angle =126
-                    }
-                    messageDialog.text = "\nAt the ankle joint the angle between the tibia and the foot is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
-//                            if(angleComputed<min_angle || angleComputed>max_angle)
-//                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                    if(side==0)
+                       var angle = myContourDeformation.ui_getJtAngle("anklel")
+                    else
+                       var angle = myContourDeformation.ui_getJtAngle("ankler")
+                    if(type==0)
+                         messageDialog.text = string + "\nThe flexion/extension angle at the ankle joint is defined as the angle observed when the diphysis axis of the tibia and the dipysis axis of the second metatarsal are projected onto the sagital plane
+                                                    \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the ankle joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+                    else
+                         messageDialog.text = string + "\nThe inversion/aversion angle at the ankle joint is defined as the angle about the axis passing through the anterior point on upper plate of the talus bone and the posterior point on lower plate of the calcenous bone"
+
                         break
 
                 // Hip
+
                 case 3:
-                        if(side){
-                            min_angle =100
-                            max_angle =180
-                        }else{
-                            min_angle =100
-                            max_angle =180
-                        }
-                    messageDialog.text =  "\nAt the hip joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
-//                            if(angle<min_angle || angle>max_angle)
-//                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                    if(type==0){
+                        if(side==0)
+                           var angle = myContourDeformation.ui_getJtAngle("hipl")
+                        else
+                           var angle = myContourDeformation.ui_getJtAngle("hipr")
+                         messageDialog.text = string + " \nThe flexion/extension angle at the hip joint is defined as the angle observed when the diphysis axis of the femur and the axis passing through the sacrum and coccyx of the pelvic griddle are projected onto the sagital plane
+                         \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the hip joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+                   }
+                   if(type==2)
+                        messageDialog.text = string + "The medial/lateral roatation at the hip joint is defined as the angle about the axis passing through the greater trochanter of femur and the center point of the anterior surface of patela"
+                    if(type==1)
+                        messageDialog.text = string + " \nThe flexion/extension angle at the hip joint is defined as the angle observed when the diphysis axis of the femur and the axis passing through the sacrum and coccyx of the pelvic griddle are projected onto the frontal plane
+                        \n Please input an angle by which you want to move the hip joint relative to the current position."
+
                     break
 
                 // Neck
+
                 case 4:
-                        if(side){
-                            min_angle = -30
-                            max_angle = 30
-                        }else{
-                            min_angle =-30
-                            max_angle =30
-                        }
-                    messageDialog.text =  "\nAt the neck the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
-//                           if(angle<min_angle || angle>max_angle)
-//                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                    if(type==0){
+                        var angle = myContourDeformation.ui_getBrAngle("Neck")
+                        messageDialog.text = string + " \nThe flexion/extension angle at the cervical joint is defined as the angle observed between center lower plate of T1 vertebra and the center lower plate of the C2 vertebra projected onto the segital plane.
+                      \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the cervical joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+                    }
+                    if(type==2)
+                        messageDialog.text = string + "The lateral-rotation angle in cervical region is defined as the angle between an axis passing throught the anterior and posterior side of inferior plates of T1 and an axis passing throught the anterior and posterior side of inferior plates of C2 projected onto the lateral plane."
+                    if(type==1)
+                        messageDialog.text = string + " \nThe flexion/extension angle at the cervical joint is defined as the angle observed between center lower plate of T1 vertebra and the center lower plate of the C2 vertebra projected onto the frontal plane.
+                      \n Please input an angle by which you want to move the ankle joint relative to the current position\n"
+
                     break
 
                 // Elbow
+
                 case 5:
-                        if(side){
-                            min_angle =85
-                            max_angle =160
-                        }else{
-                            min_angle =85
-                            max_angle =150
-                        }
-                    messageDialog.text =  "\nAt the elbow joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
-//                           if(angle<min_angle || angle>max_angle)
-//                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                    if (type == 0){
+                        if(side==0)
+                           var angle = myContourDeformation.ui_getJtAngle("elbowl")
+                        else
+                           var angle = myContourDeformation.ui_getJtAngle("elbowr")
+                         messageDialog.text = string + " \nThe flexion/extension angle at the elbow joint is defined as the angle observed when the diphysis axis of the radius and the axis passing through the humerus bone are projected onto the sagital plane
+                         \nThe current orientation of the model the angle is "+angle+" degrees.\n Please input an angle by which you want to move the elbow joint relative to the current position\nFor example a value of 10 degree shall make the FE angle "+(angle+10)
+                    }
+                    else
+                        messageDialog.text = string + "The pronation/supination angle at the elbow joint is defined as the angle about the axis passing through the diphysis axis of radius bone at it's proximal location and diphysis axis of the ulna bone at its distal location "
+
                     break
 
                 // Wrist
+
                 case 6:
-                        if(side){
-                            min_angle =-20
-                            max_angle =20
-                        }else{
-                            min_angle =-20
-                            max_angle =20
-                        }
-                    messageDialog.text =  "\nAt the wrist joint the angle between the parent_entity and child_entity is limited to "+min_angle+" - "+max_angle+" degrees"
-                    if(useTargetSwitch.checked==true)
-                        messageDialog.text += "\nAngle computed =  "+angleComputed
-//                            if(angle<min_angle || angle>max_angle)
-//                                messageDialog.text += "\n Angle is beyond the permisible limit\n Angle is limited to = "+deformAngle
+                    if (type == 0)
+                        messageDialog.text = string + "The flexion/extension angle at the wrist joint is defined as the angle between the radius axis and the axis passing through the third distal phalange projected on to the segital plane."
+
                     break
 
             }

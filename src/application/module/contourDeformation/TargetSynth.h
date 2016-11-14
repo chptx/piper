@@ -31,6 +31,7 @@
 #include "contours/ComputeTarget.h"
 
 
+
 using namespace piper::hbm;
 //using namespace piper::contours;
 
@@ -40,14 +41,19 @@ namespace piper {
 
         public:
             void ComputeJointAngleFromTarget();
+            std::pair<int,std::string> GetBRandAngle();
+            void markUnprocessed(ContourCLbr* root);
+
             TargetSynth();
 
         private:
 
-            void Process(ContourCLbr *root);
+            int Process(ContourCLbr *root);
 
             //Computes distance of a point from a joint axes
             double GetAxesToPointDistance(Coord a1, Coord a2, Coord l);
+
+            double GetAxesToPointDistance2(Coord a1, Coord a2, Coord l);
 
             //Gets farthest target from current provided axes
             std::string GetFarthestTargetFromAxes( std::vector <std::string> axis, std::vector <std::string> l_mark_targets);
@@ -92,6 +98,8 @@ namespace piper {
             std::map<std::string,std::vector<std::string>> m_bone_targets;
             std::map<std::string,std::vector<std::string>> m_br_bones;
             std::vector<std::string> m_trans_lmarks;
+            std::pair<int,std::string> m_resultantAngleBr;
+            std::string m_nextbr;
 
         };
 
