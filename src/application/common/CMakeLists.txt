@@ -28,6 +28,7 @@ set(HEADER_FILES
     OctaveProcess.h
     SpinePredictor.h
     KrigingTargetGenerator.h
+    ChildScaling.h
 )
 
 set(SOURCE_FILES
@@ -51,6 +52,7 @@ set(SOURCE_FILES
     OctaveProcess.cpp
     SpinePredictor.cpp
     KrigingTargetGenerator.cpp
+    ChildScaling.cpp
 )
 
 if(WIN32) # TODO: move it to application/

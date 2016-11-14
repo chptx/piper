@@ -95,6 +95,15 @@
             <id>1</id>
         </keyword>
     </controlPoint>    
+    <controlPoint name="CP_2" role="source">
+        <coord>
+      23        -43.3839         20.0958         225.346
+      24         -65.291               0         229.255
+      25        -21.7513               0         222.236
+      26        -43.3839        -20.0958         225.346
+      27        -26.8911               0         193.384
+        </coord>
+    </controlPoint> 
 	<!-- JOINT -->
 	<joint name="Joint_1"> 
 		<entity_master name="Entity_1">

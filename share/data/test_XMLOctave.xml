@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-target version="0.7.0">
+    <targetList>
+        <target type="AnthropometricLength">
+            <name>ANKLE_CIRCUMFERENCE</name>
+            <units length="mm"/>
+            <value>189.291</value>
+        </target>
+        <target type="AnthropometricLength">
+            <name>ANKLE_HEIGHT_OUTSIDE</name>
+            <units length="mm"/>
+            <value>56.4257</value>
+        </target>
+    </targetList>
+</piper-target>

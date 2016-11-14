@@ -158,7 +158,7 @@ ModuleLayout
             Connections
             {
                 target: context
-                onModelChanged: {
+                onVisDataLoaded: {
                     kriging.InitModuleData(krigingAutoLoaControlPointsName);
                     if (krigingAutoLoaControlPointsName !== "none") {
                         controlPointsButton.checked=true
