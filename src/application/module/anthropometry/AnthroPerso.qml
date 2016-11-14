@@ -24,12 +24,7 @@ ModuleToolWindow
     property var selectedPredictorItemsArray: []
     property var selectedPredictorItemsList: []
 
-
     property AnthropometryModule _myAnthropometryModule
-//    AnthropometryModule
-//    {
-//        id:_myAnthropometryModule
-//    }
 
     Component.onCompleted:
     {
@@ -37,7 +32,6 @@ ModuleToolWindow
        
         sampleDirPath =  "file:/"+_myAnthropometryModule.getAbsoluteSamplePath()
         regressionDirPath = "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
-
         _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
         //predictorList.alterRowColor = false
 
@@ -101,10 +95,8 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: sampleDirText
                                     placeholderText: qsTr("Select sample folder")
-                                    Component.onCompleted: 
-                                    {
-                                        sampleDirText.text = sampleDirPath
-                                    }
+                                    text: sampleDirPath
+
                                     onTextChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
@@ -118,7 +110,7 @@ ModuleToolWindow
                                     onClicked:
                                     {
                                         _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
-                                        selectSampleDir.folder= sampleDirPath
+                                        folder: sampleDirPath
                                         selectSampleDir.open()
                                     }
                                 }
@@ -138,10 +130,8 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: regressDirText
                                     placeholderText: qsTr("Select regression folder")
-                                    Component.onCompleted: 
-                                    {
-                                        text = regressionDirPath.toString()
-                                    }
+                                    text: regressionDirPath
+                                    
                                     onTextChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
@@ -159,7 +149,7 @@ ModuleToolWindow
                                     Component.onCompleted:
                                     {
                                         _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
-                                        selectRegressDirFileDialog.folder= regressionDirPath
+                                        folder: regressionDirPath
                                     }
                                 }                           
                             }
@@ -312,10 +302,11 @@ ModuleToolWindow
                                 Layout.column: 2
                                 tooltip: qsTr("Select existing regression file")
                                 iconSource: "qrc:///icon/document-open.png"
+
                                 onClicked:
                                 {
                                     //selectRegressFileFiledialog.folder = regressionDirPath
-                                    selectRegressFileFiledialog.folder = selectRegressDirFileDialog.folder
+                                    selectRegressFileFiledialog.folder = regressionDirPath
                                     selectRegressFileFiledialog.open()
                                 } 
                             }
@@ -364,7 +355,7 @@ ModuleToolWindow
                                         }
                                         else if(currentText ==="ANSUR")
                                         {
-                                            predictorList.setDataList(_myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                            predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
                                             predictorBox.visible= true;
                                         }
                                         else
@@ -935,7 +926,7 @@ ModuleToolWindow
                         enabled: false
                         onClicked:
                         {
-                            selectedPredictorItemsArray = predictorList.getSelectedItems()
+                            selectedPredictorItemsArray = predictorList.treeView.getSelectedItems()
                             sendInputDataToCpp() 
                         }
                     }
@@ -1025,7 +1016,12 @@ ModuleToolWindow
         title: qsTr("Set regression directory...")
         selectFolder: true
         onAccepted: 
-            regressDirText.text = selectRegressDirFileDialog.fileUrl
+		{
+			regressDirText.text = selectRegressDirFileDialog.fileUrl
+			regressionDirPath = selectRegressDirFileDialog.fileUrl
+		}
+            
+
     }      
     FileDialog 
     {
@@ -1062,8 +1058,8 @@ ModuleToolWindow
             userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText+",,,,,,,,,"
 
         //Get list of selected predictors
-        selectedPredictorItemsArray = predictorList.getSelectedItems()
-        selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
+        //selectedPredictorItemsArray = 
+        selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems())
 
         //Get list of all of the measures of interest //default
         var selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("ANSUR")
@@ -1284,11 +1280,12 @@ ModuleToolWindow
     
   function updateEnabledCreateRegressionButton() 
   {    
+	 
       if(generateNewRegFileTextfield.text !== ""
           && regressDirText.text !== ""
           && anthroDataCombo.currentIndex !==0
           && nbBinsCombo.currentIndex !== 0
-          && _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.getSelectedItems()).length !== 0
+          && _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems()).length !== 0
           && checkIfPopulationDefined() !== false)
           {
                regGenButton.enabled=true

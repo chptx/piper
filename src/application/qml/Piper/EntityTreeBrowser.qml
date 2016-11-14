@@ -185,5 +185,15 @@ ColumnLayout
                 role: "Name"
                 title: treeViewTitle
         }
+
+		function setDataList(dataList)
+		{
+			entityTreeModel.updateTreeWithCustomList(dataList);
+		}
+
+		function getSelectedItems()
+		{
+			return itemSelected;
+		}
     }
 }
