@@ -302,7 +302,7 @@ ModuleToolWindow {
                                 listView.enabled = true
                                 if(currentText=="Landmark Target"){
                                     landmarkTargetParameters.visible = true
-                                    landmarkTargetDisplay.visible = true
+                                    landmarkTargetDisplay.visible = false
                                     targetListModel.clear()
                                     var vals =  contextMetaManager.getTargetList();
                                     var types =  contextMetaManager.getTargetTypeList();
@@ -359,6 +359,12 @@ ModuleToolWindow {
                             role: "repositioning"
                             title: "Select joint for Repositioning"
                         }
+
+                    }
+
+                    Button{
+                        id: startPositioingUsingLandmarkTargets
+                        text:"Start Repositioing"
 
                     }
 
