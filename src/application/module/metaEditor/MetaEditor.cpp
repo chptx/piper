@@ -76,18 +76,7 @@ namespace piper {
 	namespace metaeditor {
 		MetaEditor::MetaEditor()
         {
-            Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES); // show entities by default
-
-			FEModel& m_fem = Context::instance().project().model().fem();
-			Metadata& m_meta = Context::instance().project().model().metadata();
-
-			if (!Context::instance().project().model().empty()) {
-				vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
-				vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
-				for (int i = 0; i < nid->GetNumberOfTuples(); i++){
-					nodeIDs.push_back(vtkIntArray::SafeDownCast(nid)->GetValue(i));
-				}
-			}			
+            Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES); // show entities by default		
 		}
 
 		MetaEditor::~MetaEditor() { }
@@ -186,15 +175,16 @@ namespace piper {
 				vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
 				for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
 				{
-					if (it->second->HasSelectedCells())
+					if (m_fvtk->getEntity(it->first) && it->second->HasSelectedCells())
 					{
 						auto sel_primitives = hbm::vtkSelectionTools::ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false); // get the selection array for cells of the original dataset of the actor
+						vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(m_fvtk->getEntity(it->first)->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
 						for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++) // for each cell
 						{
 							if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED) // if that cell is selected, add it to the element
 							{									
-								int indexInMainMesh = vtkIntArray::SafeDownCast(m_fvtk->getEntity(it->first)->GetCellData()->GetArray(ORIGINAL_CELL_IDS))->GetValue(i);
-								int piperID = vtkIntArray::SafeDownCast(eid)->GetValue(indexInMainMesh);
+								int indexInMainMesh = origCells->GetValue(i);
+								int piperID = eid->GetValue(indexInMainMesh);
 								vtkCell *cell = it->second->GetOriginalDataSet()->GetCell(i);
 								int type = cell->GetCellType();
 
@@ -280,6 +270,8 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {				
 				VId vId;
 				auto actors = Context::instance().display().GetDisplayActors();
+				vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
+				vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
 				for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
 				{
 					if (it->second->HasSelectedPoints())
@@ -289,7 +281,7 @@ namespace piper {
 						{
 							if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
 							{
-								vId.push_back(nodeIDs.at(i));
+								vId.push_back(nid->GetValue(i));
 							}
 						}
 					}

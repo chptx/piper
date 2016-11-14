@@ -50,8 +50,6 @@ namespace piper {
 			void openMetadata(std::string const& modelFile);
 			void saveMetadata(std::string const& modelFile);
 
-			std::vector<double> nodeIDs;
-
 		};
 
 	}
