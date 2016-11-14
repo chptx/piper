@@ -105,13 +105,9 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
-			pInfo() << START << "Perform Delaunnay";
 			performDelaunnay();	
-			pInfo() << "End Delaunnay";
 			refreshDisplay();
-			pInfo() << "refreshDisplay";
 			DisplaySkeleton();
-			pInfo() << "End refreshSkeleton";
 
 /*			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
