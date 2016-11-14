@@ -39,6 +39,7 @@ ModuleToolWindow {
                     pelvicOrientationController.remove();
                     pelvicOrientationController = null;
                     context.logInfo("Pelvic orientation controller removed");
+                    sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "removeController");
                 }
             }
 
