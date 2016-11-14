@@ -511,6 +511,8 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                     wp2name = name.split('_')[0] # TODO workaround octave script does not use anatomyDB names
                     if "Pelvic" == wp2name : # TODO workaround octave script uses Sacrum instead of pelvis
                         wp2name = "Sacrum"
+                    if "L5" == wp2name : # TODO hack to keep current L5 frame to transform polyline back to that frame
+                        self.L5Current = frame.dofs.position[0]
                     CSFile.write("{0} {1} {2} {3} {4} \n".format(
                         wp2name,
                         " ".join(map(str, frame.dofs.position[0][0:3])),
@@ -536,13 +538,26 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
 
 
     def setPolyline(self, polylineFilePath):
+        TL5target = np.identity(4) # construct transformation matrix
+        TL5target[0:3,3] = self.L5Target[0:3]
+        TL5target[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Target[3:])
+        TL5targetInv = la.inv(TL5target)
+        TL5current = np.identity(4) # construct transformation matrix
+        TL5current[0:3,3] = self.L5Current[0:3]
+        TL5current[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Current[3:])
+
         self.removeController() # workaround a bug in sofa simulation which occurs when the size of the polyline changes
         self.addController()
         polyline = []
         edges = []
+        T = TL5current.dot(TL5targetInv) # global transformation to apply
+        coordH = np.empty((4)) # homogeneous coordinate
+        coordH[3] = 1
         with open(polylineFilePath, 'r') as polylineFile:
             for i,pointData in enumerate(polylineFile):
-                polyline += map(float, pointData.split(','))
+                coordH[:3] = map(float, pointData.split(','))
+                coordH = T.dot(coordH)
+                polyline += coordH[:3].tolist()
                 if i>0:
                     edges += [i-1,i]
         self.mapping.initialPoints=""
@@ -551,6 +566,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.polyline.topology.edges = SofaPython.Tools.listToStr(edges)
 
     def getPelvisOrientation(self, CSFilePath):
+        pelvisOrientation = None
         with open(CSFilePath, 'r') as CSFile:
             for CS in CSFile:
                 if "Sacrum" in CS:
@@ -562,8 +578,19 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                     for i in range(3):
                         for j in range(3):
                             R[j,i] = values.pop(0)
-                    return SofaPython.Quaternion.quatToRotVec( SofaPython.Quaternion.from_matrix(R) ).tolist() # maybe not the shortest path
-        return None
+                    pelvisOrientation = SofaPython.Quaternion.quatToRotVec( SofaPython.Quaternion.from_matrix(R) ).tolist() # maybe not the shortest path
+                elif "L5" in CS:
+                    values = CS.split(' ')
+                    values.pop(0) # pop frame name
+                    t = np.empty((3)) # origin
+                    for i in range(3):
+                        t[i] = values.pop(0)
+                    R = np.empty((3,3)) # orientation
+                    for i in range(3):
+                        for j in range(3):
+                            R[j,i] = values.pop(0)
+                    self.L5Target =  np.concatenate(( t, np.array(SofaPython.Quaternion.from_matrix(R)) ))
+        return pelvisOrientation
 
 
 
