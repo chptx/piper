@@ -168,7 +168,6 @@ ModuleLayout
                         {
                             root.content = viewerContent
                             subModuleControl.sourceComponent = viewerToolbox
-                            subModuleControl.anchors.bottom = exportGroupBox.top
                         }
                     }
                 }
@@ -180,56 +179,11 @@ ModuleLayout
             Layout.fillWidth: true
             sourceComponent: diagnosticToolbox
         }
-
         Item {
             Layout.fillHeight: true
-        }
-            
-        GroupBox 
-        {
-            id: exportGroupBox
-            anchors.bottom: parent.bottom
-            anchors.margins: itemMargin
-            Layout.fillWidth: true
-            title: qsTr("Export")
-            ColumnLayout 
-            {
-                width: parent.width
-                Button 
-                {
-                    Layout.fillWidth: true
-                    text: "Landmarks..."
-                    onClicked: exportLandmarks.open()
-                }
-                Button
-                {
-                    Layout.fillWidth: true
-                    text: "Entity nodes..."
-                    tooltip: "Export entity nodes coordinate"
-                    onClicked: exportNodes.open()
-                }
-            }
-        }
+        }    
     }
   
-    FileDialog {
-        id: exportLandmarks
-        title: qsTr("Export Landmarks - Select output file")
-        selectExisting: false
-        nameFilters: ["Landmark files (*.txt)"]
-        onAccepted: {
-            myCheck.exportLandmarks(exportLandmarks.fileUrl);
-        }
-    }
 
-    FileDialog {
-        id: exportNodes
-        title: qsTr("Export entities nodes - Select output folder")
-        selectExisting: false
-        selectFolder : true
-        onAccepted: {
-            myCheck.exportEntityNodes(exportNodes.folder);
-        }
-    }
 }
 

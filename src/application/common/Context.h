@@ -174,6 +174,9 @@ public slots:
     void saveTarget(const QUrl& targetFile);
     void clearTarget();
 
+    void exportLandmarks(const QUrl &filename);
+    void exportEntityNodes(const QUrl &directory);
+
     void log(QString const& message);
     void logSuccess(QString const& message);
     void logInfo(QString const& message);
