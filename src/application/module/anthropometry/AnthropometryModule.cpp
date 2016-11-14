@@ -282,6 +282,7 @@ using namespace std;
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
             Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
+            Context::instance().project().bodysectionpersonalizer().initTargets();
             emit this->anthropoModelLoaded();
             pInfo() << DONE;
         }
@@ -302,7 +303,6 @@ using namespace std;
         }
 
         void AnthropometryModule::doInit() {
-            std::cout << "start doInit" << std::endl;
             m_kriging.clearSystemMatrix();
             coord_source.clear();
             coord_target.clear();
@@ -314,9 +314,10 @@ using namespace std;
             if (Context::instance().hasModel() && Context::instance().project().bodysectionpersonalizer().isDefined()) {
                 Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
                 Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
+                Context::instance().project().bodysectionpersonalizer().initTargets();
             }
             emit this->anthropoModelLoaded();
-            std::cout << "end doInit" << std::endl;
+
         }
 
         void AnthropometryModule::generatePreview() {
