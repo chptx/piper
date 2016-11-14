@@ -243,17 +243,13 @@ ModuleToolWindow {
                             title: qsTr("Open Contour File...")
                             nameFilters: ["Contour files (*.txt *.xml)"]
                             onAccepted: {
-                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
-                                // Hiding the white contours
-                                contextMetaManager.openContour(openContourDialog.fileUrl);
-                                for(var i=1; i<35; i++)
-                                    contextMetaManager.contourBodyRegionDisplay(0,i - 1)
-                                // listView.enabled = true;
-                                //listView.model = model2;
-                                //jointComboBox.model = ["Hip"]
-                                messageDialog.text = "Contour File Loaded."
-                                //messageDialog.visible= true
-                                root.contoursLoaded = true
+                                if(myContourDeformation.ui_validateFile(openContourDialog.fileUrl,"*POINT")){
+                                    myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                    root.contoursLoaded = true
+                                }else{
+                                    messageDialog.text = "Invalid hip Contours File";
+                                    messageDialog.visible = true;
+                                }
                             }
                         }
                         Action {
