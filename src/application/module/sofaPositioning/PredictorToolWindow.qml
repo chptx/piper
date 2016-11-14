@@ -83,8 +83,10 @@ ModuleToolWindow {
                 }
                 Switch {
                     id: alignOnGravity
-                    enabled: project.isGravityDefined()
-                    checked: project.isGravityDefined()
+//                    enabled: project.isGravityDefined()
+//                    checked: project.isGravityDefined()
+                    enabled: false
+                    checked: false
                 }
                 Button {
                     Layout.columnSpan: 2
@@ -104,8 +106,8 @@ ModuleToolWindow {
                     Connections {
                         target: spinePredictor
                         onComputeFinished: {
-                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
                             var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
+                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
                             for (var i=0; i<3; ++i)
                                 pelvicOrientationController.setValue(i+3, pelvisRotVec[i]);
                             context.logInfo("Pelvic orientation target updated");

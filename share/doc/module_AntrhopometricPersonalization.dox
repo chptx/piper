@@ -8,7 +8,7 @@ A regression between selected predictors, such as weight, is first evaluated for
 
 Targets can be sampled from the regression by including the regression error or not (sampledOutput or meanOnly).  Similarly, the values of the predictors can either be forced to a given value or sampled from a statistical distribution (Fixed Predictor/Sampled Predictor).  That statistical distribution is estimated from a population that can be the same as the one used to generate the regression or from a different one. 
 
-Populations are constructed by upsampling through the definition of some bins or subsets of population they consist of.  Each bin is defined by a set of criteria.  For example, a population could contain a single bin consisting of female subjects between the ages of 20 and 35, or it could consist of two bins of female subjects respectively between the ages of 18 and 35, and the ages of 36 and 65.
+Populations are constructed by upsampling through the definition of some bins or subsets of population they consist of.  Each bin is defined by a set of criteria.  For example, a population could contain a single bin consisting of female subjects between the ages of 20 and 35, or it could consist of two bins of female subjects respectively between the ages of 18 and 35, and the ages of 36 and 65. Please note that you have to define the same amount of criterias in each bins.
 
 - <b>Parameters :</b>\n
     Optional: none\n
