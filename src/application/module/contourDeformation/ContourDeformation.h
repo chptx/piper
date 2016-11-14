@@ -79,7 +79,6 @@ namespace piper {
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
 				double ui_getReposAngle();
-                void ui_useLandmarkTargets();
 				bool ui_getEnableReposButton();
 				void ui_setEnableReposButton(bool);
 				QVariantMap ui_setGebodVals();
@@ -88,6 +87,11 @@ namespace piper {
 				bool ui_getHipProcess();
 				double ui_getJtAngle(QString name);
 				double ui_getBrAngle(QString name);
+
+				QList<QString> ui_GetBRandAngleForLandmarkTarget();
+				void ui_markUnprocessed();
+				void ui_useLandmarkTargets();
+				
 
 				bool ui_validateContourCLXml(const QUrl& modelFile);
 				void ui_loadContourCLXml(const QUrl& modelFile);
@@ -144,6 +148,8 @@ namespace piper {
 				QList<QString> ui_getSplLandmarksDesc(QString);
 				QList<QString> ui_getFlexionAxesLandmarksDesc(QString);
 				QList<QString> ui_getSplineDesc(QString);
+
+				void useLandmarkTargetBusyIndicator();
 
 				void ui_addbrToTargetLandmark(QString, QString);
 				void ui_mapBRToTargetLandmark(QString, QString);
