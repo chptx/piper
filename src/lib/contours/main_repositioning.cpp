@@ -6224,7 +6224,7 @@ namespace piper {
 			int count = 0;
 			size_t totsize = forearm.size() + 3;  /// elbow.size() - 3 -1
 
-			for (size_t i = 3; i<elbow.size(); i++)
+			for (int i = 3; i<elbow.size(); i++)
 			{
 				vector<NodePtr> cur_contour = elbow.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6249,7 +6249,7 @@ namespace piper {
 			}
 
 
-			for (size_t i = forearm.size()-1; i>=0; i--)
+			for (int i = forearm.size()-1; i>=0; i--)
 			{
 				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6362,7 +6362,7 @@ namespace piper {
 			int count = 0;
 			size_t totsize = forearm.size() + 3;  /// elbow.size() - 3 -1
 
-			for (size_t i = 3; i<elbow.size(); i++)
+			for (int i = 3; i<elbow.size(); i++)
 			{
 				vector<NodePtr> cur_contour = elbow.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6387,7 +6387,7 @@ namespace piper {
 			}
 
 
-			for (size_t i = forearm.size() - 1; i >= 0; i--)
+			for (int i = forearm.size() - 1; i >= 0; i--)
 			{
 				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
