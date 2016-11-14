@@ -994,17 +994,36 @@ namespace piper {
 			refreshDisplay();
 		}
 
+		void ContourDeformation::useLandmarkTargetBusyIndicator(){
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_useLandmarkTargets, this), false, false, false, false, true);
+		}
+
         void ContourDeformation::ui_useLandmarkTargets()
         {
-            pInfo();
-            pInfo() << START << "Angle computation from targets ";
+            // pInfo();
+            //pInfo() << START << "Angle computation from targets ";
             //TargetSynth tsynth;
             m_tsynth.ComputeJointAngleFromTarget();
-            std::pair<int,std::string> brangle = m_tsynth.GetBRandAngle();
-			ContourCLj* tempj = m_meta.ctrl_line.findparentJoint(brangle.second);
-            pInfo() << INFO << "Angle " << brangle.first <<" deg "<< " For Bodyregion " << brangle.second;
-            pInfo() << DONE << "Angle computation from targets ";
+            //pInfo() << DONE << "Angle computation from targets ";
         }
+
+		//When processing done
+		QList<QString> ContourDeformation::ui_GetBRandAngleForLandmarkTarget(){
+			QList<QString> list;
+			std::pair<int, std::string> brangle = m_tsynth.GetBRandAngle();
+			ContourCLj* tempj = m_meta.ctrl_line.findparentJoint(brangle.second);
+			//pInfo() << INFO << "Angle " << brangle.first << " deg " << " For Bodyregion " << brangle.second;
+			//pInfo() << INFO << "Joint name  " << tempj->name;
+
+			//Populate the UI : first value is the parent joint name , the second value is the type of movement , third value is the joint angle
+			list.append(QString::fromStdString(tempj->name));
+			list.append(QString::fromStdString(std::to_string(0))); // Setting default value as flexion for time being 
+			list.append(QString::fromStdString(std::to_string(brangle.first)));
+			
+			return list;
+		}
+
+		
 			
 		QString ContourDeformation::ui_getBRDescription(QString name){
 			ContourCLbr* br = getBodyRegion(name.toStdString());
@@ -3432,6 +3451,11 @@ namespace piper {
 		bool ContourDeformation::ui_getHipProcess(){ 
 			pInfo() << hip_process;
 			return hip_process; 
+		}
+
+		void ContourDeformation::ui_markUnprocessed(){
+			if (m_meta.ctrl_line.root != nullptr)
+				m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
 		}
 
 	}

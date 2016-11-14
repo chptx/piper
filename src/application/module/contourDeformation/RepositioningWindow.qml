@@ -13,9 +13,8 @@ ModuleToolWindow {
     minimumWidth : 530
 
     property  bool targetParametersGiven : false
-    property string selectedCLElement : ""
-    property bool graphicalSelection : false    
-    property bool contoursLoaded : false    
+    property bool contoursLoaded : false
+    property int functionTag: 0
 
     ListModel {
         id: model1
@@ -38,17 +37,7 @@ ModuleToolWindow {
             contour: "Wrist"
         }
     }
-    ListModel {
-        id: model2
 
-        ListElement {
-            contour: "Hip"
-        }
-
-    }
-    ListModel{
-        id:targetListModel
-    }
 
     ColumnLayout{
         anchors.fill: parent
@@ -76,10 +65,9 @@ ModuleToolWindow {
                             root.contoursLoaded = false
                             if(myContourDeformation.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
                                    myContourDeformation.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
-                                   listView.enabled = true
                                    useTargets.enabled = true
                                    fullModelOpacity.value = 0.2
-                                   typeBox.enabled = true
+                                   repositioningParametersGroupBox.enabled = true
                                    myContourDeformation.ui_setReposAngle(0.0);
                                    // Performing pre-processing at all times
                                    myContourDeformation.ui_setReposMap(true)
@@ -108,33 +96,7 @@ ModuleToolWindow {
                     }
 
 
-                    RowLayout{
-                        visible: false
-                        CheckBox {
-                            id: showSkeleton
-                            text: qsTr("Create ContourCL")
-                            onClicked: {
-                                if(checked == true){
-                                    root.contoursLoaded = false
-                                    if(myContourDeformation.ui_skeletonDisplay(1))
-                                    {
-                                        listView.enabled = true
-                                        useTargets.enabled = true
-                                        fullModelOpacity.value = 0.2
-                                        typeBox.enabled = true
-                                        myContourDeformation.ui_setReposAngle(0.0);
-                                        angle.value = 0.0
-                                    }
-                                }else{
-                                    myContourDeformation.ui_skeletonDisplay(0);
-                                    fullModelOpacity.value = 1
-                                    typeBox.enabled = false
-                                    useTargets.enabled = false
-                                    root.targetParametersGiven = false
-                                }
-                            }
-                        }
-                    }
+
 
                     RowLayout{
                         id : useTargets
@@ -144,40 +106,32 @@ ModuleToolWindow {
                             checked :false
                             onCheckedChanged: {
                                 if(checked == true){
-                                    chooseTargetType.visible = true
-                                    tableViewColumn.title = "Repositioning : Select Targets "
-                                    targetListModel.clear()
-                                    listView.model = targetListModel
-                                    typeBox.enabled = false
-                                    targetListing.visible = true
+                                    chooseTargetType.visible = false
+
+                                    targetListing.visible = false
+                                    processLandmarkTargets.visible = true
                                     root.setReposJointLabel(0)
                                     root.setReposSideLabel(0)
                                     root.setReposTypeLabel(0)
                                     root.setReposAngleLabel(0)
-                                    myContourDeformation.ui_useLandmarkTargets();
                                 }else{
-                                    listView.model = model1
-                                    tableViewColumn.title = "Repositioning : Select Joint "
-                                    chooseTargetType.visible = false
-                                    targetComboBox.currentIndex = -1
-                                    landmarkTargetParameters.visible = false
-                                    landmarkTargetDisplay.visible = false
-                                    typeBox.enabled = true
+                                        chooseTargetType.visible = false
+                                        targetComboBox.currentIndex = -1
+
+                                    generateFullBodyContours.enabled = true
                                     targetListing.visible  = false
                                     root.setReposJointLabel(-1)
                                     root.setReposSideLabel(-1)
                                     root.setReposTypeLabel(-1)
                                     root.setReposAngleLabel(-999)
                                     reposButton.enabled = false
-                                    deformContoursButton.enabled = true
+                                    deformContoursButton.enabled = false
                                     root.enableReposParameters(true)
-                                    if(jointComboBox.model[0]=="Hip")
-                                        jointComboBox.model = [ "Knee" , "Ankle" , "Hip" , "Neck" , "Elbow" , "Wrist"  ]
                                 }
                             }
                         }
                         Label {
-                            text : "Use Tagets"
+                            text : "Use Landmark Tagets"
                         }
                     }
                 }
@@ -244,15 +198,6 @@ ModuleToolWindow {
                             nameFilters: ["Contour files (*.txt *.xml)"]
                             onAccepted: {
                                 myContourDeformation.ui_openContour(openContourDialog.fileUrl);
-                                // Hiding the white contours
-                                contextMetaManager.openContour(openContourDialog.fileUrl);
-                                for(var i=1; i<35; i++)
-                                    contextMetaManager.contourBodyRegionDisplay(0,i - 1)
-                                // listView.enabled = true;
-                                //listView.model = model2;
-                                //jointComboBox.model = ["Hip"]
-                                messageDialog.text = "Contour File Loaded."
-                                //messageDialog.visible= true
                                 root.contoursLoaded = true
                             }
                         }
@@ -297,139 +242,42 @@ ModuleToolWindow {
                             id : targetComboBox
                             model: [ "Select type" , "Landmark Target" ]
                             onCurrentIndexChanged:{
-                                if(currentIndex == -1)
-                                    root.targetParametersGiven = false
-                                listView.enabled = true
-                                if(currentText=="Landmark Target"){
-                                    landmarkTargetParameters.visible = true
-                                    landmarkTargetDisplay.visible = false
-                                    targetListModel.clear()
-                                    var vals =  contextMetaManager.getTargetList();
-                                    var types =  contextMetaManager.getTargetTypeList();
-                                    for(var i =0; i<vals.length; i++)
-                                    {
-                                        if(types[i]!="Landmark")
-                                            continue
-                                        targetListModel.append({role: vals[i]});
-                                        listView.model = targetListModel
-                                    }
-                                    // selecting flexion when landmark targets are selected
-                                    myContourDeformation.ui_setReposFunc(1);
-                                }else{
-                                    landmarkTargetParameters.visible = false
-                                    landmarkTargetDisplay.visible = false
-                                    listView.currentRow = -1
-                                    listView.model = []
-                                    root.targetParametersGiven = false
-                                    bodyRegionLabel.text = " Select body region : "
-                                    brChoices.visible = true
-                                    root.graphicalSelection = false
-                                }
-                            }
-                        }
-                    }
-
-                    TableView  {
-                        id : listView
-                        Layout.minimumHeight: 100
-                        Layout.fillHeight: true
-                        Layout.fillWidth: true
-                        enabled: false
-                        clip: true
-                        focus: false
-                        currentRow: -1
-
-                        headerVisible:true
-                        selectionMode:SelectionMode.SingleSelection
-
-                        onCurrentRowChanged: {
-                            if(currentRow!=-1)
-                                typeBox.enabled = true
-                            else
-                                typeBox.enabled = false
-                            if(root.graphicalSelection == true){
-                                bodyRegionLabel.text = "Select body region : "
-                                brChoices.visible = true
-                                root.graphicalSelection = false
-                            }
-                        }
-
-                        TableViewColumn {
-                            id : tableViewColumn
-                            role: "repositioning"
-                            title: "Select joint for Repositioning"
-                        }
-
-                    }
-
-                    Button{
-                        id: startPositioingUsingLandmarkTargets
-                        text:"Start Repositioing"
-
-                    }
-
-
-                GroupBox{
-                    id: landmarkTargetDisplay
-                    visible: false
-                    ColumnLayout{
-                        RowLayout{
-                            Button{
-                                text:"Display all landmarks"
-                            }
-                            Button{
-                                text:"Display unmapped landmarks"
-                            }
-
-                        }
-                        Button{
-                            text:"Choose Body Region graphically for selected landmark"
-                            onClicked:{
-                                if(listView.currentRow!=-1)
-                                        messageDialog.text = "Click on a ContourCl linear/spline element to choose the body region for the selected landmark"
-                                else
-                                        messageDialog.text = "Select a landmark to map it with a body region"
-                                messageDialog.visible = true
-                                root.graphicalSelection = true
 
                             }
                         }
                     }
-                }
+
+
+
+
+
             }
         }
 
         GroupBox{
-            id:typeBox
+            id:repositioningParametersGroupBox
             title:"Repositioning parameters"
             enabled:false
             property int joint
 
             ColumnLayout{
 
-            RowLayout{
-                id:landmarkTargetParameters
+            Button{
+                id: processLandmarkTargets
                 visible: false
-                Label{
-                    id : bodyRegionLabel
-                    text : "Select body region : "
-                }
-                ComboBox {
-                    id:brChoices
-                    model: [ "pelvis", "thorax", "neck", "upperarml", "forearml", "handl", "upperarmr", "forearmr", "handr", "thighl", "ankletocalfl", "footl", "thighr", "ankletocalfr", "footr", "pelvic_joint", "cervical_joint", "head", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" ]
-
-                    onCurrentTextChanged: {
-                        if( currentText != "pelvis" ){
-                                root.mapLandmarkTargetToBR(currentText)
-                        }
-                        else if(currentIndex==-1){
-                            messageDialog.text = "Please select a landmark"
-                            messageDialog.visible = true
-                        }
+                text:"Process landmark targets"
+                onClicked: {
+                    if(root.checkIfLandmarkTargetsArePresent()){
+                         root.functionTag = 1
+                         myContourDeformation.useLandmarkTargetBusyIndicator();
+                         processLandmarkTargets.enabled = false
+                    }else{
+                        messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
+                        messageDialog.visible = true
                     }
+
                 }
             }
-
 
             RowLayout{
                 id:selectReposFunc
@@ -571,20 +419,57 @@ ModuleToolWindow {
                     }
 
                     ColumnLayout{
-                        Connections
-                        {
-                            target:   contextVtkDisplay
-                            onActorSelectDeselect :
-                            {
-                                var str  = contextVtkDisplay.getSelectedActorNameAsQString()
-                                str = str.split("_")
-                                str  = str[0]
-                                console.log("Selected bodyregion : "+str )
-                                if(root.graphicalSelection === true && str !== ""){
-                                    if(str === "cervical")
-                                        str = "cervical_joint"
-                                    root.selectedCLElement = str
+                        Connections {
+                            target: context
+                            onOperationFinished:  {
+                                // for useLandmarkTargetBusyIndicator()
+                                if(root.functionTag === 1 ) {
+                                    var joint, type, side=0, angle
+                                    var vals = myContourDeformation.ui_GetBRandAngleForLandmarkTarget()
+                                    if(angle!=0){
+                                        type  = parseInt(vals[1])
+                                        angle = parseFloat(vals[2])
+                                        console.log("ui_GetBRandAngleForLandmarkTarget called : "+vals[0]+"\t"+vals[2])
+                                        if( vals[0] === "kneel" || vals[0] === "kneer" )
+                                            joint = 1
+                                        else if ( vals[0] === "anklel" || vals[0] === "ankler" )
+                                            joint = 2
+                                        else if ( vals[0] === "hipl" || vals[0] === "hipr" )
+                                            joint = 3
+                                        else if ( vals[0] === "cervical_joint" )
+                                            joint = 4
+                                        else if ( vals[0] === "elbowl" ||  vals[0] === "elbowr")
+                                            joint = 5
+                                        else if ( vals[0] === "wristl" ||  vals[0] === "wristr")
+                                            joint = 6
+                                        if( vals[0].charAt(vals[0].length - 1) === "l")
+                                            side = 0
+                                        else if (vals[0].charAt(vals[0].length - 1) === "r")
+                                            side = 1
+                                        root.setReposJointLabel(joint)
+                                        root.setReposTypeLabel(type+1)
+                                        root.setReposSideLabel(side+1)
+                                        root.setReposAngleLabel(angle)
+                                        myContourDeformation.ui_setReposFunc(joint)
+                                        myContourDeformation.ui_setReposSide(side)
+                                        myContourDeformation.ui_setReposType(type)
+                                        myContourDeformation.ui_setReposAngle(angle)
+                                        angleInfoButton.joint = joint
+                                        angleInfoButton.type = type
+                                        angleInfoButton.side = side
+                                        angleInfoButton.angleComputed = angle
+                                    }
+                                    else{
+                                        messageDialog.text = " Positioning complete !"
+                                        messageDialog.visible = true
+                                        generateFullBodyContours.enabled = false
+                                    }
                                 }
+                            }
+                            onTargetChanged: {
+
+
+                                myContourDeformation.ui_markUnprocessed()
                             }
                         }
 
@@ -595,6 +480,7 @@ ModuleToolWindow {
                                 console.log("jointComboBox.currentIndex = "+jointComboBox.currentIndex)
                                 console.log("typeComboBox.currentIndex = "+typeComboBox.currentIndex)
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
+                                root.functionTag = 2
                                 myContourDeformation.generateContBusyIndicator(1);
                                 if( jointComboBox.currentText == "Hip"){
                                     if(root.contoursLoaded === false){
@@ -604,23 +490,15 @@ ModuleToolWindow {
                                         messageDialog.text = "Hip positioning is not possible now."
                                         messageDialog.visible = true
                                     }else{
-                                        if(useTargetSwitch.checked === false || root.targetParametersGiven === true){
-                                            deformContoursButton.enabled = true
-                                        }else{
-                                                messageDialog.text = "Please input all the parameters."
-                                       }
-                                    }
-                                }else{
-                                    if(useTargetSwitch.checked === false || root.targetParametersGiven === true){
                                         deformContoursButton.enabled = true
-                                    }else{
-                                            messageDialog.text = "Please input all the parameters."
-                                   }
-                              }
+                                    }
+                                } else{
+                                    deformContoursButton.enabled = true
+                                }
                         }
-                    }
+                      }
 
-                        Row{
+
                             Button {
                                 id : deformContoursButton
                                 text: "Deform Contours"
@@ -628,6 +506,7 @@ ModuleToolWindow {
                                 enabled: false
                                 onClicked: {
                                     deformContoursButton.enabled = false
+                                    root.functionTag = 3
                                     myContourDeformation.deformContoursBusyIndicator()
                                     prePros.enabled = true
                                     reposButton.enabled = true
@@ -637,7 +516,7 @@ ModuleToolWindow {
 
                             }
 
-                        }
+
                     }
                     RowLayout{
                         visible: false
@@ -668,18 +547,18 @@ ModuleToolWindow {
                             onClicked: {
                                 angle.value = myContourDeformation.ui_getReposAngle()
                                 if( myContourDeformation.ui_getEnableReposButton() === true){
-                                    myContourDeformation.reposBusyIndicator();
-                                    listView.selection.clear()
-                                    listView.currentRow = -1
-
+                                    root.functionTag = 4
+                                    myContourDeformation.reposBusyIndicator()
                                 }else{
                                     messageDialog.text = "Please first create the metadata required to do positioning at the selected joint."
                                     messageDialog.visible = true
 
                                 }
                                 myContourDeformation.ui_setEnableReposButton(false)
+                                root.enableReposParameters(false)
                                 reposButton.enabled = false
-                                root.enableReposParameters(true)
+                                if(useTargetSwitch.checked === true)
+                                    processLandmarkTargets.enabled = true
 
                             }
                         }
@@ -695,15 +574,6 @@ ModuleToolWindow {
             shortcutChar: "H"
         }
 
-    }
-    
-    onSelectedCLElementChanged: {
-        //console.log("onSelectedCLElementChanged part ! graphicalSelection = "+root.graphicalSelection)
-        if(root.graphicalSelection==true){
-            //console.log("Calling root.selectBRForLandmarkTargetGraphically()")
-            root.selectBRForLandmarkTargetGraphically()
-
-        }
     }
 
     MessageDialog {
@@ -874,11 +744,11 @@ ModuleToolWindow {
                         reposTypeLabel.text = str
                         break
                     case 1:
-                        reposTypeLabel.text = str+"Flexion"
+                        reposTypeLabel.text = str+"Flexion/Extension"
                         break
 
                     case 2:
-                        reposTypeLabel.text = str+"Abduction"
+                        reposTypeLabel.text = str+"Abduction/Adduction"
                         break
 
                     case 3:
@@ -943,63 +813,16 @@ ModuleToolWindow {
         angle.enabled = flag
     }
 
-    function selectBRForLandmarkTargetGraphically(){
-        console.log("selectBRForLandmarkTargetGraphically called for "+root.selectedCLElement)
-        var list = [ "pelvis", "thorax", "neck", "upperarml", "forearml", "handl", "upperarmr", "forearmr", "handr", "thighl", "ankletocalfl", "footl", "thighr", "ankletocalfr", "footr", "pelvic_joint", "cervical_joint", "head", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" ]
-        for(var i=0; i< list.length; i++){
-            if(list[i] === root.selectedCLElement){
-                root.mapLandmarkTargetToBR(root.selectedCLElement)
-                bodyRegionLabel.text = "Body region = "+root.selectedCLElement
-                brChoices.visible = false
-                root.graphicalSelection = false
-                break
-            }
-        }
+    function checkIfLandmarkTargetsArePresent(){
+        var vals = contextMetaManager.getTargetTypeList()
+        for (var i=0 ; i<vals.length; i++ )
+            if(vals[i] === "Landmark")
+                return true
 
+        return false
     }
 
-    function mapLandmarkTargetToBR(bodyRegion){
-        console.log("mapLandmarkTargetToBR called for "+bodyRegion)
-        if( bodyRegion != "pelvis" ){
-            console.log("Mapping "+targetListModel.get(listView.currentRow).role+" to "+root.selectedCLElement)
-            var landmarkTarget = targetListModel.get(listView.currentRow).role
-            var selectedBR = bodyRegion
-            myContourDeformation.ui_mapBRToTargetLandmark(landmarkTarget,selectedBR)
-            var values = myContourDeformation.ui_getTargetLandmarkValues(landmarkTarget)
-            console.log("Values fecthed : "+values[0]+","+values[1]+","+values[2]+","+values[3]+","+values[4])
 
-            // For parent joints and angles
-            var parentJoint  = values[0]
-            var reposType = 0//values[1]
-            var side = values[2]
-            var angleComputed = values[3]
-            var deformAngle = values[4]
-
-
-            angle.value = deformAngle
-
-
-            myContourDeformation.ui_setReposFunc(parentJoint)
-            root.setReposJointLabel(parentJoint)
-            angleInfoButton.joint = parentJoint
-
-            myContourDeformation.ui_setReposType(reposType)
-            root.setReposTypeLabel(reposType+1)
-            angleInfoButton.type = reposType
-
-            myContourDeformation.ui_setReposSide(side);
-            root.setReposSideLabel(side+1)
-            angleInfoButton.side = side
-
-            angleInfoButton.angleComputed = angleComputed
-
-            myContourDeformation.ui_setReposAngle(deformAngle);
-            root.setReposAngleLabel(deformAngle)
-            angleInfoButton.deformAngle = deformAngle
-            root.targetParametersGiven = true
-
-        }
-    }
 }
 
 
