@@ -18,10 +18,7 @@ import "../anthropometry"
 ModuleLayout 
 {
     id: root
-    AnthroPersoWindow
-    {
-        id: anthroPersoWindow
-    }
+
 
     content: DefaultVtkViewer {}
     toolbar:ColumnLayout {
@@ -117,7 +114,7 @@ ModuleLayout
                 ModuleToolWindowButton 
                 {
                     text:"Anthropometry"
-                    toolWindow: anthroPersoWindow
+                    toolWindow: anthroPerso
                     shortcutChar: "A"
                     checkable: true
                 }
@@ -167,6 +164,10 @@ ModuleLayout
         }
         Krigingdeformation {
             id: krigingdeformation
+        }
+        AnthroPerso
+        {
+            id: anthroPerso
         }
         Action {
             id: importBodySectionAction

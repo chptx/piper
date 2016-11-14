@@ -106,7 +106,6 @@
         <file>module/metaEditor/CompleteContourCLWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
-        <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
         <file>module/BodySectionPersonalizing/Listmodeldimensiontype.qml</file>
         <file>module/BodySectionPersonalizing/ControlPointsNameDialog.qml</file>
@@ -162,10 +161,14 @@
         <file>qml/Piper/DisplayConfigurationsWindow.qml</file>
         <file>qml/Piper/ColorPicker.qml</file>
         <file>qml/Piper/VtkViewerCommonTools.qml</file>
+        <file>qml/Piper/SpinSliderComponent.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
         <file>icon/module_personalizing_Anthropo.png</file>
         <file>module/anthropometry/AnthroPerso.qml</file>
+        <file>module/anthropometry/AnthroPersoTool.qml</file>
+        <file>module/anthropometry/AnthroPersoChild.qml</file>
+        <file>module/anthropometry/AnthroPersoAdultDeformation.qml</file>
         <file>module/sofaPositioning/PredictorToolWindow.qml</file>
         <file>module/sofaPositioning/DeformationTargetToolWindow.qml</file>
         <file>module/anthropometry/AnthroPersoWindow.qml</file>

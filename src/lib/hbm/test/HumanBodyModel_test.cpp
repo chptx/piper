@@ -37,7 +37,7 @@ TEST(HumanBodyModel_test, doubleread) {
 TEST(HumanBodyModel_test, setSource) {
 	HumanBodyModel hbm;
     hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
-	EXPECT_EQ(36, hbm.fem().getNbNode());
+	EXPECT_EQ(41, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(5, hbm.metadata().landmarks().size());
     EXPECT_EQ(3, hbm.metadata().joints().size());
@@ -51,7 +51,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	std::string ruleFile="../formatrules/Formatrules_LSDyna_Fixed.pfr";
     HumanBodyModel hbm;
     hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, piper::units::Length::mm);
-	EXPECT_EQ(36, hbm.fem().getNbNode());
+	EXPECT_EQ(41, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement1D().size());
@@ -76,13 +76,15 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_NEAR(coord[1], -155.623, 1e-3);
     EXPECT_NEAR(coord[2], -115.12, 1e-3);
     //control point
-    EXPECT_EQ(2, hbm.metadata().interactionControlPoints().size());
+    EXPECT_EQ(3, hbm.metadata().interactionControlPoints().size());
     EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_0"));
     EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_1"));
     EXPECT_EQ(1,hbm.metadata().interactionControlPoint("CP_0").getGroupNodeId().size());
     EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1").getGroupNodeId().size());
+    EXPECT_EQ(5, hbm.metadata().interactionControlPoint("CP_2").getGroupNodeId().size());
     EXPECT_EQ(1, hbm.metadata().interactionControlPoint("CP_0").getNbControlPt());
     EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1").getNbControlPt());
+    EXPECT_EQ(5, hbm.metadata().interactionControlPoint("CP_2").getNbControlPt());
 
     //joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());

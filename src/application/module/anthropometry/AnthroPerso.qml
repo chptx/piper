@@ -11,32 +11,38 @@ import Piper 1.0
 
 import piper.AnthropometryModule 1.0
 
-Item 
+ModuleToolWindow
 {
+    title: "Adult Scaling"
     id: root
-    Layout.fillWidth: true
+    //anchors.fill : parent
     property url rootPath: ""
     property url regressionDirPath: ""
     property url sampleDirPath: ""
 
     //Selected items in predictor list
-    property var selectedPredictorItemsArray: [] 
+    property var selectedPredictorItemsArray: []
     property var selectedPredictorItemsList: []
 
-    AnthropometryModule 
-    {
-        id:myAnthropometryModule
-    }
+
+    property AnthropometryModule _myAnthropometryModule
+//    AnthropometryModule
+//    {
+//        id:_myAnthropometryModule
+//    }
 
     Component.onCompleted:
     {
         rootPath = context.applicationDirPath
        
-        sampleDirPath =  "file:/"+myAnthropometryModule.getAbsoluteSamplePath()
-        regressionDirPath = "file:/"+myAnthropometryModule.getAbsoluteRegressionPath()
+        sampleDirPath =  "file:/"+_myAnthropometryModule.getAbsoluteSamplePath()
+        regressionDirPath = "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
 
-        myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
         //predictorList.alterRowColor = false
+
+        adjustWindowSizeToContent(500, 500)
+
     }
     ScrollView 
     {
@@ -111,7 +117,7 @@ Item
                                     iconSource: "qrc:///icon/document-open.png"
                                     onClicked:
                                     {
-                                        myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
                                         selectSampleDir.folder= sampleDirPath
                                         selectSampleDir.open()
                                     }
@@ -152,7 +158,7 @@ Item
                                     }
                                     Component.onCompleted:
                                     {
-                                        myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
                                         selectRegressDirFileDialog.folder= regressionDirPath
                                     }
                                 }                           
@@ -358,7 +364,7 @@ Item
                                         }
                                         else if(currentText ==="ANSUR")
                                         {
-                                            predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                            predictorList.setDataList(_myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
                                             predictorBox.visible= true;
                                         }
                                         else
@@ -1000,6 +1006,7 @@ Item
                         }
                     }
                 }
+
             }
         }
     }
@@ -1028,6 +1035,8 @@ Item
             selectExistingRegFileTextfield.text = selectRegressFileFiledialog.fileUrl
     } 
 
+
+
      property variant userInputArray: [[]]
 
     //Return an array to c++ with all the input setled in the GUI by the user
@@ -1054,10 +1063,10 @@ Item
 
         //Get list of selected predictors
         selectedPredictorItemsArray = predictorList.getSelectedItems()
-        selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)        
+        selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
 
         //Get list of all of the measures of interest //default
-        var selectedMoiItemsList = myAnthropometryModule.getDataBaseMemberList("ANSUR")
+        var selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("ANSUR")
 
         if(selectedPredictorItemsList.length !== 0 )
         {
@@ -1184,7 +1193,7 @@ Item
             userInputArray[nbLines++] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText+",,,,,,,,," 
 
         //Send the full array to C++
-        myAnthropometryModule.CreateTargets(userInputArray);
+        _myAnthropometryModule.CreateTargets(userInputArray);
     }
 
     function basename(str)
@@ -1203,8 +1212,8 @@ Item
             {
                 if(selectExistingRegFileTextfield.text !== "" )
                 {
-                    myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileFiledialog.fileUrl)
-                    selectedPredictorItemsList = myAnthropometryModule.getPredictorListFromCSV()
+                    _myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileFiledialog.fileUrl)
+                    selectedPredictorItemsList = _myAnthropometryModule.getPredictorListFromCSV()
                 }
                 else 
                 {
@@ -1217,7 +1226,7 @@ Item
             else
             {
                 //selectedPredictorItemsArray = predictorList.getSelectedItems()predictorList.itemSelected
-                selectedPredictorItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.itemSelected)
+                selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.itemSelected)
             }
             if(selectedPredictorItemsList.length  !==0 )
             {
@@ -1279,7 +1288,7 @@ Item
           && regressDirText.text !== ""
           && anthroDataCombo.currentIndex !==0
           && nbBinsCombo.currentIndex !== 0
-          && myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.getSelectedItems()).length !== 0
+          && _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.getSelectedItems()).length !== 0
           && checkIfPopulationDefined() !== false)
           {
                regGenButton.enabled=true
