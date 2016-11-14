@@ -105,13 +105,9 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
-			pInfo() << START << "Perform Delaunnay";
 			performDelaunnay();	
-			pInfo() << "End Delaunnay";
 			refreshDisplay();
-			pInfo() << "refreshDisplay";
 			DisplaySkeleton();
-			pInfo() << "End refreshSkeleton";
 
 /*			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
@@ -3178,6 +3174,28 @@ namespace piper {
 			else
 				return false;
 		}
+
+		bool ContourDeformation::ui_validateFile(const QUrl& modelFile, QString starttext){
+			std::string filename = modelFile.toLocalFile().toStdString();
+			ifstream infile(filename);
+			if (infile.good())
+			{
+				string sLine;
+				getline(infile, sLine);
+				infile.close();
+				if (sLine == starttext.toStdString()){
+					pInfo() << "Valid " << starttext.toStdString()	<< " file." << endl;
+					return true;
+				}
+				else{
+					pInfo() << "The file selected is not a BodyData file." << endl;
+					return false;
+				}
+			}
+			else
+				return false;
+		}
+
 
 		QVariantMap ContourDeformation::ui_populateGebodPercentileMap(const QUrl& modelFile){
 			QVariantMap map;

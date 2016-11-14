@@ -197,6 +197,7 @@ ModuleToolWindow
                                 typeDescription.message = "A sphere type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
+                                landmarkTypeHint.text = "Select atleast 5 nodes."
                                 break;
 
                             case 1:
@@ -204,6 +205,7 @@ ModuleToolWindow
                                 typeDescription.message = "A bary centre type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
+                                landmarkTypeHint.text = "Select atleast 1 node."
                                 break;
 
                             case 2:
@@ -211,6 +213,7 @@ ModuleToolWindow
                                 typeDescription.message = "A point type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
+                                landmarkTypeHint.text = "Select only 1 node."
                                 break;
 
                             case 3:
@@ -233,6 +236,7 @@ ModuleToolWindow
                 }
 
                 Button{
+                    visible: false
                     id:typeDescription
                     property string message: ""
                     iconSource:  "qrc:///icon/information-icon.png"
@@ -242,10 +246,15 @@ ModuleToolWindow
                     }
                 }
 
-
             }
-
-
+            RowLayout{
+                Label{
+                    id: landmarkTypeHint;
+                    text: "Load Target File"
+                    font.pixelSize: 10
+                    color: "red"
+                }
+            }
         }
 
             ColumnLayout{
@@ -688,7 +697,7 @@ ModuleToolWindow
                 {                    
 //                    myMetaEditor.addLandmark(landmarkBrowser.searchText, mainWindow.lmrkType);
 //                    listModel.append({role: landmarkBrowser.searchText});
-                        myMetaEditor.getSelectedNodeIDs(landmarkName.text, mainWindow.lmrkType, 0);
+                        myMetaEditor.getSelectedNodeIDsBusyIndicator(landmarkName.text, mainWindow.lmrkType, 0);
                         listModel.append({role: landmarkName.text});
                 }
             }

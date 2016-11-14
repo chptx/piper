@@ -15119,6 +15119,7 @@ namespace piper {
 
 		HBM_contours MainRepositioning::readContour(std::string filename, std::map<int, piper::hbm::Contour*>* cmap, std::vector<NodePtr>* vec_spline)
 		{
+
 			const int MAXLEN = 512;
 			char line[MAXLEN];
 			std::ifstream k_file(filename);
@@ -15268,7 +15269,6 @@ namespace piper {
 
 						break;
 					}
-
 
 					case READPOLY:
 					{
@@ -16032,14 +16032,12 @@ namespace piper {
 			p2y = meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordY();
 			p2z = meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordZ();
 			//			269.589, 27.377, 280.284
-			std::cout << "hey1" << endl;
 			t1x = 0.69152 * 100;
 			t1y = 0.07022 * 100;
 			t1z = 0.7189 * 100 ;
 
 			NodePtr tangent1(new Node);
 			tangent1->setCoord(t1x, t1y, t1z);
-			std::cout << "hey2" << endl;
 
 			NodePtr tangent2(new Node);
 			tangent2->setCoord(t2x, t2y, t2z);
@@ -16134,11 +16132,9 @@ namespace piper {
 					meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->final_contour_points.push_back(**it);
 				}
 				meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->modified_contour_points = rotated_contour;
-				std::cout << "hey6" << endl;
 
 			}
 
-			std::cout << "hey5" << endl;
 
 			
 
@@ -16150,7 +16146,6 @@ namespace piper {
 			*/
 			size = meta_ent.m_hbm_contours.Right_Foot.size();		/*!< Size of Left Foot Contours */
 			for (int j = 0; j<size; j++){
-				std::cout << "hey3" << endl;
 
 				vector<NodePtr> cur_contour, rotated_contour;
 				cur_contour = meta_ent.m_hbm_contours.Right_Foot.at(j)->contour_points;
@@ -16158,7 +16153,6 @@ namespace piper {
 					flexion_lknee_nodes.push_back(**it);
 					meta_ent.m_hbm_contours.Right_Foot.at(j)->initial_contour_points.push_back(**it);
 				}
-				std::cout << "hey4" << endl;
 				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.Right_Foot.at(j));
 				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
@@ -16733,11 +16727,9 @@ namespace piper {
 					ankle_to_calf.at(j)->final_contour_points.push_back(**it);
 				}
 				ankle_to_calf.at(j)->modified_contour_points = rotated_contour;
-				std::cout << "hey6" << endl;
 
 			}
 
-			std::cout << "hey5" << endl;
 
 
 
@@ -16749,7 +16741,6 @@ namespace piper {
 			*/
 			size_t size = ankle.size();		/*!< Size of Left Foot Contours */
 			for (size_t j = 0; j<size; j++){
-				std::cout << "hey3" << endl;
 
 				vector<NodePtr> cur_contour, rotated_contour;
 				cur_contour = ankle.at(j)->contour_points;
@@ -16757,7 +16748,6 @@ namespace piper {
 					flexion_lknee_nodes.push_back(**it);
 					ankle.at(j)->initial_contour_points.push_back(**it);
 				}
-				std::cout << "hey4" << endl;
 				abcd_contplane = repo.getAbcdOfContourPlane(*ankle_to_calf.at(j));
 				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
@@ -16814,7 +16804,6 @@ namespace piper {
 
 			size = foot.size();		/*!< Size of Left Foot Contours */
 			for (size_t j = 0; j<size; j++){
-				std::cout << "hey3" << endl;
 
 				vector<NodePtr> cur_contour, rotated_contour;
 				cur_contour = foot.at(j)->contour_points;
@@ -17047,11 +17036,9 @@ namespace piper {
 					ankle_to_calf.at(j)->final_contour_points.push_back(**it);
 				}
 				ankle_to_calf.at(j)->modified_contour_points = rotated_contour;
-				std::cout << "hey6" << endl;
 
 			}
 
-			std::cout << "hey5" << endl;
 
 
 

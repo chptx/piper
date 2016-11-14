@@ -197,8 +197,14 @@ ModuleToolWindow {
                             title: qsTr("Open Contour File...")
                             nameFilters: ["Contour files (*.txt *.xml)"]
                             onAccepted: {
-                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
-                                root.contoursLoaded = true
+                                if(myContourDeformation.ui_validateFile(openContourDialog.fileUrl,"*POINT")){
+                                    myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                    root.contoursLoaded = true
+                                }else{
+                                    messageDialog.text = "Invalid hip Contours File";
+                                    messageDialog.visible = true;
+                                }
+
                             }
                         }
                         Action {
