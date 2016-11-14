@@ -5,8 +5,8 @@ import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
-import piper.BodyDimTargetGen 1.0
-import "qrc:///module//bodyDimTargetGen" 1.0
+//import piper.BodyDimTargetGen 1.0
+//import "qrc:///module//bodyDimTargetGen" 1.0
 
 ModuleToolWindow 
 {
@@ -48,14 +48,11 @@ ModuleToolWindow
         text: ""
     }
 
-    BodyDimTargetGen {
+/*    BodyDimTargetGen {
         id: myBodyDimTargetGen
 
-//        onValuesChanged:{
-//            root.ratios = myContourDeformation.ui_setGebodVals();
-//        }
     }
-
+*/
     RowLayout{
             Layout.alignment: Qt.AlignTop
             width: 100
@@ -173,6 +170,7 @@ ModuleToolWindow
 
                         Button{
                             text:"GEBOD target generation"
+                            visible: false;
                             onClicked:{
                                  myBodyDimTargetGenDialog.open()
                                  geBodVals.enabled = true
@@ -281,6 +279,7 @@ ModuleToolWindow
                             }
                         }
                         RadioButton {id: geBodVals; text: "GEBOD target values"; exclusiveGroup: persVals;property int a: 4;
+                            visible:false;
                             property variant vals
                             enabled: false
                             onClicked:{
