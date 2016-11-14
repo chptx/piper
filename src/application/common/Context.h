@@ -193,6 +193,8 @@ public slots:
     /// Start the Qt assitant process or promote the window if already started
     void showUserGuide();
 
+	void reloadDisplay();
+
 signals:
     void busyChanged(bool isBusy);
     void projectFileChanged();

@@ -447,6 +447,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         emit memoryUsageChanged();
     }
 
+	void Context::reloadDisplay()
+	{
+		reloadVisualization();
+	}
+
 #pragma region VtkDisplayManagement
 
 	void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload)
