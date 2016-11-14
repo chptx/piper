@@ -105,7 +105,7 @@ ModuleToolWindow
                     onClicked:
                     {
                         if (checked){
-                            //contextMetaManager.targetApply((this.tableView.row).target, (this.tableView.row).type);
+                             //contextMetaManager.targetApply((this.tableView.row).target, (this.tableView.row).type);
                         }
                     }
                 }

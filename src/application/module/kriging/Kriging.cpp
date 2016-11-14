@@ -18,6 +18,8 @@
 #include "common/logging.h"
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
+#include "common/KrigingTargetGenerator.h"
+//#include "common/ChildScaling.h"
 
 #include "kriging/KrigingPiperInterface.h"
 #include "kriging/CtrlPtLoader.h"
@@ -217,6 +219,8 @@ namespace piper {
             , model_targetPoints(new ModelTableTarget())
             , m_currentTargetPoints("")
         {
+            
+            connect(&Context::instance(), &Context::modelUpdated, this, &Kriging::updateDisplay);
             connect(&Context::instance(), &Context::targetChanged, this, &Kriging::updateTargets);
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
@@ -522,18 +526,30 @@ namespace piper {
             Context::instance().addNewHistory(QString::fromStdString(historyName));
             Context::instance().display().RemoveNonpersistentActors();
             // copy new nodes coordinates in the current model in history
-            if (m_nodes.size() > 0) {
-                for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
-                    femodel.getNode((*it)->getId()).set((*it)->get());
-            }
+            femodel.getNodes() = m_nodes;
             femodel.updateVTKRepresentation();
+            // ugly workaround assuming that kirging is used only in scaling workflow!!!!! done for Beta version
+            TargetList const& target = Context::instance().project().target();
+            Metadata& metadata = Context::instance().project().model().metadata();
+            //look for age target
+            if (target.age.size() == 1) {
+                if (metadata.anthropometry().age.isDefined())
+                    metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
+                    metadata.anthropometry().age.setValue(target.age.begin()->value());
+            }
+            //lokk for height target
+            if (target.height.size() == 1) {
+                if (metadata.anthropometry().height.isDefined())
+                    metadata.anthropometry().height.convertToUnit(metadata.lengthUnit());
+                metadata.anthropometry().height.setValue(target.height.begin()->value());
+            }
             std::string curmodel = Context::instance().currentModel().toStdString();
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
             //emit Context::instance().modelUpdated();
         }
 
         void Kriging::setResultinHistory(QString const& historyName) {
-            setOperationSignals(false);
+            setOperationSignals(true);
             void(*setResultinHistoryWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& > ;
 
@@ -667,7 +683,9 @@ namespace piper {
 
         void Kriging::updateDisplay() {
             Context::instance().display().RemoveNonpersistentActors();
-            Context::instance().display().Refresh();
+            m_ControlPointsMesh.clear();
+            m_TargetPointsMesh.clear();
+            m_TargetAssoMesh.clear();
             updateDisplayControlPointsSource();
             updateDisplayTargetPoints();
             updateDisplayCurrentControlPointsSource();
@@ -1020,51 +1038,16 @@ namespace piper {
             piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
             piper::hbm::TargetList& targets = Context::instance().project().target();
 
-            double age, ageTarget;
             std::string ageUnit;
 
-            pInfo() << START << "Apply Octave script to generate target cotrol points from current set of source control points.";
-            //check if model hbm is defined
-            if (!hbm.metadata().anthropometry().age.isDefined()) {
-                pCritical() << "Age metadata is not defined: script is not applied!";
-                return;
-            }
-            age = hbm.metadata().anthropometry().age.value();
-            //check if target age is defined
-            if (targets.age.size() == 0) {
-                pCritical() << "Age target is not defined: script is not applied!";
-                return;
-            }
-            ageTarget = targets.age.begin()->value();
+            pInfo() << START << "Apply Octave script to generate target control points from current set of source control points.";
+
             // export control point in basic csv format
+
             QString filepath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsSource.txt");
-            if (m_currentControlPointSource == "") {
-                pCritical() << "No control points are selected: script is not applied!";
-                return;
-            }
-            QFileInfo infofile(filepath);
-            QUrl urlfile = QUrl::fromLocalFile(filepath);
-            QFile file(urlfile.path());
-            if (infofile.exists())
-                file.remove();
-            //Stream declaration to write in a csv file
-            ofstream myfile;
-            //create the csv input file in the piper temp folder
-            myfile.open(filepath.toStdString());
+            exportControlPointsSource(m_currentControlPointSource, filepath);
 
-            VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getGroupNodeId();
-            for (auto const& id : vid) {
-                Coord const& coord = hbm.fem().getNode(id).get();
-                std::string key;
-                IdKey idfe;
-                hbm.fem().getInfoId<Node>(id, key, idfe);
-                myfile << idfe.id << " " << key << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
-            }
-            myfile.close();
 
-            OctaveProcess & op = Context::instance().octaveProcess();
-            op.setMatlabCompatibleMode(false);
-            op.setScriptPath(QString::fromStdString(scriptpath));
 
             QString outputFilePath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsTarget.txt");
             QFileInfo infofiletarget(outputFilePath);
@@ -1072,20 +1055,12 @@ namespace piper {
             QFile filetarget(urlfiletarget.path());
             if (infofiletarget.exists())
                 filetarget.remove();
-            QString str_age, str_ageTarget;
-            QStringList args;
-            args << QString::fromStdString(m_currentControlPointSource) <<
-                str_age.setNum(age) << str_ageTarget.setNum(ageTarget) << units::AgeUnit::unitToStr(hbm.metadata().ageUnit()).c_str() <<
-                filepath << outputFilePath;
-            op.setScriptArguments(args);
 
-            try {
-                op.executeScript();
-            }
-            catch (std::exception const& e) {
-                pCritical() << e.what();
-                return;
-            }
+            KrigingTargetGenerator myGenerator;
+
+            myGenerator.compute(QString::fromStdString(scriptpath),
+                QString::fromStdString(m_currentControlPointSource),
+                filepath, outputFilePath);
 
             // read target in outputfile and make association
             if (!infofiletarget.exists()) {
@@ -1099,5 +1074,109 @@ namespace piper {
 
             pInfo() << DONE;
         }
+
+        //void Kriging::generateChidScalingTargetPoints() {
+        //    doGenerateChidScalingTargetPoints();
+        //    //setOperationSignals(true);
+        //    //void(*generateChidScalingTargetPointsWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
+        //    //    = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)() >;
+
+        //    //Context::instance().performAsynchronousOperation(std::bind(generateChidScalingTargetPointsWrapper, this,
+        //    //    &piper::kriging::Kriging::doGenerateChidScalingTargetPoints),
+        //    //    false, false, false, false, false);
+
+        //}
+
+        //void Kriging::doGenerateChidScalingTargetPoints() {
+        //    pInfo() << START << "Apply Octave script to generate target control points from current set of source control points to scale the child model.";
+
+        //    piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
+
+        //    // export target in temp directory
+        //    QString targetfilepath = QString::fromStdString(piper::tempDirectoryPath() + "/pipertarget.ptt");
+        //    QFileInfo infofile(targetfilepath);
+        //    QFile file(targetfilepath);
+        //    if (infofile.exists())
+        //        file.remove();
+        //    Context::instance().project().target().write(targetfilepath.toStdString());
+
+        //    //export current control point source (should be one defined on child for scaling and imported as txt file!!!!)
+        //    QString controlpointfilepath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsSource.txt");
+        //    exportControlPointsSource(m_currentControlPointSource, controlpointfilepath);
+
+        //    //get age target (avoid export pmd file and read it in octave
+        //    //check if model hbm is defined
+        //    if (!hbm.metadata().anthropometry().age.isDefined()) {
+        //        pCritical() << "Age metadata is not defined: script is not applied!";
+        //        return;
+        //    }
+        //    double age = hbm.metadata().anthropometry().age.value();
+
+        //    //path of the output file
+        //    QString outputFilePath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsTarget.txt");
+        //    QFileInfo infofiletarget(outputFilePath);
+        //    QFile filetarget(outputFilePath);
+        //    if (infofiletarget.exists())
+        //        filetarget.remove();
+
+
+        //    // lanuch octave scripth
+        //    ChildScaling myChildScaling;
+
+        //    // load result
+        //    myChildScaling.compute(age, targetfilepath, controlpointfilepath, outputFilePath);
+
+        //    // read target in outputfile and make association
+        //    if (!infofiletarget.exists()) {
+        //        pCritical() << "Target control point file is not created: can not be loaded!";
+        //        return;
+        //    }
+        //    std::string source = m_currentControlPointSource;
+        //    std::string target = m_currentControlPointSource + "_target";
+        //    doLoadTargetPoint(outputFilePath.toStdString(), target);
+        //    setAssoSourceTarget(QString::fromStdString(target), QString::fromStdString(source));
+
+        //    pInfo() << DONE;
+        //}
+
+
+        void Kriging::exportControlPointsSource(std::string const& controlPointSource, QString const& filepath) {
+            if (m_currentControlPointSource == "") {
+                pCritical() << "No control points are selected: script is not applied!";
+                return;
+            }
+            piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
+            
+            QFileInfo infofile(filepath);
+            QUrl urlfile = QUrl::fromLocalFile(filepath);
+            QFile file(urlfile.path());
+            if (infofile.exists())
+                file.remove();
+            //Stream declaration to write in a csv file
+            ofstream myfile;
+            //create the csv input file in the piper temp folder
+            myfile.open(filepath.toStdString());
+
+            VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getGroupNodeId();
+            if (vid.size() > 0) {
+                for (auto const& id : vid) {
+                    Coord const& coord = hbm.fem().getNode(id).get();
+                    std::string key;
+                    IdKey idfe;
+                    hbm.fem().getInfoId<Node>(id, key, idfe);
+                    myfile << idfe.id << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                }
+            }
+            else { //the set of control points has been imported in kriging module
+                VCoord const& vcoord = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getControlPt3dCont();
+                int count = 1;
+                for (auto const& coord : vcoord) {
+                    myfile << count << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                    count++;
+                }
+            }
+            myfile.close();
+        }
+
     }
 }

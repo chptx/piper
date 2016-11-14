@@ -30,6 +30,8 @@ namespace piper {
         void serialize(tinyxml2::XMLElement* parentElement) const;
         void parseXml(tinyxml2::XMLElement* parentElement);
 
+        bool isDefined() const;
+
         std::vector<std::string> getListBodySection() const;
 
 

@@ -5,7 +5,6 @@ import QtQuick.Controls 1.4
 import QtQuick.Dialogs 1.1
 import QtQml.Models 2.2
 
-import AnatomicTreeModel 1.0
 import Piper 1.0
 
 ModuleToolWindow 
@@ -21,17 +20,15 @@ ModuleToolWindow
             anchors.fill: parent
             id: entityBrowser
             visualizeSelected : true
-            anatomyDB:false
         } 
         RowLayout {
             CheckBox 
             {
-                id: checkVisEnt
                 text: qsTr("Visualize entities -    ")
                 checked: contextVtkDisplay.IsDisplayModeActive(2)
                 onClicked: 
                 {
-                    if (checked)
+                    if (checked == true)
                     {
                         contextMetaManager.setEntitiesOpacity(entityOpacity.value);
                         entityOpacity.enabled = true
@@ -61,12 +58,11 @@ ModuleToolWindow
         RowLayout {
             CheckBox 
             {
-                id: checkVisFullModel
                 text: qsTr("Visualize full Model - ")
                 checked: contextVtkDisplay.IsDisplayModeActive(1)
                 onClicked: 
                 {
-                    if (checked)
+                    if (checked == true)
                     {
                         contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
                         fullModelOpacity.enabled = true
@@ -92,17 +88,15 @@ ModuleToolWindow
                     contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
                 }
             }
-        }
-        Connections
+        }       
+    }
+
+    function initialize() {
+        if (!isInited)
         {
-            target: contextVtkDisplay
-            onDisplayModeChanged:
-            {
-                fullModelOpacity.enabled = contextVtkDisplay.IsDisplayModeActive(1);
-                checkVisFullModel.checked = contextVtkDisplay.IsDisplayModeActive(1);
-                entityOpacity.enabled = contextVtkDisplay.IsDisplayModeActive(2);
-                checkVisEnt.checked = contextVtkDisplay.IsDisplayModeActive(2);
-            }
+            entityBrowser.treeModel.updateEntityList();
+            entityBrowser.treeView.selection.selectAll();
+            isInited = true
         }
     }
 
@@ -114,4 +108,5 @@ ModuleToolWindow
             isInited = true
         }
     }
+
 }

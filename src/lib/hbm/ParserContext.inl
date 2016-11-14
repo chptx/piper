@@ -64,6 +64,10 @@ namespace piper {
 				size_t nb = methodcontext.getInput(localvar, 0)->size();
 				if (curobjidpiper.size() == nb)
 					spy = true;
+                else if (curobjidpiper.size() > nb) {
+                    spy = true;
+                    nb = curobjidpiper.size();
+                }
 				int nid = 0;
 				for (size_t n = 0; n < nb; n++) {
 					std::vector<var*> locs;
@@ -88,7 +92,11 @@ namespace piper {
 				size_t nb = methodcontext.getInput(localvar, 0)->size();
 				if (curobjidpiper.size() == nb)
 					spy = true;
-				int nid = 0;
+                else if (curobjidpiper.size() > nb) {
+                    spy = true;
+                    nb = curobjidpiper.size();
+                }
+                int nid = 0;
 				for (size_t n = 0; n < nb; n++) {
 					std::vector<var*> locs;
 					for (size_t nn = 0; nn < methodcontext.getNumberInputs(); nn++) {

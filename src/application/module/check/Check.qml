@@ -28,11 +28,24 @@ ModuleLayout
         id: diagnosticContent
         TextArea 
         {
-            id: display
+            id: checkLog
             anchors.fill: parent
             textFormat: TextEdit.RichText
             readOnly: true
-            text: myCheck.info
+            text: ""
+            Connections {
+                target: myCheck
+                onInfoAppend : {
+                    checkLog.append(message);
+                    // i don't know how to set it to the end of the log without getting qml warnings about cursor position out of range after highlighting is done
+                    // now the scrollview is scrolled down while the text is not after initialization, but at least there are no warnings...feel free to fix it / TJ
+                    checkLog.cursorPosition = 0;
+                }
+                onInfoChanged: {
+                    checkLog.text = message;
+                    checkLog.cursorPosition = 0;
+                }
+            }
         }
     }
     Component 
@@ -94,37 +107,9 @@ ModuleLayout
     {
         id: viewerToolbox
         
-        ColumnLayout 
-        {   
-            DisplayGroupBox
-            {
-                Layout.fillWidth: true
-            } 
-            ModuleToolWindowButton
-            {
-                id: pickButton
-                text:"\&Picking"
-                toolWindow: pickingWindow
-                shortcutChar: "P"
-            }
-            ModuleToolWindowButton
-            {
-                id: blankButton
-                text:"\&Blank elements"
-                toolWindow: blankingWindow
-                shortcutChar: "B"
-            }
-            ModuleToolWindowButton 
-            {
-                text:"Compute \&Quality"
-                toolWindow: qualityColorationWindow
-                shortcutChar: "Q"
-            }
-            DispSettingsGroupBox
-            {
-                anchors.bottom: parent.bottom
-                Layout.fillWidth : true
-            }
+        VtkViewerCommonTools
+        {
+
         }
     }
      
@@ -166,6 +151,7 @@ ModuleLayout
                         {
                             root.content = diagnosticContent
                             subModuleControl.sourceComponent = diagnosticToolbox
+                            subModuleControl.anchors.bottom = undefined // reset the positioning used for viewerTools
                         }
                     }
                 }
@@ -182,6 +168,7 @@ ModuleLayout
                         {
                             root.content = viewerContent
                             subModuleControl.sourceComponent = viewerToolbox
+                            subModuleControl.anchors.bottom = exportGroupBox.top
                         }
                     }
                 }
@@ -200,6 +187,7 @@ ModuleLayout
             
         GroupBox 
         {
+            id: exportGroupBox
             anchors.bottom: parent.bottom
             anchors.margins: itemMargin
             Layout.fillWidth: true
@@ -242,19 +230,6 @@ ModuleLayout
         onAccepted: {
             myCheck.exportEntityNodes(exportNodes.folder);
         }
-    }
-    
-    QualityColorationWindow 
-    {
-        id: qualityColorationWindow
-    }
-    PickersOptionWindow
-    {
-        id: pickingWindow
-    }
-    BlankingOptionWindow
-    {
-        id: blankingWindow
     }
 }
 

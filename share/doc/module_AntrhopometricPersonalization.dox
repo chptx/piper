@@ -4,11 +4,11 @@
 
 The Anthropometric Personalization module allows to generate personalized anthropometric targets based on data from an anthropometric dataset.  
 
-A regression between selected predictors, such as weight, and measurements of interest, such as thigh circumference, is first evaluated for a chosen population.  A set of targets is then sampled from this regressionmeasurements that can be used in other modules to personalize a model.
+A regression between selected predictors, such as weight, is first evaluated for a chosen population.  A set of targets is then sampled from this regression measurements that can be used in other modules to personalize a model.
 
 Targets can be sampled from the regression by including the regression error or not (sampledOutput or meanOnly).  Similarly, the values of the predictors can either be forced to a given value or sampled from a statistical distribution (Fixed Predictor/Sampled Predictor).  That statistical distribution is estimated from a population that can be the same as the one used to generate the regression or from a different one. 
 
-Populations are constructed by upsampling through the definition of some bins or subsets of population they consist of.  Each bin is defined by a set of criteria.  For example, a population could contain a single bin consisting of female subjects between the ages of 20 and 35, or it could consist of two bins of female subjects respectively between the ages of 18 and 35, and the ages of 36 and 65.
+Populations are constructed by upsampling through the definition of some bins or subsets of population they consist of.  Each bin is defined by a set of criteria.  For example, a population could contain a single bin consisting of female subjects between the ages of 20 and 35, or it could consist of two bins of female subjects respectively between the ages of 18 and 35, and the ages of 36 and 65. Please note that you have to define the same amount of criterias in each bins.
 
 - <b>Parameters :</b>\n
     Optional: none\n
@@ -33,12 +33,10 @@ Populations are constructed by upsampling through the definition of some bins or
         Set the age range of this bin of population. \n
 \n
 - <b>Regression Infomation :</b> \n
-    Here, the user can select an anthropometric dataset, and choose which anthropometric measurements (predictor and measurements of interest) the target generation will be based upon.\n
+    Here, the user can select an anthropometric dataset, and choose which anthropometric measurements (predictors) the target generation will be based upon.\n
 \n
     - <b>Anthropometric dataset :</b> \n Select the dataset you want to work with. Only the ANSUR Database is availlable for now.
     - <b>Predictor :</b> \n Select the predictors you want the personalization to be based upon
-    - <b>Measure of interest :</b> \n Select the measure of interest you want the personalization to be based upon
-    - <b>Warning ! :</b> \n Only some predictors and measurements of interest are understandable by the  PIPER application
     - <b>Regression mat file :</b> \n Define the *.mat file where the regression data is stored\n
 \n
 - <b>Sample Information</b>\n

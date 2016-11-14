@@ -13,122 +13,116 @@ ModuleToolWindow
     title: "Entity Editor"
     id: entityEditor
 
-    minimumHeight : 200
-    minimumWidth : 350
+    minimumHeight : 350
+    minimumWidth : 250
 
     property int nb: 0;
     property string selectedNode
     property variant selectedList
     property  variant map
     property variant selectedObject
-    property string newName : entityBrowser.searchTree.searchText
+    property string newName //: entityBrowser.searchTree.searchText
 
-    onNewNameChanged: {
-        console.log(newName)
+    property string create: ""
+
+    onCreateChanged: {
+            entityName.text = create
     }
 
+    
     ListModel{
         id:anatomyEntityList
     }
 
-    SplitView {
-        id : splitView
-        anchors.fill: parent
-        orientation: Qt.Horizontal
+//    SplitView {
+//        id : splitView
+//        anchors.fill: parent
+//        orientation: Qt.Horizontal
+
+        GroupBox{
+            title: "Create A New Entity"
 
             ColumnLayout{
                 width: parent.width
                 Layout.fillHeight: true
-                GroupBox{
-                    title:"Create a new entity"
-                    width: parent.width
-                    ColumnLayout{
-                    width: parent.width
 
 
-                    EntityTreeBrowser
-                    {
-                        id: entityBrowser
-                        visualizeSelected : true
-                        width: 300
-                        treeView.visible : true
-                        treeView.enabled : true
-                        selectMode : SelectionMode.NoSelection
-                        selectionButtons.visible : false
-                        anatomyDB : true
-                    }
-
-//                     RowLayout{
-//                            visible: false
-//                            ExclusiveGroup { id: radio }
-//                           RadioButton {
-//                               text: "Assign a custom name : "
-//                               checked: true
-//                               exclusiveGroup: radio
-//                               onCheckedChanged:
-//                               {
-//                                    customName.visible = true
-//                                    addNewEntityFromAnatomyDB.visible = false
-
-//                               }
-//                           }
-//                           RadioButton {
-//                               text: "Assign a name from Anatomy DB"
-//                               exclusiveGroup: radio
-//                               onClicked: {
-//                                       customName.visible =  false
-//                                       addNewEntityFromAnatomyDB.visible = true
-//                                       if(anatomyEntityList.count==0){
-//                                           var vals = contextMetaManager.getAnatomyDBEntityList()
-//                                           for(var i=0; i<vals.length; i++)
-//                                                anatomyEntityList.append({role: vals[i]});
-//                                       }
-//                              }
-//                           }
-//                    }
-//                    RowLayout{
-//                        id: customName
-//                        visible: false
-//                        Label
-//                        {
-//                            text: "Name : "
-//                        }
-//                        TextField
-//                        {
-//                            id:addElementSetName;
-//                            placeholderText: qsTr("Name")
-//                            onTextChanged: {
-//                                //entityEditor.newName = text
-//                            }
-//                        }
-
-//                    }
-
-//                    RowLayout{
-//                        visible: false
-//                        id : addNewEntityFromAnatomyDB
-
-//                        Label{
-//                            text: " Select an entity : "
-//                        }
-//                        ComboBox{
-//                            visible: true
-//                            id:anatomyEntitiyNames
-//                            model: anatomyEntityList
-//                            property string landmark
-//                            currentIndex: -1
-//                            onCurrentTextChanged: {
-//                                //entityEditor.newName = currentText
-//                            }
-//                        }
-//                    }
+                TextField
+                {
+                    id:entityName;
+                    placeholderText: qsTr("Entity Name")
+                    Layout.row: 0
+                    Layout.column : 0
                 }
-           }
+
+
+//                RowLayout{
+//                    Label
+//                    {
+//                        text: "Select Database : "
+//                    }
+//                    ComboBox {
+//                        width: parent.width
+//                        model: [ "None", "Anatomy DB",  "Ansur"]
+//                        onCurrentTextChanged:  {
+//                            switch(currentText){
+//                                case "Anatomy DB":
+//                                    dbDescription.message = "Use Anatomy DB for seraching a name for a new landmark";
+//                                    entityBrowser.database = "AnatomyDB"
+//                                    entityBrowser.treeViewTitle = "Anatomy DB Entities"
+//                                    entityBrowser.treeView.visible = false
+//                                    break;
+
+//                                case "Ansur":
+//                                    dbDescription.message = "Use Ansur DB for seraching a name for a new landmark";
+//                                    entityBrowser.database = "Ansur"
+//                                    entityBrowser.treeViewTitle = "Ansur DB Entities"
+//                                    entityBrowser.treeView.visible = false
+//                                    break;
+
+//                               case "None":
+//                                    dbDescription.message = "Disable searching";
+//                                    entityBrowser.database = "none"
+//                                    entityBrowser.treeView.visible = false
+//                                    break;
+
+//                            }
+//                        }
+//                    }
+
+//                    Button{
+//                        id:dbDescription
+//                        property string message: ""
+//                        iconSource:  "qrc:///icon/information-icon.png"
+//                        onClicked: {
+//                             messageDialog.text =  dbDescription.message
+//                             messageDialog.visible = true
+//                        }
+//                    }
+
+
+//                }
+
+
+
+//                             EntityTreeBrowser{
+//                                 id: entityBrowser
+//                                 visualizeSelected:false
+//                                 display:false
+//                             }
+
+
+
+
+
 
 
            GroupBox{
+               title: "Pickers"
+//               z:-1
                ColumnLayout{                   
                    RowLayout{
+                      visible: false
                       ExclusiveGroup { id: radio2 }
                               RadioButton {
                                   text: "Select elements interactively"
@@ -141,6 +135,7 @@ ModuleToolWindow
                                   }
                               }
                               RadioButton {
+                                  visible: false
                                   id:addGroupOfEntities
                                   text: "Form a Group of entities"
                                   exclusiveGroup: radio2
@@ -214,15 +209,7 @@ ModuleToolWindow
                            Label
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               text: "Single pick"
-                               Layout.row: 0
-                               Layout.column: 0
-
-                           }
-                           Label
-                           {
-                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               text: "Rubber band"
+                               text: "Entity"
                                Layout.row: 0
                                Layout.column: 1
 
@@ -230,15 +217,56 @@ ModuleToolWindow
                            Label
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               text: "Box"
+                               text: "Element"
                                Layout.row: 0
                                Layout.column: 2
+
+                           }
+                           Label
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               text: "Single Pick"
+                               Layout.row: 1
+                               Layout.column: 0
+                           }
+                           Label
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               text: "Rubber Band"
+                               Layout.row: 2
+                               Layout.column: 0
+                           }
+                           Label
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               text: "Box"
+                               Layout.row: 3
+                               Layout.column: 0
                            }
                            Button
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                                Layout.row: 1
-                               Layout.column : 0
+                               Layout.column : 1
+                               tooltip: "Entity Picker"
+                               checkable: true
+                               iconSource: "qrc:///icon/picker-entity.png"
+                               onClicked:
+                               {
+                                   if (checked)
+                                   {
+                                       pickerButtons.uncheckPickerButtons();
+                                       checked = true;
+                                       hintLabel.text = contextVtkDisplay.SetPickingType(3);
+                                   }
+                                   else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                               }
+                           }
+                           Button
+                           {
+                               Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                               Layout.row: 1
+                               Layout.column : 2
                                tooltip: "Element Picker"
                                checkable: true
                                iconSource: "qrc:///icon/picker-element.png"
@@ -256,8 +284,8 @@ ModuleToolWindow
                            Button
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               Layout.row: 1
-                               Layout.column : 1
+                               Layout.row: 2
+                               Layout.column : 2
                                tooltip: "Rubberband Element Picker"
                                checkable: true
                                iconSource: "qrc:///icon/rubberband-element.png"
@@ -275,11 +303,11 @@ ModuleToolWindow
                            Button
                            {
                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                               Layout.row: 1
+                               Layout.row: 3
                                Layout.column : 2
                                tooltip: "Box Element Picker"
                                checkable: true
-                               iconSource: "qrc:///icon/rubberband-element.png"
+                               iconSource: "qrc:///icon/box-element.png"
                                onClicked:
                                {
                                    if (checked)
@@ -290,7 +318,7 @@ ModuleToolWindow
                                    }
                                    else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                                }
-                           }
+                           }						   
                            // uncheck all the buttons in the pickerButtons panel
                            function uncheckPickerButtons()
                            {
@@ -330,28 +358,22 @@ ModuleToolWindow
                                }
                            }
                        }
-                       RowLayout{
-                           Button
-                           {
-                               id: addElementSet
-                               text: "Create entity using selected elements"
-                               tooltip: "Create Entity"
-                               onClicked:
-                               {
-                                   myMetaEditor.addEntity(entityEditor.newName);
-                                   newEntityList.append({role: entityEditor.newName});
-                               }
-                           }
+//                       RowLayout{
+//                           Button
+//                           {
+//                               id: addElementSet
+//                               text: "Create entity using selected elements"
+//                               tooltip: "Create Entity"
+//                               onClicked:{
+//                                   if(entityBrowser.searchTree.searchText != ""){
+//                                          myMetaEditor.addEntity(entityBrowser.searchTree.searchText);
+//                                          newEntityList.append({role: entityBrowser.searchTree.searchText});
+//                                   }
+//                               }
+//                           }
 
-                           Button
-                           {
-                               id: removeElementSet
-                               text: "Remove"
-                               tooltip: "Remove entity"
-                               onClicked:
-                               {}
-                           }
-                       }
+
+//                       }
                     }
                    ColumnLayout{
                        id: entitiesByGroup
@@ -472,6 +494,37 @@ ModuleToolWindow
                    }
            }           
         }
+
+       RowLayout{
+           Button
+           {
+               id: addElementSet
+               text: "Add"
+               tooltip: "Create Entity"
+               onClicked:{
+                   if(entityName.text != ""){
+                       myMetaEditor.getSelectedElementIDsBusyIndicator(entityName.text, 0);
+                       newEntityList.append({role: entityName.text});
+
+                   }
+               }
+           }
+           Button{
+               id: removeElementSet
+               text: "Remove"
+               tooltip: "Remove Entity"
+               onClicked:{
+
+                   for(var i=0; i<newEntityList.count; i++){
+                       if(newEntityList.get(i).role == editorListView.currentRow.role){
+                            newEntityList.remove(i)
+                             //myMetaEditor.removeEntity(editorListView.currentRow.role);
+                       }
+                   }
+               }
+           }
+       }
+
         RowLayout
         {
             ListModel
@@ -514,173 +567,6 @@ ModuleToolWindow
         }
 
     }
-
-
-    ColumnLayout{
-        id: entitySelectionArea
-        visible: false
-        GroupBox{
-
-            title: " Select entities : \n Single click for multiple selection \n Double click for single selection)"
-
-            Rectangle {
-               width: 300
-               height: entityEditor.height
-               color: "white"
-
-
-
-               ListModel {
-                  id: objModel
-               }
-
-               Component {
-                  id: objRecursiveDelegate
-                  Column {
-                     id: objRecursiveColumn
-                     clip: true
-                     MouseArea {
-                        id: treeRow
-                        width: objRow.implicitWidth
-                        height: objRow.implicitHeight
-
-                        function selectNode(id,current){
-                            if (current.id==id){
-                                current.selected = !current.selected
-                                return current
-                            }
-                            else if (current.childCount == 0)
-                                    return null
-                            else  {
-                                var i=1
-                                var child
-                                var node
-                                for (i; i <= current.childCount; i++) {
-                                     child = current.subNode.get(i-1)
-                                     node = selectNode(id,child)
-                                     if (node == null){
-                                         continue
-                                     }
-                                     if (node.id == id ){
-                                         return node
-                                     }
-                                }
-                            }
-                            return null
-                        }
-
-                        function deselectAllNodes(current){
-                            current.selected = false
-
-                                var i=1
-                                var child
-                                var node
-                                for (i; i <= current.childCount; i++) {
-                                     child = current.subNode.get(i-1)
-                                     node = deselectAllNodes(child)
-                                }
-
-                            return null
-                        }
-
-                        function updateDisplayListText(){
-                            displaySelectedList.text = ""
-                            if(entityEditor.selectedList.length>0){
-                                 displaySelectedList.color = "black"
-                                 displaySelectedList.text += entityEditor.selectedList[0]
-                                 for(var i=1 ; i<entityEditor.selectedList.length ; i++){
-                                     displaySelectedList.text += " , "+entityEditor.selectedList[i]
-                                     if(i%2!=0)
-                                          displaySelectedList.text += "\n"
-                                 }
-                            }
-                        }
-
-                        onClicked: {
-                           for(var i = 1; i < parent.children.length - 1; ++i) {
-                              parent.children[i].visible = !parent.children[i].visible
-                           }
-                           entityEditor.selectedObject = model
-                           var name = model.role
-                           var id = model.id
-                           console.log(model.role+" selected with id = "+model.id+" & parent_id = "+model.parent_id)
-                           if( !( name == "Entities" || name == "Predefined" || name == "Group of entities") ){
-                               entityEditor.selectedNode = name
-                               var current = objModel.get(0)
-                               var root = objModel.get(0)
-                               //deselectAllNodes(root)
-                               var index = entityEditor.selectedList.indexOf(name)
-                               if (index > -1)
-                                   entityEditor.selectedList.splice(index, 1)
-                               else
-                                   entityEditor.selectedList.push(name)
-                               updateDisplayListText()
-                               console.log(selectNode(id,current).role)
-                               console.log(entityEditor.selectedList)
-                           }
-                        }
-
-                        onDoubleClicked:{
-                            entityEditor.selectedList= []
-                            entityEditor.selectedNode = model.role
-                            entityEditor.selectedList.push(model.role)
-                            entityEditor.selectedObject = model
-                            deselectAllNodes(objModel.get(0))
-                            selectNode(model.id,objModel.get(0))
-                            updateDisplayListText()
-                            console.log(entityEditor.selectedNode)
-                        }
-                        Component.onCompleted: {
-                            for(var i = 1; i < parent.children.length - 1; ++i) {
-                               parent.children[i].visible = !parent.children[i].visible
-                            }
-                        }
-                        Rectangle{
-                            id:row
-                            color: model.selected == true ? "#b3ccff"  : "transparent"
-                            height: 14
-                            width:300
-                            Row {
-                               id: objRow
-                               Item {
-                                  height: 1
-                                  width: model.level * 20
-                               }
-                               Text {
-                                  text:{
-                                      (objRecursiveColumn.children.length > 2 ?
-                                           objRecursiveColumn.children[1].visible ?
-                                           qsTr("-  ") : qsTr("+ ") : qsTr("   ")) + model.role}
-                                  color: model.level % 2  == 0 ? "black" : "blue"
-                                  //font { bold: true; pixelSize: 14 }
-                               }
-                            }
-                        }
-                     }
-                     Repeater {
-                        model: subNode
-                        delegate: objRecursiveDelegate
-                     }
-                  }
-               }
-
-               ColumnLayout {
-                  anchors.fill: parent
-                  ListView {
-                     Layout.fillHeight: true
-                     Layout.fillWidth: true
-                     model: objModel
-                     delegate: objRecursiveDelegate
-                  }
-                }
-
-
-            }
-        }
-    }
-
-
-
     }
 }
 

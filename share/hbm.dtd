@@ -1,5 +1,5 @@
 <!ELEMENT piper (
-    source,mesh,model_rules,format_rules,gravity*,units,model_name,anthropometry*,
+    source,mesh,model_rules,format_rules,gravity?,units,model_name,anthropometry*,
     entity*,joint*, anatomicalJoint*,contact*,landmark*,controlPoint*,hbmParameter*,genericmetadata*,
     GroupNode*,GroupElements3D*,GroupElements2D*,
     GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,

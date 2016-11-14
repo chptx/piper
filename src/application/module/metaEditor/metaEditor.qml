@@ -24,24 +24,6 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        DisplayGroupBox
-        {
-            Layout.fillWidth: true
-        }
-        ModuleToolWindowButton
-        {
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
-            shortcutChar: "P"
-        }
-        ModuleToolWindowButton
-        {
-            id: blankButton
-            text:"\&Blank elements"
-            toolWindow: blankingWindow
-            shortcutChar: "B"
-        }
         GroupBox
         {
             Layout.fillWidth: true
@@ -87,14 +69,6 @@ ModuleLayout
                 {
                     Layout.row: 1
                     Layout.column : 0
-                    iconSource: "qrc:///icon/editor-frame.png"
-                    tooltip: "Frame Editor"
-                    toolWindow: editorFrameWindow
-                }
-                ModuleToolWindowButton
-                {
-                    Layout.row: 1
-                    Layout.column : 1
                     iconSource: "qrc:///icon/editor-joint.png"
                     tooltip: "Joint Editor"
                     toolWindow: editorJointWindow
@@ -120,7 +94,7 @@ ModuleLayout
                         }
                     }
                 }
-                TextField 
+                TextField
                 {
                     id: selectedProgram
                     Layout.fillWidth: true
@@ -130,13 +104,64 @@ ModuleLayout
                 */
                     }
                 }
+                ModuleToolWindowButton
+                {
+                    visible:false
+                    Layout.row: 1
+                    Layout.column : 1
+                    iconSource: "qrc:///icon/editor-frame.png"
+                    tooltip: "Frame Editor"
+                    toolWindow: editorFrameWindow
+                }
+
             }
         }
         ModuleToolWindowButton
         {
-            text:"\&Compute Quality"
-            toolWindow: qualityColorationWindow
-            shortcutChar: "Q"
+            text: "Complete ContourCL"
+            tooltip: "Define the required ContourCl elements"
+            toolWindow: completeContourCLWindow
+        }
+        GroupBox{
+            Layout.fillWidth: true
+            title: "Load/Save Metadata"
+
+            RowLayout {
+                anchors.fill: parent
+                id: buttonsColumn
+                ToolButton { action: openMetadataAction }
+                FileDialog {
+                    id: openMetadataDialog
+                    title: qsTr("Open Metadata File...")
+                    nameFilters: ["Metadata files (*.xml)"]
+                    onAccepted: {
+                        myMetaEditor.openMetadata(openMetadataDialog.fileUrl);
+                    }
+                }
+                Action {
+                    id: saveMetadataAction
+                    text: qsTr("Save Metadata as")
+                    iconSource: "qrc:///icon/document-save.png"
+                    onTriggered: saveAsDialog.open()
+                }
+                ToolButton { action: saveMetadataAction }
+                FileDialog {
+                    id: saveAsDialog
+                    title: qsTr("Save Metadata as...")
+                    selectExisting: false
+                    nameFilters: ["Metadata files (*.xml)"]
+                    onAccepted: {
+                         myMetaEditor.saveMetadata(saveAsDialog.fileUrl)
+                    }
+                }
+                Action {
+                    id: openMetadataAction
+                    text: qsTr("Open Metadata file")
+                    tooltip: qsTr("Open Metadata file")
+                    iconSource: "qrc:///icon/document-open.png"
+                    onTriggered: openMetadataDialog.open()
+                }
+            }            
         }
     /*
     FileDialog 
@@ -164,6 +189,9 @@ ModuleLayout
         onAccepted: visible = false
     }
     */
+        CompleteContourCLWindow{
+            id:completeContourCLWindow
+        }
         QualityColorationWindow
         {
             id: qualityColorationWindow
@@ -183,6 +211,11 @@ ModuleLayout
         EditorLandmarkWindow
         {
             id: editorLandmarkWindow
+            Component.onCompleted:
+            {
+                if (vtkCommonTools)
+                    editorLandmarkWindow.pickingWindow = vtkCommonTools.pickers
+            }
         }
         EditorGenericMetadataWindow
         {
@@ -200,54 +233,16 @@ ModuleLayout
         {
             id: editorContourWindow
         }
-        GroupBox{
-            Layout.fillWidth: true
-            title: "Load/Save Metadata"
-
-            ColumnLayout {
-                id: buttonsColumn
-                width:childrenRect.width
-                Action {
-                    id: openMetadataAction
-                    text: qsTr("Open Metadata file")
-                    tooltip: qsTr("Open Metadata file")
-                    iconSource: "qrc:///icon/document-open.png"
-                    onTriggered: openMetadataDialog.open()
-                }
-                ToolButton { action: openMetadataAction }
-                FileDialog {
-                    id: openMetadataDialog
-                    title: qsTr("Open Metadata File...")
-                    nameFilters: ["Metadata files (*.xml)"]
-                    onAccepted: {
-                        myMetaEditor.openMetadata(openMetadataDialog.fileUrl);
-                    }
-                }
-                Action {
-                    id: saveMetadataAction
-                    text: qsTr("Save Metadata as")
-                    iconSource: "qrc:///icon/document-save.png"
-                    onTriggered: saveAsDialog.open()
-                }
-                ToolButton { action: saveMetadataAction }
-                FileDialog {
-                    id: saveAsDialog
-                    title: qsTr("Save Metadata as...")
-                    selectExisting: false
-                    nameFilters: ["Metadata files (*.xml)"]
-                    onAccepted: {
-                         myMetaEditor.saveMetadata(saveAsDialog.fileUrl)
-                    }
-                }
-            }
-
-        }
-        DispSettingsGroupBox
+        VtkViewerCommonTools
         {
+            id: vtkCommonTools
             anchors.bottom: parent.bottom
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
-        }
+            Component.onCompleted:
+            {
+                if (editorLandmarkWindow)
+                    editorLandmarkWindow.pickingWindow = vtkCommonTools.pickers
+            }
+        }       
         Item {Layout.fillHeight: true}
     }
 }

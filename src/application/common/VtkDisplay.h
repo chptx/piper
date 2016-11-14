@@ -856,6 +856,12 @@ namespace piper {
         /// to fill it with the new coordinates on next click.
         /// </summary>
         Q_INVOKABLE void PickCameraFocus();
+        
+        /// <summary>
+        /// Slot for vtkMouseInteractorStyle signal - updates the camera focus after it has been changed by the mouse interactor style.
+        /// </summary>
+        /// <param name="call_data">The new focal point.</param>
+        void UpdateCameraFocus(vtkObject* caller, unsigned long vtk_event, void* client_data, void* call_data);
 
         bool optionVisualizeBoxes() const;
 
@@ -928,6 +934,7 @@ namespace piper {
         bool renderNormals = false; // if set to true, normals of cells will be rendered
         bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
         int blankLevel = 0; // counter of how many blank operations were made - to enable unblanking one by one
+        vtkSmartPointer<vtkEventQtSlotConnect> mConnect;
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering

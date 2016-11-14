@@ -19,11 +19,12 @@ namespace piper {
 
 
 
-		void MainRepositioning::Personalization(FEModel const& fem, HBM_contours* m_hbm_contours, contour_detail cont_detail, std::vector<double> gebod_value, hbm::Metadata& meta_ent){
+		void MainRepositioning::Personalization(FEModel const& fem, HBM_contours* m_hbm_contours, contour_detail cont_detail, std::vector<double> gebod_value, hbm::Metadata& meta_ent, std::string bodyDataFile){
 
 
 			const int MAXLEN = 512;
 			char line[MAXLEN];
+			char end[MAXLEN] = { '#' };
 			double value;
 			vector<double> body_value, ratios;
 			int ankle_id = 4;
@@ -32,12 +33,17 @@ namespace piper {
 			std::map<int, piper::hbm::Contour*> contm = meta_ent.cont_det.contour_map;
 
 
-			ifstream body_data("BodyData.txt");
+			ifstream body_data(bodyDataFile.c_str());
+			body_data.getline(line, MAXLEN, '\n');
 
 			while (!body_data.eof())
 			{
 				body_data.getline(line, MAXLEN, '\n');
 				istringstream iss_line(line);
+				if (strcmp(line, end) == 0){
+					std::cout << "# encountered , file reading completed , breaking loop";
+					break;
+				}
 				iss_line >> value;
 				body_value.push_back(value);
 			}
@@ -46,11 +52,15 @@ namespace piper {
 			std::cout << "before gbod_value" << endl;
 			std::cout << "gebod size" << gebod_value.size() << std::endl;
 
-
+			std::ofstream geboddy("geboddy.txt");
 			for (int i = 0; i<gebod_value.size(); i++)
 			{
+
+				geboddy << gebod_value.at(i) << std::endl;
+
 				ratios.push_back(gebod_value[i] / body_value[i]);
 			}
+			geboddy.close();
 
 			// FOOT
 
@@ -6214,7 +6224,7 @@ namespace piper {
 			int count = 0;
 			size_t totsize = forearm.size() + 3;  /// elbow.size() - 3 -1
 
-			for (size_t i = 3; i<elbow.size(); i++)
+			for (int i = 3; i<elbow.size(); i++)
 			{
 				vector<NodePtr> cur_contour = elbow.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6239,7 +6249,7 @@ namespace piper {
 			}
 
 
-			for (size_t i = forearm.size()-1; i>=0; i--)
+			for (int i = forearm.size()-1; i>=0; i--)
 			{
 				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6352,7 +6362,7 @@ namespace piper {
 			int count = 0;
 			size_t totsize = forearm.size() + 3;  /// elbow.size() - 3 -1
 
-			for (size_t i = 3; i<elbow.size(); i++)
+			for (int i = 3; i<elbow.size(); i++)
 			{
 				vector<NodePtr> cur_contour = elbow.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6377,7 +6387,7 @@ namespace piper {
 			}
 
 
-			for (size_t i = forearm.size() - 1; i >= 0; i--)
+			for (int i = forearm.size() - 1; i >= 0; i--)
 			{
 				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -11013,7 +11023,7 @@ namespace piper {
 			nid_content;
 			if (meta_ent.hasLandmark("flexion_axis_hip_a"))
 			{
-                VId idgroupe = meta_ent.landmark("flexion_axis_hip_a").get_groupNode();
+				VId idgroupe = meta_ent.landmark("flexion_axis_hip_a").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
@@ -11025,7 +11035,7 @@ namespace piper {
 			//get landmark
 			if (meta_ent.hasLandmark("flexion_axis_hip_b"))
 			{
-                VId idgroupe = meta_ent.landmark("flexion_axis_hip_b").get_groupNode();
+				VId idgroupe = meta_ent.landmark("flexion_axis_hip_b").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
@@ -11083,8 +11093,8 @@ namespace piper {
 			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++){
-//					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX() = -meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX();
-//					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ() = -meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ();
+					//					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX() = -meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX();
+					//					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ() = -meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ();
 
 					hipn.push_back(meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j));
 
@@ -11191,7 +11201,7 @@ namespace piper {
 
 			};
 
-			
+
 
 
 
@@ -11358,7 +11368,7 @@ namespace piper {
 
 
 					lselector[i] = repo.perform_rotation(lselector[i], angle*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
+					lselector[i] = repo.perform_rotation(lselector[i], (2 * angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
 				}
 				else
 				{
@@ -11413,12 +11423,12 @@ namespace piper {
 
 
 
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+					rselector[i] = repo.perform_rotation(rselector[i], (0)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), vectors(25.8602, 87.9648, -23.32712), vectors(25.86021, -87.9648, -23.32712));//parallelization
 				}
 				else
 				{
-					rselector[i] = repo.perform_rotation(rselector[i], angle / 3, flexion_axis_hip_a, flexion_axis_hip_b);
+					rselector[i] = repo.perform_rotation(rselector[i], 0, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
 
 			}// replaced 185 by max_y 
@@ -11451,7 +11461,7 @@ namespace piper {
 				a = hipn.at(i);
 
 				if (hipn.at(i)->getCoordY()>0){
-					a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+					a = repo.perform_rotation(a, (0)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 
 
 					a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, flexion_axis_hip_b);//parallelization
@@ -11459,7 +11469,7 @@ namespace piper {
 				}
 				else{
 					a = repo.perform_rotation(a, (angle)*final, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_b, flexion_axis_hip_a);//parallilization
+					a = repo.perform_rotation(a, (2 * angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_b, flexion_axis_hip_a);//parallilization
 				}
 
 
@@ -11882,12 +11892,12 @@ namespace piper {
 					///////////////  done  //////////////////
 
 
-					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+					lselector[i] = repo.perform_rotation(lselector[i], (0)*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
 					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), vectors(25.8602, 87.9648, -23.32712), vectors(25.86021, -87.9648, -23.32712));//parallelization
 				}
 				else
 				{
-					lselector[i] = repo.perform_rotation(lselector[i], angle / 3, flexion_axis_hip_a, flexion_axis_hip_b);
+					lselector[i] = repo.perform_rotation(lselector[i], 0, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
 			}// replaced 185 by max_y
 			for (int i = 0; i<rselector.size(); i++)
@@ -11939,7 +11949,7 @@ namespace piper {
 
 
 					rselector[i] = repo.perform_rotation(rselector[i], (angle)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
+					rselector[i] = repo.perform_rotation(rselector[i], (2 * angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
 				}
 				else
 				{
@@ -11983,8 +11993,8 @@ namespace piper {
 
 				}
 				else{
-					a = repo.perform_rotation(a, (angle / 3)*final, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_a, flexion_axis_hip_b);//parallilization
+					a = repo.perform_rotation(a, (0)*final, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+					a = repo.perform_rotation(a, (2 * angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_a, flexion_axis_hip_b);//parallilization
 				}
 
 
@@ -12365,7 +12375,7 @@ namespace piper {
 
 
 					lselector[i] = repo.perform_rotation(lselector[i], angle*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_b, lpatella);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallelization
+					lselector[i] = repo.perform_rotation(lselector[i], (2 * angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallelization
 				}
 				else
 				{
@@ -12420,12 +12430,12 @@ namespace piper {
 
 
 
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
+					rselector[i] = repo.perform_rotation(rselector[i], (0)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
 					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), flexion_axis_hip_a, rpatella);//parallelization
 				}
 				else
 				{
-					rselector[i] = repo.perform_rotation(rselector[i], angle / 3, flexion_axis_hip_a, rpatella);
+					rselector[i] = repo.perform_rotation(rselector[i], 0, flexion_axis_hip_a, rpatella);
 				}
 
 			}// replaced 185 by max_y 
@@ -12456,7 +12466,7 @@ namespace piper {
 				a = hipn.at(i);
 
 				if (hipn.at(i)->getCoordY()>0){
-					a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, rpatella);//rigid
+					a = repo.perform_rotation(a, 0, flexion_axis_hip_a, rpatella);//rigid
 
 
 					a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, rpatella);//parallelization
@@ -12464,7 +12474,7 @@ namespace piper {
 				}
 				else{
 					a = repo.perform_rotation(a, (angle)*final, flexion_axis_hip_b, lpatella);//rigid
-					a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallilization
+					a = repo.perform_rotation(a, 2 * (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallilization
 				}
 
 
@@ -12866,12 +12876,12 @@ namespace piper {
 					///////////////  done  //////////////////
 
 
-					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_b, lpatella);//rigid
+					lselector[i] = repo.perform_rotation(lselector[i], (0)*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_b, lpatella);//rigid
 					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), flexion_axis_hip_b, lpatella);//parallelization
 				}
 				else
 				{
-					lselector[i] = repo.perform_rotation(lselector[i], angle / 3, flexion_axis_hip_b, lpatella);
+					lselector[i] = repo.perform_rotation(lselector[i], 0, flexion_axis_hip_b, lpatella);
 				}
 			}// replaced 185 by max_y
 			for (int i = 0; i<rselector.size(); i++)
@@ -12923,7 +12933,7 @@ namespace piper {
 
 
 					rselector[i] = repo.perform_rotation(rselector[i], (angle)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), rpatella, flexion_axis_hip_a);//parallelization
+					rselector[i] = repo.perform_rotation(rselector[i], 2 * (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), rpatella, flexion_axis_hip_a);//parallelization
 				}
 				else
 				{
@@ -12964,7 +12974,7 @@ namespace piper {
 
 				}
 				else{
-					a = repo.perform_rotation(a, (angle / 3)*final, flexion_axis_hip_b, lpatella);//rigid
+					a = repo.perform_rotation(a, (0)*final, flexion_axis_hip_b, lpatella);//rigid
 					a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_b, lpatella);//parallilization
 				}
 
@@ -13375,12 +13385,12 @@ namespace piper {
 					///////////////  done  //////////////////
 
 
-					lselector[i] = repo.perform_rotation(lselector[i], angle*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_b, lpatella);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), lpatella,flexion_axis_hip_b);//parallelization
+					lselector[i] = repo.perform_rotation(lselector[i], 0 * final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_b, lpatella);//rigid
+					lselector[i] = repo.perform_rotation(lselector[i], (1 * angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallelization
 				}
 				else
 				{
-					lselector[i] = repo.perform_rotation(lselector[i], angle, flexion_axis_hip_b, lpatella);
+					lselector[i] = repo.perform_rotation(lselector[i], 0, flexion_axis_hip_b, lpatella);
 				}
 			}// replaced 185 by max_y
 			for (int i = 0; i<rselector.size(); i++)
@@ -13431,12 +13441,12 @@ namespace piper {
 
 
 
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), flexion_axis_hip_a, rpatella);//parallelization
+					rselector[i] = repo.perform_rotation(rselector[i], (angle)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
+					rselector[i] = repo.perform_rotation(rselector[i], 2 * (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), flexion_axis_hip_a, rpatella);//parallelization
 				}
 				else
 				{
-					rselector[i] = repo.perform_rotation(rselector[i], angle / 3, flexion_axis_hip_a, rpatella);
+					rselector[i] = repo.perform_rotation(rselector[i], angle, flexion_axis_hip_a, rpatella);
 				}
 
 			}// replaced 185 by max_y 
@@ -13472,11 +13482,11 @@ namespace piper {
 					a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, rpatella);//rigid
 
 
-					a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, rpatella);//parallelization
+					a = repo.perform_rotation(a, 2 * (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, rpatella);//parallelization
 
 				}
 				else{
-					a = repo.perform_rotation(a, (angle)*final, flexion_axis_hip_b, lpatella);//rigid
+					a = repo.perform_rotation(a, (0)*final, flexion_axis_hip_b, lpatella);//rigid
 					a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallilization
 				}
 
@@ -13512,9 +13522,8 @@ namespace piper {
 
 
 		}
+		void MainRepositioning::ReposContourHipAbductionLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, VId sidnodes, VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath){
 
-		void MainRepositioning::ReposContourHipAbductionLeft(double angle, std::vector<hbm::NodePtr> vec_spline_new, hbm::VId sidnodes, hbm::VId tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent, std::string tmpPath){
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
 
 			std::vector<Node> initial_hip;
 
@@ -13526,7 +13535,6 @@ namespace piper {
 
 			double max_y = 0;
 			// calculate the max_y
-			// calculte max_y
 			/**
 			* Calculate max y for hip contours nodes
 			*/
@@ -13659,6 +13667,7 @@ namespace piper {
 				initial_hip.push_back(*rselector.at(i));
 			}
 
+
 			std::vector<Node> pleft, pright;
 
 
@@ -13718,11 +13727,6 @@ namespace piper {
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 
 
-
-
-
-
-
 			std::vector<double> maprd, mapld;
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
@@ -13737,6 +13741,7 @@ namespace piper {
 
 			};
 
+
 			double rmin = 100000000, rmax = -100000, lmin = 100000000, lmax = -100000;
 			for (int i = 0; i< rselector.size(); i++)
 			{
@@ -13748,8 +13753,6 @@ namespace piper {
 				if (mapld[i]<lmin) lmin = mapld[i];
 				if (mapld[i]>lmax) lmax = mapld[i];
 			}
-
-
 
 			float final;
 			double theta;
@@ -13794,6 +13797,7 @@ namespace piper {
 			}
 
 			*/
+
 			std::vector<NodePtr> tempnodes3, tempnodes4;
 			//tempnode3 for left leg
 			//tempnode4 for right leg
@@ -13821,7 +13825,6 @@ namespace piper {
 			}
 			}
 			*/
-
 
 			for (int i = 0; i < hipn.size(); i++){
 				NodePtr m(new Node);
@@ -13894,7 +13897,7 @@ namespace piper {
 
 
 					lselector[i] = repo.perform_rotation(lselector[i], angle*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_b, lpatella);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallelization
+					lselector[i] = repo.perform_rotation(lselector[i], (2 * angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallelization
 				}
 				else
 				{
@@ -13949,12 +13952,12 @@ namespace piper {
 
 
 
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
+					rselector[i] = repo.perform_rotation(rselector[i], (0)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, rpatella);//rigid
 					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), flexion_axis_hip_a, rpatella);//parallelization
 				}
 				else
 				{
-					rselector[i] = repo.perform_rotation(rselector[i], angle / 3, flexion_axis_hip_a, rpatella);
+					rselector[i] = repo.perform_rotation(rselector[i], 0, flexion_axis_hip_a, rpatella);
 				}
 
 			}// replaced 185 by max_y 
@@ -13987,7 +13990,7 @@ namespace piper {
 				a = hipn.at(i);
 
 				if (hipn.at(i)->getCoordY()>0){
-					a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, rpatella);//rigid
+					a = repo.perform_rotation(a, (0)*final / 3, flexion_axis_hip_a, rpatella);//rigid
 
 
 					a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, rpatella);//parallelization
@@ -13995,7 +13998,7 @@ namespace piper {
 				}
 				else{
 					a = repo.perform_rotation(a, (angle)*final, flexion_axis_hip_b, lpatella);//rigid
-					a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallilization
+					a = repo.perform_rotation(a, (2 * angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), lpatella, flexion_axis_hip_b);//parallilization
 				}
 
 

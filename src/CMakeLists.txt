@@ -122,7 +122,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 
 add_subdirectory(lib/hbm)
 add_subdirectory(lib/kriging)
-add_subdirectory(lib/bodyDimDB)
+# add_subdirectory(lib/bodyDimDB)
 add_subdirectory(lib/anatomyDB)
 add_subdirectory(lib/meshoptimizer)
 add_subdirectory(lib/units)
@@ -168,14 +168,14 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_GENERATE_TODOLIST "NO")
     set(DOXYGEN_SHOW_NAMESPACES "NO")
     set(DOXYGEN_SHOW_FILES "NO")
-    set(DOXYGEN_SEARCHENGINE "NO")
+    set(DOXYGEN_SEARCHENGINE "YES")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_user_guide @ONLY)
     add_custom_target(user-guide
     COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_user_guide
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating user guide with Doxygen"
     VERBATIM)
-    install(DIRECTORY ${DOXYGEN_OUTPUT_DIRECTORY}/html DESTINATION share/doc/piper)
+    install(DIRECTORY ${DOXYGEN_OUTPUT_DIRECTORY}/html DESTINATION share/doc)
 
     find_package(LATEX)
     if(PDFLATEX_COMPILER)
@@ -184,7 +184,7 @@ if(DOXYGEN_FOUND)
             WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc/latex
             COMMENT "Generating user manual pdf with LaTeX")
         add_dependencies(user-guide-pdf user-guide)
-#        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc/piper)
+#        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc)
     endif()
 
     set(Python_ADDITIONAL_VERSIONS "2.7")

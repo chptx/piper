@@ -9,6 +9,7 @@ import Qt.labs.settings 1.0
 import Piper 1.0
 //import piper.BodyDimTargetGen 1.0
 
+import SofaScene 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
 
@@ -40,10 +41,10 @@ ApplicationWindow {
     Connections {
         target: sofaScene
         onStatusChanged: {
-            if (sofaScene.ready)
-                context.setNotBusy();
-            else
+            if (SofaScene.Loading === newStatus || SofaScene.Unloading === newStatus)
                 context.setBusy();
+            else
+                context.setNotBusy();
         }
     }
 
@@ -397,7 +398,7 @@ ApplicationWindow {
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/anthropometry/AnthroPerso.qml");
+                moduleLoader.setSource("qrc:///module/anthropometry/AnthroPersoTool.qml");
             }
         }
 
@@ -550,7 +551,7 @@ ApplicationWindow {
 //            id: menuKriging
 //            enabled: !context.isBusy
 //            title: qsTr("Personalization")
-////            MenuItem { action: bodyDimTargetGenAction}
+//            MenuItem { action: bodyDimTargetGenAction}
 ////            MenuItem { action: loadCtrlPtSrcAction }
 ////            MenuItem { action: loadCtrlPtDestAction }
 ////            MenuItem { action: loadCtrlPtWeightAction }
@@ -759,7 +760,7 @@ ApplicationWindow {
                 textFormat: TextEdit.RichText
                 frameVisible: true
                 readOnly: true
-                text: context.logMessage
+                text: ""
                 function scroll_to_bottom() {
                     logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
                     return;
@@ -767,10 +768,20 @@ ApplicationWindow {
                 function onImportantMessageReceived() {
                     visible=true;
                 }
+                function clear() {
+                    logMessage.text = "";
+                }
+
                 Component.onCompleted: {
-                    context.logMessageChanged.connect(logMessage.scroll_to_bottom);
                     context.importantMessageReceived.connect(logMessage.onImportantMessageReceived);
                     onHeightChanged.connect(logMessage.scroll_to_bottom);
+                }
+                Connections {
+                    target: context
+                    onNewLogMessage : {
+                        logMessage.append(message);
+                        logMessage.scroll_to_bottom();
+                    }
                 }
 
                 ColumnLayout {
@@ -791,9 +802,7 @@ ApplicationWindow {
                     Button {
                         Layout.fillWidth: true
                         text: "clear"
-                        onClicked: {
-                            context.clearLog();
-                        }
+                        onClicked: logMessage.clear()
                     }
 
                     states: State {
@@ -914,16 +923,16 @@ ApplicationWindow {
     }
 
 
-//    FileDialog {
-//        id: openDataBase
-//        title: qsTr("Open anthropometric database")
-//        nameFilters: ["Model files (*.xml)"]
-//onAccepted: {
-//        console.log("Open anthropometric database.")
-//        myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-//}
+    FileDialog {
+        id: openDataBase
+        title: qsTr("Open anthropometric database")
+        nameFilters: ["Model files (*.xml)"]
+        onAccepted: {
+            console.log("Open anthropometric database.")
+            myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
+        }
 
-//    }
+    }
 
     FileDialog {
         id: saveAsDialog

@@ -29,10 +29,10 @@ Dialog {
 
 
  	Component.onCompleted: {
-        width=500;
+        width = 500;
+        createGUI();
         context.modelChanged.connect(resetProperties);  
         myBodyDimTargetGen.bodyDimDBChanged.connect(resetProperties)
-        createGUI();
 	}
 
     Component.onDestruction: {

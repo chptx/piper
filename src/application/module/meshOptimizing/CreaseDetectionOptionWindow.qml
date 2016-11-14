@@ -143,22 +143,6 @@ ModuleToolWindow
                         onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = contextVtkDisplay.optionVisualizeBoxes
                     }
                 }
-                CheckBox
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    id: checkboxVisualizeSkinOnly
-                    text : qsTr("See the processed entity only instead of whole mesh")
-                    // apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
-                    // tooltip : qsTr("Only skin will be visualized, with the damaged elements colored in red. Note that if you want to visualize the vertices selected by bounding boxes of the damage, the whole model (and not only the skin) must be visualized. And on the other hand, skin damaged is not visualized on the whole model - only on the simplified skin model.")
-                    onClicked : myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly = checkboxVisualizeSkinOnly.checked
-                    Component.onCompleted : checked = true
-                    Connections
-                    {
-                        target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeSkinOnlyChanged : checkboxVisualizeSkinOnly.checked = myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly
-                    }
-                }
             }
         }
     }

@@ -78,6 +78,11 @@
         <file>icon/editor-joint.png</file>
         <file>icon/display-config.png</file>
         <file>icon/configure.png</file>
+		<file>icon/element-edges.png</file>
+		<file>icon/parallel-projection.png</file>
+		<file>icon/reset-camera.png</file>
+		<file>icon/element-normal.png</file>
+		<file>icon/rotation-center.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
         <file>icon/module_personalizing_kriging_clicked.png</file>
         <file>icon/arrow-right.png</file>
@@ -89,7 +94,6 @@
         <file>icon/module_physics_positioning_interactive_clicked.png</file>
         <file>module/sofaPositioning/DofController.qml</file>
         <file>module/sofaPositioning/TargetLoad.qml</file>
-        <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
@@ -99,9 +103,9 @@
         <file>module/metaEditor/EditorFrameWindow.qml</file>
         <file>module/metaEditor/EditorJointWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
+        <file>module/metaEditor/CompleteContourCLWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
-        <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
         <file>module/BodySectionPersonalizing/Listmodeldimensiontype.qml</file>
         <file>module/BodySectionPersonalizing/ControlPointsNameDialog.qml</file>
@@ -115,6 +119,9 @@
         <file>module/contourDeformation/RepositioningWindow.qml</file>
         <file>module/contourDeformation/PersonalizationWindow.qml</file>
         <file>module/contourDeformation/EditLandmarkTargetWindow.qml</file>
+        <file>module/contourDeformation/ContourDeformationHelp.qml</file>
+        <file>module/contourDeformation/ReposHelp.qml</file>
+        <file>module/contourDeformation/PersonalizationHelp.qml</file>
         <file>icon/module_metadata_editor.png</file>
         <file>module/metaEditor/metaEditor.qml</file>
         <file>module/check/SetOctaveFilesWindow.qml</file>
@@ -153,10 +160,15 @@
         <file>qml/Piper/LandmarkTreeBrowser.qml</file>
         <file>qml/Piper/DisplayConfigurationsWindow.qml</file>
         <file>qml/Piper/ColorPicker.qml</file>
+        <file>qml/Piper/VtkViewerCommonTools.qml</file>
+        <file>qml/Piper/SpinSliderComponent.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
         <file>icon/module_personalizing_Anthropo.png</file>
         <file>module/anthropometry/AnthroPerso.qml</file>
+        <file>module/anthropometry/AnthroPersoTool.qml</file>
+        <file>module/anthropometry/AnthroPersoChild.qml</file>
+        <file>module/anthropometry/AnthroPersoAdultDeformation.qml</file>
         <file>module/sofaPositioning/PredictorToolWindow.qml</file>
         <file>module/sofaPositioning/DeformationTargetToolWindow.qml</file>
         <file>module/anthropometry/AnthroPersoWindow.qml</file>

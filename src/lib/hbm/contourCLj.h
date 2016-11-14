@@ -44,6 +44,7 @@ namespace piper {
             std::string fleshgm;
 			std::string entityjointname;
 			std::string circum;
+			std::string j_type;
 			std::vector<std::string> joint_circum_vec;
 			std::vector<std::string> joint_circum_vec_info;
 			Id c_entity1FrameId, c_entity2FrameId;
@@ -55,6 +56,8 @@ namespace piper {
 			std::string joint_splinet1;
 			std::string joint_splinet2;
 			std::vector<std::string> flexionaxeslandmarks;
+			std::vector<std::string> twistaxeslandmarks;
+			std::vector<std::string> twistaxeslandmarks_info;
             std::vector<Eigen::Vector3d> flexionaxes;
             std::array<bool, 6> c_dof;
             std::array<double, 3> c_max_angle;

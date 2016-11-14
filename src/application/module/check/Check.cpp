@@ -59,8 +59,8 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 void Check::doCheck(bool anatomicalFrameOption, bool verbose)
 {
     pInfo() << START <<  QStringLiteral("Checking project...");
-    m_rawInfo.clear();
-    QTextStream out(&m_rawInfo, QIODevice::WriteOnly);
+    m_info.clear();
+    QTextStream out(&m_info, QIODevice::WriteOnly);
     hbm::HumanBodyModel & model = Context::instance().project().model(); // TODO: should be a const reference
     if (!model.empty()) {
         QFileInfo source(QString::fromStdString(model.metadata().sourcePath()));
@@ -482,27 +482,31 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
     else
         out << INFO << "No target" << endl;
 
-    pInfo() << DONE;
+    // print out the info by smaller parts because the TextArea seems to be unable to handle long lines
+    QStringList splitted = m_info.split("<br/>");
+    infoChanged("");
+    for (QString s : splitted)
+        emit infoAppend((s + "<br/>"));
     m_isDirty = false;
-    m_info = m_rawInfo;
 
-    emit infoChanged();
+    pInfo() << DONE;
 }
 
 void Check::highlight(QString word)
 {
-    m_info = m_rawInfo;
     if (0 == word.length()) {
-        emit infoChanged();
         return;
     }
     static QString nbsp("nbsp"); // workaround for html non breaking space entity
     if (-1 != nbsp.indexOf(word)) {
-        emit infoChanged();
         return;
     }
-    m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>");
-    emit infoChanged();
+    QString highlightedInfo = m_info;
+    highlightedInfo.replace(QRegularExpression(word + "(?!([^<]+)?>)"), "<font style=\"background-color: yellow\">" + word + "</font>");
+    QStringList splitted = highlightedInfo.split("<br/>");
+    infoChanged("");
+    for (QString s : splitted)
+        emit infoAppend((s + "<br/>"));
 }
 
 void Check::exportLandmarks(const QUrl &filename)
