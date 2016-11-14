@@ -53,6 +53,13 @@ ColumnLayout
             tooltip: "Invert Selection"
             onClicked: treeView.selection.invertSelection()
         }
+        Button
+        {
+            id: refreshBtn
+            text: "Refresh"
+            tooltip: "Refresh"
+            onClicked: entityTreeModel.updateEntityList()
+        }
     }
 
     AnatomicTreeModel {

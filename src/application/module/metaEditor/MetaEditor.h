@@ -29,11 +29,12 @@ namespace piper {
 			//DISPLAY --
 			void modelDisplay(int type);
 			 
-			void getSelectedElementIDsBusyIndicator(QString name, int type); 
-			void getSelectedElementIDs(QString name, int type=0);
+			void getSelectedElementIDsBusyIndicator(QString name, int create = 0); 
+			void getSelectedElementIDs(QString name, int create = 0);
 			void addEntity(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D);
+			void getSelectedNodeIDsBusyIndicator(QString name, QString type, int create = 0);
 			void getSelectedNodeIDs(QString name, QString type, int create = 0);
-			void addLandmark(std::string name, QString type, piper::hbm::VId vId);
+			void addLandmark(std::string name, std::string type, piper::hbm::VId vId);
 			void addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame);
 			void addGenericMetadata(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D);
 
@@ -41,7 +42,6 @@ namespace piper {
 			void saveMetadata(const QUrl& modelFile) { saveMetadata(modelFile.toLocalFile().toStdString()); }		
 
 		private:
-			VtkDisplayHighlighters draw;
 			std::vector<std::string> new_entities;
 			std::vector<std::string> new_landmarks;
 			std::vector<std::string> new_genericmetadatas;
@@ -49,9 +49,6 @@ namespace piper {
 
 			void openMetadata(std::string const& modelFile);
 			void saveMetadata(std::string const& modelFile);
-
-			void loadLandmark(std::string name, std::string type, piper::hbm::VId gNode);
-			void loadCentroid(std::string name, piper::hbm::VId gNode, DISPLAY_MODE mode = DISPLAY_MODE::LANDMARKS);
 
 			std::vector<double> nodeIDs;
 
