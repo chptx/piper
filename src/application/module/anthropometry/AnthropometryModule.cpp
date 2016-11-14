@@ -256,11 +256,11 @@ using namespace std;
         void AnthropometryModule::doLoadAnthropoModel(std::string const& filename) {
             pInfo() << START << "Read Body Section file";
             validateXml(filename);
-            Context::instance().project().bodysectionpersonalizer().clear();
-            Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
-            Context::instance().project().bodysectionpersonalizer().importBodySection(filename);
-            std::vector<std::string> listing = Context::instance().project().bodysectionpersonalizer().getListBodySection();
-            Context::instance().project().bodysectionpersonalizer().check();
+            Context::instance().project().anthropoModel().clearAnthropoModel();
+            Context::instance().project().anthropoModel().setModel(&Context::instance().project().model());
+            Context::instance().project().anthropoModel().read(filename);
+            std::vector<std::string> listing = Context::instance().project().anthropoModel().listAnthropoBodySection();
+            Context::instance().project().anthropoModel().check();
 
             std::string msg;
             if (listing.size() > 0) {
@@ -272,17 +272,17 @@ using namespace std;
             pInfo() << INFO << "Body Sections : " << msg;
 
             //determine value of ANSUR dim
-            std::vector<std::pair<std::string, BodyDimensionType>> listingdim = Context::instance().project().bodysectionpersonalizer().getListBodySectionDimension();
+            std::vector<std::string> listingdim = Context::instance().project().anthropoModel().listAnthropoBodyDimension();
             std::string msgdim;
             if (listingdim.size() > 0) {
-                msgdim = listingdim[0].first;
+                msgdim = listingdim[0];
                 for (size_t n = 1; n < listingdim.size(); ++n)
-                    msgdim = msgdim + " - " + listingdim[n].first;
+                    msgdim = msgdim + " - " + listingdim[n];
             }
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
-            Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
-            Context::instance().project().bodysectionpersonalizer().initTargets();
+            Context::instance().project().anthropoModel().setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+            Context::instance().project().anthropoModel().initTargets();
             emit this->anthropoModelLoaded();
             pInfo() << DONE;
         }
@@ -311,10 +311,10 @@ using namespace std;
             hbm_nodes.clear();
             previewDone = false;
             m_preview.clear();
-            if (Context::instance().hasModel() && Context::instance().project().bodysectionpersonalizer().isDefined()) {
-                Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
-                Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
-                Context::instance().project().bodysectionpersonalizer().initTargets();
+            if (Context::instance().hasModel() && Context::instance().project().anthropoModel().isDefined()) {
+                Context::instance().project().anthropoModel().setModel(&Context::instance().project().model());
+                Context::instance().project().anthropoModel().setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+                Context::instance().project().anthropoModel().initTargets();
             }
             emit this->anthropoModelLoaded();
 
@@ -323,7 +323,7 @@ using namespace std;
         void AnthropometryModule::generatePreview() {
             if (!Context::instance().hasModel())
                 pCritical() << QStringLiteral("No model is present: can not generate preview.");
-            else if (!Context::instance().project().bodysectionpersonalizer().isDefined())
+            else if (!Context::instance().project().anthropoModel().isDefined())
                 pCritical() << QStringLiteral("No Anthropo model is defined: can not generate preview.");
             else {
                 void(*generatePreviewWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)())
@@ -336,34 +336,34 @@ using namespace std;
 
         void AnthropometryModule::doGeneratePreview() {
             if (!previewDone) {
-                //Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
-                BodySectionPersonalizer& myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
+                //Context::instance().project().anthropoModel().setModel(&Context::instance().project().model());
+                anthropometricmodel::AnthropoModel& myAnthropoModel = Context::instance().project().anthropoModel();
                 pInfo() << START << "Load anthropometricBodySection targets";
-                std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
+                std::vector<std::string> const listdim = myAnthropoModel.listAnthropoBodySection();
                 std::set<std::string> listbodydim, listtarget;
                 for (auto const& cur : listdim)
-                    listbodydim.insert(cur.first);
+                    listbodydim.insert(cur);
                 for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
                     if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
                         pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
                     else
-                        myBodySectionpersonalizer.addTarget(bodysectiondimtarget.name(), bodysectiondimtarget.value());
+                        myAnthropoModel.addTarget(bodysectiondimtarget.name(), bodysectiondimtarget.value());
                 }
-                myBodySectionpersonalizer.updateTargets();
+                myAnthropoModel.updateTargets();
 
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {
-                    myBodySectionpersonalizer.setTargetHeight(Context::instance().project().target().height.begin()->value());
-                    myBodySectionpersonalizer.setHeightcontrolPoints( m_setname);
-                    myBodySectionpersonalizer.setOptionScaleSkeleton(true);
-                    myBodySectionpersonalizer.updateTargets();
+                    myAnthropoModel.setTargetHeight(Context::instance().project().target().height.begin()->value());
+                    myAnthropoModel.setHeightcontrolPoints( m_setname);
+                    myAnthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+                    myAnthropoModel.updateTargets();
                 }
 
                 //collecte coontrol points and configure kriring matrix systeù
                 coord_source.clear();
                 coord_target.clear();
-                myBodySectionpersonalizer.computeControlPoints();
-                myBodySectionpersonalizer.getControlPoints(coord_source, coord_target);
+                myAnthropoModel.computeControlPoints();
+                myAnthropoModel.getControlPoints(coord_source, coord_target);
 
                 m_kriging.clearSystemMatrix();
                 m_kriging.setControlPoints(coord_source, coord_target);
@@ -488,7 +488,7 @@ using namespace std;
         void AnthropometryModule::krige() {
             if (!Context::instance().hasModel())
                 pCritical() << QStringLiteral("No model is present: can not apply the scaling.");
-            else if (!Context::instance().project().bodysectionpersonalizer().isDefined())
+            else if (!Context::instance().project().anthropoModel().isDefined())
                 pCritical() << QStringLiteral("No Anthropo model is defined: can not apply the scaling.");
             else  {
                 void(*krigeWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)())
@@ -510,7 +510,7 @@ using namespace std;
         }
 
         bool AnthropometryModule::isAnthropoModelDefined() const {
-            return Context::instance().project().bodysectionpersonalizer().isDefined();
+            return Context::instance().project().anthropoModel().isDefined();
         }
 
         QStringList AnthropometryModule::getListControlpointset() const {
@@ -529,7 +529,7 @@ using namespace std;
             if (m_setname != setname.toStdString()) {
                 previewDone = false;
                 m_setname = setname.toStdString();
-                Context::instance().project().bodysectionpersonalizer().setHeightcontrolPoints(setname.toStdString());
+                Context::instance().project().anthropoModel().setHeightcontrolPoints(setname.toStdString());
                 coord_source.clear();
                 coord_target.clear();
             }

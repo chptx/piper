@@ -30,7 +30,7 @@
         </anthropoComponent>        
         <anthropoComponent type="AnthropoBodyDimension">
             <name>dim_1</name>
-            <type>circ</type>
+            <type>section_circ</type>
             <componentReference name="section_1"/>
             <component>
                 <name>section_1</name>
@@ -43,7 +43,7 @@
         </anthropoComponent>
         <anthropoComponent type="AnthropoBodyDimension">
             <name>dim_2</name>
-            <type>width</type>
+            <type>section_width</type>
             <componentReference name="section_2"/>
             <component>
                 <name>section_2</name>
