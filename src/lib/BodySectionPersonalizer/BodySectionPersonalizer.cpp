@@ -192,6 +192,10 @@ void BodySectionPersonalizer::computeControlPoints(std::string const& sectionnam
     updateTargets(sectionname);
 }
 
+bool BodySectionPersonalizer::isDefined() const {
+    return (m_bodysection.size() > 0);
+}
+
 std::vector<std::string> BodySectionPersonalizer::getListBodySection() const {
     std::vector<std::string> listbodysections;
     for (auto const& cur : m_bodysection)

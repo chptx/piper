@@ -5,420 +5,226 @@ import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
+import piper.BodyDimTargetGen 1.0
+import "qrc:///module//bodyDimTargetGen" 1.0
 
 ModuleToolWindow 
 {
-    title: "Repositioning"
+    id : root
+    title: "GEBOD Personalization"
     
-    minimumHeight : 200
-    minimumWidth : 250
+    minimumHeight : 500
+    minimumWidth : 890
 
-            RowLayout{
+    property bool contoursLoaded: false
+    property bool ratiosLoaded: false
+
+    property double minHeight:691.2
+    property double minWeight:1.671
+
+
+
+    property var ratios: []
+
+    onContoursLoadedChanged: {
+        if(contoursLoaded==true && ratiosLoaded==true){
+            optionsGroupBox.enabled = true
+            parametersGroupBox.enabled = true
+            targetGroupBox.enabled = true
+        }
+    }
+    onRatiosLoadedChanged: {
+        if(contoursLoaded==true && ratiosLoaded==true){
+            optionsGroupBox.enabled = true
+            parametersGroupBox.enabled = true
+            targetGroupBox.enabled = true
+        }
+    }
+
+    MessageDialog{
+        id: messageDialog
+        visible: false
+        title: ""
+        text: ""
+    }
+
+    BodyDimTargetGen {
+        id: myBodyDimTargetGen
+
+//        onValuesChanged:{
+//            root.ratios = myContourDeformation.ui_setGebodVals();
+//        }
+    }
+
+    RowLayout{
             Layout.alignment: Qt.AlignTop
-            GroupBox{
-                title:"Clipping"
-                RowLayout{
-            ColumnLayout {
-                          id: entitiesButtonsColumn
-                          enabled:true
-                          width:childrenRect.width
-                          RowLayout{
-                              Label {
-                                  text: "WEIGHT"
-                              }
-                              Label {
-                                  text: "753.19 N"
-                              }
-                              TextField { id:a1;
-                                  objectName: "textInput";
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "STANDING HEIGHT"
-                              }
-                              Label {
-                                  text: "1.7977 m"
-                              }
-                              TextField { id:a2;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "SHOULDER HEIGHT"
-                              }
-                              Label {
-                                  text: "1.4896 m"
-                              }
-                              TextField { id:a3;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "ARMPIT HEIGHT"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a4;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "WAIST HEIGHT"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a5;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "SEATED HEIGHT"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a6;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "HEAD LENGTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a7;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "HEAD BREADTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a8;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "HEAD TO CHIN HEIGHT"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a9;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "NECK CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a10;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "SHOULDER BREADTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a11;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "CHEST DEPTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a12;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "CHEST BREADTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a13;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "WAIST DEPTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a14;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "WAIST BREADTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a15;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "BUTTOCK DEPTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a16;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "HEIGHT BREADTH, STANDING"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a17;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "SHOULDER TO ELBOW LENGTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:a18;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                      }
-                      ColumnLayout {
-                          id: entitieButtonsColumn
-                          enabled:true
-                          width:childrenRect.width
-                          RowLayout{
-                              Label {
-                                  text: "FOREARM-HAND LENGTH"
-                              }
-                              Label {
-                                  text: "0.2759 m"
-                              }
-                              TextField { id:b1;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "BICEPS CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "0.3316 m"
-                              }
-                              TextField { id:b2;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "ELBOW CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "0.2692 m"
-                              }
-                              TextField { id:b3;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "FOREARM CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "0.2808 m"
-                              }
-                              TextField { id:b4;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "WRIST CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "0.1817 m"
-                              }
-                              TextField { id:b5;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "KNEE HEIGHT, SEATED"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b6;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "THIGH CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b7;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "UPPER LEG CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b8;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "KNEE CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b9;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "CALF CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b10;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "ANKLE CIRCUMFERENCE"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b11;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "ANKLE HEIGHT, OUTSIDE"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b12;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "FOOT BREADTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b13;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "FOOT LENGTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b14;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "HAND BREADTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b15;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "HAND LENGTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b16;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                          RowLayout{
-                              Label {
-                                  text: "HAND DEPTH"
-                              }
-                              Label {
-                                  text: "1.3111 m"
-                              }
-                              TextField { id:b17;
-                                  placeholderText: qsTr("0")
-                              }
-                          }
-                      }
-            }
-            }
+            width: 100
+
             ColumnLayout{
             Layout.alignment: Qt.AlignTop
+
+            GroupBox{
+                visible: false
+                Layout.fillWidth: true
+                title: "Load Target Flie"
+
+                ColumnLayout {
+                    width:childrenRect.width
+                    Action {
+                        id: openTargetAction
+                        text: qsTr("Open Target file")
+                        tooltip: qsTr("Open Target file")
+                        iconSource: "qrc:///icon/document-open.png"
+                        onTriggered: openTargetDialog.open()
+                    }
+                    ToolButton { action: openTargetAction }
+                    FileDialog {
+                        id: openTargetDialog
+                        title: qsTr("Open Target File...")
+                        nameFilters: ["Target files (*.ptt)"]
+                        onAccepted: {
+                            myContourDeformation.openTargetFile(openTargetDialog.fileUrl);
+                            targetVals.enabled = true
+                            targetValsHint.visible = false
+                        }
+                    }
+                }
+
+            }
+
                 GroupBox{
+//                    height: parent.height ; width: parent.width
+                    ColumnLayout{
+                        Button{
+                            text:"Load Personalization Contours"
+                            onClicked: {
+                                openContourDialog.open()
+                            }
+                        }
+                        FileDialog {
+                            id: openContourDialog
+                            title: qsTr("Open Contour File...")
+                            nameFilters: ["Contour files (*.txt *.xml)"]
+                            onAccepted: {
+                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                contextMetaManager.openContour(openContourDialog.fileUrl);
+                                // Hiding the white contours
+                                for(var i=1; i<35; i++)
+                                    contextMetaManager.contourBodyRegionDisplay(0,i - 1)
+                                //messageDialog.text = "Contours data file Loaded."
+                                //messageDialog.visible= true
+                                // setting pre-processing true
+                                myContourDeformation.ui_setPersMap(true)
+                                root.contoursLoaded = true
+                            }
+                        }
+
+                        Button{
+                            text:"Load Body Data"
+                            onClicked:{
+                                openBodyDataDialog.open()
+                            }
+                        }
+                        FileDialog {
+                            id: openBodyDataDialog
+                            title: qsTr("Open Contour File...")
+                            nameFilters: ["Contour files (*.txt *.xml)"]
+                            onAccepted: {
+                                //myContourDeformation.ui_populateGebodPercentileMap(openBodyDataDialog.fileUrl)
+                                messageDialog.text = "Body data file Loaded."
+                                messageDialog.visible= true
+                                root.ratiosLoaded = true
+
+                            }
+                        }
+
+                    }
+                }
+
+                GroupBox{
+                    id : targetGroupBox
+                    enabled: false
+                    ColumnLayout{
+                        Button{
+                            text:"Load Anthropometric Target file"
+                            onClicked:{
+                                openAnthropometricBodySectionTargetFileDialog.open()
+                            }
+                        }
+                        FileDialog {
+                            id: openAnthropometricBodySectionTargetFileDialog
+                            title: qsTr("Open Contour File...")
+                            nameFilters: ["Contour files (*.txt *.ptt *.xml)"]
+                            onAccepted: {
+                                myContourDeformation.openTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl);
+                                targetVals.enabled = true
+                                targetValsHint.visible = false
+
+                            }
+                        }
+
+                        Button{
+                            text:"GEBOD target generation"
+                            onClicked:{
+                                 myBodyDimTargetGenDialog.open()
+                                 geBodVals.enabled = true
+                            }
+                        }
+
+
+                    }
+                }
+
+
+            Rectangle{
+                visible:false
+                height:50
+                width: 100
+                color:"transparent"
+                GroupBox{
+                    width:parent.width
+                    title: "Open Contour File"
+                    height:parent.height;
+                    RowLayout {
+                        id: buttonsColumn
+                        width:childrenRect.width
+                        anchors.centerIn: parent
+                        Action {
+                            id: openContourAction
+                            text: qsTr("Open Contour file")
+                            tooltip: qsTr("Open contour file")
+                            iconSource: "qrc:///icon/document-open.png"
+                            onTriggered: openContourDialog.open()
+                        }
+                        ToolButton { action: openContourAction }
+
+                        Action {
+                            id: saveConotourAction
+                            text: qsTr("Save Contour as")
+                            iconSource: "qrc:///icon/document-save.png"
+                            onTriggered: saveAsDialog.open()
+                        }
+                        ToolButton { action: saveConotourAction }
+                        FileDialog {
+                            id: saveAsDialog
+                            title: qsTr("Save contour as...")
+                            selectExisting: false
+                            nameFilters: ["Contour files (*.xml)"]
+                            onAccepted: {
+                                myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)                                
+                            }
+                        }
+                    }
+
+                }
+            }
+
+
+
+                GroupBox{
+                id:optionsGroupBox
+                enabled: false
+                width:gebod.width
                 title:"Options"
                     ColumnLayout{
                         ExclusiveGroup { id: persVals }
@@ -466,20 +272,60 @@ ModuleToolWindow
                                 b13.text = "0.1012";	b14.text = "0.2836";	b15.text = "0.0917";	b16.text = "0.1998";	b17.text = "0.0283";
                             }
                         }
-                        RadioButton {id: geBodVals; text: "BodyDim TargetGen"; exclusiveGroup: persVals;property int a: 4;
-                            property variant vals;
+                        RadioButton {id: geBodVals; text: "GEBOD target values"; exclusiveGroup: persVals;property int a: 4;
+                            property variant vals
+                            enabled: false
                             onClicked:{
                                 vals = myContourDeformation.ui_setGebodVals();
-                                a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
-                                a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
-                                a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
+                                for(var elem in vals ){
+                                    if(elem == "WEIGHT")
+                                        vals[elem] = ""+parseFloat(vals[elem]) * 9.8
+                                    else
+                                        vals[elem] = ""+parseFloat(vals[elem]) * 0.001
+                                    console.log(vals[elem])
+                                }
+                                if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
+                                    messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
+                                    messageDialog.visible = true
+                                }else{
 
-                                b1.text = vals.FOREARM_HAND_LENGTH;	b2.text = vals.BICEPS_CIRCUMFERENCE;	b3.text = vals.ELBOW_CIRCUMFERENCE;	b4.text = vals.FOREARM_CIRCUMFERENCE;	b5.text = vals.WRIST_CIRCUMFERENCE;	b6.text = vals.KNEE_HEIGHT_SEATED;
-                                b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
-                                b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
+                                    a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
+                                    a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
+                                    a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
+
+                                    b1.text = vals.FOREARM_HAND_LENGTH;	b2.text = vals.BICEPS_CIRCUMFERENCE;	b3.text = vals.ELBOW_CIRCUMFERENCE;	b4.text = vals.FOREARM_CIRCUMFERENCE;	b5.text = vals.WRIST_CIRCUMFERENCE;	b6.text = vals.KNEE_HEIGHT_SEATED;
+                                    b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
+                                    b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
+                                }
                             }
                         }
-                        CheckBox {id: persMap;  text: "Pre-processing"; checked: false;
+                        RadioButton {id: targetVals; text: "Anthropometric target values"; exclusiveGroup: persVals;property int a: 4;
+                            property variant vals;
+                            onClicked:{
+                                vals = myContourDeformation.ui_setTargetVals();
+                                if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
+                                    messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
+                                    messageDialog.visible = true
+                                }else{
+                                    a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
+                                    a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
+                                    a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
+
+                                    b1.text = vals.FOREARM_HAND_LENGTH;	b2.text = vals.BICEPS_CIRCUMFERENCE;	b3.text = vals.ELBOW_CIRCUMFERENCE;	b4.text = vals.FOREARM_CIRCUMFERENCE;	b5.text = vals.WRIST_CIRCUMFERENCE;	b6.text = vals.KNEE_HEIGHT_SEATED;
+                                    b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
+                                    b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
+                                }
+                            }
+                            enabled: false;
+                        }
+                        Label{
+                            id: targetValsHint;
+                            text: "Load Target File"
+                            font.pixelSize: 10
+                            color: "red"
+                        }
+
+                        CheckBox {id: persMap;  text: "Pre-processing"; checked: false; visible:false;
                             onClicked:
                             {
                                 myContourDeformation.ui_setPersMap(checked)
@@ -487,11 +333,11 @@ ModuleToolWindow
                         }
                         Button {
                             id: applyButton
-                            text: "Start"
-                            tooltip: "Start"
+                            text: "Personalize"
+                            tooltip: "Start personalization"
                             onClicked: {
                                     viewMod.checked = true;
-                                    myContourDeformation.personalizeBusyIndicator(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
+                                    myContourDeformation.personalizeBusyIndicator( openBodyDataDialog.fileUrl ,a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
                                                           a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
                                                           a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
 
@@ -504,6 +350,7 @@ ModuleToolWindow
                         }
                         GroupBox{
                             id: modelViews
+                            visible: false
                             enabled: false
                             title:"Views"
                             ColumnLayout{
@@ -539,54 +386,607 @@ ModuleToolWindow
                 }
             }
 
-            GroupBox{
-                id: gebod
-                ColumnLayout{
-                    Layout.alignment: Qt.AlignTop
-                    RowLayout{
-                        Label{text:"Thigh Circumference"}
-                        SpinBox {
-                            id: thighCircum;
-                            decimals: 2
-                            minimumValue: 0.50
-                            maximumValue: 2.00
-                            stepSize: 0.10
-                            value: 1.00
-                            onValueChanged: {
-                                myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
+                GroupBox{
+                    visible: false
+                    id: gebod
+                    ColumnLayout{
+                        Layout.alignment: Qt.AlignTop
+                        RowLayout{
+                            Label{text:"Thigh Circumference"}
+                            SpinBox {
+                                id: thighCircum;
+                                decimals: 2
+                                minimumValue: 0.50
+                                maximumValue: 2.00
+                                stepSize: 0.10
+                                value: 1.00
+                                onValueChanged: {
+                               myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
+                                       }
+                                   }
+                               }
+                            RowLayout{
+                                Label{text:"Calf Circumference"}
+                                SpinBox {
+                                    id: calfCircum;
+                                    decimals: 2
+                                    minimumValue: 0.50
+                                    maximumValue: 2.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                   myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
+                                           }
+                                       }
+                                   }
+                            RowLayout{
+                                Label{text:"Forearm Circumference"}
+                                SpinBox {
+                                    id: forearmCircum;
+                                    decimals: 2
+                                    minimumValue: 0.50
+                                    maximumValue: 2.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                   myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
+                                           }
+                                       }
                             }
-                        }
                     }
-                    RowLayout{
-                        Label{text:"Calf Circumference"}
-                        SpinBox {
-                            id: calfCircum;
-                            decimals: 2
-                            minimumValue: 0.50
-                            maximumValue: 2.00
-                            stepSize: 0.10
-                            value: 1.00
-                            onValueChanged: {
-                            myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
-                                    }
-                                }
-                            }
-                    RowLayout{
-                        Label{text:"Forearm Circumference"}
-                        SpinBox {
-                            id: forearmCircum;
-                            decimals: 2
-                            minimumValue: 0.50
-                            maximumValue: 2.00
-                            stepSize: 0.10
-                            value: 1.00
-                            onValueChanged: {
-                                myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
-                            }
-                        }
-                    }
+                }
+
+                ModuleToolWindowButton
+                {
+                    text:"\&Help"
+                    toolWindow: personalizationHelpWindow
+                    shortcutChar: "H"
+                }
+
+
+        }
+
+
+
+        GroupBox{
+            id:parametersGroupBox
+            enabled: false
+            title:"Parameters"
+            GridLayout
+            {
+                id: entitiesButtonsColumn
+                enabled:true
+                Label {
+                    text: "WEIGHT"
+                    Layout.row: 0
+                    Layout.column : 0
+                }
+                Label {
+                    text: "753.19 N"
+                    Layout.row: 0
+                    Layout.column : 1
+                }
+                TextField { id:a1;
+                    objectName: "textInput";
+                    placeholderText: qsTr("0")
+                    Layout.row: 0
+                    Layout.column : 2
+                }
+                Label {
+                    text: "STANDING HEIGHT"
+                    Layout.row: 1
+                    Layout.column : 0
+                }
+                Label {
+                    text: "1.7977 m"
+                    Layout.row: 1
+                    Layout.column : 1
+                }
+                TextField { id:a2;
+                    placeholderText: qsTr("0")
+                    Layout.row: 1
+                    Layout.column : 2
+                }
+                Label {
+                    text: "SHOULDER HEIGHT"
+                    Layout.row: 2
+                    Layout.column : 0
+                }
+                Label {
+                    text: "1.4896 m"
+                    Layout.row: 2
+                    Layout.column : 1
+                }
+                TextField { id:a3;
+                    placeholderText: qsTr("0")
+                    Layout.row: 2
+                    Layout.column : 2
+                }
+                Label {
+                    text: "ARMPIT HEIGHT"
+                    Layout.row: 3
+                    Layout.column : 0
+                }
+                Label {
+                    text: "1.3111 m"
+                    Layout.row: 3
+                    Layout.column : 1
+                }
+                TextField { id:a4;
+                    placeholderText: qsTr("0")
+                    Layout.row: 3
+                    Layout.column : 2
+                }
+                Label {
+                    text: "WAIST HEIGHT"
+                    Layout.row: 4
+                    Layout.column : 0
+                }
+                Label {
+                    text: "1.0925 m"
+                    Layout.row: 4
+                    Layout.column : 1
+                }
+                TextField { id:a5;
+                    placeholderText: qsTr("0")
+                    Layout.row: 4
+                    Layout.column : 2
+                }
+                Label {
+                    text: "SEATED HEIGHT"
+                    Layout.row: 5
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.9357 m"
+                    Layout.row: 5
+                    Layout.column : 1
+                }
+                TextField { id:a6;
+                    placeholderText: qsTr("0")
+                    Layout.row: 5
+                    Layout.column : 2
+                }
+                Label {
+                    text: "HEAD LENGTH"
+                    Layout.row: 6
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.1970 m"
+                    Layout.row: 6
+                    Layout.column : 1
+                }
+                TextField { id:a7;
+                    placeholderText: qsTr("0")
+                    Layout.row: 6
+                    Layout.column : 2
+                }
+                Label {
+                    text: "HEAD BREADTH"
+                    Layout.row: 7
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.1595 m"
+                    Layout.row: 7
+                    Layout.column : 1
+                }
+                TextField { id:a8;
+                    placeholderText: qsTr("0")
+                    Layout.row: 7
+                    Layout.column : 2
+                }
+                Label {
+                    text: "HEAD TO CHIN HEIGHT"
+                    Layout.row: 8
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.2351 m"
+                    Layout.row: 8
+                    Layout.column : 1
+                }
+                TextField { id:a9;
+                    placeholderText: qsTr("0")
+                    Layout.row: 8
+                    Layout.column : 2
+                }
+                Label {
+                    text: "NECK CIRCUMFERENCE"
+                    Layout.row: 9
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.3835 m"
+                    Layout.row: 9
+                    Layout.column : 1
+                }
+                TextField { id:a10;
+                    placeholderText: qsTr("0")
+                    Layout.row: 9
+                    Layout.column : 2
+                }
+                Label {
+                    text: "SHOULDER BREADTH"
+                    Layout.row: 10
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.3172 m"
+                    Layout.row: 10
+                    Layout.column : 1
+                }
+                TextField { id:a11;
+                    placeholderText: qsTr("0")
+                    Layout.row: 10
+                    Layout.column : 2
+                }
+                Label {
+                    text: "CHEST DEPTH"
+                    Layout.row: 11
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.2432 m"
+                    Layout.row: 11
+                    Layout.column : 1
+                }
+                TextField { id:a12;
+                    placeholderText: qsTr("0")
+                    Layout.row: 11
+                    Layout.column : 2
+                }
+                Label {
+                    text: "CHEST BREADTH"
+                    Layout.row: 12
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.3638 m"
+                    Layout.row: 12
+                    Layout.column : 1
+                }
+                TextField { id:a13;
+                    placeholderText: qsTr("0")
+                    Layout.row: 12
+                    Layout.column : 2
+                }
+                Label {
+                    text: "WAIST DEPTH"
+                    Layout.row: 13
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.2284 m"
+                    Layout.row: 13
+                    Layout.column : 1
+                }
+                TextField { id:a14;
+                    placeholderText: qsTr("0")
+                    Layout.row: 13
+                    Layout.column : 2
+                }
+                Label {
+                    text: "WAIST BREADTH"
+                    Layout.row: 14
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.2705 m"
+                    Layout.row: 14
+                    Layout.column : 1
+                }
+                TextField { id:a15;
+                    placeholderText: qsTr("0")
+                    Layout.row: 14
+                    Layout.column : 2
+                }
+                Label {
+                    text: "BUTTOCK DEPTH"
+                    Layout.row: 15
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.2473 m"
+                    Layout.row: 15
+                    Layout.column : 1
+                }
+                TextField { id:a16;
+                    placeholderText: qsTr("0")
+                    Layout.row: 15
+                    Layout.column : 2
+                }
+                Label {
+                    text: "HIP BREADTH, STANDING"
+                    Layout.row: 16
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.3578 m"
+                    Layout.row: 16
+                    Layout.column : 1
+                }
+                TextField { id:a17;
+                    placeholderText: qsTr("0")
+                    Layout.row: 16
+                    Layout.column : 2
+                }
+                Label {
+                    text: "SHOULDER TO ELBOW LENGTH"
+                    Layout.row: 17
+                    Layout.column : 0
+                }
+                Label {
+                    text: "0.3597 m"
+                    Layout.row: 17
+                    Layout.column : 1
+                }
+                TextField { id:a18;
+                    placeholderText: qsTr("0")
+                    Layout.row: 17
+                    Layout.column : 2
+                }
+                Label {
+                    text: "FOREARM-HAND LENGTH"
+                    Layout.row: 0
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.2759 m"
+                    Layout.row: 0
+                    Layout.column : 4
+                }
+                TextField { id:b1;
+                    placeholderText: qsTr("0")
+                    Layout.row: 0
+                    Layout.column : 5
+                }
+                Label {
+                    text: "BICEPS CIRCUMFERENCE"
+                    Layout.row: 1
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.3316 m"
+                    Layout.row: 1
+                    Layout.column : 4
+                }
+                TextField { id:b2;
+                    placeholderText: qsTr("0")
+                    Layout.row: 1
+                    Layout.column : 5
+                }
+                Label {
+                    text: "ELBOW CIRCUMFERENCE"
+                    Layout.row: 2
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.2692 m"
+                    Layout.row: 2
+                    Layout.column : 4
+                }
+                TextField { id:b3;
+                    placeholderText: qsTr("0")
+                    Layout.row: 2
+                    Layout.column : 5
+                }
+                Label {
+                    text: "FOREARM CIRCUMFERENCE"
+                    Layout.row: 3
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.2808 m"
+                    Layout.row: 3
+                    Layout.column : 4
+                }
+                TextField { id:b4;
+                    placeholderText: qsTr("0")
+                    Layout.row: 3
+                    Layout.column : 5
+                }
+                Label {
+                    text: "WRIST CIRCUMFERENCE"
+                    Layout.row: 4
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.1817 m"
+                    Layout.row: 4
+                    Layout.column : 4
+                }
+                TextField { id:b5;
+                    placeholderText: qsTr("0")
+                    Layout.row: 4
+                    Layout.column : 5
+                }
+                Label {
+                    text: "KNEE HEIGHT, SEATED"
+                    Layout.row: 5
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.4972 m"
+                    Layout.row: 5
+                    Layout.column : 4
+                }
+                TextField { id:b6;
+                    placeholderText: qsTr("0")
+                    Layout.row: 5
+                    Layout.column : 5
+                }
+                Label {
+                    text: "THIGH CIRCUMFERENCE"
+                    Layout.row: 6
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.6094 m"
+                    Layout.row: 6
+                    Layout.column : 4
+                }
+                TextField { id:b7;
+                    placeholderText: qsTr("0")
+                    Layout.row: 6
+                    Layout.column : 5
+                }
+                Label {
+                    text: "UPPER LEG CIRCUMFERENCE"
+                    Layout.row: 7
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.5007 m"
+                    Layout.row: 7
+                    Layout.column : 4
+                }
+                TextField { id:b8;
+                    placeholderText: qsTr("0")
+                    Layout.row: 7
+                    Layout.column : 5
+                }
+                Label {
+                    text: "KNEE CIRCUMFERENCE"
+                    Layout.row: 8
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.3922 m"
+                    Layout.row: 8
+                    Layout.column : 4
+                }
+                TextField { id:b9;
+                    placeholderText: qsTr("0")
+                    Layout.row: 8
+                    Layout.column : 5
+                }
+                Label {
+                    text: "CALF CIRCUMFERENCE"
+                    Layout.row: 9
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.3826 m"
+                    Layout.row: 9
+                    Layout.column : 4
+                }
+                TextField { id:b10;
+                    placeholderText: qsTr("0")
+                    Layout.row: 9
+                    Layout.column : 5
+                }
+                Label {
+                    text: "ANKLE CIRCUMFERENCE"
+                    Layout.row: 10
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.2257 m"
+                    Layout.row: 10
+                    Layout.column : 4
+                }
+                TextField { id:b11;
+                    placeholderText: qsTr("0")
+                    Layout.row: 10
+                    Layout.column : 5
+                }
+                Label {
+                    text: "ANKLE HEIGHT, OUTSIDE"
+                    Layout.row: 11
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.1022 m"
+                    Layout.row: 11
+                    Layout.column : 4
+                }
+                TextField { id:b12;
+                    placeholderText: qsTr("0")
+                    Layout.row: 11
+                    Layout.column : 5
+                }
+                Label {
+                    text: "FOOT BREADTH"
+                    Layout.row: 12
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.0977 m"
+                    Layout.row: 12
+                    Layout.column : 4
+                }
+                TextField { id:b13;
+                    placeholderText: qsTr("0")
+                    Layout.row: 12
+                    Layout.column : 5
+                }
+                Label {
+                    text: "FOOT LENGTH"
+                    Layout.row: 13
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.2703 m"
+                    Layout.row: 13
+                    Layout.column : 4
+                }
+                TextField { id:b14;
+                    placeholderText: qsTr("0")
+                    Layout.row: 13
+                    Layout.column : 5
+                }
+                Label {
+                    text: "HAND BREADTH"
+                    Layout.row: 14
+                    Layout.column : 3
+
+                }
+                Label {
+                    text: "0.0889 m"
+                    Layout.row: 14
+                    Layout.column : 4
+                }
+                TextField { id:b15;
+                    placeholderText: qsTr("0")
+                    Layout.row: 14
+                    Layout.column : 5
+                }
+                Label {
+                    text: "HAND LENGTH"
+                    Layout.row: 15
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.191 m"
+                    Layout.row: 15
+                    Layout.column : 4
+                }
+                TextField { id:b16;
+                    placeholderText: qsTr("0")
+                    Layout.row: 15
+                    Layout.column : 5
+                }
+                Label {
+                    text: "HAND DEPTH"
+                    Layout.row: 16
+                    Layout.column : 3
+                }
+                Label {
+                    text: "0.0276 m"
+                    Layout.row: 16
+                    Layout.column : 4
+                }
+                TextField { id:b17;
+                    placeholderText: qsTr("0")
+                    Layout.row: 16
+                    Layout.column : 5
                 }
             }
         }
-    }
+        PersonalizationHelp{
+            id:personalizationHelpWindow
+        }
+}
 }

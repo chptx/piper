@@ -112,6 +112,17 @@ namespace piper {
 			}
 		}
 
+        template <typename T, typename TT>
+        std::map<hbm::Id, IdKey> IdRegistrator<T,TT>::computePiperIdToIdKeyMap() const {
+            std::map<hbm::Id, IdKey> map;
+            for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
+                for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
+                    map[itv->second] = itv->first;
+                }
+            }
+            return map;
+        }
+
 		template <typename T, typename TT>
 		void IdRegistrator<T,TT>::unregisteredId(const Id& vid) {
 			std::vector<Id> vvid;

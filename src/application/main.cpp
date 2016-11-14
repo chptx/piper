@@ -35,6 +35,7 @@
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
+//#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
@@ -156,7 +157,8 @@ int main(int argc, char *argv[])
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
-        qmlRegisterType<piper::AnthropometryModule>("piper.AnthropometryModule",1,0,"AnthropometryModule");
+        qmlRegisterType<piper::AnthropometryModule>("piper.AnthropometryModule", 1, 0, "AnthropometryModule");
+        qmlRegisterType<piper::AnthroChildScaling>("piper.AnthroChildScaling", 1, 0, "AnthroChildScaling");
 
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
@@ -174,10 +176,9 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::anthropoPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
-        qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");
 		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
 
-//        qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
+        //qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::contourdeformation::ContourDeformation>("piper.ContourDeformation", 1, 0, "ContourDeformation");
 		qmlRegisterType<piper::metaeditor::MetaEditor>("piper.MetaEditor", 1, 0, "MetaEditor");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");

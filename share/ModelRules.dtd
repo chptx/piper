@@ -49,11 +49,13 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION CONTROL POINT-->
 <!-- ************************************* -->
-<!ELEMENT controlPoint			(keyword*)>
+<!ELEMENT controlPoint			(keyword*|coord)>
 <!ATTLIST controlPoint
 		  name					CDATA			#REQUIRED
 		  role					(source|target)	#REQUIRED
 >
+<!ELEMENT coord				(#PCDATA)>
+
 <!-- ************************************* -->
 <!-- ASSOCIATION JOINT-->
 <!-- ************************************* -->

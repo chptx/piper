@@ -38,6 +38,9 @@ Item {
     property var indexList: []
     property int currentSearchIndex: 0
 
+    property bool displayNavigationArrows: true
+    property bool useButtonForSearching: false
+
     property string searchText : ""
 
     signal gotoCurrent()
@@ -50,6 +53,15 @@ Item {
     onIndexListChanged: {
         modelSearch.insertList(indexList)
     }
+
+    //
+    onDisplayNavigationArrowsChanged: {
+        navigation.visible = displayNavigationArrows
+    }
+    onUseButtonForSearchingChanged: {
+        searchOnClick.visible = useButtonForSearching
+    }
+
 
     Component {
         id: hightlightMatchedItemDelegate
@@ -88,7 +100,7 @@ Item {
             var item = indexList[currentSearchIndex]
             scrollTo(item.index)
         }else{
-            console.log("IndexList access out of bounds : ", currentSearchIndex, " for list of size ", indexList.length)
+            //console.log("IndexList access out of bounds : ", currentSearchIndex, " for list of size ", indexList.length)
             return 0
         }
     }
@@ -210,8 +222,10 @@ Item {
 
             onTextChanged: {
                 searchTree.searchText = this.text
-                listSuggest.positionViewAtBeginning()
-                if(search.focus) indexList = getMatchesModelTree(this.text,synSearch.checked)
+                if(searchTree.useButtonForSearching==false){
+                    listSuggest.positionViewAtBeginning()
+                    if(search.focus) indexList = getMatchesModelTree(this.text,synSearch.checked)
+                }
 //                console.log(indexList.length, " indexes for ", text)
             }
 
@@ -240,6 +254,18 @@ Item {
                 implicitWidth: 20
                 action: next
                 onClicked: navigation.forceActiveFocus()
+            }
+
+
+        }
+
+        Button{
+            id:searchOnClick
+            text: " Search "
+            visible: false
+            onClicked: {
+                listSuggest.positionViewAtBeginning()
+                if(search.focus) indexList = getMatchesModelTree(searchTree.searchText,synSearch.checked)
             }
         }
 

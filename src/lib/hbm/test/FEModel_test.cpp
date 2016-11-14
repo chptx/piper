@@ -245,6 +245,11 @@ protected:
         EXPECT_EQ(femodel.get<Node>(kwnode, 7048788)->getId(), fr->getFirstDirectionId());
         EXPECT_EQ(femodel.get<Node>(kwnode, 7048466)->getId(), fr->getPlaneId());
         EXPECT_EQ(AxisName::X, fr->getSecondDirection());
+        Frames const& frames = femodel.getFrames();
+        for (auto const& frame : frames) {
+            if (!frame->hasOnlyOrigin())
+                EXPECT_TRUE(frame->isCompletelyDefined());
+        }
 	}
 
 	void checkParameter() {

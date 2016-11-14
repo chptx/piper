@@ -3,7 +3,6 @@
 
 using namespace std;
 using namespace piper::hbm;
-using namespace Eigen;
 namespace piper {
 	namespace contours {
 
@@ -83,12 +82,16 @@ namespace piper {
 			pointonplane.push_back(jointcenter[2]);
 
 			Coord proja, projb;
+			std::cout << "A";
 			normal = computeNormalFromLandmarks(c_meta, c_fem, flexionaxes);
 			proja = conthbm.landmarkProjectionOnPlane(landmark_child, c_fem, c_meta, normal, pointonplane);
 			projb = conthbm.landmarkProjectionOnPlane(landmark_parent, c_fem, c_meta, normal, pointonplane);
 			planepoints.push_back(jointcenter);
 			planepoints.push_back(proja);
 			planepoints.push_back(projb);
+			std::cout << "jc: " << jointcenter[0] << "  " << jointcenter[1] << "  " << jointcenter[2] << std::endl;
+			std::cout << landmark_child << " :  " << proja[0] << "  " << proja[1] << "  " << proja[2] << std::endl;
+			std::cout << landmark_parent << " :  "<< projb[0] << "  " << projb[1] << "  " << projb[2] << std::endl;
 			return planepoints;
 		}
 
@@ -118,7 +121,16 @@ namespace piper {
 			}
 			angle = acos(angle);
 	*/		
-			angle = vec1.angle(vec2);
+
+            //Using Eigen lib to check if these are almost zero
+            Coord vec_i, vec_f;
+            vec_i << a2[0], a2[1], a2[2];
+            vec_f << a3[0], a3[1], a3[2];
+
+            if(vec_i.isApprox(Coord::Zero()) || vec_f.isApprox(Coord::Zero()))
+                    angle = 0;
+            else
+                angle = vec1.angle(vec2);
 
 			return angle;
 		}
@@ -131,41 +143,17 @@ namespace piper {
 		}
 
 		double ComputeTarget::computeJointAngle(hbm::Metadata& c_meta, hbm::FEModel& c_fem, std::vector<std::string> landmarkvec, std::string landmark_parent, std::string landmark_child){
+			std::cout << "1";
 			Coord jointcenter = computeJoinntCenter(c_meta, c_fem, landmarkvec);
+			std::cout << "2";
 			std::vector<Coord> planepoints = projPointsOnPlane1(jointcenter, landmarkvec, landmark_parent, landmark_child, c_meta, c_fem);
+			std::cout << "3";
 
 			double angle = angleTargetLandmark(planepoints);
+			std::cout << "4";
+
 			return angle;
 		}
-
-
-        /// Determine rotation quaternion from coordinate system 1 (vectors
-        /// x1, y1, z1) to coordinate system 2 (vectors x2, y2, z2)
-        /// This code is derived from https://goo.gl/Ezm6Kh
-        /// And is based on paper https://goo.gl/cjVWem
-        Quaterniond ComputeTarget::QuaternionRot(Vector3d x1, Vector3d y1, Vector3d z1,
-                                  Vector3d x2, Vector3d y2, Vector3d z2) {
-
-            Matrix3d M = x1*x2.transpose() + y1*y2.transpose() + z1*z2.transpose();
-
-            Matrix4d N;
-            N << M(0,0)+M(1,1)+M(2,2)   ,M(1,2)-M(2,1)          , M(2,0)-M(0,2)         , M(0,1)-M(1,0),
-                 M(1,2)-M(2,1)          ,M(0,0)-M(1,1)-M(2,2)   , M(0,1)+M(1,0)         , M(2,0)+M(0,2),
-                 M(2,0)-M(0,2)          ,M(0,1)+M(1,0)          ,-M(0,0)+M(1,1)-M(2,2)  , M(1,2)+M(2,1),
-                 M(0,1)-M(1,0)          ,M(2,0)+M(0,2)          , M(1,2)+M(2,1)         ,-M(0,0)-M(1,1)+M(2,2);
-
-            EigenSolver<Matrix4d> N_es(N);
-            Vector4d::Index maxIndex;
-            N_es.eigenvalues().real().maxCoeff(&maxIndex);
-
-            Vector4d ev_max = N_es.eigenvectors().col(maxIndex).real();
-
-            Quaterniond quat(ev_max(0), ev_max(1), ev_max(2), ev_max(3));
-            quat.normalize();
-
-            return quat;
-        }
-
 
 
 	}

@@ -104,9 +104,9 @@ namespace piper {
 				tempbr->setName(bname);
 				tinyxml2::XMLElement* element1 = element->FirstChildElement("tiger");
 				if (element1 == NULL){
-					cout << "fuckoff";
+					//cout << "fuckoff";
 				}
-				cout << "1uo" << endl;
+				//cout << "1uo" << endl;
 				cout << element1->GetText() << endl;
 /*				cout << "1";
 				tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
@@ -174,11 +174,12 @@ namespace piper {
 
 			c_meta.ctrl_line.printSkele();
 
-			cout << "hey" << endl;
+			//cout << "hey" << endl;
 			return k;
 		}
 
 		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, hbm::FEModel& c_fem, ContourCLj* tj = NULL){
+			
 			ContourCLbr* tempbr = new ContourCLbr;
 			if (tj != NULL){
 				tj->childbodyregion = tempbr;
@@ -195,8 +196,11 @@ namespace piper {
 			vector<string> j_circumferences;
 			vector<string> j_circumferences_info;
 			vector<string> flexionaxes;
+			vector<string> twistaxes;
 			vector<string> skinentity;
 			vector<string> skinentity_info;
+			vector<string> reflandmark;
+			vector<string> reflandmarkinfo;
 			vector<string> dofa;
 			vector<string> dofb;
 			vector<string> dofc;
@@ -204,6 +208,10 @@ namespace piper {
 			vector<string> dofb_info;
 			vector<string> dofc_info;
 			string joint_type;
+			std::vector<string> taxis_info;
+
+			 
+			
 
 			bname = element->Attribute("name");
 			tempbr->name = bname;
@@ -237,15 +245,25 @@ namespace piper {
 
 			while (element1 != nullptr){
 				string ctrlpointlandmark = element1->GetText();
+				string ctrlpointlandmark_info = "No description available";
 				if (element1->Attribute("info")){
-					string ctrlpointlandmark_info = element1->Attribute("info");
+					ctrlpointlandmark_info = element1->Attribute("info");
+					//std::cout << endl << ctrlpointlandmark_info;
 					landmarknames_info.push_back(ctrlpointlandmark_info);
 				}
 				landmarknames.push_back(ctrlpointlandmark);
+				if (!c_meta.hasLandmark(ctrlpointlandmark)){
+					std::vector<std::string> values;
+					values.push_back("Control point landmark");
+					values.push_back(tempbr->name);
+					values.push_back(ctrlpointlandmark_info);
+					c_meta.ctrl_line.undefinedCLElements[ctrlpointlandmark] = values;
+				}
 				
 				element1 = element1->NextSiblingElement("ctrlpointlandmark");
 			}
 
+            tempbr->Isprocessed = false;
 			tempbr->cplandmarks = landmarknames;
 			tempbr->cplandmarks_info = landmarknames_info;
 			landmarknames.clear();
@@ -255,10 +273,20 @@ namespace piper {
 #pragma region BR_SKINGMVEC
 			///vector of skin entity
 			element1 = element->FirstChildElement("skingm");
-
-			/// skingenericmetadata
+			string skingm_info;
 			if (element1 != NULL){
 				tempbr->skingenericmetadata = element1->GetText();
+				if (element1->Attribute("info")){
+					skingm_info = element1->Attribute("info");
+					//circumferences_info.push_back(circumfi_info);
+				}
+				if (!c_meta.hasEntity(tempbr->skingenericmetadata)){
+					std::vector<std::string> values;
+					values.push_back("Skin Entity");
+					values.push_back(tempbr->name);
+					values.push_back(skingm_info);
+					c_meta.ctrl_line.undefinedCLElements[tempbr->skingenericmetadata] = values;
+				}
 			}
 
 
@@ -289,11 +317,21 @@ namespace piper {
 
 			while (element1 != nullptr){
 				string circumfi = element1->GetText();
+				string circumfi_info;
 				if (element1->Attribute("info")){
-					string circumfi_info = element1->Attribute("info");
+					circumfi_info = element1->Attribute("info");
+					std::cout << endl << circumfi_info;
 					circumferences_info.push_back(circumfi_info);
 				}
 				circumferences.push_back(circumfi);
+
+				if (!c_meta.hasLandmark(circumfi)){
+					std::vector<std::string> values;
+					values.push_back("Circumference landmark");
+					values.push_back(tempbr->name);
+					values.push_back(circumfi_info);
+					c_meta.ctrl_line.undefinedCLElements[circumfi] = values;
+				}
 
 				element1 = element1->NextSiblingElement("circumference");
 			}
@@ -303,6 +341,35 @@ namespace piper {
 			circumferences.clear();
 			circumferences_info.clear();
 #pragma endregion			
+
+
+#pragma region reflandmark
+			///degree of freedom 1 & 3
+			element1 = element->FirstChildElement("reflandmark");
+
+			while (element1 != nullptr){
+				string ref = element1->GetText();
+				if (element1->Attribute("info")){
+					string ref_info = element1->Attribute("info");
+					reflandmarkinfo.push_back(ref_info);
+				}
+				reflandmark.push_back(ref);
+
+				element1 = element1->NextSiblingElement("reflandmark");
+			}
+
+			tempbr->reference_landmark = reflandmark;
+			tempbr->reference_landmark_info = reflandmarkinfo;
+			reflandmark.clear();
+			reflandmarkinfo.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->reference_landmark.size(); i++){
+				std::cout << tempbr->reference_landmark.at(i) << " : " << tempbr->reference_landmark_info.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
 
 #pragma region DOF1
 			///degree of freedom 1
@@ -418,11 +485,21 @@ namespace piper {
 				}
 				while (element2 != nullptr){
 					string circumfi = element2->GetText();
+					string circumfi_info;
 					if (element2->Attribute("info")){
-						string circumfi_info = element2->Attribute("info");
+						circumfi_info = element2->Attribute("info");
+						std::cout << endl << circumfi_info;
 						j_circumferences_info.push_back(circumfi_info);
 					}
 					j_circumferences.push_back(circumfi);
+
+					if (!c_meta.hasLandmark(circumfi)){
+						std::vector<std::string> values;
+						values.push_back("Circumference landmark");
+						values.push_back(tempj->name);
+						values.push_back(circumfi_info);
+						c_meta.ctrl_line.undefinedCLElements[circumfi] = values;
+					}
 
 					element2 = element2->NextSiblingElement("circumference");
 				}
@@ -432,17 +509,53 @@ namespace piper {
 				while (element2 != nullptr){
 					string flex = element2->GetText();
 					flexionaxes.push_back(flex);
+					string flexionaxis_info;
 					if (element2->Attribute("info")){
-						string flexionaxis_info = element2->Attribute("info");
+						flexionaxis_info = element2->Attribute("info");
 						tempj->flexionaxeslandmarks_info.push_back(flexionaxis_info);
 					}
+
+					if (!c_meta.hasLandmark(flex)){
+						std::vector<std::string> values;
+						values.push_back("Flexion Axis landmark");
+						values.push_back(tempj->name);
+						values.push_back(flexionaxis_info);
+						c_meta.ctrl_line.undefinedCLElements[flex] = values;
+					}
+
 					element2 = element2->NextSiblingElement("flexionaxis");
 				}
 
 
 				tempj->flexionaxeslandmarks = flexionaxes;
+				
+#pragma region TWISTAXES
+				element2 = element1->FirstChildElement("twistaxis");
+				while (element2 != nullptr){
+					string twist = element2->GetText();
+					twistaxes.push_back(twist);
+					string twistaxes__info;
+					if (element2->Attribute("info")){
+						twistaxes__info = element2->Attribute("info");
+						taxis_info.push_back(twistaxes__info);
+					}
 
-			
+					if (!c_meta.hasLandmark(twist)){
+						std::vector<std::string> values;
+						values.push_back("Twist Axis landmark");
+						values.push_back(tempj->name);
+						values.push_back(twistaxes__info);
+						c_meta.ctrl_line.undefinedCLElements[twist] = values;
+					}
+
+					element2 = element2->NextSiblingElement("twistaxis");
+					
+				}
+				tempj->twistaxeslandmarks = twistaxes;
+				tempj->twistaxeslandmarks_info= taxis_info;
+
+#pragma endregion
+				
 
 				tempj->joint_circum_vec = j_circumferences;
 				tempj->joint_circum_vec_info = j_circumferences_info;
@@ -452,6 +565,20 @@ namespace piper {
 				if (element2 != NULL){
 					tempj->special_landmark1 = element2->GetText();
 					hjkl = 1;
+					string special_landmark_info;
+					if (element2->Attribute("info")){
+						special_landmark_info = element2->Attribute("info");
+						std::cout << endl << special_landmark_info;
+						tempj->special_landmarks_vec_info.push_back(special_landmark_info);
+					}
+
+					if (!c_meta.hasLandmark(tempj->special_landmark1)){
+						std::vector<std::string> values;
+						values.push_back("Special landmark");
+						values.push_back(tempj->name);
+						values.push_back(special_landmark_info);
+						c_meta.ctrl_line.undefinedCLElements[tempj->special_landmark1] = values;
+					}
 				}
 
 				int hjkl1 = 0;
@@ -459,6 +586,20 @@ namespace piper {
 				if (element2 != NULL){
 					tempj->special_landmark2 = element2->GetText();
 					hjkl1 = 1;
+					string special_landmark_info;
+					if (element2->Attribute("info")){
+						special_landmark_info = element2->Attribute("info");
+						std::cout << endl << special_landmark_info;
+						tempj->special_landmarks_vec_info.push_back(special_landmark_info);
+					}
+
+					if (!c_meta.hasLandmark(tempj->special_landmark2)){
+						std::vector<std::string> values;
+						values.push_back("Special landmark");
+						values.push_back(tempj->name);
+						values.push_back(special_landmark_info);
+						c_meta.ctrl_line.undefinedCLElements[tempj->special_landmark2] = values;
+					}
 				}
 
 				element2 = element1->FirstChildElement("spline");
@@ -467,32 +608,60 @@ namespace piper {
 					tinyxml2::XMLElement* elem = element2->FirstChildElement("p0");
 					string pt0 = elem->GetText();
 					tempj->joint_splinep0 = pt0;
+					string spline_info;
 					if (elem->Attribute("info")){
-						string spline_info = elem->Attribute("info");
+						spline_info = elem->Attribute("info");
 						tempj->spline_vec_info.push_back(spline_info);
+					}
+					if (!c_meta.hasLandmark(pt0)){
+						std::vector<std::string> values;
+						values.push_back("Spline landmark");
+						values.push_back(tempj->name);
+						values.push_back(spline_info);
+						c_meta.ctrl_line.undefinedCLElements[pt0] = values;
 					}
 					elem = element2->FirstChildElement("p1");
 					string pt1 = elem->GetText();
 					tempj->joint_splinep1 = pt1;
 					if (elem->Attribute("info")){
-						string spline_info = elem->Attribute("info");
+						spline_info = elem->Attribute("info");
 						tempj->spline_vec_info.push_back(spline_info);
 					}
-
+					if (!c_meta.hasLandmark(pt1)){
+						std::vector<std::string> values;
+						values.push_back("Spline landmark");
+						values.push_back(tempj->name);
+						values.push_back(spline_info);
+						c_meta.ctrl_line.undefinedCLElements[pt1] = values;
+					}
 					elem = element2->FirstChildElement("t1");
 					string t1 = elem->GetText();
 					tempj->joint_splinet1 = t1;
 					if (elem->Attribute("info")){
-						string spline_info = elem->Attribute("info");
+						spline_info = elem->Attribute("info");
+						std::cout << endl << spline_info;
 						tempj->spline_vec_info.push_back(spline_info);
 					}
-
+					if (!c_meta.hasLandmark(t1)){
+						std::vector<std::string> values;
+						values.push_back("Spline landmark");
+						values.push_back(tempj->name);
+						values.push_back(spline_info);
+						c_meta.ctrl_line.undefinedCLElements[t1] = values;
+					}
 					elem = element2->FirstChildElement("t2");
 					string t2 = elem->GetText();
 					tempj->joint_splinet2 = t2;
 					if (elem->Attribute("info")){
-						string spline_info = elem->Attribute("info");
+						spline_info = elem->Attribute("info");
 						tempj->spline_vec_info.push_back(spline_info);
+					}
+					if (!c_meta.hasLandmark(t2)){
+						std::vector<std::string> values;
+						values.push_back("Spline landmark");
+						values.push_back(tempj->name);
+						values.push_back(spline_info);
+						c_meta.ctrl_line.undefinedCLElements[t2] = values;
 					}
 				}
 				//ABSOLUTE ANGLE
@@ -526,16 +695,39 @@ namespace piper {
 			}
 
 
-			return true;
+			return true; 
 		}
 
 
 		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta){
-
             c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 
 			tinyxml2::XMLError eResult = xmldoc.LoadFile("contourCL.xml");
+			if (eResult != tinyxml2::XML_SUCCESS){
+				return false;
+			}
+			 
+			XMLNode * pRoot = xmldoc.FirstChild();
+			if (pRoot == nullptr){
+				return XML_ERROR_FILE_READ_ERROR;
+			}
+
+
+			XMLElement * pElement = pRoot->FirstChildElement("bodyregion");
+			if (pElement == nullptr){
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+			bool k = populateInfo(pElement, c_meta, c_fem);
+
+			return k;
+		}
+
+		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta, const char* file){
+			c_meta.ctrl_line.root = nullptr;
+			tinyxml2::XMLDocument xmldoc;
+
+			tinyxml2::XMLError eResult = xmldoc.LoadFile(file);
 			if (eResult != tinyxml2::XML_SUCCESS){
 				return false;
 			}

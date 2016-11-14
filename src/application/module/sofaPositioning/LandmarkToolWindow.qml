@@ -334,7 +334,6 @@ ModuleToolWindow {
         MouseInteractorToolButton {
             Layout.alignment: Qt.AlignLeft
             action: interactor
-            defaultInteractor: cameraInteractor
         }
     }
 

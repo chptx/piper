@@ -24,19 +24,16 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        DisplayGroupBox
-        {
-            Layout.fillWidth: true
-        }
         ModuleToolWindowButton
         {
-            text:"\&Repos"
+            text:"\&Positioning"
             toolWindow: repositioningWindow
             shortcutChar: "Q"
         }
         ModuleToolWindowButton
         {
             text:"\& Edit ContourCL "
+            enabled : false
             toolWindow: contourCLWindow
             shortcutChar: "C"
         }
@@ -44,30 +41,17 @@ ModuleLayout
         {
             text:"\&Personalize"
             toolWindow: personalizationWindow
-            shortcutChar: "Q"
-        }
-        ModuleToolWindowButton
-        {
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
             shortcutChar: "P"
         }
         ModuleToolWindowButton
         {
-            id: blankButton
-            text:"\&Blank elements"
-            toolWindow: blankingWindow
-            shortcutChar: "B"
+            text:"\&Help"
+            toolWindow: contourDeformationHelpWindow
+            shortcutChar: "H"
         }
-
-        PickersOptionWindow
+        VtkViewerCommonTools
         {
-            id: pickingWindow
-        }
-        BlankingOptionWindow
-        {
-            id: blankingWindow
+            anchors.bottom: parent.bottom
         }
         RepositioningWindow
         {
@@ -80,11 +64,8 @@ ModuleLayout
         ContourCLWindow{
             id:contourCLWindow
         }
-        DispSettingsGroupBox
-        {
-            anchors.bottom: parent.bottom
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
+        ContourDeformationHelp{
+            id:contourDeformationHelpWindow
         }
     }
 }

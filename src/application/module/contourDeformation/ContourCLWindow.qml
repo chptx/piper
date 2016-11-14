@@ -11,7 +11,6 @@ import SofaWidgets 1.0
 
 import piper.MetaEditor 1.0
 import VtkQuick 1.0
-import piper.VtkDisplay 1.0
 import piper.MetaViewManager 1.0
 import "../check"
 import Piper 1.0
@@ -77,7 +76,7 @@ ModuleToolWindow
                            vals = contextMetaManager.getLandmarkList();
 
                            predefinedLandmarksList.clear()
-                           predefinedLandmarksList.append({role: "__dummy_landmark__"})
+                           //predefinedLandmarksList.append({role: "__dummy_landmark__"})
                            for(var i =0; i<vals.length; i++){
                              predefinedLandmarksList.append({role: vals[i]});
                            }
@@ -92,6 +91,7 @@ ModuleToolWindow
                             // console.log(anatomyDBlandmarks[i]+"\t"+myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(anatomyDBlandmarks[i]))
                            }
                    }else{
+                        messageDialog.text = "Please load the ContourCL in the Reposition window "
                         messageDialog.visible = true
                    }
 
@@ -99,7 +99,7 @@ ModuleToolWindow
                MessageDialog {
                    id: messageDialog
                    title: "Alert"
-                   text: "Please load the ContourCL in the Reposition window "
+                   text: ""
                    onAccepted: {
 
                    }
@@ -331,6 +331,7 @@ ModuleToolWindow
                     ColumnLayout{
                         RowLayout{
                             GroupBox{
+                                visible: false
                                 Row{
                                     Button{
                                         text:"Display Landmarks"
@@ -426,6 +427,17 @@ ModuleToolWindow
                                     }
                                 }
                             }
+
+                            Button{
+                                iconSource:  "qrc:///icon/information-icon.png"
+                                onClicked: {
+                                      messageDialog.text = ctrlPtLandmarksDescriptionText.text
+                                      messageDialog.visible = true
+
+
+                                }
+                            }
+
                         }
 
 
@@ -621,7 +633,7 @@ ModuleToolWindow
                                 TableViewColumn
                                 {
                                     id:pointSetViewDescription
-                                    visible: false
+                                    visible: true
                                     role: "description"
                                     title: "Description"
                                     width:200
@@ -648,6 +660,7 @@ ModuleToolWindow
                     ColumnLayout{
 
                         RowLayout{
+                            visible: false
                             GroupBox{
                                 Row{
                                     Button{
@@ -743,6 +756,15 @@ ModuleToolWindow
                                             }
                                        }
                                    }
+                               }
+                           }
+                           Button{
+                               iconSource:  "qrc:///icon/information-icon.png"
+                               onClicked: {
+                                     messageDialog.text = splineInfoDescriptionText.text
+                                     messageDialog.visible = true
+
+
                                }
                            }
                        }
@@ -906,7 +928,7 @@ ModuleToolWindow
                                 TableViewColumn
                                 {
                                     id:splineInfoViewDescription
-                                    visible: false
+                                    visible: true
                                     role: "description"
                                     title: "Description"
                                     width:200
@@ -933,6 +955,7 @@ ModuleToolWindow
                     ColumnLayout{
 
                         RowLayout{
+                            visible: false
                             GroupBox{
                                 Row{
                                     Button{
@@ -969,31 +992,45 @@ ModuleToolWindow
                             }
                         }
 
-                        GroupBox{
-                            Row{
-                                Button{
-                                    id:addSplLandmarkButton
-                                    text: "Add landmark "
+                        RowLayout{
+                            GroupBox{
+                                Row{
+                                    Button{
+                                        id:addSplLandmarkButton
+                                        text: "Add landmark "
 
-                                    onClicked: {
-                                          addNewSplLandmark.visible = true
+                                        onClicked: {
+                                              addNewSplLandmark.visible = true
 
+                                        }
                                     }
-                                }
 
-                                Button {
-                                    text: "Remove landmark"
-                                    onClicked: {
-                                        console.log("Removing "+splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark)
-                                        //myContourDeformation.ui_removeSplLandmark( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
-                                        myContourDeformation.ui_removeFlexionAxesLandmarks( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
-                                        splLandmarkListView.getList()
+                                    Button {
+                                        text: "Remove landmark"
+                                        onClicked: {
+                                            console.log("Removing "+splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark)
+                                            //myContourDeformation.ui_removeSplLandmark( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
+                                            myContourDeformation.ui_removeFlexionAxesLandmarks( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
+                                            splLandmarkListView.getList()
+                                        }
                                     }
+
+
                                 }
+                            }
+
+                            Button{
+                                iconSource:  "qrc:///icon/information-icon.png"
+                                onClicked: {
+                                      messageDialog.text = splLandmarkDescriptionText.text
+                                      messageDialog.visible = true
 
 
+                                }
                             }
                         }
+
+
 
                         GroupBox{
                             id:addNewSplLandmark
@@ -1159,7 +1196,7 @@ ModuleToolWindow
                                 TableViewColumn
                                 {
                                     id:splLandmarkViewDescription
-                                    visible: false
+                                    visible: true
                                     role: "description"
                                     title: "Description"
                                     width:200
@@ -1180,6 +1217,7 @@ ModuleToolWindow
 
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
+                    width: parent.width
                     id:circumference
                     title: "Circumference Location Landmark"
                     visible:false
@@ -1202,6 +1240,7 @@ ModuleToolWindow
                     ColumnLayout{
 
                         RowLayout{
+                            visible: false
                             GroupBox{
                                 Row{
                                     Button{
@@ -1238,29 +1277,41 @@ ModuleToolWindow
                             }
                         }
 
-
-                        GroupBox{
-                            Row{
-                                Button{
-                                    text: "Add a landmark "
-                                    onClicked: {
-                                          addNewCirInfo.visible = true
+                        RowLayout{
+                            GroupBox{
+                                Row{
+                                    Button{
+                                        text: "Add a landmark "
+                                        onClicked: {
+                                              addNewCirInfo.visible = true
+                                        }
                                     }
-                                }
 
-                                Button {
-                                    text: "Remove "
-                                    onClicked: {
-                                        console.log("Removing "+circumInfoList.get(circumInfoView.currentRow).circumference)
-                                        if(circumference.type=="bodyRegion")
-                                            myContourDeformation.ui_removeBRCircumference( main.selectedNode, circumInfoList.get(circumInfoView.currentRow).spl_landmark  )
-                                        else
-                                            myContourDeformation.ui_removeJointCircumference( main.selectedNode, circumInfoList.get(circumInfoView.currentRow).spl_landmark  )
-                                        circumInfoView.getList()
+                                    Button {
+                                        text: "Remove "
+                                        onClicked: {
+                                            console.log("Removing "+circumInfoList.get(circumInfoView.currentRow).circumference)
+                                            if(circumference.type=="bodyRegion")
+                                                myContourDeformation.ui_removeBRCircumference( main.selectedNode, circumInfoList.get(circumInfoView.currentRow).spl_landmark  )
+                                            else
+                                                myContourDeformation.ui_removeJointCircumference( main.selectedNode, circumInfoList.get(circumInfoView.currentRow).spl_landmark  )
+                                            circumInfoView.getList()
+                                        }
                                     }
                                 }
                             }
+                            Button{
+                                iconSource:  "qrc:///icon/information-icon.png"
+                                onClicked: {
+                                      messageDialog.text = circumDescriptionText.text
+                                      messageDialog.visible = true
+
+
+                                }
+                            }
                         }
+
+
 
                         GroupBox{
                             id:addNewCirInfo
@@ -1364,6 +1415,7 @@ ModuleToolWindow
 
                         RowLayout
                         {
+                            width: parent.width
                             ListModel
                             {
                                 id:circumInfoList
@@ -1375,6 +1427,7 @@ ModuleToolWindow
                                 Layout.minimumHeight: 50
                                 Layout.fillHeight: true
                                 Layout.fillWidth: true
+                                width: parent.width
                                 clip: true
                                 focus: false
                                 headerVisible:true
@@ -1429,7 +1482,7 @@ ModuleToolWindow
                                 TableViewColumn
                                 {
                                     id:circumInfoViewDescription
-                                    visible: false
+                                    visible: true
                                     role: "description"
                                     title: "Description"
                                     width:200

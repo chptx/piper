@@ -90,7 +90,22 @@ ModuleToolWindow
                 }
             }
         }
+//        Button
+//        {
+//            id: buttonChildScaling
+//            anchors.margins : itemMargin
+//            Layout.fillWidth : true
+//            tooltip: qsTr("Generate target points from with Octave script to scale the Child model")
+//            action: generateChidScalingTargetPoints
 
+//            Connections {
+//                target: _kriging
+//                onCurrentControlPointsSourceChanged: {
+//                    buttonChildScaling.enabled = (_kriging.currentControlPoints !== "")
+//                }
+//            }
+
+//        }
     }
 
     ImportControlPointsDialog {
@@ -112,6 +127,12 @@ ModuleToolWindow
         text: qsTr("Generate Target Points")
         onTriggered : _kriging.generateTargetPoints( myOctaveScriptChooser.filePath)
     }
+
+//    Action{
+//        id: generateChidScalingTargetPoints
+//        text: qsTr("Generate Scaling Target Points")
+//        onTriggered : _kriging.generateChidScalingTargetPoints( )
+//    }
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)

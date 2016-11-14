@@ -1,7 +1,13 @@
 /*! \page pageWorkflow
 
-The PIPER application offer versatile workflows by sequencing different modules. The following pages explore different workflows to guide the user.
+The PIPER application offer versatile workflows by sequencing different modules. The following pages explore a few example workflows that you can try.
 
-- \subpage workflowPositioningSpinePrediction
 - \subpage workflowAnthropoPersonalizationRegression
+- \subpage workflowPositioningSmoothing
+- \subpage workflowPositioningSpinePrediction
+- \subpage workflowContourDeformationPositioning
+- \subpage workflowContourDeformationPersonalization
+- \subpage workflowMetaEditorContourDeformationPositioning
+- \subpage workflowContourDeformationHipPositioning
+
 */

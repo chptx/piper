@@ -24,24 +24,6 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        DisplayGroupBox
-        {
-            Layout.fillWidth: true
-        }
-        ModuleToolWindowButton
-        {
-            id: pickButton
-            text:"\&Picking"
-            toolWindow: pickingWindow
-            shortcutChar: "P"
-        }
-        ModuleToolWindowButton
-        {
-            id: blankButton
-            text:"\&Blank elements"
-            toolWindow: blankingWindow
-            shortcutChar: "B"
-        }
         GroupBox
         {
             Layout.fillWidth: true
@@ -87,14 +69,6 @@ ModuleLayout
                 {
                     Layout.row: 1
                     Layout.column : 0
-                    iconSource: "qrc:///icon/editor-frame.png"
-                    tooltip: "Frame Editor"
-                    toolWindow: editorFrameWindow
-                }
-                ModuleToolWindowButton
-                {
-                    Layout.row: 1
-                    Layout.column : 1
                     iconSource: "qrc:///icon/editor-joint.png"
                     tooltip: "Joint Editor"
                     toolWindow: editorJointWindow
@@ -120,7 +94,7 @@ ModuleLayout
                         }
                     }
                 }
-                TextField 
+                TextField
                 {
                     id: selectedProgram
                     Layout.fillWidth: true
@@ -130,7 +104,23 @@ ModuleLayout
                 */
                     }
                 }
+                ModuleToolWindowButton
+                {
+                    visible:false
+                    Layout.row: 1
+                    Layout.column : 1
+                    iconSource: "qrc:///icon/editor-frame.png"
+                    tooltip: "Frame Editor"
+                    toolWindow: editorFrameWindow
+                }
+
             }
+        }
+        ModuleToolWindowButton
+        {
+            text: "Complete ContourCL"
+            tooltip: "Define the required ContourCl elements"
+            toolWindow: completeContourCLWindow
         }
         ModuleToolWindowButton
         {
@@ -164,6 +154,9 @@ ModuleLayout
         onAccepted: visible = false
     }
     */
+        CompleteContourCLWindow{
+            id:completeContourCLWindow
+        }
         QualityColorationWindow
         {
             id: qualityColorationWindow
@@ -183,6 +176,11 @@ ModuleLayout
         EditorLandmarkWindow
         {
             id: editorLandmarkWindow
+            Component.onCompleted:
+            {
+                if (vtkCommonTools)
+                    editorLandmarkWindow.pickingWindow = vtkCommonTools.pickers
+            }
         }
         EditorGenericMetadataWindow
         {
@@ -199,6 +197,16 @@ ModuleLayout
         EditorContourWindow
         {
             id: editorContourWindow
+        }
+        VtkViewerCommonTools
+        {
+            id: vtkCommonTools
+            anchors.bottom: parent.bottom
+            Component.onCompleted:
+            {
+                if (editorLandmarkWindow)
+                    editorLandmarkWindow.pickingWindow = vtkCommonTools.pickers
+            }
         }
         GroupBox{
             Layout.fillWidth: true
@@ -241,12 +249,6 @@ ModuleLayout
                 }
             }
 
-        }
-        DispSettingsGroupBox
-        {
-            anchors.bottom: parent.bottom
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
         }
         Item {Layout.fillHeight: true}
     }

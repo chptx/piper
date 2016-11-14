@@ -30,6 +30,8 @@ namespace piper {
             void serialize(tinyxml2::XMLElement* parentElement) const;
             void parseXml(tinyxml2::XMLElement* parentElement);
 
+            bool isDefined() const;
+
             /*!
             *  \brief get list of body setion name
             *

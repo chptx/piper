@@ -49,7 +49,6 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
     Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
     Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit NOTIFY modelChanged)
-	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY historyListChanged)
     Q_PROPERTY(QString currentModel READ currentModel NOTIFY historyListChanged)
@@ -91,8 +90,6 @@ public:
     QString modelLengthUnit();
 
     unsigned int memoryUsage() const { return m_memoryUsage;}
-	
-    QString const& logMessage() const {return m_logMessage;}
 
     /// @todo remove this when it is avaible in a standard qml module
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
@@ -177,8 +174,6 @@ public slots:
     void saveTarget(const QUrl& targetFile);
     void clearTarget();
 
-	void clearLog();
-
     void log(QString const& message);
     void logSuccess(QString const& message);
     void logInfo(QString const& message);
@@ -214,7 +209,7 @@ signals:
      * \sa Context::setOperationSignals
      */
     void modelUpdated();
-    /** This signal is emitted when the metadata change, with no impact on model (ipycally textual metadata)
+    /** This signal is emitted when the metadata change, with no impact on model (tipycally textual metadata)
     * \sa Context::modelChanged()
     * \sa Context::setOperationSignals
     */
@@ -225,7 +220,7 @@ signals:
      * \sa Context::setOperationSignals
      */
     void operationFinished();
-    void logMessageChanged();
+    void newLogMessage(QString message);
     void importantMessageReceived();
     void memoryUsageChanged();
     void historyListChanged();
@@ -276,7 +271,6 @@ private:
     QUrl m_projectFile; ///< current project file
     unsigned int m_memoryUsage; ///< current memory usage (in byte)
 
-    QString m_logMessage;
     OctaveProcess m_octaveProcess;
 
     void setProjectFile(QUrl const& projectFile);

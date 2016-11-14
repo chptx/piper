@@ -511,9 +511,16 @@ namespace piper {
                 _name = element->Attribute("name");
 				_ctrlPtRole = std::string(element->Attribute("role"));
 
-				element = element->FirstChildElement("keyword");
-                keywordParseXml(element, key, vidkey);
-
+                if (element->FirstChildElement("keyword")) {
+                    element = element->FirstChildElement("keyword");
+                    keywordParseXml(element, key, vidkey);
+                }
+                else {
+                    key.push_back(_name + "_ControlPoint");
+                    std::vector<IdKey> newvidkey;
+                    VCoordParseXml(element->FirstChildElement("coord"), newvidkey, vcoord);
+                    vidkey.push_back(newvidkey);
+                }
 				return true;
 			}
 
@@ -521,31 +528,42 @@ namespace piper {
                 if (key.size()>0) {
                     InteractionControlPoint ctrlPt(_name);
                     ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
-                    auto itt = vidkey.begin();
-                    for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
-                        for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                            GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
-                            NodePtr curn = femodel->get<Node>(*it, *itid);
-                            if (cur == nullptr && curn == nullptr) {
-                                stringstream str;
-                                str << "For Control Point : " << name << endl;
-                                str << " Group or Nodes (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
-                                throw std::runtime_error(str.str().c_str());
+                    if (vcoord.size() == 0) {
+                        auto itt = vidkey.begin();
+                        for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                            for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                                GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
+                                NodePtr curn = femodel->get<Node>(*it, *itid);
+                                if (cur == nullptr && curn == nullptr) {
+                                    stringstream str;
+                                    str << "For Control Point : " << name << endl;
+                                    str << " Group or Nodes (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                    throw std::runtime_error(str.str().c_str());
+                                }
+                                if (cur != nullptr) {
+                                    VId currentGroupNode = femodel->getGroupNode(cur->getId()).get();
+                                    for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2)
+                                        ctrlPt.addNodeId(femodel->getNode(*it2).getId());
+                                }
+                                else if (curn != nullptr)
+                                    ctrlPt.addNodeId(curn->getId());
                             }
-                            if (cur != nullptr) {
-                                VId currentGroupNode = femodel->getGroupNode(cur->getId()).get();
-                                for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2)
-                                    ctrlPt.addNodeId(femodel->getNode(*it2).getId());
-                            }
-                            else if (curn != nullptr)
-                                ctrlPt.addNodeId(curn->getId());
+                            itt++;
                         }
-                        itt++;
                     }
-					//ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
-					//ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
-					//ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
-					metadata.addInteractionControlPoint( ctrlPt);
+                    else {
+                        for (int i = 0; i < vcoord.size(); i++) {
+                            std::shared_ptr<Node> nd = std::make_shared<Node>();
+                            nd->setCoord(vcoord[i]);
+                            femodel->set<Node>(nd, key[0], vidkey[0][i]);
+                            ctrlPt.addNodeId(nd->getId());
+                        }
+
+                    }
+                    //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+                    //ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
+                    //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+                    metadata.addInteractionControlPoint(ctrlPt);
 				}
 			}
 

@@ -11,26 +11,25 @@ import Piper 1.0
 
 ColumnLayout
 {
+
     id:root
     property int selectMode : SelectionMode.MultiSelection
     property int nbSelected : 0
     property var itemSelected : []
-    property var indexNewList: 0
+    property var indexNewList : 0
+
     property bool visualizeSelected : false // setting this to true will make the treeview toggle visibility of selected entities in the contextMetaManager
     property string defaultEntity : "" // entity that will be selected upon (re)loading the data if single selection is turned on (selectMode == SelectionMode.SingleSelection
     property string treeViewTitle : "Name"
     property alias treeView : treeView
-    property alias searchTree : searchTree
-    property alias selectionButtons : selectionButtons
     property alias treeModel : entityTreeModel
-    property bool anatomyDB:false
-    property bool alterRowColor: true
 
-
+    property bool anatomyDB : false
 
     RowLayout
     {
-        id : selectionButtons
+        id: selectionButtons
+
         Layout.fillWidth: true
         visible: (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection) // make it visible only if it is possible to select more than one item
         Button
@@ -59,26 +58,23 @@ ColumnLayout
     AnatomicTreeModel {
         id: entityTreeModel
 
-        function  updateEntityList(entities)
-        {
+        function  updateEntityList() {
             var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
+
             var entities
-            if(!root.anatomyDB)
+            if (!root.anatomyDB)
                 entities = contextMetaManager.getEntityList();
             else
-                entities =  contextMetaManager.getAnatomyDBEntityList();
+                entities = contextMetaManager.getAnatomyDBEntityList();
             qdataList = regions.concat(entities);
-        } 
+        }       
 
-        function  updateTreeWithCustomList(dataList) 
+        function  updateTreeWithCustomList(dataList)
         {
             qdataList = dataList;
-        } 
-        
-     
+        }
     }
-    SearchTree 
-    {
+    SearchTree {
         id: searchTree
 
         Layout.fillWidth: true
@@ -88,15 +84,13 @@ ColumnLayout
 
         Component.onCompleted: this.forceActiveFocus()
     }
-    TreeView 
-    {
+    TreeView {
         id: treeView
 
         Layout.fillWidth: true
         Layout.fillHeight : true
-        alternatingRowColors:  alterRowColor
-        model: entityTreeModel.model
 
+        model: entityTreeModel.model
 
         selectionMode: selectMode
         selection: ItemSelectionModel
@@ -116,7 +110,6 @@ ColumnLayout
                 }
             }
 
-
             function selectSingleEntity(entityName) {
                 var list = model.getLeafIndexes()
                 for (var i = 0; i < list.length; i++)
@@ -129,32 +122,26 @@ ColumnLayout
                     }
                 }
             }
-            
-            onSelectionChanged: 
-            {
-                //SELECTION
-                for (var i=0; i<selected.length; ++i) 
-                {
+
+            onSelectionChanged: {
+                for (var i = 0; i < selected.length; ++i) {
                     if (visualizeSelected)
                         contextMetaManager.entityDisplay(1, model.data(selected[i].topLeft));
                     // select children if any
                     var childrenIndexes = model.getChildrenIndexes(selected[i].topLeft, false);
-                    for (var j=0; j<childrenIndexes.length; ++j)
+                    for (var j = 0; j < childrenIndexes.length; ++j)
                         select(childrenIndexes[j], ItemSelectionModel.Select);
 
                     itemSelected[nbSelected] = model.data(selected[i].topLeft);
                     nbSelected++;
                 }
-                //DESELECTION
-                for (var i=0; i<deselected.length; ++i) 
-                {
+                for (var i = 0; i < deselected.length; ++i) {
                     if (visualizeSelected)
                         contextMetaManager.entityDisplay(0, model.data(deselected[i].topLeft));
                     var childrenIndexes = model.getChildrenIndexes(deselected[i].topLeft, false);
-                    for (var j=0; j<childrenIndexes.length; ++j)
+                    for (var j = 0; j < childrenIndexes.length; ++j)
                         select(childrenIndexes[j], ItemSelectionModel.Deselect);
-
-                    for(var u =0; u<nbSelected; ++u)
+                    for (var u = 0; u < nbSelected; ++u)
                     {
                         if (model.data(deselected[i].topLeft) === itemSelected[u])
                         {
@@ -166,7 +153,6 @@ ColumnLayout
                 }
             }
         }
-
         Connections
         {
             target: context
@@ -182,6 +168,7 @@ ColumnLayout
             }
         }
 
+
         itemDelegate: Label {
             font.bold: searchTree.matchIndex(styleData.index)
             text: styleData.value
@@ -190,21 +177,6 @@ ColumnLayout
         TableViewColumn {
                 role: "Name"
                 title: treeViewTitle
-            }
         }
-
-    function setDataList(dataList)
-    {
-        entityTreeModel.updateTreeWithCustomList(dataList);
-    }
-
-    function getSelectedItems()
-    {
-        return itemSelected;
-    }
-
-    AnatomicTreeModel 
-    {
-        id:myAnatomicTreeModel
     }
 }

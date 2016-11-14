@@ -6,6 +6,8 @@
 #include <QTimer>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
+#include <QUrl>
+#include <QDesktopServices>
 
 #include <vtkMath.h>
 
@@ -100,6 +102,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
+        connect(this, &Context::modelChanged, this, &Context::metadataUpdated); // whenever model changes, metadata change
         connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
         connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
         connect(this, &Context::modelUpdated, this, &Context::historyListChanged);
@@ -165,17 +168,13 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         m_project.clear();
         setProjectFile(QUrl());
+        emit projectFileChanged();
         emit modelChanged();
         emit envChanged();
         emit targetChanged();
         emit operationFinished();
     }
 
-    void Context::clearLog()
-    {
-        m_logMessage.clear();
-        emit logMessageChanged();
-    }
     void Context::log(QString const& message) {
         pInfo() << message;
     }
@@ -205,24 +204,26 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     void Context::showUserGuide() {
-        if (QProcess::NotRunning == m_qtAssistantProcess.state()) {
-            // let's start
-            m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
-            m_qtAssistantProcess.setArguments(QStringList() << "-collectionFile" << qtHelpFilePath());
-            m_qtAssistantProcess.start();
-            if (!m_qtAssistantProcess.waitForStarted()) {
-                pWarning() << "The documentation browser cannot be started";
-                return;
-            }
-        }
-        else {
-            // TODO find a way to ask the windowing system to raise the assistant window above other windows
-        }
+//        if (QProcess::NotRunning == m_qtAssistantProcess.state()) {
+//            // let's start
+//            m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
+//            m_qtAssistantProcess.setArguments(QStringList() << "-collectionFile" << qtHelpFilePath());
+//            m_qtAssistantProcess.start();
+//            if (!m_qtAssistantProcess.waitForStarted()) {
+//                pWarning() << "The documentation browser cannot be started";
+//                return;
+//            }
+//        }
+//        else {
+//            // TODO find a way to ask the windowing system to raise the assistant window above other windows
+//        }
+        QUrl docUrl(QCoreApplication::applicationDirPath()+"/../share/doc/html/index.html");
+        if (!QDesktopServices::openUrl(docUrl))
+            pWarning() << "Documentation is not found, check your installation";
     }
 
     void Context::newEmptyProject()
     {
-        clearLog();
         clearProject();
         pInfo() << INFO << "New empty project" ;
     }
@@ -625,7 +626,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         //If some scene elements have been selected
         if (result == true)
         {
-            std::string dirPath = "D:/mear/Music/exportTest2/";
+            std::string dirPath = tempDirectoryPath().toStdString() + "/exportTest2";
             const std::vector<std::string>  vs;
             tempModelSelection.exportModel(dirPath, vs);
             //tempModelSelection.exportModelCustom(dirPath, vs, tempModelSelection.fem(),tempModelSelection.metadata());

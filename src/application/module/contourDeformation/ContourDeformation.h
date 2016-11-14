@@ -12,6 +12,7 @@
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
 #include "ContourGen.h"
+#include "TargetSynth.h"
 
 namespace piper {
 	namespace contourdeformation {
@@ -29,7 +30,7 @@ namespace piper {
 				Q_INVOKABLE void generateContBusyIndicator(int visible);
 				Q_INVOKABLE void deformContoursBusyIndicator();
 				Q_INVOKABLE void reposBusyIndicator();
-				Q_INVOKABLE void personalizeBusyIndicator(double a1, double a2, double a3, double a4, double a5, double a6, double
+				Q_INVOKABLE void personalizeBusyIndicator(const QUrl& bodyData, double a1, double a2, double a3, double a4, double a5, double a6, double
 					a7, double a8, double a9, double a10, double a11, double a12, double
 					a13, double a14, double a15, double a16, double a17, double a18, double
 
@@ -42,9 +43,25 @@ namespace piper {
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
+				/*
+				refernce for getjtangle
+				ContourCLj* tempj = getJoint("asd");
+				computeJtAngles("kneel");
+				pInfo() << "computeJointANgle func result" << tempj->jointangle;
+				*/
+				/*						
+				ContourCLbr* tempbr = getBodyRegion("Neck");
+				computeBrAngles("Neck");
+				pInfo() << "computeBrAngle result " << tempbr->brangle;
+				*/
+
+				bool enableReposButton = false;
 				ContourCLbr* getBodyRegion(string);
 				ContourCLj* getJoint(string);
                 string tmpPath;
+				void computeJtAngles(std::string name);
+				void computeBrAngles(std::string name);
+				bool hip_process = false;
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { 
@@ -61,9 +78,27 @@ namespace piper {
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
+				double ui_getReposAngle();
+                void ui_useLandmarkTargets();
+				bool ui_getEnableReposButton();
+				void ui_setEnableReposButton(bool);
+				QVariantMap ui_setGebodVals();
+				QVariantMap ui_setTargetVals();
 
+				bool ui_getHipProcess();
+				double ui_getJtAngle(QString name);
+				double ui_getBrAngle(QString name);
 
+				bool ui_validateContourCLXml(const QUrl& modelFile);
+				void ui_loadContourCLXml(const QUrl& modelFile);
+
+				bool ui_validateBodyDataFile(const QUrl& modelFile);
+				QVariantMap ui_populateGebodPercentileMap(const QUrl& modelFile);
+
+				
 				QVariantMap ui_getContourCLTree();
+
+				void ui_loadAnthropometicTargetFile(const QUrl& modelFile);
 
 				QList<QString> ui_getCtrlPtLandmarks(QString);
 				void ui_addCtrlPtLandmark(QString, QString, QString);
@@ -117,7 +152,7 @@ namespace piper {
 				void ui_setReposMap(bool mapping);
 				void ui_setPersMap(bool mapping);
 
-				void ui_personalize(double a1, double a2, double a3, double a4, double a5, double a6, double
+				void ui_personalize(const QUrl& bodyData, double a1, double a2, double a3, double a4, double a5, double a6, double
 					a7, double a8, double a9, double a10, double a11, double a12, double
 					a13, double a14, double a15, double a16, double a17, double a18, double
 
@@ -133,13 +168,17 @@ namespace piper {
                 void setCLOpacity(float value);
                 void setScale(float value,QString CircumElement);
 
-				void modelDisplay(int type);
+				void modelDisplay(int type);				
+				void openTargetFile(const QUrl& modelFile) { openTargetFile(modelFile.toLocalFile().toStdString()); }
 
 			signals:
 				void displayChanged();
 
 			private:
                 ContourGen* pskeleton = NULL;
+				void openTargetFile(std::string const& filePath);
+                TargetSynth m_tsynth;
+
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
@@ -151,7 +190,7 @@ namespace piper {
 				void refreshDisplay();
 				void deformContours();
 				void performDelaunnay();
-				void personalize(std::vector<double> vals);
+				void personalize(std::vector<double> vals, std::string bodyDataFile);
 				void applyState();
 
 				bool MODIFIED_STATE = false;
@@ -193,6 +232,10 @@ namespace piper {
 				int maxBodyRegions = 34;
 
                 boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
+
+				QVariantMap targetMap;
+
+				std::string convertUnits(tinyxml2::XMLElement* element);
 		};
 
 	}

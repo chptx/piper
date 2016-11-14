@@ -70,11 +70,22 @@ GroupBox
             myMeshoptimizing.loadBaselineMeshFromFile(openDialog.fileUrl)
         }
     }
+    ListModel
+    {
+        id: historyModel
+    }
     Action{
         id: loadHistoryMeshAction
         enabled : !context.isBusy && context.hasModel
         text : qsTr("Choose the baseline model from current Model History")
-        onTriggered : loadHistoryDialog.open()
+        onTriggered : 
+        {
+            historyModel.clear()
+            var history = context.getHistoryList()
+            for (var i = 0; i < history.length; i++)
+                historyModel.append({ "ModelHistory": history[i] })
+            loadHistoryDialog.open()
+        }
     }
     Dialog
     {
@@ -83,16 +94,21 @@ GroupBox
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         TableView
         {
+            id: tableView
             anchors.right: parent.right
             anchors.left : parent.left
-            id: tableView
             selectionMode : SelectionMode.SingleSelection
-            model: context.historylist
+            model: historyModel
             TableViewColumn
             {
                 title: "Model History"
             }
+            onModelChanged: selection.select(0)
         }
-        onAccepted : tableView.selection.forEach(function(rowIndex) { myMeshoptimizing.loadBaselineMeshFromHistory(tableView.model[rowIndex]) })
+        onAccepted: {
+            tableView.selection.forEach(function(rowIndex) {
+                myMeshoptimizing.loadBaselineMeshFromHistory(tableView.model.get(rowIndex).ModelHistory)
+            })
+        }
     }
 }
