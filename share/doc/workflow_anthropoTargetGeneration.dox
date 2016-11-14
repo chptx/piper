@@ -51,8 +51,8 @@ This workflow will show you how to generate target files of coherent anthropomet
 
 	Open \subpage modulebodysection documentation.\n
 \n
--#  Import body section:
-
+-#  Import body section:\n
+\n
 	- Click on the "import body section" button on top of the right menu. Now you can browse to the GHBM subfolders.
 	- And select the "GHBM_Body_section.xml" file.\n
 \n
