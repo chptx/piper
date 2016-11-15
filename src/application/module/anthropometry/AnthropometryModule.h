@@ -35,6 +35,8 @@ public slots:
     QList<QVariant> getPredictorListFromCSV();
     QString getAbsoluteRegressionPath();
     QString getAbsoluteSamplePath();
+    QString getAbsoluteScriptPath();
+    QString getAbsoluteDatabasePath();
 
 signals:
     void testOctaveComputeResultChanged(int result);

@@ -1553,8 +1553,7 @@ namespace piper {
             Nodes nodes_before, nodes_after;
             // get copy of nodes that define entities skin(s)
             for (auto const& cur : skinnodeids) {
-                NodePtr nd(new Node(*femodel.get<Node>(cur)));
-                nodes_before.setEntity(NodePtr(nd));
+                nodes_before.setEntity(std::make_shared<Node>((*femodel.get<Node>(cur))));
             }
 
             //// check if VTK rep for entitites has been already generated

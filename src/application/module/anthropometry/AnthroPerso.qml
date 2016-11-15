@@ -1044,10 +1044,12 @@ ModuleToolWindow
 
         userInputArray = [[]];
 
-        userInputArray[nbLines++] =  "Parameter,"+"CodeDir," +rootPath+ "/../share/octave/anthropoPerso/script"
+       // userInputArray[nbLines++] =  "Parameter,"+"CodeDir," +rootPath+ "/../share/octave/anthropoPerso/script"
+	   userInputArray[nbLines++] =  "Parameter,"+"CodeDir,"+ _myAnthropometryModule.getAbsoluteScriptPath()
 
-        userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir," +rootPath+ "/../share/octave/anthropoPerso/dataBase"
-                
+       //userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir," +rootPath+ "/../share/octave/anthropoPerso/dataBase"
+       userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir,"+ _myAnthropometryModule.getAbsoluteDatabasePath()
+
         if(regressDirText.text != "")
             userInputArray[nbLines++] = "Parameter,RegressionDir,"+regressDirText.text;
 

@@ -301,6 +301,24 @@ ApplicationWindow {
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
     }
+
+    Action {
+        id: exportLandmarksAction
+        enabled: context.hasModel
+        text: qsTr("Export landmarks coordinates")
+        tooltip: qsTr("Export landmarks coordinates in a simple ascii file")
+        onTriggered: exportLandmarks.open()
+    }
+
+    Action {
+        id: exportEntityNodesAction
+        enabled: context.hasModel
+        text: qsTr("Export nodes coordinates")
+        tooltip: qsTr("Export nodes coordinates with original id in a simple ascii files (one per entity)")
+        onTriggered: exportNodes.open()
+    }
+
+
     
     Action {
         id: exportTargetAction
@@ -532,6 +550,9 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuItem { action: exportLandmarksAction }
+                MenuItem { action: exportEntityNodesAction }
+
             }
             //MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
@@ -962,6 +983,26 @@ ApplicationWindow {
         selectFolder: true
         onAccepted: {
             context.exportModel(exportDialog.fileUrl)
+        }
+    }
+
+    FileDialog {
+        id: exportLandmarks
+        title: qsTr("Export Landmarks - Select output file")
+        selectExisting: false
+        nameFilters: ["Landmark files (*.txt)"]
+        onAccepted: {
+            context.exportLandmarks(exportLandmarks.fileUrl);
+        }
+    }
+
+    FileDialog {
+        id: exportNodes
+        title: qsTr("Export entities nodes - Select output folder")
+        selectExisting: false
+        selectFolder : true
+        onAccepted: {
+            context.exportEntityNodes(exportNodes.folder);
         }
     }
     

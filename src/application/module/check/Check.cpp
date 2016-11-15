@@ -509,18 +509,4 @@ void Check::highlight(QString word)
         emit infoAppend((s + "<br/>"));
 }
 
-void Check::exportLandmarks(const QUrl &filename)
-{
-    std::size_t nb = Context::instance().project().model().exportLandmarks(filename.toLocalFile().toStdString());
-    pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
-}
-
-void Check::exportEntityNodes(const QUrl &directory)
-{
-    Context::instance().performAsynchronousOperation(
-                std::bind( &HumanBodyModel::exportEntityNodes, &Context::instance().project().model(),
-                           directory.toLocalFile().toStdString() ),
-                false, false, false, false, false);
-}
-
 }

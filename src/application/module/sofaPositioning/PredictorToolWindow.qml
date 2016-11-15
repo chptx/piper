@@ -30,6 +30,7 @@ ModuleToolWindow {
                 if (null === frameToolWindow) return;
                 if (checked) {
                     pelvicOrientationController = frameToolWindow.addController("W_Origin", "Pelvic_frame", [0,0,0,1,1,1]);
+                    sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setCompliance", "W_Origin_to_Pelvic_frame_rx_ry_rz", 1e-10);
                     context.logInfo("Pelvic orientation controller added automatically");
                     if (!project.isGravityDefined())
                         context.logWarning("No gravity defined in the model, posture alignment on gravity is not available");
@@ -38,6 +39,7 @@ ModuleToolWindow {
                     pelvicOrientationController.remove();
                     pelvicOrientationController = null;
                     context.logInfo("Pelvic orientation controller removed");
+                    sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "removeController");
                 }
             }
 

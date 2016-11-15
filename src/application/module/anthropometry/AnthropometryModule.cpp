@@ -229,15 +229,29 @@ using namespace std;
             return result;
         }
 
-        QString AnthropometryModule::getAbsoluteRegressionPath()
+
+
+        QString AnthropometryModule::getAbsoluteScriptPath()
         {
-            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result/regression");
+            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/script");
+            return folderPathFI2.absoluteFilePath();
+        }
+
+        QString AnthropometryModule::getAbsoluteDatabasePath()
+        {
+            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/dataBase");
             return folderPathFI2.absoluteFilePath();
         }
 
         QString AnthropometryModule::getAbsoluteSamplePath()
         {
             QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result/sample");
+            return folderPathFI2.absoluteFilePath();
+        }
+
+        QString AnthropometryModule::getAbsoluteRegressionPath()
+        {
+            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result/regression");
             return folderPathFI2.absoluteFilePath();
         }
 
