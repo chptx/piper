@@ -469,6 +469,31 @@ namespace piper {
         if (actorIter != actors.end())
         {
             actorIter->second->GetMapper()->Update();
+            // update number of selected primitives
+            vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(actorIter->second->GetOriginalDataSet()->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+            if (sel_prim != NULL)
+            {
+                int counter = 0;
+                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        counter++;
+                }
+                actorIter->second->AllPointsDeselected();
+                actorIter->second->PointsSelected(counter);
+            }
+            sel_prim = vtkBitArray::SafeDownCast(actorIter->second->GetOriginalDataSet()->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+            if (sel_prim != NULL)
+            {
+                int counter = 0;
+                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        counter++;
+                }
+                actorIter->second->AllCellsDeselected();
+                actorIter->second->CellsDeselected(counter);
+            }
         }
     }
     
