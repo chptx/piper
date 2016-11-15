@@ -430,6 +430,11 @@ ModuleToolWindow {
                         Connections {
                             target: context
                             onOperationFinished:  {
+                                //  for reposBusyIndicator()
+                                if(root.functionTag === 4){
+                                    var string = "GHBMC_contour_deformaiton"
+                                    //myContourDeformation.
+                                }
                                 // for useLandmarkTargetBusyIndicator()
                                 if(root.functionTag === 1 ) {
                                     var joint, type, side=0, angle
@@ -476,8 +481,6 @@ ModuleToolWindow {
                                 }
                             }
                             onTargetChanged: {
-
-
                                 myContourDeformation.ui_markUnprocessed()
                             }
                         }
@@ -836,6 +839,7 @@ ModuleToolWindow {
 
         return false
     }
+
 
 
 }
