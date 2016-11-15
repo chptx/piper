@@ -276,7 +276,7 @@ ModuleToolWindow {
                     if(root.checkIfLandmarkTargetsArePresent()){
                          root.functionTag = 1
                          myContourDeformation.useLandmarkTargetBusyIndicator();
-                         //processLandmarkTargets.enabled = false
+                         processLandmarkTargets.enabled = false
                     }else{
                         messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
                         messageDialog.visible = true
