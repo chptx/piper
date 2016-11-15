@@ -492,7 +492,7 @@ namespace piper {
                         counter++;
                 }
                 actorIter->second->AllCellsDeselected();
-                actorIter->second->CellsDeselected(counter);
+                actorIter->second->CellsSelected(counter);
             }
         }
     }
