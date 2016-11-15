@@ -110,6 +110,7 @@ ModuleToolWindow {
 
                                     targetListing.visible = false
                                     processLandmarkTargets.visible = true
+                                    generateFullBodyContours.enabled = false
                                     root.setReposJointLabel(0)
                                     root.setReposSideLabel(0)
                                     root.setReposTypeLabel(0)
@@ -277,6 +278,7 @@ ModuleToolWindow {
                          root.functionTag = 1
                          myContourDeformation.useLandmarkTargetBusyIndicator();
                          processLandmarkTargets.enabled = false
+                         generateFullBodyContours.enabled = true
                     }else{
                         messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
                         messageDialog.visible = true
@@ -448,6 +450,7 @@ ModuleToolWindow {
                                             joint = 5
                                         else if ( vals[0] === "wristl" ||  vals[0] === "wristr")
                                             joint = 6
+                                        generateFullBodyContours.joint = joint
                                         if( vals[0].charAt(vals[0].length - 1) === "l")
                                             side = 0
                                         else if (vals[0].charAt(vals[0].length - 1) === "r")
@@ -482,25 +485,31 @@ ModuleToolWindow {
                         Button{
                             id: generateFullBodyContours
                             text: qsTr("Generate contours")
+                            property int joint: -1
                             onClicked: {
                                 console.log("jointComboBox.currentIndex = "+jointComboBox.currentIndex)
                                 console.log("typeComboBox.currentIndex = "+typeComboBox.currentIndex)
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
                                 root.functionTag = 2
                                 myContourDeformation.generateContBusyIndicator(1);
-                                if( jointComboBox.currentText == "Hip"){
+                                if( jointComboBox.currentText == "Hip" || (useTargetSwitch.checked==true && generateFullBodyContours.joint ==3) ){
                                     if(root.contoursLoaded === false){
-                                        messageDialog.text = "Hip contours are not loaded, please load the hip contours."
+                                        messageDialog.text = "Hip contours are not loaded, please load the hip contours and click on \"Generate contours\" button again"
                                         messageDialog.visible = true
                                     }else if(myContourDeformation.ui_getHipProcess()==true){
                                         messageDialog.text = "Hip positioning is not possible now."
                                         messageDialog.visible = true
                                     }else{
                                         deformContoursButton.enabled = true
+                                        if(useTargetSwitch.checked==true)
+                                            generateFullBodyContours.enabled = false
                                     }
                                 } else{
                                     deformContoursButton.enabled = true
+                                    if(useTargetSwitch.checked==true)
+                                        generateFullBodyContours.enabled = false
                                 }
+
                         }
                       }
 
