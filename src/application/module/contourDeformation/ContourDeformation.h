@@ -37,6 +37,7 @@ namespace piper {
 					b1, double b2, double b3, double b4, double b5, double b6, double
 					b7, double b8, double b9, double b10, double b11, double b12, double
 					b13, double b14, double b15, double b16, double b17);
+				Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
                 bool DisplaySkeleton();
                 void HideSkeleton();
@@ -185,7 +186,8 @@ namespace piper {
                 ContourGen* pskeleton = NULL;
 				void openTargetFile(std::string const& filePath);
                 TargetSynth m_tsynth;
-
+				void doSetResultinHistory(std::string const& historyName);
+				piper::hbm::Nodes m_nodes;
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);

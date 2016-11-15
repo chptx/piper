@@ -3476,6 +3476,32 @@ namespace piper {
 				m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
 		}
 
+		//MODEL HISTORY
+		void ContourDeformation::doSetResultinHistory(std::string const& historyName) {
+			pInfo() << START << "Save model in history ";
+			FEModel& femodel = Context::instance().project().model().fem(); //shortcut
+			Context::instance().addNewHistory(QString::fromStdString(historyName));
+			Context::instance().display().RemoveNonpersistentActors();
+			// copy new nodes coordinates in the current model in history
+			if (m_nodes.size() > 0) {
+				for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
+					femodel.getNode((*it)->getId()).set((*it)->get());
+			}
+			femodel.updateVTKRepresentation();
+			std::string curmodel = Context::instance().currentModel().toStdString();
+			pInfo() << DONE << "Model after Contour deformation is saved in history as " << curmodel;
+			emit Context::instance().modelUpdated();
+		}
+
+		void ContourDeformation::setResultinHistory(QString const& historyName) {
+			void(*setResultinHistoryWrapper)(piper::contourdeformation::ContourDeformation*, void (piper::contourdeformation::ContourDeformation::*)(std::string const&), std::string const&)
+				= &piper::wrapClassMethodCall < piper::contourdeformation::ContourDeformation, void(piper::contourdeformation::ContourDeformation::*)(std::string const&), std::string const& >;
+
+			Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
+				this, &piper::contourdeformation::ContourDeformation::doSetResultinHistory, historyName.toStdString()),
+				false, false, false, false, false);
+		}
+
 	}
 }
 
