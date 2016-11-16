@@ -156,16 +156,18 @@ using namespace std;
 
         //Check if the result folder and his subfolders (/sample & /regression) exists in the anthropoPerso folder
         //If not it creates these folders
-        void AnthropometryModule::checkIfResultFolderExists(QString folderPath)
+        void AnthropometryModule::checkIfResultFolderExists()
         {
-            QFileInfo folderPathFI(folderPath);
 
-            QString resultFolderPath = folderPathFI.absoluteFilePath();
-            QString sampleFolderPath = resultFolderPath + "/sample";
-            QString regressionFolderPath = resultFolderPath + "/regression";
+            QString resultFolderPath = QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result" ;
+            QFileInfo folderPathFI(resultFolderPath);
 
-            if (QDir(resultFolderPath).exists() == false)
-                QDir().mkdir(resultFolderPath);
+            QString resultFolderAbsolutePath = folderPathFI.absoluteFilePath();
+            QString sampleFolderPath = resultFolderAbsolutePath + "/sample";
+            QString regressionFolderPath = resultFolderAbsolutePath + "/regression";
+
+            if (QDir(resultFolderAbsolutePath).exists() == false)
+                QDir().mkdir(resultFolderAbsolutePath);
 
             if (QDir(sampleFolderPath).exists() == false)
                 QDir().mkdir(sampleFolderPath);

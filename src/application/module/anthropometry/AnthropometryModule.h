@@ -30,7 +30,7 @@ public slots:
     //void checkSelection(QList<QString> liste);
     QList<QString> getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray);
     void CreateTargets(QStringList userInputArray);
-    void checkIfResultFolderExists(QString folderPath);
+    void checkIfResultFolderExists();
     void extractPredictorsFromRegressionFile(QUrl pathToRegressionFile);
     QList<QVariant> getPredictorListFromCSV();
     QString getAbsoluteRegressionPath();
