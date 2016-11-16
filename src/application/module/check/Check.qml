@@ -168,6 +168,7 @@ ModuleLayout
                         {
                             root.content = viewerContent
                             subModuleControl.sourceComponent = viewerToolbox
+                            subModuleControl.anchors.bottom = subModuleControl.parent.bottom
                         }
                     }
                 }
