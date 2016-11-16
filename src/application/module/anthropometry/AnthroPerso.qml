@@ -13,7 +13,7 @@ import piper.AnthropometryModule 1.0
 
 ModuleToolWindow
 {
-    title: "Adult Scaling"
+    title: "Create anthropometric targets"
     id: root
 
     //Selected items in predictor list

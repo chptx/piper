@@ -13,7 +13,7 @@ import piper.AnthropometryModule 1.0
 
 ModuleToolWindow
 {
-    title: "Adult Scaling: Deformation"
+    title: "Scaling by skin sections"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
     id: window
@@ -43,7 +43,7 @@ ModuleToolWindow
             text: {if (_myAnthropometryModule.isAnthropoModelDefined() === false)
                     qsTr("No Model is loaded.")
                 else
-                    qsTr("Anthropo. Model is loaded.")
+                    qsTr("Anthropmetric Model is loaded.")
             }
             Connections
             {
@@ -53,7 +53,7 @@ ModuleToolWindow
                     if (_myAnthropometryModule.isAnthropoModelDefined() === false)
                         qsTr("No Model is loaded.")
                     else
-                        qsTr("Anthropo. Model is loaded.")
+                        qsTr("Anthropometric Model is loaded.")
                 }
             }
         }
@@ -115,7 +115,7 @@ ModuleToolWindow
 
     Action {
         id: loadAnthropoModelAction
-        text: qsTr("Import Anthropo. Model")
+        text: qsTr("Import Anthropometric Model")
         tooltip: qsTr("Load Anthropometric model.")
         onTriggered: {
             loadAnthropoModelDialog.open()
