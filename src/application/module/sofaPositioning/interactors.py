@@ -495,7 +495,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.contact.closestPoints.drawMode = 1
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         self.contact.node.removeObject(self.contact.compliance)
-        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=1e-3, errorMin=SofaPython.units.length_from_SI(0.005))
+        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=1e-4, errorMin=SofaPython.units.length_from_SI(0.005))
         return True
 
     def removeController(self):
