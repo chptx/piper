@@ -28,11 +28,11 @@ ModuleToolWindow
 
     Component.onCompleted:
     {
-        rootPath = context.applicationDirPath
+        rootPath = context.applicationDirPath()
        
         sampleDirPath =  "file:/"+_myAnthropometryModule.getAbsoluteSamplePath()
         regressionDirPath = "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
-        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath()+"/../share/octave/anthropoPerso/result")
         //predictorList.alterRowColor = false
 
         adjustWindowSizeToContent(500, 500)
@@ -109,7 +109,7 @@ ModuleToolWindow
                                     iconSource: "qrc:///icon/document-open.png"
                                     onClicked:
                                     {
-                                        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath()+"/../share/octave/anthropoPerso/result")
                                         folder: sampleDirPath
                                         selectSampleDir.open()
                                     }
@@ -148,7 +148,7 @@ ModuleToolWindow
                                     }
                                     Component.onCompleted:
                                     {
-                                        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
+                                        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath()+"/../share/octave/anthropoPerso/result")
                                         folder: regressionDirPath
                                     }
                                 }                           

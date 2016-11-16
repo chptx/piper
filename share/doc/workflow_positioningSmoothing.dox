@@ -1,4 +1,4 @@
-/*! \page workflowPositioningSmoothing Model positioning and smoothing
+/*! \page workflowPositioningSmoothing Pre-crash positioning and smoothing
 
 -# Import the Child model using the \c Child_model.pmr and \c Child_model.dyn files (see \ref secGuiMenuProject)
 -# In the module parameters (\ref secGuimoduleParam), set bone collision off and voxel size to 6mm for <em>Physics based Positioning</em>
