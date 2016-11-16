@@ -1008,8 +1008,8 @@ namespace piper {
 			QList<QString> list;
 			std::pair<int, std::string> brangle = m_tsynth.GetBRandAngle();
 			ContourCLj* tempj = m_meta.ctrl_line.findparentJoint(brangle.second);
-			//pInfo() << INFO << "Angle " << brangle.first << " deg " << " For Bodyregion " << brangle.second;
-			//pInfo() << INFO << "Joint name  " << tempj->name;
+            pInfo() << INFO << "Angle " << brangle.first << " deg " << " For Bodyregion " << brangle.second;
+            pInfo() << INFO << "Joint name  " << tempj->name;
 
 			//Populate the UI : first value is the parent joint name , the second value is the type of movement , third value is the joint angle
 			list.append(QString::fromStdString(tempj->name));
@@ -3276,12 +3276,18 @@ namespace piper {
 			pskeleton->Init();
 			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
 			if (main_repo.is_file_exist(file.c_str())){
-				pskeleton->ComputeSkeleton(file);
-                //Mark All regions as unprocessed when contours are loaded
-                m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+                if(pskeleton->ReadContourCL(file) == true)
+                {
+                    pskeleton->ComputeSkeleton();
+                    //Mark All regions as unprocessed when contours are loaded
+                    m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+                }
+                else
+                    pCritical()	<< "file parsing error";
+
 			}
 			else{
-				pInfo()	<< "file does not exist\n";
+                pCritical()	<< "file does not exist";
 			}
 
 
@@ -3474,6 +3480,32 @@ namespace piper {
 		void ContourDeformation::ui_markUnprocessed(){
 			if (m_meta.ctrl_line.root != nullptr)
 				m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+		}
+
+		//MODEL HISTORY
+		void ContourDeformation::doSetResultinHistory(std::string const& historyName) {
+			pInfo() << START << "Save model in history ";
+			FEModel& femodel = Context::instance().project().model().fem(); //shortcut
+			Context::instance().addNewHistory(QString::fromStdString(historyName));
+			Context::instance().display().RemoveNonpersistentActors();
+			// copy new nodes coordinates in the current model in history
+			if (m_nodes.size() > 0) {
+				for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
+					femodel.getNode((*it)->getId()).set((*it)->get());
+			}
+			femodel.updateVTKRepresentation();
+			std::string curmodel = Context::instance().currentModel().toStdString();
+			pInfo() << DONE << "Model after Contour deformation is saved in history as " << curmodel;
+			emit Context::instance().modelUpdated();
+		}
+
+		void ContourDeformation::setResultinHistory(QString const& historyName) {
+			void(*setResultinHistoryWrapper)(piper::contourdeformation::ContourDeformation*, void (piper::contourdeformation::ContourDeformation::*)(std::string const&), std::string const&)
+				= &piper::wrapClassMethodCall < piper::contourdeformation::ContourDeformation, void(piper::contourdeformation::ContourDeformation::*)(std::string const&), std::string const& >;
+
+			Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
+				this, &piper::contourdeformation::ContourDeformation::doSetResultinHistory, historyName.toStdString()),
+				false, false, false, false, false);
 		}
 
 	}
