@@ -299,7 +299,7 @@ using namespace std;
             pInfo() << INFO << "Body Dimensions : " << msgdim;
             Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
             Context::instance().project().bodysectionpersonalizer().initTargets();
-            emit this->anthropoModelLoaded();
+            emit this->anthropoModelChanged();
             pInfo() << DONE;
         }
 
@@ -332,7 +332,7 @@ using namespace std;
                 Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
                 Context::instance().project().bodysectionpersonalizer().initTargets();
             }
-            emit this->anthropoModelLoaded();
+            emit this->anthropoModelChanged();
 
         }
 
