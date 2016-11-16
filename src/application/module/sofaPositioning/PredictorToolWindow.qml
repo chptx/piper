@@ -108,8 +108,15 @@ ModuleToolWindow {
                     Connections {
                         target: spinePredictor
                         onComputeFinished: {
-                            var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
-                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
+//                            var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
+                            var pelvisRotVec =
+                                    sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation",
+                                                                        sourcePosture.currentIndex, targetPosture.currentIndex,
+                                                                        postureValue.value,
+                                                                        alignOnGravity.checked);
+                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline",
+                                                                context.tempDirectoryPath("PhysPosiInter")+"/CS.dat",
+                                                                context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
                             for (var i=0; i<3; ++i)
                                 pelvicOrientationController.setValue(i+3, pelvisRotVec[i]);
                             context.logInfo("Pelvic orientation target updated");
