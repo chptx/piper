@@ -340,7 +340,6 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def setCompliance(self, name, compliance) :
         uc = sceneCommon.frameControllers[name].node.getChild("target_rotation").getObject("compliance") # TODO cleaner way, add a methode in RigidRigidTransformation class
-        print "DEBUG setCompliance", uc, compliance
         uc.compliance = compliance
         uc.reinit()
 
