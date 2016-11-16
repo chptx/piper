@@ -1,16 +1,6 @@
 /*! \page workflowAnthropoPersonalizationRegression Personalizing GHBMC model using anthropometry and Kriging modules
-<b>Table of content</b>
 
-\subpage setUpAnthroModule \n
-\subpage generateNewRegressionFile \n
-\subpage reuseRegFile \n
-\subpage defineSampleInfo \n
-\subpage geneFiles \n
-\subpage openBodySectionModule \n
-\subpage importBodySection \n
-\subpage loadTargetFile \n
-\subpage applyDeformation \n
-\n
+\tableofcontents
 
 \section anthropoPersoWorkflow WORKFLOW
 
