@@ -622,13 +622,14 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
               3: -0.451000645651462,
               4: 140.500696396046,
               5: 67.8909867531177 }
-    def getPelvisOrientation(self, sourcePosture, targetPosture, alpha, alignOnGravity):
+    def getPelvisOrientation(self, sourcePosture, targetPosture, alpha):
         # let's build the pelvis FMA rotation matrix, in the theta=0, ie CC axis is horizontal
         pelvicR = np.empty((3,3))
+        metadata = piper.sofa.project().model().metadata()
         # x vector (FMA AP axis) is along the vertical, pointing up
-        if alignOnGravity :
-            metadata = piper.sofa.project().model().metadata()
+        if metadata.isGravityDefined() :
             pelvicR[:,0] = -1.*metadata.gravity().flatten()
+            pelvicR[:,0]/= la.norm(pelvicR[:,0])
         else :
             pelvicR[:,0] = [0,0,-1.]
         # z vector (FMA ML axis) going to the right, keep the current pelvic ML axis

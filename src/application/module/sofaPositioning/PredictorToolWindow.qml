@@ -33,7 +33,7 @@ ModuleToolWindow {
                     sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setCompliance", "W_Origin_to_Pelvic_frame_rx_ry_rz", 1e-10);
                     context.logInfo("Pelvic orientation controller added automatically");
                     if (!project.isGravityDefined())
-                        context.logWarning("No gravity defined in the model, posture alignment on gravity is not available");
+                        context.logWarning("No gravity defined in the model, gravity taken as world Z vector");
                 }
                 else if (null !== pelvicOrientationController) {
                     pelvicOrientationController.remove();
@@ -78,16 +78,16 @@ ModuleToolWindow {
                         text: postureValue.value.toFixed(1)
                     }
                 }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    enabled: project.isGravityDefined()
-                    text:"Align on gravity:"
-                }
-                Switch {
-                    id: alignOnGravity
-                    enabled: project.isGravityDefined()
-                    checked: project.isGravityDefined()
-                }
+//                Label {
+//                    Layout.alignment: Qt.AlignRight
+//                    enabled: project.isGravityDefined()
+//                    text:"Align on gravity:"
+//                }
+//                Switch {
+//                    id: alignOnGravity
+//                    enabled: project.isGravityDefined()
+//                    checked: project.isGravityDefined()
+//                }
                 Button {
                     Layout.columnSpan: 2
                     Layout.alignment: Qt.AlignRight
@@ -100,7 +100,7 @@ ModuleToolWindow {
                         if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)
                             && sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
                             // context.octaveProcessPtr(),
-                            spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", alignOnGravity.checked);
+                            spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", false);
                         }
                     }
                     Connections {
@@ -110,8 +110,7 @@ ModuleToolWindow {
                             var pelvisRotVec =
                                     sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation",
                                                                         sourcePosture.currentIndex, targetPosture.currentIndex,
-                                                                        postureValue.value,
-                                                                        alignOnGravity.checked);
+                                                                        postureValue.value);
                             sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline",
                                                                 context.tempDirectoryPath("PhysPosiInter")+"/CS.dat",
                                                                 context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
