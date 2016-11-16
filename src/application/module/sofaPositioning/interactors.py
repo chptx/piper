@@ -628,7 +628,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         # x vector (FMA AP axis) is along the vertical, pointing up
         if alignOnGravity :
             metadata = piper.sofa.project().model().metadata()
-            pelvicR[:,0] = metadata.gravity().flatten()
+            pelvicR[:,0] = -1.*metadata.gravity().flatten()
         else :
             pelvicR[:,0] = [0,0,-1.]
         # z vector (FMA ML axis) going to the right, keep the current pelvic ML axis
