@@ -342,7 +342,7 @@ namespace piper {
 		void addDistLandmarks(std::string const& name);
 		void removeDistLandmarks(std::string const& name);
 
-        vtkSmartPointer<vtkCutter>& getBodySectionCutters();
+        vtkSmartPointer<vtkCutter>const& getBodySectionCutters() const;
 
 		void defineBodySection(piper::hbm::HumanBodyModel* model);
 

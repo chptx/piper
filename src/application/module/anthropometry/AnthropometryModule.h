@@ -41,7 +41,7 @@ public slots:
 signals:
     void testOctaveComputeResultChanged(int result);
     void deformed();
-    void anthropoModelLoaded();
+    void anthropoModelChanged();
 
 private:
     void doCreateTargets(QStringList userInputArray);

@@ -299,7 +299,7 @@ using namespace std;
             pInfo() << INFO << "Body Dimensions : " << msgdim;
             Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
             Context::instance().project().bodysectionpersonalizer().initTargets();
-            emit this->anthropoModelLoaded();
+            emit this->anthropoModelChanged();
             pInfo() << DONE;
         }
 
@@ -326,13 +326,14 @@ using namespace std;
             preview_target.clear();
             hbm_nodes.clear();
             previewDone = false;
+            m_setname = "";
             m_preview.clear();
             if (Context::instance().hasModel() && Context::instance().project().bodysectionpersonalizer().isDefined()) {
                 Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
                 Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
                 Context::instance().project().bodysectionpersonalizer().initTargets();
             }
-            emit this->anthropoModelLoaded();
+            emit this->anthropoModelChanged();
 
         }
 
@@ -390,6 +391,7 @@ using namespace std;
                 updatePreview();
                 previewDone = true;
                 pInfo() << DONE;
+                emit this->anthropoModelChanged();
             }
         }
 
@@ -517,6 +519,8 @@ using namespace std;
 
         void AnthropometryModule::doKrige() {
             pInfo() << START << "Applying kriging to the model.";
+            if (!previewDone)
+                doGeneratePreview();
             HumanBodyModel& hbmref = Context::instance().project().model();
             hbm_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
             m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
