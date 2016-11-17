@@ -231,7 +231,7 @@ namespace piper {
 		/// Sets the diffuse color of the object and opacity.
 		/// </summary>
 		/// <param name="name">The name of the object.</param>
-		/// <param name="color">The color in the UINT 4x8-bit format.</param>
+		/// <param name="color">The color in the UINT 4x8-bit ARGB format.</param>
 		void SetObjectColor(std::string name, unsigned int color)
 		{
 			float r, g, b, a;

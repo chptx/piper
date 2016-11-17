@@ -650,7 +650,7 @@ namespace piper {
                                 drawnContourTarget[cur] = drawer.polyLine(vtkcontour->GetPoints());
                                 //drawnContourTarget[cur]->GetProperty()->SetDiffuseColor(0, 204, 255);
                                 Context::instance().display().AddActor(drawnContourTarget[cur], cur, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
-                                Context::instance().display().SetObjectColor(cur, 0.0, 204.0 / 255.0, 255.0 / 255.0);
+                                Context::instance().display().SetObjectColor(cur, BODYSEC_COLOR_TARGET);
                             }
                         }
                     }
@@ -665,7 +665,7 @@ namespace piper {
                                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
                                 drawnControlPointsTarget[cur].push_back(pointActor);
                                 Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                                Context::instance().display().SetObjectColor(pointActor->GetName(), 0.0, 204.0 / 255.0, 255.0 / 255.0);
+                                Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_TARGET);
                             }
                         }
                     }
@@ -681,7 +681,7 @@ namespace piper {
                             pointActor->SetName("ControlPointsHeightSource_" + std::to_string(count));
                             drawnControlPointsHeightSource[pointActor->GetName()] = pointActor;
                             Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                            Context::instance().display().SetObjectColor(pointActor->GetName(), 255.0 / 255.0, 102 / 255.0, 0.0 / 255.0);
+                            Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_HEIGHTSRC);
                             count++;
                         }
                     }
@@ -692,7 +692,7 @@ namespace piper {
                             pointActor->SetName("ControlPointsHeightTarget_ " + std::to_string(count));
                             drawnControlPointsHeightTarget[pointActor->GetName()] = pointActor;
                             Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                            Context::instance().display().SetObjectColor(pointActor->GetName(), 255.0 / 255.0, 204 / 255.0, 51.0 / 255.0);
+                            Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_HEIGHTTRG);
                             count++;
                         }
                     }
