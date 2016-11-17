@@ -117,7 +117,7 @@ def createSceneAndController(rootNode):
         # export all nodes mapped on flesh
         modelNode = sceneCommon.allNodes.createChild("model_allNodes")
         modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
-        allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
+        allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=False)
         modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src=sceneCommon.scene.labelImage.getImagePath(), labels=SofaPython.Tools.listToStr(skinLabels))
         Flexible.API.insertLinearMapping(modelNode,
             dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,

@@ -1,76 +1,75 @@
-/*! \page workflowAnthropoPersonalizationRegression Model personalization using anthropometry database
+/*! \page workflowAnthropoPersonalizationRegression Personalizing GHBMC model using anthropometry and Kriging modules
 
-<b>WORKFLOW</b>
+\tableofcontents
+
+\section anthropoPersoWorkflow WORKFLOW
 
 This workflow will show you how to generate target files of coherent anthropometric dimensions by using the anthropometry module. Then you can use these files in the body section module and the Kriging module to personalize a 3D human body model inside Piper. Warning, this workflow is currently specific to the GHBM model.
 
--# Set up the anthropometry module:\n
+\section setUpAnthroModule Set up the anthropometry module
+
+- Open anthropometry module. 
+- Click on "Adult scaling" in the left menu.
+- Click on "Anthropometry".
+- In the window that appeared, click on the checkbox "Show directories" it will show you this module parameters. It allow you to set directories to save the regression and the sample files. Two default directories are automaticaly setted within the Piper subfolders, you can let it as it is right now. (for more info, see: \subpage moduleAnthropometricPersonalization documentation).\n
+
+\section generateNewRegressionFile Generate a new regression file
+
+To generate some target files, you will need first to generate a regression file (if you already have a regression file you can skip to the \subpage reuseRegFile section).
+
+- Click on "Generate a new regression file". A textbox will appear where you can set a regression filename.
+- In the "regression information" section, select ANSUR in the "Anthropometric DataSet" combobox.
+- Now select the predictors you want your regression file to be based upon. Select for example "BMI" and "ANKLE_CIRC". 
+- Determine what part of the population you want to work with. Select a "Number of bins" in the population descriptor. For example you can set two bins, representing 50% of population each, with both males and females as criterias.
+
+To genrate a regression file for later uses, click on "generate regression" button. The regression file will be created in the regression folder (from the directories section).\n
+
+\section reuseRegFile Reuse a regression file
+
+As an alternative, you can reuse an old regression file, if you already have generated one.
+
+- Click on the "Load existing regression file" radio button. 
+- Now select your regression file by clicking on the folder button that just showed up.\n
 \n
-	- Open anthropometry module. 
-	- Click on "Adult scaling".
-	- Click on "Anthropometry".
-	- In the window that appeared, click on the checkbox "Show directories" it will show you this module parameters. It allow you to set directories to save the regression and the sample files. Two default directories are automaticaly setted within the Piper subfolders, you can let it as it is right now. (for more info, see: \subpage moduleAnthropometricPersonalization documentation).\n
-\n
--# Generate a new regression file:
+\section defineSampleInfo Define samples information
 
-	To generate some target files, you will need first to generate a regression file (if you already have a regression file you can skip to the 3rd section).
+If you clicked on "define samples information", the following parameters have to be defined to generate some sample target files.
 
-	- Click on "Generate a new regression file". A textbox will appear where you can set a regression filename.
-	- In the "regression information" section, select ANSUR in the "Anthropometric DataSet" combobox.
-	- Now select the predictors you want your regression file to be based upon. Select for example "BMI" and "ANKLE_CIRC". 
-	- Determine what part of the population you want to work with. Select a "Number of bins" in the population descriptor. For example you can set two bins, representing 50% of population each, with both males and females as criterias.
-	\n
-    To genrate a regression file for later uses, click on "generate regression" button. The regression file will be created in the regression folder (from the directories section).\n
-\n
--# Reuse a regression file:
+- Select a "sample type" :
+	Choose 'meanOnly' and set the filename for the meanOnly sample file in the textbox that appeared.
+	
+- Select a "sample input type" :
+	Choose 'Fixed predictor', and set some values for the predictor that has been selected in the regression file you use currently (list below). Let's set "BMI" to 20 and "ANKLE_CIRC" to 300. Please note that the unit for any length or circumference is mm.
 
-	As an alternative, you can reuse an old regression file, if you already have generated one.
+- Select "Normal" for "sample output type".
 
-	- Click on the "Load existing regression file" radio button. 
-	- Now select your regression file by clicking on the folder button that just showed up.\n
-\n
--# Define samples information:
+\section geneFiles Generate files
 
-	If you clicked on "define samples information", the following parameters have to be defined to generate some sample target files.
+Once your regression and sample informations are defined, you can click on the green arrow button. It will create the sample files in the sample directory, and the regression file in the regression directory. Once y'ouve generated some samples/target files with the anthropometry module, you are now able to use them accross piper modules to personalize your model. 
 
-	- Select a "sample type" :
-		Choose 'meanOnly' and set the filename for the meanOnly sample file in the textbox that appeared.
-		
-	- Select a "sample input type" :
-		Choose 'Fixed predictor', and set some values for the predictor that has been selected in the regression file you use currently (list below). Let's set "BMI" to 20 and "ANKLE_CIRC" to 30. Please note that the unit for any length or circumference is mm.
+\section openBodySectionModule Open body section module
 
-	- Select "Normal" for "sample output type".\n
-\n
--#  Generate files:
+- Once you're in the bodysection module, load an existing project containing the GHBM, or import it to start a new project.
 
-	Once your regression and sample informations are defined, you can click on the green arrow button. It will create the sample files in the sample directory, and the regression file in the regression directory. Once y'ouve generated some samples/target files with the anthropometry module, you are now able to use them accross piper modules to personalize your model. 
-\n
--#  Open body section module:
+Open \subpage secBodySectionTargetTools  documentation.
 
-	- Once you're in the bodysection module, load an existing project containing the GHBM, or import it to start a new project.
+\section importBodySection Import body section
 
-	Open \subpage modulebodysection documentation.\n
-\n
--#  Import body section:\n
-\n
-	- Click on the "import body section" button on top of the right menu. Now you can browse to the GHBM subfolders.
-	- And select the "GHBM_Body_section.xml" file.\n
-\n
--#  Load target file:
+- Click on the "import body section" button on top of the right menu. Now you can browse to the GHBM subfolders.
+- And select the "GHBM_Body_section.xml" file.
 
-	To load the target files generated within the anthropometry module, 
+\section loadTargetFile Load target file
 
-	- Click on "target" in the left hand corner. 
-	- Then click on "Import target" in the submenu, and browse to the sample/target file you wish to apply on the model. Your target file is now imported into Piper. 
-	- Now you can click on "Target Dimensions" button on the right menu.
-	- Then click on "Load Target" to load the target file inside the project you're working on.\n
-\n
--#  Apply deformation:
+- Load the target file you just generated in the sample folder.
 
-	To apply a deformation on the model using the target file you selected, 
+Open \subpage modulekriging documentation.
 
-	- Click on the "Kriging deformation" button on the right menu, or load the "Kriging" module. 
-	- You can now click on "Preview" to see what changes will be applied, in red, to the current model. Or you can skip the preview phase by clicking on "Apply" below that will directly apply the deformation on the model. 
+\section applyDeformation Apply deformation
+
+To apply a deformation on the model using the target file you selected, 
+
+- Click on the "Kriging deformation" button on the right menu, or load the "Kriging" module. 
+- You can now click on "Preview" to see what changes will be applied, in red, to the current model. Or you can skip the preview phase by clicking on "Apply" below that will directly apply the deformation on the model. 
 
 	Open \subpage modulekriging documentation.
 */

@@ -340,7 +340,6 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def setCompliance(self, name, compliance) :
         uc = sceneCommon.frameControllers[name].node.getChild("target_rotation").getObject("compliance") # TODO cleaner way, add a methode in RigidRigidTransformation class
-        print "DEBUG setCompliance", uc, compliance
         uc.compliance = compliance
         uc.reinit()
 
@@ -496,7 +495,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.contact.closestPoints.drawMode = 1
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         self.contact.node.removeObject(self.contact.compliance)
-        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=1e-3, errorMin=SofaPython.units.length_from_SI(0.005))
+        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=1e-4, errorMin=SofaPython.units.length_from_SI(0.005))
         return True
 
     def removeController(self):
@@ -516,6 +515,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                     rotMat = SofaPython.Quaternion.to_matrix(frame.dofs.position[0][3:])
                     wp2name = name.split('_')[0] # TODO workaround octave script does not use anatomyDB names
                     if "Pelvic" == wp2name : # TODO workaround octave script uses Sacrum instead of pelvis
+                        self.PelvicCurrent = frame.dofs.position[0]
                         wp2name = "Sacrum"
                     if "L5" == wp2name : # TODO hack to keep current L5 frame to transform polyline back to that frame
                         self.L5Current = frame.dofs.position[0]
@@ -543,7 +543,8 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         return True
 
 
-    def setPolyline(self, polylineFilePath):
+    def setPolyline(self, CSFilePath, polylineFilePath):
+        self.getL5Target(CSFilePath)
         TL5target = np.identity(4) # construct transformation matrix
         TL5target[0:3,3] = self.L5Target[0:3]
         TL5target[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Target[3:])
@@ -571,21 +572,10 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.mapping.reinit()
         self.polyline.topology.edges = SofaPython.Tools.listToStr(edges)
 
-    def getPelvisOrientation(self, CSFilePath):
-        pelvisOrientation = None
+    def getL5Target(self, CSFilePath):
         with open(CSFilePath, 'r') as CSFile:
             for CS in CSFile:
-                if "Sacrum" in CS:
-                    values = CS.split(' ')
-                    values.pop(0) # pop frame name
-                    for i in range(3): # pop origin
-                        values.pop(0)
-                    R = np.empty((3,3))
-                    for i in range(3):
-                        for j in range(3):
-                            R[j,i] = values.pop(0)
-                    pelvisOrientation = SofaPython.Quaternion.quatToRotVec( SofaPython.Quaternion.from_matrix(R) ).tolist() # maybe not the shortest path
-                elif "L5" in CS:
+                if "L5" in CS:
                     values = CS.split(' ')
                     values.pop(0) # pop frame name
                     t = np.empty((3)) # origin
@@ -596,7 +586,66 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                         for j in range(3):
                             R[j,i] = values.pop(0)
                     self.L5Target =  np.concatenate(( t, np.array(SofaPython.Quaternion.from_matrix(R)) ))
-        return pelvisOrientation
+
+#    def getPelvisOrientation(self, CSFilePath):
+#        pelvisOrientation = None
+#        with open(CSFilePath, 'r') as CSFile:
+#            for CS in CSFile:
+#                if "Sacrum" in CS:
+#                    values = CS.split(' ')
+#                    values.pop(0) # pop frame name
+#                    for i in range(3): # pop origin
+#                        values.pop(0)
+#                    R = np.empty((3,3))
+#                    for i in range(3):
+#                        for j in range(3):
+#                            R[j,i] = values.pop(0)
+#                    pelvisOrientation = SofaPython.Quaternion.quatToRotVec( SofaPython.Quaternion.from_matrix(R) ).tolist() # maybe not the shortest path
+#                elif "L5" in CS:
+#                    values = CS.split(' ')
+#                    values.pop(0) # pop frame name
+#                    t = np.empty((3)) # origin
+#                    for i in range(3):
+#                        t[i] = values.pop(0)
+#                    R = np.empty((3,3)) # orientation
+#                    for i in range(3):
+#                        for j in range(3):
+#                            R[j,i] = values.pop(0)
+#                    self.L5Target =  np.concatenate(( t, np.array(SofaPython.Quaternion.from_matrix(R)) ))
+#        return pelvisOrientation
+
+    # pelvis orientation from literature (file TransformationParameters.xlsx)
+    theta = { 0: 89.5,
+              1: 86.8582083911405,
+              2: 84.6582083911405,
+              3: -0.451000645651462,
+              4: 140.500696396046,
+              5: 67.8909867531177 }
+    def getPelvisOrientation(self, sourcePosture, targetPosture, alpha):
+        # let's build the pelvis FMA rotation matrix, in the theta=0, ie CC axis is horizontal
+        pelvicR = np.empty((3,3))
+        metadata = piper.sofa.project().model().metadata()
+        # x vector (FMA AP axis) is along the vertical, pointing up
+        if metadata.isGravityDefined() :
+            pelvicR[:,0] = -1.*metadata.gravity().flatten()
+            pelvicR[:,0]/= la.norm(pelvicR[:,0])
+        else :
+            pelvicR[:,0] = [0,0,-1.]
+        # z vector (FMA ML axis) going to the right, keep the current pelvic ML axis
+        pelvicCurrentR = SofaPython.Quaternion.to_matrix(self.PelvicCurrent[3:])
+        pelvicR[:,2] = pelvicCurrentR[:,2]
+        # TODO check that AP and ML axis are not colinear
+        # x vector (FMA AP axis), compute it so that the frame is direct oriented
+        pelvicR[:,1] = np.cross(pelvicR[:,2], pelvicR[:,0])
+        # apply the physiological interpolated rotation
+        # theta interpolation
+        t = self.theta[sourcePosture] + alpha * (self.theta[targetPosture] - self.theta[sourcePosture])
+        # rotation matrix
+        tR = SofaPython.Quaternion.to_matrix(SofaPython.Quaternion.axisToQuat(pelvicR[:,2], math.radians(-1.*t)))
+        pelvicTargetR = tR.dot(pelvicR)
+        return SofaPython.Quaternion.quatToRotVec(SofaPython.Quaternion.from_matrix(pelvicTargetR)).tolist()
+
+
 
 
 
