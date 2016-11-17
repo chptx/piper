@@ -11,8 +11,6 @@ namespace piper {
 
 #define SPHERE_SIZE 4
 
-        class OctaveProcess;
-
         /** This class used to display a anthropometric model
         *
         * \author Erwan Jolivet \date 2016

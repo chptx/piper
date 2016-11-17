@@ -451,7 +451,10 @@ using namespace std;
             : previewDone(false)
             , m_targetage(0.0)
         {
-            doInit();
+            connect(this, &AnthroChildScaling::previewModelChanged, this, &AnthroChildScaling::updatePreview);
+           
+            
+           m_krigingdisplay.init(&m_kriging, &Context::instance().display());
         }
 
         AnthroChildScaling::~AnthroChildScaling()
@@ -474,6 +477,7 @@ using namespace std;
             coord_target.clear();
             id_source.clear();
             m_setname = "";
+            emit this->previewModelChanged();
         }
 
         double AnthroChildScaling::getModelAge() const {
@@ -584,7 +588,7 @@ using namespace std;
                 m_kriging.clearSystemMatrix();
                 m_kriging.setControlPoints(coord_source, coord_target);
                 m_kriging.compute();
-                m_kriging.reCompute();
+                m_krigingdisplay.updatePreview();
                 pInfo() << SUCCESS << "Initialize Kriging System done.";
 
                 //apply kriging
@@ -673,7 +677,7 @@ using namespace std;
                         count++;
                     }
                 }
-
+                emit this->previewModelChanged();
             }
         }
 
@@ -724,5 +728,21 @@ using namespace std;
             }
             std::string curmodel = Context::instance().currentModel().toStdString();
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
+        }
+
+        void AnthroChildScaling::displayControlPointsSource(QString const& setname, bool const& truefalse) {
+            m_krigingdisplay.displayControlPointsSource(setname.toStdString(), truefalse, true);
+        }
+
+        void AnthroChildScaling::displayControlPointsTarget(QString const& setname, bool const& truefalse) {
+            if (previewDone)
+                m_krigingdisplay.displayControlPointsTarget(setname.toStdString(), truefalse, true);
+        }
+
+        void AnthroChildScaling::updatePreview() {
+            if (!previewDone)
+                m_krigingdisplay.visiblePreview(false, true);
+            else
+                m_krigingdisplay.updatePreview();
         }
 }

@@ -1,6 +1,7 @@
 #include <QObject>
 
 #include "kriging/KrigingPiperInterface.h"
+#include "common/KrigingDisplay.h"
 #include "BodySectionPersonalizer/BodySectionPersonalizer.h"
 #include <vtkPolyData.h>
 
@@ -79,10 +80,13 @@ public:
     Q_INVOKABLE void init();
     Q_INVOKABLE void krige();
     Q_INVOKABLE void setResultinHistory(QString const& historyName);
+    Q_INVOKABLE void displayControlPointsSource(QString const& setname, bool const& truefalse);
+    Q_INVOKABLE void displayControlPointsTarget(QString const& setname, bool const& truefalse);
 
 
 private:
     KrigingPiperInterface m_kriging;
+    kriging::KrigingDisplay m_krigingdisplay;
     VCoord coord_source, coord_target;
     VId id_source;
     std::string m_setname;
@@ -95,9 +99,11 @@ private:
     void doLoadTargetPoint(std::string const& filename, std::string const& name);
     void doKrige();
     void doSetResultinHistory(std::string const& historyName);
+    void updatePreview();
 
 signals:
     void deformed();
+    void previewModelChanged();
 
 };
 
