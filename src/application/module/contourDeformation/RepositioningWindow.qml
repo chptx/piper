@@ -121,6 +121,7 @@ ModuleToolWindow {
                                     root.setReposSideLabel(0)
                                     root.setReposTypeLabel(0)
                                     root.setReposAngleLabel(0)
+
                                 }else{
                                         chooseTargetType.visible = false
                                         targetComboBox.currentIndex = -1
@@ -134,6 +135,9 @@ ModuleToolWindow {
                                     reposButton.enabled = false
                                     deformContoursButton.enabled = false
                                     root.enableReposParameters(true)
+                                    processLandmarkTargets.visible = false
+
+
                                 }
                             }
                         }
@@ -283,8 +287,9 @@ ModuleToolWindow {
                     if(root.checkIfLandmarkTargetsArePresent()){
                          root.functionTag = 1
                          myContourDeformation.useLandmarkTargetBusyIndicator();
-                         processLandmarkTargets.enabled = false
+                         processLandmarkTargets.visible = false
                          generateFullBodyContours.enabled = true
+                         continueProcessingLandmarkTargets.visible = true
                     }else{
                         messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
                         messageDialog.visible = true
@@ -446,7 +451,7 @@ ModuleToolWindow {
                                     var string = "Contour_deformaiton_"+text
                                     root.functionTag = 5
                                     myContourDeformation.setResultinHistory(string)
-
+                                    root.functionTag = -1
                                 }
                                 // for useLandmarkTargetBusyIndicator()
                                 if(root.functionTag === 1 ) {
@@ -485,7 +490,7 @@ ModuleToolWindow {
                                         angleInfoButton.type = type
                                         angleInfoButton.side = side
                                         angleInfoButton.angleComputed = angle
-                                    }
+                                     }
                                     else{
                                         messageDialog.text = " Positioning complete !"
                                         messageDialog.visible = true
@@ -542,7 +547,7 @@ ModuleToolWindow {
                                     prePros.enabled = true
                                     reposButton.enabled = true
                                     root.enableReposParameters(false)
-
+                                    useTargetSwitch.enabled = false
                                 }
 
                             }
@@ -569,31 +574,51 @@ ModuleToolWindow {
                             }
                         }
                     }
-                    RowLayout{
-                        Button {
-                            id:reposButton
-                            enabled: false
-                            text: "Reposition"
-                            tooltip: "Reposition"
-                            onClicked: {
-                                angle.value = myContourDeformation.ui_getReposAngle()
-                                if( myContourDeformation.ui_getEnableReposButton() === true){
-                                    root.functionTag = 4
-                                    myContourDeformation.reposBusyIndicator()
-                                }else{
-                                    messageDialog.text = "Please first create the metadata required to do positioning at the selected joint."
-                                    messageDialog.visible = true
 
-                                }
-                                myContourDeformation.ui_setEnableReposButton(false)
-                                root.enableReposParameters(true)
-                                reposButton.enabled = false
-                                if(useTargetSwitch.checked === true)
-                                    processLandmarkTargets.enabled = true
+                    Button {
+                        id:reposButton
+                        enabled: false
+                        text: "Reposition"
+                        tooltip: "Reposition"
+                        onClicked: {
+                            angle.value = myContourDeformation.ui_getReposAngle()
+                            if( myContourDeformation.ui_getEnableReposButton() === true){
+                                root.functionTag = 4
+                                myContourDeformation.reposBusyIndicator()
+                            }else{
+                                messageDialog.text = "Please first create the metadata required to do positioning at the selected joint."
+                                messageDialog.visible = true
 
                             }
+                            myContourDeformation.ui_setEnableReposButton(false)
+                            useTargetSwitch.enabled = true
+                            root.enableReposParameters(true)
+                            reposButton.enabled = false
+                            if(useTargetSwitch.checked === true)
+                                continueProcessingLandmarkTargets.enabled = true
+
                         }
                     }
+
+                    Button{
+                        id: continueProcessingLandmarkTargets
+                        enabled: false
+                        visible: false
+                        text:"Continue"
+                        onClicked: {
+                            if(root.checkIfLandmarkTargetsArePresent()){
+                                 root.functionTag = 1
+                                 myContourDeformation.useLandmarkTargetBusyIndicator();
+                                 processLandmarkTargets.enabled = false
+                                 generateFullBodyContours.enabled = true
+                            }else{
+                                messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
+                                messageDialog.visible = true
+                            }
+
+                        }
+                    }
+
                 }
             }
         }
