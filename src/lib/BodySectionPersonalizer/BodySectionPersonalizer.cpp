@@ -33,9 +33,11 @@ void BodySectionPersonalizer::serialize(tinyxml2::XMLElement* parentElement) con
         for (auto const& cur : m_bodysection)
             cur.second.serialize(xmlBodySection);
     }
-    tinyxml2::XMLElement* xmlcp = parentElement->GetDocument()->NewElement("controlpoint");
-    xmlcp->SetText(m_controlpointsid.c_str());
-    xmlBodySection->InsertEndChild(xmlcp);
+    if (m_controlpointsid.size() > 0) {
+        tinyxml2::XMLElement* xmlcp = parentElement->GetDocument()->NewElement("controlpoint");
+        xmlcp->SetText(m_controlpointsid.c_str());
+        xmlBodySection->InsertEndChild(xmlcp);
+    }
 
 }
 
@@ -67,7 +69,8 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
             std::cerr << "[WARNING] Duplicated Body section dimension ignored: " << dim.name() << std::endl;
         element = element->NextSiblingElement("dimension");
     }
-    m_controlpointsid = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("controlpoint")->GetText();
+    if (parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("controlpoint")!=nullptr)
+        m_controlpointsid = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("controlpoint")->GetText();
     // check if body dimensions refer to existing body sections
     if (m_bodydimension.size() > 0) {
         std::map<std::string, std::vector<std::string>> errorsection;
