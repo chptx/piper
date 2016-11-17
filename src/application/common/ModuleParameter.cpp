@@ -62,9 +62,10 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
     while(xmlValue!=nullptr) {
         std::string module = xmlValue->Attribute("module");
         std::string parameter = xmlValue->Attribute("parameter");
-        QVariant value(QString::fromStdString(xmlValue->GetText()));
-        if (m_parameter.contains(key(module, parameter)))
-            init(module, parameter, value);
+        if (m_parameter.contains(key(module, parameter))) {
+            QVariant value(QByteArray(xmlValue->GetText()));
+            set(module, parameter, value);
+        }
         // silently ignore the parameter if it does not exist, it is safe, the default value is used
         // but avoid creating ghost parameter
         xmlValue = xmlValue->NextSiblingElement("parameterValue");
