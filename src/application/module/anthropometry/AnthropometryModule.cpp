@@ -370,7 +370,7 @@ using namespace std;
                     myBodySectionpersonalizer.setOptionScaleSkeleton(true);
                 }
 
-                //collecte coontrol points and configure kriring matrix syste 
+                //collecte coontrol points and configure kriring matrix system
                 myBodySectionpersonalizer.initDeformation();
 
                 //apply kriging
