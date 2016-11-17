@@ -29,7 +29,7 @@ ApplicationWindow {
     property string currentModuleName
 
     property string projectFilePath: {
-        if (context.projectFile.toString().length==0) "new project";
+        if (context.projectFile.toString().length === 0) "new project";
         else context.projectFile
     }
 
@@ -74,6 +74,20 @@ ApplicationWindow {
         onModelChanged: sofaSceneUpToDate.reset()
         onModelUpdated: sofaSceneUpToDate.reset()
         onMetadataUpdated: sofaSceneUpToDate.reset()
+    }
+    Connections {
+        target: moduleParameter
+        onValueChanged: {
+            if (0 === sofaSceneUpToDate.moduleName.length)
+                return;
+            var paramKey;
+            if ("Positioning" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiInter"
+            else if ("Deformation" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiDefo"
+            if (-1 !== key.indexOf(paramKey))
+                sofaSceneUpToDate.reset();
+        }
     }
 
     // used when going directly from the body section module to the kriging module, it indicates the name of the control points source & target to be
@@ -818,6 +832,7 @@ ApplicationWindow {
                     visible=true;
                 }
                 function clear() {
+                    logMessage.cursorPosition = 0;
                     logMessage.text = "";
                 }
 
