@@ -1,5 +1,5 @@
 
-<!ELEMENT BodySectionDimension (dimension*,section*,controlpoint)>
+<!ELEMENT BodySectionDimension (dimension*,section*,controlpoint?)>
 
 
 <!ELEMENT dimension (referencesection,sectiondimension*)>
