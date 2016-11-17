@@ -86,17 +86,16 @@ ModuleToolWindow
                 text: {if (_myAnthropometryModule.isAnthropoModelDefined() === false)
                         qsTr("No Model is loaded.")
                     else
-                    qsTr("Anthropmetric Model is loaded.")
+                        qsTr("Anthropmetric Model is loaded.")
                 }
                 Connections
                 {
                     target: _myAnthropometryModule
                     onAnthropoModelChanged: {
-                        console.log("onAnthropoModelLoaded")
                         if (_myAnthropometryModule.isAnthropoModelDefined() === false)
-                            qsTr("No Model is loaded.")
+                            loadmodel.text=qsTr("No Model is loaded.")
                         else
-                        qsTr("Anthropometric Model is loaded.")
+                            loadmodel.text=qsTr("Anthropometric Model is loaded.")
                     }
                 }
             }
