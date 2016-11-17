@@ -832,6 +832,7 @@ ApplicationWindow {
                     visible=true;
                 }
                 function clear() {
+                    logMessage.cursorPosition = 0;
                     logMessage.text = "";
                 }
 
