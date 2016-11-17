@@ -168,14 +168,7 @@ ModuleToolWindow
                             }
                         }
 
-                        Button{
-                            text:"GEBOD target generation"
-                            visible: false;
-                            onClicked:{
-                                 myBodyDimTargetGenDialog.open()
-                                 geBodVals.enabled = true
-                            }
-                        }
+
 
 
                     }
@@ -279,11 +272,12 @@ ModuleToolWindow
                             }
                         }
                         RadioButton {id: geBodVals; text: "GEBOD target values"; exclusiveGroup: persVals;property int a: 4;
-                            visible:false
+                            visible:true
                             property variant vals
                             enabled: false
                             onClicked:{
                                 vals = myContourDeformation.ui_setGebodVals();
+                                var count = 0
                                 for(var elem in vals ){
                                     if(elem == "WEIGHT")
                                         vals[elem] = ""+parseFloat(vals[elem]) * 9.8
@@ -400,55 +394,7 @@ ModuleToolWindow
                 }
             }
 
-                GroupBox{
-                    visible: false
-                    id: gebod
-                    ColumnLayout{
-                        Layout.alignment: Qt.AlignTop
-                        RowLayout{
-                            Label{text:"Thigh Circumference"}
-                            SpinBox {
-                                id: thighCircum;
-                                decimals: 2
-                                minimumValue: 0.50
-                                maximumValue: 2.00
-                                stepSize: 0.10
-                                value: 1.00
-                                onValueChanged: {
-                               myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
-                                       }
-                                   }
-                               }
-                            RowLayout{
-                                Label{text:"Calf Circumference"}
-                                SpinBox {
-                                    id: calfCircum;
-                                    decimals: 2
-                                    minimumValue: 0.50
-                                    maximumValue: 2.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                   myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
-                                           }
-                                       }
-                                   }
-                            RowLayout{
-                                Label{text:"Forearm Circumference"}
-                                SpinBox {
-                                    id: forearmCircum;
-                                    decimals: 2
-                                    minimumValue: 0.50
-                                    maximumValue: 2.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                   myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
-                                           }
-                                       }
-                            }
-                    }
-                }
+
 
                 ModuleToolWindowButton
                 {

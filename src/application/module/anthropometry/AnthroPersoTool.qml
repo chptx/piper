@@ -8,6 +8,9 @@ import piper.AnthropometryModule 1.0
 import Piper 1.0
 import VtkQuick 1.0
 
+//import piper.BodyDimTargetGen 1.0
+//import "qrc:///module//bodyDimTargetGen" 1.0
+
 
 ModuleLayout
 {
@@ -65,6 +68,15 @@ ModuleLayout
                 Layout.fillWidth: true
                 checkable: true
             }
+            Button{
+                text:"Generate GEBOD targets"
+                visible: true;
+                Layout.fillWidth: true
+                onClicked:{
+                     myBodyDimTargetGenDialog.open()
+                     geBodVals.enabled = true
+                }
+            }
         }
         ColumnLayout
         {
@@ -108,4 +120,10 @@ ModuleLayout
     AnthroPersoAdultDeformation {
         id: anthroPersoAdultDeformation
     }
+    /*    BodyDimTargetGen {
+            id: myBodyDimTargetGen
+
+        }
+    */
+
 }
