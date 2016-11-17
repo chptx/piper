@@ -29,7 +29,7 @@ ApplicationWindow {
     property string currentModuleName
 
     property string projectFilePath: {
-        if (context.projectFile.toString().length==0) "new project";
+        if (context.projectFile.toString().length === 0) "new project";
         else context.projectFile
     }
 
