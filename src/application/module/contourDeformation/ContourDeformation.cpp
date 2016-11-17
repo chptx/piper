@@ -24,7 +24,7 @@ namespace piper {
 #pragma region Display
 		ContourDeformation::ContourDeformation(){
             tmpPath = tempDirectoryPath("contourdeform", true);
-        }
+	    }
 
 		ContourDeformation::~ContourDeformation() { }
 
@@ -105,10 +105,11 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
+			
 			performDelaunnay();	
 			refreshDisplay();
 			DisplaySkeleton();
-
+			
 /*			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
 				m_meta.m_hbm_contours.sort_all();
@@ -3478,6 +3479,8 @@ namespace piper {
 
 		//MODEL HISTORY
 		void ContourDeformation::doSetResultinHistory(std::string const& historyName) {
+			HumanBodyModel& hbmref = Context::instance().project().model();
+			m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
 			pInfo() << START << "Save model in history ";
 			FEModel& femodel = Context::instance().project().model().fem(); //shortcut
 			Context::instance().addNewHistory(QString::fromStdString(historyName));

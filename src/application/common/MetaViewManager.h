@@ -28,6 +28,8 @@ namespace piper {
 			MetaViewManager();
             ~MetaViewManager();
 
+			
+
 		public slots:
 			void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
 
@@ -154,6 +156,10 @@ namespace piper {
 			void changeColor(QString color, QString name, float alpha = 0.8);
 			void changeRadius(QString name, float radius);
 
+			bool getIsModelChanged();
+			void setIsModelChanged(bool val);
+			
+
 		protected:
 			void openContour(std::string const& modelFile);
 			int maxBodyRegions = 34;
@@ -179,6 +185,8 @@ namespace piper {
 			//HEX to RGB colorConverter
 			float HexadecimalToDecimal(std::string hex);
 			std::vector<float> HexadecimalToRGB(std::string hex);
+
+			bool is_model_changed = false;
 
 	};
 

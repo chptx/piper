@@ -861,5 +861,15 @@ namespace piper {
 		return rgb;
 	}
 
+	bool MetaViewManager::getIsModelChanged(){
+		return is_model_changed;
+	}
+
+	void MetaViewManager::setIsModelChanged(bool val){
+		is_model_changed = val;
+	}
+
+
+
 }
 

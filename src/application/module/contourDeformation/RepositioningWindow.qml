@@ -43,6 +43,7 @@ ModuleToolWindow {
         anchors.fill: parent
         anchors.margins : 10
 
+
         RowLayout{
             GroupBox{
                 id : groupBox
@@ -64,6 +65,7 @@ ModuleToolWindow {
                             console.log(openContourCLXMLDialog.fileUrl.toString());
                             root.contoursLoaded = false
                             if(myContourDeformation.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
+
                                    myContourDeformation.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
                                    useTargets.enabled = true
                                    fullModelOpacity.value = 0.2
@@ -86,6 +88,10 @@ ModuleToolWindow {
                                    if(complete==false){
                                        messageDialog.text = message
                                        messageDialog.visible = true
+                                   }
+                                   if( contextMetaManager.getIsModelChanged() === false){
+                                       contextMetaManager.setIsModelChanged(true)
+                                       myContourDeformation.setResultinHistory("Init_ContourDeformation")
                                    }
 
                             }else{
@@ -426,14 +432,21 @@ ModuleToolWindow {
                         }
                     }
 
+
                     ColumnLayout{
                         Connections {
+
                             target: context
+
                             onOperationFinished:  {
                                 //  for reposBusyIndicator()
                                 if(root.functionTag === 4){
-                                    var string = "GHBMC_contour_deformaiton"
-                                    //myContourDeformation.
+                                    var timeString = new Date().toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
+                                    var text = Date.fromLocaleTimeString(Qt.locale(), timeString, Locale.ShortFormat);
+                                    var string = "Contour_deformaiton_"+text
+                                    root.functionTag = 5
+                                    myContourDeformation.setResultinHistory(string)
+
                                 }
                                 // for useLandmarkTargetBusyIndicator()
                                 if(root.functionTag === 1 ) {
@@ -573,7 +586,7 @@ ModuleToolWindow {
 
                                 }
                                 myContourDeformation.ui_setEnableReposButton(false)
-                                root.enableReposParameters(false)
+                                root.enableReposParameters(true)
                                 reposButton.enabled = false
                                 if(useTargetSwitch.checked === true)
                                     processLandmarkTargets.enabled = true
