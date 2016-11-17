@@ -23,7 +23,6 @@ ModuleToolWindow
     onCreateChanged: {
         landmarkName.text = create
     }
-    property PickersOptionWindow pickingWindow
 
     MessageDialog {
         id: messageDialog

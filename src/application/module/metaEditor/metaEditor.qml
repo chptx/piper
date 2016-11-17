@@ -150,12 +150,6 @@ ModuleLayout
             anchors.bottom: parent.bottom
             VtkViewerCommonTools
             {
-                id: vtkCommonTools
-                Component.onCompleted:
-                {
-                    if (editorLandmarkWindow)
-                        editorLandmarkWindow.pickingWindow = vtkCommonTools.pickers
-                }
             }
         }
     }    
@@ -169,11 +163,6 @@ ModuleLayout
     EditorLandmarkWindow
     {
         id: editorLandmarkWindow
-        Component.onCompleted:
-        {
-            if (vtkCommonTools)
-                editorLandmarkWindow.pickingWindow = generalControls.vtkCommonTools.pickers
-        }
     }
     EditorGenericMetadataWindow
     {
