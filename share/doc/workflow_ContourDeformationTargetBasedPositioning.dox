@@ -1,22 +1,15 @@
-/*! \page workflowContourDeformationTargetBasedPositioning Model Contour Deformation Target Based positioning
+/*! \page workflowAnthroContDeformPersonalize Model Contour Deformation Target Based Personaliztion
 
 -# A) IMPORT THE GHBM MODEL 
   -# 1) import a HBM from its vendor format files (see Project menu)
   -# 2) check and explore the imported model with the Check Module
--# B1) TARGET BASED (IMP[ORTING TARGET FROM INTERACTIVE MODULE)
-  -# 1) Import the target file using Target Menu
-  -# 2) Go to Contour Based Positioning and Personalization Module
-  -# 3) Press Positioning button on the side bar. This will open a new window having controls for re-positioning the HBM
-  -# 4) Press "Load ContourCL file" button to open the contourCL.xml. This step will cause yellow colored control lines to appear with the model display. These control lines provide a guiding structure for the generation of Contours around the HBM. It is also used in the Target Based Repositioning  for traversal around the various Body Regions and to find the joint angles.
-  -# 5) Press "Use Landmark Targets" switch to go into re-positioning based on Targets mode.
-  -# 6) The target processing is an iterative process. The body regions are traversed along the contourCL structure. In order to start this iterative process follow the instructions below:
-  -# 7) Press "Process Landmark Targets button". Please note as of now only Landmark Targets  are supported.
-  -# 8)The immutable fields Joint,Side, Type and Angle will get populated automatically. Please note, currently only flexion-extension is supported in this Mode.
-  -# 9) Press "Generate Contours" button, in order to generate the contours around the HBM.
-  -# 10) Press "Deform Contours" button, in order to deform the contours according to the computed Joint,Side,Type and Angle computed in the Step-2.
-  -# 11) Press "Reposition" button. This will run the contour based repositioning algo to deform the model, based on information synthesized from Landmark Targets.
-  -# 12) When the Step 11 completes, go to Step-7 in order to process landmark targets for remaining body regions, until all the body regions are processed.
-  -# 13) If the computed angle is zero, Stop
-
+-# B1) TARGET BASED (IMP[ORTING TARGET FROM ANTHROPOMETRIC MODULE)
+  -# 1) Open up the "Contour Deformation" module.
+  -# 2) Open Personalization window by clicking on the "Personalization" button on the right panel.
+  -# 3) Click on the "Load personalization contours" button and the select the Personalization_Input.txt file to load and the create the personalizaiton contours.
+  -# 4) Click on the "Load Body Data" button and the select the BodyData.txt file to load the personalization ratios.
+  -# 5) Click on the "Load Anthropometric Target File" button and the select the target file containing the targets.
+  -# 6) Choose "Anthropometric target values" in the Options.
+  -# 7) Click on the "Personalize" button to personalize the model.
 
 */
