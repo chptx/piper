@@ -24,12 +24,13 @@ namespace piper {
             AnthropoModelDisplay();
             ~AnthropoModelDisplay();
 
-            Q_INVOKABLE void displaySource(bool const& visible);
-            Q_INVOKABLE void displayControlPointsSource(bool const& visible);
-            Q_INVOKABLE void displayControlPointsHeightSource(bool const& visible);
-            Q_INVOKABLE void displayTarget(bool const& visible);
-            Q_INVOKABLE void displayControlPointsTarget(bool const& visible);
-            Q_INVOKABLE void displayControlPointsHeightTarget(bool const& visible);
+            // set refreshDisplay to false if you are using more display*** calls in a row for better performance - refresh only on the last call
+            Q_INVOKABLE void displaySource(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayControlPointsSource(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayControlPointsHeightSource(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayTarget(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayControlPointsTarget(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayControlPointsHeightTarget(bool const& visible, bool refreshDisplay);
 
 
         signals:

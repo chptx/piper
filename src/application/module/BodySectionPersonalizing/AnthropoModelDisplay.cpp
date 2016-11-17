@@ -41,14 +41,14 @@ namespace piper {
                 m_display.RemoveActor(cur);
         }
 
-        void AnthropoModelDisplay::displaySource(bool const& visible) {
+        void AnthropoModelDisplay::displaySource(bool const& visible, bool refreshDisplay) {
             if (!visible) {
                 for (auto const& cur : drawnSection)
                     m_display.RemoveActor(cur);
                 drawnSection.clear();
             }
             else {
-                displaySource(false);
+                displaySource(false, false);
                 std::vector<std::string> listBodysections = m_anthropomodel.getListBodySection();
                 if (listBodysections.size() > 0) {
                     for (auto const& cur : listBodysections) {
@@ -61,17 +61,18 @@ namespace piper {
                     }
                 }
             }
-            m_display.Refresh();
+            if (refreshDisplay)
+                m_display.Refresh();
         }
 
-        void AnthropoModelDisplay::displayTarget(bool const& visible) {
+        void AnthropoModelDisplay::displayTarget(bool const& visible, bool refreshDisplay) {
             if (!visible) {
                 for (auto const& cur : drawnSectionTarget)
                     m_display.RemoveActor(cur);
                 drawnSectionTarget.clear();
             }
             else {
-                displayTarget(false);
+                displayTarget(false, false);
                 VtkDisplayHighlighters drawer;
                 std::vector<std::string> listtarget = m_anthropomodel.getListTargets();
                 if (listtarget.size() > 0) {
@@ -104,10 +105,11 @@ namespace piper {
                     }
                 }
             }
-            m_display.Refresh();
+            if (refreshDisplay)
+                m_display.Refresh();
         }
 
-        void AnthropoModelDisplay::displayControlPointsSource(bool const& visible) {
+        void AnthropoModelDisplay::displayControlPointsSource(bool const& visible, bool refreshDisplay) {
             if (!visible) {
                 for (auto const& cur : drawnControlPointsSource) {
                     m_display.RemoveActor(cur);
@@ -115,7 +117,7 @@ namespace piper {
                 drawnControlPointsSource.clear();
             }
             else {
-                displayControlPointsSource(false);
+                displayControlPointsSource(false, false);
                 VtkDisplayHighlighters drawer;
                 std::vector<std::string> listBodysections = m_anthropomodel.getListBodySection();
                 if (listBodysections.size() > 0) {
@@ -137,10 +139,11 @@ namespace piper {
                     }
                 }
             }
-            m_display.Refresh();
+            if (refreshDisplay)
+                m_display.Refresh();
         }
 
-        void AnthropoModelDisplay::displayControlPointsTarget(bool const& visible) {
+        void AnthropoModelDisplay::displayControlPointsTarget(bool const& visible, bool refreshDisplay) {
             if (!visible) {
                 for (auto const& cur : drawnControlPointsTarget) {
                     m_display.RemoveActor(cur);
@@ -148,7 +151,7 @@ namespace piper {
                 drawnControlPointsTarget.clear();
             }
             else {
-                displayControlPointsTarget(false);
+                displayControlPointsTarget(false, false);
                 VtkDisplayHighlighters drawer;
                 std::vector<std::string> listtarget = m_anthropomodel.getListTargets();
                 for (auto const& cur : listtarget) {
@@ -169,10 +172,11 @@ namespace piper {
                     }
                 }
             }
-            m_display.Refresh();
+            if (refreshDisplay)
+                m_display.Refresh();
         }
 
-        void AnthropoModelDisplay::displayControlPointsHeightSource(bool const& visible) {
+        void AnthropoModelDisplay::displayControlPointsHeightSource(bool const& visible, bool refreshDisplay) {
             if (!visible) {
                 for (auto const& cur : drawnControlPointsHeightSource) {
                     m_display.RemoveActor(cur);
@@ -180,7 +184,7 @@ namespace piper {
                 drawnControlPointsHeightSource.clear();
             }
             else {
-                displayControlPointsHeightSource(false);
+                displayControlPointsHeightSource(false, false);
                 if (m_anthropomodel.optionScaleSkeleton()) {
                     VtkDisplayHighlighters drawer;
                     std::vector<hbm::Coord> const& points_source = m_anthropomodel.controlpointsHeight_source();
@@ -200,10 +204,11 @@ namespace piper {
                     }
                 }
             }
-            m_display.Refresh();
+            if (refreshDisplay)
+                m_display.Refresh();
         }
 
-        void AnthropoModelDisplay::displayControlPointsHeightTarget(bool const& visible) {
+        void AnthropoModelDisplay::displayControlPointsHeightTarget(bool const& visible, bool refreshDisplay) {
             if (!visible) {
                 for (auto const& cur : drawnControlPointsHeightTarget) {
                     m_display.RemoveActor(cur);
@@ -211,7 +216,7 @@ namespace piper {
                 drawnControlPointsHeightTarget.clear();
             }
             else {
-                displayControlPointsHeightTarget(false);
+                displayControlPointsHeightTarget(false, false);
                 if (m_anthropomodel.optionScaleSkeleton()) {
                     VtkDisplayHighlighters drawer;
                     std::vector<hbm::Coord> const& points_target = m_anthropomodel.controlpointsHeight_target();
@@ -231,7 +236,8 @@ namespace piper {
                     }
                 }
             }
-            m_display.Refresh();
+            if (refreshDisplay)
+                m_display.Refresh();
         }
 
         void AnthropoModelDisplay::display() {
