@@ -1327,6 +1327,21 @@ namespace piper {
             emit this->currentBodysectionChanged();
 		}
 
+        void BodySectionPersonalizing::loadTargetsFromFile(const QUrl& targetFile)
+        {
+            void(*loadTargetWrapper)(BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
+            Context::instance().performAsynchronousOperation(
+                std::bind(loadTargetWrapper, this, &BodySectionPersonalizing::doLoadTargetsFromFile, targetFile.toLocalFile().toStdString()),
+                false, false, false, true, false);
+        }
+
+        void BodySectionPersonalizing::doLoadTargetsFromFile(std::string const& targetFile)
+        {
+            Context::instance().project().loadTarget(targetFile);
+            loadTargets();
+        }
+
         void BodySectionPersonalizing::saveTargets() const {
             //shortcut
             pInfo() << START << "Save anthropometricBodySection targets";

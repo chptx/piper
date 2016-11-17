@@ -21,10 +21,18 @@ ModuleToolWindow
     {
         anchors.fill: parent
         anchors.margins : itemMargin
-        Button {
-            id: loadtargetButton
+        RowLayout{
             Layout.fillWidth : true
-            action: loadtargetAction
+            Button {
+                id: loadtargetButton
+                Layout.fillWidth : true
+                action: loadtargetAction
+            }
+            Button {
+                id: importtargetButton
+                Layout.fillWidth : true
+                action: importTargetAction
+            }
         }
         CheckBox {
             id: heightscalingCheckBox
@@ -112,7 +120,9 @@ ModuleToolWindow
     }
     Action {
         id: loadtargetAction
-        text: qsTr("Load Target")
+        enabled: context.hasModel
+        text: qsTr("Use current targets")
+        tooltip: qsTr("Use targets that are currently loaded within the internal target list")
         onTriggered: myBodySectionPersonalizing.loadTargets()
     }
 
@@ -121,6 +131,19 @@ ModuleToolWindow
         setCurrentWindowSizeFixed()
     }
 
+    Action {
+        id: importTargetAction
+        enabled: context.hasModel
+        text: qsTr("Load targets from file")
+        tooltip: qsTr("Import targets from file")
+        onTriggered: importTargetDialog.open()
+    }
+    FileDialog {
+        id: importTargetDialog
+        title: qsTr("Import target...")
+        nameFilters: ["Target files (*.ptt)"]
+        onAccepted: myBodySectionPersonalizing.loadTargetsFromFile(importTargetDialog.fileUrl)
+    }
 }
 
 
