@@ -24,8 +24,8 @@ ModuleToolWindow
 
     Component.onCompleted:
     {
-	    _myAnthropometryModule.checkIfResultFolderExists()
-        adjustWindowSizeToContent(500, 500)
+		_myAnthropometryModule.checkIfResultFolderExists()
+		adjustWindowSizeToContent(500, 500)
     }
     ScrollView 
     {
@@ -423,11 +423,6 @@ ModuleToolWindow
                                 if(openExistingRegFile.checked== true)
                                     currentIndex = 0
                             }
-                            onActivated: 
-                            {
-                                    if(openExistingRegFile.checked == true)
-                                    context.logWarning("This option is disabled when loading existing regression file")
-                            }
                         }
                         Grid
                         {
@@ -521,7 +516,7 @@ ModuleToolWindow
                                         anchors.leftMargin: 5
                                         model: [ " ", "Hispanic", "Black", "White" , "Asian" ]
                                         width: 75
-                                        onActivated:
+                                        onCurrentIndexChanged:
                                         {
                                             updateEnabledCreateTargetsButton() 
                                         }
@@ -546,7 +541,7 @@ ModuleToolWindow
                                         anchors.leftMargin: 5
                                         model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
                                         width: 75
-                                        onActivated:
+                                        onCurrentIndexChanged:
                                         {
                                             updateEnabledCreateTargetsButton() 
                                         }
@@ -671,9 +666,9 @@ ModuleToolWindow
                                     Layout.column: 1
                                     currentIndex: -10
                                     model: [ "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
-									onActivated: updateEnabledCreateTargetsButton() 
                                     onCurrentIndexChanged:
-                                    {									
+                                    {			
+										updateEnabledCreateTargetsButton() 						
                                         if( currentIndex == 0)
                                         {
                                             meanOnlyFileSelectRow.visible = true
@@ -794,9 +789,9 @@ ModuleToolWindow
                                     Layout.fillWidth: true
                                     currentIndex: -10
                                     model: [ "Fixed Predictor", "Sampled Predictor" ]
-									onActivated: updateEnabledCreateTargetsButton() 
                                     onCurrentIndexChanged:
                                     {
+										updateEnabledCreateTargetsButton() 
                                         showHideItemsFixedOrSampledPred(currentIndex)
                                     }
                                 }
@@ -826,7 +821,7 @@ ModuleToolWindow
                                             Layout.fillWidth: true
                                             currentIndex: -10
                                             model: [ "Normal" ]
-                                            onActivated:
+                                            onCurrentIndexChanged:
                                             {
 												updateEnabledCreateTargetsButton() 
                                             }
@@ -1012,8 +1007,6 @@ ModuleToolWindow
             }
         }
     }
-
-
     FileDialog 
     {
         id: selectSampleDir
@@ -1286,6 +1279,7 @@ ModuleToolWindow
 	 
 	if(generateNewRegFileTextfield.text !== ""
 		&& regressDirText.text !== ""
+		&& sampleDirText.text !== ""
 		&& anthroDataCombo.currentIndex !==0
 		&& nbBinsCombo.currentIndex !== 0
 		&& _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems()).length !== 0
@@ -1306,9 +1300,7 @@ ModuleToolWindow
 		if(generateData)
 		{
 			// If this condition is provided, the button is enabled
-			if( sampleDirText.text !== ""
-				&& ((updateEnabledCreateRegressionButton() && generateNewRegFile.checked) || (generateNewRegFile.checked===false && selectExistingRegFileTextfield.currentText !== ""))
-				&& (generateNewRegFile.checked===false && selectExistingRegFileTextfield.currentText !== "")
+			if(((updateEnabledCreateRegressionButton() && generateNewRegFile.checked) || (selectExistingRegFileTextfield.currentText !== "" && openExistingRegFile.checked))
 				&& ((sampleTypeCombo.currentIndex === 0) && (meanOnlyFileText.text !== "") || ((sampleTypeCombo.currentIndex === 1) && (sampledOutputFileText.text !=="")) || ((sampleTypeCombo.currentIndex === 2) && (meanOnlyFileText.text !=="") && (sampledOutputFileText.text !=="")))
 				&& ((sampleInputTypeCombo.currentIndex === 0 && checkIfPredictorsDefined()) || (sampleInputTypeCombo.currentIndex === 1 && sampleInputCombo.currentIndex >= 0))
 				&& (sampleOutputCombo.currentIndex >=0))
