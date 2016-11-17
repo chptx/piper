@@ -3383,7 +3383,7 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {
 				map<std::string, std::string> targets;
 				targets["NECK_CIRC_OVER_LARYNX" ] = "NECK_CIRCUMFERENCE";
-				targets["ARMCIRCBCPS_FLEX" ] = "BICEPS_CIRCUMFERENCE";
+				targets["ARM_CIRC-AXILLARY" ] = "BICEPS_CIRCUMFERENCE";
 				targets["ELBOW_CIRC_EXTENDED" ] = "ELBOW_CIRCUMFERENCE";
 				targets["FOREARM_CIRC_FLEXED" ] = "FOREARM_CIRCUMFERENCE";
 				targets["WRIST_CIRC_STYLION" ] = "WRIST_CIRCUMFERENCE";
@@ -3393,15 +3393,15 @@ namespace piper {
 				targets["CALF_CIRC" ] = "CALF_CIRCUMFERENCE";
 				targets["ANKLE_CIRC" ] = "ANKLE_CIRCUMFERENCE";
 				targets["WEIGHT" ] = "WEIGHT";
-				targets["SUPRASTERNALE_HT" ] = "STANDING_HEIGHT";
-				targets["SHOULDER_LNTH" ] = "SHOULDER_HEIGHT";
-				targets["WRIST_HT" ] = "ARMPIT_HEIGHT";
-				targets["WAIST_HT_NATURAL" ] = "WAIST_HEIGHT";
+				targets["STATURE" ] = "STANDING_HEIGHT";
+				targets["ACROMION_HT" ] = "SHOULDER_HEIGHT";
+				targets["AXILLA_HT" ] = "ARMPIT_HEIGHT";
+				targets["WAIST_HT-OMPHALION" ] = "WAIST_HEIGHT";
 				targets["SITTING_HT" ] = "SEATED_HEIGHT";
 				targets["HEAD_LNTH" ] = "HEAD_LENGTH";
 				targets["HEAD_BRTH" ] = "HEAD_BREADTH";
 				targets["HEAD_CIRC" ] = "HEAD_TO_CHIN_HEIGHT";
-				targets["SHOULDER_CIRC" ] = "SHOULDER_BREADTH";
+				targets["BIACROMIAL_BRTH" ] = "SHOULDER_BREADTH";
 				targets["CHEST_DEPTH" ] = "CHEST_DEPTH";
 				targets["CHEST_BRTH" ] = "CHEST_BREADTH";
 				targets["WAIST_DEPTH_OMPHALION" ] = "WAIST_DEPTH";
@@ -3411,7 +3411,7 @@ namespace piper {
 				targets["SHOULDER_ELBOW_LNTH" ] = "SHOULDER_TO_ELBOW_LENGTH";
 				targets["FOREARM_HAND_LENTH" ] = "FOREARM_HAND_LENGTH";
 				targets["KNEE_HT___SITTING" ] = "KNEE_HEIGHT_SEATED";
-				targets["CALF_HT" ] = "ANKLE_HEIGHT_OUTSIDE";
+				targets["LATERAL-MALLEOUS_HT" ] = "ANKLE_HEIGHT_OUTSIDE";
 				targets["FOOT_BRTH" ] = "FOOT_BREADTH";
 				targets["FOOT_LNTH" ] = "FOOT_LENGTH";
 				targets["HAND_BRTH_AT_METACARPALE" ] = "HAND_BREADTH";
