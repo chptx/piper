@@ -21,8 +21,6 @@ public:
     Q_INVOKABLE void init();
     Q_INVOKABLE void krige();
     Q_INVOKABLE void setResultinHistory(QString const& historyName);
-    Q_INVOKABLE QStringList getListControlpointset() const;
-    Q_INVOKABLE void setListControlpointset(QString const& setname);
 
 
 public slots:
@@ -54,7 +52,6 @@ private:
     BodySectionPersonalizer& myBodySectionpersonalizer;
     Nodes hbm_nodes;
     bool previewDone;
-    std::string m_setname;
 
 
     void doInit();

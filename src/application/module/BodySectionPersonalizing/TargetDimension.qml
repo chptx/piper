@@ -107,11 +107,16 @@ ModuleToolWindow
                 model: _myBodySectionPersonalizing.hbmcontrolpoints
                 Connections {
                     target: _myBodySectionPersonalizing
-                    onHeightcontrolPointsChanged: heightControlPointCombo.currentIndex = heightControlPointCombo.find(_myBodySectionPersonalizing.heightControlPoints)
+                    onHeightcontrolPointsChanged: {
+                        console.log("onHeightcontrolPointsChanged " + _myBodySectionPersonalizing.heightcontrolPoints + " " + heightControlPointCombo.find(_myBodySectionPersonalizing.heightControlPoints))
+                        heightControlPointCombo.currentIndex = heightControlPointCombo.find(_myBodySectionPersonalizing.heightcontrolPoints)
+                    }
                 }
                 onCurrentIndexChanged: {
                     if (heightControlPointCombo.currentIndex>0)
                         _myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
+                    else
+                        heightControlPointCombo.currentIndex == 0
                 }
 //                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
             }

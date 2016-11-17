@@ -33,6 +33,10 @@ void BodySectionPersonalizer::serialize(tinyxml2::XMLElement* parentElement) con
         for (auto const& cur : m_bodysection)
             cur.second.serialize(xmlBodySection);
     }
+    tinyxml2::XMLElement* xmlcp = parentElement->GetDocument()->NewElement("controlpoint");
+    xmlcp->SetText(m_controlpointsid.c_str());
+    xmlBodySection->InsertEndChild(xmlcp);
+
 }
 
 void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
@@ -63,7 +67,7 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
             std::cerr << "[WARNING] Duplicated Body section dimension ignored: " << dim.name() << std::endl;
         element = element->NextSiblingElement("dimension");
     }
-
+    m_controlpointsid = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("controlpoint")->GetText();
     // check if body dimensions refer to existing body sections
     if (m_bodydimension.size() > 0) {
         std::map<std::string, std::vector<std::string>> errorsection;
@@ -145,6 +149,14 @@ void BodySectionPersonalizer::check() {
     // for each section, check metadata
     for (auto & curdim : m_bodysection)
         curdim.second.checkmetadata(m_hbm);
+    if (!m_hbm->metadata().hasInteractionControlPoint(m_controlpointsid)) {
+        std::stringstream str;
+        str << "[FAILED] Definition of Body section: " << std::endl;
+        str << "Unkow contrl point set " << m_controlpointsid << "in hbm metadata." << endl;
+        throw std::runtime_error(str.str().c_str());
+        return;
+    }
+
 }
 
 bool BodySectionPersonalizer::checkHeightMetadata() {
@@ -331,6 +343,7 @@ void BodySectionPersonalizer::clear() {
     m_controlpointsHeight_source.clear();
     m_controlpointsHeight_target.clear();
     m_kriging.clearSystemMatrix();
+    m_controlpointsid = "";
 }
 
 void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
@@ -670,7 +683,7 @@ bool BodySectionPersonalizer::setHeightcontrolPoints(std::string const& name) {
     return true;
 }
 
-std::string const BodySectionPersonalizer::heightcontrolPoints() const {
+std::string const& BodySectionPersonalizer::heightcontrolPoints() const {
     return m_controlpointsid;
 }
 

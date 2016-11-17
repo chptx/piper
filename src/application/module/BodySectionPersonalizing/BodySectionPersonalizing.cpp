@@ -1519,6 +1519,7 @@ namespace piper {
             emit this->modelBodysectionChanged();
             //emit this->modelBodydimChanged();
             emit this->currentBodysectionChanged();
+            emit this->heightcontrolPointsChanged();
         }
 
         QString BodySectionPersonalizing::getCurrentBodySectionDim() const {

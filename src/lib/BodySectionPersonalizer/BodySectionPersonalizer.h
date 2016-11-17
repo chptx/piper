@@ -120,7 +120,7 @@ namespace piper {
         *  \brief get the name of the control point in metadata used to drive the skeleton scaling
         *
         */
-        std::string const heightcontrolPoints() const;
+        std::string const& heightcontrolPoints() const;
         /*!
         *  \brief check if a HeightcontrolPoints is defined to drive the skeleton scaling
         *

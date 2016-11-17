@@ -321,7 +321,6 @@ using namespace std;
         void AnthropometryModule::doInit() {
             hbm_nodes.clear();
             previewDone = false;
-            m_setname = "";
             if (Context::instance().hasModel() && myBodySectionpersonalizer.isDefined()) {
                 myBodySectionpersonalizer.setModel(&Context::instance().project().model());
                 myBodySectionpersonalizer.setOptionScaleSkeleton(true);
@@ -366,7 +365,6 @@ using namespace std;
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {
                     myBodySectionpersonalizer.setTargetHeight(Context::instance().project().target().height.begin()->value());
-                    myBodySectionpersonalizer.setHeightcontrolPoints( m_setname);
                     myBodySectionpersonalizer.setOptionScaleSkeleton(true);
                 }
 
@@ -447,27 +445,6 @@ using namespace std;
 
         bool AnthropometryModule::isAnthropoModelDefined() const {
             return myBodySectionpersonalizer.isDefined();
-        }
-
-        QStringList AnthropometryModule::getListControlpointset() const {
-            hbm::Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
-            QStringList list;
-            list.append("");
-            if (ctrlPtCont.size() > 0) {
-                for (auto const& cur : ctrlPtCont) {
-                    list.append(QString::fromStdString(cur.first));
-                }
-            }
-            return list;
-        }
-
-        void AnthropometryModule::setListControlpointset(QString const& setname) {
-            if (m_setname != setname.toStdString()) {
-                previewDone = false;
-                m_setname = setname.toStdString();
-                myBodySectionpersonalizer.setHeightcontrolPoints(setname.toStdString());
-                emit this->anthropoModelChanged();
-            }
         }
 
         AnthroChildScaling::AnthroChildScaling()

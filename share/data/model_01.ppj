@@ -51,6 +51,7 @@
             <orient>0</orient>
             <rotaxis>0</rotaxis>
         </section>
+        <controlpoint>controlpoint_1</controlpoint>
     </BodySectionDimension>
 	<moduleParameter>
 		<parameterValue module="PhysPosi" parameter="boneCollision">true</parameterValue>

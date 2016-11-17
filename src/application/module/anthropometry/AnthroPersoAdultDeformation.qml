@@ -19,7 +19,7 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-    property alias controlpointset: listControlPoints.currentText;
+//    property alias controlpointset: listControlPoints.currentText;
 
     property AnthropometryModule _myAnthropometryModule
 
@@ -106,30 +106,30 @@ ModuleToolWindow
                 //                }
                 //            }
             }
-            RowLayout {
-                Label {
-                    Layout.fillWidth : true
-                    text: "Set of Control Points"
-                    horizontalAlignment: TextInput.AlignHCenter
-                }
-                ComboBox {
-                    id: listControlPoints
-                    model: _myAnthropometryModule.getListControlpointset()
-                    currentIndex: find(controlpointset)
-                    onCurrentIndexChanged: {
-                        if (currentIndex > 0) {
-                            _myAnthropometryModule.setListControlpointset(textAt(currentIndex))
-                        }
-                    }
-                    Connections {
-                        target: context
-                        onModelChanged: {
-                            listControlPoints.model = _myAnthropometryModule.getListControlpointset()
-                            listControlPoints.currentIndex = listControlPoints.find(controlpointset)
-                        }
-                    }
-                }
-            }
+//            RowLayout {
+//                Label {
+//                    Layout.fillWidth : true
+//                    text: "Set of Control Points"
+//                    horizontalAlignment: TextInput.AlignHCenter
+//                }
+//                ComboBox {
+//                    id: listControlPoints
+//                    model: _myAnthropometryModule.getListControlpointset()
+//                    currentIndex: find(controlpointset)
+//                    onCurrentIndexChanged: {
+//                        if (currentIndex > 0) {
+//                            _myAnthropometryModule.setListControlpointset(textAt(currentIndex))
+//                        }
+//                    }
+//                    Connections {
+//                        target: context
+//                        onModelChanged: {
+//                            listControlPoints.model = _myAnthropometryModule.getListControlpointset()
+//                            listControlPoints.currentIndex = listControlPoints.find(controlpointset)
+//                        }
+//                    }
+//                }
+//            }
 
             Button {
                 id:previewButton
