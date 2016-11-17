@@ -6,7 +6,7 @@
   - Fix both legs (\ref secPhysPosiInterBone)
   - Enable the \e Spine predictor from the \ref secModulePhysPosiInterPredictors
   - For source posture select <b>Seating erect</b>, for target select <b>Forward flexed</b>, keep posture value to \b 0 and \e Update
-  - Run the positioning until it is stable, if necessary reduce the simulation time-step (\ref secPhysPosiInterControl)
+  - Set time step to \b 0.01, run the positioning until it is stable, if necessary reduce the simulation time-step (\ref secPhysPosiInterControl)
 -# You should get something similar to the following screenshot:
 \image html workflow_positioningSpinePrediction_sceenshot01.png "Spine posture predictor on GHBM model"
 \image latex workflow_positioningSpinePrediction_sceenshot01.png "Spine posture predictor on GHBM model" width=0.8\textwidth
