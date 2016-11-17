@@ -1392,7 +1392,7 @@ namespace piper {
 								pInfo() << "User wants to do a flexion of " << flexion_angle;
 
 								if (angle_limit > 126){
-									flexion_angle = 180 - angle;
+									flexion_angle = 126 - angle;
 									pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at ankle joint. The max angle limit is 126 degree angle between tibia and second metatarsal of foot skeleton. So the maximum flexion which can occur from the current position is " << flexion_angle;
 								}
 								else if (angle_limit < 81){
@@ -1467,7 +1467,7 @@ namespace piper {
 							double angle_limit = angle + flexion_angle;
 
 							if (angle_limit > 126){
-								flexion_angle = 180 - angle;
+								flexion_angle = 126 - angle;
 								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at ankle joint. The max angle limit is 126 degree angle between tibia and second metatarsal of foot skeleton. So the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
 							else if (angle_limit < 81){
