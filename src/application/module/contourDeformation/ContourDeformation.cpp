@@ -2034,6 +2034,7 @@ namespace piper {
 
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
+						flexion_angle = -flexion_angle;
 						reposAngle = flexion_angle;
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
