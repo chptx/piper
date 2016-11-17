@@ -330,6 +330,7 @@ void BodySectionPersonalizer::clear() {
     m_optionScaleSkeleton = false;
     m_controlpointsHeight_source.clear();
     m_controlpointsHeight_target.clear();
+    m_kriging.clearSystemMatrix();
 }
 
 void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
@@ -750,4 +751,20 @@ void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource,
             }
         }
     }
+}
+
+void BodySectionPersonalizer::initDeformation() {
+    computeControlPoints();
+    VCoord coord_source, coord_target;
+    getControlPoints(coord_source, coord_target);
+
+    m_kriging.clearSystemMatrix();
+    m_kriging.setControlPoints(coord_source, coord_target);
+    m_kriging.compute();
+}
+
+
+void BodySectionPersonalizer::applyDeformation(Nodes& srcNodes, Nodes* outputNodes) {
+    m_kriging.applyDeformation(srcNodes, outputNodes);
+
 }

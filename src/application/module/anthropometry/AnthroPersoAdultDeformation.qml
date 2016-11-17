@@ -55,6 +55,15 @@ ModuleToolWindow
         onAnthropoModelChanged: {
             if (visible)
                 refresh()
+
+        }
+    }
+    Connections {
+        target: _myAnthropometryModule
+        onPreviewModelChanged: {
+            if (visible)
+                _myAnthropoModelDisplay.updatePreview()
+
         }
     }
 

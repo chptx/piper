@@ -599,7 +599,6 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::doInitpersonalizer() {
-            myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
             if (Context::instance().hasModel()) {
                 pInfo() << INFO << "Initialisation of body section personalizer.";
                 myBodySectionpersonalizer.setModel(&Context::instance().project().model());

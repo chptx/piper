@@ -31,7 +31,7 @@ namespace piper {
             Q_INVOKABLE void displayTarget(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displayControlPointsTarget(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displayControlPointsHeightTarget(bool const& visible, bool refreshDisplay);
-
+            Q_INVOKABLE void updatePreview();
 
         signals:
 
@@ -40,12 +40,14 @@ namespace piper {
 
 
         private:
-            BodySectionPersonalizer const& m_anthropomodel;
+            BodySectionPersonalizer& m_anthropomodel;
             VtkDisplay& m_display;
             std::vector<std::string> drawnSection, drawnSectionTarget, drawnControlPointsSource, drawnControlPointsTarget, drawnControlPointsHeightSource, drawnControlPointsHeightTarget;
-
+            std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
+            hbm::Nodes preview_source, preview_target;
 
             void deleteModuleActors();
+            void initPreview();
 
 
         };

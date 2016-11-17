@@ -3,8 +3,7 @@
 #include "hbm/Metadata.h"
 #include "kriging/CtrlPtLoader.h"
 
-#include <vtkIntArray.h>
-#include <vtkPointData.h>
+
 
 #include <QStringList>
 #include <QString>
@@ -32,6 +31,7 @@ using namespace std;
         AnthropometryModule::AnthropometryModule()
             : m_testOctaveComputeResult(0)
             , previewDone(false)
+            , myBodySectionpersonalizer(Context::instance().project().bodysectionpersonalizer())
         {}
 
         QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
@@ -272,11 +272,11 @@ using namespace std;
         void AnthropometryModule::doLoadAnthropoModel(std::string const& filename) {
             pInfo() << START << "Read Body Section file";
             validateXml(filename);
-            Context::instance().project().bodysectionpersonalizer().clear();
-            Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
-            Context::instance().project().bodysectionpersonalizer().importBodySection(filename);
-            std::vector<std::string> listing = Context::instance().project().bodysectionpersonalizer().getListBodySection();
-            Context::instance().project().bodysectionpersonalizer().check();
+            myBodySectionpersonalizer.clear();
+            myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+            myBodySectionpersonalizer.importBodySection(filename);
+            std::vector<std::string> listing = myBodySectionpersonalizer.getListBodySection();
+            myBodySectionpersonalizer.check();
 
             std::string msg;
             if (listing.size() > 0) {
@@ -288,7 +288,7 @@ using namespace std;
             pInfo() << INFO << "Body Sections : " << msg;
 
             //determine value of ANSUR dim
-            std::vector<std::pair<std::string, BodyDimensionType>> listingdim = Context::instance().project().bodysectionpersonalizer().getListBodySectionDimension();
+            std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListBodySectionDimension();
             std::string msgdim;
             if (listingdim.size() > 0) {
                 msgdim = listingdim[0].first;
@@ -297,8 +297,8 @@ using namespace std;
             }
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
-            Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
-            Context::instance().project().bodysectionpersonalizer().initTargets();
+            myBodySectionpersonalizer.setOptionScaleSkeleton(true);
+            myBodySectionpersonalizer.initTargets();
             emit this->anthropoModelChanged();
             pInfo() << DONE;
         }
@@ -319,19 +319,13 @@ using namespace std;
         }
 
         void AnthropometryModule::doInit() {
-            m_kriging.clearSystemMatrix();
-            coord_source.clear();
-            coord_target.clear();
-            preview_source.clear();
-            preview_target.clear();
             hbm_nodes.clear();
             previewDone = false;
             m_setname = "";
-            m_preview.clear();
-            if (Context::instance().hasModel() && Context::instance().project().bodysectionpersonalizer().isDefined()) {
-                Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
-                Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
-                Context::instance().project().bodysectionpersonalizer().initTargets();
+            if (Context::instance().hasModel() && myBodySectionpersonalizer.isDefined()) {
+                myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+                myBodySectionpersonalizer.setOptionScaleSkeleton(true);
+                myBodySectionpersonalizer.initTargets();
             }
             emit this->anthropoModelChanged();
 
@@ -340,7 +334,7 @@ using namespace std;
         void AnthropometryModule::generatePreview() {
             if (!Context::instance().hasModel())
                 pCritical() << QStringLiteral("No model is present: can not generate preview.");
-            else if (!Context::instance().project().bodysectionpersonalizer().isDefined())
+            else if (!myBodySectionpersonalizer.isDefined())
                 pCritical() << QStringLiteral("No Anthropo model is defined: can not generate preview.");
             else {
                 void(*generatePreviewWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)())
@@ -353,8 +347,6 @@ using namespace std;
 
         void AnthropometryModule::doGeneratePreview() {
             if (!previewDone) {
-                //Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
-                BodySectionPersonalizer& myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
                 pInfo() << START << "Load anthropometricBodySection targets";
                 std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
                 std::set<std::string> listbodydim, listtarget;
@@ -379,95 +371,17 @@ using namespace std;
                 }
 
                 //collecte coontrol points and configure kriring matrix systeù
-                coord_source.clear();
-                coord_target.clear();
-                myBodySectionpersonalizer.computeControlPoints();
-                myBodySectionpersonalizer.getControlPoints(coord_source, coord_target);
+                myBodySectionpersonalizer.initDeformation();
 
-                m_kriging.clearSystemMatrix();
-                m_kriging.setControlPoints(coord_source, coord_target);
-
-                m_kriging.compute();
                 //apply kriging
-                preview_target = Nodes(preview_source);
-                updatePreview();
                 previewDone = true;
                 pInfo() << DONE;
                 emit this->anthropoModelChanged();
+                emit this->previewModelChanged();
             }
         }
 
-        void AnthropometryModule::initPreview() {
-            m_preview.clear();
-            //look for entity skin(s)
-            std::vector<std::string> listskins;
-            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-            if (entities.size() > 0) {
-                for (auto const& cur : entities) {
-                    if (cur.first.substr(0, 4) == "Skin")
-                        listskins.push_back(cur.first);
-                }
-            }
-            if (listskins.size() == 0) {
-                pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
-                return;
-            }
 
-            // get nodes ids
-            VId skinnodeids;
-            for (auto const& cur : listskins) {
-                VId curskinnodeids;
-                Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem(), curskinnodeids);
-                skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
-            }
-            //get unique node ids
-            SId s(skinnodeids.begin(), skinnodeids.end());
-            skinnodeids.assign(s.begin(), s.end());
-            // get copy of nodes that define entities skin(s)
-            for (auto const& cur : skinnodeids) {
-                NodePtr nd(new Node(*Context::instance().project().model().fem().get<Node>(cur)));
-                preview_source.setEntity(NodePtr(nd));
-            }
-            preview_target = Nodes(preview_source);
-
-            // extract VTK mesh entities to display them
-            for (auto const& cur : listskins) {
-                vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
-                curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
-                if (curentity == nullptr)
-                    pWarning() << "Missing mesh display for entity: " << cur << ".";
-                m_preview[cur] = curentity;
-                // add preview models as non persistent actors
-                std::string name("preview_" + cur);
-                Context::instance().display().AddVtkPointSet(curentity, name, false, DISPLAY_MODE::ALL, false, true);
-                Context::instance().display().SetActorVisible(name, false);
-                // change color and opacity
-                Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
-
-            }
-
-        }
-
-        void AnthropometryModule::updatePreview() {
-            if (Context::instance().hasModel() && m_preview.size() == 0) {
-                initPreview();
-            }
-            m_kriging.applyDeformation(preview_source, &preview_target);
-            for (auto & cur : m_preview) {
-                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-                bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == MeshDefType::INDEX;
-                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-                {
-                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                    if (preview_target.getEntity(feNodeId) != nullptr) {
-                        cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
-                    }
-                }
-                // add preview models as non persistent actors
-                Context::instance().display().SetActorVisible("preview_" + cur.first, true);
-            }
-            Context::instance().display().Refresh();
-        }
 
         void AnthropometryModule::setResultinHistory(QString const& historyName) {
             void(*setResultinHistoryWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)(std::string const&), std::string const&)
@@ -508,7 +422,7 @@ using namespace std;
         void AnthropometryModule::krige() {
             if (!Context::instance().hasModel())
                 pCritical() << QStringLiteral("No model is present: can not apply the scaling.");
-            else if (!Context::instance().project().bodysectionpersonalizer().isDefined())
+            else if (!myBodySectionpersonalizer.isDefined())
                 pCritical() << QStringLiteral("No Anthropo model is defined: can not apply the scaling.");
             else  {
                 void(*krigeWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)())
@@ -525,14 +439,14 @@ using namespace std;
                 doGeneratePreview();
             HumanBodyModel& hbmref = Context::instance().project().model();
             hbm_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-            m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
+            myBodySectionpersonalizer.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
 
             pInfo() << DONE;
             emit this->deformed();
         }
 
         bool AnthropometryModule::isAnthropoModelDefined() const {
-            return Context::instance().project().bodysectionpersonalizer().isDefined();
+            return myBodySectionpersonalizer.isDefined();
         }
 
         QStringList AnthropometryModule::getListControlpointset() const {
@@ -551,9 +465,8 @@ using namespace std;
             if (m_setname != setname.toStdString()) {
                 previewDone = false;
                 m_setname = setname.toStdString();
-                Context::instance().project().bodysectionpersonalizer().setHeightcontrolPoints(setname.toStdString());
-                coord_source.clear();
-                coord_target.clear();
+                myBodySectionpersonalizer.setHeightcontrolPoints(setname.toStdString());
+                emit this->anthropoModelChanged();
             }
         }
 
@@ -698,8 +611,6 @@ using namespace std;
                 pInfo() << SUCCESS << "Initialize Kriging System done.";
 
                 //apply kriging
-                preview_target = Nodes(preview_source);
-                updatePreview();
                 previewDone = true;
                 pInfo() << DONE;
             }
@@ -789,78 +700,6 @@ using namespace std;
             }
         }
 
-
-        void AnthroChildScaling::initPreview() {            
-            m_preview.clear();
-            //look for entity skin(s)
-            std::vector<std::string> listskins;
-            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-            if (entities.size() > 0) {
-                for (auto const& cur : entities) {
-                    if (cur.first.substr(0, 4) == "Skin")
-                        listskins.push_back(cur.first);
-                }
-            }
-            if (listskins.size() == 0) {
-                pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
-                return;
-            }
-
-            // get nodes ids
-            VId skinnodeids;
-            for (auto const& cur : listskins) {
-                VId curskinnodeids;
-                Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem(), curskinnodeids);
-                skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
-            }
-            //get unique node ids
-            SId s(skinnodeids.begin(), skinnodeids.end());
-            skinnodeids.assign(s.begin(), s.end());
-            // get copy of nodes that define entities skin(s)
-            for (auto const& cur : skinnodeids) {
-                NodePtr nd(new Node(*Context::instance().project().model().fem().get<Node>(cur)));
-                preview_source.setEntity(NodePtr(nd));
-            }
-            preview_target = Nodes(preview_source);
-
-            // extract VTK mesh entities to display them
-            for (auto const& cur : listskins) {
-                vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
-                curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
-                if (curentity == nullptr)
-                    pWarning() << "Missing mesh display for entity: " << cur << ".";
-                m_preview[cur] = curentity;
-                // add preview models as non persistent actors
-                std::string name("preview_" + cur);
-                Context::instance().display().AddVtkPointSet(curentity, name, false, DISPLAY_MODE::ALL, false, true);
-                Context::instance().display().SetActorVisible(name, false);
-                // change color and opacity
-                Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
-
-            }
-
-        }
-
-        void AnthroChildScaling::updatePreview() {
-            if (Context::instance().hasModel() && m_preview.size() == 0) {
-                initPreview();
-            }
-            m_kriging.applyDeformation(preview_source, &preview_target);
-            for (auto & cur : m_preview) {
-                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-                bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == MeshDefType::INDEX;
-                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-                {
-                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                    if (preview_target.getEntity(feNodeId) != nullptr) {
-                        cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
-                    }
-                }
-                // add preview models as non persistent actors
-                Context::instance().display().SetActorVisible("preview_" + cur.first, true);
-            }
-            Context::instance().display().Refresh();
-        }
 
         void AnthroChildScaling::krige() {
             void(*krigeWrapper)(piper::AnthroChildScaling*, void (piper::AnthroChildScaling::*)())
