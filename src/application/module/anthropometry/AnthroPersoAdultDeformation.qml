@@ -45,7 +45,7 @@ ModuleToolWindow
             _myAnthropoModelDisplay.displayControlPointsSource(false)
             _myAnthropoModelDisplay.displayControlPointsHeightSource(false)
             _myAnthropoModelDisplay.displayTarget(false)
-            _myAnthropoModelDisplay.displayControlPointsSource(false)
+            _myAnthropoModelDisplay.displayControlPointsTarget(false)
             _myAnthropoModelDisplay.displayControlPointsHeightTarget(false)
         }
     }

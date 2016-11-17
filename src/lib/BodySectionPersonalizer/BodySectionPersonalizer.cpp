@@ -327,6 +327,9 @@ void BodySectionPersonalizer::clear() {
     m_bodysection.clear();
     m_bodydimension.clear();
     m_bodysectiontarget.clear();
+    m_optionScaleSkeleton = false;
+    m_controlpointsHeight_source.clear();
+    m_controlpointsHeight_target.clear();
 }
 
 void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
