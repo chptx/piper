@@ -5,8 +5,8 @@ import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
-import piper.BodyDimTargetGen 1.0
-import "qrc:///module//bodyDimTargetGen" 1.0
+//import piper.BodyDimTargetGen 1.0
+//import "qrc:///module//bodyDimTargetGen" 1.0
 
 ModuleToolWindow 
 {
@@ -19,8 +19,8 @@ ModuleToolWindow
     property bool contoursLoaded: false
     property bool ratiosLoaded: false
 
-    property double minHeight:691.2
-    property double minWeight:1.671
+    property double minHeight:1.671
+    property double minWeight:691.2
 
 
 
@@ -48,14 +48,11 @@ ModuleToolWindow
         text: ""
     }
 
-    BodyDimTargetGen {
+/*    BodyDimTargetGen {
         id: myBodyDimTargetGen
 
-//        onValuesChanged:{
-//            root.ratios = myContourDeformation.ui_setGebodVals();
-//        }
     }
-
+*/
     RowLayout{
             Layout.alignment: Qt.AlignTop
             width: 100
@@ -173,6 +170,7 @@ ModuleToolWindow
 
                         Button{
                             text:"GEBOD target generation"
+                            visible: false;
                             onClicked:{
                                  myBodyDimTargetGenDialog.open()
                                  geBodVals.enabled = true
@@ -281,6 +279,7 @@ ModuleToolWindow
                             }
                         }
                         RadioButton {id: geBodVals; text: "GEBOD target values"; exclusiveGroup: persVals;property int a: 4;
+                            visible:false
                             property variant vals
                             enabled: false
                             onClicked:{
@@ -312,6 +311,10 @@ ModuleToolWindow
                             property variant vals;
                             onClicked:{
                                 vals = myContourDeformation.ui_setTargetVals();
+                                for(var e in vals){
+                                    console.log(e + "," + vals[e])
+                                }
+
                                 if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
                                     messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
                                     messageDialog.visible = true

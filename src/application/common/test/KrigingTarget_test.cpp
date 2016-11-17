@@ -22,16 +22,10 @@ TEST(KrigingTarget_test, compute) {
 
 
     QString nameSet = "KrigingTarget_ControlPointData";
-    double Age = 6;
-    double TargetAge = 3;
-    QString ageUnit = "year";
 
     ASSERT_NO_THROW(targetcreator.compute(&op,
         "kriging/KrigingTarget_ExampleScript.m",
         nameSet,
-        Age,
-        TargetAge,
-        ageUnit,
         tmpDir + "/KrigingTarget_ControlPointData.txt",
         tmpDir + "/KrigingTarget_ControlPointData_output.txt"));
     EXPECT_TRUE(QFileInfo::exists(tmpDir + "/KrigingTarget_ControlPointData_output.txt"));

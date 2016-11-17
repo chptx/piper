@@ -102,6 +102,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
+        connect(this, &Context::modelChanged, this, &Context::metadataUpdated); // whenever model changes, metadata change
         connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
         connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
         connect(this, &Context::modelUpdated, this, &Context::historyListChanged);
@@ -428,6 +429,20 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         pInfo() << INFO << "Cleared " << s << " target(s)" ;
         emit targetChanged();
         emit operationFinished();
+    }
+
+    void Context::exportLandmarks(const QUrl &filename)
+    {
+        std::size_t nb = project().model().exportLandmarks(filename.toLocalFile().toStdString());
+        pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
+    }
+
+    void Context::exportEntityNodes(const QUrl &directory)
+    {
+        performAsynchronousOperation(
+                    std::bind( &HumanBodyModel::exportEntityNodes, &project().model(),
+                               directory.toLocalFile().toStdString() ),
+                    false, false, false, false, false);
     }
 
     void Context::setProjectFile(QUrl const& projectFile)

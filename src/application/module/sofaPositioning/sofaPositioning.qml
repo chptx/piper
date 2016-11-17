@@ -65,11 +65,14 @@ ModuleLayout {
     }
 
     Component.onCompleted: {
-        loadSimulation();
+        if (currentModuleName !== sofaSceneUpToDate.moduleName)
+            loadSimulation();
+        else
+            context.logInfo("Simulation already loaded")
         visible = true;
     }
     Component.onDestruction: {
-//        sofaScene.source = "file:empty.scn"; // TODO find a way to free sofa ressources
+
     }
 
     Connections {

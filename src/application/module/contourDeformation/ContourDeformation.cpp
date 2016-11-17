@@ -1009,8 +1009,8 @@ namespace piper {
 			QList<QString> list;
 			std::pair<int, std::string> brangle = m_tsynth.GetBRandAngle();
 			ContourCLj* tempj = m_meta.ctrl_line.findparentJoint(brangle.second);
-			//pInfo() << INFO << "Angle " << brangle.first << " deg " << " For Bodyregion " << brangle.second;
-			//pInfo() << INFO << "Joint name  " << tempj->name;
+            pInfo() << INFO << "Angle " << brangle.first << " deg " << " For Bodyregion " << brangle.second;
+            pInfo() << INFO << "Joint name  " << tempj->name;
 
 			//Populate the UI : first value is the parent joint name , the second value is the type of movement , third value is the joint angle
 			list.append(QString::fromStdString(tempj->name));
@@ -2035,6 +2035,7 @@ namespace piper {
 
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
+						flexion_angle = -flexion_angle;
 						reposAngle = flexion_angle;
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
@@ -3277,12 +3278,18 @@ namespace piper {
 			pskeleton->Init();
 			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
 			if (main_repo.is_file_exist(file.c_str())){
-				pskeleton->ComputeSkeleton(file);
-                //Mark All regions as unprocessed when contours are loaded
-                m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+                if(pskeleton->ReadContourCL(file) == true)
+                {
+                    pskeleton->ComputeSkeleton();
+                    //Mark All regions as unprocessed when contours are loaded
+                    m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+                }
+                else
+                    pCritical()	<< "file parsing error";
+
 			}
 			else{
-				pInfo()	<< "file does not exist\n";
+                pCritical()	<< "file does not exist";
 			}
 
 
@@ -3378,7 +3385,7 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {
 				map<std::string, std::string> targets;
 				targets["NECK_CIRC_OVER_LARYNX" ] = "NECK_CIRCUMFERENCE";
-				targets["ARMCIRCBCPS_FLEX" ] = "BICEPS_CIRCUMFERENCE";
+				targets["ARM_CIRC_AXILLARY" ] = "BICEPS_CIRCUMFERENCE";
 				targets["ELBOW_CIRC_EXTENDED" ] = "ELBOW_CIRCUMFERENCE";
 				targets["FOREARM_CIRC_FLEXED" ] = "FOREARM_CIRCUMFERENCE";
 				targets["WRIST_CIRC_STYLION" ] = "WRIST_CIRCUMFERENCE";
@@ -3388,15 +3395,15 @@ namespace piper {
 				targets["CALF_CIRC" ] = "CALF_CIRCUMFERENCE";
 				targets["ANKLE_CIRC" ] = "ANKLE_CIRCUMFERENCE";
 				targets["WEIGHT" ] = "WEIGHT";
-				targets["SUPRASTERNALE_HT" ] = "STANDING_HEIGHT";
-				targets["SHOULDER_LNTH" ] = "SHOULDER_HEIGHT";
-				targets["WRIST_HT" ] = "ARMPIT_HEIGHT";
-				targets["WAIST_HT_NATURAL" ] = "WAIST_HEIGHT";
+				targets["STATURE" ] = "STANDING_HEIGHT";
+				targets["ACROMION_HT" ] = "SHOULDER_HEIGHT";
+				targets["AXILLA_HT" ] = "ARMPIT_HEIGHT";
+				targets["WAIST_HT_OMPHALION" ] = "WAIST_HEIGHT";
 				targets["SITTING_HT" ] = "SEATED_HEIGHT";
 				targets["HEAD_LNTH" ] = "HEAD_LENGTH";
 				targets["HEAD_BRTH" ] = "HEAD_BREADTH";
 				targets["HEAD_CIRC" ] = "HEAD_TO_CHIN_HEIGHT";
-				targets["SHOULDER_CIRC" ] = "SHOULDER_BREADTH";
+				targets["BIACROMIAL_BRTH" ] = "SHOULDER_BREADTH";
 				targets["CHEST_DEPTH" ] = "CHEST_DEPTH";
 				targets["CHEST_BRTH" ] = "CHEST_BREADTH";
 				targets["WAIST_DEPTH_OMPHALION" ] = "WAIST_DEPTH";
@@ -3406,7 +3413,7 @@ namespace piper {
 				targets["SHOULDER_ELBOW_LNTH" ] = "SHOULDER_TO_ELBOW_LENGTH";
 				targets["FOREARM_HAND_LENTH" ] = "FOREARM_HAND_LENGTH";
 				targets["KNEE_HT___SITTING" ] = "KNEE_HEIGHT_SEATED";
-				targets["CALF_HT" ] = "ANKLE_HEIGHT_OUTSIDE";
+				targets["LATERAL_MALLEOUS_HT" ] = "ANKLE_HEIGHT_OUTSIDE";
 				targets["FOOT_BRTH" ] = "FOOT_BREADTH";
 				targets["FOOT_LNTH" ] = "FOOT_LENGTH";
 				targets["HAND_BRTH_AT_METACARPALE" ] = "HAND_BREADTH";
@@ -3428,7 +3435,7 @@ namespace piper {
 
 				tinyxml2::XMLElement* target;
 				target = model.FirstChildElement("piper-target")->FirstChildElement("targetList")->FirstChildElement("target");
-				
+				std::ofstream newmap("newmap.txt");
 				while (target != nullptr) {					
 					tinyxml2::XMLElement* element = target->FirstChildElement("name");
 					std::string name = element->GetText();	
@@ -3439,11 +3446,24 @@ namespace piper {
 					}
 					else{
 						targetMap.insert(QString::fromUtf8(targets[name].c_str()), QString::fromUtf8(value.c_str()));
+						newmap << targets[name].c_str() << "  " << value.c_str() << std::endl;
 					}
 					target = target->NextSiblingElement("target");
 				}			
 
-				pInfo() << DONE;
+
+				std::cout << "************************target maps***************************" << std::endl;
+				for (std::map<string, string>::iterator it = targets.begin(); it != targets.end(); ++it){
+					std::cout << it->first << " => " << it->second << '\n';
+				}
+				
+				std::cout << "************************targetMap for QVarient***************************" << std::endl;
+				for (QVariantMap::const_iterator iter = targetMap.begin(); iter != targetMap.end(); ++iter) {
+					std::cout << iter.key().toStdString() << " -  " << iter.value().toDouble() << std::endl;
+				}
+
+			
+			pInfo() << DONE;
 			}
 		}
 

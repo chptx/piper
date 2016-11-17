@@ -174,6 +174,10 @@ void BodySectionPersonalizer::computeControlPoints(std::string const& sectionnam
     updateTargets(sectionname);
 }
 
+bool BodySectionPersonalizer::isDefined() const {
+    return (m_bodysection.size() > 0);
+}
+
 std::vector<std::string> BodySectionPersonalizer::getListBodySection() const {
     std::vector<std::string> listbodysections;
     for (auto const& cur : m_bodysection)
@@ -323,6 +327,9 @@ void BodySectionPersonalizer::clear() {
     m_bodysection.clear();
     m_bodydimension.clear();
     m_bodysectiontarget.clear();
+    m_optionScaleSkeleton = false;
+    m_controlpointsHeight_source.clear();
+    m_controlpointsHeight_target.clear();
 }
 
 void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
@@ -724,27 +731,23 @@ void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource,
     }
     else { // get all enveloppe nodes for bone entities
         hbm::Metadata::EntityCont const& entities = m_hbm->metadata().entities();
-        if (entities.size() > 0) {
-            for (auto const& cur : entities) {
-                // check if it is a bone entities
-                if (anatomydb::isBone(cur.first)) {
-                    VId vid = cur.second.getEnvelopNodes(m_hbm->fem());
-                    size_t iter, step;
-                    size_t max_iter = vid.size();
-                    if (vid.size() <= 20)
-                        step = 2;
-                    else {
-                        step = 20;
-                    }
-                    // add vid as control points source & targets
-                    for (iter = 0; iter < max_iter; iter += step) {
-                        controlPointsSource.push_back(m_hbm->fem().getNode(vid[iter]).get());
-                        controlPointsTarget.push_back(m_hbm->fem().getNode(vid[iter]).get());
-                    }
+        for (auto const& cur : entities) {
+            // check if it is a bone entities
+            if (anatomydb::isBone(cur.first)) {
+                VId vid = cur.second.getEnvelopNodes(m_hbm->fem());
+                size_t iter, step;
+                size_t max_iter = vid.size();
+                if (vid.size() <= 20)
+                    step = 2;
+                else {
+                    step = 20;
+                }
+                // add vid as control points source & targets
+                for (iter = 0; iter < max_iter; iter += step) {
+                    controlPointsSource.push_back(m_hbm->fem().getNode(vid[iter]).get());
+                    controlPointsTarget.push_back(m_hbm->fem().getNode(vid[iter]).get());
                 }
             }
         }
-
-
     }
 }

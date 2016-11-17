@@ -107,9 +107,6 @@ ModuleToolWindow {
                     fixedBonesView.selection.invertSelection();
                 }
             }
-            MouseInteractorToolButton {
-                action: interactor
-            }
         }
 
         AnatomicTreeModel {
@@ -193,6 +190,13 @@ ModuleToolWindow {
                     title: "Bone"
             }
         }
-
+        RowLayout {
+            MouseInteractorToolButton {
+                action: cameraInteractor
+            }
+            MouseInteractorToolButton {
+                action: interactor
+            }
+        }
     }
 }

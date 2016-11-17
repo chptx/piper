@@ -15,6 +15,9 @@
 #include "hbm/target.h"
 #include "BodySectionDimension.h"
 
+#define BODYSEC_COLOR_TARGET 0xFF00CCFF
+#define BODYSEC_COLOR_HEIGHTSRC 0xFFFF6600
+#define BODYSEC_COLOR_HEIGHTTRG 0xFFFFCC33
 
 namespace piper {
 
@@ -29,6 +32,8 @@ namespace piper {
         void exportBodySection(std::string file);
         void serialize(tinyxml2::XMLElement* parentElement) const;
         void parseXml(tinyxml2::XMLElement* parentElement);
+
+        bool isDefined() const;
 
         std::vector<std::string> getListBodySection() const;
 

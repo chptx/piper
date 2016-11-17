@@ -31,7 +31,10 @@ ModuleLayout {
     }
 
     Component.onCompleted: {
-        loadSimulation();
+        if (currentModuleName !== sofaSceneUpToDate.moduleName)
+            loadSimulation();
+        else
+            context.logInfo("Simulation already loaded")
         SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
         visible = true;
     }

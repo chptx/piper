@@ -28,11 +28,24 @@ ModuleLayout
         id: diagnosticContent
         TextArea 
         {
-            id: display
+            id: checkLog
             anchors.fill: parent
             textFormat: TextEdit.RichText
             readOnly: true
-            text: myCheck.info
+            text: ""
+            Connections {
+                target: myCheck
+                onInfoAppend : {
+                    checkLog.append(message);
+                    // i don't know how to set it to the end of the log without getting qml warnings about cursor position out of range after highlighting is done
+                    // now the scrollview is scrolled down while the text is not after initialization, but at least there are no warnings...feel free to fix it / TJ
+                    checkLog.cursorPosition = 0;
+                }
+                onInfoChanged: {
+                    checkLog.text = message;
+                    checkLog.cursorPosition = 0;
+                }
+            }
         }
     }
     Component 
@@ -155,7 +168,7 @@ ModuleLayout
                         {
                             root.content = viewerContent
                             subModuleControl.sourceComponent = viewerToolbox
-                            subModuleControl.anchors.bottom = exportGroupBox.top
+                            subModuleControl.anchors.bottom = subModuleControl.parent.bottom
                         }
                     }
                 }
@@ -167,56 +180,11 @@ ModuleLayout
             Layout.fillWidth: true
             sourceComponent: diagnosticToolbox
         }
-
         Item {
             Layout.fillHeight: true
-        }
-            
-        GroupBox 
-        {
-            id: exportGroupBox
-            anchors.bottom: parent.bottom
-            anchors.margins: itemMargin
-            Layout.fillWidth: true
-            title: qsTr("Export")
-            ColumnLayout 
-            {
-                width: parent.width
-                Button 
-                {
-                    Layout.fillWidth: true
-                    text: "Landmarks..."
-                    onClicked: exportLandmarks.open()
-                }
-                Button
-                {
-                    Layout.fillWidth: true
-                    text: "Entity nodes..."
-                    tooltip: "Export entity nodes coordinate"
-                    onClicked: exportNodes.open()
-                }
-            }
-        }
+        }    
     }
   
-    FileDialog {
-        id: exportLandmarks
-        title: qsTr("Export Landmarks - Select output file")
-        selectExisting: false
-        nameFilters: ["Landmark files (*.txt)"]
-        onAccepted: {
-            myCheck.exportLandmarks(exportLandmarks.fileUrl);
-        }
-    }
 
-    FileDialog {
-        id: exportNodes
-        title: qsTr("Export entities nodes - Select output folder")
-        selectExisting: false
-        selectFolder : true
-        onAccepted: {
-            myCheck.exportEntityNodes(exportNodes.folder);
-        }
-    }
 }
 

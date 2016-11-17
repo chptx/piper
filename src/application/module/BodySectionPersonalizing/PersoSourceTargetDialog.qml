@@ -109,7 +109,7 @@ ModuleToolWindow
             }
             TableViewColumn {
                 role: "ValueSourceRole"
-                title: "Value"
+                title: "Source Value"
                 resizable: true
                 movable: false
             }

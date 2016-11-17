@@ -28,8 +28,6 @@ protected:
         AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
         EXPECT_EQ("Left_femur_length", target.name());
         EXPECT_EQ(units::Length::m, target.unit());
-        EXPECT_EQ("Left_femur_head", target.landmarkSource);
-        EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkTarget);
         EXPECT_EQ(300., target.value());
     }
 

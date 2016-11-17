@@ -49,7 +49,6 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
     Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
     Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit NOTIFY modelChanged)
-    Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY historyListChanged)
     Q_PROPERTY(QString currentModel READ currentModel NOTIFY historyListChanged)
     Q_PROPERTY(unsigned int memoryUsage READ memoryUsage NOTIFY memoryUsageChanged)
@@ -92,7 +91,7 @@ public:
     unsigned int memoryUsage() const { return m_memoryUsage;}
 
     /// @todo remove this when it is avaible in a standard qml module
-    QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
+    Q_INVOKABLE QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
     Q_INVOKABLE QString tempDirectoryPath(QString module = "", bool doCreate=false);
 
@@ -173,6 +172,9 @@ public slots:
     void loadTarget(const QUrl& targetFile);
     void saveTarget(const QUrl& targetFile);
     void clearTarget();
+
+    void exportLandmarks(const QUrl &filename);
+    void exportEntityNodes(const QUrl &directory);
 
     void log(QString const& message);
     void logSuccess(QString const& message);
