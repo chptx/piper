@@ -75,6 +75,20 @@ ApplicationWindow {
         onModelUpdated: sofaSceneUpToDate.reset()
         onMetadataUpdated: sofaSceneUpToDate.reset()
     }
+    Connections {
+        target: moduleParameter
+        onValueChanged: {
+            if (0 === sofaSceneUpToDate.moduleName.length)
+                return;
+            var paramKey;
+            if ("Positioning" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiInter"
+            else if ("Deformation" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiDefo"
+            if (-1 !== key.indexOf(paramKey))
+                sofaSceneUpToDate.reset();
+        }
+    }
 
     // used when going directly from the body section module to the kriging module, it indicates the name of the control points source & target to be
     // selected at the init of the kriging module
