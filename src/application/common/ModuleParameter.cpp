@@ -80,7 +80,7 @@ void ModuleParameter::serializeXml(tinyxml2::XMLElement* parentElement) const
         QStringList moduleValue = key.split('_');
         xmlValue->SetAttribute("module", moduleValue.at(0).toLatin1().data());
         xmlValue->SetAttribute("parameter", moduleValue.at(1).toLatin1().data());
-        xmlValue->SetText(m_parameter.value(key).toByteArray().data());
+        xmlValue->SetText(m_parameter.value(key).toByteArray().constData());
         xmlParameter->InsertEndChild(xmlValue);
     }
 }
