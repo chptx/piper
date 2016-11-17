@@ -37,6 +37,9 @@ ApplicationWindow {
         applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
     }
 
+    /*
+     * Sofa simulation
+     */
     property var sofaScene: SofaScene { asynchronous: true }
     Connections {
         target: sofaScene
@@ -46,6 +49,31 @@ ApplicationWindow {
             else
                 context.setNotBusy();
         }
+    }
+    /** Keep track of the up to date sofa scene
+      */
+    QtObject {
+        id: sofaSceneUpToDate
+        // current sofa scene is ready for module \a moduleName
+        property string moduleName: ""
+
+        function reset() {
+            moduleName = "";
+            sofaScene.source = "";
+        }
+    }
+    Connections {
+        target: sofaScene
+        onStatusChanged: {
+            if (sofaScene.ready)
+                sofaSceneUpToDate.moduleName = currentModuleName;
+        }
+    }
+    Connections {
+        target: context
+        onModelChanged: sofaSceneUpToDate.reset()
+        onModelUpdated: sofaSceneUpToDate.reset()
+        onMetadataUpdated: sofaSceneUpToDate.reset()
     }
 
     // used when going directly from the body section module to the kriging module, it indicates the name of the control points source & target to be
