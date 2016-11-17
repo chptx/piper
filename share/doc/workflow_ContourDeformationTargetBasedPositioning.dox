@@ -1,4 +1,4 @@
-/*! \page workflowContourDeformationPositioning Model Contour Deformation positioning
+/*! \page workflowContourDeformationTargetBasedPositioning Model Contour Deformation Target Based positioning
 
 -# A) IMPORT THE GHBM MODEL 
   -# 1) import a HBM from its vendor format files (see Project menu)
