@@ -108,7 +108,6 @@ ModuleToolWindow
                 Connections {
                     target: _myBodySectionPersonalizing
                     onHeightcontrolPointsChanged: {
-                        console.log("onHeightcontrolPointsChanged " + _myBodySectionPersonalizing.heightcontrolPoints + " " + heightControlPointCombo.find(_myBodySectionPersonalizing.heightControlPoints))
                         heightControlPointCombo.currentIndex = heightControlPointCombo.find(_myBodySectionPersonalizing.heightcontrolPoints)
                     }
                 }
