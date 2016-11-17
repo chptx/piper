@@ -100,7 +100,7 @@ namespace piper {
                             std::string nameactor = "sectiontarget" + cur;
                             m_display.AddActor(drawer.polyLine(vtkcontour->GetPoints()), nameactor, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
                             drawnSectionTarget.push_back(nameactor);
-                            m_display.SetObjectColor(nameactor, 0.0, 204.0 / 255.0, 255.0 / 255.0);
+                            m_display.SetObjectColor(nameactor, BODYSEC_COLOR_TARGET);
                         }
                     }
                 }
@@ -169,6 +169,7 @@ namespace piper {
                         drawnControlPointsTarget.push_back(nameactor);
                         m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
                             SPHERE_SIZE, false, false);
+                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_TARGET);
                     }
                 }
             }
@@ -200,7 +201,7 @@ namespace piper {
                         drawnControlPointsHeightSource.push_back(nameactor);
                         m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
                             SPHERE_SIZE, false, false);
-                        m_display.SetObjectColor(nameactor, 255.0 / 255.0, 102 / 255.0, 0.0 / 255.0);
+                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTSRC);
                     }
                 }
             }
@@ -232,7 +233,7 @@ namespace piper {
                         drawnControlPointsHeightTarget.push_back(nameactor);
                         m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
                             SPHERE_SIZE, false, false);
-                        m_display.SetObjectColor(nameactor, 255.0 / 255.0, 204 / 255.0, 51.0 / 255.0);
+                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTTRG);
                     }
                 }
             }

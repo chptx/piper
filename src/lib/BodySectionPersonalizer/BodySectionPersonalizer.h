@@ -15,6 +15,9 @@
 #include "hbm/target.h"
 #include "BodySectionDimension.h"
 
+#define BODYSEC_COLOR_TARGET 0xFF00CCFF
+#define BODYSEC_COLOR_HEIGHTSRC 0xFFFF6600
+#define BODYSEC_COLOR_HEIGHTTRG 0xFFFFCC33
 
 namespace piper {
 
