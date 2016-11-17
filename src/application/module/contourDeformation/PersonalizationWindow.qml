@@ -19,8 +19,8 @@ ModuleToolWindow
     property bool contoursLoaded: false
     property bool ratiosLoaded: false
 
-    property double minHeight:691.2
-    property double minWeight:1.671
+    property double minHeight:1.671
+    property double minWeight:691.2
 
 
 
@@ -279,7 +279,7 @@ ModuleToolWindow
                             }
                         }
                         RadioButton {id: geBodVals; text: "GEBOD target values"; exclusiveGroup: persVals;property int a: 4;
-                            visible:false;
+                            visible:false
                             property variant vals
                             enabled: false
                             onClicked:{
@@ -310,6 +310,10 @@ ModuleToolWindow
                             property variant vals;
                             onClicked:{
                                 vals = myContourDeformation.ui_setTargetVals();
+                                for(var e in vals){
+                                    console.log(e + "," + vals[e])
+                                }
+
                                 if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
                                     messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
                                     messageDialog.visible = true

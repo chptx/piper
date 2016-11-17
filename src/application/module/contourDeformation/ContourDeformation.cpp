@@ -3384,7 +3384,7 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {
 				map<std::string, std::string> targets;
 				targets["NECK_CIRC_OVER_LARYNX" ] = "NECK_CIRCUMFERENCE";
-				targets["ARM_CIRC-AXILLARY" ] = "BICEPS_CIRCUMFERENCE";
+				targets["ARM_CIRC_AXILLARY" ] = "BICEPS_CIRCUMFERENCE";
 				targets["ELBOW_CIRC_EXTENDED" ] = "ELBOW_CIRCUMFERENCE";
 				targets["FOREARM_CIRC_FLEXED" ] = "FOREARM_CIRCUMFERENCE";
 				targets["WRIST_CIRC_STYLION" ] = "WRIST_CIRCUMFERENCE";
@@ -3397,7 +3397,7 @@ namespace piper {
 				targets["STATURE" ] = "STANDING_HEIGHT";
 				targets["ACROMION_HT" ] = "SHOULDER_HEIGHT";
 				targets["AXILLA_HT" ] = "ARMPIT_HEIGHT";
-				targets["WAIST_HT-OMPHALION" ] = "WAIST_HEIGHT";
+				targets["WAIST_HT_OMPHALION" ] = "WAIST_HEIGHT";
 				targets["SITTING_HT" ] = "SEATED_HEIGHT";
 				targets["HEAD_LNTH" ] = "HEAD_LENGTH";
 				targets["HEAD_BRTH" ] = "HEAD_BREADTH";
@@ -3412,7 +3412,7 @@ namespace piper {
 				targets["SHOULDER_ELBOW_LNTH" ] = "SHOULDER_TO_ELBOW_LENGTH";
 				targets["FOREARM_HAND_LENTH" ] = "FOREARM_HAND_LENGTH";
 				targets["KNEE_HT___SITTING" ] = "KNEE_HEIGHT_SEATED";
-				targets["LATERAL-MALLEOUS_HT" ] = "ANKLE_HEIGHT_OUTSIDE";
+				targets["LATERAL_MALLEOUS_HT" ] = "ANKLE_HEIGHT_OUTSIDE";
 				targets["FOOT_BRTH" ] = "FOOT_BREADTH";
 				targets["FOOT_LNTH" ] = "FOOT_LENGTH";
 				targets["HAND_BRTH_AT_METACARPALE" ] = "HAND_BREADTH";
@@ -3434,7 +3434,7 @@ namespace piper {
 
 				tinyxml2::XMLElement* target;
 				target = model.FirstChildElement("piper-target")->FirstChildElement("targetList")->FirstChildElement("target");
-				
+				std::ofstream newmap("newmap.txt");
 				while (target != nullptr) {					
 					tinyxml2::XMLElement* element = target->FirstChildElement("name");
 					std::string name = element->GetText();	
@@ -3445,11 +3445,24 @@ namespace piper {
 					}
 					else{
 						targetMap.insert(QString::fromUtf8(targets[name].c_str()), QString::fromUtf8(value.c_str()));
+						newmap << targets[name].c_str() << "  " << value.c_str() << std::endl;
 					}
 					target = target->NextSiblingElement("target");
 				}			
 
-				pInfo() << DONE;
+
+				std::cout << "************************target maps***************************" << std::endl;
+				for (std::map<string, string>::iterator it = targets.begin(); it != targets.end(); ++it){
+					std::cout << it->first << " => " << it->second << '\n';
+				}
+				
+				std::cout << "************************targetMap for QVarient***************************" << std::endl;
+				for (QVariantMap::const_iterator iter = targetMap.begin(); iter != targetMap.end(); ++iter) {
+					std::cout << iter.key().toStdString() << " -  " << iter.value().toDouble() << std::endl;
+				}
+
+			
+			pInfo() << DONE;
 			}
 		}
 
