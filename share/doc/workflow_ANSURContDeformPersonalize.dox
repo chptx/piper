@@ -1,0 +1,15 @@
+/*! \page workflowANSURContDeformPersonalize Model Contour Deformation Target Based Personaliztion
+
+-# A) IMPORT THE GHBM MODEL 
+  -# 1) import a HBM from its vendor format files (see Project menu)
+  -# 2) check and explore the imported model with the Check Module
+-# B1) TARGET BASED (IMP[ORTING TARGET FROM ANTHROPOMETRIC MODULE)
+  -# 1) Open up the "Contour Deformation" module.
+  -# 2) Open Personalization window by clicking on the "Personalization" button on the right panel.
+  -# 3) Click on the "Load personalization contours" button and the select the Personalization_Input.txt file to load and the create the personalizaiton contours.
+  -# 4) Click on the "Load Body Data" button and the select the BodyData.txt file to load the personalization ratios.
+  -# 5) Click on the "Load Anthropometric Target File" button and the select the target file containing the targets.
+  -# 6) Choose "Anthropometric target values" in the Options.
+  -# 7) Click on the "Personalize" button to personalize the model.
+
+*/

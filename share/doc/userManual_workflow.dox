@@ -4,12 +4,12 @@ The PIPER application offer versatile workflows by sequencing different modules.
 
 <table>
 <caption>List of workflows</caption>
-<tr> <th>Name</th> <th>Model</th> <th>Modules demonstrated</th> </tr>
+<tr> <th>Workflow</th> <th>Model</th> <th>Demonstrated modules</th> </tr>
 <tr> <td>\subpage workflowAnthropoPersonalizationRegression </td> <td>GHBMC M50</td>     <td>\ref modulePhysPosiInter, \ref modulemeshoptim </td> </tr>
 <tr> <td>\subpage workflowPositioningSmoothing </td>              <td>Child</td>     <td>\ref modulePhysPosiInter, \ref modulemeshoptim </td> </tr>
 <tr> <td>\subpage workflowPositioningSpinePrediction </td>        <td>GHBMC M50</td> <td>\ref modulePhysPosiInter </td> </tr>
-<tr> <td>\subpage workflowContourDeformationTargetBasedPositioning </td>        <td>GHBMC M50</td> <td>\ref modulePhysPosiInter, moduleContourDeformation </td> </tr>
-<tr> <td>\subpage workflowAnthroContDeformPersonalize </td>        <td>GHBMC M50</td> <td>\ref moduleAnthropometricPersonalization, moduleContourDeformation </td> </tr>
+<tr> <td>\subpage workflowContourDeformationTargetBasedPositioning </td>        <td>GHBMC M50</td> <td>\ref modulePhysPosiInter, \ref moduleContourDeformation </td> </tr>
+<tr> <td>\subpage workflowANSURContDeformPersonalize </td>        <td>GHBMC M50</td> <td>\ref moduleAnthropometricPersonalization, \ref moduleContourDeformation </td> </tr>
 </table>
 
 - \subpage workflowContourDeformationPositioning
