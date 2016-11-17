@@ -29,24 +29,24 @@ ModuleToolWindow
     }
 
     function refresh() {
-        _myAnthropoModelDisplay.displaySource(displaySourceSection.checked)
-        _myAnthropoModelDisplay.displayControlPointsSource(displaySourceControlPoints.checked)
-        _myAnthropoModelDisplay.displayControlPointsHeightSource(displaySourceControlPointsHeight.checked)
-        _myAnthropoModelDisplay.displayTarget(displayTargetSection.checked)
-        _myAnthropoModelDisplay.displayControlPointsTarget(displayTargetControlPoints.checked)
-        _myAnthropoModelDisplay.displayControlPointsHeightTarget(displayTargetControlPointsHeight.checked)
+        _myAnthropoModelDisplay.displaySource(displaySourceSection.checked, false)
+        _myAnthropoModelDisplay.displayControlPointsSource(displaySourceControlPoints.checked, false)
+        _myAnthropoModelDisplay.displayControlPointsHeightSource(displaySourceControlPointsHeight.checked, false)
+        _myAnthropoModelDisplay.displayTarget(displayTargetSection.checked, false)
+        _myAnthropoModelDisplay.displayControlPointsTarget(displayTargetControlPoints.checked, false)
+        _myAnthropoModelDisplay.displayControlPointsHeightTarget(displayTargetControlPointsHeight.checked, true) // refresh display only once - when everything is already setup
     }
 
     onVisibleChanged: {
         if (visible)
             refresh()
         else {
-            _myAnthropoModelDisplay.displaySource(false)
-            _myAnthropoModelDisplay.displayControlPointsSource(false)
-            _myAnthropoModelDisplay.displayControlPointsHeightSource(false)
-            _myAnthropoModelDisplay.displayTarget(false)
-            _myAnthropoModelDisplay.displayControlPointsTarget(false)
-            _myAnthropoModelDisplay.displayControlPointsHeightTarget(false)
+            _myAnthropoModelDisplay.displaySource(false, false)
+            _myAnthropoModelDisplay.displayControlPointsSource(false, false)
+            _myAnthropoModelDisplay.displayControlPointsHeightSource(false, false)
+            _myAnthropoModelDisplay.displayTarget(false, false)
+            _myAnthropoModelDisplay.displayControlPointsTarget(false, false)
+            _myAnthropoModelDisplay.displayControlPointsHeightTarget(false, true)
         }
     }
 
@@ -157,7 +157,7 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     checked: true
                     onClicked: {
-                        _myAnthropoModelDisplay.displaySource(checked)
+                        _myAnthropoModelDisplay.displaySource(checked, true)
                     }
                 }
                 CheckBox {
@@ -166,7 +166,7 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     checked: true
                     onClicked: {
-                        _myAnthropoModelDisplay.displayControlPointsSource(checked)
+                        _myAnthropoModelDisplay.displayControlPointsSource(checked, true)
                     }
                 }
                 CheckBox {
@@ -175,7 +175,7 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     checked: true
                     onClicked: {
-                        _myAnthropoModelDisplay.displayControlPointsHeightSource(checked)
+                        _myAnthropoModelDisplay.displayControlPointsHeightSource(checked, true)
                     }
                 }
             }
@@ -191,7 +191,7 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     checked: false
                     onClicked: {
-                        _myAnthropoModelDisplay.displayTarget(checked)
+                        _myAnthropoModelDisplay.displayTarget(checked, true)
                     }
                 }
                 CheckBox {
@@ -200,7 +200,7 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     checked: false
                     onClicked: {
-                        _myAnthropoModelDisplay.displayControlPointsTarget(checked)
+                        _myAnthropoModelDisplay.displayControlPointsTarget(checked, true)
                     }
                 }
                 CheckBox {
@@ -209,7 +209,7 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     checked: false
                     onClicked: {
-                        _myAnthropoModelDisplay.displayControlPointsHeightTarget(checked)
+                        _myAnthropoModelDisplay.displayControlPointsHeightTarget(checked, true)
                     }
                 }
             }
