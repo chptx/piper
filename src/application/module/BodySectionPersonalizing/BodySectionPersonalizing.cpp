@@ -602,6 +602,7 @@ namespace piper {
             if (Context::instance().hasModel()) {
                 pInfo() << INFO << "Initialisation of body section personalizer.";
                 myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+                myBodySectionpersonalizer.setOptionScaleSkeleton(true);
                 myBodySectionpersonalizer.initTargets();
             }
             //

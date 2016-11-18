@@ -13,7 +13,7 @@ using namespace piper;
 
 BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel* hbmref)
     : m_hbm(hbmref),
-    m_optionScaleSkeleton(false),
+    m_optionScaleSkeleton(true),
     m_controlpointsid(""),
     m_targetHeight(0.0),
     m_scalefactorHeight(1.0)
@@ -342,7 +342,7 @@ void BodySectionPersonalizer::clear() {
     m_bodysection.clear();
     m_bodydimension.clear();
     m_bodysectiontarget.clear();
-    m_optionScaleSkeleton = false;
+    m_optionScaleSkeleton = true;
     m_controlpointsHeight_source.clear();
     m_controlpointsHeight_target.clear();
     m_kriging.clearSystemMatrix();
