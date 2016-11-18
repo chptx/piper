@@ -599,10 +599,10 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::doInitpersonalizer() {
-            myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
             if (Context::instance().hasModel()) {
                 pInfo() << INFO << "Initialisation of body section personalizer.";
                 myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+                myBodySectionpersonalizer.setOptionScaleSkeleton(true);
                 myBodySectionpersonalizer.initTargets();
             }
             //
@@ -1309,8 +1309,11 @@ namespace piper {
             pInfo() << START << "Load anthropometricBodySection targets";
 			std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
 			std::set<std::string> listbodydim, listtarget;
-			for (auto const& cur : listdim)
-				listbodydim.insert(cur.first);
+            for (auto const& cur : listdim)
+            {
+                listbodydim.insert(cur.first);
+                myBodySectionpersonalizer.addTarget(cur.first, -1); // reset the loaded targets
+            }
             for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
                 if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
 					pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
@@ -1326,6 +1329,21 @@ namespace piper {
             pInfo() << DONE;
             emit this->currentBodysectionChanged();
 		}
+
+        void BodySectionPersonalizing::loadTargetsFromFile(const QUrl& targetFile)
+        {
+            void(*loadTargetWrapper)(BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
+            Context::instance().performAsynchronousOperation(
+                std::bind(loadTargetWrapper, this, &BodySectionPersonalizing::doLoadTargetsFromFile, targetFile.toLocalFile().toStdString()),
+                false, false, false, true, false);
+        }
+
+        void BodySectionPersonalizing::doLoadTargetsFromFile(std::string const& targetFile)
+        {
+            Context::instance().project().loadTarget(targetFile);
+            loadTargets();
+        }
 
         void BodySectionPersonalizing::saveTargets() const {
             //shortcut
@@ -1502,6 +1520,7 @@ namespace piper {
             emit this->modelBodysectionChanged();
             //emit this->modelBodydimChanged();
             emit this->currentBodysectionChanged();
+            emit this->heightcontrolPointsChanged();
         }
 
         QString BodySectionPersonalizing::getCurrentBodySectionDim() const {

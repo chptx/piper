@@ -14,6 +14,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "hbm/target.h"
 #include "BodySectionDimension.h"
+#include "kriging/KrigingPiperInterface.h"
 
 #define BODYSEC_COLOR_TARGET 0xFF00CCFF
 #define BODYSEC_COLOR_HEIGHTSRC 0xFFFF6600
@@ -119,7 +120,7 @@ namespace piper {
         *  \brief get the name of the control point in metadata used to drive the skeleton scaling
         *
         */
-        std::string const heightcontrolPoints() const;
+        std::string const& heightcontrolPoints() const;
         /*!
         *  \brief check if a HeightcontrolPoints is defined to drive the skeleton scaling
         *
@@ -152,6 +153,10 @@ namespace piper {
 
         void getControlPoints(hbm::VCoord& controlPointsSource, hbm::VCoord& controlPointsTarget);
 
+        void initDeformation();
+        void applyDeformation(Nodes& srcNodes, Nodes* outputNodes);
+
+
     private:
 
         hbm::HumanBodyModel* m_hbm;
@@ -165,6 +170,7 @@ namespace piper {
         BodySectionCont m_bodysection;
         BodySectionDimensionCont m_bodydimension;
         BodySectionTargetCont m_bodysectiontarget;
+        KrigingPiperInterface m_kriging;
 
         void init();
         bool checkHeightMetadata();
