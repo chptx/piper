@@ -588,11 +588,12 @@ using namespace std;
                 m_kriging.clearSystemMatrix();
                 m_kriging.setControlPoints(coord_source, coord_target);
                 m_kriging.compute();
-                m_krigingdisplay.updatePreview();
+                //m_krigingdisplay.updatePreview();
                 pInfo() << SUCCESS << "Initialize Kriging System done.";
 
                 //apply kriging
                 previewDone = true;
+                emit this->previewModelChanged();
                 pInfo() << DONE;
             }
             //
