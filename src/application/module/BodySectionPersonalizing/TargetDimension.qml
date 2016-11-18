@@ -127,7 +127,7 @@ ModuleToolWindow
         enabled: context.hasModel
         text: qsTr("Use current targets")
         tooltip: qsTr("Use targets that are currently loaded within the internal target list")
-        onTriggered: myBodySectionPersonalizing.loadTargets()
+        onTriggered: _myBodySectionPersonalizing.loadTargets()
     }
 
     Component.onCompleted: {
