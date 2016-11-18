@@ -19,6 +19,7 @@ namespace piper {
 
     namespace hbm {
         class HumanBodyModel;
+        class Nodes;
     }
     namespace anthropometricmodel {
 
@@ -148,7 +149,7 @@ namespace piper {
             void setHeightcontrolPoints(std::string const& name);
 
 
-
+            void clear() {};
             void initTargets() {};
             void updateTargets() {};
             void addTarget(std::string const& targetname, double const& value) {};
@@ -161,7 +162,8 @@ namespace piper {
                 return m_controlpointsHeight_target;
             };
             void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget) {};
-
+            void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes) {};
+            void initDeformation() {};
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             AnthropoBodySegmentCont m_bodysegment;

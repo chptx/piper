@@ -525,7 +525,7 @@ private:
             void doExportAnthropoModel(std::string const& filename) const;
             void validateXml(std::string const& file);
             void doSetResultinHistory(std::string const& historyName);
-
+            void doLoadTargetsFromFile(std::string const& targetFile);
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);

@@ -171,7 +171,7 @@ int main(int argc, char *argv[])
 
         qmlRegisterType<piper::anthropoPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelTable*>("ModelTable*");
-        qmlRegisterType<piper::BodySectionPersonalizing::AnthropoModelDisplay>("piper.AnthropoModelDisplay", 1, 0, "AnthropoModelDisplay");
+        qmlRegisterType<piper::anthropometricmodel::AnthropoModelDisplay>("piper.AnthropoModelDisplay", 1, 0, "AnthropoModelDisplay");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelTableCombo*>("ModelTableCombo*");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelAssBodySection*>("ModelAssBodySection*");
         qRegisterMetaType<piper::anthropoPersonalizing::BodySectionSourceTargetTable*>("BodySectionSourceTargetTable*");

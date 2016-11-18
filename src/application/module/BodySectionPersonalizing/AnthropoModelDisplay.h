@@ -3,11 +3,15 @@
 
 #include <QObject>
 
-#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
+#include "BodySectionPersonalizer/AnthropoModel.h"
 #include "common/VtkDisplay.h"
 
+#define BODYSEC_COLOR_TARGET 0xFF00CCFF
+#define BODYSEC_COLOR_HEIGHTSRC 0xFFFF6600
+#define BODYSEC_COLOR_HEIGHTTRG 0xFFFFCC33
+
 namespace piper {
-    namespace BodySectionPersonalizing {
+    namespace anthropometricmodel {
 
 #define SPHERE_SIZE 4
 
@@ -38,7 +42,7 @@ namespace piper {
 
 
         private:
-            BodySectionPersonalizer& m_anthropomodel;
+            AnthropoModel& m_anthropomodel;
             VtkDisplay& m_display;
             std::vector<std::string> drawnSection, drawnSectionTarget, drawnControlPointsSource, drawnControlPointsTarget, drawnControlPointsHeightSource, drawnControlPointsHeightTarget;
             std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;

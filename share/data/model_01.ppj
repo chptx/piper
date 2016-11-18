@@ -19,7 +19,7 @@
 	<BodyDimDB></BodyDimDB>
     <anthropometricModel>
         <anthropoComponent type="AnthropoBodySegment">
-            <name>seg_1</name>
+            <name>shoulder_elbow</name>
             <proximalLandmark>landmark1</proximalLandmark>
             <distalLandmark>landmark2</distalLandmark>
         </anthropoComponent>

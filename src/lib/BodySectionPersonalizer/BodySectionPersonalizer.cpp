@@ -165,13 +165,8 @@ void BodySectionPersonalizer::check() {
         curdim.second.checkmetadata(m_hbm);
     for (auto & curdim : m_bodysegment)
         curdim.second.checkmetadata(m_hbm);
-        str << "[FAILED] Definition of Body section: " << std::endl;
-        str << "Unkow contrl point set " << m_controlpointsid << "in hbm metadata." << endl;
-        throw std::runtime_error(str.str().c_str());
-        return;
-    }
-
 }
+
 
 bool BodySectionPersonalizer::checkHeightMetadata() {
     if (m_hbm != nullptr) {

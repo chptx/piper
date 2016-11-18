@@ -2,7 +2,7 @@
 
 #include "kriging/KrigingPiperInterface.h"
 #include "common/KrigingDisplay.h"
-#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
+#include "BodySectionPersonalizer/AnthropoModel.h"
 #include <vtkPolyData.h>
 
 namespace piper {
@@ -50,7 +50,7 @@ private:
     int m_testOctaveComputeResult;
 
 
-    BodySectionPersonalizer& myBodySectionpersonalizer;
+    anthropometricmodel::AnthropoModel& m_anthropomodel;
     Nodes hbm_nodes;
     bool previewDone;
 
