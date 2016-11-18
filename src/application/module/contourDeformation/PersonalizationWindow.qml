@@ -254,20 +254,30 @@ ModuleToolWindow
                                 }
                             }
                         }
-                        RadioButton {id: targetVals; text: "Anthropometric target values"; exclusiveGroup: persVals;property int a: 4;
+                        RadioButton {id: targetVals; text: "Anthropometric target values"; exclusiveGroup: persVals;property int a: 4;  enabled: false;
                             property variant vals;
                             onClicked:{
                                 vals = myContourDeformation.ui_setTargetVals();
+
+                                for(var e in vals){
+                                    console.log(e + "," + vals[e])
+                                }
+                                vals.ARMPIT_HEIGHT = ""+( parseFloat(vals.SHOULDER_HEIGHT)-parseFloat(vals.ACR1)/3.14 );
+                                vals.HEAD_LENGTH = "" + ( parseFloat(vals.HAND_LENGTH) );
+                                vals.HEAD_TO_CHIN_HEIGHT = "" + ( parseFloat(vals.ACR2));
+//                                vals.SHOULDER_BREADTH = "" + (parseFloat(vals.CHEST_BREADTH));
+//                                vals.CHEST_DEPTH = "" + (parseFloat(vals.WAIST_DEPTH));
+                                vals.BUTTOCK_DEPTH = "" + (parseFloat(vals.WAIST_DEPTH));
+                                vals.WAIST_DEPTH = "" + (parseFloat(vals.ACR2));
+                                vals.WAIST_BREADTH = "" + (parseFloat(vals.ACR4));
+                                vals.SHOULDER_TO_ELBOW_LENGTH = "" + ( parseFloat(vals.SHOULDER_TO_ELBOW_LENGTH) - parseFloat(vals.ACR7)/2 );
+                                vals.KNEE_HEIGHT_SEATED = "" + (parseFloat(vals.FOREARM_HAND_LENGTH));
+
                                 if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
                                     messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
                                     messageDialog.visible = true
                                     applyButton.enabled = false
-                                }else{
-                                    var balance = (parseFloat(vals.STANDING_HEIGHT) - 1.7977)/ 1.7977
-                                    for(var e in vals){
-                                        if(e !== "WEIGHT" && e !== "STANDING_HEIGHT")
-                                            vals[e] = ""+(parseFloat(vals[e]) + balance*parseFloat(vals[e]))
-                                    }
+                                }
 
                                     applyButton.enabled = true
                                     a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
@@ -278,8 +288,8 @@ ModuleToolWindow
                                     b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
                                     b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
                                 }
-                            }
-                            enabled: false;
+
+
                         }
                         Label{
                             id: targetValsHint;
