@@ -321,48 +321,13 @@ ModuleToolWindow
                                     modelViews.enabled = true;
                             }
                         }
-                        GroupBox{
-                            id: modelViews
-                            visible: false
-                            enabled: false
-                            title:"Views"
-                            ColumnLayout{
-                                RowLayout {
-                                    ExclusiveGroup { id: radioView }
-                                    RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
-                                        onClicked:{
-                                            myContourDeformation.ui_setModifiedState(a);
-                                        }
-                                    }
-                                }
-                                RowLayout {
-                                    RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
-                                        onClicked:{
-                                            myContourDeformation.ui_setModifiedState(a);
-                                        }
-                                    }
-                                }
-                                RowLayout{
-                                    Button {
-                                        id: persApply
-                                        text: "Apply"
-                                        tooltip: "Apply"
-                                        onClicked: {
-                                            myContourDeformation.ui_applyState();
-                                            viewOrg.checked = true;
-                                            modelViews.enabled = false;
-                                        }
-                                    }
-                                }
-                            }
-                        }
+
                 }
             }
 
 
 
-                ModuleToolWindowButton
-                {
+                ModuleToolWindowButton{
                     text:"\&Help"
                     toolWindow: personalizationHelpWindow
                     shortcutChar: "H"

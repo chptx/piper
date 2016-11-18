@@ -704,6 +704,7 @@ ModuleToolWindow
                 id: remove
                 text: "Remove"
                 tooltip: "Remove landmark"
+                visible: false
                 onClicked:{
 
                     for(var i=0; i<listModel.count; i++){
