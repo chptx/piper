@@ -236,10 +236,27 @@ namespace piper {
 		for (it_type iterator = undefined.begin(); iterator != undefined.end(); iterator++) {
 			QList<QString> row;
 			std::cout << iterator->first << " ";
-			//row.append(QString::fromStdString(iterator->first));
+			std::istringstream iss(iterator->second.at(0));
+			std::string sub;
+			do{
+				iss >> sub;
+			} while (iss);
+			if (sub == "Landmark"){
+				std::cout << "Landmark" << std::endl;
+				if (m_meta.hasLandmark(iterator->first)){
+					undefined.erase(iterator);
+					continue;
+				}
+			}
+			else if (sub == "Entity"){
+				std::cout << "Entity" << std::endl;
+				if (m_meta.hasEntity(iterator->first)){
+					undefined.erase(iterator);
+					continue;
+				}
+			}
 			for (unsigned int i = 0; i < iterator->second.size(); i++){
 				row.append(QString::fromStdString(iterator->second.at(i)));
-				std::cout << iterator->second.at(i) << " ";
 			}
 			map.insert(QString::fromStdString(iterator->first), QVariant(row));
 		}

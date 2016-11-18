@@ -490,6 +490,7 @@ ModuleToolWindow {
                                         angleInfoButton.type = type
                                         angleInfoButton.side = side
                                         angleInfoButton.angleComputed = angle
+                                        root.functionTag = -1
                                      }
                                     else{
                                         messageDialog.text = " Positioning complete !"

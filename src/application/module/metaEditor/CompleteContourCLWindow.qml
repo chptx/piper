@@ -121,8 +121,10 @@ ModuleToolWindow
             Connections
             {
                 target: context
-                onVisDataLoaded:
-                {
+                onVisDataLoaded:{
+                    tableView.getList();
+                }
+                onMetadataUpdated:{
                     tableView.getList();
                 }
             }
@@ -137,7 +139,7 @@ ModuleToolWindow
                         var type = listModel.get(tableView.currentRow).type
                         type = type.split(" ")
                         type = type[type.length-1]
-                        if(type=="landmark")
+                        if(type=="Landmark")
                             toolWindow = editorLandmarkWindow
                         else if(type=="Entity")
                             toolWindow = editorEntityWindow

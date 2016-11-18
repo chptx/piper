@@ -126,14 +126,8 @@ ModuleToolWindow
                             title: qsTr("Open Contour File...")
                             nameFilters: ["Contour files (*.txt )"]
                             onAccepted: {
-                                if(myContourDeformation.ui_validateFile(openBodyDataDialog.fileUrl,"PERSONALIZATION-DATA")){
-                                    messageDialog.text = "Body data file Loaded."
-                                    messageDialog.visible= true
+                                if(myContourDeformation.ui_validateFile(openBodyDataDialog.fileUrl,"PERSONALIZATION-DATA"))
                                     root.ratiosLoaded = true
-                                }else{
-                                    messageDialog.text = "Invalid Body-Data File";
-                                    messageDialog.visible = true;
-                                }
 
                             }
                         }
@@ -175,48 +169,7 @@ ModuleToolWindow
                 }
 
 
-            Rectangle{
-                visible:false
-                height:50
-                width: 100
-                color:"transparent"
-                GroupBox{
-                    width:parent.width
-                    title: "Open Contour File"
-                    height:parent.height;
-                    RowLayout {
-                        id: buttonsColumn
-                        width:childrenRect.width
-                        anchors.centerIn: parent
-                        Action {
-                            id: openContourAction
-                            text: qsTr("Open Contour file")
-                            tooltip: qsTr("Open contour file")
-                            iconSource: "qrc:///icon/document-open.png"
-                            onTriggered: openContourDialog.open()
-                        }
-                        ToolButton { action: openContourAction }
 
-                        Action {
-                            id: saveConotourAction
-                            text: qsTr("Save Contour as")
-                            iconSource: "qrc:///icon/document-save.png"
-                            onTriggered: saveAsDialog.open()
-                        }
-                        ToolButton { action: saveConotourAction }
-                        FileDialog {
-                            id: saveAsDialog
-                            title: qsTr("Save contour as...")
-                            selectExisting: false
-                            nameFilters: ["Contour files (*.xml)"]
-                            onAccepted: {
-                                myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)                                
-                            }
-                        }
-                    }
-
-                }
-            }
 
 
 
@@ -305,15 +258,17 @@ ModuleToolWindow
                             property variant vals;
                             onClicked:{
                                 vals = myContourDeformation.ui_setTargetVals();
-                                for(var e in vals){
-                                    console.log(e + "," + vals[e])
-                                }
-
                                 if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
                                     messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
                                     messageDialog.visible = true
                                     applyButton.enabled = false
                                 }else{
+                                    var balance = (parseFloat(vals.STANDING_HEIGHT) - 1.7977)/ 1.7977
+                                    for(var e in vals){
+                                        if(e !== "WEIGHT" && e !== "STANDING_HEIGHT")
+                                            vals[e] = ""+(parseFloat(vals[e]) + balance*parseFloat(vals[e]))
+                                    }
+
                                     applyButton.enabled = true
                                     a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
                                     a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
