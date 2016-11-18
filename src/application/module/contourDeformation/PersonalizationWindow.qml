@@ -313,6 +313,16 @@ ModuleToolWindow
                                 for(var e in vals){
                                     console.log(e + "," + vals[e])
                                 }
+                                vals.ARMPIT_HEIGHT = ""+( parseFloat(vals.SHOULDER_HEIGHT)-parseFloat(vals.ACR1)/3.14 );
+                                vals.HEAD_LENGTH = "" + ( parseFloat(vals.HAND_LENGTH) );
+                                vals.HEAD_TO_CHIN_HEIGHT = "" + ( parseFloat(vals.ACR2));
+//                                vals.SHOULDER_BREADTH = "" + (parseFloat(vals.CHEST_BREADTH));
+//                                vals.CHEST_DEPTH = "" + (parseFloat(vals.WAIST_DEPTH));
+                                vals.BUTTOCK_DEPTH = "" + (parseFloat(vals.WAIST_DEPTH));
+                                vals.WAIST_DEPTH = "" + (parseFloat(vals.ACR2));
+                                vals.WAIST_BREADTH = "" + (parseFloat(vals.ACR4));
+                                vals.SHOULDER_TO_ELBOW_LENGTH = "" + ( parseFloat(vals.SHOULDER_TO_ELBOW_LENGTH) - parseFloat(vals.ACR7)/2 );
+                                vals.KNEE_HEIGHT_SEATED = "" + (parseFloat(vals.FOREARM_HAND_LENGTH));
 
                                 if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
                                     messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
