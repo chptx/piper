@@ -4,8 +4,10 @@ import QtQuick 2.3
 import QtQuick.Window 2.2
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
+
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import "../anthropometry"
 
 ModuleToolWindow
 {
@@ -34,26 +36,26 @@ ModuleToolWindow
                 action: importTargetAction
             }
         }
-        CheckBox {
-            id: heightscalingCheckBox
-            Layout.fillWidth : true
-            text: qsTr("Scale skeleton to the target height")
-            onClicked: _myBodySectionPersonalizing.optionScaleSkeleton=checked
-            Component.onCompleted: checked = _myBodySectionPersonalizing.optionScaleSkeleton
+        ModuleToolWindowButton
+        {
+            text:"Create Anthropometric target"
+            toolWindow: anthroPerso
+            shortcutChar: "A"
+            checkable: true
         }
         GridLayout {
             Layout.fillWidth : true
             columns: 2
             Label {
                 id: currentHeightLabel
-                enabled: heightscalingCheckBox.checked
+                //enabled: heightscalingCheckBox.checked
                 Layout.fillWidth : true
                 text: "Current (" + context.modelLengthUnit + ")"
                 horizontalAlignment: TextInput.AlignLeft
             }
             Text {
                 id: currentHeightText
-                enabled: heightscalingCheckBox.checked
+                //enabled: heightscalingCheckBox.checked
                 Layout.fillWidth : true
                 text: _myBodySectionPersonalizing.getHbmHeight()
                 horizontalAlignment: TextInput.AlignLeft
@@ -74,14 +76,14 @@ ModuleToolWindow
             Label {
                 id: targetHeightLabel
                 Layout.fillWidth : true
-                enabled: heightscalingCheckBox.checked
+                //enabled: heightscalingCheckBox.checked
                 text: "Target height (" + context.modelLengthUnit + ")"
                 horizontalAlignment: TextInput.AlignLeft
             }
             TextField {
                 id: targetHeightText
                 Layout.fillWidth : true
-                enabled: heightscalingCheckBox.checked
+                //enabled: heightscalingCheckBox.checked
                 placeholderText:qsTr("Target height")
                 text: _myBodySectionPersonalizing.targetHeight
                 onEditingFinished: {
@@ -96,8 +98,8 @@ ModuleToolWindow
                 id: heightControlPointText
                 Layout.fillWidth : true
                 enabled: heightscalingCheckBox.checked
-                text: "Set of control points"
-                horizontalAlignment: TextInput.AlignHCenter
+                text: "Constraint on skeleton"
+                horizontalAlignment: TextInput.AlignLeft
 //                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
             }
             ComboBox {
@@ -121,6 +123,20 @@ ModuleToolWindow
             }
 
         }
+        CheckBox {
+            id: heightscalingCheckBox
+            Layout.fillWidth : true
+            text: qsTr("do not scale skeleton to the target height\n(this may lead to deformation artefact, Use it only for small change in body shape.)")
+//            tooltip: qsTr("this may lead to deformation artefact, Use it only for small change in body shape.")
+            onClicked: _myBodySectionPersonalizing.optionScaleSkeleton=(checked !== true)
+            Component.onCompleted: {
+                checked = (_myBodySectionPersonalizing.optionScaleSkeleton !== true)
+            }
+        }
+    }
+    AnthroPerso
+    {
+        id: anthroPerso
     }
     Action {
         id: loadtargetAction
