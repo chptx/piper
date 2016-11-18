@@ -3124,7 +3124,7 @@ namespace piper {
 
 			Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
-			pInfo() << "Parallelization starts";
+			pInfo() << "Personalization starts";
 			pInfo() << "size " << m_meta.cont_det.contour_map.size();
 
 			main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals, m_meta, bodyDataFile);

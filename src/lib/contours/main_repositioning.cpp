@@ -41,7 +41,6 @@ namespace piper {
 				body_data.getline(line, MAXLEN, '\n');
 				istringstream iss_line(line);
 				if (strcmp(line, end) == 0){
-					std::cout << "# encountered , file reading completed , breaking loop";
 					break;
 				}
 				iss_line >> value;
@@ -49,23 +48,17 @@ namespace piper {
 			}
 			body_data.close();
 
-			std::cout << "before gbod_value" << endl;
-			std::cout << "gebod size" << gebod_value.size() << std::endl;
 
-			std::ofstream geboddy("geboddy.txt");
 			for (int i = 0; i<gebod_value.size(); i++)
 			{
 
-				geboddy << gebod_value.at(i) << std::endl;
 
 				ratios.push_back(gebod_value[i] / body_value[i]);
 			}
-			geboddy.close();
 
 			// FOOT
 
 
-			std::cout << "a" << endl;
 
 			vector<double> centroid_distance1, cumulative_distance1, centroid_distance2, cumulative_distance2;
 
@@ -79,7 +72,6 @@ namespace piper {
 			std::vector<Node> all_contours_initial;
 			all_contours_initial.clear();
 
-			std::cout << "b" << endl;
 
 			for (int i = 1; i < m_hbm_contours->Right_Foot.size(); i++){
 				for (int k = 0; k < m_hbm_contours->Right_Foot.at(i)->contour_points.size(); k++){
@@ -87,7 +79,6 @@ namespace piper {
 				}
 			}
 
-			std::cout << "c" << endl;
 
 			for (int i = 1; i < m_hbm_contours->Left_Foot.size(); i++){
 				for (int k = 0; k < m_hbm_contours->Left_Foot.at(i)->contour_points.size(); k++){
@@ -99,7 +90,6 @@ namespace piper {
 			/******************saving all contour points of foot**********************************/
 
 
-			std::cout << "d" << endl;
 
 			/*******************************Right Foot Distance Between Two Contours*****************************************************/
 
@@ -118,7 +108,6 @@ namespace piper {
 
 			}
 
-			std::cout << "e" << endl;
 
 
 			/*******************************Right Foot Distance Between Two Contours*****************************************************/
@@ -162,7 +151,6 @@ namespace piper {
 			m_hbm_contours->Left_Foot[m_hbm_contours->Left_Foot.size() - 1]->contour_points = m_hbm_contours->Left_Foot[m_hbm_contours->Left_Foot.size() - 1]->enlarge_contour(con_pts2, ratios[28]);
 
 
-			std::cout << "f" << endl;
 
 
 			std::ofstream changed_contour("changed_contour.k");
@@ -171,33 +159,22 @@ namespace piper {
 			changed_contour1 << "*Node";
 			int q = 0;
 
-			std::cout << "size right fott" << m_hbm_contours->Right_Foot.size() << std::endl;
 			for (int i = 0; i < m_hbm_contours->Right_Foot.size(); i++){
-				std::cout << "a1" << std::endl;
 				int id1 = m_hbm_contours->Right_Foot.at(i)->contid;
-				std::cout << "a2" << std::endl;
 				dist1 = (cumulative_distance1[i - 1] - cumulative_distance1[10])*ratios[29] - (cumulative_distance1[i - 1] - cumulative_distance1[10]);
 				//dist1 = rfd1.at(i-4);
-				std::cout << "a3" << std::endl;
 				repo.translate_contour(contm, id1, dist1, a, b);
-				std::cout << "a4" << std::endl;
 				m_hbm_contours->Right_Foot.at(i)->modified_centroid = m_hbm_contours->Right_Foot.at(i)->centroid_calculation();
 
-				std::cout << "a5" << std::endl;
 				int id2 = m_hbm_contours->Left_Foot.at(i)->contid;
 				//					dist2 = lfd1.at(i-4);
-				std::cout << "a6" << std::endl;
 				dist2 = (cumulative_distance2[i - 1] - cumulative_distance2[10])*ratios[29] - (cumulative_distance2[i - 1] - cumulative_distance2[10]);
-				std::cout << "a7" << std::endl;
 				repo.translate_contour(contm, id2, dist2, c, d);
 				m_hbm_contours->Left_Foot.at(i)->modified_centroid = m_hbm_contours->Left_Foot.at(i)->centroid_calculation();
-				std::cout << "a8" << std::endl;
 			}
 
-			std::cout << "g" << endl;
 
 
-			std::cout << "1" << std::endl;
 
 
 			std::vector<Node> all_contours_final;
@@ -276,7 +253,6 @@ namespace piper {
 			}
 
 
-			std::cout << "2" << std::endl;
 
 			Node g = m_hbm_contours->Right_Ankle_to_Calf[m_hbm_contours->Right_Ankle_to_Calf.size() - 1]->centroid;
 			Node h = m_hbm_contours->Right_Knee_lower[0]->centroid;
@@ -311,7 +287,6 @@ namespace piper {
 
 
 
-			std::cout << "3" << std::endl;
 
 
 
@@ -384,7 +359,6 @@ namespace piper {
 					all_contours_final.push_back(*m_hbm_contours->Right_Ankle_to_Calf.at(i)->contour_points.at(w));
 				}
 
-				std::cout << "4" << std::endl;
 
 
 				dist4 = cumulative_distance2[i] * (gebod_value[23] - gebod_value[29]) / (body_value[23] - body_value[29]) - cumulative_distance2[i];
@@ -420,7 +394,6 @@ namespace piper {
 
 
 
-			std::cout << "5" << std::endl;
 
 
 			for (int i = 0; i<m_hbm_contours->Right_Knee_lower.size(); i++)
@@ -481,7 +454,6 @@ namespace piper {
 
 			}
 
-			std::cout << "6" << std::endl;
 
 			dist1 = 0; dist2 = 0;
 			dist = 0;
@@ -558,7 +530,6 @@ namespace piper {
 			centroid_distance2.push_back(dist);
 			cumulative_distance2.push_back(c_dist2);
 
-			std::cout << "7" << std::endl;
 
 
 			for (int i = 1; i<m_hbm_contours->Right_Thigh.size(); i++)
@@ -576,7 +547,6 @@ namespace piper {
 			dist2 = repo.distance(c, d);
 
 
-			std::cout << "8" << std::endl;
 
 
 			for (int i = 0; i<m_hbm_contours->Right_Knee_upper.size(); i++)
@@ -654,7 +624,6 @@ namespace piper {
 
 
 
-			std::cout << "9" << std::endl;
 
 
 			for (int i = 0; i<m_hbm_contours->Right_Thigh.size(); i++)
@@ -725,7 +694,6 @@ namespace piper {
 
 			}
 
-			std::cout << "10" << std::endl;
 
 
 			dist1 = 0; dist2 = 0;
@@ -827,7 +795,6 @@ namespace piper {
 
 			}
 
-			std::cout << "11" << std::endl;
 
 
 			dist1 = 0; dist2 = 0;
@@ -908,7 +875,6 @@ namespace piper {
 
 			}
 
-			std::cout << "12" << std::endl;
 
 
 			dist1 = 0; dist2 = 0;
@@ -983,7 +949,6 @@ namespace piper {
 
 			}
 
-			std::cout << "13" << std::endl;
 
 
 			dist1 = 0; dist2 = 0;
@@ -1066,7 +1031,6 @@ namespace piper {
 
 			}
 
-			std::cout << "14" << std::endl;
 
 
 			dist1 = 0; dist2 = 0;
@@ -1152,7 +1116,6 @@ namespace piper {
 
 			}
 
-			std::cout << "15" << std::endl;
 
 
 
@@ -1301,7 +1264,6 @@ namespace piper {
 
 			}
 
-			std::cout << "16" << std::endl;
 
 
 
@@ -1360,8 +1322,6 @@ namespace piper {
 
 
 			}
-
-			std::cout << "17" << std::endl;
 
 
 			dist1 = 0; dist2 = 0;
@@ -1519,8 +1479,6 @@ namespace piper {
 
 			}
 
-			std::cout << "18" << std::endl;
-
 
 
 			for (int i = 0; i<m_hbm_contours->Right_Biceps.size(); i++)
@@ -1603,9 +1561,6 @@ namespace piper {
 
 
 			}
-
-
-			std::cout << "19" << std::endl;
 
 
 			dist1 = 0; dist2 = 0;
@@ -1708,8 +1663,6 @@ namespace piper {
 
 			}
 
-			std::cout << "20" << std::endl;
-
 
 			dist1 = 0; dist2 = 0;
 			dist = 0;
@@ -1725,8 +1678,6 @@ namespace piper {
 			repo.write_delaunay_input_file_3("foot_final_contours.k", true, all_contours_final);
 			all_contours_initial.clear();
 			all_contours_final.clear();
-			std::cout << "21" << std::endl;
-
 
 		}
 
@@ -1741,12 +1692,9 @@ namespace piper {
 				y += a[i]->getCoordY();
 				z += a[i]->getCoordZ();
 			}
-			std::cout << "z original: " <<  z;
-			std::cout << a.size() << std::endl;
 			x = x / a.size();
 			y = y / a.size();
 			z = z / a.size();
-			std::cout << "x " << x << "  y " << y << "  z " << std::endl;
 
 			Node ret;
 			ret.setCoord(x, y, z);
@@ -1765,11 +1713,9 @@ namespace piper {
 				y += a[i]->getCoordY();
 				z += a[i]->getCoordZ();
 			}
-			std::cout << a.size() << std::endl;
 			x = x / a.size();
 			y = y / a.size();
 			z = z / a.size();
-			std::cout << "x " << x << "  y " << y << "  z " << std::endl;
 
 			NodePtr ret(new Node);
 			ret->setCoord(x, y, z);
@@ -1779,7 +1725,6 @@ namespace piper {
 		void MainRepositioning::DelaunayPersonalization(set<hbm::Id>* sidnodes, FEModel& fem1, std::map<Id, ModCoord>* modcords, bool del_map){
 
 
-			std::cout << "yoooo" << std::endl;
 
 			vector<NodePtr> list_foot_ini;
 			list_foot_ini.clear();
