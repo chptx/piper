@@ -8,8 +8,8 @@ import piper.AnthropometryModule 1.0
 import Piper 1.0
 import VtkQuick 1.0
 
-//import piper.BodyDimTargetGen 1.0
-//import "qrc:///module//bodyDimTargetGen" 1.0
+import piper.BodyDimTargetGen 1.0
+import "qrc:///module//bodyDimTargetGen" 1.0
 
 
 ModuleLayout
@@ -120,10 +120,10 @@ ModuleLayout
     AnthroPersoAdultDeformation {
         id: anthroPersoAdultDeformation
     }
-    /*    BodyDimTargetGen {
+        BodyDimTargetGen {
             id: myBodyDimTargetGen
 
         }
-    */
+
 
 }

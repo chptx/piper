@@ -3186,7 +3186,7 @@ namespace piper {
 				getline(infile, sLine);
 				infile.close();
 				if (sLine == starttext.toStdString()){
-					pInfo() << "Valid " << starttext.toStdString()	<< " file." << endl;
+					pInfo() << filename << " loaded successfully." << endl;
 					return true;
 				}
 				else{
