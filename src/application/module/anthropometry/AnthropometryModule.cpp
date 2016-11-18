@@ -652,7 +652,7 @@ using namespace std;
         }
 
         void AnthroChildScaling::setListControlpointset(QString const& setname) {
-            if (m_setname != setname.toStdString()) {
+            if (m_setname != setname.toStdString() && setname.size() >0) {
                 previewDone = false;
                 m_setname = setname.toStdString();
                 id_source.clear();
