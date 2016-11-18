@@ -122,7 +122,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 
 add_subdirectory(lib/hbm)
 add_subdirectory(lib/kriging)
-# add_subdirectory(lib/bodyDimDB)
+add_subdirectory(lib/bodyDimDB)
 add_subdirectory(lib/anatomyDB)
 add_subdirectory(lib/meshoptimizer)
 add_subdirectory(lib/units)
