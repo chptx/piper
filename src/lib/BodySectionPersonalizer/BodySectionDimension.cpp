@@ -433,7 +433,7 @@ namespace piper {
             return value;
         }
 
-        vtkSmartPointer<vtkCutter>& BodySection::getBodySectionCutters() {
+    vtkSmartPointer<vtkCutter>const & BodySection::getBodySectionCutters() const {
             return m_cutter;
         }
 

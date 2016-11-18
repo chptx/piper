@@ -37,6 +37,7 @@ namespace piper {
 					b1, double b2, double b3, double b4, double b5, double b6, double
 					b7, double b8, double b9, double b10, double b11, double b12, double
 					b13, double b14, double b15, double b16, double b17);
+				Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
                 bool DisplaySkeleton();
                 void HideSkeleton();
@@ -79,7 +80,6 @@ namespace piper {
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
 				double ui_getReposAngle();
-                void ui_useLandmarkTargets();
 				bool ui_getEnableReposButton();
 				void ui_setEnableReposButton(bool);
 				QVariantMap ui_setGebodVals();
@@ -89,10 +89,16 @@ namespace piper {
 				double ui_getJtAngle(QString name);
 				double ui_getBrAngle(QString name);
 
+				QList<QString> ui_GetBRandAngleForLandmarkTarget();
+				void ui_markUnprocessed();
+				void ui_useLandmarkTargets();
+				
+
 				bool ui_validateContourCLXml(const QUrl& modelFile);
 				void ui_loadContourCLXml(const QUrl& modelFile);
 
 				bool ui_validateBodyDataFile(const QUrl& modelFile);
+				bool ui_validateFile(const QUrl& modelFile, QString  starttext);
 				QVariantMap ui_populateGebodPercentileMap(const QUrl& modelFile);
 
 				
@@ -144,6 +150,8 @@ namespace piper {
 				QList<QString> ui_getFlexionAxesLandmarksDesc(QString);
 				QList<QString> ui_getSplineDesc(QString);
 
+				void useLandmarkTargetBusyIndicator();
+
 				void ui_addbrToTargetLandmark(QString, QString);
 				void ui_mapBRToTargetLandmark(QString, QString);
 				QList<double> ui_getTargetLandmarkValues(QString);
@@ -178,7 +186,8 @@ namespace piper {
                 ContourGen* pskeleton = NULL;
 				void openTargetFile(std::string const& filePath);
                 TargetSynth m_tsynth;
-
+				void doSetResultinHistory(std::string const& historyName);
+				piper::hbm::Nodes m_nodes;
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);

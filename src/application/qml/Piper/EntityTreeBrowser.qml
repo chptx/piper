@@ -53,6 +53,13 @@ ColumnLayout
             tooltip: "Invert Selection"
             onClicked: treeView.selection.invertSelection()
         }
+        Button
+        {
+            id: refreshBtn
+            text: "Refresh"
+            tooltip: "Refresh"
+            onClicked: entityTreeModel.updateEntityList()
+        }
     }
 
     AnatomicTreeModel {
@@ -178,5 +185,15 @@ ColumnLayout
                 role: "Name"
                 title: treeViewTitle
         }
+
+		function setDataList(dataList)
+		{
+			entityTreeModel.updateTreeWithCustomList(dataList);
+		}
+
+		function getSelectedItems()
+		{
+			return itemSelected;
+		}
     }
 }

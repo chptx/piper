@@ -15,7 +15,6 @@ namespace piper {
 class Check : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QString info READ info NOTIFY infoChanged)
 
 public:
     Check();
@@ -23,19 +22,17 @@ public:
 
 public slots:
     void check(bool anatomicalFrameOption, bool verbose);
-    void exportLandmarks(const QUrl &filename);
-    void exportEntityNodes(const QUrl &directory);
     void setDirty() {m_isDirty=true;}
     void highlight(QString word);
 
 signals:
-    void infoChanged();
+    void infoAppend(QString message);
+    void infoChanged(QString message);
 
 private:
 
     void doCheck(bool anatomicalFrameOption, bool verbose);
 
-    QString m_rawInfo;
     QString m_info;
     QString m_searchedWord;
     bool m_isDirty;

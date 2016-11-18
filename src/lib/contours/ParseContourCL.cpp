@@ -104,19 +104,16 @@ namespace piper {
 				tempbr->setName(bname);
 				tinyxml2::XMLElement* element1 = element->FirstChildElement("tiger");
 				if (element1 == NULL){
-					//cout << "fuckoff";
 				}
 				//cout << "1uo" << endl;
 				cout << element1->GetText() << endl;
 /*				cout << "1";
 				tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
 				if (element1 == NULL){
-					cout << "fuckoff" << endl;
 				}
 				*/
 /*				tinyxml2::XMLElement* element2 = element1->FirstChildElement("ctrlpointlandmark");
 				if (element2 == NULL){
-					cout << "fuckoff" << endl;
 				}
 				cout << element2->GetText() << endl;
 				while (element2 != NULL){

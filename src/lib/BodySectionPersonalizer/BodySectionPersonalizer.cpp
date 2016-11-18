@@ -13,7 +13,7 @@ using namespace piper::bodypersonalizer;
 
 BodySectionPersonalizer::BodySectionPersonalizer(piper::hbm::HumanBodyModel* hbmref)
     : m_hbm(hbmref),
-    m_optionScaleSkeleton(false),
+    m_optionScaleSkeleton(true),
     m_controlpointsid(""),
     m_targetHeight(0.0),
     m_scalefactorHeight(1.0)
@@ -37,6 +37,7 @@ void BodySectionPersonalizer::serialize(tinyxml2::XMLElement* parentElement) con
         for (auto const& cur : m_bodydimension)
             cur.second.serialize(xmlBodySection);
     }
+
 
 }
 
@@ -79,7 +80,8 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
             std::cerr << "[WARNING] Duplicated Body section dimension ignored: " << dim.name() << std::endl;
         element = element->NextSiblingElement("dimension");
     }
-
+    if (parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("controlpoint")!=nullptr)
+        m_controlpointsid = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("controlpoint")->GetText();
     // check if body dimensions refer to existing body sections
     if (m_bodydimension.size() > 0) {
         std::map<std::string, std::vector<std::string>> errorsection;
@@ -163,6 +165,12 @@ void BodySectionPersonalizer::check() {
         curdim.second.checkmetadata(m_hbm);
     for (auto & curdim : m_bodysegment)
         curdim.second.checkmetadata(m_hbm);
+        str << "[FAILED] Definition of Body section: " << std::endl;
+        str << "Unkow contrl point set " << m_controlpointsid << "in hbm metadata." << endl;
+        throw std::runtime_error(str.str().c_str());
+        return;
+    }
+
 }
 
 bool BodySectionPersonalizer::checkHeightMetadata() {
@@ -341,6 +349,11 @@ void BodySectionPersonalizer::clear() {
     m_bodysection.clear();
     m_bodydimension.clear();
     m_bodysectiontarget.clear();
+    m_optionScaleSkeleton = true;
+    m_controlpointsHeight_source.clear();
+    m_controlpointsHeight_target.clear();
+    m_kriging.clearSystemMatrix();
+    m_controlpointsid = "";
 }
 
 void BodySectionPersonalizer::setModel(piper::hbm::HumanBodyModel* hbmref) {
@@ -679,7 +692,7 @@ bool BodySectionPersonalizer::setHeightcontrolPoints(std::string const& name) {
     return true;
 }
 
-std::string const BodySectionPersonalizer::heightcontrolPoints() const {
+std::string const& BodySectionPersonalizer::heightcontrolPoints() const {
     return m_controlpointsid;
 }
 
@@ -741,29 +754,41 @@ void BodySectionPersonalizer::getControlPoints(piper::hbm::VCoord& controlPoints
     }
     else { // get all enveloppe nodes for bone entities
         hbm::Metadata::EntityCont const& entities = m_hbm->metadata().entities();
-        if (entities.size() > 0) {
-            for (auto const& cur : entities) {
-                // check if it is a bone entities
-                if (anatomydb::isBone(cur.first)) {
-                    VId vid = cur.second.getEnvelopNodes(m_hbm->fem());
-                    size_t iter, step;
-                    size_t max_iter = vid.size();
-                    if (vid.size() <= 20)
-                        step = 2;
-                    else {
-                        step = 20;
-                    }
-                    // add vid as control points source & targets
-                    for (iter = 0; iter < max_iter; iter += step) {
-                        controlPointsSource.push_back(m_hbm->fem().getNode(vid[iter]).get());
-                        controlPointsTarget.push_back(m_hbm->fem().getNode(vid[iter]).get());
-                    }
+        for (auto const& cur : entities) {
+            // check if it is a bone entities
+            if (anatomydb::isBone(cur.first)) {
+                VId vid = cur.second.getEnvelopNodes(m_hbm->fem());
+                size_t iter, step;
+                size_t max_iter = vid.size();
+                if (vid.size() <= 20)
+                    step = 2;
+                else {
+                    step = 20;
+                }
+                // add vid as control points source & targets
+                for (iter = 0; iter < max_iter; iter += step) {
+                    controlPointsSource.push_back(m_hbm->fem().getNode(vid[iter]).get());
+                    controlPointsTarget.push_back(m_hbm->fem().getNode(vid[iter]).get());
                 }
             }
         }
-
-
     }
+}
+
+void BodySectionPersonalizer::initDeformation() {
+    computeControlPoints();
+    VCoord coord_source, coord_target;
+    getControlPoints(coord_source, coord_target);
+
+    m_kriging.clearSystemMatrix();
+    m_kriging.setControlPoints(coord_source, coord_target);
+    m_kriging.compute();
+}
+
+
+void BodySectionPersonalizer::applyDeformation(Nodes& srcNodes, Nodes* outputNodes) {
+    m_kriging.applyDeformation(srcNodes, outputNodes);
+
 }
 
 

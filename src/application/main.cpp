@@ -27,12 +27,14 @@
 #include <common/batch.h>
 #include <common/helper.h>
 #include <common/SpinePredictor.h>
+#include <common/KrigingDisplay.h>
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
 #include <module/kriging/Kriging.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
+#include <module/BodySectionPersonalizing/AnthropoModelDisplay.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
 //#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
@@ -163,12 +165,13 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
 
-        qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+        qmlRegisterType<piper::kriging::Kriging>("piper.Kriging", 1, 0, "Kriging");
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableSimple*");
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableTarget*");
 
         qmlRegisterType<piper::anthropoPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelTable*>("ModelTable*");
+        qmlRegisterType<piper::BodySectionPersonalizing::AnthropoModelDisplay>("piper.AnthropoModelDisplay", 1, 0, "AnthropoModelDisplay");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelTableCombo*>("ModelTableCombo*");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelAssBodySection*>("ModelAssBodySection*");
         qRegisterMetaType<piper::anthropoPersonalizing::BodySectionSourceTargetTable*>("BodySectionSourceTargetTable*");

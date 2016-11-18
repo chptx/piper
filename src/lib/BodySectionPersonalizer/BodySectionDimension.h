@@ -315,7 +315,7 @@ namespace piper {
             std::string getRefFrameName() const;
             void setRefFrameName(std::string const& value);
 
-            vtkSmartPointer<vtkCutter>& getBodySectionCutters();
+            vtkSmartPointer<vtkCutter>const& getBodySectionCutters() const;
 
             void defineBodySection(piper::hbm::HumanBodyModel* model, BodySegment const& segment);
 

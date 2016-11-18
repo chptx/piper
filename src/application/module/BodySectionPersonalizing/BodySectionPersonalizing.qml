@@ -91,41 +91,33 @@ ModuleLayout
                 }
                 ModuleToolWindowButton {
                     id: sectionButton
-                    text:"Body \&Sections"
-                    shortcutChar: 'D'
+                    text:"Adjust/Define Body Sections"
+                    shortcutChar: 'A'
                     toolWindow: bodySection
                     exclusiveGroup: moduletoolsGroup
                 }
                 ModuleToolWindowButton {
                     id: dimensionButton
-                    text:"Body \&Dimensions"
-                    shortcutChar: 'S'
+                    text:"Link Dimensions to Sections"
+                    shortcutChar: 'L'
                     toolWindow: bodyDimension
                     exclusiveGroup: moduletoolsGroup
                 }
                 ModuleToolWindowButton {
                     id: targetbodydimButton
-                    text:"\&Target Body Dimensions"
+                    text:"Adjust Target Dimensions"
                     shortcutChar: 'T'
                     toolWindow: persoSourceTargetDialog
                     exclusiveGroup: moduletoolsGroup
                 }
                 ModuleToolWindowButton {
                     id: krigingdeformationButton
-                    text:"\&Kriging Deformation"
-                    shortcutChar: 'K'
+                    text:"Perform Deformation"
+                    shortcutChar: 'P'
                     toolWindow: krigingdeformation
                     exclusiveGroup: moduletoolsGroup
                 }
-                
-                ModuleToolWindowButton 
-                {
-                    text:"Anthropometry"
-                    toolWindow: anthroPerso
-                    shortcutChar: "A"
-                    checkable: true
-                }
-                
+                                
             }
         }
         GroupBox
@@ -174,10 +166,6 @@ ModuleLayout
         }
         Krigingdeformation {
             id: krigingdeformation
-        }
-        AnthroPerso
-        {
-            id: anthroPerso
         }
         Action {
             id: importAnthropoModel

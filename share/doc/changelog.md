@@ -3,6 +3,8 @@ Change Log     {#pageChangelog}
 
 v0.7.0 - 11/2016
 ----------------
+- [application] add landmarks and nodes exporter to simple ascii files
+- [phys-posi-inter] lazy simulation loading, do nt reload simulation if it is already ready
 - [phys-posi-inter] updated spine predictor, with pelvis orientation
 - [phys-posi-inter] spine target is reached progressively to improve simulation stability
 - [phys-posi-inter] let the user control more simulation parameters (timestep, number of vertices for bone collision)

@@ -28,6 +28,7 @@ protected:
         EXPECT_EQ(2, mypersonalizer.listAnthropoBodyDimension().size());
         EXPECT_EQ("dim_1", mypersonalizer.listAnthropoBodyDimension()[0]);
         EXPECT_EQ("dim_2", mypersonalizer.listAnthropoBodyDimension()[1]);
+        EXPECT_EQ("controlpoint_1", mypersonalizer.heightcontrolPoints());
     }
 
     AnthropoModel mypersonalizer;

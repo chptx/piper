@@ -110,62 +110,28 @@ namespace piper {
     }
 
  
+
+    bool ContourGen::ReadContourCL(string file)
+   {
+        bool status = false;
+        pInfo() << INFO << "ContourCL Parsing starts";
+        status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
+        pInfo() << INFO << "Parsing status " << status;
+        return status;
+    }
+
     bool ContourGen::ComputeSkeleton()
 	{
-        bool status = true;
 
-        //Parse the control line xml
-            pInfo() << INFO << "ContourCL Parsing starts";
-            //TODO: remove this when file menu is implemented.
-            status = parsecontcl.readContourCLxml(m_fem, m_meta);
-            pInfo() << INFO << "Parsing status "  << status;
-        
-        if(status == true)
-        {
-            //Populate the VTK DS from the intitalized hierarchy
-            pDebug() << "Populate VTK constructs for contourCL";
+        //Populate the VTK DS from the intitalized hierarchy
+        pDebug() << "Populate VTK constructs for contourCL";
 
-            PopulateVTKConstructs(m_fem,m_meta);
+        PopulateVTKConstructs(m_fem, m_meta);
 
-            //Refresh the display
-            Context::instance().display().Refresh();
-        }
-        else
-        {
-             pCritical() << " Parsing Error or File not present";
-        }
+        //Refresh the display
+        Context::instance().display().Refresh();
 
-        return status;
-
-	}
-
-
-
-	bool ContourGen::ComputeSkeleton(string file)
-	{
-		bool status = true;
-
-		//Parse the control line xml
-			//TODO: remove this when file menu is implemented.
-			status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
-
-		if (status == true)
-		{
-			//Populate the VTK DS from the intitalized hierarchy
-			pDebug() << "Populate VTK constructs for contourCL";
-
-			PopulateVTKConstructs(m_fem, m_meta);
-
-			//Refresh the display
-			Context::instance().display().Refresh();
-		}
-		else
-		{
-			pCritical() << " Parsing Error or File not prseent";
-		}
-
-		return status;
-
+        return true;
 	}
 
 

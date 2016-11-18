@@ -732,6 +732,7 @@ namespace piper {
             pInfo() << INFO << "Initialisation of body section personalizer.";
             m_anthropoModel.setModel(&Context::instance().project().model());
             m_anthropoModel.initTargets();
+            myBodySectionpersonalizer.setOptionScaleSkeleton(true);
             //
         }
 
@@ -768,12 +769,10 @@ namespace piper {
                 std::vector<std::string> listBodysections = m_anthropoModel.listAnthropoBodySection();
                 if (listBodysections.size() > 0) {
                     for (auto const& cur : listBodysections) {
-                        if (m_anthropoModel.getAnthropoBodySection(cur).isContourDefined()) {
-                            vtkSmartPointer<vtkCutter>& cutter = m_anthropoModel.getBodySectioncontour(cur);
-                            if (cutter->GetOutput()->GetPoints()->GetNumberOfPoints() > 0) {
-                                Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur, false, DISPLAY_MODE::ALL, false, false);
-                                drawnContour.push_back("contour" + cur);
-                            }
+                        vtkSmartPointer<vtkCutter>const& cutter = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
+                        if (myBodySectionpersonalizer.getBodySection(cur).getContourCoord().cols() > 0) {
+                            Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur, false, DISPLAY_MODE::ALL, false, false);
+                            drawnContour["contour" + cur] = (*(Context::instance().display().GetDisplayActors()))["contour" + cur]; // store the pointer to the contour
                         }
                     }
                 }
@@ -804,7 +803,7 @@ namespace piper {
                     //            drawnContourTarget[cur] = drawer.polyLine(vtkcontour->GetPoints());
                     //            //drawnContourTarget[cur]->GetProperty()->SetDiffuseColor(0, 204, 255);
                     //            Context::instance().display().AddActor(drawnContourTarget[cur], cur, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
-                    //            Context::instance().display().SetObjectColor(cur, 0.0, 204.0 / 255.0, 255.0 / 255.0);
+                                Context::instance().display().SetObjectColor(cur, BODYSEC_COLOR_TARGET);
                     //        }
                     //    }
                     //}
@@ -819,7 +818,7 @@ namespace piper {
                     //            vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
                     //            drawnControlPointsTarget[cur].push_back(pointActor);
                     //            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                    //            Context::instance().display().SetObjectColor(pointActor->GetName(), 0.0, 204.0 / 255.0, 255.0 / 255.0);
+                                Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_TARGET);
                     //        }
                     //    }
                     //}
@@ -835,7 +834,7 @@ namespace piper {
                             pointActor->SetName("ControlPointsHeightSource_" + std::to_string(count));
                             drawnControlPointsHeightSource[pointActor->GetName()] = pointActor;
                             Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                            Context::instance().display().SetObjectColor(pointActor->GetName(), 255.0 / 255.0, 102 / 255.0, 0.0 / 255.0);
+                            Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_HEIGHTSRC);
                             count++;
                         }
                     }
@@ -846,7 +845,7 @@ namespace piper {
                             pointActor->SetName("ControlPointsHeightTarget_ " + std::to_string(count));
                             drawnControlPointsHeightTarget[pointActor->GetName()] = pointActor;
                             Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                            Context::instance().display().SetObjectColor(pointActor->GetName(), 255.0 / 255.0, 204 / 255.0, 51.0 / 255.0);
+                            Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_HEIGHTTRG);
                             count++;
                         }
                     }
@@ -1501,8 +1500,11 @@ namespace piper {
             pInfo() << START << "Load anthropometricBodySection targets";
 			std::vector<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
 			std::set<std::string> listbodydim, listtarget;
-			for (auto const& cur : listdim)
-				listbodydim.insert(cur);
+            for (auto const& cur : listdim)
+            {
+                listbodydim.insert(cur.first);
+                myBodySectionpersonalizer.addTarget(cur.first, -1); // reset the loaded targets
+            }
             for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
                 if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
 					pInfo() << WARNING << "No body dimension defined on HBM for the target " << bodysectiondimtarget.name();
@@ -1517,6 +1519,21 @@ namespace piper {
             }
             pInfo() << DONE;
             emit this->anthropoModelChanged();
+        }
+
+        void BodySectionPersonalizing::loadTargetsFromFile(const QUrl& targetFile)
+        {
+            void(*loadTargetWrapper)(BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
+            Context::instance().performAsynchronousOperation(
+                std::bind(loadTargetWrapper, this, &BodySectionPersonalizing::doLoadTargetsFromFile, targetFile.toLocalFile().toStdString()),
+                false, false, false, true, false);
+        }
+
+        void BodySectionPersonalizing::doLoadTargetsFromFile(std::string const& targetFile)
+        {
+            Context::instance().project().loadTarget(targetFile);
+            loadTargets();
         }
 
         void BodySectionPersonalizing::saveTargets() const {
@@ -1704,7 +1721,7 @@ namespace piper {
 
             emit this->currentBodySegmentChanged();
             emit this->currentBodysectionChanged();
-            emit this->currentBodydimChanged();
+            emit this->heightcontrolPointsChanged();
 
             emit m_hbmcontrolpoints->dataChanged();
             emit this->optionScaleSkeletonChanged();
@@ -1760,8 +1777,7 @@ namespace piper {
             Nodes nodes_before, nodes_after;
             // get copy of nodes that define entities skin(s)
             for (auto const& cur : skinnodeids) {
-                NodePtr nd(new Node(*femodel.get<Node>(cur)));
-                nodes_before.setEntity(NodePtr(nd));
+                nodes_before.setEntity(std::make_shared<Node>((*femodel.get<Node>(cur))));
             }
 
             //// check if VTK rep for entitites has been already generated

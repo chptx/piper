@@ -13,36 +13,19 @@ import piper.AnthropometryModule 1.0
 
 ModuleToolWindow
 {
-    title: "Adult Scaling"
+    title: "Create anthropometric targets"
     id: root
-    //anchors.fill : parent
-    property url rootPath: ""
-    property url regressionDirPath: ""
-    property url sampleDirPath: ""
 
     //Selected items in predictor list
     property var selectedPredictorItemsArray: []
     property var selectedPredictorItemsList: []
 
-
     property AnthropometryModule _myAnthropometryModule
-//    AnthropometryModule
-//    {
-//        id:_myAnthropometryModule
-//    }
 
     Component.onCompleted:
     {
-        rootPath = context.applicationDirPath
-       
-        sampleDirPath =  "file:/"+_myAnthropometryModule.getAbsoluteSamplePath()
-        regressionDirPath = "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
-
-        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
-        //predictorList.alterRowColor = false
-
-        adjustWindowSizeToContent(500, 500)
-
+        _myAnthropometryModule.checkIfResultFolderExists();
+        adjustWindowSizeToContent(500, 500);
     }
     ScrollView 
     {
@@ -69,6 +52,38 @@ ModuleToolWindow
                         text: qsTr("Show directories")
                         checked: false
                     }
+					/*
+					Button
+					{
+						id: resetGUI
+						text: "Reset GUI"
+						anchors.left: showDirectories.right
+						anchors.rightMargin: 500
+						onClicked:
+						{
+							generateNewRegFile.exclusiveGroup =  fakeGroup
+							openExistingRegFile.exclusiveGroup= tabPositionGroup
+
+							generateNewRegFile.checked =  false
+							openExistingRegFile.checked = false
+
+							generateNewRegFile.exclusiveGroup = tabPositionGroup
+							openExistingRegFile.exclusiveGroup= tabPositionGroup
+
+							generateNewRegFileRow.visible= false
+							selectExistingRegFileRow.visible= false
+							regressionInformationRow.visible= false
+							generateNewRegFileButtonRow.visible= false
+							selectExistingRegFileTextfield.text = ""
+							generateNewRegFileTextfield.text= ""
+							anthroDataCombo.currentIndex = 0
+							nbBinsCombo.index = -10
+							sampleInformationRow.visible= false
+
+							repeaterGroupBox.visible = false
+						}
+					}
+					*/
                 }
                 RowLayout
                 {
@@ -101,13 +116,11 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: sampleDirText
                                     placeholderText: qsTr("Select sample folder")
-                                    Component.onCompleted: 
-                                    {
-                                        sampleDirText.text = sampleDirPath
-                                    }
+                                    text: "file:/"+_myAnthropometryModule.getAbsoluteSamplePath()
+
                                     onTextChanged:
                                     {
-                                        updateEnabledCreateTargetsButton() 
+                                       updateEnabledCreateTargetsButton() 
                                     }
                                 }
                                 Button 
@@ -117,8 +130,6 @@ ModuleToolWindow
                                     iconSource: "qrc:///icon/document-open.png"
                                     onClicked:
                                     {
-                                        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
-                                        selectSampleDir.folder= sampleDirPath
                                         selectSampleDir.open()
                                     }
                                 }
@@ -138,10 +149,7 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: regressDirText
                                     placeholderText: qsTr("Select regression folder")
-                                    Component.onCompleted: 
-                                    {
-                                        text = regressionDirPath.toString()
-                                    }
+                                    text: "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
                                     onTextChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
@@ -156,16 +164,12 @@ ModuleToolWindow
                                     {
                                         selectRegressDirFileDialog.open()
                                     }
-                                    Component.onCompleted:
-                                    {
-                                        _myAnthropometryModule.checkIfResultFolderExists(context.applicationDirPath+"/../share/octave/anthropoPerso/result")
-                                        selectRegressDirFileDialog.folder= regressionDirPath
-                                    }
                                 }                           
                             }
                         }
                     }
                 }
+   
                 RowLayout
                 {
                     Layout.row: 2
@@ -176,11 +180,10 @@ ModuleToolWindow
                         rows: 7
                         columns: 2
                         ExclusiveGroup { id: tabPositionGroup }
-
+						ExclusiveGroup { id: fakeGroup }
                         RowLayout
                         {
                             Layout.row: 0
-                        
                             Label
                             {
                                 id: doUWana
@@ -204,17 +207,15 @@ ModuleToolWindow
                                 onClicked:
                                 {
                                     updateEnabledCreateTargetsButton() 
+
                                     generateNewRegFileRow.visible= true
                                     selectExistingRegFileRow.visible= false
                                     regressionInformationRow.visible= true
-                                    //populationDescriptorRow.visible= true
                                     generateNewRegFileButtonRow.visible= true
-
+									selectExistingRegFileTextfield.text = ""
                                     sampleInformationRow.visible= false
 
                                     repeaterGroupBox.visible = false
-                                    // repeaterRectRow.visible = true
-
                                 }
                             }
                         }
@@ -250,14 +251,12 @@ ModuleToolWindow
                                     selectExistingRegFileRow.visible= true
                                     generateNewRegFileButtonRow.visible= false
                                     sampleInformationRow.visible= true
-                                
+
+									generateNewRegFileTextfield.text = ""
 
                                     selectedPredictorItemsArray =[]
                                     selectedPredictorItemsList = []
                                     predictorList.itemSelected = []
-
-                                    //repeaterGroupBox.visible = false
-
                                 }
                             }
                         }
@@ -270,13 +269,12 @@ ModuleToolWindow
                             {
                                 Layout.column: 0
                                 Layout.alignment: Qt.AlignRight
-                                text: "Regression file name (.mat):"
+                                text: "Regression name:"
                             }
                             TextField 
                             {
                                 id: generateNewRegFileTextfield
                                 Layout.column: 1
-                                //Layout.fillWidth: true
                                 placeholderText: qsTr("Set regression mat filename")
                                 onTextChanged:
                                 {
@@ -314,8 +312,7 @@ ModuleToolWindow
                                 iconSource: "qrc:///icon/document-open.png"
                                 onClicked:
                                 {
-                                    //selectRegressFileFiledialog.folder = regressionDirPath
-                                    selectRegressFileFiledialog.folder = selectRegressDirFileDialog.folder
+									selectRegressFileFiledialog.folder = regressDirText.text
                                     selectRegressFileFiledialog.open()
                                 } 
                             }
@@ -364,7 +361,7 @@ ModuleToolWindow
                                         }
                                         else if(currentText ==="ANSUR")
                                         {
-                                            predictorList.setDataList(_myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                            predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
                                             predictorBox.visible= true;
                                         }
                                         else
@@ -425,11 +422,6 @@ ModuleToolWindow
                                 updateEnabledCreateTargetsButton() 
                                 if(openExistingRegFile.checked== true)
                                     currentIndex = 0
-                            }
-                            onActivated: 
-                            {
-                                    if(openExistingRegFile.checked == true)
-                                    context.logWarning("This option is disabled when loading existing regression file")
                             }
                         }
                         Grid
@@ -619,6 +611,7 @@ ModuleToolWindow
                         text: "Generate Regression"
                         onClicked: 
                         {
+							context.logInfo("The new regression file has been generated in : "+_myAnthropometryModule.getAbsoluteRegressionPath())
                             sendInputDataToCpp()   
                         }
                     }
@@ -646,11 +639,8 @@ ModuleToolWindow
                     id: sampleInformationRow
                     Layout.row: 5
                     visible: false
-
-
-                        anchors.top: generateNewRegFileButtonRow.bottom
-                        anchors.topMargin: -20
-                
+                    anchors.top: generateNewRegFileButtonRow.bottom
+                    anchors.topMargin: -20
                 
                     GroupBox
                     {
@@ -677,8 +667,8 @@ ModuleToolWindow
                                     currentIndex: -10
                                     model: [ "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
                                     onCurrentIndexChanged:
-                                    {
-                                        updateEnabledCreateTargetsButton() 
+                                    {			
+										updateEnabledCreateTargetsButton() 						
                                         if( currentIndex == 0)
                                         {
                                             meanOnlyFileSelectRow.visible = true
@@ -710,7 +700,7 @@ ModuleToolWindow
                                     id: meanOnlyFileLabel
                                     Layout.column: 0
                                     Layout.alignment: Qt.AlignRight
-                                    text: "MeanOnly file name:"
+                                    text: "MeanOnly name:"
                                 }
                                 TextField 
                                 {
@@ -734,7 +724,7 @@ ModuleToolWindow
                                     id: sampledOutputFileLabel
                                     Layout.column: 0
                                     Layout.alignment: Qt.AlignRight
-                                    text: "SampledOutput file name:"
+                                    text: "SampledOutput name:"
                                 }
                                 TextField 
                                 {
@@ -801,7 +791,7 @@ ModuleToolWindow
                                     model: [ "Fixed Predictor", "Sampled Predictor" ]
                                     onCurrentIndexChanged:
                                     {
-                                        updateEnabledCreateTargetsButton() 
+										updateEnabledCreateTargetsButton() 
                                         showHideItemsFixedOrSampledPred(currentIndex)
                                     }
                                 }
@@ -833,7 +823,7 @@ ModuleToolWindow
                                             model: [ "Normal" ]
                                             onCurrentIndexChanged:
                                             {
-                                                updateEnabledCreateTargetsButton() 
+												updateEnabledCreateTargetsButton() 
                                             }
                                         }
                                     }
@@ -916,12 +906,13 @@ ModuleToolWindow
                                         id: sampleOutputCombo
                                         Layout.column: 1
                                         Layout.fillWidth: true
-                                        currentIndex: -10
-                                        model: [ "Normal" ]
-                                        onCurrentIndexChanged:
-                                        {
-                                            updateEnabledCreateTargetsButton() 
-                                        }
+                                        currentIndex: -2
+                                        model: [ "Normal"]		
+										onCurrentIndexChanged:
+										{
+											
+											updateEnabledCreateTargetsButton()
+										}
                                     }
                                 }
                             }
@@ -935,7 +926,7 @@ ModuleToolWindow
                         enabled: false
                         onClicked:
                         {
-                            selectedPredictorItemsArray = predictorList.getSelectedItems()
+                            selectedPredictorItemsArray = predictorList.treeView.getSelectedItems()
                             sendInputDataToCpp() 
                         }
                     }
@@ -951,66 +942,71 @@ ModuleToolWindow
                     GroupBox
                     {
                         id: repeaterGroupBox
-                        //title: "Set predictors"
-                        Layout.row: 0
+						title: "Set predictors value"
                         visible: false
+						Label
+						{
+							id: definePredictorInfoLabel
+							text: "Values in mm, included in the range [10 : 2500]"
+							font.italic: true
+						}
                         GridLayout
                         {
                             rows:1
                             columns: 3
-                       
+							anchors.top: definePredictorInfoLabel.bottom
+							anchors.topMargin: 10                       
                             RowLayout
                             {
                                 id: repeaterRectRow
-                                Layout.row:0
+                                Layout.row:1
                                 anchors.topMargin: 10
                                 Grid 
                                 {
                                     id: repeaterGrid
-                                    rows: selectedPredictorItemsArray.length;
+                                    rows: selectedPredictorItemsArray.length / 4;
                                     columns: 4
-                                    Repeater 
-                                    { 
-                                        id: fixedRepeat
-                                        Rectangle
-                                        { 
-                                            id: rectRepeatFixed
-                                            height: 25
-                                            width: 260
-                                            Label
-                                            {
-                                                id: labRepeat
-                                                Layout.fillWidth: true
-                                                anchors.left: rectRepeatFixed.left
-                                                anchors.leftMargin: 10
-                                                font.pixelSize: 10
-                                            }
-                                            TextField 
-                                            {
-                                                placeholderText: qsTr("Predictor input value")
-                                                readOnly: false
-                                                inputMask : qsTr("9999")
-                                                anchors.left: labRepeat.right
-                                                anchors.leftMargin: 20
-                                                anchors.right: rectRepeatFixed.right
-                                                anchors.rightMargin: 5
-                                                onTextChanged:
-                                                {
-                                                    updateEnabledCreateTargetsButton() 
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+									Layout.row: 1
+									Repeater 
+									{ 
+										id: fixedRepeat
+										Rectangle
+										{ 
+											id: rectRepeatFixed
+											height: 25
+											width: 260
+											Label
+											{
+												id: labRepeat
+												Layout.fillWidth: true
+												anchors.left: rectRepeatFixed.left
+												anchors.leftMargin: 10
+												font.pixelSize: 10
+											}
+											TextField 
+											{
+												placeholderText: qsTr("Predictor input value")
+												readOnly: false
+												validator: IntValidator {bottom: 10; top: 2500;}
+												anchors.left: labRepeat.right
+												anchors.leftMargin: 20
+												anchors.right: rectRepeatFixed.right
+												anchors.rightMargin: 5
+												onTextChanged:
+												{
+													updateEnabledCreateTargetsButton()
+												}
+											}
+										}
+									}
+								}
                             }            
                         }
                     }
                 }
-
             }
         }
     }
-
     FileDialog 
     {
         id: selectSampleDir
@@ -1025,19 +1021,19 @@ ModuleToolWindow
         title: qsTr("Set regression directory...")
         selectFolder: true
         onAccepted: 
-            regressDirText.text = selectRegressDirFileDialog.fileUrl
+		{
+			regressDirText.text = selectRegressDirFileDialog.fileUrl
+		}
     }      
     FileDialog 
     {
         id: selectRegressFileFiledialog
         title: qsTr("Select regression file")
         onAccepted: 
-            selectExistingRegFileTextfield.text = selectRegressFileFiledialog.fileUrl
+		    selectExistingRegFileTextfield.text = selectRegressFileFiledialog.fileUrl
     } 
 
-
-
-     property variant userInputArray: [[]]
+    property variant userInputArray: [[]]
 
     //Return an array to c++ with all the input setled in the GUI by the user
     //With the proper format to be easy to port to octave script
@@ -1048,10 +1044,10 @@ ModuleToolWindow
 
         userInputArray = [[]];
 
-        userInputArray[nbLines++] =  "Parameter,"+"CodeDir," +rootPath+ "/../share/octave/anthropoPerso/script"
+	   userInputArray[nbLines++] =  "Parameter,"+"CodeDir,"+ _myAnthropometryModule.getAbsoluteScriptPath()
 
-        userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir," +rootPath+ "/../share/octave/anthropoPerso/dataBase"
-                
+       userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir,"+ _myAnthropometryModule.getAbsoluteDatabasePath()
+
         if(regressDirText.text != "")
             userInputArray[nbLines++] = "Parameter,RegressionDir,"+regressDirText.text;
 
@@ -1062,8 +1058,8 @@ ModuleToolWindow
             userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText+",,,,,,,,,"
 
         //Get list of selected predictors
-        selectedPredictorItemsArray = predictorList.getSelectedItems()
-        selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedPredictorItemsArray)
+        //selectedPredictorItemsArray = 
+        selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems())
 
         //Get list of all of the measures of interest //default
         var selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("ANSUR")
@@ -1077,22 +1073,22 @@ ModuleToolWindow
         }
         else if(generateNewRegFile.checked == true && sampleInputTypeCombo.currentIndex === 0)
         {
-                for(var i=0; i<fixedRepeat.count; ++i)
+            for(var i=0; i<fixedRepeat.count; ++i)
+            {
+                if(fixedRepeat.itemAt(i).children !== null)
                 {
-                    if(fixedRepeat.itemAt(i).children !== null)
-                    {
-                            userInputArray[nbLines++] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+",,,,,,,,,"
-                    }
-                }  
+                        userInputArray[nbLines++] = "RegressionInformation,Predictor,"+fixedRepeat.itemAt(i).children[0].text+",,,,,,,,,"
+                }
+            }  
         }
         //Get list of selected measure of interest
         if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true)
             for(var i=0; i<selectedMoiItemsList.length; ++i)
                 userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+",,,,,,,,,"
             
-        if(generateNewRegFileTextfield.text != "" && generateNewRegFile.checked == true)
+        if(generateNewRegFileTextfield.text !== "" && generateNewRegFile.checked === true)
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+generateNewRegFileTextfield.text+".mat,,,,,,,,,"
-        else if(selectExistingRegFileTextfield.text != "" && openExistingRegFile.checked == true)
+        else if(selectExistingRegFileTextfield.text !== "" && openExistingRegFile.checked === true)
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+basename(selectExistingRegFileTextfield.text)+",,,,,,,,,"
 
         
@@ -1203,7 +1199,6 @@ ModuleToolWindow
 
     function showHideItemsFixedOrSampledPred(currentIndex)
     {
-        //
 
         if( currentIndex === 0) //fixedpred
         {
@@ -1230,12 +1225,11 @@ ModuleToolWindow
             }
             if(selectedPredictorItemsList.length  !==0 )
             {
-                repeaterGroupBox.title = "Set predictors value"
+                //repeaterGroupBox.title = "Set predictors value"
                 fixedRepeat.model = selectedPredictorItemsList.length 
                 for(var i=0; i<fixedRepeat.model; ++i)
                 {
                     fixedRepeat.itemAt(i).children[0].text = selectedPredictorItemsList[i]
-
                 }
                 repeaterGroupBox.visible = true
                 repeaterRectRow.visible = true
@@ -1249,7 +1243,6 @@ ModuleToolWindow
         }
         if( currentIndex === 1) //samplePred
         {
-            //repeaterGroupBox.title = "Sampled output parameters"
             repeaterGroupBox.visible = false
             sampledPredictorInputRect.visible= true
 
@@ -1281,40 +1274,43 @@ ModuleToolWindow
         return true
     } 
 
-    
   function updateEnabledCreateRegressionButton() 
   {    
-      if(generateNewRegFileTextfield.text !== ""
-          && regressDirText.text !== ""
-          && anthroDataCombo.currentIndex !==0
-          && nbBinsCombo.currentIndex !== 0
-          && _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.getSelectedItems()).length !== 0
-          && checkIfPopulationDefined() !== false)
-          {
-               regGenButton.enabled=true
-               return true
-          }
-          else
-          {
-              regGenButton.enabled=false
-              return false
-          }
+	 
+	if(generateNewRegFileTextfield.text !== ""
+		&& regressDirText.text !== ""
+		&& sampleDirText.text !== ""
+		&& anthroDataCombo.currentIndex !==0
+		&& nbBinsCombo.currentIndex !== 0
+		&& _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems()).length !== 0
+		&& checkIfPopulationDefined() !== false)
+		{
+			regGenButton.enabled=true
+			return true
+		}
+		else
+		{
+			regGenButton.enabled=false
+			return false
+		}
     }
 
     function updateEnabledCreateTargetsButton() 
-    {    
-          if( ((updateEnabledCreateRegressionButton() && generateNewRegFile.checked) || (generateNewRegFile.checked===false && selectExistingRegFileTextfield.currentText !== ""))
-              && ((sampleTypeCombo.currentIndex === 0) && (meanOnlyFileText.text !== "") || ((sampleTypeCombo.currentIndex === 1) && (sampledOutputFileText.text !=="")) || ((sampleTypeCombo.currentIndex === 2) && (meanOnlyFileText.text !=="") && (sampledOutputFileText.text !=="")))
-              && (sampleOutputCombo.currentIndex === 0)
-              && ((sampleInputTypeCombo.currentIndex === 0 && checkIfPredictorsDefined()=== true) || (sampleInputTypeCombo.currentIndex === 1 && sampleInputCombo.currentText !== "")))
-           {
-               generateData.enabled=true
-               return true
-          }
-          else
-          {
-              generateData.enabled=false
-              return false
-          }                                
-    }
+    {   
+		if(generateData)
+		{
+			// If this condition is provided, the button is enabled
+			if(((updateEnabledCreateRegressionButton() && generateNewRegFile.checked) || (selectExistingRegFileTextfield.currentText !== "" && openExistingRegFile.checked))
+				&& ((sampleTypeCombo.currentIndex === 0) && (meanOnlyFileText.text !== "") || ((sampleTypeCombo.currentIndex === 1) && (sampledOutputFileText.text !=="")) || ((sampleTypeCombo.currentIndex === 2) && (meanOnlyFileText.text !=="") && (sampledOutputFileText.text !=="")))
+				&& ((sampleInputTypeCombo.currentIndex === 0 && checkIfPredictorsDefined()) || (sampleInputTypeCombo.currentIndex === 1 && sampleInputCombo.currentIndex >= 0))
+				&& (sampleOutputCombo.currentIndex >=0))
+			{
+				generateData.enabled=true
+			}
+			else 
+			{
+				generateData.enabled=false
+			}
+		}
+	}
 }

@@ -125,7 +125,7 @@ public:
 
     InteractionControlPointCont & interactionControlPoints();
     InteractionControlPoint const& interactionControlPoint(std::string const& name) const;
-    bool hasInteractionControlPoint(std::string const& name);
+    bool hasInteractionControlPoint(std::string const& name) const;
     bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 
     EntityCont const& entities() const {return m_entities;}

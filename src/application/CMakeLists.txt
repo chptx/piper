@@ -28,6 +28,7 @@ set(HEADER_FILES
     EnvManager.h
     QTargetLoader.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
+    module/BodySectionPersonalizing/AnthropoModelDisplay.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
@@ -45,6 +46,7 @@ set(SOURCE_FILES
     EnvManager.cpp
     QTargetLoader.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
+    module/BodySectionPersonalizing/AnthropoModelDisplay.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
     module/contourDeformation/TargetSynth.cpp
@@ -85,7 +87,6 @@ set(QML_FILES
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
-    module/anthropometry/Anthropometry.qml
 #
 # physics positioning
 #   

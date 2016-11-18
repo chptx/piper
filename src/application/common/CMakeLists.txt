@@ -29,6 +29,7 @@ set(HEADER_FILES
     SpinePredictor.h
     KrigingTargetGenerator.h
     ChildScaling.h
+    KrigingDisplay.h
 )
 
 set(SOURCE_FILES
@@ -53,6 +54,7 @@ set(SOURCE_FILES
     SpinePredictor.cpp
     KrigingTargetGenerator.cpp
     ChildScaling.cpp
+    KrigingDisplay.cpp
 )
 
 if(WIN32) # TODO: move it to application/

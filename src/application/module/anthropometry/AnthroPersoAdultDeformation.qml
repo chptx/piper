@@ -10,112 +10,222 @@ import VtkQuick 1.0
 import Piper 1.0
 
 import piper.AnthropometryModule 1.0
+import piper.AnthropoModelDisplay 1.0
 
 ModuleToolWindow
 {
-    title: "Adult Scaling: Deformation"
+    title: "Scaling by skin sections"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
     id: window
 
-    property alias controlpointset: listControlPoints.currentText;
+//    property alias controlpointset: listControlPoints.currentText;
 
     property AnthropometryModule _myAnthropometryModule
-//    AnthropometryModule
-//    {
-//        id:_myAnthropometryModule
-//    }
 
+    AnthropoModelDisplay
+    {
+        id:_myAnthropoModelDisplay
+    }
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins : itemMargin
-        //        GroupBox {
-        //            id: anthropoModel
-        //            anchors.margins: itemMargin
-        //            Layout.fillWidth: true
-        //            title: qsTr("Anthropometrc Model Tools")
-        //            ColumnLayout {
-        //                anchors.fill: parent
-        //                //anchors.margins : itemMargin
-        Text {
-            id: loadmodel
-            text: {if (_myAnthropometryModule.isAnthropoModelDefined() === false)
-                    qsTr("No Model is loaded.")
-                else
-                    qsTr("Anthropo. Model is loaded.")
-            }
-            Connections
-            {
-                target: _myAnthropometryModule
-                onAnthropoModelLoaded: {
-                    console.log("onAnthropoModelLoaded")
-                    if (_myAnthropometryModule.isAnthropoModelDefined() === false)
-                        qsTr("No Model is loaded.")
-                    else
-                        qsTr("Anthropo. Model is loaded.")
-                }
-            }
-        }
-        Button {
-            id: loadButton
-            Layout.fillWidth: true
-            action: loadAnthropoModelAction
-            //                }
-            //            }
-        }
-        RowLayout {
-            Label {
-                Layout.fillWidth : true
-                text: "Set of Control Points"
-                horizontalAlignment: TextInput.AlignHCenter
-            }
-            ComboBox {
-                id: listControlPoints
-                model: _myAnthropometryModule.getListControlpointset()
-                currentIndex: find(controlpointset)
-                onCurrentIndexChanged: {
-                    if (currentIndex > 0) {
-                        _myAnthropometryModule.setListControlpointset(textAt(currentIndex))
-                    }
-                }
-                Connections {
-                    target: context
-                    onModelChanged: {
-                        listControlPoints.model = _myAnthropometryModule.getListControlpointset()
-                        listControlPoints.currentIndex = listControlPoints.find(controlpointset)
-                    }
-                }
-            }
-        }
+    function refresh() {
+        _myAnthropoModelDisplay.displaySource(displaySourceSection.checked, false)
+        _myAnthropoModelDisplay.displayControlPointsSource(displaySourceControlPoints.checked, false)
+        _myAnthropoModelDisplay.displayControlPointsHeightSource(displaySourceControlPointsHeight.checked, false)
+        _myAnthropoModelDisplay.displayTarget(displayTargetSection.checked, false)
+        _myAnthropoModelDisplay.displayControlPointsTarget(displayTargetControlPoints.checked, false)
+        _myAnthropoModelDisplay.displayControlPointsHeightTarget(displayTargetControlPointsHeight.checked, true) // refresh display only once - when everything is already setup
+    }
 
-        Button {
-            id:previewButton
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
-            tooltip: qsTr("Generate target dimension. Skin only is deformed for preview.")
-            action: previewAction
-        }
-        Button
-        {
-            id: applyKrigingButton
-            action: applyKrigingAction
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
-        }
-        Button {
-            id: goBodySectionButton
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
-            iconSource: "qrc:///icon/arrow-right.png"
-            text: "Go to Body Section module"
-            onClicked: bodysectionModuleAction.trigger();
+    onVisibleChanged: {
+        if (visible)
+            refresh()
+        else {
+            _myAnthropoModelDisplay.displaySource(false, false)
+            _myAnthropoModelDisplay.displayControlPointsSource(false, false)
+            _myAnthropoModelDisplay.displayControlPointsHeightSource(false, false)
+            _myAnthropoModelDisplay.displayTarget(false, false)
+            _myAnthropoModelDisplay.displayControlPointsTarget(false, false)
+            _myAnthropoModelDisplay.displayControlPointsHeightTarget(false, true)
         }
     }
 
+    Connections {
+        target: _myAnthropometryModule
+        onAnthropoModelChanged: {
+            if (visible)
+                refresh()
+
+        }
+    }
+    Connections {
+        target: _myAnthropometryModule
+        onPreviewModelChanged: {
+            if (visible)
+                _myAnthropoModelDisplay.updatePreview()
+
+        }
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.margins : itemMargin
+        ColumnLayout {
+            //anchors.fill: parent
+            anchors.margins : itemMargin
+            //        GroupBox {
+            //            id: anthropoModel
+            //            anchors.margins: itemMargin
+            //            Layout.fillWidth: true
+            //            title: qsTr("Anthropometrc Model Tools")
+            //            ColumnLayout {
+            //                anchors.fill: parent
+            //                //anchors.margins : itemMargin
+            Text {
+                id: loadmodel
+                text: {if (_myAnthropometryModule.isAnthropoModelDefined() === false)
+                        qsTr("No Model is loaded.")
+                    else
+                        qsTr("Anthropmetric Model is loaded.")
+                }
+                Connections
+                {
+                    target: _myAnthropometryModule
+                    onAnthropoModelChanged: {
+                        if (_myAnthropometryModule.isAnthropoModelDefined() === false)
+                            loadmodel.text=qsTr("No Model is loaded.")
+                        else
+                            loadmodel.text=qsTr("Anthropometric Model is loaded.")
+                    }
+                }
+            }
+            Button {
+                id: loadButton
+                Layout.fillWidth: true
+                action: loadAnthropoModelAction
+                //                }
+                //            }
+            }
+//            RowLayout {
+//                Label {
+//                    Layout.fillWidth : true
+//                    text: "Set of Control Points"
+//                    horizontalAlignment: TextInput.AlignHCenter
+//                }
+//                ComboBox {
+//                    id: listControlPoints
+//                    model: _myAnthropometryModule.getListControlpointset()
+//                    currentIndex: find(controlpointset)
+//                    onCurrentIndexChanged: {
+//                        if (currentIndex > 0) {
+//                            _myAnthropometryModule.setListControlpointset(textAt(currentIndex))
+//                        }
+//                    }
+//                    Connections {
+//                        target: context
+//                        onModelChanged: {
+//                            listControlPoints.model = _myAnthropometryModule.getListControlpointset()
+//                            listControlPoints.currentIndex = listControlPoints.find(controlpointset)
+//                        }
+//                    }
+//                }
+//            }
+
+            Button {
+                id:previewButton
+                anchors.margins : itemMargin
+                Layout.fillWidth : true
+                tooltip: qsTr("Generate target dimension. Skin only is deformed for preview.")
+                action: previewAction
+            }
+            Button
+            {
+                id: applyKrigingButton
+                action: applyKrigingAction
+                anchors.margins : itemMargin
+                Layout.fillWidth : true
+            }
+            Button {
+                id: goBodySectionButton
+                anchors.margins : itemMargin
+                Layout.fillWidth : true
+                iconSource: "qrc:///icon/arrow-right.png"
+                text: "Go to Body Section module"
+                onClicked: bodysectionModuleAction.trigger();
+            }
+        }
+        GroupBox {
+            title: "Display Source"
+            ColumnLayout {
+                //anchors.fill: parent
+                anchors.margins : itemMargin
+                CheckBox {
+                    id: displaySourceSection
+                    text: qsTr("Body sections")
+                    Layout.fillWidth: true
+                    checked: true
+                    onClicked: {
+                        _myAnthropoModelDisplay.displaySource(checked, true)
+                    }
+                }
+                CheckBox {
+                    id: displaySourceControlPoints
+                    text: qsTr("Control Points")
+                    Layout.fillWidth: true
+                    checked: true
+                    onClicked: {
+                        _myAnthropoModelDisplay.displayControlPointsSource(checked, true)
+                    }
+                }
+                CheckBox {
+                    id: displaySourceControlPointsHeight
+                    text: qsTr("Control Points for Height")
+                    Layout.fillWidth: true
+                    checked: true
+                    onClicked: {
+                        _myAnthropoModelDisplay.displayControlPointsHeightSource(checked, true)
+                    }
+                }
+            }
+        }
+        GroupBox {
+            title: "Display Target"
+            ColumnLayout {
+                //anchors.fill: parent
+                anchors.margins : itemMargin
+                CheckBox {
+                    id: displayTargetSection
+                    text: qsTr("Body sections")
+                    Layout.fillWidth: true
+                    checked: false
+                    onClicked: {
+                        _myAnthropoModelDisplay.displayTarget(checked, true)
+                    }
+                }
+                CheckBox {
+                    id: displayTargetControlPoints
+                    text: qsTr("Control Points")
+                    Layout.fillWidth: true
+                    checked: false
+                    onClicked: {
+                        _myAnthropoModelDisplay.displayControlPointsTarget(checked, true)
+                    }
+                }
+                CheckBox {
+                    id: displayTargetControlPointsHeight
+                    text: qsTr("Control Points for Height")
+                    Layout.fillWidth: true
+                    checked: false
+                    onClicked: {
+                        _myAnthropoModelDisplay.displayControlPointsHeightTarget(checked, true)
+                    }
+                }
+            }
+        }
+    }
     Action {
         id: loadAnthropoModelAction
-        text: qsTr("Import Anthropo. Model")
+        text: qsTr("Import Anthropometric Model")
         tooltip: qsTr("Load Anthropometric model.")
         onTriggered: {
             loadAnthropoModelDialog.open()

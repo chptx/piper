@@ -107,13 +107,9 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
-			pInfo() << START << "Perform Delaunnay";
 			performDelaunnay();	
-			pInfo() << "End Delaunnay";
 			refreshDisplay();
-			pInfo() << "refreshDisplay";
 			DisplaySkeleton();
-			pInfo() << "End refreshSkeleton";
 
 /*			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
@@ -197,7 +193,7 @@ namespace piper {
 
 			refreshDisplay();
 
-			pInfo() << INFO << QStringLiteral("Personalization complete !") << endl;
+            pInfo() << DONE << QStringLiteral("Personalization complete !") << endl;
 		}
 
         bool ContourDeformation::ui_skeletonDisplay(int visible){
@@ -996,17 +992,36 @@ namespace piper {
 			refreshDisplay();
 		}
 
+		void ContourDeformation::useLandmarkTargetBusyIndicator(){
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::ui_useLandmarkTargets, this), false, false, false, false, true);
+		}
+
         void ContourDeformation::ui_useLandmarkTargets()
         {
-            pInfo();
-            pInfo() << START << "Angle computation from targets ";
+            // pInfo();
+            //pInfo() << START << "Angle computation from targets ";
             //TargetSynth tsynth;
             m_tsynth.ComputeJointAngleFromTarget();
-            std::pair<int,std::string> brangle = m_tsynth.GetBRandAngle();
-			ContourCLj* tempj = m_meta.ctrl_line.findparentJoint(brangle.second);
-            pInfo() << INFO << "Angle " << brangle.first <<" deg "<< " For Bodyregion " << brangle.second;
-            pInfo() << DONE << "Angle computation from targets ";
+            //pInfo() << DONE << "Angle computation from targets ";
         }
+
+		//When processing done
+		QList<QString> ContourDeformation::ui_GetBRandAngleForLandmarkTarget(){
+			QList<QString> list;
+			std::pair<int, std::string> brangle = m_tsynth.GetBRandAngle();
+			ContourCLj* tempj = m_meta.ctrl_line.findparentJoint(brangle.second);
+            pInfo() << INFO << "Angle " << brangle.first << " deg " << " For Bodyregion " << brangle.second;
+            pInfo() << INFO << "Joint name  " << tempj->name;
+
+			//Populate the UI : first value is the parent joint name , the second value is the type of movement , third value is the joint angle
+			list.append(QString::fromStdString(tempj->name));
+			list.append(QString::fromStdString(std::to_string(0))); // Setting default value as flexion for time being 
+			list.append(QString::fromStdString(std::to_string(brangle.first)));
+			
+			return list;
+		}
+
+		
 			
 		QString ContourDeformation::ui_getBRDescription(QString name){
 			ContourCLbr* br = getBodyRegion(name.toStdString());
@@ -1379,7 +1394,7 @@ namespace piper {
 								pInfo() << "User wants to do a flexion of " << flexion_angle;
 
 								if (angle_limit > 126){
-									flexion_angle = 180 - angle;
+									flexion_angle = 126 - angle;
 									pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at ankle joint. The max angle limit is 126 degree angle between tibia and second metatarsal of foot skeleton. So the maximum flexion which can occur from the current position is " << flexion_angle;
 								}
 								else if (angle_limit < 81){
@@ -1454,7 +1469,7 @@ namespace piper {
 							double angle_limit = angle + flexion_angle;
 
 							if (angle_limit > 126){
-								flexion_angle = 180 - angle;
+								flexion_angle = 126 - angle;
 								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at ankle joint. The max angle limit is 126 degree angle between tibia and second metatarsal of foot skeleton. So the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
 							else if (angle_limit < 81){
@@ -2021,6 +2036,7 @@ namespace piper {
 
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
+						flexion_angle = -flexion_angle;
 						reposAngle = flexion_angle;
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
@@ -3162,6 +3178,28 @@ namespace piper {
 				return false;
 		}
 
+		bool ContourDeformation::ui_validateFile(const QUrl& modelFile, QString starttext){
+			std::string filename = modelFile.toLocalFile().toStdString();
+			ifstream infile(filename);
+			if (infile.good())
+			{
+				string sLine;
+				getline(infile, sLine);
+				infile.close();
+				if (sLine == starttext.toStdString()){
+					pInfo() << "Valid " << starttext.toStdString()	<< " file." << endl;
+					return true;
+				}
+				else{
+					pInfo() << "The file selected is not a BodyData file." << endl;
+					return false;
+				}
+			}
+			else
+				return false;
+		}
+
+
 		QVariantMap ContourDeformation::ui_populateGebodPercentileMap(const QUrl& modelFile){
 			QVariantMap map;
 			std::vector<std::string> keys;
@@ -3241,12 +3279,18 @@ namespace piper {
 			pskeleton->Init();
 			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
 			if (main_repo.is_file_exist(file.c_str())){
-				pskeleton->ComputeSkeleton(file);
-                //Mark All regions as unprocessed when contours are loaded
-                m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+                if(pskeleton->ReadContourCL(file) == true)
+                {
+                    pskeleton->ComputeSkeleton();
+                    //Mark All regions as unprocessed when contours are loaded
+                    m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+                }
+                else
+                    pCritical()	<< "file parsing error";
+
 			}
 			else{
-				pInfo()	<< "file does not exist\n";
+                pCritical()	<< "file does not exist";
 			}
 
 
@@ -3342,7 +3386,7 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {
 				map<std::string, std::string> targets;
 				targets["NECK_CIRC_OVER_LARYNX" ] = "NECK_CIRCUMFERENCE";
-				targets["ARMCIRCBCPS_FLEX" ] = "BICEPS_CIRCUMFERENCE";
+				targets["ARM_CIRC_AXILLARY" ] = "BICEPS_CIRCUMFERENCE";
 				targets["ELBOW_CIRC_EXTENDED" ] = "ELBOW_CIRCUMFERENCE";
 				targets["FOREARM_CIRC_FLEXED" ] = "FOREARM_CIRCUMFERENCE";
 				targets["WRIST_CIRC_STYLION" ] = "WRIST_CIRCUMFERENCE";
@@ -3352,15 +3396,15 @@ namespace piper {
 				targets["CALF_CIRC" ] = "CALF_CIRCUMFERENCE";
 				targets["ANKLE_CIRC" ] = "ANKLE_CIRCUMFERENCE";
 				targets["WEIGHT" ] = "WEIGHT";
-				targets["SUPRASTERNALE_HT" ] = "STANDING_HEIGHT";
-				targets["SHOULDER_LNTH" ] = "SHOULDER_HEIGHT";
-				targets["WRIST_HT" ] = "ARMPIT_HEIGHT";
-				targets["WAIST_HT_NATURAL" ] = "WAIST_HEIGHT";
+				targets["STATURE" ] = "STANDING_HEIGHT";
+				targets["ACROMION_HT" ] = "SHOULDER_HEIGHT";
+				targets["AXILLA_HT" ] = "ARMPIT_HEIGHT";
+				targets["WAIST_HT_OMPHALION" ] = "WAIST_HEIGHT";
 				targets["SITTING_HT" ] = "SEATED_HEIGHT";
 				targets["HEAD_LNTH" ] = "HEAD_LENGTH";
 				targets["HEAD_BRTH" ] = "HEAD_BREADTH";
 				targets["HEAD_CIRC" ] = "HEAD_TO_CHIN_HEIGHT";
-				targets["SHOULDER_CIRC" ] = "SHOULDER_BREADTH";
+				targets["BIACROMIAL_BRTH" ] = "SHOULDER_BREADTH";
 				targets["CHEST_DEPTH" ] = "CHEST_DEPTH";
 				targets["CHEST_BRTH" ] = "CHEST_BREADTH";
 				targets["WAIST_DEPTH_OMPHALION" ] = "WAIST_DEPTH";
@@ -3370,7 +3414,7 @@ namespace piper {
 				targets["SHOULDER_ELBOW_LNTH" ] = "SHOULDER_TO_ELBOW_LENGTH";
 				targets["FOREARM_HAND_LENTH" ] = "FOREARM_HAND_LENGTH";
 				targets["KNEE_HT___SITTING" ] = "KNEE_HEIGHT_SEATED";
-				targets["CALF_HT" ] = "ANKLE_HEIGHT_OUTSIDE";
+				targets["LATERAL_MALLEOUS_HT" ] = "ANKLE_HEIGHT_OUTSIDE";
 				targets["FOOT_BRTH" ] = "FOOT_BREADTH";
 				targets["FOOT_LNTH" ] = "FOOT_LENGTH";
 				targets["HAND_BRTH_AT_METACARPALE" ] = "HAND_BREADTH";
@@ -3392,7 +3436,7 @@ namespace piper {
 
 				tinyxml2::XMLElement* target;
 				target = model.FirstChildElement("piper-target")->FirstChildElement("targetList")->FirstChildElement("target");
-				
+				std::ofstream newmap("newmap.txt");
 				while (target != nullptr) {					
 					tinyxml2::XMLElement* element = target->FirstChildElement("name");
 					std::string name = element->GetText();	
@@ -3403,11 +3447,24 @@ namespace piper {
 					}
 					else{
 						targetMap.insert(QString::fromUtf8(targets[name].c_str()), QString::fromUtf8(value.c_str()));
+						newmap << targets[name].c_str() << "  " << value.c_str() << std::endl;
 					}
 					target = target->NextSiblingElement("target");
 				}			
 
-				pInfo() << DONE;
+
+				std::cout << "************************target maps***************************" << std::endl;
+				for (std::map<string, string>::iterator it = targets.begin(); it != targets.end(); ++it){
+					std::cout << it->first << " => " << it->second << '\n';
+				}
+				
+				std::cout << "************************targetMap for QVarient***************************" << std::endl;
+				for (QVariantMap::const_iterator iter = targetMap.begin(); iter != targetMap.end(); ++iter) {
+					std::cout << iter.key().toStdString() << " -  " << iter.value().toDouble() << std::endl;
+				}
+
+			
+			pInfo() << DONE;
 			}
 		}
 
@@ -3434,6 +3491,37 @@ namespace piper {
 		bool ContourDeformation::ui_getHipProcess(){ 
 			pInfo() << hip_process;
 			return hip_process; 
+		}
+
+		void ContourDeformation::ui_markUnprocessed(){
+			if (m_meta.ctrl_line.root != nullptr)
+				m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+		}
+
+		//MODEL HISTORY
+		void ContourDeformation::doSetResultinHistory(std::string const& historyName) {
+			pInfo() << START << "Save model in history ";
+			FEModel& femodel = Context::instance().project().model().fem(); //shortcut
+			Context::instance().addNewHistory(QString::fromStdString(historyName));
+			Context::instance().display().RemoveNonpersistentActors();
+			// copy new nodes coordinates in the current model in history
+			if (m_nodes.size() > 0) {
+				for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
+					femodel.getNode((*it)->getId()).set((*it)->get());
+			}
+			femodel.updateVTKRepresentation();
+			std::string curmodel = Context::instance().currentModel().toStdString();
+			pInfo() << DONE << "Model after Contour deformation is saved in history as " << curmodel;
+			emit Context::instance().modelUpdated();
+		}
+
+		void ContourDeformation::setResultinHistory(QString const& historyName) {
+			void(*setResultinHistoryWrapper)(piper::contourdeformation::ContourDeformation*, void (piper::contourdeformation::ContourDeformation::*)(std::string const&), std::string const&)
+				= &piper::wrapClassMethodCall < piper::contourdeformation::ContourDeformation, void(piper::contourdeformation::ContourDeformation::*)(std::string const&), std::string const& >;
+
+			Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
+				this, &piper::contourdeformation::ContourDeformation::doSetResultinHistory, historyName.toStdString()),
+				false, false, false, false, false);
 		}
 
 	}

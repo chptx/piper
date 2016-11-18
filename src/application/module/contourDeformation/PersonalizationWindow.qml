@@ -5,8 +5,8 @@ import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
-import piper.BodyDimTargetGen 1.0
-import "qrc:///module//bodyDimTargetGen" 1.0
+//import piper.BodyDimTargetGen 1.0
+//import "qrc:///module//bodyDimTargetGen" 1.0
 
 ModuleToolWindow 
 {
@@ -19,8 +19,8 @@ ModuleToolWindow
     property bool contoursLoaded: false
     property bool ratiosLoaded: false
 
-    property double minHeight:691.2
-    property double minWeight:1.671
+    property double minHeight:1.671
+    property double minWeight:691.2
 
 
 
@@ -48,14 +48,11 @@ ModuleToolWindow
         text: ""
     }
 
-    BodyDimTargetGen {
+/*    BodyDimTargetGen {
         id: myBodyDimTargetGen
 
-//        onValuesChanged:{
-//            root.ratios = myContourDeformation.ui_setGebodVals();
-//        }
     }
-
+*/
     RowLayout{
             Layout.alignment: Qt.AlignTop
             width: 100
@@ -104,18 +101,17 @@ ModuleToolWindow
                         FileDialog {
                             id: openContourDialog
                             title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt *.xml)"]
+                            nameFilters: ["Contour files (*.txt)"]
                             onAccepted: {
-                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
-                                contextMetaManager.openContour(openContourDialog.fileUrl);
-                                // Hiding the white contours
-                                for(var i=1; i<35; i++)
-                                    contextMetaManager.contourBodyRegionDisplay(0,i - 1)
-                                //messageDialog.text = "Contours data file Loaded."
-                                //messageDialog.visible= true
-                                // setting pre-processing true
-                                myContourDeformation.ui_setPersMap(true)
-                                root.contoursLoaded = true
+                                if(myContourDeformation.ui_validateFile(openContourDialog.fileUrl,"*POINT")){
+                                    myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                    contextMetaManager.openContour(openContourDialog.fileUrl);
+                                    myContourDeformation.ui_setPersMap(true)
+                                    root.contoursLoaded = true
+                                }else{
+                                    messageDialog.text = "Invalid Personalization Contour File";
+                                    messageDialog.visible = true;
+                                }
                             }
                         }
 
@@ -128,12 +124,16 @@ ModuleToolWindow
                         FileDialog {
                             id: openBodyDataDialog
                             title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt *.xml)"]
+                            nameFilters: ["Contour files (*.txt )"]
                             onAccepted: {
-                                //myContourDeformation.ui_populateGebodPercentileMap(openBodyDataDialog.fileUrl)
-                                messageDialog.text = "Body data file Loaded."
-                                messageDialog.visible= true
-                                root.ratiosLoaded = true
+                                if(myContourDeformation.ui_validateFile(openBodyDataDialog.fileUrl,"PERSONALIZATION-DATA")){
+                                    messageDialog.text = "Body data file Loaded."
+                                    messageDialog.visible= true
+                                    root.ratiosLoaded = true
+                                }else{
+                                    messageDialog.text = "Invalid Body-Data File";
+                                    messageDialog.visible = true;
+                                }
 
                             }
                         }
@@ -154,17 +154,23 @@ ModuleToolWindow
                         FileDialog {
                             id: openAnthropometricBodySectionTargetFileDialog
                             title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt *.ptt *.xml)"]
+                            nameFilters: ["Contour files (*.ptt )"]
                             onAccepted: {
-                                myContourDeformation.openTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl);
-                                targetVals.enabled = true
+                                if(myContourDeformation.ui_validateFile(openAnthropometricBodySectionTargetFileDialog.fileUrl,"<?xml version=\"1.0\" encoding=\"UTF-8\"?>")){
+                                    myContourDeformation.openTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl);
+                                    targetVals.enabled = true
                                 targetValsHint.visible = false
+                                }else{
+                                    messageDialog.text = "Invalid Anthropometric target File";
+                                    messageDialog.visible = true;
+                                }
 
                             }
                         }
 
                         Button{
                             text:"GEBOD target generation"
+                            visible: false;
                             onClicked:{
                                  myBodyDimTargetGenDialog.open()
                                  geBodVals.enabled = true
@@ -273,6 +279,7 @@ ModuleToolWindow
                             }
                         }
                         RadioButton {id: geBodVals; text: "GEBOD target values"; exclusiveGroup: persVals;property int a: 4;
+                            visible:false
                             property variant vals
                             enabled: false
                             onClicked:{
@@ -303,6 +310,10 @@ ModuleToolWindow
                             property variant vals;
                             onClicked:{
                                 vals = myContourDeformation.ui_setTargetVals();
+                                for(var e in vals){
+                                    console.log(e + "," + vals[e])
+                                }
+
                                 if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
                                     messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
                                     messageDialog.visible = true

@@ -87,6 +87,7 @@ std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
 {
     std::ofstream data;
     data.open(filename);
+    data << "# name x y z node_0_x node_0_y node_0_z node_1_x node_1_y node_1_z [...]" << std::endl;
     std::size_t nb=0;
     hbm::Coord coord;
     for (auto const& landmarkPair: metadata().landmarks()) {
