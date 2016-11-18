@@ -1,5 +1,5 @@
 
-<!ELEMENT BodySectionDimension (dimension*,section*)>
+<!ELEMENT BodySectionDimension (dimension*,section*,controlpoint?)>
 
 
 <!ELEMENT dimension (referencesection,sectiondimension*)>
@@ -34,3 +34,4 @@
 
 <!ELEMENT orient (#PCDATA)>
 <!ELEMENT rotaxis (#PCDATA)>
+<!ELEMENT controlpoint (#PCDATA)>

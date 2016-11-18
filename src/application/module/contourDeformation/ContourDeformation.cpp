@@ -191,7 +191,7 @@ namespace piper {
 
 			refreshDisplay();
 
-			pInfo() << INFO << QStringLiteral("Personalization complete !") << endl;
+            pInfo() << DONE << QStringLiteral("Personalization complete !") << endl;
 		}
 
         bool ContourDeformation::ui_skeletonDisplay(int visible){

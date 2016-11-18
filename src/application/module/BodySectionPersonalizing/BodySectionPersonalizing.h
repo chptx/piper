@@ -328,6 +328,8 @@ namespace piper {
             Q_INVOKABLE void setOptionScaleSkeleton(const QVariant &value);
 
 			Q_INVOKABLE void loadTargets();
+            /// import a target from file, stores it in project's target list and loads it into the bodysection's target list
+            Q_INVOKABLE void loadTargetsFromFile(const QUrl& targetFile);
             Q_INVOKABLE void saveTargets() const;
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
 
@@ -446,6 +448,7 @@ private:
 
 
 
+            void doLoadTargetsFromFile(std::string const& targetFile);
 			void doImportBodySectionfile(std::string const& filename);
             void doExportBodySection(std::string const& filename) const;
             void validateXml(std::string const& file);

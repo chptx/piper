@@ -29,6 +29,7 @@ protected:
         EXPECT_EQ("CALF_CIRC_L2", mypersonalizer.getBodyDimension("CALF_CIRC_DOWN").getReferenceBodysection());
         EXPECT_EQ(BodyDimensionType::CIRC, mypersonalizer.BodyDimension_getType("CALF_CIRC_UP"));
         EXPECT_EQ(BodyDimensionType::WIDTH, mypersonalizer.BodyDimension_getType("CALF_CIRC_DOWN"));
+        EXPECT_EQ("controlpoint_1", mypersonalizer.heightcontrolPoints());
     }
 
     BodySectionPersonalizer mypersonalizer;
