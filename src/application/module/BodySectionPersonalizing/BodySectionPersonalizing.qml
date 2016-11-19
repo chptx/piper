@@ -7,6 +7,7 @@ import QtQuick.Dialogs 1.2
 
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import piper.AnthropoModelDisplay 1.0
 import VtkQuick 1.0
 import "../anthropometry"
 
@@ -79,6 +80,7 @@ ModuleLayout
             id: moduletools
             title: qsTr("Module Tools")
             anchors.top: outputmodule.bottom
+            Layout.fillWidth: true
             ColumnLayout {
                 anchors.fill: parent
                 Layout.fillWidth: true
@@ -120,34 +122,30 @@ ModuleLayout
                                 
             }
         }
-        GroupBox
-        {
-            id: displaymodule
-            title: qsTr("Module Display")
-            anchors.top: moduletools.bottom
-            Layout.fillWidth: true
-            ColumnLayout {
-                CheckBox {
-                    id: optionShowTargetCheck
-                    Layout.fillWidth : true
-                    text: qsTr("Show target dimensions")
-                    onClicked: {
-                        myBodySectionPersonalizing.optionShowTarget=checked
-                    }
-                    Component.onCompleted: checked = false
-                }
-                CheckBox {
-                    id: optionShowTargetControlPointCheck
-                    Layout.fillWidth : true
-                    text: qsTr("Show target control points")
-                    onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
-                    Component.onCompleted: checked = false
+        AnthropoModelDisplayGUI {
+            id: myAnthropoModelDisplayGUI
+            Connections {
+                target: myBodySectionPersonalizing
+                onAnthropoModelChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.refresh()
                 }
             }
-        }
-        VtkViewerCommonTools
-        {
-            anchors.bottom: parent.bottom
+//            Connections {
+//                target: myBodySectionPersonalizing
+//                onPreviewModelChanged: {
+//                    if (visible)
+//                        myAnthropoModelDisplayGUI._myAnthropoModelDisplay.updatePreview()
+//                }
+//            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onCurrentBodySegmentChanged: {
+                    console.log("onCurrentBodySegmentChanged :" + myBodySectionPersonalizing.currentBodySegment)
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,true)
+                }
+            }
         }
         Listmodeldimensiontype {
             id: mylistetype
@@ -284,6 +282,7 @@ ModuleLayout
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodySegment._warningDialog = warningDialog
+                bodySegment._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing

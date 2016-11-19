@@ -333,7 +333,6 @@ namespace piper {
             Q_INVOKABLE bool renameBodySegment(QString const& oldname, QString const& newname);
             Q_INVOKABLE void deleteBodySegment(QString const& segmentname);
             Q_INVOKABLE bool newBodySegment(QString const& segmentname);
-            Q_INVOKABLE void updateSegmentLandmarks(QString const& name);
             Q_INVOKABLE void setProxLandmark(QString const& nameBodysegment, QString const& nameLand);
             Q_INVOKABLE void removeProxLandBodySegment(QString const& nameBodysegment, QString const& nameLand);
             Q_INVOKABLE void setDistLandmark(QString const& nameBodysegment, QString const& nameLand);
@@ -407,7 +406,7 @@ namespace piper {
 
 
             void InitModuleDisplay();
-            void setOperationSignals( bool moduleData);
+            void setOperationSignals(bool moduleData, bool anthropomodel);
 
 
         public slots:        
@@ -544,7 +543,6 @@ private:
 
             std::vector<std::string> m_drawnLand, m_drawnSegment;
 
-            void hightlight_bodysegment(std::string const& segname, bool truefalse = true);
             void hightlight_bodysection(std::string const& sectionname, bool truefalse = true);
             void hightlight_bodydim(std::string const& dimname, bool truefalse = true);
             void hightlight_anthropoComp(std::string const& compname, bool truefalse = true);

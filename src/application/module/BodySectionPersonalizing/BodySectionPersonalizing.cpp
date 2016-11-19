@@ -547,9 +547,6 @@ namespace piper {
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
             connect(this->m_hbmcontrolpoints, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmcontrolpointsChanged);
 			
-			//connect models updates            
-            connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
-
             connect(this, &BodySectionPersonalizing::modelBodySegmentChanged, this, &BodySectionPersonalizing::listBodySegmentChanged);
             connect(this, &BodySectionPersonalizing::currentBodySegmentChanged, this, &BodySectionPersonalizing::lislandmarkdistChanged);
             connect(this, &BodySectionPersonalizing::currentBodySegmentChanged, this, &BodySectionPersonalizing::lislandmarkproxChanged);
@@ -644,7 +641,7 @@ namespace piper {
                 m_modelBodySegment->clear();
                 m_modelBodydim->clear();
                 m_modelBodysection->clear();
-                setOperationSignals(true);
+                setOperationSignals(true, true);
                 void(*initModuleDataWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
                     = &piper::wrapClassMethodCall < BodySectionPersonalizing, void (BodySectionPersonalizing::*)() > ;
 
@@ -733,6 +730,7 @@ namespace piper {
             m_anthropoModel.setModel(&Context::instance().project().model());
             m_anthropoModel.initTargets();
             m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+            emit this->anthropoModelChanged();
             //
         }
 
@@ -854,7 +852,6 @@ namespace piper {
                 // Context::instance().display().Refresh() will be done in the end of updateCurrentBodysectionDisplay, no need to call it yet
                 // update current bodysection display
                 hightlight_bodysection(m_currentBodysection);
-                hightlight_bodysegment(m_currentBodySegment);
                 hightlight_bodydim(m_currentBodydim);
                 hightlight_anthropoComp(m_currentAnthropoComp);
                 //updateCurrentBodySegmentDisplay();
@@ -892,20 +889,9 @@ namespace piper {
 
         }
 
-        void BodySectionPersonalizing::updateSegmentLandmarks(QString const& name) {
-            if (visualizationOn) {
-                for (auto const& cur : m_drawnLand)
-                    Context::instance().display().SetObjectColor(cur, 1, 1, 1);
-                if (std::find(m_drawnLand.begin(), m_drawnLand.end(), name.toStdString()) != m_drawnLand.end())
-                    Context::instance().display().SetObjectColor(name.toStdString(), 0, 1, 0);
-                Context::instance().display().Refresh();
-            }
-        }
-
-
         void BodySectionPersonalizing::importAnthropoModel(QUrl filename){
             if (Context::instance().hasModel()) {
-                setOperationSignals(true);
+                setOperationSignals(true, true);
                 void(*importAnthropoModelWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
                     = &piper::wrapClassMethodCall < BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const& > ;
                 Context::instance().performAsynchronousOperation(std::bind(importAnthropoModelWrapper, this,
@@ -918,7 +904,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::exportAnthropoModel(QUrl filename) {
-            setOperationSignals(false);
+            setOperationSignals(false, false);
             void(*exportAnthropoModelWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&)const, std::string const&)
                 = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::* )(std::string const&) const, std::string const&>;
             Context::instance().performAsynchronousOperation(std::bind(exportAnthropoModelWrapper, this,
@@ -1063,9 +1049,9 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setCurrentBodySegment(QString const& segmentname) {
-            hightlight_bodysegment(m_currentBodySegment, false);
+            //hightlight_bodysegment(m_currentBodySegment, false);
             m_currentBodySegment = segmentname.toStdString();
-            hightlight_bodysegment(m_currentBodySegment, true);
+            //hightlight_bodysegment(m_currentBodySegment, true);
             emit currentBodySegmentChanged();
         }
         
@@ -1661,7 +1647,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::saveKrigingControlPoints(const QString &name) {
-            setOperationSignals(true);
+            setOperationSignals(true,false);
             void(*saveKrigingControlPointsWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
             Context::instance().performAsynchronousOperation(std::bind(saveKrigingControlPointsWrapper, this,
@@ -1702,10 +1688,13 @@ namespace piper {
             pInfo() << DONE << "Saved " << source.size() << " Control points and " << target.size() << " target points.";
         }
 
-        void BodySectionPersonalizing::setOperationSignals( bool moduleData) {
+        void BodySectionPersonalizing::setOperationSignals( bool moduleData, bool anthropomodel) {
             disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelChanged);
             if (moduleData)
                 connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
+            if (anthropomodel)
+                connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelChanged);
         }
 
         void BodySectionPersonalizing::updateModuleGUI() {
@@ -1737,7 +1726,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::generatePreview() {
-            setOperationSignals(false);
+            setOperationSignals(false,false);
             void(*generatePreviewWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
             Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doGeneratePreview),
@@ -1824,7 +1813,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::krige() {
-            setOperationSignals(true);
+            setOperationSignals(true,true);
             void(*krigeWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
             Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doKrige),
@@ -1878,43 +1867,13 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {
-            setOperationSignals(true);
+            setOperationSignals(true,false);
             void(*setResultinHistoryWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void(piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const& >;
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doSetResultinHistory, historyName.toStdString()),
                 false, false, false, false, false);
-        }
-
-        void BodySectionPersonalizing::hightlight_bodysegment(std::string const& segname, bool truefalse) {
-            if (visualizationOn && m_anthropoModel.hasAnthropoBodySegment(segname)) {
-                if (!truefalse) {
-                    // remove old landmark
-                    for (auto const& cur : m_drawnLand)
-                        Context::instance().display().RemoveActor(cur);
-                    m_drawnLand.clear();
-                    if (std::find(m_drawnSegment.begin(), m_drawnSegment.end(), "segment" + m_currentBodySegment) != m_drawnSegment.end())
-                        Context::instance().display().SetObjectColor("segment" + m_currentBodySegment, 1, 1, 1);
-                }
-                else {
-                    if (std::find(m_drawnSegment.begin(), m_drawnSegment.end(), "segment" + m_currentBodySegment) != m_drawnSegment.end())
-                        Context::instance().display().SetObjectColor("segment" + m_currentBodySegment, 1, 0, 0);
-                    //display current segment landmark
-                    m_drawnLand = m_anthropoModel.getAnthropoBodySegment(m_currentBodySegment).getProxLandmarks();
-                    std::vector<std::string> const& tmp = m_anthropoModel.getAnthropoBodySegment(m_currentBodySegment).getDistLandmarks();
-                    m_drawnLand.insert(m_drawnLand.end(), tmp.begin(), tmp.end());
-                    if (m_drawnLand.size() > 0) {
-                        for (auto const& cur : m_drawnLand) {
-                            Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
-                            vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
-                            pointActor->SetName(cur);
-                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                        }
-                    }
-                }
-                Context::instance().display().Refresh();
-            }
         }
 
         void BodySectionPersonalizing::hightlight_bodysection(std::string const& sectionname, bool truefalse) {

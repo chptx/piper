@@ -10,7 +10,7 @@ import VtkQuick 1.0
 import Piper 1.0
 
 import piper.AnthropometryModule 1.0
-import piper.AnthropoModelDisplay 1.0
+import "../BodySectionPersonalizing"
 
 ModuleToolWindow
 {
@@ -19,51 +19,13 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-//    property alias controlpointset: listControlPoints.currentText;
-
     property AnthropometryModule _myAnthropometryModule
-
-    AnthropoModelDisplay
-    {
-        id:_myAnthropoModelDisplay
-    }
-
-    function refresh() {
-        _myAnthropoModelDisplay.displaySource(displaySourceSection.checked, false)
-        _myAnthropoModelDisplay.displayControlPointsSource(displaySourceControlPoints.checked, false)
-        _myAnthropoModelDisplay.displayControlPointsHeightSource(displaySourceControlPointsHeight.checked, false)
-        _myAnthropoModelDisplay.displayTarget(displayTargetSection.checked, false)
-        _myAnthropoModelDisplay.displayControlPointsTarget(displayTargetControlPoints.checked, false)
-        _myAnthropoModelDisplay.displayControlPointsHeightTarget(displayTargetControlPointsHeight.checked, true) // refresh display only once - when everything is already setup
-    }
 
     onVisibleChanged: {
         if (visible)
-            refresh()
+            myAnthropoModelDisplayGUI.refresh()
         else {
-            _myAnthropoModelDisplay.displaySource(false, false)
-            _myAnthropoModelDisplay.displayControlPointsSource(false, false)
-            _myAnthropoModelDisplay.displayControlPointsHeightSource(false, false)
-            _myAnthropoModelDisplay.displayTarget(false, false)
-            _myAnthropoModelDisplay.displayControlPointsTarget(false, false)
-            _myAnthropoModelDisplay.displayControlPointsHeightTarget(false, true)
-        }
-    }
-
-    Connections {
-        target: _myAnthropometryModule
-        onAnthropoModelChanged: {
-            if (visible)
-                refresh()
-
-        }
-    }
-    Connections {
-        target: _myAnthropometryModule
-        onPreviewModelChanged: {
-            if (visible)
-                _myAnthropoModelDisplay.updatePreview()
-
+            myAnthropoModelDisplayGUI.clear()
         }
     }
 
@@ -154,75 +116,28 @@ ModuleToolWindow
                 onClicked: bodysectionModuleAction.trigger();
             }
         }
-        GroupBox {
-            title: "Display Source"
-            ColumnLayout {
-                //anchors.fill: parent
-                anchors.margins : itemMargin
-                CheckBox {
-                    id: displaySourceSection
-                    text: qsTr("Body sections")
-                    Layout.fillWidth: true
-                    checked: true
-                    onClicked: {
-                        _myAnthropoModelDisplay.displaySource(checked, true)
-                    }
-                }
-                CheckBox {
-                    id: displaySourceControlPoints
-                    text: qsTr("Control Points")
-                    Layout.fillWidth: true
-                    checked: true
-                    onClicked: {
-                        _myAnthropoModelDisplay.displayControlPointsSource(checked, true)
-                    }
-                }
-                CheckBox {
-                    id: displaySourceControlPointsHeight
-                    text: qsTr("Control Points for Height")
-                    Layout.fillWidth: true
-                    checked: true
-                    onClicked: {
-                        _myAnthropoModelDisplay.displayControlPointsHeightSource(checked, true)
-                    }
+        AnthropoModelDisplayGUI {
+            id: myAnthropoModelDisplayGUI
+            //anchors.right: parent.right
+            Connections {
+                target: _myAnthropometryModule
+                onAnthropoModelChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.refresh()
+
                 }
             }
-        }
-        GroupBox {
-            title: "Display Target"
-            ColumnLayout {
-                //anchors.fill: parent
-                anchors.margins : itemMargin
-                CheckBox {
-                    id: displayTargetSection
-                    text: qsTr("Body sections")
-                    Layout.fillWidth: true
-                    checked: false
-                    onClicked: {
-                        _myAnthropoModelDisplay.displayTarget(checked, true)
-                    }
-                }
-                CheckBox {
-                    id: displayTargetControlPoints
-                    text: qsTr("Control Points")
-                    Layout.fillWidth: true
-                    checked: false
-                    onClicked: {
-                        _myAnthropoModelDisplay.displayControlPointsTarget(checked, true)
-                    }
-                }
-                CheckBox {
-                    id: displayTargetControlPointsHeight
-                    text: qsTr("Control Points for Height")
-                    Layout.fillWidth: true
-                    checked: false
-                    onClicked: {
-                        _myAnthropoModelDisplay.displayControlPointsHeightTarget(checked, true)
-                    }
+            Connections {
+                target: _myAnthropometryModule
+                onPreviewModelChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.updatePreview()
+
                 }
             }
         }
     }
+
     Action {
         id: loadAnthropoModelAction
         text: qsTr("Import Anthropometric Model")

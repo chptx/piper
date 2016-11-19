@@ -5,7 +5,11 @@
 
 #include "BodySectionPersonalizer/AnthropoModel.h"
 #include "common/VtkDisplay.h"
+#include "common/VtkDisplayHighlighters.h"
 
+#define ANTHROPO_COLOR_UNSELECTED 0xFFFFFFFF
+#define ANTHROPO_COLOR_SELECTED_1 0xFFFF0000
+#define ANTHROPO_COLOR_SELECTED_2 0xFF33FF00
 #define BODYSEC_COLOR_TARGET 0xFF00CCFF
 #define BODYSEC_COLOR_HEIGHTSRC 0xFFFF6600
 #define BODYSEC_COLOR_HEIGHTTRG 0xFFFFCC33
@@ -27,31 +31,62 @@ namespace piper {
             ~AnthropoModelDisplay();
 
             // set refreshDisplay to false if you are using more display*** calls in a row for better performance - refresh only on the last call
-            Q_INVOKABLE void displaySource(bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void displayControlPointsSource(bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void displayControlPointsHeightSource(bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void displayTarget(bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void displayControlPointsTarget(bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void displayControlPointsHeightTarget(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displaySourceSegment(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displaySourceSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            Q_INVOKABLE void highlightSourceSegment(QString const& name, bool refreshDisplay);
+            Q_INVOKABLE void highlightSourceSegmentLandmark(QString const& name, bool refreshDisplay);
+            Q_INVOKABLE void displaySourceSection(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displaySourceSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "section");
+            Q_INVOKABLE void displaySourceControlPointsSegment(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displaySourceControlPointsSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSegment");
+            Q_INVOKABLE void displaySourceControlPointsSection(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displaySourceControlPointsSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSection");
+            //
+            Q_INVOKABLE void displayTargetSegment(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayTargetSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            Q_INVOKABLE void displayTargetSection(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayTargetSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            Q_INVOKABLE void displayTargetControlPointsSegment(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayTargetControlPointsSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            Q_INVOKABLE void displayTargetControlPointsSection(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayTargetControlPointsSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            //           
             Q_INVOKABLE void updatePreview();
+
+            void displaySourceSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment", bool const& record=true);
+            void highlightSourceSegment(std::string const& name, bool refreshDisplay);
+            void highlightSourceSegmentLandmark(std::string const& name, bool refreshDisplay);
+            void displaySourceSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "section");
+            void displaySourceControlPointsSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSegment");
+            void displaySourceControlPointsSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSection");
+            //
+            void displayTargetSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            void highlightTargetSegment(std::string const& name, bool const& visible, bool refreshDisplay);
+            void displayTargetSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "section");
+            void displayTargetControlPointsSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSegment");
+            void displayTargetControlPointsSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSection");
+
 
         signals:
 
-   public slots:
+            public slots :
         void display();
 
 
         private:
             AnthropoModel& m_anthropomodel;
             VtkDisplay& m_display;
-            std::vector<std::string> drawnSection, drawnSectionTarget, drawnControlPointsSource, drawnControlPointsTarget, drawnControlPointsHeightSource, drawnControlPointsHeightTarget;
+            std::set<std::string> drawnLandmark, drawnSegment, drawnSection, drawnControlPointsSegment, drawnControlPointsSection;
+            std::map<std::string, std::vector<std::string>> drawnCurrentSourceSegment;
+            std::string highlightLandmark;
             std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
             hbm::Nodes preview_source, preview_target;
 
             void deleteModuleActors();
             void initPreview();
+            void AddGroupOfPoints(hbm::VCoord const& vcoord, std::string const& nameactor);
 
-
+            VtkDisplayHighlighters drawer;
         };
     }
 }

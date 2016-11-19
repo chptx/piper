@@ -116,6 +116,7 @@ set(QML_FILES
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
+    module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml

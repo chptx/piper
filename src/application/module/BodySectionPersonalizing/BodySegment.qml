@@ -6,6 +6,7 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import piper.AnthropoModelDisplay 1.0
 
 ModuleToolWindow
 {
@@ -16,10 +17,10 @@ ModuleToolWindow
 
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
+    property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
 
     onVisibleChanged: {
-        console.log("deselectAllBodySegment")
         _myBodySectionPersonalizing.setCurrentBodySegment("")
         bodySegmentTableView.currentRow=-1
         bodySegmentTableView.selection.clear()
@@ -149,7 +150,7 @@ ModuleToolWindow
                     }
                     onSetCurrentItem: {
                         if (bodySegmentTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
+                            _myAnthropoModelDisplay.highlightSourceSegmentLandmark( tableItem, true)
                             bodysegment2.clear()
                         }
                     }
@@ -172,7 +173,7 @@ ModuleToolWindow
                     onSetCurrentItem: {
                         if (bodySegmentTableView.currentRow > -1) {
                             bodysegment1.clear()
-                            _myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
+                            _myAnthropoModelDisplay.highlightSourceSegmentLandmark( tableItem, true)
                         }
                     }
                     onRemoveCurrentItem: {
