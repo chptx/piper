@@ -146,9 +146,14 @@ ModuleLayout
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,true)
                 }
             }
-        }
-        Listmodeldimensiontype {
-            id: mylistetype
+            Connections {
+                target: myBodySectionPersonalizing
+                onCurrentBodySectionChanged: {
+                    console.log("onCurrentBodysectionChanged :" + myBodySectionPersonalizing.currentBodySection)
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSection(myBodySectionPersonalizing.currentBodySection,true)
+                }
+            }
         }
         BodyDimension {
             id: bodyDimension
@@ -204,7 +209,7 @@ ModuleLayout
             showtarget: false
             onSetCurrentBodyDim: {
                 if (row > -1) {
-                    myBodySectionPersonalizing.setCurrentBodySegment("")
+                    myBodySectionPersonalizing.currentBodySegment =""
                     myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(row))
                     myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.bodySectionSourceTarget.getSectionName(row))
                 }
@@ -213,13 +218,13 @@ ModuleLayout
                 if (row > -1) {
                     myBodySectionPersonalizing.setCurrentBodydim("")
                     myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                    myBodySectionPersonalizing.setCurrentBodySegment(myBodySectionPersonalizing.bodyLengthSourceTarget.getDimName(row))
+                    myBodySectionPersonalizing.currentBodySegment =myBodySectionPersonalizing.bodyLengthSourceTarget.getDimName(row)
                 }
             }
             onClosing: {
                 myBodySectionPersonalizing.setCurrentBodydim("")
                 myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                myBodySectionPersonalizing.setCurrentBodySegment("")
+                myBodySectionPersonalizing.currentBodySegment =""
             }
             onVisibleChanged: {
                 if (visible) {
@@ -240,7 +245,7 @@ ModuleLayout
             }
             onSetCurrentBodyDim: {
                 if (row > -1) {
-                    myBodySectionPersonalizing.setCurrentBodySegment("")
+                    myBodySectionPersonalizing.currentBodySegment =""
                     myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(row))
                     myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.bodySectionSourceTarget.getSectionName(row))
                 }
@@ -249,13 +254,13 @@ ModuleLayout
                 if (row > -1) {
                     myBodySectionPersonalizing.setCurrentBodydim("")
                     myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                    myBodySectionPersonalizing.setCurrentBodySegment(myBodySectionPersonalizing.bodyLengthSourceTarget.getDimName(row))
+                    myBodySectionPersonalizing.currentBodySegment =myBodySectionPersonalizing.bodyLengthSourceTarget.getDimName(row)
                 }
             }
             onClosing: {
                 myBodySectionPersonalizing.setCurrentBodydim("")
                 myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                myBodySectionPersonalizing.setCurrentBodySegment("")
+                myBodySectionPersonalizing.currentBodySegment =""
             }
             onVisibleChanged: {
                 if (visible) {

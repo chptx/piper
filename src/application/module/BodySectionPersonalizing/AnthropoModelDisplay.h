@@ -37,6 +37,7 @@ namespace piper {
             Q_INVOKABLE void highlightSourceSegmentLandmark(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void displaySourceSection(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displaySourceSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "section");
+            Q_INVOKABLE void highlightSourceSection(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void displaySourceControlPointsSegment(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displaySourceControlPointsSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSegment");
             Q_INVOKABLE void displaySourceControlPointsSection(bool const& visible, bool refreshDisplay);
@@ -54,9 +55,10 @@ namespace piper {
             Q_INVOKABLE void updatePreview();
 
             void displaySourceSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment", bool const& record=true);
-            void highlightSourceSegment(std::string const& name, bool refreshDisplay);
-            void highlightSourceSegmentLandmark(std::string const& name, bool refreshDisplay);
-            void displaySourceSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "section");
+            void highlightSourceSegment(std::string const& name, bool const& refreshDisplay, bool const& subcompo = true);
+            void highlightSourceSegmentLandmark(std::string const& name, bool const& refreshDisplay);
+            void displaySourceSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "section", bool const& record = true);
+            void highlightSourceSection(std::string const& name, bool const& refreshDisplay, bool const& subcompo = true);
             void displaySourceControlPointsSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSegment");
             void displaySourceControlPointsSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSection");
             //
@@ -66,6 +68,7 @@ namespace piper {
             void displayTargetControlPointsSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSegment");
             void displayTargetControlPointsSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSection");
 
+            void updateHighlight();
 
         signals:
 
@@ -77,14 +80,15 @@ namespace piper {
             AnthropoModel& m_anthropomodel;
             VtkDisplay& m_display;
             std::set<std::string> drawnLandmark, drawnSegment, drawnSection, drawnControlPointsSegment, drawnControlPointsSection;
-            std::map<std::string, std::vector<std::string>> drawnCurrentSourceSegment;
-            std::string highlightLandmark;
+            std::map<std::string, std::vector<std::string>> drawnHightlight;
+            std::string highlightLandmark, highlightcomp;
             std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
             hbm::Nodes preview_source, preview_target;
 
             void deleteModuleActors();
             void initPreview();
             void AddGroupOfPoints(hbm::VCoord const& vcoord, std::string const& nameactor);
+            void clearHighlight();
 
             VtkDisplayHighlighters drawer;
         };

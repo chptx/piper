@@ -40,10 +40,6 @@ GroupBox {
         _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
         _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true)
     }
-    function highlightCurrentSourceSegment(name, refresh) {
-
-
-    }
 
     RowLayout {
         //anchors.fill: parent

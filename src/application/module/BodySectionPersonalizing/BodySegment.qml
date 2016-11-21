@@ -21,7 +21,7 @@ ModuleToolWindow
     property MessageDialog _warningDialog
 
     onVisibleChanged: {
-        _myBodySectionPersonalizing.setCurrentBodySegment("")
+       _myBodySectionPersonalizing.currentBodySegment=""
         bodySegmentTableView.currentRow=-1
         bodySegmentTableView.selection.clear()
     }
@@ -58,7 +58,7 @@ ModuleToolWindow
                     selectionMode: SelectionMode.SingleSelection
 
                     function deselectAllBodySegment() {
-                        _myBodySectionPersonalizing.setCurrentBodySegment("")
+                        _myBodySectionPersonalizing.currentBodySegment=""
                         bodySegmentTableView.currentRow=-1
                         bodySegmentTableView.selection.clear()
                         currentSegmentGroup.enabled=false
@@ -71,7 +71,7 @@ ModuleToolWindow
                     }
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
-                            _myBodySectionPersonalizing.setCurrentBodySegment(model.get(currentRow))
+                            _myBodySectionPersonalizing.currentBodySegment = model.get(currentRow)
                             bodysegment1.clear()
                             bodysegment2.clear()
                             currentSegmentGroup.enabled=true
@@ -222,7 +222,7 @@ ModuleToolWindow
                 if (!(spy))
                     _warningDialog.open()
                 else {
-                    _myBodySectionPersonalizing.setCurrentBodySegment(modelname.text)
+                    _myBodySectionPersonalizing.currentBodySegment=modelname.text
                     bodySegmentTableView.currentRow = bodySegmentTableView.model.get(modelname.text)
                     bodySegmentTableView.selection.select(bodySegmentTableView.currentRow, bodySegmentTableView.currentRow)
                     bodysegment1.clear()
@@ -256,7 +256,7 @@ ModuleToolWindow
             if (!(spy))
                 _warningDialog.open()
             else {
-                _myBodySectionPersonalizing.setCurrentBodySegment(modelrename.text)
+                _myBodySectionPersonalizing.currentBodySegment=modelname.text
                 bodySegmentTableView.currentRow = bodySegmentTableView.model.get(modelrename.text)
                 bodySegmentTableView.selection.select(bodySegmentTableView.currentRow, bodySegmentTableView.currentRow)
                 bodysegment1.clear()

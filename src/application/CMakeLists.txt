@@ -119,7 +119,8 @@ set(QML_FILES
     module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
-    module/BodySectionPersonalizing/Listmodeldimensiontype.qml
+    module/BodySectionPersonalizing/DimensionTypeSection.qml
+    module/BodySectionPersonalizing/DimensionTypeSegment.qml
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml
     module/BodySectionPersonalizing/Krigingdeformation.qml

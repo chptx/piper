@@ -6,6 +6,7 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import piper.AnthropoModelDisplay 1.0
 
 ModuleToolWindow
 {
@@ -16,10 +17,11 @@ ModuleToolWindow
 
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
+    //property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
 
     onVisibleChanged: {
-        _myBodySectionPersonalizing.setCurrentBodysection("")
+         _myBodySectionPersonalizing.currentBodySection=""
         bodysectionTableView.currentRow=-1
         bodysectionTableView.selection.clear()
     }
@@ -56,7 +58,7 @@ ModuleToolWindow
                     selectionMode: SelectionMode.SingleSelection
 
                     function deselectAllBodysection() {
-                        _myBodySectionPersonalizing.setCurrentBodysection("")
+                        _myBodySectionPersonalizing.currentBodySection=""
                         bodysectionTableView.currentRow=-1
                         bodysectionTableView.selection.clear()
                         currentSectionGroup.enabled=false
@@ -70,7 +72,7 @@ ModuleToolWindow
                     }
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
-                            _myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
+                            _myBodySectionPersonalizing.currentBodySection=model.get(currentRow)
                             currentSectionGroup.enabled=true
                             controlPointGroup.enabled=true
                         }
@@ -353,7 +355,6 @@ ModuleToolWindow
                 if (!(spy))
                     _warningDialog.open()
                 else {
-                    //_myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
                     bodysectionTableView.currentRow = bodysectionTableView.model.get(modelname.text)
                     bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
                     modelname.text=""
@@ -384,7 +385,6 @@ ModuleToolWindow
             if (!(spy))
                 _warningDialog.open()
             else {
-                //_myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
                 bodysectionTableView.currentRow = bodysectionTableView.model.get(modelrename.text)
                 bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
                 modelrename.text=""
