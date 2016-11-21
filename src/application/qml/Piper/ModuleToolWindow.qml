@@ -8,12 +8,14 @@ Window {
     modality: Qt.NonModal
     flags: Qt.Tool
     color: "lightgray"
+    contentItem.enabled: !context.isBusy
+
+
     /** bind the window position to the moduleLoader position
      * so as to initialize the tool window in the top-left corner of the moduleLoader
      * \todo find a smarter way to position tool window ?
      * \todo save tool window position using QSettings to have it persistent
      */
-    contentItem.enabled: !context.isBusy
     x: settings.x
     y: settings.y
     Settings {

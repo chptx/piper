@@ -25,8 +25,8 @@ ModuleToolWindow
 
     Component.onCompleted:
     {
-		_myAnthropometryModule.checkIfResultFolderExists();
-		adjustWindowSizeToContent(500, 500);
+        _myAnthropometryModule.checkIfResultFolderExists();
+        adjustWindowSizeToContent(500, 500);
     }
     ScrollView 
     {

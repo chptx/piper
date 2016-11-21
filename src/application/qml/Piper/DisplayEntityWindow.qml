@@ -107,6 +107,11 @@ ModuleToolWindow
             entityBrowser.treeView.selection.selectAll();
             isInited = true
         }
+        onMetadataUpdated:  {
+            entityBrowser.treeModel.updateEntityList();
+            entityBrowser.treeView.selection.selectAll();
+            isInited = true
+        }
     }
 
 }

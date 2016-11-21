@@ -5,8 +5,6 @@ import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
-//import piper.BodyDimTargetGen 1.0
-//import "qrc:///module//bodyDimTargetGen" 1.0
 
 ModuleToolWindow 
 {
@@ -19,8 +17,8 @@ ModuleToolWindow
     property bool contoursLoaded: false
     property bool ratiosLoaded: false
 
-    property double minHeight:691.2
-    property double minWeight:1.671
+    property double minHeight:1.69
+    property double minWeight:691.2
 
 
 
@@ -29,14 +27,12 @@ ModuleToolWindow
     onContoursLoadedChanged: {
         if(contoursLoaded==true && ratiosLoaded==true){
             optionsGroupBox.enabled = true
-            parametersGroupBox.enabled = true
             targetGroupBox.enabled = true
         }
     }
     onRatiosLoadedChanged: {
         if(contoursLoaded==true && ratiosLoaded==true){
             optionsGroupBox.enabled = true
-            parametersGroupBox.enabled = true
             targetGroupBox.enabled = true
         }
     }
@@ -48,11 +44,6 @@ ModuleToolWindow
         text: ""
     }
 
-/*    BodyDimTargetGen {
-        id: myBodyDimTargetGen
-
-    }
-*/
     RowLayout{
             Layout.alignment: Qt.AlignTop
             width: 100
@@ -93,6 +84,7 @@ ModuleToolWindow
 //                    height: parent.height ; width: parent.width
                     ColumnLayout{
                         Button{
+                            id: loadPersonalizationContoursButton
                             text:"Load Personalization Contours"
                             onClicked: {
                                 openContourDialog.open()
@@ -127,14 +119,9 @@ ModuleToolWindow
                             nameFilters: ["Contour files (*.txt )"]
                             onAccepted: {
                                 if(myContourDeformation.ui_validateFile(openBodyDataDialog.fileUrl,"PERSONALIZATION-DATA")){
-                                    messageDialog.text = "Body data file Loaded."
-                                    messageDialog.visible= true
                                     root.ratiosLoaded = true
-                                }else{
-                                    messageDialog.text = "Invalid Body-Data File";
-                                    messageDialog.visible = true;
+                                    console.log("BodyData.txt loaded")
                                 }
-
                             }
                         }
 
@@ -168,62 +155,14 @@ ModuleToolWindow
                             }
                         }
 
-                        Button{
-                            text:"GEBOD target generation"
-                            visible: false;
-                            onClicked:{
-                                 myBodyDimTargetGenDialog.open()
-                                 geBodVals.enabled = true
-                            }
-                        }
+
 
 
                     }
                 }
 
 
-            Rectangle{
-                visible:false
-                height:50
-                width: 100
-                color:"transparent"
-                GroupBox{
-                    width:parent.width
-                    title: "Open Contour File"
-                    height:parent.height;
-                    RowLayout {
-                        id: buttonsColumn
-                        width:childrenRect.width
-                        anchors.centerIn: parent
-                        Action {
-                            id: openContourAction
-                            text: qsTr("Open Contour file")
-                            tooltip: qsTr("Open contour file")
-                            iconSource: "qrc:///icon/document-open.png"
-                            onTriggered: openContourDialog.open()
-                        }
-                        ToolButton { action: openContourAction }
 
-                        Action {
-                            id: saveConotourAction
-                            text: qsTr("Save Contour as")
-                            iconSource: "qrc:///icon/document-save.png"
-                            onTriggered: saveAsDialog.open()
-                        }
-                        ToolButton { action: saveConotourAction }
-                        FileDialog {
-                            id: saveAsDialog
-                            title: qsTr("Save contour as...")
-                            selectExisting: false
-                            nameFilters: ["Contour files (*.xml)"]
-                            onAccepted: {
-                                myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)                                
-                            }
-                        }
-                    }
-
-                }
-            }
 
 
 
@@ -279,41 +218,68 @@ ModuleToolWindow
                             }
                         }
                         RadioButton {id: geBodVals; text: "GEBOD target values"; exclusiveGroup: persVals;property int a: 4;
-                            visible:false;
+                            visible:true
                             property variant vals
-                            enabled: false
+
                             onClicked:{
                                 vals = myContourDeformation.ui_setGebodVals();
+                                var count = 0
                                 for(var elem in vals ){
-                                    if(elem == "WEIGHT")
+                                    if(elem == "WEIGHT"){
                                         vals[elem] = ""+parseFloat(vals[elem]) * 9.8
+                                        count  = 1
+                                    }
                                     else
                                         vals[elem] = ""+parseFloat(vals[elem]) * 0.001
                                     console.log(vals[elem])
                                 }
-                                if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
-                                    messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
-                                    messageDialog.visible = true
+                                if(count!==0){
+                                    if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
+                                        messageDialog.text = "Please select the parameter values such that they lie above the 5th percentile values of the human body model.\nPlease generate the the GEBOD target values again from the Anthropometry module.  "
+                                        messageDialog.visible = true
+                                        applyButton.enabled = false
+                                    }else{
+                                        applyButton.enabled = true
+                                        a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
+                                        a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
+                                        a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
+
+                                        b1.text = vals.FOREARM_HAND_LENGTH;	b2.text = vals.BICEPS_CIRCUMFERENCE;	b3.text = vals.ELBOW_CIRCUMFERENCE;	b4.text = vals.FOREARM_CIRCUMFERENCE;	b5.text = vals.WRIST_CIRCUMFERENCE;	b6.text = vals.KNEE_HEIGHT_SEATED;
+                                        b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
+                                        b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
+                                    }
                                 }else{
-
-                                    a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
-                                    a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
-                                    a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
-
-                                    b1.text = vals.FOREARM_HAND_LENGTH;	b2.text = vals.BICEPS_CIRCUMFERENCE;	b3.text = vals.ELBOW_CIRCUMFERENCE;	b4.text = vals.FOREARM_CIRCUMFERENCE;	b5.text = vals.WRIST_CIRCUMFERENCE;	b6.text = vals.KNEE_HEIGHT_SEATED;
-                                    b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
-                                    b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
+                                    messageDialog.text = "Please generate GEBOD target values from the Anthropometry module first."
+                                    messageDialog.visible = true
                                 }
                             }
                         }
-                        RadioButton {id: targetVals; text: "Anthropometric target values"; exclusiveGroup: persVals;property int a: 4;
+                        RadioButton {id: targetVals; text: "Anthropometric target values"; exclusiveGroup: persVals;property int a: 4;  enabled: false;
                             property variant vals;
                             onClicked:{
                                 vals = myContourDeformation.ui_setTargetVals();
+
+                                for(var e in vals){
+                                    console.log(e + "," + vals[e])
+                                }
+                                vals.ARMPIT_HEIGHT = ""+( parseFloat(vals.SHOULDER_HEIGHT)-parseFloat(vals.ACR1)/3.14 );
+                                vals.HEAD_LENGTH = "" + ( parseFloat(vals.HAND_LENGTH) );
+                                vals.HEAD_TO_CHIN_HEIGHT = "" + ( parseFloat(vals.ACR2));
+//                                vals.SHOULDER_BREADTH = "" + (parseFloat(vals.CHEST_BREADTH));
+//                                vals.CHEST_DEPTH = "" + (parseFloat(vals.WAIST_DEPTH));
+                                vals.BUTTOCK_DEPTH = "" + (parseFloat(vals.WAIST_DEPTH));
+                                vals.WAIST_DEPTH = "" + (parseFloat(vals.ACR2));
+                                vals.WAIST_BREADTH = "" + (parseFloat(vals.ACR4));
+                                vals.SHOULDER_TO_ELBOW_LENGTH = "" + ( parseFloat(vals.SHOULDER_TO_ELBOW_LENGTH) - parseFloat(vals.ACR7)/2 );
+                                vals.KNEE_HEIGHT_SEATED = "" + (parseFloat(vals.FOREARM_HAND_LENGTH));
+
                                 if(parseFloat(vals.WEIGHT) < root.minWeight || parseFloat(vals.STANDING_HEIGHT) < root.minHeight){
-                                    messageDialog.text = "Please select the parameter values such that they lie between the 5th and 95th percentile values of the human body model "
+                                    messageDialog.text = "Please select the parameter values such that they lie above the 5th percentile values of the human body model."
                                     messageDialog.visible = true
-                                }else{
+                                    applyButton.enabled = false
+                                }
+
+                                    applyButton.enabled = true
                                     a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
                                     a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
                                     a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
@@ -322,8 +288,8 @@ ModuleToolWindow
                                     b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
                                     b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
                                 }
-                            }
-                            enabled: false;
+
+
                         }
                         Label{
                             id: targetValsHint;
@@ -343,7 +309,10 @@ ModuleToolWindow
                             text: "Personalize"
                             tooltip: "Start personalization"
                             onClicked: {
-                                    viewMod.checked = true;
+                                    loadPersonalizationContoursButton.enabled = false
+                                    root.ratiosLoaded = false
+                                    optionsGroupBox.enabled = false
+
                                     myContourDeformation.personalizeBusyIndicator( openBodyDataDialog.fileUrl ,a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
                                                           a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
                                                           a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
@@ -352,99 +321,16 @@ ModuleToolWindow
                                                           b7.text,	b8.text,	b9.text,	b10.text,	b11.text,	b12.text,
                                                           b13.text,	b14.text,	b15.text,	b16.text,	b17.text
                                                           );
-                                    modelViews.enabled = true;
+
                             }
                         }
-                        GroupBox{
-                            id: modelViews
-                            visible: false
-                            enabled: false
-                            title:"Views"
-                            ColumnLayout{
-                                RowLayout {
-                                    ExclusiveGroup { id: radioView }
-                                    RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
-                                        onClicked:{
-                                            myContourDeformation.ui_setModifiedState(a);
-                                        }
-                                    }
-                                }
-                                RowLayout {
-                                    RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
-                                        onClicked:{
-                                            myContourDeformation.ui_setModifiedState(a);
-                                        }
-                                    }
-                                }
-                                RowLayout{
-                                    Button {
-                                        id: persApply
-                                        text: "Apply"
-                                        tooltip: "Apply"
-                                        onClicked: {
-                                            myContourDeformation.ui_applyState();
-                                            viewOrg.checked = true;
-                                            modelViews.enabled = false;
-                                        }
-                                    }
-                                }
-                            }
-                        }
+
                 }
             }
 
-                GroupBox{
-                    visible: false
-                    id: gebod
-                    ColumnLayout{
-                        Layout.alignment: Qt.AlignTop
-                        RowLayout{
-                            Label{text:"Thigh Circumference"}
-                            SpinBox {
-                                id: thighCircum;
-                                decimals: 2
-                                minimumValue: 0.50
-                                maximumValue: 2.00
-                                stepSize: 0.10
-                                value: 1.00
-                                onValueChanged: {
-                               myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
-                                       }
-                                   }
-                               }
-                            RowLayout{
-                                Label{text:"Calf Circumference"}
-                                SpinBox {
-                                    id: calfCircum;
-                                    decimals: 2
-                                    minimumValue: 0.50
-                                    maximumValue: 2.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                   myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
-                                           }
-                                       }
-                                   }
-                            RowLayout{
-                                Label{text:"Forearm Circumference"}
-                                SpinBox {
-                                    id: forearmCircum;
-                                    decimals: 2
-                                    minimumValue: 0.50
-                                    maximumValue: 2.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                   myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
-                                           }
-                                       }
-                            }
-                    }
-                }
 
-                ModuleToolWindowButton
-                {
+
+                ModuleToolWindowButton{
                     text:"\&Help"
                     toolWindow: personalizationHelpWindow
                     shortcutChar: "H"

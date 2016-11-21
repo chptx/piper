@@ -51,15 +51,6 @@ ModuleToolWindow
                     invertSelection()
                 }
             }
-            Button
-            {
-                text: "Refresh"
-                tooltip: "Refresh List"
-                onClicked:
-                {
-                    tableView.getList();
-                }
-            }
         }
         ListModel
         {
@@ -146,10 +137,10 @@ ModuleToolWindow
             {
                 getList();
             }
-            Connections{
+            Connections {
                 target: context
-                onModelChanged : {
-                    tableView.getList();
+                onMetadataUpdated:  {
+                    tableView.getList()
                 }
             }
         }

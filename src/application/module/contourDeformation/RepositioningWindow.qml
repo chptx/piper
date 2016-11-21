@@ -43,6 +43,7 @@ ModuleToolWindow {
         anchors.fill: parent
         anchors.margins : 10
 
+
         RowLayout{
             GroupBox{
                 id : groupBox
@@ -64,6 +65,7 @@ ModuleToolWindow {
                             console.log(openContourCLXMLDialog.fileUrl.toString());
                             root.contoursLoaded = false
                             if(myContourDeformation.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
+
                                    myContourDeformation.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
                                    useTargets.enabled = true
                                    fullModelOpacity.value = 0.2
@@ -86,6 +88,10 @@ ModuleToolWindow {
                                    if(complete==false){
                                        messageDialog.text = message
                                        messageDialog.visible = true
+                                   }
+                                   if( contextMetaManager.getIsModelChanged() === false){
+                                       contextMetaManager.setIsModelChanged(true)
+                                       myContourDeformation.setResultinHistory("Init_ContourDeformation")
                                    }
 
                             }else{
@@ -110,10 +116,12 @@ ModuleToolWindow {
 
                                     targetListing.visible = false
                                     processLandmarkTargets.visible = true
+                                    generateFullBodyContours.enabled = false
                                     root.setReposJointLabel(0)
                                     root.setReposSideLabel(0)
                                     root.setReposTypeLabel(0)
                                     root.setReposAngleLabel(0)
+
                                 }else{
                                         chooseTargetType.visible = false
                                         targetComboBox.currentIndex = -1
@@ -127,6 +135,9 @@ ModuleToolWindow {
                                     reposButton.enabled = false
                                     deformContoursButton.enabled = false
                                     root.enableReposParameters(true)
+                                    processLandmarkTargets.visible = false
+
+
                                 }
                             }
                         }
@@ -276,7 +287,9 @@ ModuleToolWindow {
                     if(root.checkIfLandmarkTargetsArePresent()){
                          root.functionTag = 1
                          myContourDeformation.useLandmarkTargetBusyIndicator();
-                         processLandmarkTargets.enabled = false
+                         processLandmarkTargets.visible = false
+                         generateFullBodyContours.enabled = true
+                         continueProcessingLandmarkTargets.visible = true
                     }else{
                         messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
                         messageDialog.visible = true
@@ -424,10 +437,22 @@ ModuleToolWindow {
                         }
                     }
 
+
                     ColumnLayout{
                         Connections {
+
                             target: context
+
                             onOperationFinished:  {
+                                //  for reposBusyIndicator()
+                                if(root.functionTag === 4){
+                                    var timeString = new Date().toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
+                                    var text = Date.fromLocaleTimeString(Qt.locale(), timeString, Locale.ShortFormat);
+                                    var string = "Contour_deformaiton_"+text
+                                    root.functionTag = 5
+                                    myContourDeformation.setResultinHistory(string)
+                                    root.functionTag = -1
+                                }
                                 // for useLandmarkTargetBusyIndicator()
                                 if(root.functionTag === 1 ) {
                                     var joint, type, side=0, angle
@@ -448,6 +473,7 @@ ModuleToolWindow {
                                             joint = 5
                                         else if ( vals[0] === "wristl" ||  vals[0] === "wristr")
                                             joint = 6
+                                        generateFullBodyContours.joint = joint
                                         if( vals[0].charAt(vals[0].length - 1) === "l")
                                             side = 0
                                         else if (vals[0].charAt(vals[0].length - 1) === "r")
@@ -464,7 +490,8 @@ ModuleToolWindow {
                                         angleInfoButton.type = type
                                         angleInfoButton.side = side
                                         angleInfoButton.angleComputed = angle
-                                    }
+                                        root.functionTag = -1
+                                     }
                                     else{
                                         messageDialog.text = " Positioning complete !"
                                         messageDialog.visible = true
@@ -473,8 +500,6 @@ ModuleToolWindow {
                                 }
                             }
                             onTargetChanged: {
-
-
                                 myContourDeformation.ui_markUnprocessed()
                             }
                         }
@@ -482,25 +507,31 @@ ModuleToolWindow {
                         Button{
                             id: generateFullBodyContours
                             text: qsTr("Generate contours")
+                            property int joint: -1
                             onClicked: {
                                 console.log("jointComboBox.currentIndex = "+jointComboBox.currentIndex)
                                 console.log("typeComboBox.currentIndex = "+typeComboBox.currentIndex)
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
                                 root.functionTag = 2
                                 myContourDeformation.generateContBusyIndicator(1);
-                                if( jointComboBox.currentText == "Hip"){
+                                if( jointComboBox.currentText == "Hip" || (useTargetSwitch.checked==true && generateFullBodyContours.joint ==3) ){
                                     if(root.contoursLoaded === false){
-                                        messageDialog.text = "Hip contours are not loaded, please load the hip contours."
+                                        messageDialog.text = "Hip contours are not loaded, please load the hip contours and click on \"Generate contours\" button again"
                                         messageDialog.visible = true
                                     }else if(myContourDeformation.ui_getHipProcess()==true){
                                         messageDialog.text = "Hip positioning is not possible now."
                                         messageDialog.visible = true
                                     }else{
                                         deformContoursButton.enabled = true
+                                        if(useTargetSwitch.checked==true)
+                                            generateFullBodyContours.enabled = false
                                     }
                                 } else{
                                     deformContoursButton.enabled = true
+                                    if(useTargetSwitch.checked==true)
+                                        generateFullBodyContours.enabled = false
                                 }
+
                         }
                       }
 
@@ -517,7 +548,7 @@ ModuleToolWindow {
                                     prePros.enabled = true
                                     reposButton.enabled = true
                                     root.enableReposParameters(false)
-
+                                    useTargetSwitch.enabled = false
                                 }
 
                             }
@@ -544,31 +575,51 @@ ModuleToolWindow {
                             }
                         }
                     }
-                    RowLayout{
-                        Button {
-                            id:reposButton
-                            enabled: false
-                            text: "Reposition"
-                            tooltip: "Reposition"
-                            onClicked: {
-                                angle.value = myContourDeformation.ui_getReposAngle()
-                                if( myContourDeformation.ui_getEnableReposButton() === true){
-                                    root.functionTag = 4
-                                    myContourDeformation.reposBusyIndicator()
-                                }else{
-                                    messageDialog.text = "Please first create the metadata required to do positioning at the selected joint."
-                                    messageDialog.visible = true
 
-                                }
-                                myContourDeformation.ui_setEnableReposButton(false)
-                                root.enableReposParameters(false)
-                                reposButton.enabled = false
-                                if(useTargetSwitch.checked === true)
-                                    processLandmarkTargets.enabled = true
+                    Button {
+                        id:reposButton
+                        enabled: false
+                        text: "Reposition"
+                        tooltip: "Reposition"
+                        onClicked: {
+                            angle.value = myContourDeformation.ui_getReposAngle()
+                            if( myContourDeformation.ui_getEnableReposButton() === true){
+                                root.functionTag = 4
+                                myContourDeformation.reposBusyIndicator()
+                            }else{
+                                messageDialog.text = "Please first create the metadata required to do positioning at the selected joint."
+                                messageDialog.visible = true
 
                             }
+                            myContourDeformation.ui_setEnableReposButton(false)
+                            useTargetSwitch.enabled = true
+                            root.enableReposParameters(true)
+                            reposButton.enabled = false
+                            if(useTargetSwitch.checked === true)
+                                continueProcessingLandmarkTargets.enabled = true
+
                         }
                     }
+
+                    Button{
+                        id: continueProcessingLandmarkTargets
+                        enabled: false
+                        visible: false
+                        text:"Continue"
+                        onClicked: {
+                            if(root.checkIfLandmarkTargetsArePresent()){
+                                 root.functionTag = 1
+                                 myContourDeformation.useLandmarkTargetBusyIndicator();
+                                 processLandmarkTargets.enabled = false
+                                 generateFullBodyContours.enabled = true
+                            }else{
+                                messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
+                                messageDialog.visible = true
+                            }
+
+                        }
+                    }
+
                 }
             }
         }
@@ -827,6 +878,7 @@ ModuleToolWindow {
 
         return false
     }
+
 
 
 }

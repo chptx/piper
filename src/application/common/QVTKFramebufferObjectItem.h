@@ -45,7 +45,7 @@ class PIPERCOMMON_EXPORT QVTKFrameBufferObjectItem : public QQuickFramebufferObj
     Q_OBJECT
 
 public:
-    static QQmlApplicationEngine* qmlEngine;
+//    static QQmlApplicationEngine* qmlEngine;
     QVTKFrameBufferObjectItem(QQuickItem *parent = 0);
     ~QVTKFrameBufferObjectItem();
     Renderer *createRenderer() const;

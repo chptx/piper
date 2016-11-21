@@ -6,6 +6,10 @@
 #include "common/logging.h"
 #include "common/Context.h"
 
+#include <vtkIntArray.h>
+#include <vtkSmartPointer.h>
+#include <vtkPointData.h>
+
 namespace piper {
     namespace BodySectionPersonalizing {
 
@@ -37,8 +41,12 @@ namespace piper {
             drawnControlPointsTarget.clear();
             for (auto const& cur : drawnControlPointsHeightSource)
                 m_display.RemoveActor(cur);
+            drawnControlPointsHeightTarget.clear();
             for (auto const& cur : drawnControlPointsHeightTarget)
                 m_display.RemoveActor(cur);
+            drawnControlPointsHeightTarget.clear();
+            for (auto const& cur : m_preview)
+                m_display.RemoveActor(cur.first);
         }
 
         void AnthropoModelDisplay::displaySource(bool const& visible, bool refreshDisplay) {
@@ -100,7 +108,7 @@ namespace piper {
                             std::string nameactor = "sectiontarget" + cur;
                             m_display.AddActor(drawer.polyLine(vtkcontour->GetPoints()), nameactor, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
                             drawnSectionTarget.push_back(nameactor);
-                            m_display.SetObjectColor(nameactor, 0.0, 204.0 / 255.0, 255.0 / 255.0);
+                            m_display.SetObjectColor(nameactor, BODYSEC_COLOR_TARGET);
                         }
                     }
                 }
@@ -169,6 +177,7 @@ namespace piper {
                         drawnControlPointsTarget.push_back(nameactor);
                         m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
                             SPHERE_SIZE, false, false);
+                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_TARGET);
                     }
                 }
             }
@@ -200,7 +209,7 @@ namespace piper {
                         drawnControlPointsHeightSource.push_back(nameactor);
                         m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
                             SPHERE_SIZE, false, false);
-                        m_display.SetObjectColor(nameactor, 255.0 / 255.0, 102 / 255.0, 0.0 / 255.0);
+                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTSRC);
                     }
                 }
             }
@@ -232,12 +241,61 @@ namespace piper {
                         drawnControlPointsHeightTarget.push_back(nameactor);
                         m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
                             SPHERE_SIZE, false, false);
-                        m_display.SetObjectColor(nameactor, 255.0 / 255.0, 204 / 255.0, 51.0 / 255.0);
+                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTTRG);
                     }
                 }
             }
             if (refreshDisplay)
                 m_display.Refresh();
+        }
+
+        void AnthropoModelDisplay::initPreview() {
+            m_preview.clear();
+            //look for entity skin(s)
+            std::vector<std::string> listskins;
+            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
+            if (entities.size() > 0) {
+                for (auto const& cur : entities) {
+                    if (cur.first.substr(0, 4) == "Skin")
+                        listskins.push_back(cur.first);
+                }
+            }
+            if (listskins.size() == 0) {
+                pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
+                return;
+            }
+
+            // get nodes ids
+            hbm::VId skinnodeids;
+            for (auto const& cur : listskins) {
+                hbm::VId curskinnodeids;
+                Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem(), curskinnodeids);
+                skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
+            }
+            //get unique node ids
+            hbm::SId s(skinnodeids.begin(), skinnodeids.end());
+            skinnodeids.assign(s.begin(), s.end());
+            // get copy of nodes that define entities skin(s)
+            for (auto const& cur : skinnodeids) {
+                hbm::NodePtr nd(new hbm::Node(*Context::instance().project().model().fem().get<hbm::Node>(cur)));
+                preview_source.setEntity(hbm::NodePtr(nd));
+            }
+            preview_target = hbm::Nodes(preview_source);
+            // extract VTK mesh entities to display them
+            for (auto const& cur : listskins) {
+                vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
+                curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
+                if (curentity == nullptr)
+                    pWarning() << "Missing mesh display for entity: " << cur << ".";
+                std::string name("preview_" + cur);
+                m_preview[name] = curentity;
+                // add preview models as non persistent actors
+                m_display.AddVtkPointSet(curentity, name, false, DISPLAY_MODE::ALL, false, true);
+                m_display.SetActorVisible(name, false);
+                // change color and opacity
+                m_display.SetObjectColor(name, 1, 0, 0, 0.5);
+
+            }
         }
 
         void AnthropoModelDisplay::display() {
@@ -259,6 +317,29 @@ namespace piper {
             //    displayControlPointsHeightTarget();
         }
 
- 
+        void AnthropoModelDisplay::updatePreview() {
+            if (Context::instance().hasModel() && m_anthropomodel.isDefined()) {
+                if (m_preview.size() == 0) {
+                    initPreview();
+                }
+                preview_target = hbm::Nodes(preview_source);
+                m_anthropomodel.applyDeformation(preview_source, &preview_target);
+                for (auto & cur : m_preview) {
+                    vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
+                    bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == hbm::MeshDefType::INDEX;
+                    for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+                    {
+                        int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
+                        if (preview_target.getEntity(feNodeId) != nullptr) {
+                            cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
+                        }
+                    }
+                    // add preview models as non persistent actors
+                    m_display.SetActorVisible(cur.first, true);
+                }
+                m_display.Refresh();
+            }
+        }
+
     }
 }

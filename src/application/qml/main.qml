@@ -7,13 +7,13 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-//import piper.BodyDimTargetGen 1.0
+import piper.BodyDimTargetGen 1.0
 
 import SofaScene 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
 
-//import "qrc:///module//bodyDimTargetGen" 1.0
+import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -29,7 +29,7 @@ ApplicationWindow {
     property string currentModuleName
 
     property string projectFilePath: {
-        if (context.projectFile.toString().length==0) "new project";
+        if (context.projectFile.toString().length === 0) "new project";
         else context.projectFile
     }
 
@@ -75,6 +75,20 @@ ApplicationWindow {
         onModelUpdated: sofaSceneUpToDate.reset()
         onMetadataUpdated: sofaSceneUpToDate.reset()
     }
+    Connections {
+        target: moduleParameter
+        onValueChanged: {
+            if (0 === sofaSceneUpToDate.moduleName.length)
+                return;
+            var paramKey;
+            if ("Positioning" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiInter"
+            else if ("Deformation" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiDefo"
+            if (-1 !== key.indexOf(paramKey))
+                sofaSceneUpToDate.reset();
+        }
+    }
 
     // used when going directly from the body section module to the kriging module, it indicates the name of the control points source & target to be
     // selected at the init of the kriging module
@@ -101,9 +115,9 @@ ApplicationWindow {
         settingsWindow.height = applicationWindow.height
     }
 
-//     BodyDimTargetGen {
-//         id: myBodyDimTargetGen
-//     }
+     BodyDimTargetGen {
+         id: myBodyDimTargetGen
+     }
 
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
@@ -411,14 +425,14 @@ ApplicationWindow {
         }
     }
 
-//    Action {
-//        id: bodyDimTargetGenAction
-//        //checkable: true
-//        text: qsTr("BodyDimTargetGen")
-//        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-//        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-//        onTriggered: myBodyDimTargetGenDialog.open()
-//    }
+    Action {
+        id: bodyDimTargetGenAction
+        //checkable: true
+        text: qsTr("BodyDimTargetGen")
+        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
+        onTriggered: myBodyDimTargetGenDialog.open()
+    }
 
     ExclusiveGroup {
         id: moduleGroup
@@ -596,16 +610,16 @@ ApplicationWindow {
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
         }
-//        Menu {
-//            id: menuKriging
-//            enabled: !context.isBusy
-//            title: qsTr("Personalization")
-//            MenuItem { action: bodyDimTargetGenAction}
-////            MenuItem { action: loadCtrlPtSrcAction }
-////            MenuItem { action: loadCtrlPtDestAction }
-////            MenuItem { action: loadCtrlPtWeightAction }
-//            MenuItem { action: loadDBAction }
-//        }
+        Menu {
+            id: menuKriging
+            enabled: !context.isBusy
+            title: qsTr("Personalization")
+            MenuItem { action: bodyDimTargetGenAction}
+//            MenuItem { action: loadCtrlPtSrcAction }
+//            MenuItem { action: loadCtrlPtDestAction }
+//            MenuItem { action: loadCtrlPtWeightAction }
+            MenuItem { action: loadDBAction }
+        }
 
         Menu {
             id: menuHistory
@@ -818,6 +832,7 @@ ApplicationWindow {
                     visible=true;
                 }
                 function clear() {
+                    logMessage.cursorPosition = 0;
                     logMessage.text = "";
                 }
 
@@ -921,9 +936,9 @@ ApplicationWindow {
         }
     }
 
-//    BodyDimTargetGenDialog {
-//         id: myBodyDimTargetGenDialog
-//    }
+    BodyDimTargetGenDialog {
+         id: myBodyDimTargetGenDialog
+    }
 
     ImportEnvModelDialog {
         id: importEnvModelDialog

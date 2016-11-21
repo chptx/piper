@@ -37,10 +37,10 @@ ModuleToolWindow
 
             RowLayout
             {
-//                Label
-//                {
-//                    text: "Name : "
-//                }
+                Label
+                {
+                    text: "Name : "
+                }
                 TextField
                 {
                     id:addElementSetName;
@@ -69,17 +69,9 @@ ModuleToolWindow
                         Label
                         {
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                            text: "Node"
-                            Layout.row: 0
-                            Layout.column: 2
-
-                        }
-                        Label
-                        {
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             text: "Element"
                             Layout.row: 0
-                            Layout.column: 3
+                            Layout.column: 2
 
                         }
                         Label
@@ -127,44 +119,6 @@ ModuleToolWindow
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 1
                             Layout.column : 2
-                            tooltip: "Node Picker"
-                            checkable: true
-                            iconSource: "qrc:///icon/picker-node.png"
-                            onClicked:
-                            {
-                                if (checked)
-                                {
-                                    pickerButtons.uncheckPickerButtons();
-                                    checked = true;
-                                    hintLabel.text = contextVtkDisplay.SetPickingType(0);
-                                }
-                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                            }
-                        }
-                        Button
-                        {
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                            Layout.row: 3
-                            Layout.column : 2
-                            tooltip: "Box Node Picker"
-                            checkable: true
-                            iconSource: "qrc:///icon/box-node.png"
-                            onClicked:
-                            {
-                                if (checked)
-                                {
-                                    pickerButtons.uncheckPickerButtons();
-                                    checked = true;
-                                    hintLabel.text = contextVtkDisplay.SetPickingType(7);
-                                }
-                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                            }
-                        }
-                        Button
-                        {
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                            Layout.row: 1
-                            Layout.column : 3
                             tooltip: "Element Picker"
                             checkable: true
                             iconSource: "qrc:///icon/picker-element.png"
@@ -183,7 +137,7 @@ ModuleToolWindow
                         {
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 2
-                            Layout.column : 3
+                            Layout.column : 2
                             tooltip: "Rubberband Element Picker"
                             checkable: true
                             iconSource: "qrc:///icon/rubberband-element.png"
@@ -202,7 +156,7 @@ ModuleToolWindow
                         {
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 3
-                            Layout.column : 3
+                            Layout.column : 2
                             tooltip: "Box Element Picker"
                             checkable: true
                             iconSource: "qrc:///icon/box-element.png"
@@ -383,7 +337,6 @@ ModuleToolWindow
                     }
                 }
             }
-
 
         }
 

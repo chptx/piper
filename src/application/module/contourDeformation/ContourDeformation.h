@@ -244,6 +244,9 @@ namespace piper {
 
 				QVariantMap targetMap;
 
+
+				std::map<std::string,int> anthro_targets;
+				void matchANSURGebodTargets();
 				std::string convertUnits(tinyxml2::XMLElement* element);
 		};
 

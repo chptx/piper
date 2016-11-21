@@ -23,7 +23,6 @@ ModuleToolWindow
     onCreateChanged: {
         landmarkName.text = create
     }
-    property PickersOptionWindow pickingWindow
 
     MessageDialog {
         id: messageDialog
@@ -705,6 +704,7 @@ ModuleToolWindow
                 id: remove
                 text: "Remove"
                 tooltip: "Remove landmark"
+                visible: false
                 onClicked:{
 
                     for(var i=0; i<listModel.count; i++){

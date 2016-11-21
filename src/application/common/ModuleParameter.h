@@ -49,7 +49,11 @@ public:
     template<typename T>
     void set(std::string const& moduleName, std::string const& parameterName, T value)
     {
-        m_parameter.insert(checkKey(moduleName, parameterName), QVariant(value));
+        QVariant valueVariant(value);
+        QString key = checkKey(moduleName, parameterName);
+        if (!valueVariant.convert(m_parameter[key].type()))
+            throw std::runtime_error("ModuleParameter: invalid parameter type module: "+moduleName+" parameter: "+parameterName);
+        m_parameter.insert(key, valueVariant);
     }
 
     /** Parse moduleParameters from \a xmlDocument

@@ -29,7 +29,7 @@ find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-IF(WIN32)    
+IF(MSVC_IDE)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
         set (PATH_WINDOWS $ENV{PATH})
         STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
@@ -48,6 +48,6 @@ IF(WIN32)
         CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
     ENDIF(MSVC_IDE)
     
-ENDIF(WIN32)
+ENDIF()
 
 
