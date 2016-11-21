@@ -34,7 +34,7 @@ find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-IF(WIN32)    
+IF(MSVC_IDE)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
         set (PATH_WINDOWS $ENV{PATH})
         STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
