@@ -9,7 +9,7 @@ namespace piper {
 
 QStringList SpinePredictor::postureNames() const
 {
-    return QStringList() << "Standing erect" << "Seating slouch" << "Seating erect" << "Supine" << "Forward flexed" << "Seating driving";
+    return QStringList() << "Standing erect" << "Standing slouch" << "Seating erect" << "Supine" << "Forward flexed" << "Seating driving";
 }
 
 void SpinePredictor::setupOctaveProcess(piper::OctaveProcess* op, QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity)
