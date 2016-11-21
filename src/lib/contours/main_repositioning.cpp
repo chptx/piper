@@ -1790,8 +1790,7 @@ namespace piper {
 				vec_point = dmp.call_delaunay_2("foot_initial_contours.node", "foot_final_contours.node", list_foot_ini);
 			}
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem1.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem1.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -1851,8 +1850,7 @@ namespace piper {
 /*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -1906,8 +1904,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -1985,8 +1982,7 @@ namespace piper {
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2062,8 +2058,7 @@ namespace piper {
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2139,8 +2134,7 @@ namespace piper {
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2281,8 +2275,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2374,8 +2367,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2452,8 +2444,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2532,8 +2523,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2614,8 +2604,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2679,8 +2668,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2738,8 +2726,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2853,8 +2840,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -2935,8 +2921,7 @@ namespace piper {
 			/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -7915,8 +7900,7 @@ namespace piper {
 			std::cout << "d" << std::endl;
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -7983,8 +7967,7 @@ namespace piper {
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -8035,8 +8018,7 @@ namespace piper {
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -8711,8 +8693,7 @@ namespace piper {
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem1.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem1.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -14741,8 +14722,7 @@ namespace piper {
 				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, list_hip_ini);
 			}
 			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p(new Node);
-				p = fem1.get<Node>(vec_point.at(i).point_id);
+                NodePtr p = fem1.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
