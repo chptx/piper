@@ -2,38 +2,37 @@
 
 \tableofcontents
 
-\section generateTargetFiles GENERATE TARGET FILES
+\section workflow_conPersoGenerateTargets Generate Target Files
 
-  - 1) Open the Anthropometry module.
-  - 2) Click on "create Anthropometry" button on the right menu.
-  - 3) Select generate a new regression file.
-  - 4) Use this docuementation to \subpage generateNewRegressionFile to know how to define a regression file.
-  - 5) Click on "Show directories" check box, if you want to manualy define an output folder for your targets and regression files.
-  - 6) Select "BMI" "WEIGHT" "STATURE" as predictors, and define a population of two bins.  One representing males, and the second one representing females.
-  - 7) Then click on "Define sample information".
-  - 8) Select "MeanOnly" as sample type.
-  - 9) Set a name to the meanOnly output sample/target file. 
-  - 10) Now select "Fixed predictor" as sample input type.
-  - 11) A list of predictor that you selected for the regression file is appearing. Set the folowing values: BMI = 25, WEIGHT = 730 and STATURE = 1750.
-  - 12) You can now select "Normal" as sample output type. And click on the green arrow to generate the regression and target file.
+  -# Open the Anthropometry module.
+  -# Click on "Create Anthropometry" button on the right menu.
+  -# Select "Generate a new regression file".
+  -# Select "BMI" "WEIGHT" "STATURE" as predictors, and define a population of two bins.  One representing males and the second one representing females. Please refer to \subpage generateNewRegressionFile for details about how to create a regression file.
+  -# Click on "Define sample information".
+  -# Select "MeanOnly" as sample type.
+  -# Set a name to the meanOnly output target file. <b>This is the file you will need for the \ref workflow_conPersoPersonalize.</b>
+  -# Select "Fixed predictor" as sample input type.
+  -# A list of predictor that you selected for the regression file should appear at the bottom of the window. Set the folowing values: BMI = 25, WEIGHT = 730 and STATURE = 1750.
+  -# Select "Normal" as sample output type. 
+  -# Click on the green arrow to generate the regression and target file.
 
 \image html workflow_Personalizing_GHBMC_Model_Contour_Deformation_Target_Based_Personaliztion02.png "Input data in the GUI"
 \image latex workflow_Personalizing_GHBMC_Model_Contour_Deformation_Target_Based_Personaliztion02.png "Input data in the GUI" width=0.8\textwidth
 
-\section ImportGHBMModel Import GHBM Model
+\section workflow_conPersoImportModel Import GHBM Model
 
-  - 1) import a HBM from its vendor format files (see Project menu)
-  - 2) check and explore the imported model with the Check Module
+  -# Import a HBM from its vendor format files (see Project menu).
+  -# Check and explore the imported model with the \ref modulecheck.
 
-\section TargetBasedPersonalization Target Based Personalization (Importing target from anthropometry module)
+\section workflow_conPersoPersonalize Target Based Personalization (Importing target from anthropometry module)
 
-  - 1) Open up the "Contour Deformation" module.
-  - 2) Open Personalization window by clicking on the "Personalization" button on the right panel.
-  - 3) Click on the "Load Personalization Contours" button and the select the Personalization_Contours.txt file to load and the create the personalizaiton contours.
-  - 4) Click on the "Load Body Data" button and the select the BodyData.txt file to load the personalization ratios.
-  - 5) Click on the "Load Anthropometric Target File" button and the select the target file containing the targets.
-  - 6) Choose "Anthropometric target values" in the Options.
-  - 7) Click on the "Personalize" button to personalize the model.
+  -# Open the \ref moduleContourDeformation.
+  -# Open the Personalization window by clicking the "Personalize" button on the right panel.
+  -# Click the "Load Personalization Contours" button and select the Personalization_Contours.txt file to load the personalizaiton contours. You will find it in the metadata folder of the GHBM model.
+  -# Click the "Load Body Data" button and select the BodyData.txt file to load the personalization ratios. You will find it in the metadata folder of the GHBM model.
+  -# Click the "Load Anthropometric Target File" button and select the target file you created in the \ref workflow_conPersoGenerateTargets part (step 7).
+  -# Choose "Anthropometric target values" in the "Options".
+  -# Click on the "Personalize" button to personalize the model.
   
 \image html moduleContourDeformationPersoUsingAnthroTargetsSteps.png "Workflow For Contour Deformation Personalization Using Anthropometric Targets"
 
