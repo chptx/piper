@@ -106,6 +106,7 @@ ModuleLayout
         Component.onCompleted: {
             myAnthropometryModule.init();
             anthroPerso._myAnthropometryModule = myAnthropometryModule
+            myAnthropometryModule.checkIfResultFolderExists();
             anthroPersoAdultDeformation._myAnthropometryModule = myAnthropometryModule
         }
     }
