@@ -9,7 +9,6 @@ GroupBox
 {
     title: "Viewer Tools"
     Layout.fillWidth: true
-    property PickersOptionWindow pickers
 
     ColumnLayout 
     {
@@ -59,10 +58,5 @@ GroupBox
     BlankingOptionWindow
     {
         id: blankingWindow
-    }
-
-    Component.onCompleted:
-    {
-        pickers = pickingWindow
     }
 }

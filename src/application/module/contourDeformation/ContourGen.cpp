@@ -81,7 +81,6 @@ namespace piper {
         curve_point = ComputePointsFromBezier(bezier_ctrl_pts,1.0);
 		double p3[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
-
         // Create a vtkPoints object and store the points in it
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
         points->InsertNextPoint(p0);
@@ -230,7 +229,7 @@ namespace piper {
         VectorXd::Map(&p4[0], temp_vector.size()) = temp_vector;
 
 
-        mum1 = 1 - u;
+        mum1 = 1.0f - u;
         mum13 = mum1 * mum1 * mum1;
         mu3 = u*u*u;
         p.resize(3);

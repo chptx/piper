@@ -49,15 +49,6 @@ ModuleToolWindow
                     invertSelection()
                 }
             }
-            Button
-            {
-                text: "Refresh"
-                tooltip: "Refresh List"
-                onClicked:
-                {
-                    tableView.getList();
-                }
-            }
         }
         ListModel
         {
@@ -194,4 +185,5 @@ ModuleToolWindow
         }
         contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
     }
+
 }

@@ -240,8 +240,20 @@ if isfield(Input,'SampleOutputType')
     if fixedPredictor
         %
         if meanOnly
-            [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,...
+            [Ys,Ysheadings]=sampleRegression(regression,Xs,...
                 meanOnly);
+            if size(Ys,1)>1
+               negSamples=find(min(Ys,[],2)<0);
+            else
+               negSamples=find(Ys<0);
+            end
+% %             while ~isempty(negSamples)
+            if ~isempty(negSamples)
+                warning('Some mean predicted values are negative.  Please check predictor values.')
+% %                 [Ys(negSamples,:)]=sampleRegression(regression,...
+% %                     Xs(negSamples,:),meanOnly);
+% %                 negSamples=find(min(Ys,[],2)<0);
+            end
             % Predictors and samples regrouped in a single set of
             %     measurements
             U=[Xs,Ys];
@@ -263,8 +275,22 @@ if isfield(Input,'SampleOutputType')
                 'Reference_ansur_withBMI.csv'];
             referenceHeading='Reference Code, ANSUR88';
             %
-            [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,...
-                ones(NbOutputSamples,1)*Xs,0);
+            inputXs=ones(NbOutputSamples,1)*Xs;
+            [Ys,Ysheadings]=sampleRegression(regression,...
+                inputXs,0);            
+            % 
+            negSamples=find(min(Ys,[],2)<0);
+            warningIssued=0;
+            while ~isempty(negSamples)
+                if ~warningIssued
+                    warning('Some negative sampled predicted values were resampled.  Please check predictor values.')
+                    warningIssued=1;
+                end
+                %
+                [Ys(negSamples,:)]=sampleRegression(regression,...
+                    inputXs(negSamples,:),0);
+                negSamples=find(min(Ys,[],2)<0);
+            end
             % Predictors and samples regrouped in a single set of
             %     measurements
             U=[ones(NbOutputSamples,1)*Xs,Ys];
@@ -292,8 +318,19 @@ if isfield(Input,'SampleOutputType')
         %
         if meanOnly
             NbInputSamples=str2double(Input.NbInputSamples);
-            [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(...
+            [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal(...
                 regression,Xref,NbInputSamples,meanOnly);
+            negSamples=find(min([Ys,Xs],[],2)<0);
+            warningIssued=0;
+            while ~isempty(negSamples)
+                if ~warningIssued
+                    warning('Some negative sampled predicted values were resampled.  Please check predictor values.')
+                    warningIssued=1;
+                end
+                [Ys(negSamples,:),~,Xs(negSamples,:)]=sampleRegression_XrefNormal(...
+                regression,Xref,length(negSamples),meanOnly);
+                negSamples=find(min([Ys,Xs],[],2)<0);
+            end
             % Predictors and samples regrouped in a single set of
             %     measurements
             U=[Xs,Ys];
@@ -324,8 +361,19 @@ if isfield(Input,'SampleOutputType')
             NbOutputSamples=str2double(Input.NbOutputSamples);
             %
             Nsamples=NbInputSamples*NbOutputSamples;
-            [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(...
+            [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal(...
                 regression,Xref,Nsamples,0);
+            negSamples=find(min([Ys,Xs],[],2)<0);
+            warningIssued=0;
+            while ~isempty(negSamples)
+                if ~warningIssued
+                    warning('Some negative sampled predicted values were resampled.  Please check predictor values.')
+                    warningIssued=1;
+                end
+               [Ys(negSamples,:),~,Xs(negSamples,:)]=sampleRegression_XrefNormal(...
+                regression,Xref,length(negSamples),0);
+                negSamples=find(min([Ys,Xs],[],2)<0);
+            end            
             % Predictors and samples regrouped in a single set of
             %     measurements
             U=[Xs,Ys];

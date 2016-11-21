@@ -15,6 +15,8 @@ Dialog {
     title: "Body Dimensions Target Generator"
     standardButtons:  StandardButton.Cancel | StandardButton.Ok | StandardButton.Apply 
     visible: false
+    height: 500
+    width : 300
 
 	 property string subject:"child"
 	 property string equation:"age"

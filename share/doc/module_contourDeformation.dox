@@ -217,52 +217,54 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
 /section secModuleContourDeformationReposProcedure Repos Procedure
 
 - \b Steps to re-position the model using the contour deformation module:
-    - 1. Copy the contourCL.xml in the bin folder. 
-    - 2. Open up PIPER and load the GHBMC model.
-    - 2. Open Repositioning window by clicking on the "Repos" button on the right panel.
-    - 3. Click on the "create contourCL" check-box to create the contour control line.
-    - 4. Select the joint to be re-positioned. **(Hip repositioning requires contour file to be loaded first)
-    - 5. Select the side.
-    - 6. Select the type of movement intended.
-    - 7. Enter the angle.
-    - 8. Click on the "Generate contours" button to create the contours and wait for the contours to be generated .
-    - 9. Click on the "Deform Contours" button to deform the contours.
-    - 10. Check the "Perform  pre-processing" check-box if pre-processed information is not present.
-    - 11. Click on the "Reposition" button to re-position the model to the new position and wait for the re-positioning to be completed. 
-    - 12. Repeat steps from 4 through 11 to reposition in any other way.
+    - 1. Open Repositioning window by clicking on the "Positioning" button on the right panel
+    - 2. Load the contourCL from contourDeformation Module
+    - 3. Select the joint to be re-positioned and & type of movement intended : 
+        - 3a) Knee : type of repositioning [flexion/extension]
+        - 3b) Ankle : type of repositioning [flexion/extension, inversion/aversion]
+        - 3c) Neck : type of repositioning [flexion/extension, lateral rotation, lateral flexion/extension]
+        - 3d) Elbow : type of repositioning [flexion/extension, pronation/supination]
+        - 3e) Wrist : type of repositioning [flexion/extension]
+        - 3f) Hip : type of repositioning [flexion/extension, abduction/adduction, internal/external rotation]
+            - 3fa) Click on the button with the "File icon" and load  the contour file present in piper_model/GHBM/metadata/contours_for_hip folder
+    - 4. Enter the angle by which you want to do the selected movement at the selected joint
+    - 5. Click on the "Generate contours" button to create the contours and wait for the contours to be generated
+    - 6. Click on the "Deform Contours" button to deform the contours.
+    - 7. Click on the "Reposition" button to re-position the model to the new position and wait for the re-positioning to be completed.  
 
-- \b **For Hip re-positioning copy the contour file "ContourInput.txt" in the bin folder and load this contour file after opening the "Repositioning" window.   
 
-
-\image html moduleContourDeformationReposSteps.png "Repos UI with stepwise description to do repositioning"
-\image latex moduleContourDeformationReposSteps.png "Repos UI with stepwise description to do repositioning" width=0.5\textwidth
+\image html moduleContourDeformationReposSteps.png "Positioining UI with stepwise description to do repositioning"
+\image latex moduleContourDeformationReposSteps.png "Positioining UI with stepwise description to do repositioning" width=0.5\textwidth
 
 - \b Steps to re-position the model using the contour deformation module using landmark targets:
 
-    - 1. Copy the contourCL.xml in the bin folder. 
-    - 2. Open up PIPER & load the GHBMC model and the target file.
-    - 2. Open Re-positioning window by clicking on the "Repos" button on the right panel.
-    - 3. Click on the "create contourCL" check-box to create the contour control line.
-    - 4. Click on the "Use targets" switch. 
-    - 5. Choose "landmark targets" from the "Select type" combo-box. 
-    - 6. Choose a landmark target from the table. 
-    - 7. Select a body region corresponding to the landmark and wait for the computation of the joint, side and angle required to be flexed for the movement. 
-    - 8. Click on the "Generate contours" button to create the contours.
-    - 9. Click on the "Deform Contours" button to deform the contours.
-    - 10. Check the "Perform  pre-processing" check-box if pre-processed information is not present.
-    - 11. Click on the "Reposition" button to re-position the model to the new position. 
+  - 1. Import the target file using Target Menu
+  - 2. Go to Contour Deformation Module
+  - 3. Press Positioning button on the side bar. This will open a new window having controls for re-positioning the HBM
+  - 4. Press "Load ContourCL file" button to open the contourCL.xml. This step will cause yellow colored control lines to appear with the model display. These control lines provide a guiding structure for the generation of Contours around the HBM. It is also used in the Target Based Repositioning  for traversal around the various Body Regions and to find the joint angles.
+  - 5. Press "Use Landmark Targets" switch to go into re-positioning based on Targets mode.
+  - 6. The target processing is an iterative process. The body regions are traversed along the contourCL structure. In order to start this iterative process follow the instructions below:
+	- 7.  Press "Process Landmark Targets button". Please note as of now only Landmark Targets  are supported.
+	- 8. The immutable fields Joint,Side, Type and Angle will get populated automatically. Please note, currently only flexion-extension is supported in this Mode.
+	- 9. Press "Generate Contours" button in order to generate the contours around the HBM.
+	- 10. Press "Deform Contours" button in order to deform the contours according to the computed Joint,Side,Type and Angle computed in the Step 6-b.
+	- 11. Press "Reposition" button. This will run the contour based repositioning algo to deform the model, based on information synthesized from Landmark Targets.
+	- 12. Press "Continue" button to move on to the next target for the remaining body regions, until all the body regions are processed.
+	- 13. If the computed angle is zero, stop.
     
+\image html moduleContourDeformationReposUsingTargetsSteps.png "Positioining UI with stepwise description to do repositioning using Landmark Targets"
+\image latex moduleContourDeformationReposUsingTargetsSteps.png "Positioining UI with stepwise description to do repositioning using Landmark Targets" width=0.5\textwidth
+
+
 - \b Steps to personalize the model using the contour deformation module :
 
-    - 1. Copy the BodyData.txt in the bin folder from piper_model/GHBM/metadata/BodyData folder. 
-	- 2. Open up PIPER & load the GHBMC model.
-	- 2. Open Re-positioning window by clicking on the "Repos" button on the right panel.
-	- 3. Click on the button with the "File icon" and load the piper_model\GHBM\metadata\contour_input_for_personalization/Personalization_Contours.txt contour file.
-	- 4. Open Personalization window by clicking on the "Personalize" button on the right panel.
-	- 5. Choose a percentile from the option tab.
-	- 6. Check the "pre-processing" check-box if pre-processed information is not present. 
-	- 7. Click on the start button to personalize the model. 
-
+    - 1. Open up PIPER and load the GHBMC model.
+    - 2. Open Personalization window by clicking on the \"Personalization\" button on the right panel.
+    - 3. Click on the \"Load personalization contours\" button and select the Personalization_Input.txt file to load the personalization contours.
+    - 4. Click on the \"Load body data file\" button and select the BodyData.txt file to load the personalization ratios.
+    - 5. Choose a percentile from the option tab or GEBOD body dimension targets or generate the ANSUR targets.
+    - 6. Click on the start button to personalize the model.
+ 
 \image html moduleContourDeformationPersonalizationSteps.png "Personalization UI with steps to perform personalization"
 \image latex moduleContourDeformationPersonalizationSteps.png "Personalization UI with steps to perform personalization" width=0.5\textwidth
 

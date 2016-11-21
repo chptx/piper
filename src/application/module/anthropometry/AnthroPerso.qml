@@ -19,14 +19,10 @@ ModuleToolWindow
     //Selected items in predictor list
     property var selectedPredictorItemsArray: []
     property var selectedPredictorItemsList: []
+	property var fakeCrap: []
 
     property AnthropometryModule _myAnthropometryModule
 
-    Component.onCompleted:
-    {
-        _myAnthropometryModule.checkIfResultFolderExists();
-        adjustWindowSizeToContent(500, 500);
-    }
     ScrollView 
     {
         height: root.height
@@ -52,7 +48,7 @@ ModuleToolWindow
                         text: qsTr("Show directories")
                         checked: false
                     }
-					/*
+					
 					Button
 					{
 						id: resetGUI
@@ -61,6 +57,9 @@ ModuleToolWindow
 						anchors.rightMargin: 500
 						onClicked:
 						{
+							anthroDataCombo.currentIndex = 0
+							showDirectories.checked = false
+
 							generateNewRegFile.exclusiveGroup =  fakeGroup
 							openExistingRegFile.exclusiveGroup= tabPositionGroup
 
@@ -76,14 +75,43 @@ ModuleToolWindow
 							generateNewRegFileButtonRow.visible= false
 							selectExistingRegFileTextfield.text = ""
 							generateNewRegFileTextfield.text= ""
-							anthroDataCombo.currentIndex = 0
-							nbBinsCombo.index = -10
-							sampleInformationRow.visible= false
 
+							predictorBox.visible= false
+							sampleInformationRow.visible= false
+							nbBinsCombo.currentIndex = 0
+
+
+							sampleOutputCombo.currentIndex= -2
+
+							sampleInputValueText.text = ""
+							nbSamplesSampledValueSlider.value =0
+
+							sampleInputCombo.currentIndex= -2
+
+							sampleInputTypeCombo.currentIndex = -2
+							nbSamplesFixedValueSlider.value= 0
+
+							sampledOutputFileText.text = ""
+							meanOnlyFileText.text= ""
+
+							meanOnlyFileSelectRow.visible = false
+							sampledOutputFileSelectRow.visible = false
+
+							sampleTypeCombo.currentIndex = -10
+
+							//sampleTypeCombo.model =  ["MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
+
+							sampleInformationRow.visible = false
+
+							/*selectedPredictorItemsArray =[]
+							selectedPredictorItemsList = []
+							predictorList.itemSelected = []
+							predictorList.treeView.setDataList(fakeCrap)
+							*/
 							repeaterGroupBox.visible = false
+
 						}
 					}
-					*/
                 }
                 RowLayout
                 {
@@ -668,7 +696,7 @@ ModuleToolWindow
                                     model: [ "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
                                     onCurrentIndexChanged:
                                     {			
-										updateEnabledCreateTargetsButton() 						
+										updateEnabledCreateTargetsButton() 			
                                         if( currentIndex == 0)
                                         {
                                             meanOnlyFileSelectRow.visible = true
@@ -839,7 +867,7 @@ ModuleToolWindow
                                         }
                                         Slider 
                                         {
-                                            id: nbSamplesSampledValueSlider  
+                                            id: nbSamplesSampledValueSlider
                                             Layout.column: 3
                                             Layout.fillWidth: true
                                             maximumValue: 1000

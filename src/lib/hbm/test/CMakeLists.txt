@@ -32,7 +32,7 @@ endif()
 add_executable(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} hbm units gtest_main)
 
-if(WIN32)
+if(MSVC_IDE)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
         add_test(NAME ${PROJECT_NAME}_${CONFIGURATION} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} CONFIGURATIONS ${CONFIGURATION})
     endforeach()
@@ -42,7 +42,7 @@ else()
 endif()
     
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-IF(WIN32)   
+IF(MSVC_IDE)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
         set (PATH_WINDOWS $ENV{PATH})
         STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
@@ -61,6 +61,6 @@ IF(WIN32)
         CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
     ENDIF(MSVC_IDE)
     
-ENDIF(WIN32)
+ENDIF()
 
 
