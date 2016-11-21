@@ -16,7 +16,9 @@ B) TARGET BASED POSITIONING (IMPORTING TARGET FROM INTERACTIVE MODULE)
 	-# Press "Generate Contours" button in order to generate the contours around the HBM.
 	-# Press "Deform Contours" button in order to deform the contours according to the computed Joint,Side,Type and Angle computed in the Step 6-b.
 	-# Press "Reposition" button. This will run the contour based repositioning algo to deform the model, based on information synthesized from Landmark Targets.
-	-# When the previous step completes, repeat from step 6-a in order to process landmark targets for remaining body regions, until all the body regions are processed.
+	-# Press "Continue" button to move on to the next target for the remaining body regions, until all the body regions are processed.
 	-# If the computed angle is zero, stop.
+
+\image html moduleContourDeformationReposUsingTargetsSteps.png "Workflow For Contour Deformation Positioning Using Landmark Targets"
 
 */
