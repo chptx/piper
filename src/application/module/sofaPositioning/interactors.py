@@ -637,6 +637,8 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         # TODO check that AP and ML axis are not colinear
         # x vector (FMA AP axis), compute it so that the frame is direct oriented
         pelvicR[:,1] = np.cross(pelvicR[:,2], pelvicR[:,0])
+        # make sure the frame is orthonormal, keep the original saggital plane
+        pelvicR[:,0] = np.cross(pelvicR[:,1], pelvicR[:,2])
         # apply the physiological interpolated rotation
         # theta interpolation
         t = self.theta[sourcePosture] + alpha * (self.theta[targetPosture] - self.theta[sourcePosture])
