@@ -90,6 +90,28 @@ namespace piper {
 			/******************saving all contour points of foot**********************************/
 
 
+			/******************saving all contour points of foot**********************************/
+
+		
+
+			for (int i = 1; i < m_hbm_contours->Right_Palm.size(); i++){
+				for (int k = 0; k < m_hbm_contours->Right_Palm.at(i)->contour_points.size(); k++){
+					all_contours_initial.push_back(*m_hbm_contours->Right_Palm.at(i)->contour_points.at(k));
+				}
+			}
+
+
+			for (int i = 1; i < m_hbm_contours->Left_Palm.size(); i++){
+				for (int k = 0; k < m_hbm_contours->Left_Palm.at(i)->contour_points.size(); k++){
+					all_contours_initial.push_back(*m_hbm_contours->Left_Palm.at(i)->contour_points.at(k));
+				}
+			}
+
+
+			/******************saving all contour points of foot**********************************/
+
+
+
 
 			/*******************************Right Foot Distance Between Two Contours*****************************************************/
 
@@ -194,6 +216,18 @@ namespace piper {
 			}
 
 
+			for (int i = 1; i < m_hbm_contours->Right_Palm.size(); i++){
+				for (int k = 0; k < m_hbm_contours->Right_Palm.at(i)->contour_points.size(); k++){
+					all_contours_final.push_back(*m_hbm_contours->Right_Palm.at(i)->contour_points.at(k));
+				}
+			}
+
+
+			for (int i = 1; i < m_hbm_contours->Left_Palm.size(); i++){
+				for (int k = 0; k < m_hbm_contours->Left_Palm.at(i)->contour_points.size(); k++){
+					all_contours_final.push_back(*m_hbm_contours->Left_Palm.at(i)->contour_points.at(k));
+				}
+			}
 
 
 
