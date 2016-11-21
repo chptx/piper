@@ -185,13 +185,17 @@ namespace piper {
 				int id1 = m_hbm_contours->Right_Foot.at(i)->contid;
 				dist1 = (cumulative_distance1[i - 1] - cumulative_distance1[10])*ratios[29] - (cumulative_distance1[i - 1] - cumulative_distance1[10]);
 				//dist1 = rfd1.at(i-4);
-				repo.translate_contour(contm, id1, dist1, a, b);
+
+				if ( gebod_value.at(29) > 1.00 )
+					repo.translate_contour(contm, id1, dist1, a, b);
 				m_hbm_contours->Right_Foot.at(i)->modified_centroid = m_hbm_contours->Right_Foot.at(i)->centroid_calculation();
 
 				int id2 = m_hbm_contours->Left_Foot.at(i)->contid;
 				//					dist2 = lfd1.at(i-4);
 				dist2 = (cumulative_distance2[i - 1] - cumulative_distance2[10])*ratios[29] - (cumulative_distance2[i - 1] - cumulative_distance2[10]);
-				repo.translate_contour(contm, id2, dist2, c, d);
+
+				if (gebod_value.at(29) > 1.00)
+					repo.translate_contour(contm, id2, dist2, c, d);
 				m_hbm_contours->Left_Foot.at(i)->modified_centroid = m_hbm_contours->Left_Foot.at(i)->centroid_calculation();
 			}
 
