@@ -69,7 +69,6 @@ public:
 
     QOpenGLFramebufferObject *createFramebufferObject(const QSize &size)
     {
-        qDebug("QVTKFramebufferObjectRenderer::createFramebufferObject");
         QOpenGLFramebufferObjectFormat format;
         format.setAttachment(QOpenGLFramebufferObject::Depth);
         m_framebufferObject = new QOpenGLFramebufferObject(size, format);
@@ -316,7 +315,6 @@ vtkSmartPointer<vtkInternalOpenGLRenderWindow> QVTKFrameBufferObjectItem::GetRen
 
 void QVTKFrameBufferObjectItem::init()
 {
-   qDebug("QVTKFrameBufferObjectItem::init");
 }
 
 // theoretically not needed now - the Y is being flipped in render and devicePixelRatio will almost always be = 1 on a PC anyway...but lets keep it to be sure
