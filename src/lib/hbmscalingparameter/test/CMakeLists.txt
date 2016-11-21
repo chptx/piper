@@ -52,6 +52,6 @@ IF(MSVC_IDE)
         CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
     ENDIF(MSVC_IDE)
     
-ENDIF(WIN32)
+ENDIF(MSVC_IDE)
 
 
