@@ -260,8 +260,8 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
 
     - 1. Open up PIPER and load the GHBMC model.
     - 2. Open Personalization window by clicking on the \"Personalization\" button on the right panel.
-    - 3. Click on the \"Load personalization contours\" button and the select the Personalization_Input.txt file to load\n\t   and the create the personalizaiton contours.
-    - 4. Click on the \"Load body data file\" button and the select the BodyData.txt file to load the personalization ratios.
+    - 3. Click on the \"Load personalization contours\" button and select the Personalization_Input.txt file to load the personalization contours.
+    - 4. Click on the \"Load body data file\" button and select the BodyData.txt file to load the personalization ratios.
     - 5. Choose a percentile from the option tab or GEBOD body dimension targets or generate the ANSUR targets.
     - 6. Click on the start button to personalize the model.
  
