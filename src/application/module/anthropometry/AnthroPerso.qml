@@ -102,41 +102,6 @@ ModuleToolWindow
 							meanOnlyFileSelectRow.visible = false
 							sampledOutputFileSelectRow.visible = false
 
-							//sampleTypeCombo.model = ["", "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
-							//sampleTypeCombo.destroy();
-							//sampleTypeCombo.create();
-							/*
-							ComboBox 
-                            {
-                                id: sampleTypeCombo
-                                Layout.column: 1
-                                currentIndex: -10
-                                model: [ "MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
-                                onCurrentIndexChanged:
-                                {			
-									updateEnabledCreateTargetsButton() 			
-                                    if( currentIndex == 0)
-                                    {
-                                        meanOnlyFileSelectRow.visible = true
-                                        sampledOutputFileSelectRow.visible= false
-                                        rectNbInputSamples.visible= false
-                                    }
-                                    if( currentIndex == 1)
-                                    {
-                                        meanOnlyFileSelectRow.visible = false
-                                        sampledOutputFileSelectRow.visible= true
-                                        rectNbInputSamples.visible =true
-                                    }
-                                    if( currentIndex == 2)
-                                    {
-                                        meanOnlyFileSelectRow.visible = true
-                                        sampledOutputFileSelectRow.visible= true
-                                        rectNbInputSamples.visible =true
-                                    }
-                                }
-                            }
-							*/
-
 							sampleTypeCombo.currentIndex = -10
 
 							//sampleTypeCombo.model =  ["MeanOnly", "SampledOutput", "MeanOnly,SampledOutput" ]
