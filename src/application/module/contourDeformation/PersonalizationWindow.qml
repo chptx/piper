@@ -882,4 +882,18 @@ ModuleToolWindow
             id:personalizationHelpWindow
         }
 }
+    Connections {
+
+        target: context
+
+         onModelChanged: {
+             root.contoursLoaded = false
+             root.ratiosLoaded =  false
+             loadPersonalizationContoursButton.enabled = true
+             targetGroupBox.enabled = false
+             optionsGroupBox.enabled = false
+             parametersGroupBox.enabled = false
+         }
+
+    }
 }
