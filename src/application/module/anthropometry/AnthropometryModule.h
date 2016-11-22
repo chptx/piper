@@ -27,6 +27,7 @@ public:
     Q_INVOKABLE void loadTargets();
     // returns true if targets from the current target list has been loaded
     bool isTargetLoaded();
+    Q_INVOKABLE bool isPreviewDone() { return this->previewDone; }
 
 public slots:
     /// \returns return a list containing reference codes of an anthropometric database
@@ -47,13 +48,16 @@ signals:
     void deformed();
     void anthropoModelChanged();
     void previewModelChanged();
+    void targetsUpdated();
 
 private:
     void doCreateTargets(QStringList userInputArray);
-    void invalidateTarget();
+    void updateTarget();
     void generateTargetFileFromCsvFile();
     int m_testOctaveComputeResult;
     bool m_targetsLoaded = false;
+    // sets signals to be emitted after the next Context::operationFinished
+    void setOperationSignals(bool anthropoModelChanged, bool previewModelChanged, bool targetsUpdated, bool modelDeformed);
 
     BodySectionPersonalizer& myBodySectionpersonalizer;
     Nodes hbm_nodes;

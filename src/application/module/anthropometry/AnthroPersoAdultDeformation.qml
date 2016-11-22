@@ -29,6 +29,7 @@ ModuleToolWindow
     }
 
     function refresh() {
+        _myAnthropoModelDisplay.displayPreview(previewButton.checked, false)
         _myAnthropoModelDisplay.displaySource(displaySourceSection.checked, false)
         _myAnthropoModelDisplay.displayControlPointsSource(displaySourceControlPoints.checked, false)
         _myAnthropoModelDisplay.displayControlPointsHeightSource(displaySourceControlPointsHeight.checked, false)
@@ -41,6 +42,7 @@ ModuleToolWindow
         if (visible)
             refresh()
         else {
+            _myAnthropoModelDisplay.displayPreview(false, false)
             _myAnthropoModelDisplay.displaySource(false, false)
             _myAnthropoModelDisplay.displayControlPointsSource(false, false)
             _myAnthropoModelDisplay.displayControlPointsHeightSource(false, false)
@@ -53,17 +55,26 @@ ModuleToolWindow
     Connections {
         target: _myAnthropometryModule
         onAnthropoModelChanged: {
+            _myAnthropoModelDisplay.setPreviewValid(false);
             if (visible)
                 refresh()
-
         }
-    }
-    Connections {
-        target: _myAnthropometryModule
-        onPreviewModelChanged: {
+        onDeformed: {
+            _myAnthropoModelDisplay.setPreviewValid(false);
+            myModelValidator.text = context.getValidHistoryName("Model_Scaling")
+            myModelValidator.open()
             if (visible)
+                refresh()
+        }
+        onPreviewModelChanged: {
+            _myAnthropoModelDisplay.setPreviewValid(false);
+            if (visible && previewButton.checked)
                 _myAnthropoModelDisplay.updatePreview()
-
+        }
+        onTargetsUpdated: {
+            _myAnthropoModelDisplay.setPreviewValid(false);
+            if (visible)
+                refresh()
         }
     }
 
@@ -131,12 +142,19 @@ ModuleToolWindow
 //                }
 //            }
 
-            Button {
+            CheckBox {
                 id:previewButton
+                text: qsTr("Display Preview")
+                enabled: _myAnthropometryModule.isAnthropoModelLoaded
                 anchors.margins : itemMargin
                 Layout.fillWidth : true
-                tooltip: qsTr("Generate target dimension. Skin only is deformed for preview.")
-                action: previewAction
+                checked: false
+                onCheckedChanged: {
+                   if (_myAnthropometryModule.isPreviewDone())
+                       _myAnthropoModelDisplay.displayPreview(checked, true)
+                   else
+                        _myAnthropometryModule.generatePreview() // this will fire a signal that will call displayPreview in the end
+                }
             }
             Button
             {
@@ -243,12 +261,6 @@ ModuleToolWindow
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted: _myAnthropometryModule.loadAnthropoModel(loadAnthropoModelDialog.fileUrl)
     }
-    Action{
-        id: previewAction
-        enabled : _myAnthropometryModule.isAnthropoModelLoaded
-        text: qsTr("Preview")
-        onTriggered : _myAnthropometryModule.generatePreview( )
-    }
 
     Action {
         id: applyKrigingAction
@@ -259,15 +271,6 @@ ModuleToolWindow
             _myAnthropometryModule.krige()
         }
     }
-    Connections {
-        target: _myAnthropometryModule
-        onDeformed:
-        {
-            myModelValidator.text = context.getValidHistoryName("Model_Scaling")
-            myModelValidator.open()
-        }
-    }
-
     ModelHistoryNameDialog {
         id: myModelValidator
         onAccepted: _myAnthropometryModule.setResultinHistory(text)

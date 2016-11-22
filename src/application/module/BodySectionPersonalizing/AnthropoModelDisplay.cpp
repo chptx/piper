@@ -227,6 +227,23 @@ namespace piper {
                 m_display.Refresh();
         }
 
+        void AnthropoModelDisplay::setPreviewValid(bool valid)
+        {
+            m_previewValid = valid;
+        }
+
+        void AnthropoModelDisplay::displayPreview(bool const& visible, bool refreshDisplay) {
+            if (visible && !m_previewValid)
+                updatePreview();
+            else
+            {
+                for (auto & cur : m_preview)
+                    m_display.SetActorVisible(cur.first, visible);
+            }
+            if (refreshDisplay)
+                m_display.Refresh();
+        }
+
         void AnthropoModelDisplay::initPreview() {
             m_preview.clear();
             //look for entity skin(s)
@@ -272,7 +289,6 @@ namespace piper {
                 m_display.SetActorVisible(name, false);
                 // change color and opacity
                 m_display.SetObjectColor(name, 1, 0, 0, 0.5);
-
             }
         }
 
@@ -296,27 +312,26 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::updatePreview() {
-            if (Context::instance().hasModel() && m_anthropomodel.isDefined()) {
-                if (m_preview.size() == 0) {
-                    initPreview();
-                }
-                preview_target = hbm::Nodes(preview_source);
-                m_anthropomodel.applyDeformation(preview_source, &preview_target);
-                for (auto & cur : m_preview) {
-                    vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-                    bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == hbm::MeshDefType::INDEX;
-                    for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-                    {
-                        int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                        if (preview_target.getEntity(feNodeId) != nullptr) {
-                            cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
-                        }
-                    }
-                    // add preview models as non persistent actors
-                    m_display.SetActorVisible(cur.first, true);
-                }
-                m_display.Refresh();
+            std::cout << "updating preview" << std::endl;
+            if (m_preview.size() == 0) {
+                initPreview();
             }
+            preview_target = hbm::Nodes(preview_source);
+            m_anthropomodel.applyDeformation(preview_source, &preview_target);
+            for (auto & cur : m_preview) {
+                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
+                bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == hbm::MeshDefType::INDEX;
+                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+                {
+                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
+                    if (preview_target.getEntity(feNodeId) != nullptr) {
+                        cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
+                    }
+                }
+                m_display.SetActorVisible(cur.first, true);
+            }
+            m_display.Refresh();
+            m_previewValid = true;
         }
 
     }
