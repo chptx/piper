@@ -8,7 +8,7 @@ set(SOURCE_FILES
     VtkDisplay_test.cpp
     OctaveProcess_test.cpp
     SpinePredictor_test.cpp
-	AnthropoOctave_test.cpp
+#	AnthropoOctave_test.cpp
     KrigingTarget_test.cpp
     main.cpp
 )
