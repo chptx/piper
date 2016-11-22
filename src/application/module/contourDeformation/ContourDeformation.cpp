@@ -475,7 +475,47 @@ namespace piper {
 				}
 			}
 		}
+
+		bool ContourDeformation::ui_getSignOfAngle(QString parent){
+			return signOfAngle(parent.toStdString());
+		}
 		
+		bool ContourDeformation::signOfAngle(std::string name){
+			if (name == "Neck"){
+				computeBrAngles(name);
+				ContourCLbr* tempbr = getBodyRegion(name);
+				hbm::LandmarkTarget l_target = m_tsynth.target_lanmk;
+				std::vector<std::string> landmarkvec;
+				landmarkvec.push_back(tempbr->dof1.at(0));
+				landmarkvec.push_back(tempbr->dof1.at(1));
+				double absolutefinalangle = comptargets.computeTargetAngle(m_meta, fem1, landmarkvec, l_target, tempbr->reference_landmark.at(0));
+				double diff = absolutefinalangle - tempbr->brangle;
+				if (diff < 0)
+					return false;
+				else{
+					return true;
+				}
+			}
+			else{
+				computeJtAngles(name);
+
+				ContourCLj* pjoint = m_tsynth.joint_pointer;
+				hbm::LandmarkTarget l_target = m_tsynth.target_lanmk;
+
+				std::vector<std::string> landmarkvec;
+				landmarkvec.push_back(pjoint->flexionaxeslandmarks.at(0));
+				landmarkvec.push_back(pjoint->flexionaxeslandmarks.at(1));
+
+				double absolutefinalangle = comptargets.computeTargetAngle(m_meta, fem1, landmarkvec, l_target, pjoint->joint_splinet1);
+				double diff = absolutefinalangle - pjoint->jointangle;
+				if (diff < 0)
+					return false;
+				else{
+					return true;
+				}
+
+			}
+		}
 
 		QList<QString> ContourDeformation::ui_getCtrlPtLandmarks(QString name ){
 			//std::cout << "\n ui_getCtrlPtLandmarks called for "+name.toStdString();
@@ -1312,7 +1352,6 @@ namespace piper {
 								pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
 							}
 						}
-						flexion_angle = -flexion_angle;
 						reposAngle = flexion_angle;
 						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
 						enableReposButton = true;
@@ -1479,7 +1518,6 @@ namespace piper {
 								pInfo() << "flexion angle is in the permissible limits: " << flexion_angle;
 							}
 							reposAngle = flexion_angle;
-							flexion_angle = -flexion_angle;
 							pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
 							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 							enableReposButton = true;
@@ -1665,7 +1703,6 @@ namespace piper {
 
 							reposAngle = flexion_angle;
 
-							flexion_angle = -flexion_angle;
 
 							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
@@ -2035,7 +2072,6 @@ namespace piper {
 
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						flexion_angle = -flexion_angle;
 						reposAngle = flexion_angle;
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
@@ -2270,7 +2306,6 @@ namespace piper {
 							double angle = flexion_angle;
 							pInfo() << "Flexion angle" << angle;
 							reposAngle = flexion_angle;
-							flexion_angle = -flexion_angle;
 							main_repo.LeftElbowContourCL(angle, fem1, m_meta, tmpPath);
 							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
 							enableReposButton = true;
@@ -2325,7 +2360,6 @@ namespace piper {
 								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
 							reposAngle = flexion_angle;
-							flexion_angle = -flexion_angle;
 							double angle = flexion_angle;
 							pInfo() << "Flexion angle" << angle;
 							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
@@ -2480,7 +2514,7 @@ namespace piper {
 						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
 					}
 					else{
-						double angle = -flexion_angle;
+						double angle = flexion_angle;
 						main_repo.RightWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
 						main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
 						enableReposButton = true;
