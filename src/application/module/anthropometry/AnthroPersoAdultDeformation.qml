@@ -165,7 +165,7 @@ ModuleToolWindow
                     text: qsTr("Body sections")
                     Layout.fillWidth: true
                     checked: true
-                    onClicked: {
+                    onCheckedChanged: {
                         _myAnthropoModelDisplay.displaySource(checked, true)
                     }
                 }
@@ -174,7 +174,7 @@ ModuleToolWindow
                     text: qsTr("Control Points")
                     Layout.fillWidth: true
                     checked: true
-                    onClicked: {
+                    onCheckedChanged: {
                         _myAnthropoModelDisplay.displayControlPointsSource(checked, true)
                     }
                 }
@@ -183,7 +183,7 @@ ModuleToolWindow
                     text: qsTr("Control Points for Height")
                     Layout.fillWidth: true
                     checked: true
-                    onClicked: {
+                    onCheckedChanged: {
                         _myAnthropoModelDisplay.displayControlPointsHeightSource(checked, true)
                     }
                 }
@@ -200,7 +200,9 @@ ModuleToolWindow
                     text: qsTr("Body sections")
                     Layout.fillWidth: true
                     checked: false
-                    onClicked: {
+                    onCheckedChanged: {
+                        if (checked)
+                            _myAnthropometryModule.loadTargets() // loads the targets if they have not been loaded yet
                         _myAnthropoModelDisplay.displayTarget(checked, true)
                     }
                 }
@@ -209,7 +211,9 @@ ModuleToolWindow
                     text: qsTr("Control Points")
                     Layout.fillWidth: true
                     checked: false
-                    onClicked: {
+                    onCheckedChanged: {
+                        if (checked)
+                            _myAnthropometryModule.loadTargets() // loads the targets if they have not been loaded yet
                         _myAnthropoModelDisplay.displayControlPointsTarget(checked, true)
                     }
                 }
@@ -218,7 +222,7 @@ ModuleToolWindow
                     text: qsTr("Control Points for Height")
                     Layout.fillWidth: true
                     checked: false
-                    onClicked: {
+                    onCheckedChanged: {
                         _myAnthropoModelDisplay.displayControlPointsHeightTarget(checked, true)
                     }
                 }

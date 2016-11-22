@@ -32,7 +32,9 @@ using namespace std;
             : m_testOctaveComputeResult(0)
             , previewDone(false)
             , myBodySectionpersonalizer(Context::instance().project().bodysectionpersonalizer())
-        {}
+        {
+            connect(&Context::instance(), &Context::targetChanged, this, &AnthropometryModule::invalidateTarget);
+        }
 
         QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
         {
@@ -341,12 +343,22 @@ using namespace std;
                 Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::AnthropometryModule::doGeneratePreview),
                     false, false, false, false, false);
             }
-
         }
 
-        void AnthropometryModule::doGeneratePreview() {
-            if (!previewDone) {
-                pInfo() << START << "Load anthropometricBodySection targets";
+        void AnthropometryModule::invalidateTarget()
+        {
+            m_targetsLoaded = false;
+        }
+
+        bool AnthropometryModule::isTargetLoaded()
+        {
+            return m_targetsLoaded;
+        }
+
+        void AnthropometryModule::loadTargets()
+        {
+            if (!m_targetsLoaded)
+            {
                 std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
                 std::set<std::string> listbodydim, listtarget;
                 for (auto const& cur : listdim)
@@ -367,7 +379,14 @@ using namespace std;
                     myBodySectionpersonalizer.setTargetHeight(Context::instance().project().target().height.begin()->value());
                     myBodySectionpersonalizer.setOptionScaleSkeleton(true);
                 }
+                m_targetsLoaded = true;
+            }
+        }
 
+        void AnthropometryModule::doGeneratePreview() {
+            if (!previewDone) {
+                pInfo() << START << "Load anthropometricBodySection targets";
+                loadTargets();
                 //collect control points and configure kriring matrix system
                 myBodySectionpersonalizer.initDeformation();
 

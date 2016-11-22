@@ -23,7 +23,10 @@ public:
     Q_INVOKABLE void init();
     Q_INVOKABLE void krige();
     Q_INVOKABLE void setResultinHistory(QString const& historyName);
-
+    // loads the targets from the current piper target list, i.e. converts them to actual target control points positions
+    Q_INVOKABLE void loadTargets();
+    // returns true if targets from the current target list has been loaded
+    bool isTargetLoaded();
 
 public slots:
     /// \returns return a list containing reference codes of an anthropometric database
@@ -47,9 +50,10 @@ signals:
 
 private:
     void doCreateTargets(QStringList userInputArray);
+    void invalidateTarget();
     void generateTargetFileFromCsvFile();
     int m_testOctaveComputeResult;
-
+    bool m_targetsLoaded = false;
 
     BodySectionPersonalizer& myBodySectionpersonalizer;
     Nodes hbm_nodes;
