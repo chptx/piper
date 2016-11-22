@@ -84,7 +84,7 @@ ModuleToolWindow
             Text {
                 id: loadmodel
                 text: {if (_myAnthropometryModule.isAnthropoModelDefined() === false)
-                        qsTr("No Model is loaded.")
+                        qsTr("Anthropmetric Model is NOT loaded.")
                     else
                         qsTr("Anthropmetric Model is loaded.")
                 }
@@ -156,6 +156,7 @@ ModuleToolWindow
         }
         GroupBox {
             title: "Display Source"
+            enabled: _myAnthropometryModule.isAnthropoModelLoaded
             ColumnLayout {
                 //anchors.fill: parent
                 anchors.margins : itemMargin
@@ -190,6 +191,7 @@ ModuleToolWindow
         }
         GroupBox {
             title: "Display Target"
+            enabled: _myAnthropometryModule.isAnthropoModelLoaded
             ColumnLayout {
                 //anchors.fill: parent
                 anchors.margins : itemMargin
@@ -239,12 +241,14 @@ ModuleToolWindow
     }
     Action{
         id: previewAction
+        enabled : _myAnthropometryModule.isAnthropoModelLoaded
         text: qsTr("Preview")
         onTriggered : _myAnthropometryModule.generatePreview( )
     }
 
     Action {
         id: applyKrigingAction
+        enabled : _myAnthropometryModule.isAnthropoModelLoaded
         text: "Apply"
         shortcut: StandardKey.Refresh
         onTriggered: {

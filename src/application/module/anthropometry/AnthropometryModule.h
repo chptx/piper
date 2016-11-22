@@ -11,6 +11,7 @@ class AnthropometryModule : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(int testOctaveComputeResult READ testOctaveComputeResult NOTIFY testOctaveComputeResultChanged)
+    Q_PROPERTY(bool isAnthropoModelLoaded READ isAnthropoModelDefined NOTIFY anthropoModelChanged)
 
 public:
     AnthropometryModule();
