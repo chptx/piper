@@ -592,6 +592,7 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }
 
