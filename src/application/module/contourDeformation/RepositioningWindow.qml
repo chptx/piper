@@ -327,7 +327,7 @@ ModuleToolWindow {
                                 typeComboBox.model = [ "Flexion/Extension", "Abduction/Adduction","Internal/External Rotation" ]
                                 break;
                             case "Neck":
-                                typeComboBox.model = [ "Flexion/Extension", "Rotation", "Lateral Flexion" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Lateral Rotation", "Lateral Flexion" ]
                                 selectReposSide.enabled = false
                                 break;
                             case "Elbow":
@@ -388,7 +388,7 @@ ModuleToolWindow {
                                 case "Twisting":
                                     myContourDeformation.ui_setReposType(2)
                                     break;
-                                case "Rotation":
+                                case "Lateral Rotation":
                                     myContourDeformation.ui_setReposType(2)
                                     break;
                                 case "Pronation/Supination":
@@ -499,28 +499,25 @@ ModuleToolWindow {
                                         messageDialog.visible = true
                                         generateFullBodyContours.enabled = false
                                         useTargetSwitch.enabled = true
-                                        root.setReposJointLabel(-1)
-                                        root.setReposSideLabel(-1)
-                                        root.setReposTypeLabel(-1)
-                                        root.setReposAngleLabel(-999)
+                                        root.setReposJointLabel(0)
+                                        root.setReposSideLabel(0)
+                                        root.setReposTypeLabel(0)
+                                        root.setReposAngleLabel(0)
                                     }
                                 }
                             }
                             onTargetChanged: {
                                 console.log("New targets loaded")
-                                useTargetSwitch.enabled = true
-                                processLandmarkTargets.enabled = true
-                                processLandmarkTargets.visible = false
+                                if(useTargetSwitch.checked === true){
+                                    processLandmarkTargets.enabled = true
+                                    processLandmarkTargets.visible = true
+                                }
                                 continueProcessingLandmarkTargets.visible = false
                                 continueProcessingLandmarkTargets.enabled = false
-                                useTargetSwitch.checked = false
-                                root.enableReposParameters(true)
                                 generateFullBodyContours.enabled = true
                                 deformContoursButton.enabled = false
                                 reposButton.enabled = false
                                 root.lastJointMoved = -1
-                                root.targetParametersGiven = false
-                                root.contoursLoaded  = false
                                 root.functionTag = 0
                                 myContourDeformation.ui_markUnprocessed()
                             }
@@ -638,8 +635,13 @@ ModuleToolWindow {
                                 useTargetSwitch.enabled = true
                             root.enableReposParameters(true)
                             reposButton.enabled = false
-                            if(useTargetSwitch.checked === true)
+                            if(useTargetSwitch.checked === true){
+                                root.setReposJointLabel(0)
+                                root.setReposSideLabel(0)
+                                root.setReposTypeLabel(0)
+                                root.setReposAngleLabel(0)
                                 continueProcessingLandmarkTargets.enabled = true
+                            }
 
                         }
                     }
