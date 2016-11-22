@@ -33,6 +33,6 @@
   -# Open the \ref meshoptimTranssmoothing window and select the whole \e Body_proper and \e Left_upper_limb regions - not only the skin, but whole regions, this way both the bones and the skin will be used as targets. Press <i>Smooth by kriging</i>, wait for the result, then compute the element quality again using the same color-scale. As you can see in the followin figure, the element quality will increase significantly:
 \image html workflow_positioningSmoothing_screenshot05.png "After transformation smoothing"
 \image latex workflow_positioningSmoothing_screenshot05.png "After transformation smoothing" width=0.8\textwidth
-
-Now you can apply step 6 in a similar way to smooth the abdominal region as well - or do it all at once, the \ref meshoptimTranssmoothing will process all boxes that you create!
+  -# Now you can apply step 6 in a similar way to smooth the abdominal region as well - or do it all at once, the \ref meshoptimTranssmoothing will process all boxes that you create!
+-# And finally you can export the positionned model back to the FE code format in the \ref secGuiMenuProject
 */
