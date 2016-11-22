@@ -15,6 +15,7 @@ ModuleToolWindow {
     property  bool targetParametersGiven : false
     property bool contoursLoaded : false
     property int functionTag: 0
+    property int lastJointMoved : -1
 
     ListModel {
         id: model1
@@ -290,6 +291,7 @@ ModuleToolWindow {
                          processLandmarkTargets.visible = false
                          generateFullBodyContours.enabled = true
                          continueProcessingLandmarkTargets.visible = true
+                         useTargetSwitch.enabled = false
                     }else{
                         messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
                         messageDialog.visible = true
@@ -322,7 +324,7 @@ ModuleToolWindow {
                                 typeComboBox.model = [ "Flexion/Extension", "Inversion/Aversion" ]
                                 break;
                             case "Hip":
-                                typeComboBox.model = [ "Flexion/Extension", "Abduction/Adduction","Lateral/Medial Rotation" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Abduction/Adduction","Internal/External Rotation" ]
                                 break;
                             case "Neck":
                                 typeComboBox.model = [ "Flexion/Extension", "Rotation", "Lateral Flexion" ]
@@ -334,11 +336,8 @@ ModuleToolWindow {
                             case "Wrist":
                                 typeComboBox.model = [ "Flexion/Extension" ]
                                 break;
-
                         }
-
                     }
-
                 }
             }
 
@@ -383,7 +382,7 @@ ModuleToolWindow {
                                 case "Abduction/Adduction":
                                     myContourDeformation.ui_setReposType(1)
                                     break;
-                                case "Lateral/Medial Rotation":
+                                case "Internal/External Rotation":
                                     myContourDeformation.ui_setReposType(2)
                                     break;
                                 case "Twisting":
@@ -457,9 +456,9 @@ ModuleToolWindow {
                                 if(root.functionTag === 1 ) {
                                     var joint, type, side=0, angle
                                     var vals = myContourDeformation.ui_GetBRandAngleForLandmarkTarget()
-                                    if(angle!=0){
-                                        type  = parseInt(vals[1])
-                                        angle = parseFloat(vals[2])
+                                    type  = parseInt(vals[1])
+                                    angle = parseFloat(vals[2])
+                                    if(angle!==0){
                                         console.log("ui_GetBRandAngleForLandmarkTarget called : "+vals[0]+"\t"+vals[2])
                                         if( vals[0] === "kneel" || vals[0] === "kneer" )
                                             joint = 1
@@ -473,6 +472,8 @@ ModuleToolWindow {
                                             joint = 5
                                         else if ( vals[0] === "wristl" ||  vals[0] === "wristr")
                                             joint = 6
+
+                                        root.lastJointMoved = joint
                                         generateFullBodyContours.joint = joint
                                         if( vals[0].charAt(vals[0].length - 1) === "l")
                                             side = 0
@@ -491,15 +492,54 @@ ModuleToolWindow {
                                         angleInfoButton.side = side
                                         angleInfoButton.angleComputed = angle
                                         root.functionTag = -1
-                                     }
+
+                                    }
                                     else{
                                         messageDialog.text = " Positioning complete !"
                                         messageDialog.visible = true
                                         generateFullBodyContours.enabled = false
+                                        useTargetSwitch.enabled = true
+                                        root.setReposJointLabel(-1)
+                                        root.setReposSideLabel(-1)
+                                        root.setReposTypeLabel(-1)
+                                        root.setReposAngleLabel(-999)
                                     }
                                 }
                             }
                             onTargetChanged: {
+                                console.log("New targets loaded")
+                                useTargetSwitch.enabled = true
+                                processLandmarkTargets.enabled = true
+                                processLandmarkTargets.visible = false
+                                continueProcessingLandmarkTargets.visible = false
+                                continueProcessingLandmarkTargets.enabled = false
+                                useTargetSwitch.checked = false
+                                root.enableReposParameters(true)
+                                generateFullBodyContours.enabled = true
+                                deformContoursButton.enabled = false
+                                reposButton.enabled = false
+                                root.lastJointMoved = -1
+                                root.targetParametersGiven = false
+                                root.contoursLoaded  = false
+                                root.functionTag = 0
+                                myContourDeformation.ui_markUnprocessed()
+                            }
+                            onModelChanged: {
+                                console.log("New model loaded")
+                                useTargetSwitch.enabled = true
+                                processLandmarkTargets.enabled = true
+                                processLandmarkTargets.visible = false
+                                continueProcessingLandmarkTargets.visible = false
+                                continueProcessingLandmarkTargets.enabled = false
+                                useTargetSwitch.checked = false
+                                root.enableReposParameters(true)
+                                generateFullBodyContours.enabled = true
+                                deformContoursButton.enabled = false
+                                reposButton.enabled = false
+                                root.lastJointMoved = -1
+                                root.targetParametersGiven = false
+                                root.contoursLoaded  = false
+                                root.functionTag = 0
                                 myContourDeformation.ui_markUnprocessed()
                             }
                         }
@@ -549,6 +589,8 @@ ModuleToolWindow {
                                     reposButton.enabled = true
                                     root.enableReposParameters(false)
                                     useTargetSwitch.enabled = false
+                                    if(useTargetSwitch.checked===false)
+                                        useTargetSwitch.enabled = false
                                 }
 
                             }
@@ -592,7 +634,8 @@ ModuleToolWindow {
 
                             }
                             myContourDeformation.ui_setEnableReposButton(false)
-                            useTargetSwitch.enabled = true
+                            if(useTargetSwitch.checked === false)
+                                useTargetSwitch.enabled = true
                             root.enableReposParameters(true)
                             reposButton.enabled = false
                             if(useTargetSwitch.checked === true)
@@ -607,15 +650,14 @@ ModuleToolWindow {
                         visible: false
                         text:"Continue"
                         onClicked: {
-                            if(root.checkIfLandmarkTargetsArePresent()){
+
                                  root.functionTag = 1
-                                 myContourDeformation.useLandmarkTargetBusyIndicator();
+                                 myContourDeformation.useLandmarkTargetBusyIndicator()
                                  processLandmarkTargets.enabled = false
                                  generateFullBodyContours.enabled = true
-                            }else{
-                                messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
-                                messageDialog.visible = true
-                            }
+                                 continueProcessingLandmarkTargets.enabled = false
+                                 if(useTargetSwitch.checked===false)
+                                    useTargetSwitch.enabled = false
 
                         }
                     }
