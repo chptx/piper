@@ -173,12 +173,9 @@ namespace piper {
 			m_hbm_contours->Left_Foot[m_hbm_contours->Left_Foot.size() - 1]->contour_points = m_hbm_contours->Left_Foot[m_hbm_contours->Left_Foot.size() - 1]->enlarge_contour(con_pts2, ratios[28]);
 
 
+			con_pts1.clear();
+			con_pts2.clear();
 
-
-			std::ofstream changed_contour("changed_contour.k");
-			changed_contour << "*Node";
-			std::ofstream changed_contour1("changed_contour1.k");
-			changed_contour1 << "*Node";
 			int q = 0;
 
 			for (int i = 0; i < m_hbm_contours->Right_Foot.size(); i++){
