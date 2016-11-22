@@ -2295,12 +2295,12 @@ namespace piper {
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle1 + flexion_angle;
 
-							if (angle_limit > 150){
-								flexion_angle = 150 - angle1;
+							if (angle_limit > 135){
+								flexion_angle = 135 - angle1;
 								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 150 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
-							else if (angle_limit < 85){
-								flexion_angle = 85 - angle1;
+							else if (angle_limit < 75){
+								flexion_angle = 75 - angle1;
 								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
 							double angle = flexion_angle;
@@ -2351,12 +2351,12 @@ namespace piper {
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle1 + flexion_angle;
 
-							if (angle_limit > 150){
-								flexion_angle = 150 - angle1;
+							if (angle_limit > 135){
+								flexion_angle = 135 - angle1;
 								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 160 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
-							else if (angle_limit < 85){
-								flexion_angle = 85 - angle1;
+							else if (angle_limit < 75){
+								flexion_angle = 75 - angle1;
 								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
 							reposAngle = flexion_angle;
