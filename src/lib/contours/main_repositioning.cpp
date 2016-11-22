@@ -6216,7 +6216,7 @@ namespace piper {
 				}
 			}
 
-
+			
 			for (int i = forearm.size()-1; i>=0; i--)
 			{
 				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
@@ -7356,195 +7356,6 @@ namespace piper {
 		//#define MODELWIDGET
 		void MainRepositioning::NeckLateralContourCL(double angle, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, FEModel& fem1, Metadata& meta_ent, std::vector<hbm::NodePtr > cstore1, std::vector<std::vector<hbm::NodePtr> > all_nodes1){
 
-#ifdef MODELWIDGET
-			std::cout << "entered";
-
-
-			// contains centroids of vertebrae
-			vector<NodePtr > neck_flesh;
-			// all vertebrae nodes
-			vector<NodePtr > cubicPart;
-			//cubicPart not used here
-
-			SId t1_cent = contHbm.getLandmarkNodeids(fem1, meta_ent, "t1_cent");
-			NodePtr t1node(new Node);
-			for (auto it = t1_cent.begin(); it != t1_cent.end(); it++)
-			{
-				t1node = fem1.get<Node>(*it);
-			}
-			vectors onevec(t1node);
-		
-			vector<double> fracAngle;
-			/*		fracAngle.push_back(2 / 16);  //c1-c2
-			fracAngle.push_back(1);  // c2-c3
-			fracAngle.push_back(1 / 3.2);  // c3-c4
-			fracAngle.push_back(1 / 3.1);  // c4-c5
-			fracAngle.push_back(1 / 2.9);  // c5-c6
-			fracAngle.push_back(1 / 3.1);  // c6-c7
-			fracAngle.push_back(1 / 3);  // c7-t1
-
-
-			fracAngle.push_back(1/61);
-			fracAngle.push_back(10/61);
-			fracAngle.push_back(11/61);
-			fracAngle.push_back(11/61);
-			fracAngle.push_back(8/61);
-			fracAngle.push_back(7/61);
-			fracAngle.push_back(5/61);//4
-			*/
-
-
-			fracAngle.push_back(0.016);
-			fracAngle.push_back(0.164);
-			fracAngle.push_back(0.18);
-			fracAngle.push_back(0.18);
-			fracAngle.push_back(0.13114);
-			fracAngle.push_back(0.1147);
-			fracAngle.push_back(0.065);
-
-			std::cout << "1";
-			//setting the y coordinate as zero
-/*			for (int i = 0; i < cstore.size(); i++)
-			{
-				double y = 0;
-				cstore[i]->setCoord(cstore[i]->getCoordX(), y, cstore[i]->getCoordZ());
-			}
-			*/
-			std::cout << "2";
-
-			// disfrac was just used for testing purposes
-			double disfrac = 0;
-
-			for (int i = 0; i<fracAngle.size(); i++)
-			{
-				disfrac += fracAngle[i];
-			}
-			// rel_rot is fraction of angle to be distributed to different rotation
-			double rel_rotation = angle / disfrac;
-
-			std::cout << "3";
-
-
-/*			std::ofstream spinemovement1("spinemovement1.k");
-			spinemovement1 << "*Node";
-			int knum = 0;
-			for (int i = 0; i < all_nodes.size(); i++){
-				for (int j = 0; j < all_nodes.at(i).size(); j++){
-					spinemovement1 << endl << setw(8) << knum++ << setw(16) << all_nodes.at(i).at(j)->getCoordX() << setw(16) << all_nodes.at(i).at(j)->getCoordY() << setw(16) << all_nodes.at(i).at(j)->getCoordZ();
-				}
-			}
-			spinemovement1 << endl << "*END";
-*/
-			std::cout << "4";
-			int sizeee = 8;
-			// rotation of bones
-/*			for (int i = sizeee - 1; i>0; i--)
-			{
-				for (int j = i - 1; j >= 0; j--)
-				{
-					for (int k = 0; k<all_nodes[j].size(); k++)
-					{
-						all_nodes[j][k] = repo.perform_rotation(all_nodes[j][k], rel_rotation*fracAngle[i], onevec, onevec.operator+(vectors(2, 0, 0))); // comment here
-					}
-				}
-			}
-
-			*/
-			std::cout << "5";
-
-
-	/*		std::ofstream spinemovement("spinemovement.k");
-			spinemovement << "*Node";
-			knum = 0;
-			for (int i = 0; i < all_nodes.size(); i++){
-				for (int j = 0; j < all_nodes.at(i).size(); j++){
-					spinemovement << endl << setw(8) << knum++ << setw(16) << all_nodes.at(i).at(j)->getCoordX() << setw(16) << all_nodes.at(i).at(j)->getCoordY() << setw(16) << all_nodes.at(i).at(j)->getCoordZ();
-				}
-			}
-			spinemovement << endl << "*END";
-
-			*/
-
-			std::cout << "6";
-
-				// rigid rotation of head contours
-				std::ofstream test("testingalpha.txt");
-				
-				std::vector<hbm::Contour*> head;
-				//meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-				head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-				test << "head size" << head.size();
-				for (int i = 0; i<head.size(); i++)
-				{
-					vector<NodePtr> cur_contour = head.at(i)->contour_points;
-					for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-						head.at(i)->initial_contour_points.push_back(**it);
-					}
-
-					for (int i = 0; i < head.size(); i++){
-						for (int j = 0; j < head.at(i)->contour_points.size(); j++){
-							test << head.at(i)->contour_points.at(j)->getCoordX() << "  " << head.at(i)->contour_points.at(j)->getCoordY() << "  " << head.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
-						}
-					}
-
-					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, onevec,onevec.operator+(vectors(2, 0, 0)));
-					for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-						//head_arr.push_back(**it);
-						head.at(i)->final_contour_points.push_back(**it);
-					}
-				}
-				
-				// rotation of neck contours
-
-				// rigid rotation of head contours
-				/*			int j = 5;
-				for (int i = 0; i<4; i++)
-				{
-				vector<NodePtr> cur_contour = meta_ent.m_hbm_contours.Head.at(i)->contour_points;
-
-				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-				meta_ent.m_hbm_contours.Head.at(i)->initial_contour_points.push_back(**it);
-				}
-
-				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle*j / 7, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
-				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-				//head_arr.push_back(**it);
-				meta_ent.m_hbm_contours.Head.at(i)->final_contour_points.push_back(**it);
-				}
-				j++;
-				}
-				*/
-
-				std::vector<hbm::Contour*> neck;
-				neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-
-				for (int i = 0; i<neck.size(); i++)
-				{
-					vector<NodePtr> cur_contour = neck.at(i)->contour_points;
-
-					for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-						//head_arr.push_back(**it);
-						neck.at(i)->initial_contour_points.push_back(**it);
-					}
-					//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
-					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size()-i)*angle / neck.size(), onevec, onevec.operator+(vectors(2, 0, 0)));
-
-					for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-						//head_arr.push_back(**it);
-						neck.at(i)->final_contour_points.push_back(**it);
-					}
-				}
-
-				head.insert(head.end(), neck.begin(), neck.end());
-
-				std::vector<Node> all_bones_initial;
-				std::vector<Node> all_bones_final;
-
-
-				repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, head, all_bones_initial);
-				repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, head, all_bones_final);
-				
-#endif
 				vector<NodePtr > cstore;
 				// contains centroids of vertebrae
 				vector<NodePtr > neck_flesh;
@@ -7657,18 +7468,8 @@ namespace piper {
 				// rel_rot is fraction of angle to be distributed to different rotation
 				double rel_rotation = angle / disfrac;
 
-				std::ofstream spinemovement1("spinemovement1.k");
-				spinemovement1 << "*Node";
-				int knum = 0;
-				for (int i = 0; i < all_nodes.size(); i++){
-					for (int j = 0; j < all_nodes.at(i).size(); j++){
-						spinemovement1 << endl << setw(8) << knum++ << setw(16) << all_nodes.at(i).at(j)->getCoordX() << setw(16) << all_nodes.at(i).at(j)->getCoordY() << setw(16) << all_nodes.at(i).at(j)->getCoordZ();
-					}
-				}
-				spinemovement1 << endl << "*END";
 
 
-				std::ofstream test("testingalpha.txt");
 				// rotation of bones
 				for (size_t i = cstore.size() - 1; i>0; i--)
 				{
@@ -7677,21 +7478,10 @@ namespace piper {
 						for (size_t k = 0; k<all_nodes[j].size(); k++)
 						{
 							all_nodes[j][k] = repo.perform_rotation(all_nodes[j][k], rel_rotation*fracAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0))); // comment here
-							std::cout << j << "   " << i << std::endl;
 						}
 					}
 				}
 
-				std::ofstream spinemovement("spinemovement.k");
-				spinemovement << "*Node";
-				knum = 0;
-				for (int i = 0; i < all_nodes.size(); i++){
-					for (int j = 0; j < all_nodes.at(i).size(); j++){
-						spinemovement << endl << setw(8) << knum++ << setw(16) << all_nodes.at(i).at(j)->getCoordX() << setw(16) << all_nodes.at(i).at(j)->getCoordY() << setw(16) << all_nodes.at(i).at(j)->getCoordZ();
-					}
-				}
-				spinemovement << endl << "*END";
-		
 
 
 				std::vector<hbm::Contour*> head;
@@ -7704,11 +7494,6 @@ namespace piper {
 						head.at(i)->initial_contour_points.push_back(**it);
 					}
 
-					for (size_t i = 0; i < head.size(); i++){
-						for (size_t j = 0; j < head.at(i)->contour_points.size(); j++){
-							test << head.at(i)->contour_points.at(j)->getCoordX() << "  " << head.at(i)->contour_points.at(j)->getCoordY() << "  " << head.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
-						}
-					}
 
 					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
 					for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
