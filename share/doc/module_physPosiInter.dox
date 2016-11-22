@@ -103,9 +103,11 @@ The spine controller enables the user to draw a target Bezier curve for the spin
 The predictors exploit <em>a priori</em> knowledge (statistical, bibliography study,...) to produce realistic positioning targets. These targets are then used to drive the positioning process.
 
 \subsubsection secModulePhysPosiInterPredictorsSpine Spine predictor
-- \b Metadata: the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame)
+- \b Metadata: 
+  - the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame)
+  - the \e gravity vector
 
-The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture.
+The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture. Additionnaly the posture can be \e aligned on the vertical by a rotation of the pelvis. In that case a \ref secPhysPosiInterFrame is added to constrain the pelvis absolute orientation. The vertical is taken as the \e gravity vector, and if not defined, the world \e z vector is considered.
 
 \image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green"
 \image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green" width=0.6\textwidth
