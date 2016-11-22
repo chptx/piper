@@ -312,7 +312,6 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::updatePreview() {
-            std::cout << "updating preview" << std::endl;
             if (m_preview.size() == 0) {
                 initPreview();
             }
