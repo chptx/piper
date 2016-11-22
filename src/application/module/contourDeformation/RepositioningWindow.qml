@@ -507,18 +507,22 @@ ModuleToolWindow {
                                 }
                             }
                             onTargetChanged: {
-                                console.log("New targets loaded")
+                                console.log("New targets loaded.\nPlease click on the \"Process Landmark Targets\" button again.")
                                 if(useTargetSwitch.checked === true){
                                     processLandmarkTargets.enabled = true
                                     processLandmarkTargets.visible = true
                                 }
+                                useTargetSwitch.enabled = true
                                 continueProcessingLandmarkTargets.visible = false
-                                continueProcessingLandmarkTargets.enabled = false
-                                generateFullBodyContours.enabled = true
+                                generateFullBodyContours.enabled = false
                                 deformContoursButton.enabled = false
                                 reposButton.enabled = false
                                 root.lastJointMoved = -1
                                 root.functionTag = 0
+                                root.setReposJointLabel(0)
+                                root.setReposSideLabel(0)
+                                root.setReposTypeLabel(0)
+                                root.setReposAngleLabel(0)
                                 myContourDeformation.ui_markUnprocessed()
                             }
                             onModelChanged: {
