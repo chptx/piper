@@ -527,6 +527,7 @@ ModuleToolWindow {
                             }
                             onModelChanged: {
                                 console.log("New model loaded")
+                                repositioningParametersGroupBox.enabled = false
                                 useTargetSwitch.enabled = true
                                 processLandmarkTargets.enabled = true
                                 processLandmarkTargets.visible = false

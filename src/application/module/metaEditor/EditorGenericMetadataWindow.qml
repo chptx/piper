@@ -325,7 +325,8 @@ ModuleToolWindow
             Button{
                 id: remove
                 text: "Remove"
-                tooltip: "Remove landmark"
+                tooltip: "Remove generic metadata"
+                visible: false
                 onClicked:{
 
                     for(var i=0; i<newGMDModel.count; i++){
