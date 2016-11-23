@@ -58,8 +58,11 @@ ApplicationWindow {
         property string moduleName: ""
 
         function reset() {
+            if (moduleName !== currentModuleName)
+                sofaScene.source = "";
+            else
+                context.logInfo("You need to reload the module for the parameter change to take effect");
             moduleName = "";
-            sofaScene.source = "";
         }
     }
     Connections {
