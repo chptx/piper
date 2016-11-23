@@ -30,7 +30,10 @@ ModuleToolWindow {
     \nTypically, the contours should not be on the skin but slightly bigger and away from surface of mesh. Generate contour will create these contours.
    \n" +
                            "\nDeform Contours :\nContours will be deformed by the input angle at the selected joint. \n" +
-                           "\nReposition :\nThe model will be repositioned. \n";
+                           "\nReposition :\nThe model will be repositioned. \n"+
+                           "\nUse Landmark Switch : If the positioning is to be done using the landmark targets import the target file from the file menu and click on this switch to start the positioning through landmark targets\n"+
+                           "\nProcess Landmark Targets : Click on this button to compute the input required to do the positioning.\n"+
+                           "\nContinue : Click on this button to continue with the process of landmark target positioning till a prompt of positioning complete comes up.\n"
                    }
 
 
