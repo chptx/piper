@@ -417,6 +417,23 @@ namespace piper {
 
         }
 
+        void AnthropoModelDisplay::setPreviewValid(bool valid)
+        {
+            m_previewValid = valid;
+        }
+
+        void AnthropoModelDisplay::displayPreview(bool const& visible, bool refreshDisplay) {
+            if (visible && !m_previewValid)
+                updatePreview();
+            else
+            {
+                for (auto & cur : m_preview)
+                    m_display.SetActorVisible(cur.first, visible);
+            }
+            if (refreshDisplay)
+                m_display.Refresh();
+        }
+
         void AnthropoModelDisplay::initPreview() {
             m_preview.clear();
             //look for entity skin(s)
@@ -506,6 +523,7 @@ namespace piper {
                     m_display.SetActorVisible(cur.first, true);
                 }
                 m_display.Refresh();
+                m_previewValid = true;
             }
         }
 
