@@ -46,7 +46,7 @@ ModuleToolWindow
             Text {
                 id: loadmodel
                 text: {if (_myAnthropometryModule.isAnthropoModelDefined() === false)
-                        qsTr("No Model is loaded.")
+                        qsTr("Anthropmetric Model is NOT loaded.")
                     else
                         qsTr("Anthropmetric Model is loaded.")
                 }
@@ -55,7 +55,7 @@ ModuleToolWindow
                     target: _myAnthropometryModule
                     onAnthropoModelChanged: {
                         if (_myAnthropometryModule.isAnthropoModelDefined() === false)
-                            loadmodel.text=qsTr("No Model is loaded.")
+                            loadmodel.text=qsTr("Anthropmetric Model is NOT loaded..")
                         else
                             loadmodel.text=qsTr("Anthropometric Model is loaded.")
                     }
@@ -93,10 +93,19 @@ ModuleToolWindow
 //                }
 //            }
 
-            Button {
+            CheckBox {
                 id:previewButton
+                text: qsTr("Display Preview")
+                enabled: _myAnthropometryModule.isAnthropoModelLoaded
                 anchors.margins : itemMargin
                 Layout.fillWidth : true
+                checked: false
+                onCheckedChanged: {
+                   if (_myAnthropometryModule.isPreviewDone())
+                       _myAnthropoModelDisplay.displayPreview(checked, true)
+                   else
+                        _myAnthropometryModule.generatePreview() // this will fire a signal that will call displayPreview in the end
+                }
                 tooltip: qsTr("Generate target dimension. Skin only is deformed for preview.")
                 action: previewAction
             }
@@ -160,6 +169,7 @@ ModuleToolWindow
 
     Action {
         id: applyKrigingAction
+        enabled : _myAnthropometryModule.isAnthropoModelLoaded
         text: "Apply"
         shortcut: StandardKey.Refresh
         onTriggered: {
