@@ -457,8 +457,11 @@ namespace piper {
                          }
                      }
 
+					 target_lanmk = ftarget;
+					 joint_pointer = p_joint;
+
                     pDebug() << "Using " <<  tran_llist[0] << "for angle computation of " << root->name ;
-                    absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
+					absolutefinalangle = comptargets.computeSignedTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
                                                                               ftarget,tran_llist[0]);
                     pDebug() << "Angle: "<< absolutefinalangle;
 
@@ -466,7 +469,8 @@ namespace piper {
                     if(abs(absolutefinalangle) > 1)//atleast 1 degree ??
                     {
                         m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
-
+						
+						
                     }
 
 
@@ -496,8 +500,12 @@ namespace piper {
                          }
                      }
 
+					 target_lanmk = ftarget;
+					 joint_pointer = p_joint;
+
+
                      pDebug() << "Using " <<  t_landmark << "for angle computation of " << root->name;
-                     absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
+					 absolutefinalangle = comptargets.computeSignedTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
                                                                                ftarget,t_landmark);
                      pDebug() << "Angle: "<< absolutefinalangle;
 
@@ -541,8 +549,12 @@ namespace piper {
                             ftarget = target;
                          }
                      }
+					 target_lanmk = ftarget;
+					 joint_pointer = p_joint;
+
+
                      pDebug() << "Using " <<  t_landmark << "for angle computation of " << root->name ;
-                     absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, axis,
+					 absolutefinalangle = comptargets.computeSignedTargetAngle(m_meta, m_fem, axis,
                                                                                ftarget,t_landmark);
                      pDebug() << "Angle: "<< absolutefinalangle;
                      if(abs(absolutefinalangle) > 1)//atleast 1 degree ??

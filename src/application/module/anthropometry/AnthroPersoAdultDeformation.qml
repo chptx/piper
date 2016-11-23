@@ -135,6 +135,8 @@ ModuleToolWindow
                         myAnthropoModelDisplayGUI.refresh()
 
                 }
+                        if (checked)
+                            _myAnthropometryModule.loadTargets() // loads the targets if they have not been loaded yet
             }
             Connections {
                 target: _myAnthropometryModule

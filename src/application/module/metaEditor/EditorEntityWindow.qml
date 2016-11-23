@@ -513,6 +513,7 @@ ModuleToolWindow
                id: removeElementSet
                text: "Remove"
                tooltip: "Remove Entity"
+               visible: false
                onClicked:{
 
                    for(var i=0; i<newEntityList.count; i++){

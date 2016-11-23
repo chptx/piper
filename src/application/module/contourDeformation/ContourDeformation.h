@@ -62,6 +62,7 @@ namespace piper {
                 string tmpPath;
 				void computeJtAngles(std::string name);
 				void computeBrAngles(std::string name);
+				bool signOfAngle(std::string name);
 				bool hip_process = false;
 
 			public slots:
@@ -178,6 +179,8 @@ namespace piper {
 
 				void modelDisplay(int type);				
 				void openTargetFile(const QUrl& modelFile) { openTargetFile(modelFile.toLocalFile().toStdString()); }
+
+				bool ui_getSignOfAngle(QString parent);
 
 			signals:
 				void displayChanged();

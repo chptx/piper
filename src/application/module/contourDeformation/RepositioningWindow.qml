@@ -508,10 +508,9 @@ ModuleToolWindow {
                             }
                             onTargetChanged: {
                                 console.log("New targets loaded.\nPlease click on the \"Process Landmark Targets\" button again.")
-                                if(useTargetSwitch.checked === true){
-                                    processLandmarkTargets.enabled = true
-                                    processLandmarkTargets.visible = true
-                                }
+                                useTargetSwitch.checked = true
+                                processLandmarkTargets.enabled = true
+                                processLandmarkTargets.visible = true
                                 useTargetSwitch.enabled = true
                                 continueProcessingLandmarkTargets.visible = false
                                 generateFullBodyContours.enabled = false

@@ -747,12 +747,10 @@ namespace piper {
             pInfo() << INFO << "Initialisation of InitModuleDisplay.";
             // change opacity of skin entities
             hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-            if (entities.size() > 0) {
                 for (auto const& cur : entities) {
                     if (cur.first.substr(0, 4) == "Skin")
                         Context::instance().display().SetObjectOpacity(cur.first, 0.2);
                 }
-            }
             Context::instance().display().Refresh();
             //
         }
@@ -798,13 +796,11 @@ namespace piper {
                 }
                 // display of VTK to generate contour of intersections for source contour
                 std::vector<std::string> listBodysections = m_anthropoModel.listAnthropoBodySection();
-                if (listBodysections.size() > 0) {
-                    for (auto const& cur : listBodysections) {
+                for (auto const& cur : listBodysections) {
                         vtkSmartPointer<vtkCutter>const& cutter = m_anthropoModel.getBodySectioncontour(cur);
                         if (m_anthropoModel.getAnthropoBodySection(cur).isDefined()) {
-                            Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur, false, DISPLAY_MODE::ALL, false, false);
+                        Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur, false, DISPLAY_MODE::ALL, false, false);
                             //drawnContour["contour" + cur] = (*(Context::instance().display().GetDisplayActors()))["contour" + cur]; // store the pointer to the contour
-                        }
                     }
                 }
                 // display of targets
@@ -838,7 +834,6 @@ namespace piper {
                     //        }
                     //    }
                     //}
-                }
                 if (m_showtargetcontrolpoint) {
                     //std::vector<std::string> listtarget = m_anthropoModel.getListTargets();
                     //for (auto const& cur : listtarget) {
@@ -858,29 +853,24 @@ namespace piper {
                 if (m_anthropoModel.getOptionScaleSkeleton() == OptionScaleSkeleton::CONTROLPOINT_SET && m_showtargetcontrolpoint) {
                     std::vector<hbm::Coord> const& points_source = m_anthropoModel.controlpointsHeight_source();
                     std::vector<hbm::Coord> const& points_target = m_anthropoModel.controlpointsHeight_target();
-                    if (points_source.size() > 0) {
-                        unsigned int count = 0;
-                        for (auto const& curpoint : points_source) {
-                            vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
-                            pointActor->SetName("ControlPointsHeightSource_" + std::to_string(count));
-                            drawnControlPointsHeightSource[pointActor->GetName()] = pointActor;
-                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
+                    unsigned int count = 0;
+                    for (auto const& curpoint : points_source) {
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
+                        pointActor->SetName("ControlPointsHeightSource_" + std::to_string(count));
+                        drawnControlPointsHeightSource[pointActor->GetName()] = pointActor;
+                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                             //Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_HEIGHTSRC);
-                            count++;
-                        }
+                        count++;
                     }
-                    if (points_target.size() > 0) {
-                        unsigned int count = 0;
-                        for (auto const& curpoint : points_target) {
-                            vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
-                            pointActor->SetName("ControlPointsHeightTarget_ " + std::to_string(count));
-                            drawnControlPointsHeightTarget[pointActor->GetName()] = pointActor;
-                            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
+                    count = 0;
+                    for (auto const& curpoint : points_target) {
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
+                        pointActor->SetName("ControlPointsHeightTarget_ " + std::to_string(count));
+                        drawnControlPointsHeightTarget[pointActor->GetName()] = pointActor;
+                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                             //Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_HEIGHTTRG);
-                            count++;
-                        }
+                        count++;
                     }
-
                 }
                 // Context::instance().display().Refresh() will be done in the end of updateCurrentBodysectionDisplay, no need to call it yet
                 // update current bodysection display

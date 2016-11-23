@@ -115,8 +115,8 @@ ModuleToolWindow
                         }
                         FileDialog {
                             id: openBodyDataDialog
-                            title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt )"]
+                            title: qsTr("Open Body Data File...")
+                            nameFilters: ["Body Data (*.txt )"]
                             onAccepted: {
                                 if(myContourDeformation.ui_validateFile(openBodyDataDialog.fileUrl,"PERSONALIZATION-DATA")){
                                     root.ratiosLoaded = true
@@ -140,8 +140,8 @@ ModuleToolWindow
                         }
                         FileDialog {
                             id: openAnthropometricBodySectionTargetFileDialog
-                            title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.ptt )"]
+                            title: qsTr("Open Anthropometric Target File...")
+                            nameFilters: ["Target files (*.ptt )"]
                             onAccepted: {
                                 if(myContourDeformation.ui_validateFile(openAnthropometricBodySectionTargetFileDialog.fileUrl,"<?xml version=\"1.0\" encoding=\"UTF-8\"?>")){
                                     myContourDeformation.openTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl);
@@ -169,12 +169,13 @@ ModuleToolWindow
                 GroupBox{
                 id:optionsGroupBox
                 enabled: false
-                width:gebod.width
+
                 title:"Options"
                     ColumnLayout{
                         ExclusiveGroup { id: persVals }
                         RadioButton {id: five; text: "5th Percentile"; exclusiveGroup: persVals ;property int a: 0;
                             onClicked:{
+                                applyButton.enabled = true
                                 a1.text = "691.2";	a2.text = "1.671";	a3.text = "1.361";	a4.text = "1.212";	a5.text = "0.9929";	a6.text = "0.8907";
                                 a7.text = "0.196";	a8.text = "0.1548";	a9.text = "0.223";	a10.text = "0.3768";	a11.text = "0.3953";	a12.text = "0.239";
                                 a13.text = "0.3188";	a14.text = "0.2178";	a15.text = "0.2983";	a16.text = "0.2326";	a17.text = "0.3398";	a18.text = "0.3095";
@@ -186,6 +187,7 @@ ModuleToolWindow
                         }
                         RadioButton {id: fifty; text: "50th Percentile"; exclusiveGroup: persVals;property int a: 1;
                             onClicked:{
+                                applyButton.enabled = true
                                 a1.text = "772.1";	a2.text = "1.773";	a3.text = "1.452";	a4.text = "1.298";	a5.text = "1.065";	a6.text = "0.9319";
                                 a7.text = "0.1987";	a8.text = "0.156";	a9.text = "0.2277";	a10.text = "0.3835";	a11.text = "0.4073";	a12.text = "0.2452";
                                 a13.text = "0.3278";	a14.text = "0.2231";	a15.text = "0.3096";	a16.text = "0.2397";	a17.text = "0.3526";	a18.text = "0.3297";
@@ -197,6 +199,7 @@ ModuleToolWindow
                         }
                         RadioButton {id: seventyfive; text: "75th Percentile"; exclusiveGroup: persVals;property int a: 2;
                             onClicked:{
+                                applyButton.enabled = true
                                 a1.text = "805.2";	a2.text = "1.815";	a3.text = "1.489";	a4.text = "1.333";	a5.text = "1.094";	a6.text = "0.9488";
                                 a7.text = "0.1998";	a8.text = "0.1565";	a9.text = "0.2297";	a10.text = "0.3862";	a11.text = "0.4122";	a12.text = "0.2478";
                                 a13.text = "0.3315";	a14.text = "0.2252";	a15.text = "0.3142";	a16.text = "0.2426";	a17.text = "0.3579";	a18.text = "0.338";
@@ -208,6 +211,7 @@ ModuleToolWindow
                         }
                         RadioButton {id: nintyfive; text: "95th Percentile"; exclusiveGroup: persVals;property int a: 3;
                             onClicked:{
+                                applyButton.enabled = true
                                 a1.text = "853";	a2.text = "1.875";	a3.text = "1.543";	a4.text = "1.384";	a5.text = "1.137";	a6.text = "0.9731";
                                 a7.text = "0.2014";	a8.text = "0.1572";	a9.text = "0.2325";	a10.text = "0.3901";	a11.text = "0.4193";	a12.text = "0.2515";
                                 a13.text = "0.33669";	a14.text = "0.2283";	a15.text = "0.3208";	a16.text = "0.2468";	a17.text = "0.3655";	a18.text = "0.3499";
@@ -222,6 +226,7 @@ ModuleToolWindow
                             property variant vals
 
                             onClicked:{
+                                applyButton.enabled = true
                                 vals = myContourDeformation.ui_setGebodVals();
                                 var count = 0
                                 for(var elem in vals ){
@@ -257,6 +262,7 @@ ModuleToolWindow
                         RadioButton {id: targetVals; text: "Anthropometric target values"; exclusiveGroup: persVals;property int a: 4;  enabled: false;
                             property variant vals;
                             onClicked:{
+                                applyButton.enabled = true
                                 vals = myContourDeformation.ui_setTargetVals();
 
                                 for(var e in vals){
@@ -308,6 +314,7 @@ ModuleToolWindow
                             id: applyButton
                             text: "Personalize"
                             tooltip: "Start personalization"
+                            enabled: false
                             onClicked: {
                                     loadPersonalizationContoursButton.enabled = false
                                     root.ratiosLoaded = false
@@ -893,6 +900,8 @@ ModuleToolWindow
              targetGroupBox.enabled = false
              optionsGroupBox.enabled = false
              parametersGroupBox.enabled = false
+             applyButton.enabled = false
+
          }
 
     }

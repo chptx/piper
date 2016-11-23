@@ -281,6 +281,7 @@ namespace piper {
             if (refreshDisplay)
                 m_display.Refresh();
 
+                    VtkDisplayHighlighters drawer;
         }
 
         void AnthropoModelDisplay::displayTargetControlPointsSegment(bool const& visible, bool refreshDisplay) {
