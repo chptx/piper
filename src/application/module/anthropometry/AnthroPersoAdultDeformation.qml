@@ -241,6 +241,8 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     checked: false
                     onCheckedChanged: {
+                        if (checked)
+                            _myAnthropometryModule.loadTargets() // loads the targets if they have not been loaded yet
                         _myAnthropoModelDisplay.displayControlPointsHeightTarget(checked, true)
                     }
                 }

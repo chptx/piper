@@ -203,24 +203,22 @@ namespace piper {
             for (auto const& cur : drawnControlPointsHeightTarget)
                 m_display.RemoveActor(cur);
             drawnControlPointsHeightTarget.clear();
-            if (visible) {
-                if (m_anthropomodel.optionScaleSkeleton()) {
+            if (visible && m_anthropomodel.optionScaleSkeleton()) {
+                std::vector<hbm::Coord> const& points_target = m_anthropomodel.controlpointsHeight_target();
+                if (points_target.size() > 0) {
                     VtkDisplayHighlighters drawer;
-                    std::vector<hbm::Coord> const& points_target = m_anthropomodel.controlpointsHeight_target();
-                    if (points_target.size() > 0) {
-                        // create a vtk polydata for cotrol points
-                        vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
-                        vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
-                        controlPointPoints->Allocate(points_target.size());
-                        controlPointMesh->SetPoints(controlPointPoints);
-                        for (auto const& cur : points_target)
-                            controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-                        std::string nameactor = "ControlPointsHeightTarget";
-                        drawnControlPointsHeightTarget.push_back(nameactor);
-                        m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
-                            SPHERE_SIZE, false, false);
-                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTTRG);
-                    }
+                    // create a vtk polydata for cotrol points
+                    vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
+                    vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
+                    controlPointPoints->Allocate(points_target.size());
+                    controlPointMesh->SetPoints(controlPointPoints);
+                    for (auto const& cur : points_target)
+                        controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
+                    std::string nameactor = "ControlPointsHeightTarget";
+                    drawnControlPointsHeightTarget.push_back(nameactor);
+                    m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
+                        SPHERE_SIZE, false, false);
+                    m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTTRG);
                 }
             }
             if (refreshDisplay)
