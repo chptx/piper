@@ -511,6 +511,10 @@ ModuleToolWindow {
                                 if(useTargetSwitch.checked === true){
                                     processLandmarkTargets.enabled = true
                                     processLandmarkTargets.visible = true
+                                    root.setReposJointLabel(0)
+                                    root.setReposSideLabel(0)
+                                    root.setReposTypeLabel(0)
+                                    root.setReposAngleLabel(0)
                                 }
                                 useTargetSwitch.enabled = true
                                 continueProcessingLandmarkTargets.visible = false
@@ -519,10 +523,6 @@ ModuleToolWindow {
                                 reposButton.enabled = false
                                 root.lastJointMoved = -1
                                 root.functionTag = 0
-                                root.setReposJointLabel(0)
-                                root.setReposSideLabel(0)
-                                root.setReposTypeLabel(0)
-                                root.setReposAngleLabel(0)
                                 myContourDeformation.ui_markUnprocessed()
                             }
                             onModelChanged: {
