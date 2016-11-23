@@ -15,6 +15,8 @@ ColumnLayout {
     property alias valueComponent: mySpin.value
     property double internal_value
 
+    signal valueFinalized();
+
     width: parent.width
     height: parent.height
 
@@ -38,7 +40,11 @@ ColumnLayout {
             maximumValue: mySpinSlider.maxValue
             minimumValue: mySpinSlider.minValue
             decimals: mySpinSlider.decimals
-            onValueChanged: mySpinSlider.internal_value = mySpin.value;
+            onValueChanged: {
+                mySpinSlider.internal_value = mySpin.value;
+                if (!mySlider.pressed) // send this signal only if user is not currently dragging the slider
+                    mySpinSlider.valueFinalized()
+            }
 
         }
         Slider {
@@ -59,6 +65,10 @@ ColumnLayout {
                 property: "value"
                 value: mySlider.value
                 when: mySlider.pressed
+            }
+            onPressedChanged: {
+                if (!mySlider.pressed) // send this signal only if user is not currently dragging the slider
+                    mySpinSlider.valueFinalized()
             }
             MouseArea {
                 anchors.fill: parent

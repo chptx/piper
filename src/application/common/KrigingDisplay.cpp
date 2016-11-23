@@ -29,6 +29,12 @@ namespace piper {
             deleteModuleActors();
         }
 
+        void KrigingDisplay::reset()
+        {
+            deleteModuleActors();
+            m_previewValid = false;
+        }
+        
         void KrigingDisplay::deleteModuleActors() {
             for (auto const& cur : drawnControlPointsSource) {
                 m_display->RemoveActor(cur);
@@ -40,6 +46,7 @@ namespace piper {
             drawnControlPointsTarget.clear();
             for (auto const& cur : m_preview)
                 m_display->RemoveActor(cur.first);
+            m_previewValid = false;
         }
 
         void KrigingDisplay::displayControlPointsSource(std::string const& setname, bool const& visible, bool refreshDisplay) {
@@ -72,8 +79,7 @@ namespace piper {
         }
 
         void KrigingDisplay::displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay) {
-            if (m_display->HasActor("cptarget_" + setname))
-                m_display->RemoveActor("cptarget_" + setname);
+            m_display->RemoveActor("cptarget_" + setname);
 
             piper::hbm::TargetList const& target = Context::instance().project().target();
 
@@ -147,40 +153,53 @@ namespace piper {
                 m_display->SetActorVisible(name, false);
                 // change color and opacity
                 m_display->SetObjectColor(name, 1, 0, 0, 0.5);
-
             }
+            m_previewValid = true;
+        }
+
+        void KrigingDisplay::setPreviewValid(bool valid)
+        {
+            m_previewValid = valid;
         }
 
         void KrigingDisplay::updatePreview() {
-            if (Context::instance().hasModel() && m_kriging!=nullptr) {
-                if (m_preview.size() == 0) {
-                    initPreview();
-                }
-                preview_target = hbm::Nodes(preview_source);
-                m_kriging->applyDeformation(preview_source, &preview_target);
-                for (auto & cur : m_preview) {
-                    vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-                    bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == hbm::MeshDefType::INDEX;
-                    for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-                    {
-                        int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                        if (preview_target.getEntity(feNodeId) != nullptr) {
-                            cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
-                        }
+            if (!m_previewValid)
+            {
+                if (Context::instance().hasModel() && m_kriging != nullptr) {
+                    if (m_preview.size() == 0) {
+                        initPreview();
                     }
-                    // add preview models as non persistent actors
-                    m_display->SetActorVisible(cur.first, true);
+                    preview_target = hbm::Nodes(preview_source);
+                    m_kriging->applyDeformation(preview_source, &preview_target);
+                    for (auto & cur : m_preview) {
+                        vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
+                        bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == hbm::MeshDefType::INDEX;
+                        for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+                        {
+                            int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
+                            if (preview_target.getEntity(feNodeId) != nullptr) {
+                                cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
+                            }
+                        }
+                        // add preview models as non persistent actors
+                        m_display->SetActorVisible(cur.first, true);
+                    }
+                    m_previewValid = true;
+                    m_display->Refresh();
                 }
-                m_display->Refresh();
             }
         }
 
         void KrigingDisplay::visiblePreview(bool const& visible, bool refreshDisplay) {
-            for (auto const& cur : m_preview)
-                m_display->SetActorVisible(cur.first, visible);
+            if (visible && !m_previewValid)
+                updatePreview();
+            else
+            {
+                for (auto const& cur : m_preview)
+                    m_display->SetActorVisible(cur.first, visible);
+            }
             if (refreshDisplay)
                 m_display->Refresh();
-
         }
     }
 }
