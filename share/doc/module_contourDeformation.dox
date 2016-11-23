@@ -36,7 +36,7 @@ Allows the user to carry out the Positioning process. The UI of the POSITIONING 
   - Load Contours (for hip positioning) File icon : User can externally load the contours. Curently It is used when one wants to the the repositioning at hip joint. User needs to load the contours from following path :  {model_path}/GHBM/metadata/contours_for_hip/Contour_Input.txt . Deform Contours button will remain disabled for Hip Joint unless user loads the required contours from the specified path. 
   - Module Opacity : It controls the opacity of human body model.
   - Contour CL opacity : It controls the opacity of contourCL and generated contours. 
-  - Repositioning Parameters : This section takes input from the user about the joint at which he wants to do the positioning, the type of movement, the side(left/right)\nand the angle(with respect to the current position).
+  - Repositioning Parameters : This section takes input from the user about the joint at which he wants to do the positioning, the type of movement, the side(left/right) and the angle(with respect to the current position).
   - Select joint : Select the joint from a list of joints- Knee, Ankle, Hip, Neck, Elbow or Wrist 
   - Select side : Left or Right Side 
   - Select type : Type of movement- Flexion/Extension, Inversion/Aversion, Lateral Rotation or Lateral Flexion etc. 
@@ -52,8 +52,8 @@ Allows the user to carry out the Positioning process. The UI of the POSITIONING 
 \subsection PERSONALIZATION
 Allows the user to personalize the model using a number of parameters :
 - \b The Personalization window UI: 
- - Load Personalization Contours : User needs to load the contours for personalization. The path for the Personalization_Contours is {model}\GHBM\metadata\contour_input_for_personalization
- - Load Body Data : Load BodyData.txt file from the path : {model}\GHBM\metadata\BodyData\ to enable the personalization process
+ - Load Personalization Contours : User needs to load the contours for personalization. The path for the Personalization_Contours is "{model}\GHBM\metadata\contour_input_for_personalization"
+ - Load Body Data : Load BodyData.txt file from the path : "{model}\GHBM\metadata\BodyData" to enable the personalization process
  - Load Anthropometric Target File : Load the target file generated from the anthropometric module, it contain the values corresponding to ANSUR body dimensions. Load this file when you need to do the personalization using the target ANSUR body dimensions. 
  - Options : At present the user can populate the 35 GEBOD dimension values by selecting among 5th,50th,75th or 95th percentile or by selecting the generated GEBOD or ANSUR target dimensions. GEBOD & ANSUR target dimensions can be generated through Anthorpometric Module. 
  - Personalize : Personalize button will start the personalization for the full GHBMC model for the given 35 parameter values
@@ -191,12 +191,12 @@ together, narrow profile towards the measurerer. Maintaining light pressure on t
 spreading caliper, measure the thickness of the hand at the metacarpalphalangeal joint
 of the third finger.
  
-\subsection Display Tab 
+\subsection secModuleContourDeformationDisplayTab Display Tab 
 Allows the user to selectively display of entities, landmarks, generic metadatas, frames, joints, contours and targets.
 
 \section secModuleContourDeformationLimitations Limitations  
 The current repositioning works for full GHBMC Model. So to proceed with the repositioniong one has to import the FULL GHBMC.
- - For repositioniong at pelvis joint one has to first load the Contour_Input.txt file from the {model_path}/GHBM/metadata/contours_for_hip/ folder. After loading the Contour_Input.txt file the contours will be generated for the model.
+ - For repositioniong at pelvis joint one has to first load the Contour_Input.txt file from the "{model_path}/GHBM/metadata/contours_for_hip/" folder. After loading the Contour_Input.txt file the contours will be generated for the model.
  - Hip repositioning will then require the basic inputs like type of movement(flexion/extension,internal/external rotation or abduction/aduction), angle and left/right side.
  
 /section secModuleContourDeformationReposProcedure POSITIONING Procedure
@@ -255,7 +255,7 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
 
 - \b Steps to reposition the module in case of absence of a required entity(eg. SkinHeadNeck for positioning at cervical region) :
     - 1. Open Repositioning window by clicking on the "Positioning" button on the right panel
-    - 2. Load the contourCL from contourDeformation Module from the path : {model}\GHBM\metadata\MetaEditorWorkFlowEntityEditor folder.
+    - 2. Load the contourCL from contourDeformation Module from the path : "{model}\GHBM\metadata\MetaEditorWorkFlowEntityEditor" folder.
     - 3. A pop window will propmpt about missing SkinHeadNeck entity.
     - 4. Goto MetaEditor Module. Click on Complete contourCL button. A window will pop up showing the missing SkinHeadNeck metadata in the list.
     - 5. Click on the missing metadata from the list and click on Create Object button. 
@@ -266,7 +266,7 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
         - 6d) Click on add in the entity editor window to create the new entity SkinHeadNeck.
     - 7. Now go to contour Deformation Module.
     - 8. Open the Positioning window from the right tab.
-    - 9. Load the contourCL from contourDeformation Module from the path : {model}\GHBM\metadata\MetaEditorWorkFlowEntityEditor folder.
+    - 9. Load the contourCL from contourDeformation Module from the path : "{model}\GHBM\metadata\MetaEditorWorkFlowEntityEditor" folder.
     - 10. Select the following options in the Repositioning Parameters : 
         - 10a) Select Neck in the Joint options  
         - 10b) Select among the following movements : flexion/extension, lateral rotation, lateral flexion/extension
@@ -278,7 +278,7 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
 
 - \b Steps to reposition the module in case of absence of a required landmark(eg. footl_distal1 for positioning at ankle joint) :
     - 1. Open Repositioning window by clicking on the "Positioning" button on the right panel
-    - 2. Load the contourCL from contourDeformation Module from the path : {model}\GHBM\metadata\MetaEditorWorkFlowLandmarkEditor folder.
+    - 2. Load the contourCL from contourDeformation Module from the path : "{model}\GHBM\metadata\MetaEditorWorkFlowLandmarkEditor" folder.
     - 3. A pop window will propmpt about missing controlpoint landmark footr_distal1.
     - 4. Goto MetaEditor Module. Click on Complete contourCL button. A window will pop up showing the missing footr_distal1 metadata in the list.
     - 5. Click on the missing metadata from the list and click on Create Object button. 
@@ -289,7 +289,7 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
         - 6d) Click on add in the landmark editor window to create the new landmark footr_distal1.
     - 7. Now go to contour Deformation Module.
     - 8. Open the Positioning window from the right tab.
-    - 9. Load the contourCL from contourDeformation Module from the path : {model}\GHBM\metadata\MetaEditorWorkFlowEntityEditor folder.
+    - 9. Load the contourCL from contourDeformation Module from the path : "{model}\GHBM\metadata\MetaEditorWorkFlowEntityEditor" folder.
     - 10. Select the following options in the Repositioning Parameters : 
         - 10a) Select Ankle in the Joint options  
         - 10b) Select among the following movements : flexion/extension, inversion/aversion
