@@ -457,6 +457,9 @@ namespace piper {
                          }
                      }
 
+					 target_lanmk = ftarget;
+					 joint_pointer = p_joint;
+
                     pDebug() << "Using " <<  tran_llist[0] << "for angle computation of " << root->name ;
                     absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
                                                                               ftarget,tran_llist[0]);
@@ -466,7 +469,8 @@ namespace piper {
                     if(abs(absolutefinalangle) > 1)//atleast 1 degree ??
                     {
                         m_resultantAngleBr = make_pair(absolutefinalangle,root->name);
-
+						
+						
                     }
 
 
@@ -495,6 +499,10 @@ namespace piper {
                             ftarget = target;
                          }
                      }
+
+					 target_lanmk = ftarget;
+					 joint_pointer = p_joint;
+
 
                      pDebug() << "Using " <<  t_landmark << "for angle computation of " << root->name;
                      absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, p_joint->flexionaxeslandmarks,
@@ -541,6 +549,10 @@ namespace piper {
                             ftarget = target;
                          }
                      }
+					 target_lanmk = ftarget;
+					 joint_pointer = p_joint;
+
+
                      pDebug() << "Using " <<  t_landmark << "for angle computation of " << root->name ;
                      absolutefinalangle = comptargets.computeTargetAngle(m_meta, m_fem, axis,
                                                                                ftarget,t_landmark);

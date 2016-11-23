@@ -5570,9 +5570,9 @@ namespace piper {
 			axx = 19.895;
 			axy = +208.383;
 			axz = -224.504;
-			ax1->setCoord(axx, axy, axz);
-			axy = +248.383;
 			ax2->setCoord(axx, axy, axz);
+			axy = +248.383;
+			ax1->setCoord(axx, axy, axz);
 
 
 			VId radius, ulna, hand, humerus;
@@ -5807,9 +5807,9 @@ namespace piper {
 			axx = 19.895;
 			axy = -248.383;
 			axz = -224.504;
-			ax1->setCoord(axx, axy, axz);
-			axy = -208.383;
 			ax2->setCoord(axx, axy, axz);
+			axy = -208.383;
+			ax1->setCoord(axx, axy, axz);
 
 
 			VId radius, ulna, hand, humerus;
@@ -5851,9 +5851,9 @@ namespace piper {
 			axy = 208.383;
 			axz = -224.504;
 
-			vectors axis1(axx, axy, axz);
-			axy = 248.383;
 			vectors axis2(axx, axy, axz);
+			axy = 248.383;
+			vectors axis1(axx, axy, axz);
 
 			std::vector<hbm::Contour*> upperhand;
 			std::string name;
@@ -5874,12 +5874,12 @@ namespace piper {
 			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
+			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors elbow_flexion_axis_a(coord[0], coord[1], coord[2]);
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_b");
+			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors elbow_flexion_axis_b(coord[0], coord[1], coord[2]);
 
@@ -5989,9 +5989,9 @@ namespace piper {
 			axy = -248.383;
 			axz = -224.504;
 
-			vectors axis1(axx, axy, axz);
-			axy = -208.383;
 			vectors axis2(axx, axy, axz);
+			axy = -208.383;
+			vectors axis1(axx, axy, axz);
 
 			std::vector<hbm::Contour*> upperhand;
 			std::string name;
@@ -6010,12 +6010,12 @@ namespace piper {
 			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
+			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors elbow_flexion_axis_a(coord[0], coord[1], coord[2]);
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_b");
+			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors elbow_flexion_axis_b(coord[0], coord[1], coord[2]);
 
