@@ -616,7 +616,7 @@ using namespace std;
                 ChildScaling myChildScaling;
 
                 // load result
-                myChildScaling.compute(source_age, targetfilepath, controlpointfilepath, outputFilePath);
+                myChildScaling.compute(source_age, ageTarget.value(), targetfilepath, controlpointfilepath, outputFilePath);
 
                 // read target in outputfile and make association
                 if (!infofiletarget.exists()) {
