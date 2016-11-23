@@ -19,11 +19,11 @@ ModuleToolWindow
     property BodySectionPersonalizing _myBodySectionPersonalizing
     property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
+    property int currentSegment:-1;
 
     onVisibleChanged: {
        _myBodySectionPersonalizing.currentBodySegment=""
-        bodySegmentTableView.currentRow=-1
-        bodySegmentTableView.selection.clear()
+        window.currentSegment=-1;
     }
 
 
@@ -56,10 +56,10 @@ ModuleToolWindow
                     model: _myBodySectionPersonalizing.modelBodySegment
                     headerVisible: false
                     selectionMode: SelectionMode.SingleSelection
+                    currentRow: window.currentSegment
 
                     function deselectAllBodySegment() {
                         _myBodySectionPersonalizing.currentBodySegment=""
-                        bodySegmentTableView.currentRow=-1
                         bodySegmentTableView.selection.clear()
                         currentSegmentGroup.enabled=false
                     }
@@ -69,9 +69,17 @@ ModuleToolWindow
                         title: "Name"
                         resizable: false
                     }
+                    onModelChanged: {
+                        console.log("onModelChanged")
+                        currentRow=bodySegmentTableView.model.get(_myBodySectionPersonalizing.currentBodySegment)
+                    }
                     onCurrentRowChanged: {
+                        console.log("onCurrentRowChanged :" + currentRow + " " + window.currentSegment)
                         if (currentRow > -1) {
+                            window.currentSegment = currentRow
                             _myBodySectionPersonalizing.currentBodySegment = model.get(currentRow)
+                            bodySegmentTableView.selection.clear()
+                            bodySegmentTableView.selection.select(currentRow, currentRow)
                             bodysegment1.clear()
                             bodysegment2.clear()
                             currentSegmentGroup.enabled=true
@@ -80,8 +88,19 @@ ModuleToolWindow
                             deselectAllBodySegment()
                         }
                     }
-                    onModelChanged: {
-                        currentRow=-1
+                    Connections {
+                        target: _myBodySectionPersonalizing
+                        onCurrentBodySegmentChanged: {
+                            window.currentSegment = bodySegmentTableView.model.get(_myBodySectionPersonalizing.currentBodySegment)
+                            if (window.currentSegment>-1) {
+                                bodySegmentTableView.selection.select(window.currentSegment, window.currentSegment)
+                                bodysegment1.clear()
+                                bodysegment2.clear()
+                                currentSegmentGroup.enabled=true
+                            }
+                            else
+                                bodySegmentTableView.deselectAllBodySegment()
+                        }
                     }
                     Menu { id: contextMenuBodySegment
                         MenuItem {
@@ -198,7 +217,6 @@ ModuleToolWindow
         text: qsTr("Delete")
         onTriggered: {
             _myBodySectionPersonalizing.deleteBodySegment(_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow))
-            bodySegmentTableView.deselectAllBodySegment()
         }
     }
     Action {
@@ -208,9 +226,6 @@ ModuleToolWindow
             renameBodySegmentDialog.open()
         }
     }
-
-
-
     Dialog {
         id: nameBodySegmentDialog
         title: qsTr("Name of the new Body Segment")
@@ -222,12 +237,6 @@ ModuleToolWindow
                 if (!(spy))
                     _warningDialog.open()
                 else {
-                    _myBodySectionPersonalizing.currentBodySegment=modelname.text
-                    bodySegmentTableView.currentRow = bodySegmentTableView.model.get(modelname.text)
-                    bodySegmentTableView.selection.select(bodySegmentTableView.currentRow, bodySegmentTableView.currentRow)
-                    bodysegment1.clear()
-                    bodysegment2.clear()
-                    currentSegmentGroup.enabled=true
                     modelname.text=""
                 }
             }
@@ -255,15 +264,6 @@ ModuleToolWindow
             renameBodySegmentDialog.spy = _myBodySectionPersonalizing.renameBodySegment(_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow), modelrename.text)
             if (!(spy))
                 _warningDialog.open()
-            else {
-                _myBodySectionPersonalizing.currentBodySegment=modelname.text
-                bodySegmentTableView.currentRow = bodySegmentTableView.model.get(modelrename.text)
-                bodySegmentTableView.selection.select(bodySegmentTableView.currentRow, bodySegmentTableView.currentRow)
-                bodysegment1.clear()
-                bodysegment2.clear()
-                currentSegmentGroup.enabled=true
-                modelrename.text=""
-            }
         }
         onVisibleChanged: {
             if (visible == true) {

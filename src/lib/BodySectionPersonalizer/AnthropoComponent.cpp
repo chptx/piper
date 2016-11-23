@@ -202,6 +202,9 @@ void AnthropoBodySegment::removeDistLandmarks(std::string const& name) {
     m_distlandmark.erase(std::remove(m_distlandmark.begin(), m_distlandmark.end(), name), m_distlandmark.end());
 }
 
+bool AnthropoBodySegment::isDefined() const {
+    return (m_proxlandmark.size() > 0 || m_distlandmark.size() > 0);
+}
 
 #pragma endregion AnthropoBodySegment
 
@@ -560,7 +563,7 @@ double AnthropoBodySection::angulardistance(double const& v1, double const& v2) 
     return dist;
 }
 
-bool AnthropoBodySection::isContourDefined() const {
+bool AnthropoBodySection::isDefined() const {
     return (m_segment.size() > 0 && m_skinregion.size() > 0);
 
 }
@@ -697,5 +700,8 @@ AnthropoDimensionType AnthropoBodyDimension::AnthropoBodyDimensionTypefromString
     return type;
 }
 
+bool AnthropoBodyDimension::isDefined() const {
+    return (m_componentReference.size() > 0);
+}
 
 #pragma endregion AnthropoBodyDimension

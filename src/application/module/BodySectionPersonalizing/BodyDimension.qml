@@ -28,7 +28,7 @@ ModuleToolWindow
 
     function deselectAllBodydim() {
         _myBodySectionPersonalizing.setCurrentAnthropoComp("")
-        _myBodySectionPersonalizing.setCurrentBodydim("")
+        _myBodySectionPersonalizing.currentBodyDim=""
 
     }
 
@@ -40,7 +40,8 @@ ModuleToolWindow
         BodyDimensionTab {
             id: dimensionSegmentTab
             dimensionType: dimensionTypeSegment
-            componentList: _myBodySectionPersonalizing.listAnthropoSection
+            modelDimension: _myBodySectionPersonalizing.modelDimensionSegment
+            componentList: _myBodySectionPersonalizing.listBodySegment
         }
     }
     Component {
@@ -48,14 +49,21 @@ ModuleToolWindow
         BodyDimensionTab {
             id: dimensionSectionTab
             dimensionType: dimensionTypeSection
-            componentList: _myBodySectionPersonalizing.listAnthropoSection
+            modelDimension: _myBodySectionPersonalizing.modelDimensionSection
+            componentList: _myBodySectionPersonalizing.listBodysection
         }
     }
     function initSegment() {
         dimensionSegmentTabItem._myBodySectionPersonalizing = window._myBodySectionPersonalizing
+//        dimensionSegmentTabItem.dimensionType= dimensionTypeSegment
+//        dimensionSegmentTabItem.modelDimension= _myBodySectionPersonalizing.modelDimensionSegment
+//        dimensionSegmentTabItem.componentList= _myBodySectionPersonalizing.listBodySegment
     }
     function initSection() {
         dimensionSectionTabItem._myBodySectionPersonalizing = window._myBodySectionPersonalizing
+//        dimensionSectionTabItem.dimensionType= dimensionTypeSection
+//        dimensionSectionTabItem.modelDimension= _myBodySectionPersonalizing.modelDimensionSection
+//        dimensionSectionTabItem.componentList= _myBodySectionPersonalizing.listAnthropoSection
     }
 
     ColumnLayout {
@@ -85,6 +93,7 @@ ModuleToolWindow
                     initSection()
                 }
             }
+            onCurrentIndexChanged: deselectAllBodydim()
         }
         Button {
             id: sourcebodydimButton

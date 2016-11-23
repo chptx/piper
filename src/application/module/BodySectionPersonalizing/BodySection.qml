@@ -19,11 +19,11 @@ ModuleToolWindow
     property BodySectionPersonalizing _myBodySectionPersonalizing
     //property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
+    property int currentSection:-1;
 
     onVisibleChanged: {
          _myBodySectionPersonalizing.currentBodySection=""
-        bodysectionTableView.currentRow=-1
-        bodysectionTableView.selection.clear()
+        window.currentSection=-1
     }
 
     GridLayout
@@ -56,10 +56,10 @@ ModuleToolWindow
                     model: _myBodySectionPersonalizing.modelBodysection
                     headerVisible: false
                     selectionMode: SelectionMode.SingleSelection
+                    currentRow: window.currentSection
 
                     function deselectAllBodysection() {
                         _myBodySectionPersonalizing.currentBodySection=""
-                        bodysectionTableView.currentRow=-1
                         bodysectionTableView.selection.clear()
                         currentSectionGroup.enabled=false
                         controlPointGroup.enabled=false
@@ -70,9 +70,15 @@ ModuleToolWindow
                         title: "Name"
                         resizable: false
                     }
+                    onModelChanged: {
+                        currentRow=bodysectionTableView.model.get(_myBodySectionPersonalizing.currentBodySection)
+                    }
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
-                            _myBodySectionPersonalizing.currentBodySection=model.get(currentRow)
+                            window.currentSection = currentRow
+                            _myBodySectionPersonalizing.currentBodySection = model.get(currentRow)
+                            bodysectionTableView.selection.clear()
+                            bodysectionTableView.selection.select(currentRow, currentRow)
                             currentSectionGroup.enabled=true
                             controlPointGroup.enabled=true
                         }
@@ -80,8 +86,18 @@ ModuleToolWindow
                             deselectAllBodysection()
                         }
                     }
-                    onModelChanged: {
-                        currentRow=-1
+                    Connections {
+                        target: _myBodySectionPersonalizing
+                        onCurrentBodysectionChanged: {
+                            window.currentSection = bodysectionTableView.model.get(_myBodySectionPersonalizing.currentBodySection)
+                            if (window.currentSection>-1) {
+                                bodysectionTableView.selection.select(window.currentSection, window.currentSection)
+                                currentSectionGroup.enabled=true
+                                controlPointGroup.enabled=true
+                            }
+                            else
+                                bodysectionTableView.deselectAllBodysection()
+                        }
                     }
                     Menu { id: contextMenuBodySection
                         MenuItem {
@@ -354,11 +370,6 @@ ModuleToolWindow
                 spy = _myBodySectionPersonalizing.newBodysection(modelname.text)
                 if (!(spy))
                     _warningDialog.open()
-                else {
-                    bodysectionTableView.currentRow = bodysectionTableView.model.get(modelname.text)
-                    bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
-                    modelname.text=""
-                }
             }
         }
         TextField {
@@ -384,11 +395,6 @@ ModuleToolWindow
             renameDialog.spy = _myBodySectionPersonalizing.renameBodysection(_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
             if (!(spy))
                 _warningDialog.open()
-            else {
-                bodysectionTableView.currentRow = bodysectionTableView.model.get(modelrename.text)
-                bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
-                modelrename.text=""
-            }
         }
         onVisibleChanged: {
             if (visible == true) {

@@ -13,6 +13,7 @@ Rectangle {
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
     property MessageDialog _warningDialog
+    property variant modelDimension
     property variant dimensionType
     property variant componentList
 
@@ -30,34 +31,53 @@ Rectangle {
             id: bodydimTableView
             Layout.fillWidth: true
             height: 240
-            model: _myBodySectionPersonalizing.modelBodydim
+            model: tab.modelDimension
             headerVisible: true
             selectionMode: SelectionMode.SingleSelection
 
-
-            Connections {
-                target: _myBodySectionPersonalizing
-                onCurrentBodydimChanged: {
-                    bodydimTableView.currentRow = bodydimTableView.model.get(_myBodySectionPersonalizing.getCurrentBodyDim())
+            onCurrentRowChanged: {
+                if (currentRow > -1) {
+                    _myBodySectionPersonalizing.currentBodyDim = bodydimTableView.model.getName(bodydimTableView.currentRow)
+                    //if (bodydimTableView.model.getRef(bodydimTableView.currentRow) !== "Select")
+                        //bodydimsectionass.enabled=true
+                    //else
+                        //bodydimsectionass.enabled=false
+                }
+                else {
+                    _myBodySectionPersonalizing.currentBodyDim=""
+                    bodydimTableView.currentRow=-1
                     bodydimTableView.selection.clear()
-                    if (bodydimTableView.currentRow > -1) {
-                        bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-                        if (bodydimTableView.model.getRef(bodydimTableView.currentRow) !== "Select")
-                            bodydimsectionass.enabled=true
-                        else
-                            bodydimsectionass.enabled=false
-                    }
-                    else {
-                        bodydimTableView.selection.clear()
-                        bodydimsectionass.enabled=false
-                    }
+                    //bodydimsectionass.enabled=false
                 }
             }
-
-            onModelChanged : {
-                if (currentRow >-1)
-                    bodydimTableView.selection.select(currentRow, currentRow)
+            onModelChanged: {
+                currentRow=-1
             }
+
+
+//            Connections {
+//                target: _myBodySectionPersonalizing
+//                onCurrentBodyDimChanged: {
+//                    bodydimTableView.currentRow = bodydimTableView.model.get(_myBodySectionPersonalizing.currentBodyDim)
+//                    bodydimTableView.selection.clear()
+//                    if (bodydimTableView.currentRow > -1) {
+//                        bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+//                        //if (bodydimTableView.model.getRef(bodydimTableView.currentRow) !== "Select")
+//                            //bodydimsectionass.enabled=true
+//                        //else
+//                            //bodydimsectionass.enabled=false
+//                    }
+//                    else {
+//                        bodydimTableView.selection.clear()
+//                        //bodydimsectionass.enabled=false
+//                    }
+//                }
+//            }
+
+//            onModelChanged : {
+//                if (currentRow >-1)
+//                    bodydimTableView.selection.select(currentRow, currentRow)
+//            }
 
 
             TableViewColumn {
@@ -87,6 +107,15 @@ Rectangle {
                         onActivated: {
                             if (bodydimTableView.currentRow > -1) {
                                 _myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
+                            }
+                        }
+                        Connections {
+                            target: bodydimTableView
+                            onSelectionChanged: {
+                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
+                                    typeCombo.enabled=true
+                                else
+                                    typeCombo.enabled=false
                             }
                         }
                         Connections {
@@ -145,6 +174,15 @@ Rectangle {
                         }
                         Connections {
                             target: bodydimTableView
+                            onSelectionChanged: {
+                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
+                                    typeCombo.enabled=true
+                                else
+                                    typeCombo.enabled=false
+                            }
+                        }
+                        Connections {
+                            target: bodydimTableView
                             onCurrentRowChanged: {
                                 if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row) {
                                     typeComboRef.enabled=true
@@ -199,58 +237,58 @@ Rectangle {
                     }//MouseArea
                 }//Rectangle
             }//rowDelegate
-            onCurrentRowChanged: {
-                bodydimsectionTableView.clear()
-                if (currentRow > -1)
-                    _myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(bodydimTableView.currentRow))
-            }
+//            onCurrentRowChanged: {
+//                //bodydimsectionTableView.clear()
+//                if (currentRow > -1)
+//                    _myBodySectionPersonalizing.currentBodyDim=bodydimTableView.model.getName(bodydimTableView.currentRow)
+//            }
         }
-        GroupBox {
-            id:bodydimsectionass
-            enabled: false
-            Layout.fillWidth : true
+//        GroupBox {
+//            id:bodydimsectionass
+//            enabled: false
+//            Layout.fillWidth : true
 
-            title: "Current Body Dimension:"
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 0
-                Label {
-                    id: bodydimsectionText
-                    Layout.fillWidth : true
-                    width: 17
-                    text: "Associated Anthropo Component:"
-                    horizontalAlignment: TextInput.AlignHCenter
-                }
-                ComboTableSpinComponent {
-                    id: bodydimsectionTableView
-                    Layout.fillWidth : true
-                    implicitTableHeight: 90
-                    internalComboList: tab.componentList
-                    internalTableModel: _myBodySectionPersonalizing.modelAnthropoComp
-                    onAddInTable: {
-                        if (bodydimTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
-                            _myBodySectionPersonalizing.setCurrentAnthropoComp( comboItem)
-                        }
-                    }
-                    onSetCurrentItem: {
-                        if (bodydimTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.setCurrentAnthropoComp( tableItem)
-                    }
-                    onRemoveCurrentItem: {
-                        if (bodydimTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
-                    }
-                    onSetWeight: {
-                        _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
-                    }
-                    Connections {
-                        target: _myBodySectionPersonalizing
-                        onCurrentAnthropoCompChanged: bodydimsectionTableView.setCurrent( _myBodySectionPersonalizing.getCurrentAnthropoComp())
-                    }
-                }
-            }
-        }
+//            title: "Current Body Dimension:"
+//            ColumnLayout {
+//                anchors.fill: parent
+//                spacing: 0
+//                Label {
+//                    id: bodydimsectionText
+//                    Layout.fillWidth : true
+//                    width: 17
+//                    text: "Associated Anthropo Component:"
+//                    horizontalAlignment: TextInput.AlignHCenter
+//                }
+//                ComboTableSpinComponent {
+//                    id: bodydimsectionTableView
+//                    Layout.fillWidth : true
+//                    implicitTableHeight: 90
+//                    internalComboList: tab.componentList
+//                    internalTableModel: _myBodySectionPersonalizing.modelAnthropoComp
+//                    onAddInTable: {
+//                        if (bodydimTableView.currentRow > -1) {
+//                            _myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
+//                            _myBodySectionPersonalizing.setCurrentAnthropoComp( comboItem)
+//                        }
+//                    }
+//                    onSetCurrentItem: {
+//                        if (bodydimTableView.currentRow > -1)
+//                            _myBodySectionPersonalizing.setCurrentAnthropoComp( tableItem)
+//                    }
+//                    onRemoveCurrentItem: {
+//                        if (bodydimTableView.currentRow > -1)
+//                            _myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
+//                    }
+//                    onSetWeight: {
+//                        _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
+//                    }
+//                    Connections {
+//                        target: _myBodySectionPersonalizing
+//                        onCurrentAnthropoCompChanged: bodydimsectionTableView.setCurrent( _myBodySectionPersonalizing.getCurrentAnthropoComp())
+//                    }
+//                }
+//            }
+//        }
     }
 
     Action {
@@ -286,7 +324,9 @@ Rectangle {
                 if (!spy)
                     _warningDialog.open()
                 else {
-                    _myBodySectionPersonalizing.setCurrentBodydim(newname.text)
+                    bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
+                    bodydimTableView.selection.clear()
+                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
                     newname.text=""
                     newtypeCombo.currentIndex=0
                 }
@@ -312,6 +352,7 @@ Rectangle {
             width=500;
             newname.text=""
             newtypeCombo.currentIndex=0
+            console.log("tab completed")
         }
     }
     Dialog {

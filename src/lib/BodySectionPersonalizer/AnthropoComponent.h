@@ -83,6 +83,13 @@ namespace piper {
             */
             virtual void checkmetadata(piper::hbm::HumanBodyModel const * const model) = 0;
 
+            /*!
+            *  \brief check if the component is defined (with minimal description available)
+            *
+            * \return: true is component is defined
+            */
+            virtual bool isDefined() const = 0;
+
         protected:
             /// a component has a name
             std::string m_name;
@@ -170,6 +177,13 @@ namespace piper {
             * \param newname: name of the landmark to be removed
             */
             void removeDistLandmarks(std::string const& name);
+            /*!
+            *  \brief check if the component is defined (with minimal description available)
+            *
+            * \return: true is component is defined
+            */
+            virtual bool isDefined() const;
+
         private:
             typedef std::vector<std::string> listlandmark;
             listlandmark m_proxlandmark;
@@ -365,7 +379,7 @@ namespace piper {
             *
             * \return: true is a body section contour can be computed
             */
-            bool isContourDefined() const;
+            bool isDefined() const;
         private:
             std::string m_segment;
             double m_position;
@@ -500,6 +514,12 @@ namespace piper {
             *
             */
             bool isTargetValueDefined() const;
+            /*!
+            *  \brief check if the component is defined (with minimal description available)
+            *
+            * \return: true is component is defined
+            */
+            virtual bool isDefined() const;
 
             static AnthropoDimensionType AnthropoBodyDimensionTypefromString(std::string const& typestr);
 

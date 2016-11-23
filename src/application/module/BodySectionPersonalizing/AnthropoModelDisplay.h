@@ -52,6 +52,8 @@ namespace piper {
             Q_INVOKABLE void displayTargetControlPointsSection(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displayTargetControlPointsSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
             //           
+            Q_INVOKABLE void highlightDimension(QString const& name, bool const& refreshDisplay);
+            //
             Q_INVOKABLE void updatePreview();
 
             void displaySourceSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment", bool const& record=true);
@@ -67,6 +69,8 @@ namespace piper {
             void displayTargetSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "section");
             void displayTargetControlPointsSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSegment");
             void displayTargetControlPointsSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSection");
+
+            void highlightDimension(std::string const& name, bool const& refreshDisplay);
 
             void updateHighlight();
 
