@@ -248,7 +248,7 @@ ModuleToolWindow
                             {
                                 id: generateNewRegFileTextfield
                                 Layout.column: 1
-                                placeholderText: qsTr("Set regression mat filename")
+                                placeholderText: qsTr("Set regression filename")
                                 onTextChanged:
                                 {
                                     updateEnabledCreateTargetsButton() 
@@ -588,7 +588,6 @@ ModuleToolWindow
                         text: "Generate Regression"
                         onClicked: 
                         {
-							context.logInfo("The new regression file has been generated in : "+_myAnthropometryModule.getAbsoluteRegressionPath())
                             sendInputDataToCpp()   
                         }
                     }
@@ -696,7 +695,7 @@ ModuleToolWindow
                                     id: meanOnlyFileText
                                     Layout.column: 1
                                     Layout.fillWidth: true
-                                    placeholderText: qsTr("Set meanOnly file name")
+                                    placeholderText: qsTr("Set meanOnly filename")
                                     onTextChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
@@ -719,7 +718,7 @@ ModuleToolWindow
                                 {
                                     id: sampledOutputFileText
                                     Layout.column: 1
-                                    placeholderText: qsTr("Set sampledOutput file name")
+                                    placeholderText: qsTr("Set sampledOutput filename")
                                     Layout.fillWidth: true
                                     onTextChanged:
                                     {
@@ -798,7 +797,6 @@ ModuleToolWindow
                                     
                                     RowLayout 
                                     { 
-										id: alpha
                                         Layout.row: 0
                                         Label 
                                         {
@@ -821,7 +819,6 @@ ModuleToolWindow
                                     }
                                     RowLayout 
                                     { 
-										id: omega
                                         Layout.row: 1
 
                                         Label
@@ -917,7 +914,7 @@ ModuleToolWindow
 						Label
 						{
 							id: definePredictorInfoLabel
-							text: "Values in mm, included in the range [10 : 2500]"
+							text: "Lengths in Mm, weights in Hg, included in the range [10 : 2500]"
 							font.italic: true
 						}
                         GridLayout
@@ -1162,6 +1159,8 @@ ModuleToolWindow
 
         //Send the full array to C++
         _myAnthropometryModule.CreateTargets(userInputArray);
+
+		displayInLogOutputFiles()	
     }
 
     function basename(str)
@@ -1248,31 +1247,17 @@ ModuleToolWindow
         return true
     }
 
-    function checkIfPredictorsDefined()
-    {
-		/*if(fixedRepeat.count===0)
+	function checkIfPredictorsDefined()
+	{
+		for(var i=0; i<fixedRepeat.count; ++i)
 		{
-			return false
-		}
-	
-		else
-		{	
-		*/
-			for(var i=0; i<fixedRepeat.count; ++i)
+			if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text === "" && fixedRepeat.count!==0)
 			{
-				//if(selectExistingRegFileTextfield.text !== "")
-				//{
-					if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text === "" && fixedRepeat.count!==0)
-					{
-						return false
-					}
-				//}
-
+				return false
 			}
-		//}
-        
-        return true
-    } 
+		}
+		return true
+	} 
 
   function updateEnabledCreateRegressionButton() 
   {    
@@ -1349,5 +1334,27 @@ ModuleToolWindow
 
 		sampleInputTypeCombo.currentIndex = 0
 		sampleOutputCombo.currentIndex = 0
+	}
+
+	function displayInLogOutputFiles()
+	{
+		if( generateNewRegFile.checked===true)
+			context.logInfo("The new regression file location : "+_myAnthropometryModule.getAbsoluteRegressionPath()+"/"+generateNewRegFileTextfield.text+".mat")
+
+		if( meanOnlyFileText.text !== "")
+		{
+			if(nbSamplesSampledValueSlider.value > 1)
+				context.logInfo("The meanOnly target/sample files location : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/ with the prefix : "+meanOnlyFileText.text)
+			else
+				context.logInfo("The meanOnly target/sample file has been generated in : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/"+meanOnlyFileText.text+".ptt")
+		}
+
+		if( sampledOutputFileText.text !== "")
+		{
+			if(nbSamplesFixedValueSlider.value > 1)
+				context.logInfo("The sampledOutput target/sample files location : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/ with the prefix : "+sampledOutputFileText.text)
+			else
+				context.logInfo("The sampledOutput target/sample file has been generated in : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/"+sampledOutputFileText.text+".ptt")
+		}
 	}
 }
