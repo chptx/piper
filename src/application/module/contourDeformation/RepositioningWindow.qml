@@ -652,6 +652,13 @@ ModuleToolWindow {
                     }
 
                     Button{
+                        text : "test"
+                        onClicked: {
+                            console.log("ui_getSignOfAngle() = "+ myContourDeformation.ui_getSignOfAngle("Neck"))
+                        }
+                    }
+
+                    Button{
                         id: continueProcessingLandmarkTargets
                         enabled: false
                         visible: false
