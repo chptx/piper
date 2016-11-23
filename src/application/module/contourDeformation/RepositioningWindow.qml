@@ -508,14 +508,9 @@ ModuleToolWindow {
                             }
                             onTargetChanged: {
                                 console.log("New targets loaded.\nPlease click on the \"Process Landmark Targets\" button again.")
-                                if(useTargetSwitch.checked === true){
-                                    processLandmarkTargets.enabled = true
-                                    processLandmarkTargets.visible = true
-                                    root.setReposJointLabel(0)
-                                    root.setReposSideLabel(0)
-                                    root.setReposTypeLabel(0)
-                                    root.setReposAngleLabel(0)
-                                }
+                                useTargetSwitch.checked = true
+                                processLandmarkTargets.enabled = true
+                                processLandmarkTargets.visible = true
                                 useTargetSwitch.enabled = true
                                 continueProcessingLandmarkTargets.visible = false
                                 generateFullBodyContours.enabled = false
@@ -648,13 +643,6 @@ ModuleToolWindow {
                                 continueProcessingLandmarkTargets.enabled = true
                             }
 
-                        }
-                    }
-
-                    Button{
-                        text : "test"
-                        onClicked: {
-                            console.log("ui_getSignOfAngle() = "+ myContourDeformation.ui_getSignOfAngle("Neck"))
                         }
                     }
 

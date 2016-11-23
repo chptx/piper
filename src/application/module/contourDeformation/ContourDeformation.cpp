@@ -2051,15 +2051,14 @@ namespace piper {
 						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(1);
 						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1);
 						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
-
 						pInfo() << "current angle between the center of the inferior plate of T1 and C2 about Left and Right point of inferior plate of T1 is :" << angle << " The max and min angle can be 35 and 20 degree respectively.";
 						pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
 						pInfo() << "Absolute angle" << angle;
-
-						pInfo() << "Absolute angle" << angle;
+						
 
 						double angle_limit = angle + flexion_angle;
+
 
 						if (angle_limit > 35){
 							flexion_angle = 35 - angle;
@@ -2073,6 +2072,7 @@ namespace piper {
 						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						reposAngle = flexion_angle;
+						
 						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
 //						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
