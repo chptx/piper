@@ -169,7 +169,7 @@ ModuleToolWindow
                 GroupBox{
                 id:optionsGroupBox
                 enabled: false
-                width:gebod.width
+
                 title:"Options"
                     ColumnLayout{
                         ExclusiveGroup { id: persVals }

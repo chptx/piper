@@ -28,38 +28,38 @@ The method of mesh modification is based on the use of contours that envelop the
 
 \section secModuleContourDeformationUI UI for Contour Deformation Module
 
+\subsection POSITIONING
+
+Allows the user to carry out the Positioning process. The UI of the POSITIONING Window consists of the following features :
+- \b The POSITIONING window UI : 
+  - Load ContourCL file : It loads the contourCL metadata. It is required for generation of contours around the body and the information required to reposition the model at a specified joint by giving a specific angle wih respect to the current position of the model. In current piper application contourCL is the yellow highlighted line segment. It is basically made up by joining the anatomical landmarks of the human body.
+  - Load Contours (for hip positioning) File icon : User can externally load the contours. Curently It is used when one wants to the the repositioning at hip joint. User needs to load the contours from following path :  {model_path}/GHBM/metadata/contours_for_hip/Contour_Input.txt . Deform Contours button will remain disabled for Hip Joint unless user loads the required contours from the specified path. 
+  - Module Opacity : It controls the opacity of human body model.
+  - Contour CL opacity : It controls the opacity of contourCL and generated contours. 
+  - Repositioning Parameters : This section takes input from the user about the joint at which he wants to do the positioning, the type of movement, the side(left/right)\nand the angle(with respect to the current position).
+  - Select joint : Select the joint from a list of joints- Knee, Ankle, Hip, Neck, Elbow or Wrist 
+  - Select side : Left or Right Side 
+  - Select type : Type of movement- Flexion/Extension, Inversion/Aversion, Lateral Rotation or Lateral Flexion etc. 
+  - Angle : Angle must be given with respect to the current position. eg. A value of 10 degree at LEFT KNEE joint shall do a flexion of knee by an angle of 10 degree. 
+  - Generate Contours : Contours are typically closed non-intersecting curves like circle, ellipse or a polyline enveloping the HBM. In some cases they can also be open cubic splines. The contour modification routines shall modify them accordingly. Typically, the contours should not be on the skin but slightly bigger and away from surface of mesh. Generate contour will create these contours.
+  - Deform Contours : Contours will be deformed by the input angle at the selected joint. 
+  - Reposition : The model will be repositioned. 
+  - Use Landmark Switch : If the positioning is to be done using the landmark targets import the target file from the file menu and click on this switch to start the positioning through landmark targets
+  - Process Landmark Targets : Click on this button to compute the input required to do the positioning.
+  - Continue : Click on this button to continue with the process of landmark target positioning till a prompt of positioning complete comes up 
 
 
-
-\subsection REPOS
-
-Allows the user to carry out the positioning process. The UI of the REPOS Tab consists of the following features :
-- \b The REPOS tab : Features:
- - Create/Clear contourCL
- - Load/Save Contours
- - Use Targets
- - Joint selection for Human Body Model Positioning
- - Deform Contours Button
- - Option for using the preprocessed information for positioning
- - Mesh Deformation button
-
-
-\subsection Edit ContourCL
-
-Allows the user to change the landmark information of the ContourCl. The UI of the Edit ContourCL Tab consists of the following features :
-- \b The Edit ContourCL tab  : Features:
- - Add/Remove control point landmarks
- - Add/Remove flexion axis landmarks
- - Add/Remove circumference landmarks
- - Add/Remove spline landmarks  
-
-
-\subsection Personalization
-Allows the user personalize the model using a number of parameters :
-- \b The Personalization tab  : Features:
- - Choose among 5th,50th, 75th, 95th percentile values
-
-- \b Body Dimension Descriptions
+\subsection PERSONALIZATION
+Allows the user to personalize the model using a number of parameters :
+- \b The Personalization window UI: 
+ - Load Personalization Contours : User needs to load the contours for personalization. The path for the Personalization_Contours is {model}\GHBM\metadata\contour_input_for_personalization
+ - Load Body Data : Load BodyData.txt file from the path : {model}\GHBM\metadata\BodyData\ to enable the personalization process
+ - Load Anthropometric Target File : Load the target file generated from the anthropometric module, it contain the values corresponding to ANSUR body dimensions. Load this file when you need to do the personalization using the target ANSUR body dimensions. 
+ - Options : At present the user can populate the 35 GEBOD dimension values by selecting among 5th,50th,75th or 95th percentile or by selecting the generated GEBOD or ANSUR target dimensions. GEBOD & ANSUR target dimensions can be generated through Anthorpometric Module. 
+ - Personalize : Personalize button will start the personalization for the full GHBMC model for the given 35 parameter values
+ 
+ 
+- \b GEBOD Body Dimension Descriptions
  - 1. WEIGHT: Subject stands on scales (nude or wearing lightweight undergarments) with
 feet parallel and weight distributed equally on both feet. 
  - 2. STANDING HEIGHT: Subject stands erect, head in the Frankfort plane, heels together,
@@ -194,16 +194,12 @@ of the third finger.
 \subsection Display Tab 
 Allows the user to selectively display of entities, landmarks, generic metadatas, frames, joints, contours and targets.
 
-\section secModuleContourDeformationRequirements Requirements
+\section secModuleContourDeformationLimitations Limitations  
 The current repositioning works for full GHBMC Model. So to proceed with the repositioniong one has to import the FULL GHBMC.
-- \b ContourCL.xml file 
- - The ContourCL.xml file should be kept in the piper_install/bin folder. This file is kept in the piper_model/GHBM/metadata. Copy the file from that folder to the bin folder. 
- - For beta release the file will be imported from the piper_model/GHBM/metadata folder instead of copying the file into the bin folder.
-- \b Repositioning by reading the contour file
- - For repositioniong at pelvis joint one has to first load the ContourInput.txt file from the piper_model/GHBM/metadata folder. After loading the ContourInput.txt file the contours will be generated for the model.
+ - For repositioniong at pelvis joint one has to first load the Contour_Input.txt file from the {model_path}/GHBM/metadata/contours_for_hip/ folder. After loading the Contour_Input.txt file the contours will be generated for the model.
  - Hip repositioning will then require the basic inputs like type of movement(flexion/extension,internal/external rotation or abduction/aduction), angle and left/right side.
  
-/section secModuleContourDeformationReposProcedure Repos Procedure
+/section secModuleContourDeformationReposProcedure POSITIONING Procedure
 
 - \b Steps to re-position the model using the contour deformation module:
     - 1. Open Repositioning window by clicking on the "Positioning" button on the right panel
