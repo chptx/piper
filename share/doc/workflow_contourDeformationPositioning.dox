@@ -20,6 +20,7 @@
   -# Click on the "Reposition" button to re-position the model to the new position and wait for the re-positioning to be completed.
 
 \image html moduleContourDeformationReposSteps.png "Contour Deformation Positioning Workflow"
+\image latex moduleContourDeformationReposSteps.png "Contour Deformation Positioning Workflow" width=0.8\textwidth
 
 Now you can apply step b) in a similar way to to position the next joint
 */

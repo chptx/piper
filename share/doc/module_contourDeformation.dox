@@ -253,5 +253,51 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
 \image html moduleContourDeformationPersonalizationSteps.png "Personalization UI with steps to perform personalization"
 \image latex moduleContourDeformationPersonalizationSteps.png "Personalization UI with steps to perform personalization" width=0.5\textwidth
 
+- \b Steps to reposition the module in case of absence of a required entity(eg. SkinHeadNeck for positioning at cervical region) :
+    - 1. Open Repositioning window by clicking on the "Positioning" button on the right panel
+    - 2. Load the contourCL from contourDeformation Module from the path : {model}\GHBM\metadata\MetaEditorWorkFlowEntityEditor folder.
+    - 3. A pop window will propmpt about missing SkinHeadNeck entity.
+    - 4. Goto MetaEditor Module. Click on Complete contourCL button. A window will pop up showing the missing SkinHeadNeck metadata in the list.
+    - 5. Click on the missing metadata from the list and click on Create Object button. 
+    - 6. Entity editor will pop up, now proceed as follows :
+        - 6a) Select the entity picker from the picker options displayed in the entity editor window
+        - 6b) Open up the Entity display window and selectively display Skin_Of_Head and Skin_Of_Neck entities
+        - 6c) Click on shift and select the Skin_Of_Head and Skin_Of_Neck entities. 
+        - 6d) Click on add in the entity editor window to create the new entity SkinHeadNeck.
+    - 7. Now go to contour Deformation Module.
+    - 8. Open the Positioning window from the right tab.
+    - 9. Load the contourCL from contourDeformation Module from the path : {model}\GHBM\metadata\MetaEditorWorkFlowEntityEditor folder.
+    - 10. Select the following options in the Repositioning Parameters : 
+        - 10a) Select Neck in the Joint options  
+        - 10b) Select among the following movements : flexion/extension, lateral rotation, lateral flexion/extension
+        - 10c) Enter the angle by which you want to do the selected movement at the selected joint
+    - 11. Click on the "Generate contours" button to create the contours and wait for the contours to be generated
+    - 12. Click on the "Deform Contours" button to deform the contours.
+    - 13. Click on the "Reposition" button to re-position the model to the new position and wait for the re-positioning to be completed.  
+
+
+- \b Steps to reposition the module in case of absence of a required landmark(eg. footl_distal1 for positioning at ankle joint) :
+    - 1. Open Repositioning window by clicking on the "Positioning" button on the right panel
+    - 2. Load the contourCL from contourDeformation Module from the path : {model}\GHBM\metadata\MetaEditorWorkFlowLandmarkEditor folder.
+    - 3. A pop window will propmpt about missing controlpoint landmark footr_distal1.
+    - 4. Goto MetaEditor Module. Click on Complete contourCL button. A window will pop up showing the missing footr_distal1 metadata in the list.
+    - 5. Click on the missing metadata from the list and click on Create Object button. 
+    - 6. Landmark editor will pop up, now proceed as follows :
+        - 6a) Select the single node picker from the picker options displayed in the landmark editor window
+        - 6b) Open up the Entity display window and selectively display Right_foot_Skeleton entity
+        - 6c) Click on second distal phalange of the Right_foot_Skeleton entity  
+        - 6d) Click on add in the landmark editor window to create the new landmark footr_distal1.
+    - 7. Now go to contour Deformation Module.
+    - 8. Open the Positioning window from the right tab.
+    - 9. Load the contourCL from contourDeformation Module from the path : {model}\GHBM\metadata\MetaEditorWorkFlowEntityEditor folder.
+    - 10. Select the following options in the Repositioning Parameters : 
+        - 10a) Select Ankle in the Joint options  
+        - 10b) Select among the following movements : flexion/extension, inversion/aversion
+        - 10c) Select Right in the Side options 
+        - 10d) Enter the angle by which you want to do the selected movement at the selected joint
+    - 11. Click on the "Generate contours" button to create the contours and wait for the contours to be generated
+    - 12. Click on the "Deform Contours" button to deform the contours.
+    - 13. Click on the "Reposition" button to re-position the model to the new position and wait for the re-positioning to be completed.  
+
 
 */

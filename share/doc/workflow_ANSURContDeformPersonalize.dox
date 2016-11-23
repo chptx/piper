@@ -35,5 +35,6 @@
   -# Click on the "Personalize" button to personalize the model.
   
 \image html moduleContourDeformationPersoUsingAnthroTargetsSteps.png "Workflow For Contour Deformation Personalization Using Anthropometric Targets"
+\image latex moduleContourDeformationPersoUsingAnthroTargetsSteps.png "Workflow For Contour Deformation Personalization Using Anthropometric Targets" width=0.8\textwidth
 
 */
