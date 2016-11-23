@@ -38,6 +38,7 @@ namespace piper {
             Q_INVOKABLE void displaySourceSection(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displaySourceSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "section");
             Q_INVOKABLE void highlightSourceSection(QString const& name, bool refreshDisplay);
+            Q_INVOKABLE void displayPreview(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displaySourceControlPointsSegment(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displaySourceControlPointsSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSegment");
             Q_INVOKABLE void displaySourceControlPointsSection(bool const& visible, bool refreshDisplay);
@@ -55,6 +56,7 @@ namespace piper {
             Q_INVOKABLE void highlightDimension(QString const& name, bool const& refreshDisplay);
             //
             Q_INVOKABLE void updatePreview();
+            Q_INVOKABLE void setPreviewValid(bool valid);
 
             void displaySourceSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment", bool const& record=true);
             void highlightSourceSegment(std::string const& name, bool const& refreshDisplay, bool const& subcompo = true);
@@ -87,13 +89,13 @@ namespace piper {
             std::map<std::string, std::vector<std::string>> drawnHightlight;
             std::string highlightLandmark, highlightcomp;
             std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
+            bool m_previewValid = false;
             hbm::Nodes preview_source, preview_target;
 
             void deleteModuleActors();
             void initPreview();
             void AddGroupOfPoints(hbm::VCoord const& vcoord, std::string const& nameactor);
             void clearHighlight();
-
             VtkDisplayHighlighters drawer;
         };
     }

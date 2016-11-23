@@ -7,7 +7,7 @@
   -# Open the Anthropometry module.
   -# Click on "Create Anthropometry" button on the right menu.
   -# Select "Generate a new regression file".
-  -# Select "BMI" "WEIGHT" "STATURE" as predictors, and define a population of two bins.  One representing males and the second one representing females. Please refer to \subpage generateNewRegressionFile for details about how to create a regression file.
+  -# Select "BMI" "WEIGHT" "STATURE" as predictors, and define a population of two bins.  One representing males and the second one representing females. Please refer to \ref wrkfl_anthroPersoGenerateNewRegressionFile for details about how to create a regression file.
   -# Click on "Define sample information".
   -# Select "MeanOnly" as sample type.
   -# Set a name to the meanOnly output target file. <b>This is the file you will need for the \ref workflow_conPersoPersonalize.</b>

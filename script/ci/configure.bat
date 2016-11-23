@@ -9,5 +9,6 @@ cmake -D CMAKE_BUILD_TYPE=%CI_BUILD_TYPE% -D PIPER_PACKAGE_DIR=C:\Lib -D PYTHON_
 :: build
 nmake piper test_BodySectionPersonalizer test_HbmScalingParameter test_anatomyDB test_common test_hbm test_kriging test_meshoptimizer test_units
 :: test
-:: del %WORKSPACE%\build\test-reports\*.xml
+del %WORKSPACE%\build\test-reports\*.xml
 :: ctest -C %CI_BUILD_TYPE% -V -E piper
+ctest -V -E piper

@@ -5,7 +5,7 @@ The PIPER application offer versatile workflows by sequencing different modules.
 <table>
 <caption>List of workflows</caption>
 <tr> <th>Workflow</th> <th>Model</th> <th>Demonstrated modules</th> </tr>
-<tr> <td>\subpage workflowAnthropoPersonalizationRegression </td> <td>GHBMC M50</td>     <td>\ref modulePhysPosiInter, \ref modulemeshoptim </td> </tr>
+<tr> <td>\subpage workflowAnthropoPersonalizationRegression </td> <td>GHBMC M50</td>     <td>\ref moduleAnthropometricPersonalization, \ref modulebodysection </td> </tr>
 <tr> <td>\subpage workflowPositioningSmoothing </td>              <td>Child</td>     <td>\ref modulePhysPosiInter, \ref modulemeshoptim </td> </tr>
 <tr> <td>\subpage workflowPositioningSpinePrediction </td>        <td>GHBMC M50</td> <td>\ref modulePhysPosiInter </td> </tr>
 <tr> <td>\subpage workflowContourDeformationTargetBasedPositioning </td>        <td>GHBMC M50</td> <td>\ref modulePhysPosiInter, \ref moduleContourDeformation </td> </tr>
