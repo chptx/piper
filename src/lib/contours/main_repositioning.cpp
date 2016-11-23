@@ -16284,15 +16284,12 @@ namespace piper {
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			ankle_to_calf = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
 			ankle = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
-			std::cout << name << " contour count: " << ankle.size() << std::endl;
 
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			foot = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout << name << " contour count: " << foot.size() << std::endl;
 
 
 
@@ -16363,11 +16360,11 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_a_left");
+			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_b_left");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_b_left");
+			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_a_left");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors foot_flexion_axis_mid(coord[0], coord[1], coord[2]);
 
@@ -16417,7 +16414,6 @@ namespace piper {
 			*/
 
 
-			std::ofstream uparam("tvalue_fr_foot.txt");
 
 
 
@@ -16425,10 +16421,8 @@ namespace piper {
 
 			std::vector<double> abcd_contplane;
 			double tvalue;
-			std::ofstream angles_knee("angles_foot.txt");
 
 
-			std::ofstream test_abcd("abcd_fr_foot.txt");
 			Eigen::Matrix4d bezier_mat;  // N
 			bezier_mat << -1, 3, -3, 1
 				, 3, -6, 3, 0
@@ -16451,10 +16445,7 @@ namespace piper {
 				}
 
 				abcd_contplane = repo.getAbcdOfContourPlane(*ankle_to_calf.at(j));
-				test_abcd << "abcd_contplane right_ankle" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "Right_ankle : " << endl;
-				uparam << j << "  " << tvalue << endl;
 				Node arac = ankle_to_calf.at(j)->centroid_calculation();
 				double centxrac = arac.getCoordX();
 				double centyrac = arac.getCoordY();
@@ -16462,7 +16453,6 @@ namespace piper {
 				vectors contours_parallel_axis_a1rac(centxrac, centyrac, centzrac);
 				vectors contours_parallel_axis_b1rac = contours_parallel_axis_a1rac + foot_flexion_axis_b_right - foot_flexion_axis_a_right;
 				//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
-				angles_knee << "Right_ankle:" << j << "   " << tvalue*flexion_angle << endl;
 				if (tvalue >= 0 && tvalue <= 1){
 					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1rac, contours_parallel_axis_b1rac);
 				}
@@ -16494,10 +16484,7 @@ namespace piper {
 					ankle.at(j)->initial_contour_points.push_back(**it);
 				}
 				abcd_contplane = repo.getAbcdOfContourPlane(*ankle_to_calf.at(j));
-				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "Foot : " << endl;
-				uparam << j << "  " << tvalue << endl;
 				/*				if (tvalue >= 0 && tvalue <= 1){
 				double centx = ankle.at(j)->centroid.getCoordX();
 				double centy = ankle.at(j)->centroid.getCoordY();
@@ -16535,7 +16522,6 @@ namespace piper {
 
 				//				}
 				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*j / 7, foot_flexion_axis_a_right, foot_flexion_axis_b_right);
-				angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes_final.push_back(**it);
@@ -16557,7 +16543,6 @@ namespace piper {
 					foot.at(j)->initial_contour_points.push_back(**it);
 				}
 				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, foot_flexion_axis_a_right, foot_flexion_axis_b_right);
-				angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes_final.push_back(**it);
