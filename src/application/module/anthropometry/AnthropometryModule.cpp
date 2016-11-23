@@ -314,6 +314,7 @@ using namespace std;
             }
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
+            myBodySectionpersonalizer.setModel(&Context::instance().project().model()); // to init the personalizer
             myBodySectionpersonalizer.setOptionScaleSkeleton(true);
             myBodySectionpersonalizer.initTargets();
             previewDone = false;

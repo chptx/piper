@@ -559,8 +559,6 @@ void BodySectionPersonalizer::initTargets() {
     }
     computeBodySection();
     computeControlPoints();
-    updateTargets();
-
 }
 
 void BodySectionPersonalizer::setBodySectionRef(std::string const& nameBodydim, std::string const& nameBodysection) {
