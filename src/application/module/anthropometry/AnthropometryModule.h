@@ -11,6 +11,7 @@ class AnthropometryModule : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(int testOctaveComputeResult READ testOctaveComputeResult NOTIFY testOctaveComputeResultChanged)
+    Q_PROPERTY(bool isAnthropoModelLoaded READ isAnthropoModelDefined NOTIFY anthropoModelChanged)
 
 public:
     AnthropometryModule();
@@ -22,7 +23,11 @@ public:
     Q_INVOKABLE void init();
     Q_INVOKABLE void krige();
     Q_INVOKABLE void setResultinHistory(QString const& historyName);
-
+    // loads the targets from the current piper target list, i.e. converts them to actual target control points positions
+    Q_INVOKABLE void loadTargets();
+    // returns true if targets from the current target list has been loaded
+    bool isTargetLoaded();
+    Q_INVOKABLE bool isPreviewDone() { return this->previewDone; }
 
 public slots:
     /// \returns return a list containing reference codes of an anthropometric database
@@ -43,12 +48,16 @@ signals:
     void deformed();
     void anthropoModelChanged();
     void previewModelChanged();
+    void targetsUpdated();
 
 private:
     void doCreateTargets(QStringList userInputArray);
+    void updateTarget();
     void generateTargetFileFromCsvFile();
     int m_testOctaveComputeResult;
-
+    bool m_targetsLoaded = false;
+    // sets signals to be emitted after the next Context::operationFinished
+    void setOperationSignals(bool anthropoModelChanged, bool previewModelChanged, bool targetsUpdated, bool modelDeformed);
 
     BodySectionPersonalizer& myBodySectionpersonalizer;
     Nodes hbm_nodes;

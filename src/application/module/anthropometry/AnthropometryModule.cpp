@@ -32,7 +32,22 @@ using namespace std;
             : m_testOctaveComputeResult(0)
             , previewDone(false)
             , myBodySectionpersonalizer(Context::instance().project().bodysectionpersonalizer())
-        {}
+        {
+            connect(&Context::instance(), &Context::targetChanged, this, &AnthropometryModule::updateTarget);
+        }
+
+        void AnthropometryModule::setOperationSignals(bool anthropoModelChanged, bool previewModelChanged, bool targetsUpdated, bool modelDeformed)
+        {
+            disconnect(&Context::instance(), &Context::operationFinished, 0, 0);
+            if (anthropoModelChanged)
+                connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::anthropoModelChanged);
+            if (previewModelChanged)
+                connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::previewModelChanged);
+            if (targetsUpdated)
+                connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::targetsUpdated);
+            if (modelDeformed)
+                connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::deformed);
+        }
 
         QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
         {
@@ -81,6 +96,7 @@ using namespace std;
 
         void AnthropometryModule::CreateTargets(QStringList userInputArray)
         {
+            setOperationSignals(false, false, false, false);
             Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
         }
 
@@ -259,6 +275,7 @@ using namespace std;
 
         void AnthropometryModule::loadAnthropoModel(QUrl const& filename) {
             if (Context::instance().hasModel()) {
+                setOperationSignals(true, true, true, false);
                 void(*loadAnthropoModelWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)(std::string const&), std::string const&)
                     = &piper::wrapClassMethodCall < piper::AnthropometryModule, void (piper::AnthropometryModule::*)(std::string const&), std::string const& >;
                 Context::instance().performAsynchronousOperation(std::bind(loadAnthropoModelWrapper, this, &piper::AnthropometryModule::doLoadAnthropoModel, filename.toLocalFile().toStdString()),
@@ -299,7 +316,7 @@ using namespace std;
             pInfo() << INFO << "Body Dimensions : " << msgdim;
             myBodySectionpersonalizer.setOptionScaleSkeleton(true);
             myBodySectionpersonalizer.initTargets();
-            emit this->anthropoModelChanged();
+            previewDone = false;
             pInfo() << DONE;
         }
 
@@ -336,17 +353,32 @@ using namespace std;
             else if (!myBodySectionpersonalizer.isDefined())
                 pCritical() << QStringLiteral("No Anthropo model is defined: can not generate preview.");
             else {
+                setOperationSignals(true, true, false, false);
                 void(*generatePreviewWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)())
                     = &piper::wrapClassMethodCall < piper::AnthropometryModule, void (piper::AnthropometryModule::*)() >;
                 Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::AnthropometryModule::doGeneratePreview),
                     false, false, false, false, false);
             }
-
         }
 
-        void AnthropometryModule::doGeneratePreview() {
-            if (!previewDone) {
-                pInfo() << START << "Load anthropometricBodySection targets";
+        void AnthropometryModule::updateTarget()
+        {
+            if (m_targetsLoaded) // if the targets were requested before, reload them, otherwise do nothing
+            {
+                m_targetsLoaded = false; // invalidate them
+                loadTargets(); // then re-load them
+            }
+        }
+
+        bool AnthropometryModule::isTargetLoaded()
+        {
+            return m_targetsLoaded;
+        }
+
+        void AnthropometryModule::loadTargets()
+        {
+            if (!m_targetsLoaded)
+            {
                 std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
                 std::set<std::string> listbodydim, listtarget;
                 for (auto const& cur : listdim)
@@ -367,23 +399,34 @@ using namespace std;
                     myBodySectionpersonalizer.setTargetHeight(Context::instance().project().target().height.begin()->value());
                     myBodySectionpersonalizer.setOptionScaleSkeleton(true);
                 }
+                m_targetsLoaded = true;
+                if (previewDone)
+                {
+                    previewDone = false;
+                    generatePreview();
+                }
+                emit targetsUpdated();
+            }
+        }
 
-                //collecte coontrol points and configure kriring matrix system
+        void AnthropometryModule::doGeneratePreview() {
+            if (!previewDone) {
+                pInfo() << START << "Load anthropometricBodySection targets";
+                loadTargets();
+                //collect control points and configure kriring matrix system
                 myBodySectionpersonalizer.initDeformation();
 
                 //apply kriging
                 previewDone = true;
                 pInfo() << DONE;
-                emit this->anthropoModelChanged();
-                emit this->previewModelChanged();
             }
         }
-
-
 
         void AnthropometryModule::setResultinHistory(QString const& historyName) {
             void(*setResultinHistoryWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::AnthropometryModule, void(piper::AnthropometryModule::*)(std::string const&), std::string const& >;
+
+            setOperationSignals(false, false, false, false);
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::AnthropometryModule::doSetResultinHistory, historyName.toStdString()),
@@ -394,7 +437,6 @@ using namespace std;
             pInfo() << START << "Save model in history ";
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(QString::fromStdString(historyName));
-            Context::instance().display().RemoveNonpersistentActors();
             // copy new nodes coordinates in the current model in history
             femodel.getNodes() = hbm_nodes;
             femodel.updateVTKRepresentation();
@@ -423,6 +465,7 @@ using namespace std;
             else if (!myBodySectionpersonalizer.isDefined())
                 pCritical() << QStringLiteral("No Anthropo model is defined: can not apply the scaling.");
             else  {
+                setOperationSignals(false, false, false, true);
                 void(*krigeWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)())
                     = &piper::wrapClassMethodCall < piper::AnthropometryModule, void (piper::AnthropometryModule::*)() > ;
                 Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::AnthropometryModule::doKrige),
@@ -440,7 +483,6 @@ using namespace std;
             myBodySectionpersonalizer.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
 
             pInfo() << DONE;
-            emit this->deformed();
         }
 
         bool AnthropometryModule::isAnthropoModelDefined() const {

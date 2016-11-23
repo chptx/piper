@@ -135,6 +135,8 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     Qt_PartiallyChecked=1
     Qt_Checked=2
 
+    def createGraph(self,node):
+        self.rootNode = node
 
     def setShowBonesRigids(self, show):
         for bone in sceneCommon.scene.rigids.values():
@@ -173,7 +175,6 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
                 visual.node.activated = (show != DisplayQmlInteractor.Qt_UnChecked)
                 if (show != DisplayQmlInteractor.Qt_UnChecked):
                     visual.node.propagatePositionAndVelocity()
-
                 visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
     def setShowSkin(self, show):
@@ -187,6 +188,10 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowSlidingContact(self, show):
         for slidingContact in sceneCommon.scene.slidingContacts.values():
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
+
+    def setShowNormals(self, show):
+        self.rootNode.getObject("VisualStyle").displayFlags = "showNormals" if show else "hideNormals"
+
 
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 

@@ -155,7 +155,7 @@ void BodySectionPersonalizer::check() {
     if (!m_hbm->metadata().hasInteractionControlPoint(m_controlpointsid)) {
         std::stringstream str;
         str << "[FAILED] Definition of Body section: " << std::endl;
-        str << "Unkow contrl point set " << m_controlpointsid << "in hbm metadata." << endl;
+        str << "Unknown control point set " << m_controlpointsid << " in hbm metadata." << endl;
         throw std::runtime_error(str.str().c_str());
         return;
     }
