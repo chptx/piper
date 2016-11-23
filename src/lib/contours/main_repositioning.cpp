@@ -16971,11 +16971,11 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_a_right");
+			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_b_right");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_b_right");
+			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_a_right");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors foot_flexion_axis_b_right(coord[0], coord[1], coord[2]);
 
