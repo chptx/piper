@@ -115,8 +115,8 @@ ModuleToolWindow
                         }
                         FileDialog {
                             id: openBodyDataDialog
-                            title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt )"]
+                            title: qsTr("Open Body Data File...")
+                            nameFilters: ["Body Data (*.txt )"]
                             onAccepted: {
                                 if(myContourDeformation.ui_validateFile(openBodyDataDialog.fileUrl,"PERSONALIZATION-DATA")){
                                     root.ratiosLoaded = true
@@ -140,8 +140,8 @@ ModuleToolWindow
                         }
                         FileDialog {
                             id: openAnthropometricBodySectionTargetFileDialog
-                            title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.ptt )"]
+                            title: qsTr("Open Anthropometric Target File...")
+                            nameFilters: ["Target files (*.ptt )"]
                             onAccepted: {
                                 if(myContourDeformation.ui_validateFile(openAnthropometricBodySectionTargetFileDialog.fileUrl,"<?xml version=\"1.0\" encoding=\"UTF-8\"?>")){
                                     myContourDeformation.openTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl);

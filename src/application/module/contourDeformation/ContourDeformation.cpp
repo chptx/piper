@@ -1692,12 +1692,12 @@ namespace piper {
 							
 							if (angle_limit > 180){
 								flexion_angle = 180 - angle;
-								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
+								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 180 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
 
 							}
-							else if (angle_limit < 100){
-								flexion_angle = 100 - angle;
-								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
+							else if (angle_limit < 140){
+								flexion_angle = 140 - angle;
+								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 130 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 
 							}
 
@@ -1769,8 +1769,8 @@ namespace piper {
 								flexion_angle = 180 - angle;
 								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
-							else if (angle_limit < 100){
-								flexion_angle = 100 - angle;
+							else if (angle_limit < 130){
+								flexion_angle = 130 - angle;
 								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
 

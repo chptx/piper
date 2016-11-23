@@ -2,42 +2,31 @@
 
  
 
-This module implements a Contour based approach to position the Human Body Model. The GBP method of mesh modification is based on the use of contours that envelop the body. The module has primarily five aspects: (1) enhancing model visualization features (2) graphical toolbox, (3) contourCL definition and management module, (4) positioning and (5) personalization. 
+This module implements a Contour based approach to position the Human Body Model. The GBP method of mesh modification is based on the use of contours that envelop the body. The module has primarily two aspects: (1) positioning and (2) personalization. 
+
 The method of mesh modification is based on the use of contours that envelop the body. The contour based deformation (personalization as well as repositioning) method has 4 steps 
 -# Contour Generation
 -# Delaunay Mapping
 -# Contour Transformation
 -# Remapping. 
  
-- In the first step, contours are generated all around the GHBMC model. These contours and some typical key points (for instance the nodes of the bones in some cases) are used to generate Delaunay Tetrahedrons which cover whole model. 
+- In the first step, we load the contourCL.xml file from the positioning window. The cotnour Control Line(contourCL) is a yellow line structure made up by joining the anatomical landmarks on the Human Body Model. With the help of this contourCL contours are generated all around the GHBMC model. These contours and some typical key points (for instance the nodes of the bones in some cases) are used to generate Delaunay Tetrahedrons which cover whole model. 
 - All the mesh nodes of the model are then mapped to these Delaunay Tetrahedrons using volume coordinates. Third step consist of transformation of these contours as per the desired input (for instance personalization / repositioning parameters). It is expected that the key points (for instance the bone nodes) are also transformed using the same parameters. Figure 1 shows a set of contours for the GHBMC model.
 - At the end of third step final positions for all contour points as well as all the key points will be available in the final position. Using these transformed contours and key points, the mapped mesh nodes are remapped and their new positions are determined. This completes the deformation process.
-- The GUI of the module allows users to create and manage, graphical primitives for the purpose of (a) model visualization and (b) contour definition and management (c) personalization and repositioning.
 
-- \b Metadata: 
-  - Required: contourCL, Landmarks needed to define contourCL
-  - Optional: entity, genericmetada
-    - FMA landmarks
-- \b Target Input
-  - any user defined target (landmark), see also \ref secFrameworkTarget
-  - Repos type of motion(flexion, extenion, abduction, aduction, lateral rotation, twisting, etc..)
-  - Repos side(left or right part of the body)
-  - Repos angle 
-- \b Target Output
-  - all landmarks position
-  - contourCL 
+- \b Target Input : For target based personalization and positioning Contour Deformation module handles the following targets
+  - For positioning it handles the Landmark Targets
+  - For personalization it can handle GEBOD target and ANSUR targets generated in the Anthropometric Module.
 
+\section secContourDeformationMetadata Metadata : The required metadata for positioning and personalization are
+  - Required: contourCL, Landmarks needed to define contourCL, Skin Entity, Flesh GenericMetadata, Contours
+  - contourCL : contour control line is formed from the DMA landmarks. It contains the body region and joint information. 
+  - Contours : Contours are typically closed curves like circle, ellipse, polyline or cubic splines. The contour modification routines shall modify them accordingly. 
+  - Landmarks (defined to create contourCL)
+  - The bones entities (as defined in \ref pageAppendixEntity) 
+  - Genericmetadata
 
-\section secContourDeformationMetadata Metadata
-
-- contourCL : contour control line is formed from the DMA landmarks. It contains the body region and joint information.
-- Contours : Contours are typically closed curves like circle, ellipse, polyline or cubic splines. The contour modification routines shall modify them accordingly. 
-- Landmarks (defined to create contourCL)
-- The bones entities (as defined in \ref pageAppendixEntity) 
-- Genericmetadata
-
-
-\section secModuleContourDeformationUI UI
+\section secModuleContourDeformationUI UI for Contour Deformation Module
 
 
 
