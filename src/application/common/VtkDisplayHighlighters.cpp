@@ -235,10 +235,9 @@ namespace piper {
     }
 
     vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::polyLine(vtkSmartPointer<vtkPoints> points){
-
 		vtkSmartPointer<vtkPolyLine> polyLine = vtkSmartPointer<vtkPolyLine>::New();
 		polyLine->GetPointIds()->SetNumberOfIds(points->GetNumberOfPoints());
-		for (unsigned int k = 0; k < points->GetNumberOfPoints(); k++)
+		for (vtkIdType k = 0; k < points->GetNumberOfPoints(); k++)
 		{
 			polyLine->GetPointIds()->SetId(k, k);
 		}
@@ -258,11 +257,7 @@ namespace piper {
 
 		// Setup actor and mapper
 		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-#if VTK_MAJOR_VERSION <= 5
-		mapper->SetInput(polyData);
-#else
 		mapper->SetInputData(polyData);
-#endif
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor->SetMapper(mapper);
         
@@ -272,9 +267,9 @@ namespace piper {
     vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::polygon(vtkSmartPointer<vtkPoints> pts){
 		// Create a polygon
 		vtkSmartPointer<vtkPolygon> polygon = vtkSmartPointer<vtkPolygon>::New();
-		int nbPoints = pts->GetNumberOfPoints();
+        vtkIdType nbPoints = pts->GetNumberOfPoints();
 		polygon->GetPointIds()->SetNumberOfIds(nbPoints);
-		for (int i = 0; i < nbPoints; i++){
+		for (vtkIdType i = 0; i < nbPoints; i++){
 			polygon->GetPointIds()->SetId(i, i);
 		}
 
@@ -289,11 +284,7 @@ namespace piper {
 
 		// Create a mapper and actor
 		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-#if VTK_MAJOR_VERSION <= 5
-		mapper->SetInput(polyData);
-#else
 		mapper->SetInputData(polyData);
-#endif
 
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor->SetMapper(mapper);
