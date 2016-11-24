@@ -37,7 +37,6 @@ tt=[0;cumsum(tt)]/sum(tt);
     end
 endfunction
 
-
 %== GEBOD data ============================================================
 Head_Length_Source = AnthropometricLength.('HEAD_LENGTH');
 Head_Breadth_Source = AnthropometricLength.('HEAD_BREADTH');
@@ -94,61 +93,48 @@ Foot_Breadth = TargetAnthropometricLength.('FOOT_BREADTH');
 Foot_Length = TargetAnthropometricLength.('FOOT_LENGTH');
 Neck_Circumference = TargetAnthropometricLength.('NECK_CIRCUMFERENCE');
 
-%%== GEBOD data ============================================================
-%Head_Length_Source = interp1([1.5 3 6],[169.5 178 182],Source_Age);
-%Head_Breadth_Source = interp1([1.5 3 6],[129 136 139.5],Source_Age);
-%Seated_Height_Source = interp1([1.5 3 6],[505 552 631],Source_Age);
-%Head_to_Chin_Height_Source = interp1([1.5 3 6],[158.9 170.2 183.6],Source_Age);
-%Buttock_Depth_Source = interp1([1.5 3 6],[127.5 143.6 171.6],Source_Age);
-%Hipp_Breadth_Source = interp1([1.5 3 6],[169 191 216.5],Source_Age);
-%Waist_Depth_Source = interp1([1.5 3 6],[138 146.5 150.7],Source_Age);
-%Waist_Breadth_Source = interp1([1.5 3 6],[145 156.5 176.5],Source_Age);
-%Chest_Depth_Source = interp1([1.5 3 6],[120.5 129 144],Source_Age);
-%Chest_Breadth_Source = interp1([1.5 3 6],[154.5 167 186.5],Source_Age);
-%Shoulder_Breadth_Source = interp1([1.5 3 6],[217 236.5 269.5],Source_Age);
-%Shoulder_To_Elbow_Length_Source = interp1([1.5 3 6],[162.5 193 235],Source_Age);
-%Forearm_Hand_Length_Source = interp1([1.5 3 6],[215.5 253 302.5],Source_Age);
-%Elbow_Circumference_Source = interp1([1.5 3 6],[132.4 147.6 171.6],Source_Age);
-%Biceps_Circumference_Source = interp1([1.5 3 6],[131.5 146.6 174.6],Source_Age);
-%Forearm_Circumference_Source = interp1([1.5 3 6],[138.3 151.5 170.6],Source_Age);
-%Wrist_Circumference_Source = interp1([1.5 3 6],[102 110.2 121.7],Source_Age);
-%Knee_Heigth_Source = interp1([1.5 3 6],[230 281.5 349.5],Source_Age);
-%Knee_Circumference_Source = interp1([1.5 3 6],[212.9 241 290.4],Source_Age);
-%Thigh_Circumference_Source = interp1([1.5 3 6],[251.1 284.3 346.3],Source_Age);
-%Upper_Leg_Circumference_Source = interp1([1.5 3 6],[226 258.2 307.4],Source_Age);
-%Calf_Circumference_Source = interp1([1.5 3 6],[178.5 200.7 231.5],Source_Age);
-%Ankle_Circumference_Source = interp1([1.5 3 6],[130.5 144.6 160.7],Source_Age);
-%Foot_Breadth_Source = interp1([1.5 3 6],[53 62 72.8],Source_Age);
-%Foot_Length_Source = interp1([1.5 3 6],[126.5 151.5 181.6],Source_Age);
-%Neck_Circumference_Source = interp1([1.5 3 6],[219.5 238.5 260],Source_Age);
-%
-%%------------------------------
-%Head_Length = interp1([1.5 3 6],[169.5 178 182],Age);
-%Head_Breadth = interp1([1.5 3 6],[129 136 139.5],Age);
-%Seated_Height = interp1([1.5 3 6],[505 552 631],Age);
-%Head_to_Chin_Height = interp1([1.5 3 6],[158.9 170.2 183.6],Age);
-%Buttock_Depth = interp1([1.5 3 6],[127.5 143.6 171.6],Age);
-%Hipp_Breadth = interp1([1.5 3 6],[169 191 216.5],Age);
-%Waist_Depth = interp1([1.5 3 6],[138 146.5 150.7],Age);
-%Waist_Breadth = interp1([1.5 3 6],[145 156.5 176.5],Age);
-%Chest_Depth = interp1([1.5 3 6],[120.5 129 144],Age);
-%Chest_Breadth = interp1([1.5 3 6],[154.5 167 186.5],Age);
-%Shoulder_Breadth = interp1([1.5 3 6],[217 236.5 269.5],Age);
-%Shoulder_To_Elbow_Length = interp1([1.5 3 6],[162.5 193 235],Age);
-%Forearm_Hand_Length = interp1([1.5 3 6],[215.5 253 302.5],Age);
-%Elbow_Circumference = interp1([1.5 3 6],[132.4 147.6 171.6],Age);
-%Biceps_Circumference = interp1([1.5 3 6],[131.5 146.6 174.6],Age);
-%Forearm_Circumference = interp1([1.5 3 6],[138.3 151.5 170.6],Age);
-%Wrist_Circumference = interp1([1.5 3 6],[102 110.2 121.7],Age);
-%Knee_Heigth = interp1([1.5 3 6],[230 281.5 349.5],Age);
-%Knee_Circumference = interp1([1.5 3 6],[212.9 241 290.4],Age);
-%Thigh_Circumference = interp1([1.5 3 6],[251.1 284.3 346.3],Age);
-%Upper_Leg_Circumference = interp1([1.5 3 6],[226 258.2 307.4],Age);
-%Calf_Circumference = interp1([1.5 3 6],[178.5 200.7 231.5],Age);
-%Ankle_Circumference = interp1([1.5 3 6],[130.5 144.6 160.7],Age);
-%Foot_Breadth = interp1([1.5 3 6],[53 62 72.8],Age);
-%Foot_Length = interp1([1.5 3 6],[126.5 151.5 181.6],Age);
-%Neck_Circumference = interp1([1.5 3 6],[219.5 238.5 260],Age);
+
+%----------- Head_Circumference -------------------------------------
+Head_Circumference =[49.5 49.5 50.1 50.7 51.0 51.3 52.1 52.4 52.8 53.0,...
+    53.3 53.9 54.3 54.8 55.4 55.6 55.8]*10;
+
+x_age = [2 3.5 4.5 5.5 6.5 7.5 8.5 9.5 10.5 11.5 12.5 13.5 14.5 15.5 16.5 17.5 19];
+Head_circ = interp1(x_age,Head_Circumference,Age);
+%----------- Head_Breadth -------------------------------------------
+Head_Breadth =[13.4 13.4 13.6 13.7 13.9 14.0 14.1 14.2 14.3 14.4 14.5,...
+    14.7 14.8 14.8 15.0 15.0 15.1]*10;
+
+Head_breadth = interp1(x_age,Head_Breadth,Age);
+%----------- Head_Length --------------------------------------------
+Head_Length =[17.4 17.4 17.9 18.1 18.1 18.1 18.4 18.6 18.5 18.6 18.8 18.8,...
+    19.1 19.2 19.3 19.1 19.4]*10;
+
+Head_length = interp1(x_age,Head_Length,Age);
+%----------- Lower Face Height --------------------------------------------
+Lower_Face_Height =[8.1 8.1 8.5 8.6 8.9 9.1 9.3 9.6 9.7 10.0 10.1 10.4,...
+    10.8 10.9 11.2 11.0 11.3]*10;
+
+Lower_face = interp1(x_age,Lower_Face_Height,Age);
+%----------- Head Heigth --------------------------------------------
+Head_Heigth =[17.3 17.3 17.7 17.8 18.4 18.7 18.9 19.0 19.5 19.8 19.9 20.2,...
+    20.4 20.7 21.2 21.0 21.3]*10;
+
+Head_height = interp1(x_age,Head_Heigth,Age);
+%----------- Tragion to top of Head ---------------------------------------
+Tragion_to_Top_Head =[11.1 11.1 11.6 11.5 11.6 11.8 11.7 11.7 12.0 12.2,...
+    12.2 12.2 12.2 12.3 12.5 12.4 12.7]*10;
+
+Trag_Top_Head = interp1(x_age,Tragion_to_Top_Head,Age);
+%----------- Ear-Sellion Depth --------------------------------------------
+Ear_Sellion_Depth =[8.0 8.0 8.3 8.6 8.6 8.9 8.8 8.9 9.3 9.6 9.3 9.6 9.8,...
+    9.8 9.8 9.8 10.1]*10;
+
+Ear_sellion = interp1(x_age,Ear_Sellion_Depth,Age);
+%----------- Nose Length --------------------------------------------
+Nose_Length =[2.9 2.9 3.1 3.3 3.4 3.5 3.7 3.9 4.0 4.2 4.3 4.4 4.6 4.7,...
+    4.7 4.6 5.0]*10;
+
+Nose_length = interp1(x_age,Nose_Length,Age);
 
 ID = nodes(:,1); %Node number ID
 Lower_Body_ID = [find(ID==23):find(ID==58),find(ID==60):find(ID==67),...
@@ -161,35 +147,84 @@ node_out(:,2:end) = 0;
 
 
 %======== Scaling Upper body (not neck-head) ==============================
-% Script translated from original LBMC SciLab script
-% %----- HEAD -----------------------------------------------------
-% %node_head = [1:6 59]; % For Original "LineModel_NODES.k"
-% % node : 59 (origin) 2 3 4 5 (sym)  1 6
-% %[vy,k,e,ptsP]=LeastSquaresPlane(nodes([find(ID==59),find(ID==2):find(ID==5)],2:4));
-% %[vz,k,e,ptsP]=LeastSquaresPlane(nodes([find(ID==1),find(ID==4):find(ID==6)],2:4));
-% 
-%node_head = [find(ID==203):find(ID==216)]; % For "CTRLPT_PIPER_NODES.k"
+%----- HEAD -----------------------------------------------------
+%----------- Head Length -------------------------------------
+Head_length_Source = norm(nodes(find(ID==203),2:4)-nodes(find(ID==204),2:4));
+Scale_H_Length = Head_length/Head_length_Source;
 
-% % node : 301013 (origin) 203 204 207 208 209 210 211 212 (sym) (206 213 215):(205 214 216)
-%   
-% [vy,k,e,ptsP]=LeastSquaresPlane(nodes([find(ID==301013),find(ID==203):find(ID==4),find(ID==207):find(ID==212)],2:4));
-% vy = sign(vy(2))*vy;
-% [vz,k,e,ptsP]=LeastSquaresPlane(nodes([find(ID==205),find(ID==206),find(ID==213),find(ID==214),find(ID==215),find(ID==216)],2:4));
-% vz = sign(vz(3))*vz;
-% vx = cross(vy',vz')';
-% R = [vx,vy,vz];
-% 
-% % data : head Length & breadth, head to chin height (8 9 10)
-% [Head_Length;Head_Breadth;Head_to_Chin_Height]./[Head_Length_Source;Head_Breadth_Source;Head_to_Chin_Height_Source];
-% scale_factor = [Head_Length;Head_Breadth;Head_to_Chin_Height]./[Head_Length_Source;Head_Breadth_Source;Head_to_Chin_Height_Source];
-% S = diag(scale_factor);
-% 
-% 
-% %D = ones(size(node_head))'*nodes(ID==59,2:4);
-% D = ones(size(node_head))'*nodes(ID==301013,2:4);
-% node_out(node_head,2:4) = (nodes(node_head,2:4)-D)*(R*S/R) + D;
-% clear ptsP k e vx vy vz S;
+v_H_length = nodes(find(ID==203),2:4)-nodes(find(ID==204),2:4);
+n_H_length = v_H_length/norm(v_H_length);
+d = (norm(v_H_length)*Scale_H_Length-norm(v_H_length))/2;
 
+nodes(find(ID==203),2:4) = nodes(find(ID==203),2:4)+n_H_length*d;
+nodes(find(ID==208),2:4) = nodes(find(ID==208),2:4)+n_H_length*d;
+nodes(find(ID==207),2:4) = nodes(find(ID==207),2:4)+n_H_length*d;
+nodes(find(ID==213),2:4) = nodes(find(ID==213),2:4)+n_H_length*d;
+nodes(find(ID==214),2:4) = nodes(find(ID==214),2:4)+n_H_length*d;
+nodes(find(ID==204),2:4) = nodes(find(ID==204),2:4)-n_H_length*d;
+nodes(find(ID==215),2:4) = nodes(find(ID==215),2:4)-n_H_length*d;
+nodes(find(ID==216),2:4) = nodes(find(ID==216),2:4)-n_H_length*d;
+
+%----------- Head_Breadth -------------------------------------------
+Head_breadth_Source = norm(nodes(find(ID==206),2:4)-nodes(find(ID==205),2:4));
+Scale_H_Breadth = Head_breadth/Head_breadth_Source;
+
+v_H_breadth = nodes(find(ID==206),2:4)-nodes(find(ID==205),2:4);
+n_H_breadth = v_H_breadth/norm(v_H_breadth);
+d = (norm(v_H_breadth)*Scale_H_Breadth-norm(v_H_breadth))/2;
+
+nodes(find(ID==205),2:4) = nodes(find(ID==205),2:4)+n_H_breadth*d;
+nodes(find(ID==214),2:4) = nodes(find(ID==214),2:4)+n_H_breadth*d;
+nodes(find(ID==216),2:4) = nodes(find(ID==216),2:4)+n_H_breadth*d;
+
+nodes(find(ID==206),2:4) = nodes(find(ID==206),2:4)-n_H_breadth*d;
+nodes(find(ID==213),2:4) = nodes(find(ID==213),2:4)-n_H_breadth*d;
+nodes(find(ID==215),2:4) = nodes(find(ID==215),2:4)-n_H_breadth*d;
+
+%----------- Lower Face Height --------------------------------------------
+Lower_face_Source = norm(nodes(find(ID==207),2:4)-nodes(find(ID==208),2:4));
+Scale_LFHeight = Lower_face/Lower_face_Source;
+
+v_H_LFHeight = nodes(find(ID==207),2:4)-nodes(find(ID==208),2:4);
+n_H_LFHeight = v_H_LFHeight/norm(v_H_LFHeight);
+d = (norm(v_H_LFHeight)*Scale_LFHeight-norm(v_H_LFHeight));
+
+%nodes(find(ID==207),2:4) = nodes(find(ID==207),2:4)+n_H_LFHeight*d;
+for id = [203:206,208:216]
+nodes(find(ID==id),2:4) = nodes(find(ID==id),2:4)-n_H_LFHeight*d;
+end
+
+%----------- Nose Length --------------------------------------------
+% Nose_length_Source = norm(nodes(find(ID==208),2:4)-nodes(find(ID==203),2:4));
+% Scale_Nose_Length = Nose_length/Nose_length_Source;
+% 
+% v_Nose_Length = nodes(find(ID==208),2:4)-nodes(find(ID==203),2:4);
+% n_Nose_Length = v_Nose_Length/norm(v_Nose_Length);
+% d = (norm(v_Nose_Length)*Scale_Nose_Length-norm(v_Nose_Length));
+% 
+% %nodes(find(ID==208),2:4) = nodes(find(ID==208),2:4)+n_Nose_Length*d;
+% for id = [203:206,209:216]
+% nodes(find(ID==id),2:4) = nodes(find(ID==id),2:4)-n_H_LFHeight*d;
+% end
+
+%----------- Head Heigth --------------------------------------------
+Trag_Top_Head;
+
+Trag_Top_Head_source = norm(nodes(find(ID==212),2:4)-nodes(find(ID==205),2:4));
+
+Scale_Top_H_height = Trag_Top_Head/Trag_Top_Head_source;
+
+v_Top_head_height = nodes(find(ID==211),[2 4])-nodes(find(ID==205),[2 4]);
+v_Top_head_height = [v_Top_head_height(1) 0 v_Top_head_height(2)];
+n_Top_head_height = v_Top_head_height/norm(v_Top_head_height);
+d = (norm(v_Top_head_height)*Scale_Top_H_height-norm(v_Top_head_height));
+
+nodes(find(ID==212),2:4) = nodes(find(ID==212),2:4)+n_Top_head_height*d;
+nodes(find(ID==209),2:4) = nodes(find(ID==209),2:4)+n_Top_head_height*d;
+nodes(find(ID==211),2:4) = nodes(find(ID==211),2:4)+n_Top_head_height*d;
+nodes(find(ID==210),2:4) = nodes(find(ID==210),2:4)+n_Top_head_height*d;
+
+%-- Script translated from original LBMC SciLab script --------------------
 %----- SPINE -----------------------------------------------------
 node_spine = [find(ID==23):find(ID==58),find(ID==71):find(ID==79),find(ID==132)];
 %node_spine = [7:59,68:79,132,133]'; % For Original "LineModel_NODES.k"
@@ -290,23 +325,6 @@ R = [vx,vy,vz];
 S72b = diag([scale_factor/S72;scale_factor/S72;1]);
 node_out([find(ID==84):find(ID==87)],2:4) = (node_out([find(ID==84):find(ID==87)],2:4)-O72)*(R*S72b/R) + O72;
 
-% %---- ONLY WITH ORIGINAL LineModel_NODE.k ---------------
-% %neck : 88 89 90 91 (circumference) 68 (origin) 197 (nu)
-% %neck : NECK CIRCUMFERENCE
-% scale_factor = Neck_Circumference./Neck_Circumference_Source;
-% vy = [0 1 0]';
-% 
-% [vz,k,e,ptsP]=LeastSquaresPlane(node_out([find(ID==88):find(ID==91)],2:4));
-% O72 = node_out(ID==68,2:4);
-% O72 = O72-(O72*vz+k)*vz';
-% O72 = ones(size(node_out([find(ID==88):find(ID==91),find(ID==197)],2:4),1),1)*O72;
-% vz = sign(vz(3))*vz;
-% vx = cross(vy',vz')';
-% R = [vx,vy,vz];
-% 
-% S72b = diag([scale_factor/S72;scale_factor/S72;1]);
-%node_out([find(ID==88):find(ID==91),find(ID==197)],2:4) = (node_out([find(ID==88):find(ID==91),find(ID==197)],2:4)-O72)*(R*S72b/R) + O72;
-
 %---- ARMS -----------------------------------------------------
 %right arm : 
 %   origin - 84
@@ -393,7 +411,6 @@ R = [vx,vy,vz];
 S72 = diag([1;scale_factor(1);scale_factor(1)]);
 %node_out(pos,2:4)=(node(pos,2:4)-D)*(R*S72/R) + O72;
 node_out([find(ID==104),find(ID==105),find(ID==106),find(ID==193)],2:4)=(node([find(ID==104),find(ID==105),find(ID==106),find(ID==193)],2:4)-D)*(R*S72/R) + O72;
-
 
 % wrist circumference : 108 (origin) 109 110 111 192 
 scale_factor = Wrist_Circumference/Wrist_Circumference_Source;
@@ -554,7 +571,6 @@ clear O72 R72 S72b temp leg;
  
 nodes(Lower_Body_ID,:) = node_out;
 
-
 %=========== Scaling Neck =================================================
 %--- Vertebral Body diameter [mm] (Kasai et al. 1996) (male) -------
 Body_diameter_M =[
@@ -668,7 +684,8 @@ l_nodes = [301023 301024; 301026 301029; 301032 301033; 301036 301037; 301041 30
 Origo_Source = nodes(find(ID==301050),2:4);
 Origo_3YO = [-6.901844 -1.901066e-004 196.57156];
 Origo_1_5YO = [Origo_3YO(1)+7 Origo_3YO(2) Origo_3YO(3)-33];
-Origo_6YO = [Origo_3YO(1)-5.5 Origo_3YO(2) Origo_3YO(3)+56.5];
+Origo_6YO = [Origo_3YO(1)-4.5 Origo_3YO(2) Origo_3YO(3)+56.5];
+%Origo_6YO = [Origo_3YO(1)-5.5 Origo_3YO(2) Origo_3YO(3)+56.5];
 Origo_Age = interp1([1.5 3 6],[Origo_1_5YO; Origo_3YO; Origo_6YO],Age);
 Translation_Age = Origo_Age-Origo_Source;
 nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) = nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) + Translation_Age;
@@ -906,40 +923,4 @@ for i = 1:6
     end
 end
 
-
-%%------ Write to k-file ---------------------------------------------
-%asemb = [];
-%for x=1:length(nodes)
-%    node_line = [sprintf('%8s',num2str(nodes(x,1),6)),sprintf('%16s',num2str(nodes(x,2),6)),...
-%        sprintf('%16s',num2str(nodes(x,3),6)),sprintf('%16s',num2str(nodes(x,4),6)),sprintf('%8s','0'),sprintf('%8s','0'),'\n'];
-%    
-%    asemb = [asemb node_line];
-%end
-%
-%asemb = ['*NODES\n',...
-%    '$#   nid               x               y               z      tc      rc\n',...
-%    asemb '*END\n'];
-%
-%fid = fopen(['Scaled_Nodes.k'], 'w');
-%fprintf(fid,asemb);
-%fclose(fid);
-
-
-
-% %------ Write to k-file ---------------------------------------------
-% asemb = [];
-% for x=1:length(node_out)
-%     node_line = [sprintf('%8s',num2str(node_out(x,1))),sprintf('%16s',num2str(node_out(x,2))),...
-%         sprintf('%16s',num2str(node_out(x,3))),sprintf('%16s',num2str(node_out(x,4))),sprintf('%8s','0'),sprintf('%8s','0'),'\n'];
-%     
-%     asemb = [asemb node_line];
-% end
-% 
-% asemb = ['*NODES\n',...
-%     '$#   nid               x               y               z      tc      rc\n',...
-%     asemb '*END\n'];
-% 
-% fid = fopen(['Scaled_Nodes.k'], 'w');
-% fprintf(fid,asemb);
-% fclose(fid);
 endfunction
