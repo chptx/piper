@@ -113,33 +113,30 @@ namespace piper {
 // inspired by http://www.geometrictools.com/GTEngine/Include/GteApprSphere3.h
 unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations)
 {
-    typedef double Real;
     size_t numPoints = points.size();
 
     // Compute the average of the data points.
-    Coord average;
+    Coord average = Coord::Zero();
     for (Coord point : points)
         average += point;
-    Real invNumPoints = 1./static_cast<Real>(numPoints);
+    double invNumPoints = 1.0/numPoints;
     average *= invNumPoints;
     // The initial guess for the center.
     center = average;
-
     unsigned int iteration;
     for (iteration = 0; iteration < maxIterations; ++iteration) {
         // Update the iterates.
         Coord current = center;
 
         // Compute average L, dL/da, dL/db, dL/dc.
-        double lenAverage = 0.;
+        double lenAverage = 0.0;
         Coord derLenAverage = Coord::Zero();
         for (Coord point : points) {
             Coord diff = point - center;
-            Real length = diff.norm();
-            if (length > 0.){
+            double length = diff.norm();
+            if (length > 0.0){
                 lenAverage += length;
-                Real invLength = ((Real)1) / length;
-                derLenAverage -= invLength * diff;
+                derLenAverage -= diff / length;
             }
         }
         lenAverage *= invNumPoints;
@@ -152,8 +149,6 @@ unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsi
             break;
     }
     return ++iteration;
-
-
 }
 
 void getFiles(const std::string& p, const std::string& ext, std::vector<std::string>& ret)
