@@ -185,6 +185,17 @@ if(DOXYGEN_FOUND)
             COMMENT "Generating user manual pdf with LaTeX")
         add_dependencies(user-guide-pdf user-guide)
 #        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc)
+        find_program(PDFTK_EXECUTABLE NAMES pdftk DOC "path to pdftk, an open source pdf manipulation tool, www.pdftk.com")
+        find_program(LIBREOFFICE_EXECUTABLE NAMES libreoffice DOC "path to libreoffice, www.libreoffice.org")
+        if (PDFTK_EXECUTABLE AND LIBREOFFICE_EXECUTABLE)
+            set(PIPER_FINAL_USER_GUIDE_PATH ${PIPER_BUILD_SHARE_DIR}/doc/user-guide_v${Piper_VERSION_MAJOR}${Piper_VERSION_MINOR}${Piper_VERSION_PATCH}.pdf)
+            add_custom_target(user-guide-pdf-final
+                COMMAND ${LIBREOFFICE_EXECUTABLE} --convert-to pdf ${PIPER_SHARE_DIR}/doc/user-guide_cover_page.docx --outdir ${PIPER_BUILD_SHARE_DIR}/doc
+                COMMAND ${PDFTK_EXECUTABLE} COVER=${PIPER_BUILD_SHARE_DIR}/doc/user-guide_cover_page.pdf DOC=${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf cat COVER1 DOC2-end output ${PIPER_FINAL_USER_GUIDE_PATH}
+                COMMENT "Adding user guide cover page")
+            install(FILES ${PIPER_FINAL_USER_GUIDE_PATH} DESTINATION share/doc)
+            add_dependencies(user-guide-pdf-final user-guide-pdf)
+        endif()
     endif()
 
     set(Python_ADDITIONAL_VERSIONS "2.7")
