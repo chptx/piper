@@ -10,7 +10,7 @@ import Piper 1.0
 ModuleToolWindow {
     title: "Control"
 
-    property var timeStepValues: [1.,0.1,0.01,0.001]
+    property var timeStepValues: [1.,0.1,0.01,0.003,0.001]
 
     property Action sofaSceneAnimateAction : Action {
         text: "Positioning"
