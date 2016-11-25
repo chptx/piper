@@ -615,17 +615,6 @@ ApplicationWindow {
             MenuItem { action: exportTargetAction }
         }
         Menu {
-            id: menuKriging
-            enabled: !context.isBusy
-            title: qsTr("Personalization")
-            MenuItem { action: bodyDimTargetGenAction}
-//            MenuItem { action: loadCtrlPtSrcAction }
-//            MenuItem { action: loadCtrlPtDestAction }
-//            MenuItem { action: loadCtrlPtWeightAction }
-            MenuItem { action: loadDBAction }
-        }
-
-        Menu {
             id: menuHistory
             enabled: !context.isBusy && context.hasModel
             title: qsTr("Model H&istory")
