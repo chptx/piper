@@ -95,43 +95,44 @@ Neck_Circumference = TargetAnthropometricLength.('NECK_CIRCUMFERENCE');
 
 
 %----------- Head_Circumference -------------------------------------
-Head_Circumference =[49.5 49.5 50.1 50.7 51.0 51.3 52.1 52.4 52.8 53.0,...
+Head_Circumference =[49.5 49.5 49.5 50.1 50.7 51.0 51.3 52.1 52.4 52.8 53.0,...
     53.3 53.9 54.3 54.8 55.4 55.6 55.8]*10;
 
-x_age = [2 3.5 4.5 5.5 6.5 7.5 8.5 9.5 10.5 11.5 12.5 13.5 14.5 15.5 16.5 17.5 19];
+x_age = [1.5 2 3.5 4.5 5.5 6.5 7.5 8.5 9.5 10.5 11.5 12.5 13.5 14.5 15.5 16.5 17.5 19];
 Head_circ = interp1(x_age,Head_Circumference,Age);
 %----------- Head_Breadth -------------------------------------------
-Head_Breadth =[13.4 13.4 13.6 13.7 13.9 14.0 14.1 14.2 14.3 14.4 14.5,...
+Head_Breadth =[13.4 13.4 13.4 13.6 13.7 13.9 14.0 14.1 14.2 14.3 14.4 14.5,...
     14.7 14.8 14.8 15.0 15.0 15.1]*10;
 
 Head_breadth = interp1(x_age,Head_Breadth,Age);
 %----------- Head_Length --------------------------------------------
-Head_Length =[17.4 17.4 17.9 18.1 18.1 18.1 18.4 18.6 18.5 18.6 18.8 18.8,...
+Head_Length =[17.4 17.4 17.4 17.9 18.1 18.1 18.1 18.4 18.6 18.5 18.6 18.8 18.8,...
     19.1 19.2 19.3 19.1 19.4]*10;
 
 Head_length = interp1(x_age,Head_Length,Age);
 %----------- Lower Face Height --------------------------------------------
-Lower_Face_Height =[8.1 8.1 8.5 8.6 8.9 9.1 9.3 9.6 9.7 10.0 10.1 10.4,...
+Lower_Face_Height =[8.1 8.1 8.1 8.5 8.6 8.9 9.1 9.3 9.6 9.7 10.0 10.1 10.4,...
     10.8 10.9 11.2 11.0 11.3]*10;
 
 Lower_face = interp1(x_age,Lower_Face_Height,Age);
 %----------- Head Heigth --------------------------------------------
-Head_Heigth =[17.3 17.3 17.7 17.8 18.4 18.7 18.9 19.0 19.5 19.8 19.9 20.2,...
+Head_Heigth =[17.3 17.3 17.3 17.7 17.8 18.4 18.7 18.9 19.0 19.5 19.8 19.9 20.2,...
     20.4 20.7 21.2 21.0 21.3]*10;
 
 Head_height = interp1(x_age,Head_Heigth,Age);
 %----------- Tragion to top of Head ---------------------------------------
-Tragion_to_Top_Head =[11.1 11.1 11.6 11.5 11.6 11.8 11.7 11.7 12.0 12.2,...
+Tragion_to_Top_Head =[11.1 11.1 11.1 11.6 11.5 11.6 11.8 11.7 11.7 12.0 12.2,...
     12.2 12.2 12.2 12.3 12.5 12.4 12.7]*10;
 
 Trag_Top_Head = interp1(x_age,Tragion_to_Top_Head,Age);
+
 %----------- Ear-Sellion Depth --------------------------------------------
-Ear_Sellion_Depth =[8.0 8.0 8.3 8.6 8.6 8.9 8.8 8.9 9.3 9.6 9.3 9.6 9.8,...
+Ear_Sellion_Depth =[8.0 8.0 8.0 8.3 8.6 8.6 8.9 8.8 8.9 9.3 9.6 9.3 9.6 9.8,...
     9.8 9.8 9.8 10.1]*10;
 
 Ear_sellion = interp1(x_age,Ear_Sellion_Depth,Age);
 %----------- Nose Length --------------------------------------------
-Nose_Length =[2.9 2.9 3.1 3.3 3.4 3.5 3.7 3.9 4.0 4.2 4.3 4.4 4.6 4.7,...
+Nose_Length =[2.9 2.9 2.9 3.1 3.3 3.4 3.5 3.7 3.9 4.0 4.2 4.3 4.4 4.6 4.7,...
     4.7 4.6 5.0]*10;
 
 Nose_length = interp1(x_age,Nose_Length,Age);
@@ -173,13 +174,13 @@ v_H_breadth = nodes(find(ID==206),2:4)-nodes(find(ID==205),2:4);
 n_H_breadth = v_H_breadth/norm(v_H_breadth);
 d = (norm(v_H_breadth)*Scale_H_Breadth-norm(v_H_breadth))/2;
 
-nodes(find(ID==205),2:4) = nodes(find(ID==205),2:4)+n_H_breadth*d;
-nodes(find(ID==214),2:4) = nodes(find(ID==214),2:4)+n_H_breadth*d;
-nodes(find(ID==216),2:4) = nodes(find(ID==216),2:4)+n_H_breadth*d;
+nodes(find(ID==205),2:4) = nodes(find(ID==205),2:4)-n_H_breadth*d;
+nodes(find(ID==214),2:4) = nodes(find(ID==214),2:4)-n_H_breadth*d;
+nodes(find(ID==216),2:4) = nodes(find(ID==216),2:4)-n_H_breadth*d;
 
-nodes(find(ID==206),2:4) = nodes(find(ID==206),2:4)-n_H_breadth*d;
-nodes(find(ID==213),2:4) = nodes(find(ID==213),2:4)-n_H_breadth*d;
-nodes(find(ID==215),2:4) = nodes(find(ID==215),2:4)-n_H_breadth*d;
+nodes(find(ID==206),2:4) = nodes(find(ID==206),2:4)+n_H_breadth*d;
+nodes(find(ID==213),2:4) = nodes(find(ID==213),2:4)+n_H_breadth*d;
+nodes(find(ID==215),2:4) = nodes(find(ID==215),2:4)+n_H_breadth*d;
 
 %----------- Lower Face Height --------------------------------------------
 Lower_face_Source = norm(nodes(find(ID==207),2:4)-nodes(find(ID==208),2:4));
@@ -210,14 +211,12 @@ end
 %----------- Head Heigth --------------------------------------------
 Trag_Top_Head;
 
-Trag_Top_Head_source = norm(nodes(find(ID==212),2:4)-nodes(find(ID==205),2:4));
+Trag_Top_Head_source = (nodes(find(ID==212),4)-nodes(find(ID==205),4))
 
-Scale_Top_H_height = Trag_Top_Head/Trag_Top_Head_source;
+Scale_Top_H_height = Trag_Top_Head/Trag_Top_Head_source*0.91379;
 
-v_Top_head_height = nodes(find(ID==211),[2 4])-nodes(find(ID==205),[2 4]);
-v_Top_head_height = [v_Top_head_height(1) 0 v_Top_head_height(2)];
-n_Top_head_height = v_Top_head_height/norm(v_Top_head_height);
-d = (norm(v_Top_head_height)*Scale_Top_H_height-norm(v_Top_head_height));
+n_Top_head_height = [0 0 1];
+d = Trag_Top_Head_source*Scale_Top_H_height-Trag_Top_Head_source;
 
 nodes(find(ID==212),2:4) = nodes(find(ID==212),2:4)+n_Top_head_height*d;
 nodes(find(ID==209),2:4) = nodes(find(ID==209),2:4)+n_Top_head_height*d;
@@ -690,8 +689,9 @@ Origo_Age = interp1([1.5 3 6],[Origo_1_5YO; Origo_3YO; Origo_6YO],Age);
 Translation_Age = Origo_Age-Origo_Source;
 nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) = nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) + Translation_Age;
 
+
 %------ Measure length of spine on Source control points ------------
-Spine_length_Source = norm(nodes(find(ID==301051),2:4)-nodes(find(ID==301013),2:4));
+Spine_length_Source = norm(nodes(find(ID==301111),2:4)-nodes(find(ID==301013),2:4));
 
 %----------- Neck Circumference -------------------------------------
 Neck_F = nodes([find(ID==301080) find(ID==301082)],2:4);
@@ -703,36 +703,37 @@ Depth = (norm(Neck_B(1,:)-Neck_F(1,:))+norm(Neck_B(2,:)-Neck_F(2,:)))/2;
 Width = (norm(Neck_R(1,:)-Neck_L(1,:))+norm(Neck_R(2,:)-Neck_L(2,:)))/2;
 a = Width/2;
 b = Depth/2;
-lambda = (a-b)/(a+b);
-Neck_Circ_FE = pi*(a+b)*(1+3*lambda^2/(10+sqrt(4-3*lambda^2)));
+h = (a-b)^2/(a+b)^2;
+Neck_Circ_FE = pi*(a+b)*(1+3*h/(10+sqrt(4-3*h)));
 scale_Circ = Neck_Circ_FE/Neck_Circ_Age;
 
 FB_u = (Neck_F(1,:)-Neck_B(1,:));
 n_depth_u = (FB_u)/norm(FB_u);
 scaled_FB_u = norm(FB_u)*scale_Circ;
 d = (scaled_FB_u-norm(FB_u))/2;
-nodes(find(ID==301080),2:4) = nodes(find(ID==301080),2:4)+n_depth_u*d;
-nodes(find(ID==301081),2:4) = nodes(find(ID==301081),2:4)-n_depth_u*d;
+nodes(find(ID==301080),2:4) = nodes(find(ID==301080),2:4)-n_depth_u*d;
+nodes(find(ID==301081),2:4) = nodes(find(ID==301081),2:4)+n_depth_u*d;
+
 FB_l = (Neck_F(2,:)-Neck_B(2,:));
 n_depth_l = (FB_l)/norm(FB_l);
 scaled_FB_l = norm(FB_l)*scale_Circ;
 d = (scaled_FB_l-norm(FB_l))/2;
-nodes(find(ID==301082),2:4) = nodes(find(ID==301082),2:4)+n_depth_l*d;
-nodes(find(ID==301083),2:4) = nodes(find(ID==301083),2:4)-n_depth_l*d;
+nodes(find(ID==301082),2:4) = nodes(find(ID==301082),2:4)-n_depth_l*d;
+nodes(find(ID==301083),2:4) = nodes(find(ID==301083),2:4)+n_depth_l*d;
 
 RL_u = (Neck_R(1,:)-Neck_L(1,:));
 n_width_u = RL_u/norm(RL_u);
 scaled_RL_u = norm(RL_u)*scale_Circ;
 d = (scaled_RL_u-norm(RL_u))/2;
-nodes(find(ID==301084),2:4) = nodes(find(ID==301084),2:4)+n_width_u*d;
-nodes(find(ID==301086),2:4) = nodes(find(ID==301086),2:4)-n_width_u*d;
+nodes(find(ID==301084),2:4) = nodes(find(ID==301084),2:4)-n_width_u*d;
+nodes(find(ID==301086),2:4) = nodes(find(ID==301086),2:4)+n_width_u*d;
 
 RL_l = (Neck_R(2,:)-Neck_L(2,:));
 n_width_l = RL_l/norm(RL_l);
 scaled_RL_l = norm(RL_l)*scale_Circ;
 d = (scaled_RL_l-norm(RL_l))/2;
-nodes(find(ID==301085),2:4) = nodes(find(ID==301085),2:4)+n_width_u*d;
-nodes(find(ID==301087),2:4) = nodes(find(ID==301087),2:4)-n_width_u*d;
+nodes(find(ID==301085),2:4) = nodes(find(ID==301085),2:4)-n_width_u*d;
+nodes(find(ID==301087),2:4) = nodes(find(ID==301087),2:4)+n_width_u*d;
 
 %----------- Vertebral diameter -------------------------------------
 for i = 1:6
@@ -886,14 +887,14 @@ for i = 1:5
 end
 
 %----------- Cervical Length ----------------------------------------
-Scale_lit = Neck_Height_Age/Neck_Height_Source;
+Scale_lit = Neck_Height_Age/Neck_Height_Source
 Spine_Vector = nodes(find(ID==b_nodes(1)),2:4)-nodes(find(ID==Extra_nodes2(1)),2:4);
-Spine_current_length = norm(Spine_Vector);
+Spine_current_length = norm(Spine_Vector)
 Spine_Direction = -Spine_Vector/Spine_current_length;
-Scaled_baseline_length = Spine_length_Source*Scale_lit;
+Scaled_baseline_length = Spine_length_Source*Scale_lit
 Scale_Current = Scaled_baseline_length/Spine_current_length;
-Scaled_Current_length = Scale_Current*Spine_current_length;
-Distribut_offset = (Scaled_Current_length-Spine_current_length)/6;
+Scaled_Current_length = Scale_Current*Spine_current_length
+Distribut_offset = (Scaled_Current_length-Spine_current_length)/6
 
 for i = 1:6
     for k = 1:7-i
