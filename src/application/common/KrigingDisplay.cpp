@@ -46,6 +46,7 @@ namespace piper {
             drawnControlPointsTarget.clear();
             for (auto const& cur : m_preview)
                 m_display->RemoveActor(cur.first);
+            m_preview.clear();
             m_previewValid = false;
         }
 

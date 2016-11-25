@@ -492,9 +492,11 @@ using namespace std;
 
         AnthroChildScaling::AnthroChildScaling()
             : previewDone(false)
-            , m_targetage(0.0)
+            , m_targetage(0.0),
+            m_setname("")
         {   
            m_krigingdisplay.init(&m_kriging, &Context::instance().display());
+           connect(&Context::instance(), &Context::modelChanged, this, &AnthroChildScaling::doInit);
         }
 
         AnthroChildScaling::~AnthroChildScaling()
@@ -517,7 +519,11 @@ using namespace std;
             coord_target.clear();
             id_source.clear();
             m_setname = "";
-            emit this->previewModelChanged();
+            previewDone = false;
+            m_krigingdisplay.setPreviewValid(false);
+            emit this->initialized();
+            if (!previewDone)
+                emit this->previewModelChanged();
         }
 
         double AnthroChildScaling::getModelAge() const {

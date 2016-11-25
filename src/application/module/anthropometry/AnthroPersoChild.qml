@@ -105,12 +105,15 @@ ModuleToolWindow
                         }
                     }
                     Connections {
-                        target: context
-                        onModelChanged: {
+                        target: myAnthroChildScaling
+                        onInitialized: {
                             listControlPoints.model = myAnthroChildScaling.getListControlpointset()
                             listControlPoints.currentIndex = listControlPoints.find(controlpointset)
                             if (listControlPoints.currentIndex > 0)
+                            {
                                 krigingAutoLoaControlPointsName = controlpointset
+                                myAnthroChildScaling.setListControlpointset(controlpointset)
+                            }
                             else
                                 krigingAutoLoaControlPointsName = "none"
                         }

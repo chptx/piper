@@ -113,6 +113,7 @@ private:
 signals:
     void deformed();
     void previewModelChanged();
+    void initialized();
 
 };
 
