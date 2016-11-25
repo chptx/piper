@@ -23,15 +23,15 @@
   -# Open <em>Crease Detection</em>, a window will pop up. Do these actions in it:
 	-# Select the imported from history model as baseline 
 	-# Select <i>Left_upper_limb -> Skin_of_left_free_upper_limb </i>, <i> Body_proper -> Skin_of_trunk</i>,  <i> Left_lower_limb -> Skin_of_left_free_lower_limb</i> and <i> Right_lower_limb -> Skin_of_right_free_lower_limb</i> entities to be processed
-	-# Check both the "Generate boxes..." and "Merge boxes..." checkboxes on the bottom of the window, uncheck "See selection boxes"
-	-# Press Compute Quality (see \ref creasedetection for details)
+	-# Check both the "Generate boxes..." checkboxe on the bottom of the window, uncheck "See selection boxes"
+	-# Press Compute Quality (see \ref creasedetection for details). This will perform automatic selection of damaged parts of the skin - you can manually enhance this selection if you feel that the automatic one left out some part that should be considered as damage too.
   -# Then open <em>Smooth Surface</em> and in the tool window do:
 	-# Select the same entities as in the previous step
 	-# Check <em>Smooth only selected</em> (should be checked by default)
 	-# Press Smooth Surface (see \ref surfacesmooth for details). You should get something similar to the following screenshot:
 \image html workflow_positioningSmoothing_screenshot02.png "Smoothed skin of the arm"
 \image latex workflow_positioningSmoothing_screenshot02.png "Smoothed skin of the arm" width=0.8\textwidth
-  -# The shoulder skin now looks better, but we can use \ref secDisplay3DVtkBlanking and \ref meshoptimVtktoolkit to see that the inside elements are significantly distorted. <i>Note - we no longer need the nodes to be selected, you may deselect them in order to "clean-up" the visualization.</i>
+  -# The skin now looks better, but we can use \ref secDisplay3DVtkBlanking and \ref meshoptimVtktoolkit to see that the inside elements are significantly distorted. <i>Note - we no longer need the nodes to be selected, you may deselect them in order to "clean-up" the visualization.</i>
 	-# Use element selection by box to select the left arm and half of the shoulder
 	-# Blank selected elements using the <i>Blank elements</i> tool
 	-# Use the <i>Compute Quality</i> tool too see the element quality - the color scale setting can be seen on the screenshot (white elements are elements out of the scale, in this case with scaled jacobian below -0.3):  
