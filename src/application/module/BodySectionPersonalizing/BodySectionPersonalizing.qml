@@ -127,7 +127,6 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelChanged: {
-                    console.log("onAnthropoModelChanged ")
                     if (visible)
                         myAnthropoModelDisplayGUI.refresh()
                 }
@@ -142,7 +141,6 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentBodySegmentChanged: {
-                    console.log("onCurrentBodySegmentChanged :" + myBodySectionPersonalizing.currentBodySegment)
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,false)
                 }
@@ -150,7 +148,6 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentBodySectionChanged: {
-                    console.log("onCurrentBodysectionChanged :" + myBodySectionPersonalizing.currentBodySection)
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSection(myBodySectionPersonalizing.currentBodySection,false)
                 }
@@ -301,6 +298,7 @@ ModuleLayout
                 bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._persoSourceTargetDialog = persoSourceNoTargetDialog
+                bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodyDimension._warningDialog = warningDialog
             }
         }

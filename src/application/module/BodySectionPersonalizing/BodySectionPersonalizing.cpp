@@ -402,7 +402,7 @@ namespace piper {
             this->beginResetModel();
             std::vector<std::string> listdim = personalizer.listAnthropoBodyDimension();
             for (auto const& dim : listdim) {
-                if (personalizer.getAnthropoBodyDimension(dim).getType() != AnthropoDimensionType::SEGMENT_LENGTH) {
+                if (BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim).getType())) {
                     std::string const& refsection = personalizer.getAnthropoBodyDimension(dim).getReferenceAnthropoComponent();
                     AnthropoDimensionType const& type = personalizer.getAnthropoBodyDimension(dim).getType();
                     double value = personalizer.getDimensionValue( dim);
@@ -487,7 +487,7 @@ namespace piper {
             this->beginResetModel();
             std::vector<std::string> listdim = personalizer.listAnthropoBodyDimension();
             for (auto const& dim : listdim) {
-                if (personalizer.getAnthropoBodyDimension(dim).getType() == AnthropoDimensionType::SEGMENT_LENGTH) {
+                if (BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim).getType())) {
                     std::string const& refsection = personalizer.getAnthropoBodyDimension(dim).getReferenceAnthropoComponent();
                     AnthropoDimensionType const& type = personalizer.getAnthropoBodyDimension(dim).getType();
                     double value = personalizer.getDimensionValue( dim);
@@ -530,7 +530,7 @@ namespace piper {
             , m_modelBodydim(new ModelTableCombo())
             , m_modelDimensionSegment(new ModelTableCombo())
             , m_modelDimensionSection(new ModelTableCombo())
-            , m_modelAnthropoComp(new ModelAssBodySection())
+            //, m_modelAnthropoComp(new ModelAssBodySection())
             , m_BodySectionSourceTarget(new BodySectionSourceTargetTable())
             , m_BodyLengthSourceTarget(new BodyLengthSourceTargetTable())
             , m_currentBodySegment("")
@@ -574,15 +574,17 @@ namespace piper {
             connect(this, &BodySectionPersonalizing::currentBodySectionChanged, this, &BodySectionPersonalizing::positionChanged);
             connect(this, &BodySectionPersonalizing::currentBodySectionChanged, this, &BodySectionPersonalizing::bodySegmentChanged);
 
-            connect(this, &BodySectionPersonalizing::modelBodydimChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
-            connect(this, &BodySectionPersonalizing::modelBodydimChanged, this, &BodySectionPersonalizing::modelDimensionSectionChanged);
-            connect(this, &BodySectionPersonalizing::modelBodydimChanged, this, &BodySectionPersonalizing::modelDimensionSegmentChanged);
+            connect(this, &BodySectionPersonalizing::modelDimensionSectionChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
+            connect(this, &BodySectionPersonalizing::modelDimensionSegmentChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
+            //connect(this, &BodySectionPersonalizing::modelBodydimChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
+            //connect(this, &BodySectionPersonalizing::modelBodydimChanged, this, &BodySectionPersonalizing::modelDimensionSectionChanged);
+            //connect(this, &BodySectionPersonalizing::modelBodydimChanged, this, &BodySectionPersonalizing::modelDimensionSegmentChanged);
 
 
             // connection signal to update GUI
 
             connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::anthropoModelChanged);
-            connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::modelAnthropoCompChanged);
+            //connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::modelAnthropoCompChanged);
             
             connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
 
@@ -595,7 +597,6 @@ namespace piper {
 		}
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
-            deleteModuleActors();
             //clear body segment
             if (m_hbmlandmarks != nullptr) {
                 m_hbmlandmarks->clear();
@@ -618,14 +619,6 @@ namespace piper {
                 m_listBodysection->clear();
                 delete m_listBodysection;
             }
-            //if (m_listAnthropoSection != nullptr) {
-            //    m_listAnthropoSection->clear();
-            //    delete m_listAnthropoSection;
-            //}
-            //if (m_listAnthropoSegment != nullptr) {
-            //    m_listAnthropoSegment->clear();
-            //    delete m_listAnthropoSegment;
-            //}
             if (m_modelBodysection != nullptr) {
                 m_modelBodysection->clear();
                 delete m_modelBodysection;
@@ -765,153 +758,6 @@ namespace piper {
             //
         }
 
-        void BodySectionPersonalizing::updateBodysectionDisplay() {
-            if (visualizationOn) {
-                HumanBodyModel const*const phbm = &Context::instance().project().model();
-                // remove module actor:
-                deleteModuleActors();
-                // display of body segment
-                std::vector<std::string> listBodyseg = m_anthropoModel.listAnthropoBodySegment();
-                if (listBodyseg.size() > 0) {
-                    vtkIdType list[2];
-                    for (auto const& cur : listBodyseg) {
-                        vtkSmartPointer<vtkPolyData> segment = vtkSmartPointer<vtkPolyData>::New();
-                        segment->Allocate();
-                        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-                        std::vector<hbm::Coord> segcoord = m_anthropoModel.getAnthropoBodySegment(cur).getSegmentCoord(phbm);
-                        points->SetNumberOfPoints(segcoord.size());
-                        segment->SetPoints(points);
-                        int count = 0;
-                        for (auto const& curcood : segcoord) {
-                            points->SetPoint(count, curcood[0], curcood[1], curcood[2]);
-                            count++;
-                        }
-                        for (size_t n = 0; n < segcoord.size(); n++) {
-                            list[0] = n; list[1] = n + 1;
-                            segment->InsertNextCell(VTK_LINE, 2, list);
-                        }
-                        m_drawnSegment.push_back("segment" + cur);
-                        Context::instance().display().AddActor(drawer.polyLine(segment->GetPoints()), "segment" + cur, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
-                    }
-                }
-                // display of VTK to generate contour of intersections for source contour
-                std::vector<std::string> listBodysections = m_anthropoModel.listAnthropoBodySection();
-                for (auto const& cur : listBodysections) {
-                        vtkSmartPointer<vtkCutter>const& cutter = m_anthropoModel.getBodySectioncontour(cur);
-                        if (m_anthropoModel.getAnthropoBodySection(cur).isDefined()) {
-                        Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur, false, DISPLAY_MODE::ALL, false, false);
-                            //drawnContour["contour" + cur] = (*(Context::instance().display().GetDisplayActors()))["contour" + cur]; // store the pointer to the contour
-                    }
-                }
-                // display of targets
-                if (m_showtarget) {
-                    //std::vector<std::string> listtarget = m_anthropoModel.getListTargets();
-                    //if (listtarget.size() > 0) {
-                    //    for (auto const& cur : listtarget) {
-                    //        if (m_anthropoModel.getBodySectionTarget(cur).isDefined()) {
-                    //            Eigen::Matrix3Xd const& curcontour = m_anthropoModel.getBodySectionTarget(cur).getContour();
-                    //            vtkSmartPointer<vtkPolyData> vtkcontour = vtkSmartPointer<vtkPolyData>::New();
-                    //            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-                    //            vtkcontour->Allocate();
-                    //            vtkcontour->SetPoints(points);
-                    //            vtkcontour->GetPoints()->SetNumberOfPoints(curcontour.cols());
-                    //            vtkIdType list[2];
-                    //            for (int n = 0; n < curcontour.cols(); ++n) {
-                    //                vtkcontour->GetPoints()->SetPoint(n, curcontour.col(n)[0], curcontour.col(n)[1], curcontour.col(n)[2]);
-                    //            }
-                    //            // insert elements 1D
-                    //            for (auto n = 0; n < curcontour.cols() - 1; ++n) {
-                    //                list[0] = n; list[1] = n + 1;
-                    //                vtkcontour->InsertNextCell(VTK_LINE, 2, list);
-                    //            }
-                    //            list[0] = curcontour.cols() - 1; list[1] = 0;
-                    //            vtkcontour->InsertNextCell(VTK_LINE, 2, list);
-
-                    //            drawnContourTarget[cur] = drawer.polyLine(vtkcontour->GetPoints());
-                    //            //drawnContourTarget[cur]->GetProperty()->SetDiffuseColor(0, 204, 255);
-                    //            Context::instance().display().AddActor(drawnContourTarget[cur], cur, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
-                                //Context::instance().display().SetObjectColor(cur, BODYSEC_COLOR_TARGET);
-                    //        }
-                    //    }
-                    //}
-                if (m_showtargetcontrolpoint) {
-                    //std::vector<std::string> listtarget = m_anthropoModel.getListTargets();
-                    //for (auto const& cur : listtarget) {
-                    //    // display control points
-                    //    if (m_anthropoModel.getBodySectionTarget(cur).isDefined()) {
-                    //        std::vector<hbm::Coord> const& points = m_anthropoModel.getBodySectionTarget(cur).getControlPoints();
-                    //        for (auto const& curpoint : points) {
-                    //            vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
-                    //            drawnControlPointsTarget[cur].push_back(pointActor);
-                    //            Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                                //Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_TARGET);
-                    //        }
-                    //    }
-                    //}
-                }
-                // display of control points source & target for height scaling
-                if (m_anthropoModel.getOptionScaleSkeleton() == OptionScaleSkeleton::CONTROLPOINT_SET && m_showtargetcontrolpoint) {
-                    std::vector<hbm::Coord> const& points_source = m_anthropoModel.controlpointsHeight_source();
-                    std::vector<hbm::Coord> const& points_target = m_anthropoModel.controlpointsHeight_target();
-                    unsigned int count = 0;
-                    for (auto const& curpoint : points_source) {
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
-                        pointActor->SetName("ControlPointsHeightSource_" + std::to_string(count));
-                        drawnControlPointsHeightSource[pointActor->GetName()] = pointActor;
-                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                            //Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_HEIGHTSRC);
-                        count++;
-                    }
-                    count = 0;
-                    for (auto const& curpoint : points_target) {
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
-                        pointActor->SetName("ControlPointsHeightTarget_ " + std::to_string(count));
-                        drawnControlPointsHeightTarget[pointActor->GetName()] = pointActor;
-                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
-                            //Context::instance().display().SetObjectColor(pointActor->GetName(), BODYSEC_COLOR_HEIGHTTRG);
-                        count++;
-                    }
-                }
-                // Context::instance().display().Refresh() will be done in the end of updateCurrentBodysectionDisplay, no need to call it yet
-                // update current bodysection display
-                //hightlight_bodysection(m_currentBodysection);
-                hightlight_bodydim(m_currentBodydim);
-                //hightlight_anthropoComp(m_currentAnthropoComp);
-                //updateCurrentBodySegmentDisplay();
-            }
-        }
-
-        void BodySectionPersonalizing::deleteModuleActors() {
-            //for (auto const& cur : drawnContour)
-            //    Context::instance().display().RemoveActor(cur);
-            for (auto const& cur : drawnContourTarget)
-                Context::instance().display().RemoveActor(cur.second->GetName());
-            drawnContourTarget.clear();
-            //for (auto const& cur : drawnControlPoints)
-            //    Context::instance().display().RemoveActor(cur);
-            for (auto const& cur : drawnControlPointsTarget) {
-                for (auto const& curpoint : cur.second)
-                    Context::instance().display().RemoveActor(curpoint->GetName());
-            }
-            drawnControlPointsTarget.clear();
-
-            for (auto const& cur : drawnControlPointsHeightSource)
-                Context::instance().display().RemoveActor(cur.second->GetName());
-            for (auto const& cur : drawnControlPointsHeightTarget)
-                Context::instance().display().RemoveActor(cur.second->GetName());
-
-
-            Context::instance().display().RemoveActor("bodysectionframe");
-            Context::instance().display().RemoveNonpersistentActors();
-            m_previewmodels.clear();
-            m_drawnLand.clear();
-            m_drawnSegment.clear();
-            drawnControlPoints.clear();
-            drawnContour.clear();
-
-
-        }
-
         void BodySectionPersonalizing::importAnthropoModel(QUrl filename){
             if (Context::instance().hasModel()) {
                 setOperationSignals(true, true);
@@ -1049,28 +895,25 @@ namespace piper {
         }
         
         ModelTableCombo* BodySectionPersonalizing::modelDimensionSection() {
-            std::cout << "modelDimensionSection" << std::endl;
             m_modelDimensionSection->clear();
             std::vector< std::string> list = m_anthropoModel.listAnthropoBodyDimension();
             std::vector<std::string> dimname, dimref;
             std::vector<AnthropoDimensionType> dim;
             for (auto const& cur : list) {
                 if (!isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(cur).getType())) {
-                    std::cout << "modelDimensionSection" << cur << std::endl;
                     dimname.push_back(cur);
                     dimref.push_back(m_anthropoModel.getAnthropoBodyDimension(cur).getReferenceAnthropoComponent());
                     dim.push_back(m_anthropoModel.getAnthropoBodyDimension(cur).getType());
                 }
             }
-            std::cout << "modelDimensionSection construct" << std::endl;
             m_modelDimensionSection->construct(dimname, dim, dimref);
-            std::cout << "modelDimensionSection construct ok" << std::endl;
             return m_modelDimensionSection;
         }
-        ModelAssBodySection* BodySectionPersonalizing::modelAnthropoComp() const {
+        ModelAssBodySection* BodySectionPersonalizing::modelAnthropoComp(QString const& dimname) const {
+            ModelAssBodySection* m_modelAnthropoComp = new ModelAssBodySection();
             m_modelAnthropoComp->clear();
-            if (m_currentBodydim.size() > 0) {
-                m_modelAnthropoComp->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getAnthropoComponent());
+            if (dimname.size() > 0) {
+                m_modelAnthropoComp->construct(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).getAnthropoComponent());
             }
             return m_modelAnthropoComp;
         }
@@ -1086,6 +929,7 @@ namespace piper {
         }
 
         QStringList BodySectionPersonalizing::listBodySegment() {
+            std::cout << "listBodySegment" << std::endl;
             m_listBodySegment->clear();
             std::vector<std::string> vlist;
             vlist.push_back("Select");
@@ -1118,7 +962,7 @@ namespace piper {
         }
         
         bool BodySectionPersonalizing::renameBodySegment(QString const& oldname, QString const& newname) {
-            if (oldname != newname && !m_anthropoModel.hasAnthropoBodySegment(oldname.toStdString()) && m_anthropoModel.hasAnthropoBodySegment(newname.toStdString())) {
+            if (oldname != newname && m_anthropoModel.hasAnthropoBodySegment(oldname.toStdString()) && !m_anthropoModel.hasAnthropoBodySegment(newname.toStdString())) {
                 m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::SEGMENT, oldname.toStdString(), newname.toStdString());
                 m_currentBodySegment = newname.toStdString();
                 emit this->modelBodySegmentChanged();
@@ -1128,7 +972,7 @@ namespace piper {
         }
 
         bool BodySectionPersonalizing::renameBodysection(QString const& oldname, QString const& newname) {
-            if (oldname != newname && !m_anthropoModel.hasAnthropoBodySection(oldname.toStdString()) && m_anthropoModel.hasAnthropoBodySection(newname.toStdString())) {
+            if (oldname != newname && m_anthropoModel.hasAnthropoBodySection(oldname.toStdString()) && !m_anthropoModel.hasAnthropoBodySection(newname.toStdString())) {
                 m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::SECTION, oldname.toStdString(), newname.toStdString());
                 m_currentBodysection = newname.toStdString();
                 emit this->modelBodysectionChanged();
@@ -1138,10 +982,14 @@ namespace piper {
         }
 
         bool BodySectionPersonalizing::renameBodydim(QString const& oldname, QString const& newname) {
-            if (oldname != newname && !m_anthropoModel.hasAnthropoBodyDimension(oldname.toStdString()) && m_anthropoModel.hasAnthropoBodyDimension(newname.toStdString())) {
+            if (oldname != newname && m_anthropoModel.hasAnthropoBodyDimension(oldname.toStdString()) && !m_anthropoModel.hasAnthropoBodyDimension(newname.toStdString())) {
                 m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::DIMENSION, oldname.toStdString(), newname.toStdString());
                 m_currentBodydim = newname.toStdString();
-                emit this->modelBodydimChanged();
+                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getType()))
+                    emit this->modelDimensionSegmentChanged();
+                else
+                    emit this->modelDimensionSectionChanged();
+                //emit this->modelBodydimChanged();
                 return true;
             }
             else return false;
@@ -1155,15 +1003,25 @@ namespace piper {
         }
         
         void BodySectionPersonalizing::deleteBodysection(QString const& sectionname) {
-			m_currentBodysection = "";
+            m_currentBodysection = "";
             m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::SECTION, sectionname.toStdString());
             emit this->modelBodysectionChanged();
         }
 
         void BodySectionPersonalizing::deleteBodydim(QString const& sectionname) {
-            m_currentBodydim = "";
-            m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
-            emit this->modelBodydimChanged();
+            if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getType())) {
+                m_currentBodydim = "";
+                m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
+                emit this->modelDimensionSegmentChanged();
+            }
+            else {
+                m_currentBodydim = "";
+                m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
+                emit this->modelDimensionSectionChanged();
+            }
+            //m_currentBodydim = "";
+            //m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
+            //emit this->modelBodydimChanged();
         }
 
         bool BodySectionPersonalizing::newBodySegment(QString const& segmentname) {
@@ -1193,7 +1051,11 @@ namespace piper {
                 m_anthropoModel.newAnthropoComponent(AnthropoComponentType::DIMENSION, dimname.toStdString());
                 m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).setType(type.toStdString());
                 m_currentBodydim = dimname.toStdString();
-                emit this->modelBodydimChanged();
+                //emit this->modelBodydimChanged();
+                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getType()))
+                    emit this->modelDimensionSegmentChanged();
+                else
+                    emit this->modelDimensionSectionChanged();
                 return true;
             }
             else return false;
@@ -1201,6 +1063,7 @@ namespace piper {
 
 		void BodySectionPersonalizing::setCurrentBodyDim(QString const& dimname) {
             if (m_currentBodydim != dimname.toStdString()) {
+                std::cout << "setCurrentBodyDim " << dimname.toStdString() << std::endl;
                 m_currentBodydim = dimname.toStdString();
                 emit this->currentBodyDimChanged();
             }
@@ -1222,6 +1085,11 @@ namespace piper {
             //}
             //emit this->modelBodydimChanged();
             m_anthropoModel.computeTargetsComponent();
+            if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getType()))
+                emit this->modelDimensionSegmentChanged();
+            else
+                emit this->modelDimensionSectionChanged();
+
             //emit this->currentBodyDimChanged();
         }
 
@@ -1231,7 +1099,13 @@ namespace piper {
                 m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).setReferenceAnthropoComponent(dimref.toStdString());
                 //emit this->modelBodydimChanged();
                 m_anthropoModel.computeTargetsComponent();
+                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getType()))
+                    emit this->modelDimensionSegmentChanged();
+                else
+                    emit this->modelDimensionSectionChanged();
                 //emit this->currentBodyDimChanged();
+                //emit this->anthropoModelChanged();
+
                 return true;
             }
             return false;
@@ -1239,24 +1113,15 @@ namespace piper {
 
         void BodySectionPersonalizing::removeBodydimRef(QString const& dimname) {
             m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).removeReferenceAnthropoComponent();
-            emit this->modelBodydimChanged();
+            emit this->anthropoModelChanged();
         }
-
-
-        void BodySectionPersonalizing::setCurrentAnthropoComp(QString const& compname) {
-            //hightlight_anthropoComp(m_currentAnthropoComp, false);
-            m_currentAnthropoComp = compname.toStdString();
-            //hightlight_anthropoComp(m_currentAnthropoComp);
-            emit currentAnthropoCompChanged();
-		}
 
         void BodySectionPersonalizing::setAnthropoCompWeight(QString const& dimname, QString const& compname, const QVariant &weight) {
             std::map<std::string, double> const& bodydimmass = m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).getAnthropoComponent();
             if (bodydimmass.at(compname.toStdString()) != weight.toDouble()) {
                 m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).setAnthropoComponent(compname.toStdString(), weight.toDouble());
-                emit this->modelBodydimChanged();
+                emit this->anthropoModelChanged();
                 m_anthropoModel.computeTargetsComponent();
-                setCurrentAnthropoComp(compname);
             }
         }
 
@@ -1453,14 +1318,22 @@ namespace piper {
         void BodySectionPersonalizing::addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight) {
             m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString()).setAnthropoComponent(compname.toStdString(), weight.toDouble());
             m_anthropoModel.computeTargetsComponent();
-            emit modelAnthropoCompChanged();
+            //  
+            if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getType()))
+                emit this->modelDimensionSegmentChanged();
+            else
+                emit this->modelDimensionSectionChanged();
+            //emit modelBodydimChanged();
         }
 
         void BodySectionPersonalizing::removeAnthropoComp(QString const& nameBodydim, QString const& compname) {
             m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString()).removeAnthropoComponent(compname.toStdString());
             m_anthropoModel.computeTargetsComponent();
-            setCurrentAnthropoComp("");
-            emit modelAnthropoCompChanged();
+            if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getType()))
+                emit this->modelDimensionSegmentChanged();
+            else
+                emit this->modelDimensionSectionChanged();
+            //emit modelBodydimChanged();
 		}
 
 		void BodySectionPersonalizing::setProxLandmark(QString const& nameBodysegment, QString const& nameLand) {
@@ -1587,7 +1460,7 @@ namespace piper {
             int count = 0;
             for (auto const& cur : listdim) {
                 if (m_anthropoModel.getAnthropoBodyDimension(cur).isTargetValueDefined()) {
-                    if (m_anthropoModel.getAnthropoBodyDimension(cur).getType() == AnthropoDimensionType::SEGMENT_LENGTH) {
+                    if (BodySectionPersonalizing::isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(cur).getType())) {
                         hbm::AnthropometricLengthTarget newtarget = hbm::AnthropometricLengthTarget();
                         newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
                         newtarget.setName(cur);
@@ -1627,14 +1500,12 @@ namespace piper {
             if (m_showtarget == value.toBool())
                 return;
             m_showtarget = value.toBool();
-            updateBodysectionDisplay();
         }
 
         void BodySectionPersonalizing::setOptionShowTargetControlPoint(const QVariant &value) {
             if (m_showtargetcontrolpoint == value.toBool())
                 return;
             m_showtargetcontrolpoint = value.toBool();
-            updateBodysectionDisplay();
         }
 
         void BodySectionPersonalizing::validateXml(std::string const& file) {
@@ -1658,8 +1529,6 @@ namespace piper {
             if (value.toStdString() == m_anthropoModel.getHeightcontrolPointSet())
                 return;
             m_anthropoModel.setHeightcontrolPoints(value.toStdString());
-            updateBodysectionDisplay();
-
         }
 
         QString BodySectionPersonalizing::heightcontrolPoints() const {
@@ -1762,23 +1631,25 @@ namespace piper {
 
             emit this->modelBodySegmentChanged();
             emit this->modelBodysectionChanged();
-            emit this->modelBodydimChanged();
+            emit this->modelDimensionSegmentChanged();
+            emit this->modelDimensionSectionChanged();
+            //emit this->modelBodydimChanged();
 
-            emit this->currentBodySegmentChanged();
-            emit this->currentBodySectionChanged();
-            emit this->heightcontrolPointsChanged();
+            //emit this->currentBodySegmentChanged();
+            //emit this->currentBodySectionChanged();
+            //emit this->heightcontrolPointsChanged();
 
             emit m_hbmcontrolpoints->dataChanged();
             emit this->optionScaleSkeletonChanged();
             emit this->targetHeightChanged();
 
-            emit this->listBodySegmentChanged();
-            emit this->listBodysectionChanged();
+            //emit this->listBodySegmentChanged();
+            //emit this->listBodysectionChanged();
         }
 
-        QString BodySectionPersonalizing::getCurrentAnthropoComp() const {
-            return QString::fromStdString(m_currentAnthropoComp);
-        }
+        //QString BodySectionPersonalizing::getCurrentAnthropoComp() const {
+        //    return QString::fromStdString(m_currentAnthropoComp);
+        //}
 
         QString BodySectionPersonalizing::currentBodyDim() const {
             return QString::fromStdString(m_currentBodydim);
@@ -1838,7 +1709,7 @@ namespace piper {
                 curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
                 if (curentity == nullptr)
                     pWarning() << "Missing mesh display for entity: " << cur << ".";
-                m_previewmodels[cur] = curentity;
+                //m_previewmodels[cur] = curentity;
             }
 
             // Kriging on skins entities for preview
@@ -1851,22 +1722,22 @@ namespace piper {
             nodes_after = nodes_before;
             m_kriging.applyDeformation(nodes_before, &nodes_after);
             // update m_previewmodels
-            for (auto & cur : m_previewmodels) {
-                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-                bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
-                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-                {
-                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                    if (nodes_after.getEntity(feNodeId) != nullptr) {
-                        cur.second->GetPoints()->SetPoint(i, nodes_after.getEntity(feNodeId)->getCoordX(), nodes_after.getEntity(feNodeId)->getCoordY(), nodes_after.getEntity(feNodeId)->getCoordZ());
-                    }
-                }
-                // add preview models as non persistent actors
-                std::string name("preview_" + cur.first);
-                Context::instance().display().AddVtkPointSet(cur.second, name, false, DISPLAY_MODE::ALL, false, true);
-                // change coor and opacity
-                Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
-            }
+            //for (auto & cur : m_previewmodels) {
+            //    vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
+            //    bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
+            //    for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+            //    {
+            //        int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
+            //        if (nodes_after.getEntity(feNodeId) != nullptr) {
+            //            cur.second->GetPoints()->SetPoint(i, nodes_after.getEntity(feNodeId)->getCoordX(), nodes_after.getEntity(feNodeId)->getCoordY(), nodes_after.getEntity(feNodeId)->getCoordZ());
+            //        }
+            //    }
+            //    // add preview models as non persistent actors
+            //    std::string name("preview_" + cur.first);
+            //    Context::instance().display().AddVtkPointSet(cur.second, name, false, DISPLAY_MODE::ALL, false, true);
+            //    // change coor and opacity
+            //    Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
+            //}
             Context::instance().display().Refresh();
             pInfo() << DONE;
         }
@@ -1935,158 +1806,6 @@ namespace piper {
                 false, false, false, false, false);
         }
 
-        void BodySectionPersonalizing::hightlight_bodysection(std::string const& sectionname, bool truefalse) {
-            if (visualizationOn && m_anthropoModel.hasAnthropoBodySection(sectionname)) {
-                if (!truefalse) {
-                    // remove old control point
-                    for (auto const& cur : drawnControlPoints)
-                        Context::instance().display().RemoveActor(cur);
-                    drawnControlPoints.clear();
-                    //remove section frame
-                    Context::instance().display().RemoveActor("bodysectionframe");
-                    // set non active color for contour
-                    if (std::find(drawnContour.begin(), drawnContour.end(), "contour" + m_currentBodysection) != drawnContour.end())
-                        Context::instance().display().SetObjectColor("contour" + m_currentBodysection, 1, 1, 1);
-                    // set non active color the body segment that support the body section
-                    std::string segname = m_anthropoModel.getAnthropoBodySection(m_currentBodysection).bodySegment();
-                    if (segname.size() > 0)
-                        Context::instance().display().SetObjectColor("segment" + segname, 1, 1, 1);
-
-                    //same for target contour
-                    if (drawnContourTarget.find(m_currentBodysection) != drawnContourTarget.end())
-                        drawnContourTarget[m_currentBodysection]->GetProperty()->SetDiffuseColor(0, 0, 1);
-                }
-                else {
-                    // display section frame
-                    if (m_currentBodysection.size() > 0) {
-                        // set active color for contour
-                        if (std::find(drawnContour.begin(), drawnContour.end(), "contour" + m_currentBodysection) != drawnContour.end())
-                            Context::instance().display().SetObjectColor("contour" + m_currentBodysection, 1, 0, 0);
-                        //same for target contour
-                        if (drawnContourTarget.find(m_currentBodysection) != drawnContourTarget.end())
-                            drawnContourTarget[m_currentBodysection]->GetProperty()->SetDiffuseColor(1, 0, 0);
-                        // body section actors
-                        AnthropoBodySection& current = m_anthropoModel.getAnthropoBodySection(m_currentBodysection);
-                        // set red the body segment that support the body section
-                        std::string segname = current.bodySegment();
-                        if (segname.size() > 0)
-                            Context::instance().display().SetObjectColor("segment" + segname, 1, 0, 0);
-                        // display section frame
-                        double const* tmp = current.getLocalFrameMatrix();
-                        double tmp_transpose[16];
-                        for (int i = 0; i < 4; ++i) {
-                            for (int j = 0; j < 4; ++j) {
-                                double value = tmp[i + j * 4];
-                                tmp_transpose[j + i * 4] = value;
-                            }
-                        }
-                        Context::instance().display().AddAxesActor(drawer.frame(tmp_transpose, 50.0), "bodysectionframe", false);
-                        // display control points
-                        std::vector<hbm::Coord> const& points = current.getControlPoints();
-                        if (points.size() > 0) {
-                            int count = 0;
-                            for (auto const& cur : points){
-                                vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], SPHERE_SIZE);
-                                drawnControlPoints.push_back("control_points" + count);
-                                Context::instance().display().AddActor(drawer.point(cur[0], cur[1], cur[2], SPHERE_SIZE), "control_points" + count, false, DISPLAY_MODE::ALL, false, false);
-                                count++;
-                            }
-                        }
-                    }
-                }
-                Context::instance().display().Refresh();
-            }
-        }
-
-        void BodySectionPersonalizing::hightlight_bodydim(std::string const& dimname, bool truefalse) {
-            if (visualizationOn && m_anthropoModel.hasAnthropoBodyDimension(dimname)) {
-                if (!truefalse) {
-                    // get list of associated bodysections
-                    std::map<std::string, double> const listbodysections = m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getAnthropoComponent();
-                    for (auto const& cur : listbodysections) {
-                        // set active color for contour
-                        if (std::find(drawnContour.begin(), drawnContour.end(), "contour" + cur.first) != drawnContour.end())
-                            Context::instance().display().SetObjectColor("contour" + cur.first, 1, 1, 1);
-                        //same for target contour
-                        if (drawnContourTarget.find(cur.first) != drawnContourTarget.end())
-                            drawnContourTarget[cur.first]->GetProperty()->SetDiffuseColor(1, 1, 1);
-                    }
-                }
-                else {
-                    // get list of associated bodysections
-                    std::map<std::string, double> const listbodysections = m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getAnthropoComponent();
-                    for (auto const& cur : listbodysections) {
-                        // set active color for contour
-                        if (std::find(drawnContour.begin(), drawnContour.end(), "contour" + cur.first) != drawnContour.end())
-                            Context::instance().display().SetObjectColor("contour" + cur.first, 1, 0, 0);
-                        //same for target contour
-                        if (drawnContourTarget.find(cur.first) != drawnContourTarget.end())
-                            drawnContourTarget[cur.first]->GetProperty()->SetDiffuseColor(1, 0, 0);
-                    }
-                }
-                Context::instance().display().Refresh();
-            }
-
-
-        }
-
-        void BodySectionPersonalizing::hightlight_anthropoComp(std::string const& compname, bool truefalse) {
-            if (visualizationOn && m_anthropoModel.hasAnthropoBodySection(compname)) {
-                if (!truefalse) {
-                    // set non active color for contour
-                    if (std::find(drawnContour.begin(), drawnContour.end(), "contour" + compname) != drawnContour.end())
-                        Context::instance().display().SetObjectColor("contour" + compname, 1, 1, 1);
-                    //same for target contour
-                    if (drawnContourTarget.find(compname) != drawnContourTarget.end())
-                        drawnContourTarget[compname]->GetProperty()->SetDiffuseColor(1, 0, 0);
-                }
-                else {
-                    // set active color for contour
-                    if (std::find(drawnContour.begin(), drawnContour.end(), "contour" + compname) != drawnContour.end())
-                        Context::instance().display().SetObjectColor("contour" + compname, 0, 1, 0);
-                    //same for target contour
-                    if (drawnContourTarget.find(compname) != drawnContourTarget.end())
-                        drawnContourTarget[compname]->GetProperty()->SetDiffuseColor(0, 1, 0);
-
-                }
-                Context::instance().display().Refresh();
-            }
-            if (visualizationOn && m_anthropoModel.hasAnthropoBodySection(compname)) {
-                if (!truefalse) {
-                    // set non active color for contour
-                    if (std::find(m_drawnSegment.begin(), m_drawnSegment.end(), "segment" + compname) != m_drawnSegment.end())
-                        Context::instance().display().SetObjectColor("segment" + compname, 1, 1, 1);
-                }
-                else {
-                    // set non active color for contour
-                    if (std::find(m_drawnSegment.begin(), m_drawnSegment.end(), "segment" + compname) != m_drawnSegment.end())
-                        Context::instance().display().SetObjectColor("segment" + compname, 0, 1, 0);
-                }
-                Context::instance().display().Refresh();
-
-            }
-        }
-
-        //QStringList BodySectionPersonalizing::listAnthropoSection() {
-        //    m_listAnthropoSection->clear();
-        //    std::vector<std::string> vlist;
-        //    vlist.push_back("Select");
-        //    std::vector<std::string> vbodysection = m_anthropoModel.listAnthropoBodySection();
-        //    vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
-        //    m_listAnthropoSection->init(vlist);
-        //    return m_listAnthropoSection->data();
-        //}
-
-        //QStringList BodySectionPersonalizing::listAnthropoSegment() {
-        //    std::cout << "listAnthropoSegment" << std::endl;
-        //    m_listAnthropoSegment->clear();
-        //    std::vector<std::string> vlist;
-        //    vlist.push_back("Select");
-        //    std::vector<std::string> vbodysegment = m_anthropoModel.listAnthropoBodySegment();
-        //    vlist.insert(vlist.end(), vbodysegment.begin(), vbodysegment.end());
-        //    m_listAnthropoSegment->init(vlist);
-        //    return m_listAnthropoSegment->data();
-        //}
         bool BodySectionPersonalizing::isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type) {
             std::string type_str = anthropometricmodel::AnthropoDimensionType_str[(unsigned int)type];
             return isSegmentDimensionType(type_str);

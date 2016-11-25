@@ -272,7 +272,6 @@ namespace piper {
 				Q_PROPERTY(QStringList listBodysection READ listBodysection NOTIFY listBodysectionChanged)				
                 Q_PROPERTY(QString currentBodySection READ currentBodySection WRITE setCurrentBodySection NOTIFY currentBodySectionChanged)
                 Q_PROPERTY(ModelTable* skinRegion READ skinRegion NOTIFY skinRegionChanged)
-				//Q_PROPERTY(QString refFrame READ refFrame WRITE setRefFrame NOTIFY refFrameChanged)
                 Q_PROPERTY(QString bodySegment READ bodySegment WRITE setBodySegment NOTIFY bodySegmentChanged)
                 Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY anglerotationaxeChanged)
                 Q_PROPERTY(double angletilt READ angletilt WRITE setAngletilt NOTIFY angletiltChanged)
@@ -283,13 +282,11 @@ namespace piper {
 				Q_PROPERTY(double position READ position WRITE setPosition NOTIFY positionChanged)
 
                 // BODY DIMENSION
-                Q_PROPERTY(ModelTableCombo* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
+                //Q_PROPERTY(ModelTableCombo* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
                 Q_PROPERTY(ModelTableCombo* modelDimensionSegment READ modelDimensionSegment NOTIFY modelDimensionSegmentChanged)
                 Q_PROPERTY(ModelTableCombo* modelDimensionSection READ modelDimensionSection NOTIFY modelDimensionSectionChanged)
                 Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentBodyDimChanged)
-                //Q_PROPERTY(QStringList listAnthropoSection READ listAnthropoSection NOTIFY listAnthropoSectionChanged)
-                //Q_PROPERTY(QStringList listAnthropoSegment READ listAnthropoSegment NOTIFY listAnthropoSegmentChanged)
-                Q_PROPERTY(ModelAssBodySection* modelAnthropoComp READ modelAnthropoComp NOTIFY modelAnthropoCompChanged)
+                //Q_PROPERTY(ModelAssBodySection* modelAnthropoComp READ modelAnthropoComp NOTIFY modelAnthropoCompChanged)
 
 				//source target
                 Q_PROPERTY(BodySectionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
@@ -367,9 +364,7 @@ namespace piper {
             Q_INVOKABLE ModelTableCombo* modelBodydim();
             Q_INVOKABLE ModelTableCombo* modelDimensionSegment();
             Q_INVOKABLE ModelTableCombo* modelDimensionSection();
-            Q_INVOKABLE ModelAssBodySection* modelAnthropoComp() const;
-            //Q_INVOKABLE QStringList listAnthropoSection();
-            //Q_INVOKABLE QStringList listAnthropoSegment();
+            Q_INVOKABLE ModelAssBodySection* modelAnthropoComp(QString const& dimname) const;
 			Q_INVOKABLE void setCurrentBodyDim(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
             Q_INVOKABLE bool setBodydimRef(QString const& dimname, QString const& dimref);
@@ -379,11 +374,9 @@ namespace piper {
             Q_INVOKABLE bool newBodydim(QString const& sectionname, QString const& type);
             
 
-            Q_INVOKABLE void setCurrentAnthropoComp(QString const& compname);
             Q_INVOKABLE void setAnthropoCompWeight(QString const& dimname, QString const& compname, const QVariant &weight = 1.0);
             Q_INVOKABLE void addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight = 1.0);
             Q_INVOKABLE void removeAnthropoComp(QString const& nameBodydim, QString const& compname);
-            Q_INVOKABLE QString getCurrentAnthropoComp() const;
             Q_INVOKABLE QString currentBodyDim() const;
             
 
@@ -416,11 +409,10 @@ namespace piper {
 
             void InitModuleDisplay();
             void setOperationSignals(bool moduleData, bool anthropomodel);
+            static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
 
 
         public slots:        
-            void updateBodysectionDisplay();
-			//void updateBodysectioncontrolPoints();
 
             QString bodySegment() const;
             bool optionCenter() const;
@@ -471,10 +463,8 @@ namespace piper {
             void modelDimensionSegmentChanged();
             void modelDimensionSectionChanged();
             void currentBodyDimChanged();
-            void currentAnthropoCompChanged();
-			void modelAnthropoCompChanged();
-            //void listAnthropoSectionChanged();
-            //void listAnthropoSegmentChanged();
+			//void modelAnthropoCompChanged();
+
 
             // TARGETS
             void bodySectionSourceTargetChanged();
@@ -509,12 +499,9 @@ private:
             ModelTableCombo* m_modelBodydim;
             ModelTableCombo* m_modelDimensionSegment;
             ModelTableCombo* m_modelDimensionSection;
-            ModelAssBodySection* m_modelAnthropoComp;
-            //ListModel* m_listAnthropoSection;
-            //ListModel* m_listAnthropoSegment;
+            //ModelAssBodySection* m_modelAnthropoComp;
             // current body dim
             std::string m_currentBodydim;
-            std::string m_currentAnthropoComp;
 
 
             BodySectionSourceTargetTable* m_BodySectionSourceTarget;
@@ -543,26 +530,7 @@ private:
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
-
-			void deleteModuleActors();
-
-            //display managment
-            VtkDisplayHighlighters drawer;
-            std::vector<std::string> drawnContour;
-            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContourTarget;
-            std::vector<std::string> drawnControlPoints;
-            boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsTarget;
-            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightSource;
-            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightTarget;
-            boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_previewmodels;
-
-            std::vector<std::string> m_drawnLand, m_drawnSegment;
-
-            void hightlight_bodysection(std::string const& sectionname, bool truefalse = true);
-            void hightlight_bodydim(std::string const& dimname, bool truefalse = true);
-            void hightlight_anthropoComp(std::string const& compname, bool truefalse = true);
-
-            static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
+ 
             static bool isSegmentDimensionType(std::string const& type);
         };
 

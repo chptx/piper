@@ -72,18 +72,22 @@ void AnthropoModel::parseXml(tinyxml2::XMLElement* parentElement) {
             if (m_bodysection.find(compref) == m_bodysection.end() &&
                 m_bodysegment.find(compref) == m_bodysegment.end())
                 missingrefcomp[cur.first] = compref;
-            if (type == AnthropoDimensionType::SEGMENT_LENGTH && m_bodysection.find(compref) != m_bodysection.end())
+            if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_LENGTHMULTI)
+                && m_bodysection.find(compref) != m_bodysection.end())
                 wrongtype[cur.first].push_back(compref);
-            else if (type != AnthropoDimensionType::SEGMENT_LENGTH && m_bodysegment.find(compref) != m_bodysegment.end())
+            else if ((type != AnthropoDimensionType::SEGMENT_LENGTH & type != AnthropoDimensionType::SEGMENT_LENGTHMULTI)
+                && m_bodysegment.find(compref) != m_bodysegment.end())
                 wrongtype[cur.first].push_back(compref);
             if (comp.size() > 0) {
                 for (auto const& curcomp : comp) {
                     if (m_bodysection.find(curcomp.first) == m_bodysection.end() &&
                         m_bodysegment.find(curcomp.first) == m_bodysegment.end())
                         missingcomp[cur.first].push_back(curcomp.first);
-                    if (type == AnthropoDimensionType::SEGMENT_LENGTH && m_bodysection.find(compref) != m_bodysection.end())
+                    if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_LENGTHMULTI) && 
+                        m_bodysection.find(compref) != m_bodysection.end())
                         wrongtype[cur.first].push_back(curcomp.first);
-                    else if (type != AnthropoDimensionType::SEGMENT_LENGTH && m_bodysegment.find(compref) != m_bodysegment.end())
+                    else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_LENGTHMULTI) && 
+                        m_bodysegment.find(compref) != m_bodysegment.end())
                         wrongtype[cur.first].push_back(curcomp.first);
                 }
             }

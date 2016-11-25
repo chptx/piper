@@ -88,7 +88,7 @@ ModuleToolWindow
                     }
                     Connections {
                         target: _myBodySectionPersonalizing
-                        onCurrentBodysectionChanged: {
+                        onCurrentBodySectionChanged: {
                             window.currentSection = bodysectionTableView.model.get(_myBodySectionPersonalizing.currentBodySection)
                             if (window.currentSection>-1) {
                                 bodysectionTableView.selection.select(window.currentSection, window.currentSection)
@@ -190,14 +190,17 @@ ModuleToolWindow
                         id: segment
                         Layout.fillWidth : true
                         model: _myBodySectionPersonalizing.listBodySegment
-                        currentIndex: segment.find(_myBodySectionPersonalizing.bodySegment)
+                        Component.onCompleted: segment.find(_myBodySectionPersonalizing.bodySegment)
                         onActivated: {
                             if (index > 0) {
                                 segment.currentIndex = index
                                 _myBodySectionPersonalizing.setBodySegment(segment.textAt(segment.currentIndex))
                             }
                         }
-                        onModelChanged: currentIndex = segment.find(_myBodySectionPersonalizing.bodySegment)
+                        onModelChanged: {
+                            if (bodysectionTableView.currentRow > -1)
+                                currentIndex = segment.find(_myBodySectionPersonalizing.bodySegment)
+                        }
                         Connections {
                             target: _myBodySectionPersonalizing
                             onBodySegmentChanged: {
@@ -370,6 +373,11 @@ ModuleToolWindow
                 spy = _myBodySectionPersonalizing.newBodysection(modelname.text)
                 if (!(spy))
                     _warningDialog.open()
+            }
+        }
+        onVisibleChanged: {
+            if (visible == true) {
+                modelname.text=""
             }
         }
         TextField {

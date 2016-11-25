@@ -24,9 +24,9 @@ namespace piper {
             deleteModuleActors();
         }
 
-        void AnthropoModelDisplay::deleteModuleActors() {            
+        void AnthropoModelDisplay::deleteModuleActors() {
             for (auto const& cur : drawnLandmark)
-                    m_display.RemoveActor(cur);
+                m_display.RemoveActor(cur);
             drawnLandmark.clear();
             for (auto const& cur : drawnSegment)
                 m_display.RemoveActor(cur);
@@ -82,7 +82,7 @@ namespace piper {
             if (refreshDisplay)
                 m_display.Refresh();
         }
-        
+
         void AnthropoModelDisplay::displaySourceSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame) {
             displaySourceSection(name.toStdString(), visible, refreshDisplay, trame);
         }
@@ -134,7 +134,7 @@ namespace piper {
             if (refreshDisplay)
                 m_display.Refresh();
         }
-        
+
         void AnthropoModelDisplay::displaySourceSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame) {
             displaySourceSegment(name.toStdString(), visible, refreshDisplay, trame);
         }
@@ -203,7 +203,7 @@ namespace piper {
                 m_display.Refresh();
             }
         }
-        
+
         void AnthropoModelDisplay::displaySourceControlPointsSegment(bool const& visible, bool refreshDisplay) {
             if (!visible) {
                 for (auto const& cur : drawnControlPointsSegment) {
@@ -281,7 +281,7 @@ namespace piper {
             if (refreshDisplay)
                 m_display.Refresh();
 
-                    VtkDisplayHighlighters drawer;
+            VtkDisplayHighlighters drawer;
         }
 
         void AnthropoModelDisplay::displayTargetControlPointsSegment(bool const& visible, bool refreshDisplay) {
@@ -364,11 +364,10 @@ namespace piper {
             }
             if (name.size() > 0) {
                 highlightLandmark = "landmark" + name;
-                m_display.SetObjectColor("landmark" + name, ANTHROPO_COLOR_SELECTED_2);
+                m_display.SetObjectColor(highlightLandmark, ANTHROPO_COLOR_SELECTED_2);
             }
             if (refreshDisplay)
                 m_display.Refresh();
-
         }
 
         void AnthropoModelDisplay::highlightSourceSection(QString const& name, bool refreshDisplay) {
@@ -553,6 +552,7 @@ namespace piper {
                     highlightDimension(highlightcomp, false);
             }
             highlightSourceSegmentLandmark(highlightLandmark, false);
+            highlightDimensionComponent(highlightDimensionComp, false);
         }
 
         void AnthropoModelDisplay::clearHighlight() {
@@ -592,8 +592,38 @@ namespace piper {
                     else {
                         highlightSourceSection(ref, false, false);
                     }
+                    // 
+                    std::map<std::string, double> const& listcomp = m_anthropomodel.getAnthropoBodyDimension(name).getAnthropoComponent();
+                    for (auto const& cur : listcomp) {
+                        if (ref != cur.first) {
+                            if (m_anthropomodel.hasAnthropoBodySegment(cur.first)) {
+                                highlightSourceSegment(cur.first, false, false);
+                            }
+                            else {
+                                highlightSourceSection(cur.first, false, false);
+                            }
+                        }
+                    }
                 }
 
+            }
+            if (refreshDisplay)
+                m_display.Refresh();
+        }
+
+        void AnthropoModelDisplay::highlightDimensionComponent(QString const& name, bool const& refreshDisplay) {
+            highlightDimensionComponent(name.toStdString(), refreshDisplay);
+        }
+
+        void AnthropoModelDisplay::highlightDimensionComponent(std::string const& name, bool const& refreshDisplay) {
+            // un highlight previous one
+            if (highlightDimensionComp.size() > 0) {
+                m_display.SetObjectColor(highlightDimensionComp, ANTHROPO_COLOR_SELECTED_1);
+                highlightDimensionComp.clear();
+            }
+            if (name.size() > 0) {
+                highlightDimensionComp = "highlightcomponent" + name;
+                m_display.SetObjectColor(highlightDimensionComp, ANTHROPO_COLOR_SELECTED_2);
             }
             if (refreshDisplay)
                 m_display.Refresh();

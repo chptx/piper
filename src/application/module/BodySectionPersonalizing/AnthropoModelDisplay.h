@@ -30,6 +30,7 @@ namespace piper {
             AnthropoModelDisplay();
             ~AnthropoModelDisplay();
 
+
             // set refreshDisplay to false if you are using more display*** calls in a row for better performance - refresh only on the last call
             Q_INVOKABLE void displaySourceSegment(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displaySourceSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
@@ -54,6 +55,7 @@ namespace piper {
             Q_INVOKABLE void displayTargetControlPointsSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
             //           
             Q_INVOKABLE void highlightDimension(QString const& name, bool const& refreshDisplay);
+            Q_INVOKABLE void highlightDimensionComponent(QString const& name, bool const& refreshDisplay);
             //
             Q_INVOKABLE void updatePreview();
             Q_INVOKABLE void setPreviewValid(bool valid);
@@ -73,6 +75,7 @@ namespace piper {
             void displayTargetControlPointsSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSection");
 
             void highlightDimension(std::string const& name, bool const& refreshDisplay);
+            void highlightDimensionComponent(std::string const& name, bool const& refreshDisplay);
 
             void updateHighlight();
 
@@ -87,7 +90,7 @@ namespace piper {
             VtkDisplay& m_display;
             std::set<std::string> drawnLandmark, drawnSegment, drawnSection, drawnControlPointsSegment, drawnControlPointsSection;
             std::map<std::string, std::vector<std::string>> drawnHightlight;
-            std::string highlightLandmark, highlightcomp;
+            std::string highlightLandmark, highlightcomp, highlightDimensionComp;
             std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
             bool m_previewValid = false;
             hbm::Nodes preview_source, preview_target;

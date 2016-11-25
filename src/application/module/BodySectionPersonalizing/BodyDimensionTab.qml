@@ -6,6 +6,7 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import piper.AnthropoModelDisplay 1.0
 
 
 Rectangle {
@@ -13,9 +14,36 @@ Rectangle {
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
     property MessageDialog _warningDialog
+    property AnthropoModelDisplay _myAnthropoModelDisplay
     property variant modelDimension
     property variant dimensionType
     property variant componentList
+    property variant dimensionComponent
+    property int currentDimension:-1;
+
+
+//    onVisibleChanged: {
+//        tab.currentDimension=-1;
+//        bodydimsectionass.enabled=false
+//    }
+
+    onCurrentDimensionChanged: {
+        bodydimTableView.currentRow=currentDimension
+        if (tab.currentDimension>-1) {
+            bodydimTableView.selection.clear()
+            bodydimTableView.selection.select(tab.currentDimension, tab.currentDimension)
+            bodydimsectionass.enabled=true
+        }
+        else
+            deselectAllBodyDim()
+    }
+
+    function deselectAllBodyDim() {
+        _myBodySectionPersonalizing.currentBodyDim =""
+        bodydimTableView.selection.clear()
+        bodydimsectionass.enabled=false
+        bodydimsectionTableView.clear()
+    }
 
     color: "lightgray"
     ColumnLayout
@@ -34,51 +62,7 @@ Rectangle {
             model: tab.modelDimension
             headerVisible: true
             selectionMode: SelectionMode.SingleSelection
-
-            onCurrentRowChanged: {
-                if (currentRow > -1) {
-                    _myBodySectionPersonalizing.currentBodyDim = bodydimTableView.model.getName(bodydimTableView.currentRow)
-                    //if (bodydimTableView.model.getRef(bodydimTableView.currentRow) !== "Select")
-                        //bodydimsectionass.enabled=true
-                    //else
-                        //bodydimsectionass.enabled=false
-                }
-                else {
-                    _myBodySectionPersonalizing.currentBodyDim=""
-                    bodydimTableView.currentRow=-1
-                    bodydimTableView.selection.clear()
-                    //bodydimsectionass.enabled=false
-                }
-            }
-            onModelChanged: {
-                currentRow=-1
-            }
-
-
-//            Connections {
-//                target: _myBodySectionPersonalizing
-//                onCurrentBodyDimChanged: {
-//                    bodydimTableView.currentRow = bodydimTableView.model.get(_myBodySectionPersonalizing.currentBodyDim)
-//                    bodydimTableView.selection.clear()
-//                    if (bodydimTableView.currentRow > -1) {
-//                        bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-//                        //if (bodydimTableView.model.getRef(bodydimTableView.currentRow) !== "Select")
-//                            //bodydimsectionass.enabled=true
-//                        //else
-//                            //bodydimsectionass.enabled=false
-//                    }
-//                    else {
-//                        bodydimTableView.selection.clear()
-//                        //bodydimsectionass.enabled=false
-//                    }
-//                }
-//            }
-
-//            onModelChanged : {
-//                if (currentRow >-1)
-//                    bodydimTableView.selection.select(currentRow, currentRow)
-//            }
-
+            currentRow: tab.currentDimension
 
             TableViewColumn {
                 id: col_name
@@ -94,11 +78,11 @@ Rectangle {
                 title: "Type"
                 resizable: false
                 movable: false
-                width: 140
+                width: 160
                 delegate: Item {
                     ComboBox {
                         id: typeCombo
-                        enabled: false
+                        enabled: bodydimTableView.currentRow === styleData.row
                         anchors.fill:parent
                         model: tab.dimensionType
                         Component.onCompleted: {
@@ -107,33 +91,6 @@ Rectangle {
                         onActivated: {
                             if (bodydimTableView.currentRow > -1) {
                                 _myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
-                            }
-                        }
-                        Connections {
-                            target: bodydimTableView
-                            onSelectionChanged: {
-                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
-                                    typeCombo.enabled=true
-                                else
-                                    typeCombo.enabled=false
-                            }
-                        }
-                        Connections {
-                            target: bodydimTableView
-                            onCurrentRowChanged: {
-                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
-                                    typeCombo.enabled=true
-                                else
-                                    typeCombo.enabled=false
-                            }
-                        }
-                        Connections {
-                            target: bodydimTableView
-                            onModelChanged: {
-                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
-                                    typeCombo.enabled=true
-                                else
-                                    typeCombo.enabled=false
                             }
                         }
                     }
@@ -150,60 +107,47 @@ Rectangle {
                 delegate: Item {
                     ComboBox {
                         id: typeComboRef
-                        enabled: false
+                        enabled: bodydimTableView.currentRow === styleData.row
                         anchors.fill:parent
                         property bool spy
                         model: tab.componentList
                         Component.onCompleted: {
                             currentIndex= find(bodydimTableView.model.getRef(styleData.row))
                         }
-                        onModelChanged: currentIndex= find(bodydimTableView.model.getRef(styleData.row))
                         onActivated: {
                             if (bodydimTableView.currentRow > -1 && index > 0) {
                                 spy = _myBodySectionPersonalizing.setBodydimRef(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeComboRef.textAt(index))
-                                if (spy)
-                                    _myBodySectionPersonalizing.setCurrentAnthropoComp( typeComboRef.textAt(index))
+                                if (spy) {
+                                     bodydimsectionTableView.setCurrent( typeComboRef.textAt(index))
+                                    _myAnthropoModelDisplay.highlightDimensionComponent( typeComboRef.textAt(index), true)
+                                }
                                 else {
-                                    console.log("spy false " + typeComboRef.find("Select"))
                                     index = typeComboRef.find("Select")
                                 }
                             }
                             else if (bodydimTableView.currentRow > -1 && index == 0) {
                                 _myBodySectionPersonalizing.removeBodydimRef(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeComboRef.textAt(index))
-                            }
-                        }
-                        Connections {
-                            target: bodydimTableView
-                            onSelectionChanged: {
-                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
-                                    typeCombo.enabled=true
-                                else
-                                    typeCombo.enabled=false
-                            }
-                        }
-                        Connections {
-                            target: bodydimTableView
-                            onCurrentRowChanged: {
-                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row) {
-                                    typeComboRef.enabled=true
-                                }
-                                else
-                                    typeComboRef.enabled=false
-                            }
-                        }
-                        Connections {
-                            target: bodydimTableView
-                            onModelChanged: {
-                                if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
-                                    typeComboRef.enabled=true
-                                else
-                                    typeComboRef.enabled=false
+                                _myAnthropoModelDisplay.highlightDimensionComponent( typeComboRef.textAt(index), true)
                             }
                         }
                     }
                 }
             }
 
+            onCurrentRowChanged: {
+                if (currentRow > -1) {
+                    console.log("onCurrentRowChanged " + model.getName(currentRow))
+                    tab.currentDimension = currentRow
+                    _myBodySectionPersonalizing.currentBodyDim = model.getName(currentRow)
+                    bodydimTableView.selection.clear()
+                    bodydimTableView.selection.select(currentRow, currentRow)
+                    bodydimsectionass.enabled=true
+                    bodydimsectionTableView.clear()
+                }
+                else {
+                    deselectAllBodyDim()
+                }
+            }
             Menu { id: contextMenuBodyDim
                 MenuItem {
                     action: renameBodydimAction
@@ -237,58 +181,56 @@ Rectangle {
                     }//MouseArea
                 }//Rectangle
             }//rowDelegate
-//            onCurrentRowChanged: {
-//                //bodydimsectionTableView.clear()
-//                if (currentRow > -1)
-//                    _myBodySectionPersonalizing.currentBodyDim=bodydimTableView.model.getName(bodydimTableView.currentRow)
-//            }
         }
-//        GroupBox {
-//            id:bodydimsectionass
-//            enabled: false
-//            Layout.fillWidth : true
+        GroupBox {
+            id:bodydimsectionass
+            enabled: false
+            Layout.fillWidth : true
 
-//            title: "Current Body Dimension:"
-//            ColumnLayout {
-//                anchors.fill: parent
-//                spacing: 0
-//                Label {
-//                    id: bodydimsectionText
-//                    Layout.fillWidth : true
-//                    width: 17
-//                    text: "Associated Anthropo Component:"
-//                    horizontalAlignment: TextInput.AlignHCenter
-//                }
-//                ComboTableSpinComponent {
-//                    id: bodydimsectionTableView
-//                    Layout.fillWidth : true
-//                    implicitTableHeight: 90
-//                    internalComboList: tab.componentList
-//                    internalTableModel: _myBodySectionPersonalizing.modelAnthropoComp
-//                    onAddInTable: {
-//                        if (bodydimTableView.currentRow > -1) {
-//                            _myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
-//                            _myBodySectionPersonalizing.setCurrentAnthropoComp( comboItem)
-//                        }
-//                    }
-//                    onSetCurrentItem: {
-//                        if (bodydimTableView.currentRow > -1)
-//                            _myBodySectionPersonalizing.setCurrentAnthropoComp( tableItem)
-//                    }
-//                    onRemoveCurrentItem: {
-//                        if (bodydimTableView.currentRow > -1)
-//                            _myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
-//                    }
-//                    onSetWeight: {
-//                        _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
-//                    }
-//                    Connections {
-//                        target: _myBodySectionPersonalizing
-//                        onCurrentAnthropoCompChanged: bodydimsectionTableView.setCurrent( _myBodySectionPersonalizing.getCurrentAnthropoComp())
-//                    }
-//                }
-//            }
-//        }
+            title: "Current Body Dimension:"
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 0
+                Label {
+                    id: bodydimsectionText
+                    Layout.fillWidth : true
+                    width: 17
+                    text: "Associated Anthropo Component:"
+                    horizontalAlignment: TextInput.AlignHCenter
+                }
+                ComboTableSpinComponent {
+                    id: bodydimsectionTableView
+                    Layout.fillWidth : true
+                    implicitTableHeight: 90
+                    internalComboList: tab.componentList
+                    internalTableModel: tab.dimensionComponent
+                    onAddInTable: {
+                        if (bodydimTableView.currentRow > -1) {
+                            _myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
+                            console.log("onAddInTable " + comboItem)
+                            bodydimsectionTableView.setCurrent( comboItem)
+                            _myAnthropoModelDisplay.highlightDimensionComponent( comboItem, true)
+                        }
+                    }
+                    onSetCurrentItem: {
+                        console.log("onSetCurrentItem " + tableItem + " " + bodydimTableView.currentRow + ".")
+                        if (bodydimTableView.currentRow > -1)
+                            _myAnthropoModelDisplay.highlightDimensionComponent( tableItem, true)
+                        else {
+                            _myAnthropoModelDisplay.highlightDimensionComponent( "", true)
+                        }
+                    }
+                    onRemoveCurrentItem: {
+                        if (bodydimTableView.currentRow > -1) {
+                            _myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
+                        }
+                    }
+                    onSetWeight: {
+                        _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
+                    }
+                }
+            }
+        }
     }
 
     Action {
@@ -323,13 +265,11 @@ Rectangle {
                 spy = _myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
                 if (!spy)
                     _warningDialog.open()
-                else {
-                    bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
-                    bodydimTableView.selection.clear()
-                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-                    newname.text=""
-                    newtypeCombo.currentIndex=0
-                }
+            }
+        }
+        onVisibleChanged: {
+            if (visible == true) {
+                newname.text=""
             }
         }
         RowLayout {
@@ -352,7 +292,6 @@ Rectangle {
             width=500;
             newname.text=""
             newtypeCombo.currentIndex=0
-            console.log("tab completed")
         }
     }
     Dialog {
@@ -364,12 +303,6 @@ Rectangle {
             spy = _myBodySectionPersonalizing.renameBodydim(_myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow), modelrenamedim.text)
             if (!(spy))
                 _warningDialog.open()
-            else {
-                //_myBodySectionPersonalizing.setCurrentBodydim(newname.text)
-                bodydimTableView.currentRow = bodydimTableView.model.get(modelrenamedim.text)
-                bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-                modelrenamedim.text=""
-            }
         }
         onVisibleChanged: {
             if (visible == true) {

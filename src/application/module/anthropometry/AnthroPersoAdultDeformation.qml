@@ -106,8 +106,6 @@ ModuleToolWindow
                    else
                         _myAnthropometryModule.generatePreview() // this will fire a signal that will call displayPreview in the end
                 }
-                tooltip: qsTr("Generate target dimension. Skin only is deformed for preview.")
-                action: previewAction
             }
             Button
             {
@@ -131,19 +129,26 @@ ModuleToolWindow
             Connections {
                 target: _myAnthropometryModule
                 onAnthropoModelChanged: {
+                    _myAnthropoModelDisplay.setPreviewValid(false);
                     if (visible)
-                        myAnthropoModelDisplayGUI.refresh()
-
+                        refresh()
                 }
-                        if (checked)
-                            _myAnthropometryModule.loadTargets() // loads the targets if they have not been loaded yet
-            }
-            Connections {
-                target: _myAnthropometryModule
-                onPreviewModelChanged: {
+                onDeformed: {
+                    _myAnthropoModelDisplay.setPreviewValid(false);
+                    myModelValidator.text = context.getValidHistoryName("Model_Scaling")
+                    myModelValidator.open()
                     if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.updatePreview()
-
+                        refresh()
+                }
+                onPreviewModelChanged: {
+                    _myAnthropoModelDisplay.setPreviewValid(false);
+                    if (visible && previewButton.checked)
+                        _myAnthropoModelDisplay.updatePreview()
+                }
+                onTargetsUpdated: {
+                    _myAnthropoModelDisplay.setPreviewValid(false);
+                    if (visible)
+                        refresh()
                 }
             }
         }
@@ -163,12 +168,6 @@ ModuleToolWindow
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted: _myAnthropometryModule.loadAnthropoModel(loadAnthropoModelDialog.fileUrl)
     }
-    Action{
-        id: previewAction
-        text: qsTr("Preview")
-        onTriggered : _myAnthropometryModule.generatePreview( )
-    }
-
     Action {
         id: applyKrigingAction
         enabled : _myAnthropometryModule.isAnthropoModelLoaded

@@ -380,7 +380,7 @@ using namespace std;
         {
             if (!m_targetsLoaded)
             {
-                std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
+                std::vector<std::string> const listdim = m_anthropomodel.listAnthropoBodyDimension();
                 std::set<std::string> listbodydim, listtarget;
                 for (auto const& cur : listdim) {
                     listbodydim.insert(cur);
@@ -390,16 +390,16 @@ using namespace std;
                     if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
                         pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
                     else
-                        m_anthropoModel.addTarget(bodysectiondimtarget.name(), bodysectiondimtarget.value());
+                        m_anthropomodel.addTarget(bodysectiondimtarget.name(), bodysectiondimtarget.value());
                 }
-                m_anthropoModel.updateTargets();
+                m_anthropomodel.updateTargets();
 
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {
-                    m_anthropoModel.setTargetHeight(Context::instance().project().target().height.begin()->value());
-                    //m_anthropoModel.setHeightcontrolPoints( m_setname);
-                    m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
-                    m_anthropoModel.updateTargets();
+                    m_anthropomodel.setTargetHeight(Context::instance().project().target().height.begin()->value());
+                    //m_anthropomodel.setHeightcontrolPoints( m_setname);
+                    m_anthropomodel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+                    m_anthropomodel.updateTargets();
                 }
                 m_targetsLoaded = true;
                 if (previewDone)
@@ -416,7 +416,7 @@ using namespace std;
                 pInfo() << START << "Load anthropometricBodySection targets";
                 loadTargets();
                 //collect control points and configure kriring matrix system
-                myBodySectionpersonalizer.initDeformation();
+                m_anthropomodel.initDeformation();
 
                 //apply kriging
                 previewDone = true;
