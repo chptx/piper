@@ -779,6 +779,10 @@ using namespace std;
                     metadata.anthropometry().age.setValue(target.age.begin()->value());
             }
             std::string curmodel = Context::instance().currentModel().toStdString();
+            // reload source control point positions
+            std::string temp = m_setname;
+            m_setname = ""; // to force the reload
+            setListControlpointset(QString::fromStdString(temp));
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
         }
 
