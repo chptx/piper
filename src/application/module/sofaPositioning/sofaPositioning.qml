@@ -64,11 +64,22 @@ ModuleLayout {
         }
     }
 
+    function initGui() {
+        fixedBoneToolWindow.init();
+        landmarkToolWindow.init()
+        jointToolWindow.init();
+        frameToolWindow.init();
+        spineToolWindow.init();
+        cameraInteractor.trigger();
+    }
+
     Component.onCompleted: {
         if (currentModuleName !== sofaSceneUpToDate.moduleName)
             loadSimulation();
-        else
+        else {
             context.logInfo("Simulation already loaded")
+            initGui();
+        }
         visible = true;
     }
     Component.onDestruction: {
@@ -89,11 +100,7 @@ ModuleLayout {
                 sofaScene.source = "file:scenePositioning.py";
             }
             else {
-                fixedBoneToolWindow.init();
-                landmarkToolWindow.init()
-                jointToolWindow.init();
-                frameToolWindow.init();
-                spineToolWindow.init();
+                initGui();
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
