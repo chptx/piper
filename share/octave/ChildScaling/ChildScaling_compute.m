@@ -213,7 +213,7 @@ Trag_Top_Head;
 
 Trag_Top_Head_source = (nodes(find(ID==212),4)-nodes(find(ID==205),4))
 
-Scale_Top_H_height = Trag_Top_Head/Trag_Top_Head_source*0.91379;
+Scale_Top_H_height = Trag_Top_Head/Trag_Top_Head_source*0.78378;
 
 n_Top_head_height = [0 0 1];
 d = Trag_Top_Head_source*Scale_Top_H_height-Trag_Top_Head_source;
