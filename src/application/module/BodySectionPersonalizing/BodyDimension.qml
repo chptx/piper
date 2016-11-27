@@ -17,20 +17,15 @@ ModuleToolWindow
 
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
-    property PersoSourceTargetDialog _persoSourceTargetDialog
     property MessageDialog _warningDialog
     property AnthropoModelDisplay _myAnthropoModelDisplay
-
-
-//    onVisibleChanged: {
-//        if (visible === false) {
-//            dimTabView.getTab(dimTabView.currentIndex).item.currentDimension = -1
-//        }
-//    }
 
     property alias dimensionSegmentTabItem: tabsegment.item
     property alias dimensionSectionTabItem: tabsection.item
 
+    onVisibleChanged: {
+         _myBodySectionPersonalizing.currentBodyDim=""
+    }
 
     Connections {
         target: _myBodySectionPersonalizing
@@ -105,7 +100,6 @@ ModuleToolWindow
                 }
                 onFocusChanged: {
                     if (!focus) {
-                        console.log("onFocusChanged tabsegment")
                         _myBodySectionPersonalizing.currentBodyDim=""
                         tabsegment.item.currentDimension=-1
                         tabsegment.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
@@ -122,15 +116,11 @@ ModuleToolWindow
                 }
                 onFocusChanged: {
                     if (!focus) {
-                        console.log("onFocusChanged tabsection")
                         _myBodySectionPersonalizing.currentBodyDim=""
                         tabsection.item.currentDimension=-1
                         tabsection.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
                     }
                 }
-            }
-            onFocusChanged: {
-                console.log("onFocusChanged tabview")
             }
         }
         Button {
@@ -147,19 +137,24 @@ ModuleToolWindow
     DimensionTypeSection {
         id: dimensionTypeSection
     }
+    PersoSourceTargetDialog {
+        id: persoSourceNoTargetDialog
+        showtarget: false
+    }
     Action {
         id: showtablesourceDim
         text: qsTr("Dimension value on current HBM")
         onTriggered: {
-            bodydimTableView.selection.clear()
-            _persoSourceTargetDialog.showtarget=false
-            _persoSourceTargetDialog.title = "Dimensions Source"
-            _persoSourceTargetDialog.show()
-            _persoSourceTargetDialog.width= 700
+            _myBodySectionPersonalizing.currentBodyDim=""
+            persoSourceNoTargetDialog.title = "Dimensions Source"
+            persoSourceNoTargetDialog.show()
+            persoSourceNoTargetDialog.width= 700
 
         }
     }
     Component.onCompleted: {
+        persoSourceNoTargetDialog._myBodySectionPersonalizing = _myBodySectionPersonalizing
+        persoSourceNoTargetDialog._myAnthropoModelDisplay = _myAnthropoModelDisplay
         tabsegment.sourceComponent=dimensionSegmentComp
         tabsection.sourceComponent=dimensionSectionComp
         initSegment()

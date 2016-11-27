@@ -152,11 +152,11 @@ namespace piper {
             double m_valueTarget;
 		};
 
-        class BodySectionSourceTargetTable : public QAbstractListModel
+        class BodyDimensionSourceTargetTable : public QAbstractListModel
 		{
 			Q_OBJECT
 		public:
-			BodySectionSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(5){}
+			BodyDimensionSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(5){}
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
             Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameComp; }
@@ -177,7 +177,7 @@ namespace piper {
 			Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(anthropometricmodel::AnthropoModel& personalizer);
+            void construct(anthropometricmodel::AnthropoModel& personalizer, std::string const& type);
 			void clear();
 			//private:
 			QList<ModelBodySectionSourceTargetItem*> items;
@@ -194,37 +194,37 @@ namespace piper {
             double m_valueTarget;
         };
 
-        class BodyLengthSourceTargetTable : public QAbstractListModel
-        {
-            Q_OBJECT
-        public:
-            BodyLengthSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(4){}
-            //implement abstract method of QAbstractTableModel
-            QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-            Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameComp; }
-            Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
-            int rowCount(const QModelIndex &parent) const;
-            int columnCount(const QModelIndex &parent) const;
-            QHash<int, QByteArray> roleNames() const;
-            enum Roles {
-                NameDimRole = Qt::UserRole + 1,
-                NameSectionRole,
-                ValueSourceLengthRole,
-                ValueTargetLengthRole,
+        //class BodyLengthSourceTargetTable : public QAbstractListModel
+        //{
+        //    Q_OBJECT
+        //public:
+        //    BodyLengthSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(4){}
+        //    //implement abstract method of QAbstractTableModel
+        //    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+        //    Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameComp; }
+        //    Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
+        //    int rowCount(const QModelIndex &parent) const;
+        //    int columnCount(const QModelIndex &parent) const;
+        //    QHash<int, QByteArray> roleNames() const;
+        //    enum Roles {
+        //        NameDimRole = Qt::UserRole + 1,
+        //        NameSectionRole,
+        //        ValueSourceLengthRole,
+        //        ValueTargetLengthRole,
 
-            };
-            bool setData(const QModelIndex &index, const QVariant &value, int role);
-            Q_INVOKABLE bool setData(int row, int column, const QVariant value);
-            Qt::ItemFlags flags(const QModelIndex &index) const;
+        //    };
+        //    bool setData(const QModelIndex &index, const QVariant &value, int role);
+        //    Q_INVOKABLE bool setData(int row, int column, const QVariant value);
+        //    Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(anthropometricmodel::AnthropoModel & personalizer);
-            void clear();
-            //private:
-            QList<ModelBodyLengthSourceTargetItem*> items;
-        protected:
-            int noOfColumns; // the number of columns in the table
-        };
+        //    void construct(anthropometricmodel::AnthropoModel & personalizer);
+        //    void clear();
+        //    //private:
+        //    QList<ModelBodyLengthSourceTargetItem*> items;
+        //protected:
+        //    int noOfColumns; // the number of columns in the table
+        //};
 
 
         class ListModel : public QObject {
@@ -289,8 +289,8 @@ namespace piper {
                 //Q_PROPERTY(ModelAssBodySection* modelAnthropoComp READ modelAnthropoComp NOTIFY modelAnthropoCompChanged)
 
 				//source target
-                Q_PROPERTY(BodySectionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
-                Q_PROPERTY(BodyLengthSourceTargetTable* bodyLengthSourceTarget READ bodyLengthSourceTarget NOTIFY bodyLengthSourceTargetChanged)
+                Q_PROPERTY(BodyDimensionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
+                Q_PROPERTY(BodyDimensionSourceTargetTable* bodySegmentSourceTarget READ bodySegmentSourceTarget NOTIFY bodySegmentSourceTargetChanged)
                 Q_PROPERTY(bool optionShowTarget READ optionShowTarget WRITE setOptionShowTarget)
                 Q_PROPERTY(bool optionShowTargetControlPoint READ optionShowTargetControlPoint WRITE setOptionShowTargetControlPoint)
                 
@@ -380,10 +380,8 @@ namespace piper {
             Q_INVOKABLE QString currentBodyDim() const;
             
 
-            Q_INVOKABLE void initBodySectionSourceTarget();
-            Q_INVOKABLE void initBodyLengthSourceTarget();
-            Q_INVOKABLE BodySectionSourceTargetTable* bodySectionSourceTarget();
-            Q_INVOKABLE BodyLengthSourceTargetTable* bodyLengthSourceTarget();
+            Q_INVOKABLE BodyDimensionSourceTargetTable* bodySectionSourceTarget();
+            Q_INVOKABLE BodyDimensionSourceTargetTable* bodySegmentSourceTarget();
             Q_INVOKABLE void setOptionShowTarget(const QVariant &value);
             Q_INVOKABLE void setOptionShowTargetControlPoint(const QVariant &value);
             Q_INVOKABLE void setOptionScaleSkeleton(const QVariant &value);
@@ -468,7 +466,7 @@ namespace piper {
 
             // TARGETS
             void bodySectionSourceTargetChanged();
-            void bodyLengthSourceTargetChanged();
+            void bodySegmentSourceTargetChanged();
             void optionScaleSkeletonChanged();
             void heightcontrolPointsChanged();
             void targetHeightChanged() const;
@@ -504,8 +502,8 @@ private:
             std::string m_currentBodydim;
 
 
-            BodySectionSourceTargetTable* m_BodySectionSourceTarget;
-            BodyLengthSourceTargetTable* m_BodyLengthSourceTarget;
+            BodyDimensionSourceTargetTable* m_BodySectionSourceTarget;
+            BodyDimensionSourceTargetTable* m_BodyLengthSourceTarget;
             bool m_showtarget;
             bool m_showtargetcontrolpoint;
 
@@ -542,7 +540,7 @@ private:
 
 Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ModelTable*)
 Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ModelTableCombo*)
-Q_DECLARE_METATYPE(piper::anthropoPersonalizing::BodySectionSourceTargetTable*)
-Q_DECLARE_METATYPE(piper::anthropoPersonalizing::BodyLengthSourceTargetTable*)
+Q_DECLARE_METATYPE(piper::anthropoPersonalizing::BodyDimensionSourceTargetTable*)
+//Q_DECLARE_METATYPE(piper::anthropoPersonalizing::BodyLengthSourceTargetTable*)
 Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ModelAssBodySection*)
 Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ListModel*)

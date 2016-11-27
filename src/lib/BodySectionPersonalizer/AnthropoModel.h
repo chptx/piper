@@ -49,7 +49,7 @@ namespace piper {
             void read(std::string const& file);
             void write(std::string const& file);
             void serialize(tinyxml2::XMLElement* element) const;
-            void parseXml(tinyxml2::XMLElement* element);
+            void parseXml(tinyxml2::XMLElement* element, AnthropoModel& anthropomodel);
             void check();
             void clearAnthropoModel();
 
@@ -188,6 +188,7 @@ namespace piper {
             }
 
             void defineHeightcontrolPoints();
+            static bool isSegmentDimensionType(AnthropoDimensionType const& type);
 
             
         };

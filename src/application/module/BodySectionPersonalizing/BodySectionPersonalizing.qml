@@ -155,7 +155,6 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentBodyDimChanged: {
-                    console.log("onCurrentBodyDimChanged :" + myBodySectionPersonalizing.currentBodyDim)
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,false)
                 }
@@ -209,72 +208,10 @@ ModuleLayout
             onAccepted: myBodySectionPersonalizing.exportBodySection(exportBodySectionDialog.fileUrl)
         }
         PersoSourceTargetDialog {
-            id: persoSourceNoTargetDialog
-            modelBodySection: myBodySectionPersonalizing.bodySectionSourceTarget
-            modelBodyLength: myBodySectionPersonalizing.bodyLengthSourceTarget
-            showtarget: false
-            onSetCurrentBodyDim: {
-                if (row > -1) {
-                    myBodySectionPersonalizing.currentBodySegment =""
-                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(row))
-                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.bodySectionSourceTarget.getSectionName(row))
-                }
-            }
-            onSetCurrentBodyLength: {
-                if (row > -1) {
-                    myBodySectionPersonalizing.setCurrentBodydim("")
-                    myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                    myBodySectionPersonalizing.currentBodySegment =myBodySectionPersonalizing.bodyLengthSourceTarget.getDimName(row)
-                }
-            }
-            onClosing: {
-                myBodySectionPersonalizing.setCurrentBodydim("")
-                myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                myBodySectionPersonalizing.currentBodySegment =""
-            }
-            onVisibleChanged: {
-                if (visible) {
-                    myBodySectionPersonalizing.setCurrentBodydim("")
-                    myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                    myBodySectionPersonalizing.initBodySectionSourceTarget()
-                    myBodySectionPersonalizing.initBodyLengthSourceTarget()
-                }
-            }
-        }
-        PersoSourceTargetDialog {
             id: persoSourceTargetDialog
-            modelBodySection: myBodySectionPersonalizing.bodySectionSourceTarget
-            modelBodyLength: myBodySectionPersonalizing.bodyLengthSourceTarget
             showtarget: true
             onTargetValueChanged: {
                 myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(section), newvalue)
-            }
-            onSetCurrentBodyDim: {
-                if (row > -1) {
-                    myBodySectionPersonalizing.currentBodySegment =""
-                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(row))
-                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.bodySectionSourceTarget.getSectionName(row))
-                }
-            }
-            onSetCurrentBodyLength: {
-                if (row > -1) {
-                    myBodySectionPersonalizing.setCurrentBodydim("")
-                    myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                    myBodySectionPersonalizing.currentBodySegment =myBodySectionPersonalizing.bodyLengthSourceTarget.getDimName(row)
-                }
-            }
-            onClosing: {
-                myBodySectionPersonalizing.setCurrentBodydim("")
-                myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                myBodySectionPersonalizing.currentBodySegment =""
-            }
-            onVisibleChanged: {
-                if (visible) {
-                    myBodySectionPersonalizing.setCurrentBodydim("")
-                    myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                    myBodySectionPersonalizing.initBodySectionSourceTarget()
-                    myBodySectionPersonalizing.initBodyLengthSourceTarget()
-                }
             }
         }
         MessageDialog {
@@ -297,9 +234,10 @@ ModuleLayout
                 bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodyDimension._persoSourceTargetDialog = persoSourceNoTargetDialog
                 bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodyDimension._warningDialog = warningDialog
+                persoSourceTargetDialog._myBodySectionPersonalizing = myBodySectionPersonalizing
+                persoSourceTargetDialog._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
             }
         }
 //        Component.onCompleted: myBodySectionPersonalizing.InitModuleData()

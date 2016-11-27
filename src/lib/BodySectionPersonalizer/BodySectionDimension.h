@@ -341,7 +341,7 @@ namespace piper {
             vtkSmartPointer<vtkCutter> m_cutter;
             vtkSmartPointer<vtkUnstructuredGrid> m_skinregionVTK;
 
-            SectionFrame m_sectionentity;
+            AnthropoFrame m_sectionentity;
 
             // skin region
             std::vector<std::string> m_skinregion;

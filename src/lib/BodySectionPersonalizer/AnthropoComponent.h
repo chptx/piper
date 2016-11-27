@@ -22,6 +22,7 @@
 #include <vector>
 #include <array>
 #include <map>
+#include <memory>
 
 namespace piper {
 
@@ -29,8 +30,8 @@ namespace piper {
         class HumanBodyModel;
     }
     namespace anthropometricmodel {
-        typedef Eigen::Isometry3d SectionFrame;
-
+        typedef Eigen::Isometry3d AnthropoFrame;
+        class AnthropoModel;
         /*!
         *  \brief Defined type of body section dimension
         *
@@ -54,7 +55,7 @@ namespace piper {
             SECTION,     ///< 
             DIMENSION,     ///< 
         };
-        /** Base class for classes which anthropometric component (body section & body segment).
+        /** Base class for classes which anthropometric component (body section & body segment &  body dimension).
         *
         * A anthropometric component classe should define
         * - a static std::string type(); to return a string representation of their type.
@@ -64,14 +65,14 @@ namespace piper {
         class ANTHROPOMODEL_EXPORT AbstractAnthropoComponent {
         public:
 
-            AbstractAnthropoComponent() {}
+            AbstractAnthropoComponent();
             virtual ~AbstractAnthropoComponent() {}
 
             void setName(std::string const& name) { m_name = name; }
             std::string const& name() const { return m_name; }
 
             /// parse this target from \a element
-            virtual void parseXml(const tinyxml2::XMLElement* element);
+            virtual void parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel);
 
             /// add xml representation of this target to \a element
             virtual void serializeXml(tinyxml2::XMLElement* element) const;
@@ -83,6 +84,12 @@ namespace piper {
             */
             virtual void checkmetadata(piper::hbm::HumanBodyModel const * const model) = 0;
 
+
+
+        protected:
+            /// a component has a name
+            std::string m_name;
+
             /*!
             *  \brief check if the component is defined (with minimal description available)
             *
@@ -90,25 +97,94 @@ namespace piper {
             */
             virtual bool isDefined() const = 0;
 
-        protected:
-            /// a component has a name
-            std::string m_name;
-
         };
 
+        class AnthropoBodyDimension;
+        /** Base class for classes which anthropometric component Node (body section & body segment).
+        *
+        * A anthropometric component classe should define
+        * - getValue: to get to value of the anthropocomponent for a specific anthropodimension type on current hbm
+        */
+        class ANTHROPOMODEL_EXPORT AbstractAnthropoComponentNode: public AbstractAnthropoComponent {
+        public:
+            AbstractAnthropoComponentNode();
+            /*!
+            *  \brief get the value of the body section for a AnthropoDimensionType
+            *
+            * \param hbm: pointer to an hbm
+            * \param type: type of dimension
+            * \return value: value of the dimension
+            */
+            virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) = 0;
+            /*!
+            *  \brief get vector of segment extremity (proximal to distal)
+            *
+            * \param model: a human body model
+            * \return: eigen matrix with coordinates
+            */
+            virtual Eigen::Matrix3Xd const& getComponentCoord(piper::hbm::HumanBodyModel *const model);
+            /*!
+            *  \brief get vector of segment extremity (proximal to distal)
+            *
+            * \param model: a human body model
+            * \return: eigen matrix with coordinates
+            */
+            virtual Eigen::Matrix3Xd const& getComponentControlPoints(piper::hbm::HumanBodyModel *const model);
+            /*!
+            *  \brief get vector of segment extremity (proximal to distal)
+            *
+            * \param model: a human body model
+            * \return: eigen matrix with coordinates
+            */
+            virtual Eigen::Matrix3Xd const& getComponentCoordTarget(piper::hbm::HumanBodyModel *const model);
+            /*!
+            *  \brief get vector of segment extremity (proximal to distal)
+            *
+            * \param model: a human body model
+            * \return: eigen matrix with coordinates
+            */
+            virtual Eigen::Matrix3Xd const& getComponentControlPointsTarget(piper::hbm::HumanBodyModel *const model);
+            /*!
+            *  \brief get matrix 4*4 that defines the body section local frame
+            *
+            * \return: pointer to the first element of the matrix
+            */
+            double const* getLocalFrameMatrix(piper::hbm::HumanBodyModel *const model);
 
+
+            virtual void setAthropoBodyDimension(AnthropoBodyDimension * dim);
+            virtual void removeAnthropoBodyDimension(std::string const& dimname);
+        protected:
+            std::set<AnthropoBodyDimension*> m_dim;
+
+            Eigen::Matrix3Xd m_controlpoints, m_component;
+            Eigen::Matrix3Xd m_controlpointsTarget, m_componentTarget;
+            AnthropoFrame m_sectionentity;
+
+            bool m_isComputed, m_isTargetComputed;
+
+            virtual bool const& isComputed() const;
+            virtual void setComputed(bool const& truefalse);
+            virtual bool compute(piper::hbm::HumanBodyModel *const model);
+
+            bool const& isTargetComputed() const;
+            virtual void doCompute(piper::hbm::HumanBodyModel *const model) = 0;
+
+            virtual bool computeTarget(piper::hbm::HumanBodyModel *const model);
+            virtual void doComputeTarget(piper::hbm::HumanBodyModel *const model);
+        };
         /**
         * @brief The AnthropoBodySegment class stores the description of a body segment to define an anthropometric length.
         *
         * @author Erwan Jolivet @date 2016
         */
-        class ANTHROPOMODEL_EXPORT AnthropoBodySegment: public AbstractAnthropoComponent {
+        class ANTHROPOMODEL_EXPORT AnthropoBodySegment : public AbstractAnthropoComponentNode {
 
         public:
             /// @return a string representation of the target type
             static std::string type() { return "AnthropoBodySegment"; }
 
-            AnthropoBodySegment() : AbstractAnthropoComponent() {}
+            AnthropoBodySegment();
 
             /*!
             *  \brief write the AnthropoBodySegment in xml format
@@ -119,7 +195,7 @@ namespace piper {
             *  \brief write the AnthropoBodySegment in xml format
             *
             */
-            void parseXml(const tinyxml2::XMLElement* element);
+            void parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel);
             /*!
             *  \brief check if metadata that support body segment definition are defined
             *
@@ -127,20 +203,13 @@ namespace piper {
             */
             virtual void checkmetadata(piper::hbm::HumanBodyModel const * const model);
             /*!
-            *  \brief get vector of segment extremity (proximal to distal)
-            *
-            * \param model: a human body model
-            * \return: vector of coord
-            */
-            std::vector<piper::hbm::Coord> getSegmentCoord(piper::hbm::HumanBodyModel const*const model) const;
-            /*!
             *  \brief define a frame on the segment extremity at normalized position
             *
             * \param model: a human body model
             * \param position: normalized position between 0.0 and 1.0
             * \return: local frame at the requested position
             */
-            SectionFrame getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const;
+            AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position);
             /*!
             *  \brief get list of proximal landmark names
             *
@@ -178,17 +247,30 @@ namespace piper {
             */
             void removeDistLandmarks(std::string const& name);
             /*!
+            *  \brief get the value of the body section for a AnthropoDimensionType
+            *
+            * \param hbm: pointer to an hbm
+            * \param type: type of dimension
+            * \return value: value of the dimension
+            */
+            virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type);
+        private:
+            typedef std::vector<std::string> listlandmark;
+            listlandmark m_proxlandmark;
+            listlandmark m_distlandmark;
+            std::vector<listlandmark> m_interlandmark;
+
+            /*!
             *  \brief check if the component is defined (with minimal description available)
             *
             * \return: true is component is defined
             */
             virtual bool isDefined() const;
 
-        private:
-            typedef std::vector<std::string> listlandmark;
-            listlandmark m_proxlandmark;
-            listlandmark m_distlandmark;
-            std::vector<listlandmark> m_interlandmark;
+            virtual void doCompute(piper::hbm::HumanBodyModel *const model);
+
+            void doComputeTarget(piper::hbm::HumanBodyModel *const model);
+
         };
 
         /**
@@ -196,7 +278,7 @@ namespace piper {
         *
         * @author Erwan Jolivet @date 2016
         */
-        class ANTHROPOMODEL_EXPORT AnthropoBodySection : public AbstractAnthropoComponent {
+        class ANTHROPOMODEL_EXPORT AnthropoBodySection : public AbstractAnthropoComponentNode {
 
         public:
             /// @return a string representation of the target type
@@ -214,7 +296,7 @@ namespace piper {
             *  \brief write the AnthropoBodySection in xml format
             *
             */
-            void parseXml(const tinyxml2::XMLElement* element);
+            void parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel);
             /*!
             *  \brief check if metadata that support body section definition are defined
             *
@@ -226,13 +308,13 @@ namespace piper {
             *
             * \return: The string that identifies the name of the body segment
             */
-            std::string const& bodySegment() const { return m_segment; }
+            std::string bodySegment() const;
             /*!
             *  \brief set name of the body segment that support the body section
             *
-            * \param bodysegmentname: The string that identifies the name of the body segment
+            * \param bodysegment: Tpointer to a body segment
             */
-            void setBodySegment(std::string const& bodysegmentname);
+            void setBodySegment(AnthropoBodySegment* bodysegment);
             /*!
             *  \brief check if a control point is defined at center of the body section
             *
@@ -348,40 +430,22 @@ namespace piper {
             * \param type: type of dimension
             * \return value: value of the dimension
             */
-            double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type, AnthropoBodySegment const& segment);
+            virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type);
             /*!
             *  \brief get the vtk contour
             *
             * \param hbm: pointer to an hbm
-            * \param type: type of dimension
             * \return: the vtk cutter
             */
-            vtkSmartPointer<vtkCutter>& getVTKsection(piper::hbm::HumanBodyModel *const model, AnthropoBodySegment const& segment);
+            vtkSmartPointer<vtkCutter>& getVTKsection(piper::hbm::HumanBodyModel *const model);
             /*!
             *  \brief reset body section contour
             *
             */
             void resetContour() { m_isComputed = false; }
-            /*!
-            *  \brief get control points defined on body section
-            *
-            * \return: vector of coord that defines control points
-            */
-            std::vector<piper::hbm::Coord> const& getControlPoints() const;
-            /*!
-            *  \brief get matrix 4*4 that defines the body section local frame
-            *
-            * \return: pointer to the first element of the matrix
-            */
-            double const* getLocalFrameMatrix() const;
-            /*!
-            *  \brief check if minimal information is provided to compute a body section
-            *
-            * \return: true is a body section contour can be computed
-            */
-            bool isDefined() const;
+
         private:
-            std::string m_segment;
+            AnthropoBodySegment* m_segment;
             double m_position;
             std::vector<std::string> m_skinregion;
             //control point
@@ -389,15 +453,21 @@ namespace piper {
             std::vector<double> m_pos_controlpoints;
             //section center and normale
             double m_rotY, m_rotaxis;
-            bool m_isComputed;
 
-            SectionFrame m_sectionentity;
-            Eigen::Matrix3Xd m_contour;
             vtkSmartPointer<vtkCutter> m_cutter;
-            std::vector<piper::hbm::Coord> m_controlpoints;
 
 
-            void compute(piper::hbm::HumanBodyModel *const model, AnthropoBodySegment const& segment);
+            /*!
+            *  \brief check if minimal information is provided to compute a body section
+            *
+            * \return: true is a body section contour can be computed
+            */
+            bool isDefined() const; 
+            
+            void doCompute(piper::hbm::HumanBodyModel *const model);
+            void doComputeTarget(piper::hbm::HumanBodyModel *const model) {};
+
+
             struct sort_pred {
                 bool operator()(const std::pair<size_t, double> &left, const std::pair<size_t, double> &right) {
                     return left.second < right.second;
@@ -408,7 +478,6 @@ namespace piper {
 
         };
 
- 
         /**
         * @brief The BodySegment class stores the description of a body dimension.
         *
@@ -431,7 +500,7 @@ namespace piper {
             *  \brief write the AnthropoBodyDimension in xml format
             *
             */
-            void parseXml(const tinyxml2::XMLElement* element);
+            void parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel);
             /*!
             *  \brief check if metadata that support body section definition are defined
             *
@@ -482,17 +551,17 @@ namespace piper {
             */
             void removeAnthropoComponent(std::string const& name);
             /*!
-            *  \brief set a anthropometric component used to compute scale factor (target value / value of anthropometric dimensions on current hbm) 
+            *  \brief set a anthropometric component used to compute scale factor (target value / value of anthropometric dimensions on current hbm)
             *
             * \param name: the name of the anthropometric component
             */
-            void setReferenceAnthropoComponent(std::string const& name);
+            void setReferenceAnthropoComponent(AbstractAnthropoComponentNode* component);
             /*!
             *  \brief get the anthropometric component used to compute scale factor (target value / value of anthropometric dimensions on current hbm)
             *
             * \return: the name of the anthropometric component
             */
-            std::string const& getReferenceAnthropoComponent() const;
+            std::string getReferenceAnthropoComponent() const;
             /*!
             *  \brief remove the anthropometric component used to compute scale factor (target value / value of anthropometric dimensions on current hbm)
             *
@@ -515,11 +584,10 @@ namespace piper {
             */
             bool isTargetValueDefined() const;
             /*!
-            *  \brief check if the component is defined (with minimal description available)
+            *  \brief get scale factor for a component associated with the dimension
             *
-            * \return: true is component is defined
             */
-            virtual bool isDefined() const;
+            double getScalingFactor(std::string const& compname);
 
             static AnthropoDimensionType AnthropoBodyDimensionTypefromString(std::string const& typestr);
 
@@ -527,12 +595,21 @@ namespace piper {
             //member with accessor
             AnthropoDimensionType m_type;
             std::map<std::string, double> m_component;
-            std::string m_componentReference;
+            AbstractAnthropoComponentNode* m_componentReference;
             double m_targetvalue;
 
+            /*!
+            *  \brief check if the component is defined (with minimal description available)
+            *
+            * \return: true is component is defined
+            */
+            virtual bool isDefined() const;
 
+            static bool isSegmentDimensionType(AnthropoDimensionType const& type);
 
         };
+
+
 
 
     }

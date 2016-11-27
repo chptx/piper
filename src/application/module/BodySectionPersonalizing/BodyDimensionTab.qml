@@ -136,7 +136,6 @@ Rectangle {
 
             onCurrentRowChanged: {
                 if (currentRow > -1) {
-                    console.log("onCurrentRowChanged " + model.getName(currentRow))
                     tab.currentDimension = currentRow
                     _myBodySectionPersonalizing.currentBodyDim = model.getName(currentRow)
                     bodydimTableView.selection.clear()
@@ -207,13 +206,11 @@ Rectangle {
                     onAddInTable: {
                         if (bodydimTableView.currentRow > -1) {
                             _myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
-                            console.log("onAddInTable " + comboItem)
                             bodydimsectionTableView.setCurrent( comboItem)
                             _myAnthropoModelDisplay.highlightDimensionComponent( comboItem, true)
                         }
                     }
                     onSetCurrentItem: {
-                        console.log("onSetCurrentItem " + tableItem + " " + bodydimTableView.currentRow + ".")
                         if (bodydimTableView.currentRow > -1)
                             _myAnthropoModelDisplay.highlightDimensionComponent( tableItem, true)
                         else {
@@ -244,7 +241,7 @@ Rectangle {
         id: deleteBodydimAction
         text: qsTr("Delete")
         onTriggered: {
-            _myBodySectionPersonalizing.deleteBodydim(_myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow))
+            _myBodySectionPersonalizing.deleteBodydim(bodydimTableView.model.getName( bodydimTableView.currentRow))
             bodydimTableView.currentRow=-1
         }
     }
@@ -300,14 +297,14 @@ Rectangle {
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
         onAccepted: {
-            spy = _myBodySectionPersonalizing.renameBodydim(_myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow), modelrenamedim.text)
+            spy = _myBodySectionPersonalizing.renameBodydim(bodydimTableView.model.getName( bodydimTableView.currentRow), modelrenamedim.text)
             if (!(spy))
                 _warningDialog.open()
         }
         onVisibleChanged: {
             if (visible == true) {
                 if (bodydimTableView.currentRow>-1)
-                    modelrenamedim.text=_myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow)
+                    modelrenamedim.text=bodydimTableView.model.getName( bodydimTableView.currentRow)
                 else
                     modelrenamedim.text=""
             }
@@ -322,7 +319,7 @@ Rectangle {
         Component.onCompleted: {
             width=500;
             if (bodydimTableView.currentRow>-1)
-                modelrenamedim.text=_myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow)
+                modelrenamedim.text=bodydimTableView.model.getName( bodydimTableView.currentRow)
             else
                 modelrenamedim.text=""
         }

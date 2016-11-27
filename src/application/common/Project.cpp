@@ -101,7 +101,7 @@ void Project::read(std::string const& projectFile)
 
     // BodySectionDimension
     m_anthropomodel.clearAnthropoModel();
-    m_anthropomodel.parseXml(project.RootElement());
+    m_anthropomodel.parseXml(project.RootElement(), m_anthropomodel);
 
     // modules parameters
     m_moduleParameter.parseXml(project.RootElement());

@@ -336,17 +336,17 @@ namespace piper {
             , m_valueTarget(valuetarget)
         {}
         
-        int BodySectionSourceTargetTable::columnCount(const QModelIndex &parent) const {
+        int BodyDimensionSourceTargetTable::columnCount(const QModelIndex &parent) const {
 			Q_UNUSED(parent);
 			return noOfColumns;
 		}
 
-		int BodySectionSourceTargetTable::rowCount(const QModelIndex &parent) const {
+		int BodyDimensionSourceTargetTable::rowCount(const QModelIndex &parent) const {
 			Q_UNUSED(parent);
 			return items.count();
 		}
 
-		QVariant BodySectionSourceTargetTable::data(const QModelIndex &index, int role) const {
+		QVariant BodyDimensionSourceTargetTable::data(const QModelIndex &index, int role) const {
 			switch (role) {
 			case NameDimRole: return items[index.row()]->m_nameDimension;
 			case TypeDimRole: return items[index.row()]->m_typeDimension;
@@ -358,7 +358,7 @@ namespace piper {
 			}
 		}
 
-		QHash<int, QByteArray> BodySectionSourceTargetTable::roleNames() const {
+		QHash<int, QByteArray> BodyDimensionSourceTargetTable::roleNames() const {
 			QHash<int, QByteArray> roles;
 			roles[NameDimRole] = "NameDimRole";
 			roles[TypeDimRole] = "TypeDimRole";
@@ -368,7 +368,7 @@ namespace piper {
 			return roles;
 		}
 
-		bool BodySectionSourceTargetTable::setData(const QModelIndex &index, const QVariant &value, int role) {
+		bool BodyDimensionSourceTargetTable::setData(const QModelIndex &index, const QVariant &value, int role) {
 			switch (role) {
 			case NameDimRole: items[index.row()]->m_nameDimension = value.toString(); break;
 			case TypeDimRole: items[index.row()]->m_typeDimension = value.toString(); break;
@@ -380,7 +380,7 @@ namespace piper {
 			return true;
 		}
 
-        bool BodySectionSourceTargetTable::setData(int row, int column, const QVariant value)
+        bool BodyDimensionSourceTargetTable::setData(int row, int column, const QVariant value)
         {
             bool spy = false;
             int role = Qt::UserRole + 1 + column;
@@ -397,12 +397,13 @@ namespace piper {
         }
 
 
-        void BodySectionSourceTargetTable::construct(anthropometricmodel::AnthropoModel& personalizer) {
+        void BodyDimensionSourceTargetTable::construct(anthropometricmodel::AnthropoModel& personalizer, std::string const& type) {
             items.clear();
             this->beginResetModel();
             std::vector<std::string> listdim = personalizer.listAnthropoBodyDimension();
             for (auto const& dim : listdim) {
-                if (BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim).getType())) {
+                if ((BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim).getType()) && (type == "segment")) ||
+                    (!BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim).getType()) && (type == "section")))  {
                     std::string const& refsection = personalizer.getAnthropoBodyDimension(dim).getReferenceAnthropoComponent();
                     AnthropoDimensionType const& type = personalizer.getAnthropoBodyDimension(dim).getType();
                     double value = personalizer.getDimensionValue( dim);
@@ -414,103 +415,103 @@ namespace piper {
             this->endResetModel();
         }
 
-        Qt::ItemFlags BodySectionSourceTargetTable::flags(const QModelIndex &index) const {
+        Qt::ItemFlags BodyDimensionSourceTargetTable::flags(const QModelIndex &index) const {
             Qt::ItemFlags flags = QAbstractItemModel::flags(index);
             if (index.column() > 0)
                 flags |= Qt::ItemIsEditable;
             return flags;
 		}
 
-		void BodySectionSourceTargetTable::clear() {
+		void BodyDimensionSourceTargetTable::clear() {
 			items.clear();
 			this->beginResetModel();
 			this->endResetModel();
 		}
 
-        int BodyLengthSourceTargetTable::columnCount(const QModelIndex &parent) const {
-            Q_UNUSED(parent);
-            return noOfColumns;
-        }
+        //int BodyLengthSourceTargetTable::columnCount(const QModelIndex &parent) const {
+        //    Q_UNUSED(parent);
+        //    return noOfColumns;
+        //}
 
-        int BodyLengthSourceTargetTable::rowCount(const QModelIndex &parent) const {
-            Q_UNUSED(parent);
-            return items.count();
-        }
+        //int BodyLengthSourceTargetTable::rowCount(const QModelIndex &parent) const {
+        //    Q_UNUSED(parent);
+        //    return items.count();
+        //}
 
-        QVariant BodyLengthSourceTargetTable::data(const QModelIndex &index, int role) const {
-            switch (role) {
-            case NameDimRole: return items[index.row()]->m_nameDimension;
-            case ValueSourceLengthRole: return items[index.row()]->m_valueSource;
-            case ValueTargetLengthRole:
-            default:
-                return items[index.row()]->m_valueTarget;
-            }
-        }
+        //QVariant BodyLengthSourceTargetTable::data(const QModelIndex &index, int role) const {
+        //    switch (role) {
+        //    case NameDimRole: return items[index.row()]->m_nameDimension;
+        //    case ValueSourceLengthRole: return items[index.row()]->m_valueSource;
+        //    case ValueTargetLengthRole:
+        //    default:
+        //        return items[index.row()]->m_valueTarget;
+        //    }
+        //}
 
-        QHash<int, QByteArray> BodyLengthSourceTargetTable::roleNames() const {
-            QHash<int, QByteArray> roles;
-            roles[NameDimRole] = "NameDimRole";
-            roles[ValueSourceLengthRole] = "ValueSourceLengthRole";
-            roles[ValueTargetLengthRole] = "ValueTargetLengthRole";
-            return roles;
-        }
+        //QHash<int, QByteArray> BodyLengthSourceTargetTable::roleNames() const {
+        //    QHash<int, QByteArray> roles;
+        //    roles[NameDimRole] = "NameDimRole";
+        //    roles[ValueSourceLengthRole] = "ValueSourceLengthRole";
+        //    roles[ValueTargetLengthRole] = "ValueTargetLengthRole";
+        //    return roles;
+        //}
 
-        bool BodyLengthSourceTargetTable::setData(const QModelIndex &index, const QVariant &value, int role) {
-            switch (role) {
-            case NameDimRole: items[index.row()]->m_nameDimension = value.toString(); break;
-            case ValueSourceLengthRole: items[index.row()]->m_valueSource = value.toDouble(); break;
-            case ValueTargetLengthRole: items[index.row()]->m_valueTarget = value.toDouble(); break;
-            }
-            emit dataChanged(index, index);
-            return true;
-        }
+        //bool BodyLengthSourceTargetTable::setData(const QModelIndex &index, const QVariant &value, int role) {
+        //    switch (role) {
+        //    case NameDimRole: items[index.row()]->m_nameDimension = value.toString(); break;
+        //    case ValueSourceLengthRole: items[index.row()]->m_valueSource = value.toDouble(); break;
+        //    case ValueTargetLengthRole: items[index.row()]->m_valueTarget = value.toDouble(); break;
+        //    }
+        //    emit dataChanged(index, index);
+        //    return true;
+        //}
 
-        bool BodyLengthSourceTargetTable::setData(int row, int column, const QVariant value)
-        {
-            bool spy = false;
-            int role = Qt::UserRole + 1 + column;
-            if (setData(index(row, 0), value, role)) {
-                spy = true;
-                QString curDimension = items.at(row)->m_nameDimension;
-                for (int n = 0; n < items.size(); n++) {
-                    if (items.at(n)->m_nameDimension == curDimension && n != row)
-                        spy = setData(index(n, 0), value, role);
-                    if (!spy) return spy;
-                }
-            }
-            return spy;
-        }
+        //bool BodyLengthSourceTargetTable::setData(int row, int column, const QVariant value)
+        //{
+        //    bool spy = false;
+        //    int role = Qt::UserRole + 1 + column;
+        //    if (setData(index(row, 0), value, role)) {
+        //        spy = true;
+        //        QString curDimension = items.at(row)->m_nameDimension;
+        //        for (int n = 0; n < items.size(); n++) {
+        //            if (items.at(n)->m_nameDimension == curDimension && n != row)
+        //                spy = setData(index(n, 0), value, role);
+        //            if (!spy) return spy;
+        //        }
+        //    }
+        //    return spy;
+        //}
 
 
-        void BodyLengthSourceTargetTable::construct(anthropometricmodel::AnthropoModel& personalizer) {
-            items.clear();
-            this->beginResetModel();
-            std::vector<std::string> listdim = personalizer.listAnthropoBodyDimension();
-            for (auto const& dim : listdim) {
-                if (BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim).getType())) {
-                    std::string const& refsection = personalizer.getAnthropoBodyDimension(dim).getReferenceAnthropoComponent();
-                    AnthropoDimensionType const& type = personalizer.getAnthropoBodyDimension(dim).getType();
-                    double value = personalizer.getDimensionValue( dim);
-                    double const& targetvalue = personalizer.getAnthropoBodyDimension(dim).getTargetValue();
-                    ModelBodyLengthSourceTargetItem* tmp = new ModelBodyLengthSourceTargetItem(dim, refsection, value, targetvalue);
-                    items.append(tmp);
-                }
-            }
-            this->endResetModel();
-        }
+        //void BodyLengthSourceTargetTable::construct(anthropometricmodel::AnthropoModel& personalizer) {
+        //    items.clear();
+        //    this->beginResetModel();
+        //    std::vector<std::string> listdim = personalizer.listAnthropoBodyDimension();
+        //    for (auto const& dim : listdim) {
+        //        if (BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim).getType())) {
+        //            std::string const& refsection = personalizer.getAnthropoBodyDimension(dim).getReferenceAnthropoComponent();
+        //            AnthropoDimensionType const& type = personalizer.getAnthropoBodyDimension(dim).getType();
+        //            double value = personalizer.getDimensionValue( dim);
+        //            double const& targetvalue = personalizer.getAnthropoBodyDimension(dim).getTargetValue();
+        //            ModelBodyLengthSourceTargetItem* tmp = new ModelBodyLengthSourceTargetItem(dim, refsection, value, targetvalue);
+        //            items.append(tmp);
+        //        }
+        //    }
+        //    this->endResetModel();
+        //}
 
-        Qt::ItemFlags BodyLengthSourceTargetTable::flags(const QModelIndex &index) const {
-            Qt::ItemFlags flags = QAbstractItemModel::flags(index);
-            if (index.column() > 0)
-                flags |= Qt::ItemIsEditable;
-            return flags;
-        }
+        //Qt::ItemFlags BodyLengthSourceTargetTable::flags(const QModelIndex &index) const {
+        //    Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+        //    if (index.column() > 0)
+        //        flags |= Qt::ItemIsEditable;
+        //    return flags;
+        //}
 
-        void BodyLengthSourceTargetTable::clear() {
-            items.clear();
-            this->beginResetModel();
-            this->endResetModel();
-        }
+        //void BodyLengthSourceTargetTable::clear() {
+        //    items.clear();
+        //    this->beginResetModel();
+        //    this->endResetModel();
+        //}
 
 
         BodySectionPersonalizing::BodySectionPersonalizing()
@@ -531,8 +532,8 @@ namespace piper {
             , m_modelDimensionSegment(new ModelTableCombo())
             , m_modelDimensionSection(new ModelTableCombo())
             //, m_modelAnthropoComp(new ModelAssBodySection())
-            , m_BodySectionSourceTarget(new BodySectionSourceTargetTable())
-            , m_BodyLengthSourceTarget(new BodyLengthSourceTargetTable())
+            , m_BodySectionSourceTarget(new BodyDimensionSourceTargetTable())
+            , m_BodyLengthSourceTarget(new BodyDimensionSourceTargetTable())
             , m_currentBodySegment("")
             , m_currentBodysection("")
             , m_currentBodydim("")
@@ -929,7 +930,6 @@ namespace piper {
         }
 
         QStringList BodySectionPersonalizing::listBodySegment() {
-            std::cout << "listBodySegment" << std::endl;
             m_listBodySegment->clear();
             std::vector<std::string> vlist;
             vlist.push_back("Select");
@@ -1063,7 +1063,6 @@ namespace piper {
 
 		void BodySectionPersonalizing::setCurrentBodyDim(QString const& dimname) {
             if (m_currentBodydim != dimname.toStdString()) {
-                std::cout << "setCurrentBodyDim " << dimname.toStdString() << std::endl;
                 m_currentBodydim = dimname.toStdString();
                 emit this->currentBodyDimChanged();
             }
@@ -1096,13 +1095,19 @@ namespace piper {
         bool BodySectionPersonalizing::setBodydimRef(QString const& dimname, QString const& dimref) {
             if ((isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).getType()) && m_anthropoModel.hasAnthropoBodySegment(dimref.toStdString())) ||
                 (!isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).getType()) && m_anthropoModel.hasAnthropoBodySection(dimref.toStdString()))) {
-                m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).setReferenceAnthropoComponent(dimref.toStdString());
                 //emit this->modelBodydimChanged();
-                m_anthropoModel.computeTargetsComponent();
-                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getType()))
+                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim).getType())) {
+                    m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).setReferenceAnthropoComponent(
+                        &m_anthropoModel.getAnthropoBodySegment(dimref.toStdString()));
+                    m_anthropoModel.computeTargetsComponent();
                     emit this->modelDimensionSegmentChanged();
-                else
+                }
+                else {
+                    m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString()).setReferenceAnthropoComponent(
+                        &m_anthropoModel.getAnthropoBodySection(dimref.toStdString()));
+                    m_anthropoModel.computeTargetsComponent();
                     emit this->modelDimensionSectionChanged();
+                }
                 //emit this->currentBodyDimChanged();
                 //emit this->anthropoModelChanged();
 
@@ -1250,7 +1255,8 @@ namespace piper {
             if (segmentname == bodySegment())
 				return;
             if (m_currentBodysection.size() > 0) {
-                m_anthropoModel.getAnthropoBodySection(m_currentBodysection).setBodySegment(segmentname.toStdString());
+                if (m_anthropoModel.hasAnthropoBodySegment(segmentname.toStdString()))
+                    m_anthropoModel.getAnthropoBodySection(m_currentBodysection).setBodySegment(&m_anthropoModel.getAnthropoBodySegment(segmentname.toStdString()));
                 emit this->anthropoModelChanged();
             }
 		}
@@ -1389,28 +1395,18 @@ namespace piper {
             emit this->anthropoModelChanged();
         }
 
-		BodySectionSourceTargetTable* BodySectionPersonalizing::bodySectionSourceTarget() {
-			return m_BodySectionSourceTarget;
+		BodyDimensionSourceTargetTable* BodySectionPersonalizing::bodySectionSourceTarget() {
+            m_BodySectionSourceTarget->clear();
+            m_BodySectionSourceTarget->construct(m_anthropoModel, "section");
+            return m_BodySectionSourceTarget;
 		}
 
-        BodyLengthSourceTargetTable* BodySectionPersonalizing::bodyLengthSourceTarget() {
+        BodyDimensionSourceTargetTable* BodySectionPersonalizing::bodySegmentSourceTarget() {
+            m_BodyLengthSourceTarget->clear();
+            m_BodyLengthSourceTarget->construct(m_anthropoModel, "segment");
             return m_BodyLengthSourceTarget;
         }
-        
-        void BodySectionPersonalizing::initBodySectionSourceTarget() {
-            m_BodySectionSourceTarget->clear();
-            m_BodySectionSourceTarget->construct(m_anthropoModel);
-            emit this->bodySectionSourceTargetChanged();
-            emit this->anthropoModelChanged();
-		}
-
-        void BodySectionPersonalizing::initBodyLengthSourceTarget() {
-            m_BodyLengthSourceTarget->clear();
-            m_BodyLengthSourceTarget->construct(m_anthropoModel);
-            emit this->bodyLengthSourceTargetChanged();
-            emit this->anthropoModelChanged();
-        }
-		
+        		
         void BodySectionPersonalizing::loadTargets() {
             pInfo() << START << "Load anthropometricBodySection targets";
 			std::vector<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
@@ -1520,8 +1516,11 @@ namespace piper {
 
         void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodydim, const QVariant &value) {
             m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString()).setTargetValue( value.toDouble());
-            emit this->bodySectionSourceTargetChanged();
-            emit this->anthropoModelChanged();
+            if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString()).getType()))
+                emit this->bodySectionSourceTargetChanged();
+            else
+                emit this->bodySegmentSourceTargetChanged();
+            //emit this->anthropoModelChanged();
         }
 
 

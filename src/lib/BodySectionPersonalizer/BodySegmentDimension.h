@@ -17,7 +17,7 @@
 
 namespace piper {
     namespace bodypersonalizer {
-        typedef Eigen::Isometry3d SectionFrame;
+        typedef Eigen::Isometry3d AnthropoFrame;
 
         /**
         * @brief The BodySegment class stores the description of a body segment to define an anthropometric length.
@@ -78,14 +78,14 @@ namespace piper {
             * \param model: a human body model
             * \return: Coord of proximal extremitiy of the segment
             */
-            hbm::Coord getProxCenterCoord(piper::hbm::HumanBodyModel const*const model) const;
+            hbm::Coord getProxCenterCoord(piper::hbm::HumanBodyModel *const model) const;
             /*!
             *  \brief get coordinates of the distal points computed from proximal landmarks
             *
             * \param model: a human body model
             * \return: Coord of distal extremitiy of the segment
             */
-            hbm::Coord getDistCenterCoord(piper::hbm::HumanBodyModel const*const model) const;
+            hbm::Coord getDistCenterCoord(piper::hbm::HumanBodyModel *const model) const;
             /*!
             *  \brief check if metadata that support body segment definition are defined
             *
@@ -116,21 +116,21 @@ namespace piper {
             * \param model: a human body model
             * \return: vector of coord
             */
-            std::vector<hbm::Coord> getSegment(piper::hbm::HumanBodyModel const*const model) const;
+            std::vector<hbm::Coord> getSegment(piper::hbm::HumanBodyModel *const model) const;
             /*!
             *  \brief get vector of segment extremity (proximal to distal)
             *
             * \param model: a human body model
             * \return: coord of the point at the requested position
             */
-            SectionFrame getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const;
+            AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) const;
             /*!
             *  \brief get value of the body length
             *
             * \param model: a human body model
             * \return: length value
             */
-            double getValue(piper::hbm::HumanBodyModel const*const model) const;
+            double getValue(piper::hbm::HumanBodyModel *const model) const;
             /*!
             *  \brief set target value of the body segment
             *

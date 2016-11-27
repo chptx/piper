@@ -51,7 +51,7 @@ void BodySegment::removeDistLandmarks(std::string const& name) {
     m_distlandmark.erase(std::remove(m_distlandmark.begin(), m_distlandmark.end(), name), m_distlandmark.end());
 }
 
-piper::hbm::Coord BodySegment::getDistCenterCoord(piper::hbm::HumanBodyModel const*const model) const {
+piper::hbm::Coord BodySegment::getDistCenterCoord(piper::hbm::HumanBodyModel *const model) const {
     hbm::Coord center;
     Eigen::Matrix3Xd mat;
     mat.resize(3, m_distlandmark.size());
@@ -65,7 +65,7 @@ piper::hbm::Coord BodySegment::getDistCenterCoord(piper::hbm::HumanBodyModel con
         return hbm::Coord(0, 0, 0);
 }
 
-piper::hbm::Coord BodySegment::getProxCenterCoord(piper::hbm::HumanBodyModel const*const model) const {
+piper::hbm::Coord BodySegment::getProxCenterCoord(piper::hbm::HumanBodyModel *const model) const {
     hbm::Coord center;
     Eigen::Matrix3Xd mat;
     mat.resize(3, m_proxlandmark.size());
@@ -168,7 +168,7 @@ std::vector<std::string> BodySegment::getListLandmarks() const {
     return list;
 }
 
-std::vector<piper::hbm::Coord> BodySegment::getSegment(piper::hbm::HumanBodyModel const*const model) const {
+std::vector<piper::hbm::Coord> BodySegment::getSegment(piper::hbm::HumanBodyModel *const model) const {
     std::vector<hbm::Coord> seg;
     seg.push_back(getProxCenterCoord(model));
     if (m_interlandmark.size()>0) {
@@ -188,8 +188,8 @@ std::vector<piper::hbm::Coord> BodySegment::getSegment(piper::hbm::HumanBodyMode
     return seg;
 }
 
-SectionFrame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel const*const model, double const& position) const {
-    SectionFrame frame;
+AnthropoFrame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) const {
+    AnthropoFrame frame;
     frame.setIdentity();
     if (position < 0 || position >1)
         return frame;
@@ -225,7 +225,7 @@ SectionFrame BodySegment::getPointatPosition(piper::hbm::HumanBodyModel const*co
     return frame;
 }
 
-double BodySegment::getValue(piper::hbm::HumanBodyModel const*const model) const {
+double BodySegment::getValue(piper::hbm::HumanBodyModel *const model) const {
     std::vector<hbm::Coord> seg = getSegment(model);
     Eigen::VectorXd normseg(seg.size());
     normseg[0] = 0;

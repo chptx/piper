@@ -71,13 +71,27 @@ namespace piper {
             }
             else {
                 displaySourceSection(name, false, false, trame);
-                if (m_anthropomodel.getAnthropoBodySection(name).isDefined()) {
-                    vtkSmartPointer<vtkCutter>const & cutter = m_anthropomodel.getBodySectioncontour(name);
+                hbm::HumanBodyModel *const phbm = &Context::instance().project().model();
+                Eigen::Matrix3Xd const& segcoord = m_anthropomodel.getAnthropoBodySection(name).getComponentCoord(phbm);
+                if (segcoord.cols()>0) {
+                    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+                    points->SetNumberOfPoints(segcoord.cols()+1);
+                    for (Eigen::Matrix3Xd::Index n = 0; n < segcoord.cols(); n++)
+                        points->SetPoint(n, segcoord(0, n), segcoord(1, n), segcoord(2, n));
+                    points->SetPoint(segcoord.cols(), segcoord(0, 0), segcoord(1, 0), segcoord(2, 0));
                     std::string nameactor = trame + name;
-                    m_display.AddVtkPointSet(cutter->GetOutput(), nameactor, false, DISPLAY_MODE::ALL, false, false);
                     if (record)
                         drawnSection.insert(nameactor);
+                    Context::instance().display().AddActor(drawer.polyLine(points), nameactor, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
                 }
+                //displaySourceSection(name, false, false, trame);
+                //if (m_anthropomodel.getAnthropoBodySection(name).isDefined()) {
+                //    vtkSmartPointer<vtkCutter>const & cutter = m_anthropomodel.getBodySectioncontour(name);
+                //    std::string nameactor = trame + name;
+                //    m_display.AddVtkPointSet(cutter->GetOutput(), nameactor, false, DISPLAY_MODE::ALL, false, false);
+                //    if (record)
+                //        drawnSection.insert(nameactor);
+                //}
             }
             if (refreshDisplay)
                 m_display.Refresh();
@@ -115,16 +129,13 @@ namespace piper {
             }
             else {
                 displaySourceSegment(name, false, false, trame);
-                if (m_anthropomodel.getAnthropoBodySegment(name).isDefined()) {
-                    hbm::HumanBodyModel const*const phbm = &Context::instance().project().model();
+                hbm::HumanBodyModel *const phbm = &Context::instance().project().model();
+                Eigen::Matrix3Xd const& segcoord = m_anthropomodel.getAnthropoBodySegment(name).getComponentCoord(phbm);
+                if (segcoord.cols()>0) {
                     vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-                    std::vector<hbm::Coord> segcoord = m_anthropomodel.getAnthropoBodySegment(name).getSegmentCoord(phbm);
-                    points->SetNumberOfPoints(segcoord.size());
-                    int count = 0;
-                    for (auto const& curcood : segcoord) {
-                        points->SetPoint(count, curcood[0], curcood[1], curcood[2]);
-                        count++;
-                    }
+                    points->SetNumberOfPoints(segcoord.cols());
+                    for (Eigen::Matrix3Xd::Index n = 0; n < segcoord.cols(); n++)
+                        points->SetPoint(n, segcoord(0, n), segcoord(1, n), segcoord(2, n));
                     std::string nameactor = trame + name;
                     if (record)
                         drawnSegment.insert(nameactor);
@@ -193,10 +204,12 @@ namespace piper {
             }
             else {
                 displaySourceControlPointsSection(name, false, false, trame);
-                piper::hbm::VCoord const& vcoord = m_anthropomodel.getAnthropoBodySection(name).getControlPoints();
-                AddGroupOfPoints(vcoord, trame + name);
-                drawnControlPointsSection.insert(trame + name);
-
+                hbm::HumanBodyModel *const phbm = &Context::instance().project().model();
+                Eigen::Matrix3Xd const& vcoord = m_anthropomodel.getAnthropoBodySection(name).getComponentControlPoints(phbm);
+                if (vcoord.cols() > 0) {
+                    AddGroupOfPoints(vcoord, trame + name);
+                    drawnControlPointsSection.insert(trame + name);
+                }
             }
             if (refreshDisplay) {
                 updateHighlight();
@@ -237,10 +250,10 @@ namespace piper {
             }
             else {
                 displaySourceControlPointsSegment(name, false, false, trame);
-                if (m_anthropomodel.getAnthropoBodySegment(name).isDefined())
+                hbm::HumanBodyModel *const phbm = &Context::instance().project().model();
+                Eigen::Matrix3Xd const& vcoord = m_anthropomodel.getAnthropoBodySegment(name).getComponentControlPoints(phbm);
+                if (vcoord.cols()>0)
                 {
-                    hbm::HumanBodyModel const*const phbm = &Context::instance().project().model();
-                    piper::hbm::VCoord const& vcoord = m_anthropomodel.getAnthropoBodySegment(name).getSegmentCoord(phbm);
                     AddGroupOfPoints(vcoord, trame + name);
                     drawnControlPointsSegment.insert(trame + name);
                 }
@@ -380,6 +393,7 @@ namespace piper {
                 highlightcomp = name;
             }
             if (name.size() > 0) {
+                hbm::HumanBodyModel *const phbm = &Context::instance().project().model();
                 // highlight section
                 m_display.SetActorVisible("section" + name, false);
                 if (!m_display.HasActor("highlightcomponent" + name))
@@ -394,7 +408,7 @@ namespace piper {
                         //drawnHightlight[name].push_back("highlightcomponent" + segname);
                     }
                     // display section frame
-                    double const* tmp = m_anthropomodel.getAnthropoBodySection(name).getLocalFrameMatrix();
+                    double const* tmp = m_anthropomodel.getAnthropoBodySection(name).getLocalFrameMatrix(phbm);
                     double tmp_transpose[16];
                     for (int i = 0; i < 4; ++i) {
                         for (int j = 0; j < 4; ++j) {
@@ -405,11 +419,13 @@ namespace piper {
                     drawnHightlight[name].push_back("highlightcomponent_bodysectionframe");
                     m_display.AddAxesActor(drawer.frame(tmp_transpose, 50.0), "highlightcomponent_bodysectionframe", false);
                     // display control points
-                    std::vector<hbm::Coord> const& points = m_anthropomodel.getAnthropoBodySection(name).getControlPoints();
-                    std::string nameactor = "highlightcomponent_control_point";
-                    drawnHightlight[name].push_back(nameactor);
-                    AddGroupOfPoints(points, nameactor);
-                    m_display.SetObjectColor(nameactor, ANTHROPO_COLOR_SELECTED_1);
+                    Eigen::Matrix3Xd const& points = m_anthropomodel.getAnthropoBodySection(name).getComponentControlPoints(phbm);
+                    if (points.cols() > 0) {
+                        std::string nameactor = "highlightcomponent_control_point";
+                        drawnHightlight[name].push_back(nameactor);
+                        AddGroupOfPoints(points, nameactor);
+                        m_display.SetObjectColor(nameactor, ANTHROPO_COLOR_SELECTED_1);
+                    }
                 }
             }
             if (refreshDisplay)
@@ -525,6 +541,13 @@ namespace piper {
                 m_display.Refresh();
                 m_previewValid = true;
             }
+        }
+
+        void AnthropoModelDisplay::AddGroupOfPoints(Eigen::Matrix3Xd const& vcoord, std::string const& nameactor) {
+            hbm::VCoord vectorcoord;
+            for (Eigen::Matrix3Xd::Index n = 0; n < vcoord.cols(); n++)
+                vectorcoord.push_back(vcoord.col(n));
+            AddGroupOfPoints(vectorcoord, nameactor);
         }
 
         void AnthropoModelDisplay::AddGroupOfPoints(hbm::VCoord const& vcoord, std::string const& nameactor) {

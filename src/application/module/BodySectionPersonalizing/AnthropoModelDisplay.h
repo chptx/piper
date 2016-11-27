@@ -98,6 +98,7 @@ namespace piper {
             void deleteModuleActors();
             void initPreview();
             void AddGroupOfPoints(hbm::VCoord const& vcoord, std::string const& nameactor);
+            void AddGroupOfPoints(Eigen::Matrix3Xd const& vcoord, std::string const& nameactor);
             void clearHighlight();
             VtkDisplayHighlighters drawer;
         };

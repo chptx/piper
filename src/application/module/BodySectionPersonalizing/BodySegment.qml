@@ -70,11 +70,9 @@ ModuleToolWindow
                         resizable: false
                     }
                     onModelChanged: {
-                        console.log("Segment onModelChanged" )
                         currentRow=bodySegmentTableView.model.get(_myBodySectionPersonalizing.currentBodySegment)
                     }
                     onCurrentRowChanged: {
-                        console.log("Segment onCurrentRowChanged" )
                         if (currentRow > -1) {
                             window.currentSegment = currentRow
                             _myBodySectionPersonalizing.currentBodySegment = model.get(currentRow)
@@ -91,7 +89,6 @@ ModuleToolWindow
                     Connections {
                         target: _myBodySectionPersonalizing
                         onCurrentBodySegmentChanged: {
-                            console.log("Segment onCurrentBodySegmentChanged" )
                             window.currentSegment = bodySegmentTableView.model.get(_myBodySectionPersonalizing.currentBodySegment)
                             if (window.currentSegment>-1) {
                                 bodySegmentTableView.selection.select(window.currentSegment, window.currentSegment)
