@@ -266,7 +266,7 @@ namespace piper {
 
 
 	/// <summary>
-	/// Fill GenericMetadata QML List
+	/// Fill Target QML List
 	/// </summary>
 	/// <returns>QList of QStings containing Target Names</returns>
 	QList<QString> MetaViewManager::getTargetList(){
@@ -295,7 +295,7 @@ namespace piper {
 	
 
 	/// <summary>
-	/// Fill GenericMetadata QML List
+	/// Fill Target Type QML List
 	/// </summary>
 	/// <returns>QList of QStings containing Target Names</returns>
 	QList<QString> MetaViewManager::getTargetTypeList(){
