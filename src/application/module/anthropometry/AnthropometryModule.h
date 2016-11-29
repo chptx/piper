@@ -85,13 +85,14 @@ public:
     Q_INVOKABLE double getModelAge() const;
     Q_INVOKABLE QStringList getListControlpointset() const;
     Q_INVOKABLE void setListControlpointset(QString const& setname);
-    Q_INVOKABLE void generatePreview(double const& targetage);
+    Q_INVOKABLE void generatePreview();
     Q_INVOKABLE void init();
     Q_INVOKABLE void krige();
     Q_INVOKABLE void setResultinHistory(QString const& historyName);
-    Q_INVOKABLE void displayControlPointsSource(QString const& setname, bool const& truefalse);
-    Q_INVOKABLE void displayControlPointsTarget(QString const& setname, bool const& truefalse);
-
+    Q_INVOKABLE void displayControlPointsSource(QString const& setname, bool const& truefalse, bool refreshDisplay);
+    Q_INVOKABLE void displayControlPointsTarget(QString const& setname, bool const& truefalse, bool refreshDisplay);
+    Q_INVOKABLE void displayPreview(bool const& truefalse, bool refreshDisplay);
+    Q_INVOKABLE void setTargetAge(double targetage);
 
 private:
     KrigingPiperInterface m_kriging;
@@ -108,11 +109,11 @@ private:
     void doLoadTargetPoint(std::string const& filename, std::string const& name);
     void doKrige();
     void doSetResultinHistory(std::string const& historyName);
-    void updatePreview();
 
 signals:
     void deformed();
     void previewModelChanged();
+    void initialized();
 
 };
 

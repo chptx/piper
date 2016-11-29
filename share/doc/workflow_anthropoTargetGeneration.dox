@@ -8,7 +8,7 @@ Warning: the following workflow is currently specific to the GHBM model. In orde
 \section wrkfl_anthroPersoCreateTargets Create target file
 \subsection wrkfl_anthroPersoSetUpAnthroModule Set up the anthropometry module
 
-- Open anthropometry module. 
+- Open the \ref moduleAnthropometricPersonalization.
 - Click on "Create anthropometry" in the right menu.
 - In the window that appeared, click on the checkbox "Show directories". This will show you two text input areas with paths to files: one is the directory to save the regression file and the other is a directory to save the sample/target files. Two default directories are automatically set within the Piper subfolders; you can let it as it is right now or set them to what is convenient for you. (For more info, see: \subpage moduleAnthropometricPersonalization).\n
 

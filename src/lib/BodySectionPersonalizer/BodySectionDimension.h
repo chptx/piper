@@ -393,7 +393,7 @@ namespace piper {
 		void parseXml(tinyxml2::XMLElement* element);
         void defineSkinRegion(piper::hbm::HumanBodyModel* model);
         void defineCutter(piper::hbm::HumanBodyModel* model);
-		void defineContour(piper::hbm::HumanBodyModel* model);
+        void defineContour();
         std::vector<hbm::Coord> defineControlPoints(Eigen::Matrix3Xd & contour) const;
 
 

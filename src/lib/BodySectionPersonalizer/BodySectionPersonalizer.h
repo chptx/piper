@@ -25,7 +25,7 @@ namespace piper {
 
     class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
     public:
-        BodySectionPersonalizer() : m_hbm(nullptr) {};
+        BodySectionPersonalizer() : m_hbm(nullptr) {}
         BodySectionPersonalizer(hbm::HumanBodyModel* hbmref);
         void setModel(hbm::HumanBodyModel* hbmref);
 

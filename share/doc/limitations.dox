@@ -31,7 +31,7 @@
 - Currently positioning at Shoulder Joint and Thorax region is not included in this release.
 
 \subsection secLimitationsContourDeformationPersonalization Contour Defromation GEBOD Personalization 
-- Please select the parameter values such that they lie above the 5th percentile values of the human body model.\nPlease generate the the GEBOD target values again from the Anthropometry module.
+- Please select the parameter values such that they lie above the 5th percentile values of the human body model.\n Please generate the the GEBOD target values again from the Anthropometry module.
 - Only those ANSUR target parameters which correspond to 35 GEBOD parametersare used to personalize the full GHBMC Model. 
 
 */
