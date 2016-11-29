@@ -1,6 +1,9 @@
 Change Log     {#pageChangelog}
 ==========
 
+v0.8.0 - xx/201x
+----------------
+
 v0.7.0 - 11/2016
 ----------------
 - [application] add landmarks and nodes exporter to simple ascii files
