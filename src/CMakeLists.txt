@@ -31,7 +31,7 @@ endif()
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
-set(Piper_VERSION_MINOR 7)
+set(Piper_VERSION_MINOR 8)
 set(Piper_VERSION_PATCH 0)
 configure_file (
     ${PROJECT_SOURCE_DIR}/version.h.in
