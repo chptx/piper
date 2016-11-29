@@ -61,7 +61,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
-    QCoreApplication::setApplicationVersion(QString("%1.%2.%3").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR).arg(PIPER_VERSION_PATCH));
+    QCoreApplication::setApplicationVersion(QString("%1.%2.%3.#%4").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR).arg(PIPER_VERSION_PATCH).arg(PIPER_VERSION_GIT_HASH));
 
     QApplication app(argc, argv);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
         // Sofa initialization
         piper::sofaInit();
 
-        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH << " started";
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " started";
 
         QString scriptFile = argumentParser.positionalArguments().first();
         // set current application directory to the path containing the script
@@ -196,7 +196,7 @@ int main(int argc, char *argv[])
         qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");
 
         // register singletons into qml context
-		engine.rootContext()->setContextProperty("context", &Context::instance());
+        engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("project", &Context::instance().project());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
         engine.rootContext()->setContextProperty("contextVtkDisplay", &Context::instance().display());
@@ -207,7 +207,7 @@ int main(int argc, char *argv[])
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
-        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH << " started";
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " started";
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
 
