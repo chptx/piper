@@ -33,6 +33,16 @@ endif()
 set(Piper_VERSION_MAJOR 0)
 set(Piper_VERSION_MINOR 8)
 set(Piper_VERSION_PATCH 0)
+
+find_package(Git)
+if(GIT_FOUND)
+    execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
+                    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                    OUTPUT_VARIABLE Piper_VERSION_GIT_HASH )
+else()
+    set(Piper_VERSION_GIT_HASH "none")
+endif()
+
 configure_file (
     ${PROJECT_SOURCE_DIR}/version.h.in
     ${PROJECT_BINARY_DIR}/version.h
