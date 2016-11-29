@@ -99,9 +99,6 @@ A typical workflow is:
 
 \section secFrameworkHistory Model history
 
-\image html app_history_menu.png "History menu" width=0.8\textwidth
-\image latex app_history_menu.png "History menu" width=0.8\textwidth
-
 In the "Model History" menu:
 - the current model can be renamed
 - the baseline model can be imported as root of the history: it re-imports the FE model in the PIPER application
