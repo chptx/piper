@@ -160,7 +160,7 @@ namespace piper {
                     std::stringstream headertime;
                     char timeAsText[100];
                     std::strftime(timeAsText, sizeof timeAsText, "%c", timeinfo);
-                    headertime << (char)(m_context.getParserFormatRule().m_format.commcar[0]) << " " << timeAsText << std::endl;
+                    headertime << (char)(m_context.getParserFormatRule().m_format.commcar[0]) << " " << timeAsText;
                     m_context.getFileRessourceUpdate().write(headertime.str());
                 }
 
