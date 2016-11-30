@@ -17,6 +17,10 @@
 
 #include <tinyxml/tinyxml2.h>
 
+#define PARAM_MODULE_KRIG "Kriging"
+
+#define PARAM_KRIG_DEF_NUGGET "defaultNugget" // nugget to apply when no nugget is chosen
+
 namespace piper {
 
 /** Parameters for the piper modules.

@@ -27,6 +27,9 @@ void ModuleParameter::setDefault()
     init("PhysPosiDefo","boneCollisionNbVertex", (unsigned int)10);
     init("PhysPosiDefo","affineDensity", (unsigned int)1000);
     init("PhysPosiDefo","voxelSize", (double)5e-3);
+
+    // Kriging
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET, (double)0);
 //    add("PhysPosiDefo","hexahedronSize", 30e-3);
 }
 

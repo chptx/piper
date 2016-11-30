@@ -21,6 +21,7 @@ Dialog {
         param_PhysPosiDefo_boneCollisionNbVertex.value = moduleParameter.PhysPosiDefo_boneCollisionNbVertex;
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
+        param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
     }
 
     onVisibleChanged: {
@@ -185,6 +186,33 @@ Dialog {
                     suffix: "/m3"
                     onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
                 }
+            }
+        }
+
+        GroupBox
+        {            
+            Layout.fillWidth: true
+            title: "Kriging"
+            ColumnLayout
+            {
+    	        Text
+                {
+    		        id: defaultNugget
+    		        text : qsTr("Default nugget (will be ignored if a tool specifies nugget on it's own): ")
+    		        fontSizeMode : Text.Fit;
+                    minimumPixelSize: 9;
+    		        horizontalAlignment : Text.AlignLeft
+    	        }
+                TextField
+                {
+    		        id: param_Kriging_defaultNugget
+                    inputMask : qsTr("-99999.99")
+    		        font.pointSize : 9
+    		        horizontalAlignment : Text.AlignRight
+                    onEditingFinished: {
+                        moduleParameter.Kriging_defaultNugget = parseFloat(text)
+                    }
+    	        }
             }
         }
     }
