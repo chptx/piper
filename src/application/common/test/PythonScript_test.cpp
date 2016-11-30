@@ -1,0 +1,15 @@
+#include "gtest/gtest.h"
+
+#include "common/PythonScript.h"
+
+using namespace piper;
+
+TEST(PythonScript_test, run_basic) {
+    PythonScript script;
+    script.run("PythonScript_01.py");
+}
+
+TEST(PythonScript_test, run_hbm) {
+    PythonScript script;
+    script.run("PythonScript_02.py");
+}
