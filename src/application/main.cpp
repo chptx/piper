@@ -61,7 +61,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
-    QCoreApplication::setApplicationVersion(QString("%1.%2.%3.#%4").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR).arg(PIPER_VERSION_PATCH).arg(PIPER_VERSION_GIT_HASH));
+    QCoreApplication::setApplicationVersion(QString("%1.%2.%3").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR).arg(PIPER_VERSION_PATCH));
 
     QApplication app(argc, argv);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
         // Sofa initialization
         piper::sofaInit();
 
-        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " started";
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " compiled on: " << PIPER_VERSION_DATE << " git hash: " << PIPER_VERSION_GIT_HASH;
 
         QString scriptFile = argumentParser.positionalArguments().first();
         // set current application directory to the path containing the script
@@ -207,7 +207,7 @@ int main(int argc, char *argv[])
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
-        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " started";
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " compiled on: " << PIPER_VERSION_DATE << " git hash: " << PIPER_VERSION_GIT_HASH;
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
 
