@@ -159,7 +159,7 @@ if(DOXYGEN_FOUND)
         message(WARNING "Dot not found, Doxygen will not use it to generate graph")
     endif()
 
-# full documentation, user manual and API
+# full documentation, user guide and API
     file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc_api)
     set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_FILE_PATTERNS "*.h test.py *.dox *.md")
@@ -175,7 +175,7 @@ if(DOXYGEN_FOUND)
     COMMENT "Generating API documentation with Doxygen"
     VERBATIM)
 
-# user manual only
+# user guide only
     file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc)
     set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/application/common/batch.h ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
     set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md")
@@ -197,7 +197,7 @@ if(DOXYGEN_FOUND)
         add_custom_target(user-guide-pdf
             COMMAND make pdf
             WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc/latex
-            COMMENT "Generating user manual pdf with LaTeX")
+            COMMENT "Generating user guide pdf with LaTeX")
         add_dependencies(user-guide-pdf user-guide)
 #        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc)
         find_program(PDFTK_EXECUTABLE NAMES pdftk DOC "path to pdftk, an open source pdf manipulation tool, www.pdftk.com")
@@ -261,7 +261,7 @@ if(DOXYGEN_FOUND)
     )
     add_custom_target(user-guide-upload-gforge
         COMMAND rsync -rl --delete ${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
-        COMMENT "copy pdf user manual to gforge web server"
+        COMMENT "copy pdf user guide to gforge web server"
     )
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")
