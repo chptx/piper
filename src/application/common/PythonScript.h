@@ -20,10 +20,10 @@ public:
     PythonScript();
 
     void run(QString scriptPath);
-    bool success() const {return 0 == m_errorCode;}
+    bool success() const {return m_success;}
 
 private:
-    int m_errorCode;
+    bool m_success;
 };
 
 }

@@ -15,3 +15,9 @@ TEST(PythonScript_test, run_hbm) {
     script.run("PythonScript_02.py");
     EXPECT_TRUE(script.success());
 }
+
+TEST(PythonScript_test, run_scriptFileNotFound) {
+    PythonScript script;
+    EXPECT_THROW(script.run("file_not_found.py"), std::runtime_error);
+    EXPECT_FALSE(script.success());
+}
