@@ -88,7 +88,7 @@ def createSceneAndController(rootNode):
     # predictors
     rootNode.createObject('PythonScriptController', name="spinePredictorQmlInteractor", filename="interactors.py", classname="SpinePredictorQmlInteractor")
 
-#    rootNode.createObject("OrderIndependentTransparencyManager")
+    rootNode.createObject("OrderIndependentTransparencyManager")
 
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
