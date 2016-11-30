@@ -7,9 +7,11 @@ using namespace piper;
 TEST(PythonScript_test, run_basic) {
     PythonScript script;
     script.run("PythonScript_01.py");
+    EXPECT_TRUE(script.success());
 }
 
 TEST(PythonScript_test, run_hbm) {
     PythonScript script;
     script.run("PythonScript_02.py");
+    EXPECT_TRUE(script.success());
 }

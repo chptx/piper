@@ -17,9 +17,13 @@ namespace piper {
 
 class PIPERCOMMON_EXPORT PythonScript {
 public:
-    PythonScript() { }
+    PythonScript();
 
     void run(QString scriptPath);
+    bool success() const {return 0 == m_errorCode;}
+
+private:
+    int m_errorCode;
 };
 
 }
