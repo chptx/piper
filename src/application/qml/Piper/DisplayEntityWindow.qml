@@ -24,6 +24,7 @@ ModuleToolWindow
         RowLayout {
             CheckBox 
             {
+                id: checkVisEnt
                 text: qsTr("Visualize entities -    ")
                 checked: contextVtkDisplay.IsDisplayModeActive(2)
                 onClicked: 
@@ -58,6 +59,7 @@ ModuleToolWindow
         RowLayout {
             CheckBox 
             {
+                id: checkVisFullModel
                 text: qsTr("Visualize full Model - ")
                 checked: contextVtkDisplay.IsDisplayModeActive(1)
                 onClicked: 
@@ -88,7 +90,18 @@ ModuleToolWindow
                     contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
                 }
             }
-        }       
+        }   
+        Connections
+        {
+            target: contextVtkDisplay
+            onDisplayModeChanged:
+            {
+                fullModelOpacity.enabled = contextVtkDisplay.IsDisplayModeActive(1);
+                checkVisFullModel.checked = contextVtkDisplay.IsDisplayModeActive(1);
+                entityOpacity.enabled = contextVtkDisplay.IsDisplayModeActive(2);
+                checkVisEnt.checked = contextVtkDisplay.IsDisplayModeActive(2);
+            }
+        }
     }
 
     function initialize() {
@@ -99,10 +112,14 @@ ModuleToolWindow
             isInited = true
         }
     }
-
     Connections {
         target: context
         onVisDataLoaded: {
+            entityBrowser.treeModel.updateEntityList();
+            entityBrowser.treeView.selection.selectAll();
+            isInited = true
+        }
+        onMetadataUpdated:  {
             entityBrowser.treeModel.updateEntityList();
             entityBrowser.treeView.selection.selectAll();
             isInited = true

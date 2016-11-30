@@ -88,6 +88,7 @@ Dialog {
                     maximumValue: 10000
                     decimals: 0
                     stepSize: 1
+                    value: 10
                     onValueChanged: { moduleParameter.PhysPosiInter_boneCollisionNbVertex = parseInt(value); }
                 }
                 Label {
@@ -155,6 +156,7 @@ Dialog {
                     maximumValue: 10000
                     decimals: 0
                     stepSize: 1
+                    value: 10
                     onValueChanged: { moduleParameter.PhysPosiDefo_boneCollisionNbVertex = parseInt(value); }
                 }
 

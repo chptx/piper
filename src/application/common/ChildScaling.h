@@ -43,9 +43,9 @@ namespace piper {
         * \see OctaveProcess
         * \todo better interface without duplicated parameters gravityVector / alignOnGravity
         */
-        Q_INVOKABLE void compute(piper::OctaveProcess* op, double age, QString targetfile, QString inputCPFile, QString outputCPFile);
+        Q_INVOKABLE void compute(piper::OctaveProcess* op, double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile);
 
-        Q_INVOKABLE void compute(double age, QString targetfile, QString inputCPFile, QString outputCPFile);
+        Q_INVOKABLE void compute(double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile);
     };
 
 }

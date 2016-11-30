@@ -18,12 +18,29 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-    property alias targetage: ageTarget.valueComponent
     property alias controlpointset: listControlPoints.currentText;
 
     AnthroChildScaling
     {
         id:myAnthroChildScaling
+    }
+
+    function refresh() {
+        myAnthroChildScaling.generatePreview() // preview needs to be generated to see target points
+        myAnthroChildScaling.displayPreview(previewButton.checked, false)
+        myAnthroChildScaling.displayControlPointsSource(listControlPoints.currentText, displaySource.checked, false)
+        myAnthroChildScaling.displayControlPointsTarget(listControlPoints.currentText, displayTarget.checked, true)
+    }
+
+    onVisibleChanged: {
+        if (visible)
+            refresh()
+        else {
+            myAnthroChildScaling.generatePreview() // preview needs to be generated to see target points
+            myAnthroChildScaling.displayPreview(previewButton.checked, false)
+            myAnthroChildScaling.displayControlPointsSource(listControlPoints.currentText, false, false)
+            myAnthroChildScaling.displayControlPointsTarget(listControlPoints.currentText, false, true)
+        }
     }
 
     Connections {
@@ -32,101 +49,9 @@ ModuleToolWindow
             myAnthroChildScaling.init()
         }
     }
-
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins : itemMargin
-
-        SpinSliderComponent {
-            id: ageTarget
-            title: "Target Age in months"
-            Layout.fillWidth : true
-            incValue: 1
-            maxValue: 72
-            minValue: 18
-            decimals: 1
-            //valueComponent: targetage
-            Component.onCompleted: valueComponent = myAnthroChildScaling.getModelAge()
-            updateValueWhileDragging: true
-            Connections {
-                target: context
-                onMetadataUpdated: {
-                    ageTarget.valueComponent = myAnthroChildScaling.getModelAge()
-                }
-            }
-        }
-        RowLayout {
-            Label {
-                Layout.fillWidth : true
-                text: "Set of Control Points"
-                horizontalAlignment: TextInput.AlignHCenter
-            }
-            ComboBox {
-                id: listControlPoints
-                model: myAnthroChildScaling.getListControlpointset()
-                currentIndex: find(controlpointset)
-                onCurrentIndexChanged: {
-                    if (currentIndex > 0) {
-                        myAnthroChildScaling.setListControlpointset(textAt(currentIndex))
-                        krigingAutoLoaControlPointsName = textAt(currentIndex)
-                    }
-                    else
-                        krigingAutoLoaControlPointsName = "none"
-                }
-                Connections {
-                    target: context
-                    onModelChanged: {
-                        listControlPoints.model = myAnthroChildScaling.getListControlpointset()
-                        listControlPoints.currentIndex = listControlPoints.find(controlpointset)
-                        if (listControlPoints.currentIndex > 0)
-                            krigingAutoLoaControlPointsName = controlpointset
-                        else
-                            krigingAutoLoaControlPointsName = "none"
-                    }
-                }
-            }
-        }
-        Button {
-            id:previewButton
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
-            tooltip: qsTr("Generate target dimension. Skin only is deformed for preview.")
-            action: previewAction
-        }
-        Button
-        {
-            id: applyKrigingButton
-            action: applyKrigingAction
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
-        }
-        Button {
-            id: goKrigingButton
-            anchors.margins : itemMargin
-            Layout.fillWidth : true
-            iconSource: "qrc:///icon/arrow-right.png"
-            text: "Go to Kriging Module"
-            onClicked: krigingAction.trigger();
-
-        }
-    }
-
-    Action{
-        id: previewAction
-        text: qsTr("Preview")
-        onTriggered : myAnthroChildScaling.generatePreview( targetage)
-    }
-
-    Action {
-        id: applyKrigingAction
-        text: "Apply"
-        shortcut: StandardKey.Refresh
-        onTriggered: {
-            myAnthroChildScaling.krige()
-        }
-    }
     Connections {
         target: myAnthroChildScaling
+        onPreviewModelChanged: refresh()
         onDeformed:
         {
             myModelValidator.text = context.getValidHistoryName("Model_Scaling")
@@ -134,6 +59,133 @@ ModuleToolWindow
         }
     }
 
+    RowLayout {
+        anchors.fill: parent
+        anchors.margins : itemMargin
+        ColumnLayout {
+            //anchors.fill: parent
+            anchors.margins : itemMargin
+
+            SpinSliderComponent {
+                id: ageTarget
+                title: "Target Age in months"
+                Layout.fillWidth : true
+                incValue: 1
+                maxValue: 72
+                minValue: 18
+                decimals: 1
+                Component.onCompleted: valueComponent = myAnthroChildScaling.getModelAge()
+                updateValueWhileDragging: true
+                Connections {
+                    target: context
+                    onMetadataUpdated: {
+                        ageTarget.valueComponent = myAnthroChildScaling.getModelAge()
+                    }
+                }
+                onValueFinalized: myAnthroChildScaling.setTargetAge(ageTarget.valueComponent)
+            }
+            RowLayout {
+                Label {
+                    Layout.fillWidth : true
+                    text: "Set of Control Points"
+                    horizontalAlignment: TextInput.AlignHCenter
+                }
+                ComboBox {
+                    id: listControlPoints
+                    model: myAnthroChildScaling.getListControlpointset()
+                    currentIndex: find(controlpointset)
+                    onCurrentIndexChanged: {
+                        if (currentIndex > 0) {
+                            myAnthroChildScaling.setListControlpointset(textAt(currentIndex))
+                            krigingAutoLoaControlPointsName = textAt(currentIndex)
+                        }
+                        else {
+                            krigingAutoLoaControlPointsName = "none"
+                            myAnthroChildScaling.setListControlpointset("")
+                        }
+                    }
+                    Connections {
+                        target: myAnthroChildScaling
+                        onInitialized: {
+                            listControlPoints.model = myAnthroChildScaling.getListControlpointset()
+                            listControlPoints.currentIndex = listControlPoints.find(controlpointset)
+                            if (listControlPoints.currentIndex > 0)
+                            {
+                                krigingAutoLoaControlPointsName = controlpointset
+                                myAnthroChildScaling.setListControlpointset(controlpointset)
+                            }
+                            else
+                                krigingAutoLoaControlPointsName = "none"
+                        }
+                    }
+                }
+            }
+            CheckBox {
+                id:previewButton
+                enabled: listControlPoints.currentIndex > 0
+                anchors.margins : itemMargin
+                Layout.fillWidth : true
+                checked: false
+                text: qsTr("Preview")
+                onCheckedChanged : {
+                   myAnthroChildScaling.displayPreview(previewButton.checked, true)
+                }
+            }
+            Button
+            {
+                id: applyKrigingButton
+                action: applyKrigingAction
+                anchors.margins : itemMargin
+                Layout.fillWidth : true
+            }
+            Button {
+                id: goKrigingButton
+                anchors.margins : itemMargin
+                Layout.fillWidth : true
+                iconSource: "qrc:///icon/arrow-right.png"
+                text: "Go to Kriging Module"
+                onClicked: krigingAction.trigger();
+
+            }
+        }
+        GroupBox {
+            title: "Display Control Points"
+            enabled: listControlPoints.currentIndex > 0
+            ColumnLayout {
+                //anchors.fill: parent
+                anchors.margins : itemMargin
+                CheckBox {
+                    id: displaySource
+                    text: qsTr("Source Control Points")
+                    Layout.fillWidth: true
+                    checked: true
+                    onCheckedChanged: {
+                        myAnthroChildScaling.displayControlPointsSource(listControlPoints.currentText, checked, true)
+                    }
+                }
+                CheckBox {
+                    id: displayTarget
+                    text: qsTr("Target Control Points")
+                    Layout.fillWidth: true
+                    checked: true
+                    onCheckedChanged: {
+                        myAnthroChildScaling.generatePreview() // preview needs to be generated to see target points
+                        myAnthroChildScaling.displayControlPointsTarget(listControlPoints.currentText, checked, true)
+                    }
+                }
+            }
+        }
+    }
+
+    Action {
+        id: applyKrigingAction
+        enabled: listControlPoints.currentIndex > 0
+        text: "Apply"
+        shortcut: StandardKey.Refresh
+        onTriggered: {
+            myAnthroChildScaling.krige()
+        }
+    }
     ModelHistoryNameDialog {
         id: myModelValidator
         onAccepted: myAnthroChildScaling.setResultinHistory(text)

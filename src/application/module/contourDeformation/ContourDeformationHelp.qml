@@ -54,11 +54,11 @@ ModuleToolWindow {
 
                     }
                     if(currentText=="MetaEditor"){
-                        textArea.text = "Steps to position the model using the contour deformation module:\n\n"+
+                        textArea.text = "Steps to position the model using the contour deformation module when metadata required for repositioning is not present:\n\n"+
                         "\t1. Open up PIPER and load the GHBMC model.\n"+
                         "\t2. Open Repositioning window by clicking on the \"Repos\" button on the right panel.\n"+
                         "\t3. Click on the Load Contour CL button and select the ContourCl.xml file from \GHBM\metadata\MetaEditor\contourCL folder \n"+
-                        "\t4. An alert will come up that required metadata by ContourCL is not present.(say Entity)\n"+
+                        "\t4. An alert will come up that required metadata by ContourCL is not present.(say Entity/Landmark)\n"+
                         "\t4. Create the required Entity through MetaEditor. Click on the CompleteContourCL button in MetaEditor to create the contourCL missing metadatas. Now go back to ContourDeformation Module and Load the ContourCL again. \n"+
                         "\t5. Select the joint to be re-positioned. **(Hip repositioning requires contour file to be loaded first)\n"+
                         "\t6. Select the side.\n"+

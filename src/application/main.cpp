@@ -27,15 +27,17 @@
 #include <common/batch.h>
 #include <common/helper.h>
 #include <common/SpinePredictor.h>
+#include <common/KrigingDisplay.h>
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
 #include <module/kriging/Kriging.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
+#include <module/BodySectionPersonalizing/AnthropoModelDisplay.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
-//#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
+#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
@@ -95,9 +97,8 @@ int main(int argc, char *argv[])
     else {
         sofa::helper::logging::MessageDispatcher::clearHandlers();
     }
-    if (argumentParser.isSet(logToFileOption)) {
+//    if (argumentParser.isSet(logToFileOption))
         LoggingParameter::instance().addMessageHandler(piper::logFileMessageHandler);
-    }
 
     Py_SetProgramName(argv[0]);
     piper::init();
@@ -113,7 +114,7 @@ int main(int argc, char *argv[])
         // Sofa initialization
         piper::sofaInit();
 
-        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH << " started";
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " compiled on: " << PIPER_VERSION_DATE << " git hash: " << PIPER_VERSION_GIT_HASH;
 
         QString scriptFile = argumentParser.positionalArguments().first();
         // set current application directory to the path containing the script
@@ -163,11 +164,12 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
 
-        qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+        qmlRegisterType<piper::kriging::Kriging>("piper.Kriging", 1, 0, "Kriging");
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableSimple*");
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableTarget*");
 
         qmlRegisterType<piper::BodySectionPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
+        qmlRegisterType<piper::BodySectionPersonalizing::AnthropoModelDisplay>("piper.AnthropoModelDisplay", 1, 0, "AnthropoModelDisplay");
         qRegisterMetaType<piper::BodySectionPersonalizing::ModelTable*>("ModelTable*");
         qRegisterMetaType<piper::BodySectionPersonalizing::ModelTableCombo*>("ModelTableCombo*");
         qRegisterMetaType<piper::BodySectionPersonalizing::ModelAssBodySection*>("ModelAssBodySection*");
@@ -177,7 +179,7 @@ int main(int argc, char *argv[])
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
 		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
 
-        //qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
+        qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::contourdeformation::ContourDeformation>("piper.ContourDeformation", 1, 0, "ContourDeformation");
 		qmlRegisterType<piper::metaeditor::MetaEditor>("piper.MetaEditor", 1, 0, "MetaEditor");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
@@ -194,7 +196,7 @@ int main(int argc, char *argv[])
         qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");
 
         // register singletons into qml context
-		engine.rootContext()->setContextProperty("context", &Context::instance());
+        engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("project", &Context::instance().project());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
         engine.rootContext()->setContextProperty("contextVtkDisplay", &Context::instance().display());
@@ -205,7 +207,7 @@ int main(int argc, char *argv[])
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
-        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH << " started";
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " compiled on: " << PIPER_VERSION_DATE << " git hash: " << PIPER_VERSION_GIT_HASH;
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
 

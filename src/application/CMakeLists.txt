@@ -24,10 +24,11 @@ set(HEADER_FILES
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
-    # module/bodyDimTargetGen/BodyDimTargetGen.h
+    module/bodyDimTargetGen/BodyDimTargetGen.h
     EnvManager.h
     QTargetLoader.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
+    module/BodySectionPersonalizing/AnthropoModelDisplay.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
@@ -41,10 +42,11 @@ set(SOURCE_FILES
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
-    # module/bodyDimTargetGen/BodyDimTargetGen.cpp
+    module/bodyDimTargetGen/BodyDimTargetGen.cpp
     EnvManager.cpp
     QTargetLoader.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
+    module/BodySectionPersonalizing/AnthropoModelDisplay.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
     module/contourDeformation/TargetSynth.cpp
@@ -85,7 +87,6 @@ set(QML_FILES
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
-    module/anthropometry/Anthropometry.qml
 #
 # physics positioning
 #   
@@ -111,7 +112,7 @@ set(QML_FILES
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml
-    # module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
+    module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
@@ -151,7 +152,7 @@ set(SOFA_SCENES
 #    module/sofaPositioning/scenePositioningFEM.py
     module/sofaPositioning/interactors.py
     module/sofaPositioning/sceneCommon.py
-    module/sofaDisplay/DisplayTools.py
+#    module/sofaDisplay/DisplayTools.py
     module/empty.scn
 )
 
@@ -168,7 +169,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer contours BodySectionPersonalizer)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours BodySectionPersonalizer)
 
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
@@ -210,7 +211,7 @@ endif(NOT MSVC_IDE)
 
 if(MSVC_IDE)
     add_dependencies(piper copyAnatomyDb)
-	# add_dependencies(piper copyBodyDimDB)
+	add_dependencies(piper copyBodyDimDB)
 endif()
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)

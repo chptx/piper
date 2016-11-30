@@ -328,7 +328,7 @@ end
 % do not consider the values that are not numeric
 %
 iKeptSubjects=find(~(sum(isnan(XU),2)+sum(isnan(YU),2)+...
-    sum(strcmp(CU,'NaN'),2)));
+    sum(strcmp(CU,'NaN'),2)+(min(XU,[],2)<0)+(min(YU,[],2)<0)));
 %
 XU=XU(iKeptSubjects,:);
 YU=YU(iKeptSubjects,:);

@@ -5,8 +5,8 @@ This module implements a lightweight physics simulation which enables the user t
 - \b Parameters: voxelSize, voxelCoarsening, affine density
 - \b Metadata: 
   - Required: 
-    - bones entities and a single or a set of skin entities including Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb (to know why see \ref secModulePhysPosiInterHowTo), entities name must be in \ref pageAppendixEntity
-    - some landmarks are required for the \ref secModulePhysPosiInterPredictorsSpine
+    - Bones entities and a single or a set of skin entities including Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb (to know why see \ref secModulePhysPosiInterHowTo), entities name must be in \ref pageAppendixEntity. For constraints such that bone collision or sliding contacts, the normals of the meshes must be properly defined pointing outside.
+    - Bome landmarks are required for the \ref secModulePhysPosiInterPredictorsSpine
   - Optional: any joint, contact or landmark
 - <b>Input Targets</b>:
   - any user defined target (fixed bone, joint, frame to frame, landmark), see also \ref secFrameworkTarget
@@ -93,7 +93,7 @@ Any pair of frames can be selected and the translation or rotation from the firs
 
 \subsection secPhysPosiInterSpine Spine controller
 
-The spine controller enables the user to draw a target Bezier curve for the spine shape. Before creating the controller, a set of vertebrae has to be selected, they are used as Bezier control points (their center of gravity) and the initial curve is computed to go through these points. Using the spine mouse interaction, the curve can be freely modified in 3D.
+The spine controller enables the user to draw a target Bezier curve for the spine shape. Before creating the controller, a set of vertebrae has to be selected, they are used as Bezier control points (their center of gravity) and the initial curve is computed to go through these points. Using the spine mouse interaction, the curve can be freely modified in 3D. To ease this task you can show/hide disrupting objects in the \ref secModulePhysPosiInterDisplay.
 
 \image html modulePhysPosi_spineController.png "Interactive spine controller, the target Bezier curves and controlled points are drawn in green, also the distance from the vertebra to the curve"
 \image latex modulePhysPosi_spineController.png "Interactive spine controller, the target Bezier curves and controlled points are drawn in green, also the distance from the vertebra to the curve" width=0.5\textwidth
@@ -103,9 +103,11 @@ The spine controller enables the user to draw a target Bezier curve for the spin
 The predictors exploit <em>a priori</em> knowledge (statistical, bibliography study,...) to produce realistic positioning targets. These targets are then used to drive the positioning process.
 
 \subsubsection secModulePhysPosiInterPredictorsSpine Spine predictor
-- \b Metadata: the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame)
+- \b Metadata: 
+  - the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame)
+  - the \e gravity vector
 
-The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture.
+The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture. Additionnaly the posture can be \e aligned on the vertical by a rotation of the pelvis. In that case a \ref secPhysPosiInterFrame is added to constrain the pelvis absolute orientation. The vertical is taken as the \e gravity vector, and if not defined, the world \e z vector is considered.
 
 \image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green"
 \image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green" width=0.6\textwidth
@@ -119,6 +121,7 @@ The display toolbox enables to show/hide (and even draw in wireframe) several it
 - environment objects
 - landmarks, joints frames, anatomical and bone inertia frames, world attached frames
 - contact violation as yellow lines
+- mesh normals
 
 \image html modulePhysPosi_displaySettings.png "Display settings, bones displayed as wireframe"
 \image latex modulePhysPosi_displaySettings.png "Display settings, bones displayed as wireframe" width=0.4\textwidth
@@ -154,5 +157,9 @@ You can concentrate on positioning a sub part of the HBM, then fix the correspon
 
 Depending of the initial position of your HBM, the rasterization process used to set up the simulation might \e attach close parts of the skin.
 To get ride of this kindd of problems you can split your skin entity in several entities, at least close skin parts should be put in seperate entities.
+
+\subsection secModulePhysPosiInterHowToUnstable The simulation is unstable even whith no target
+
+If you have bone collision enabled try to disable it in the \ref secGuimoduleParam, if this fixes the problem it is likely that you have wrongly defined normals for some bone meshes. You can check the normals using the \ref secModulePhysPosiInterDisplay in this module, or the \ref secDisplay3DVtk in the \ref modulecheck, and fix them in your favorite preprocessor software.
 
 */

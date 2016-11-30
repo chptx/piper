@@ -184,7 +184,7 @@ ModuleToolWindow
                     onClicked:
                     {
                         if(jointName.text != ""){
-                            myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2Combo.currentIndex).text)
+                            myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2FrameCombo.currentIndex).text)
                             newJointList.append({role: jointName.text})
                         }
                     }
@@ -192,6 +192,7 @@ ModuleToolWindow
 
                 Button{
                     id: remove
+                    visible: false
                     text: "Remove"
                     tooltip: "Remove Joint"
                     onClicked:{

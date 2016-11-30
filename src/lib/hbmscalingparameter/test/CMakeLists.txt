@@ -34,24 +34,21 @@ find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-IF(WIN32)    
+IF(MSVC_IDE)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
         set (PATH_WINDOWS $ENV{PATH})
         STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
         set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${PATH_WINDOWS};") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
         set_tests_properties(${PROJECT_NAME}_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS}")
     endforeach()    
-    IF(MSVC_IDE)
-        SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms;QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/;SOFA_ROOT=${SOFA_ROOT};PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/;PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/;PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
+    SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms;QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/;SOFA_ROOT=${SOFA_ROOT};PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/;PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/;PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
         
-        SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
+    SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
 
-        # Configure the template file
-        SET(USER_FILE ${PROJECT_NAME}.vcxproj.user)
-        SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
-        CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
-    ENDIF(MSVC_IDE)
-    
-ENDIF(WIN32)
+    # Configure the template file
+    SET(USER_FILE ${PROJECT_NAME}.vcxproj.user)
+    SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
+    CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
+ENDIF(MSVC_IDE)
 
 

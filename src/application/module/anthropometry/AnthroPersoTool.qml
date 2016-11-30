@@ -8,6 +8,9 @@ import piper.AnthropometryModule 1.0
 import Piper 1.0
 import VtkQuick 1.0
 
+import piper.BodyDimTargetGen 1.0
+import "qrc:///module//bodyDimTargetGen" 1.0
+
 
 ModuleLayout
 {
@@ -15,108 +18,76 @@ ModuleLayout
     anchors.fill: parent
     content: DefaultVtkViewer { }
 
-    Connections
-    {
-        target: context
-        onModelUpdated: contextVtkDisplay.Refresh();
-    }
-
-
     toolbar:
-        ColumnLayout
+    ColumnLayout
     {
-    anchors.fill: parent
-    anchors.margins : itemMargin
-
-    AnthroPersoChild {
-        id: anthroPersoChild
-    }
-    AnthroPerso {
-        id: anthroPerso
-    }
-
-    AnthroPersoAdultDeformation {
-        id: anthroPersoAdultDeformation
-    }
-
-    GroupBox
-    {
-        id: moduletools
-        anchors.margins: itemMargin
-        Layout.fillWidth: true
-        title: qsTr("Module Tools")
-        anchors.top: parent.top
-
-        ExclusiveGroup
-        {
-            id: moduletoolsGroup
-        }
-
+        anchors.fill: parent
         ColumnLayout
         {
-            anchors.fill: parent
-            Button
+            anchors.top: parent.top
+            id: moduleSpecificControls
+            GroupBox
             {
-                id: anthroPersoTool
-                text:"\&Adult Scaling"
-                checkable: true
+                id: moduletools
                 Layout.fillWidth: true
-                exclusiveGroup: moduletoolsGroup
-            }
+                title: qsTr("Scaling Tools")
 
+                ExclusiveGroup
+                {
+                    id: moduletoolsGroup
+                }
+
+                ColumnLayout
+                {
+                    ModuleToolWindowButton
+                    {
+                        id: anthroPersoChildTool
+                        text:"\&PIPER-child scaling"
+                        shortcutChar: "C"
+                        toolWindow: anthroPersoChild
+                        Layout.fillWidth: true
+                        checkable: true
+                        exclusiveGroup: moduletoolsGroup
+                    }
+                    ModuleToolWindowButton
+                    {
+                        text:"\&Apply anthropometry"
+                        shortcutChar: "D"
+                        toolWindow: anthroPersoAdultDeformation
+                        Layout.fillWidth: true
+                        checkable: true
+                        exclusiveGroup: moduletoolsGroup
+                    }
+                }
+            }
             ModuleToolWindowButton
             {
-                id: anthroPersoChildTool
-                text:"\&Child Scaling"
-                shortcutChar: "C"
-                toolWindow: anthroPersoChild
-                Layout.fillWidth: true
-                checkable: true
-                exclusiveGroup: moduletoolsGroup
-            }
-        }
-
-    }
-
-    GroupBox {
-        id: adultTools
-        anchors.margins: itemMargin
-        Layout.fillWidth: true
-        title: qsTr("Adult Tools")
-        anchors.top: moduletools.bottom
-        visible: anthroPersoTool.checked
-        onVisibleChanged: {
-            if (!visible) {
-                anthroPerso.visible=false;
-                anthroPersoAdultDeformation.visible=false;
-            }
-        }
-
-        ExclusiveGroup
-        {
-            id: anthroPersoAdultGroup
-        }
-        ColumnLayout {
-            anchors.fill: parent
-
-            ModuleToolWindowButton
-            {
-                text:"\&Anthropometry"
+                text:"\&Create anthropometry"
                 shortcutChar: "A"
                 toolWindow: anthroPerso
+                Layout.fillWidth: true
                 checkable: true
-                exclusiveGroup: anthroPersoAdultGroup
             }
-            ModuleToolWindowButton
-            {
-                text:"\&Deformation"
-                shortcutChar: "D"
-                toolWindow: anthroPersoAdultDeformation
-                checkable: true
-                exclusiveGroup: anthroPersoAdultGroup
+            Button{
+                text:"Generate GEBOD targets"
+                visible: true;
+                Layout.fillWidth: true
+                onClicked:{
+                     myBodyDimTargetGenDialog.open()
+                     geBodVals.enabled = true
+                }
             }
         }
-
+        ColumnLayout
+        {
+            id: generalControls
+            anchors.bottom: parent.bottom
+            VtkViewerCommonTools
+            {
+                Layout.fillWidth: true
+                anchors.bottom : parent.bottom
+            }
+        }
     }
     Item
     {
@@ -133,14 +104,27 @@ ModuleLayout
             }
         }
         Component.onCompleted: {
-            console.log("Component.onCompleted")
             myAnthropometryModule.init();
             anthroPerso._myAnthropometryModule = myAnthropometryModule
+            myAnthropometryModule.checkIfResultFolderExists();
             anthroPersoAdultDeformation._myAnthropometryModule = myAnthropometryModule
         }
     }
-}
+
+    AnthroPersoChild {
+        id: anthroPersoChild
+    }
+    AnthroPerso {
+        id: anthroPerso
+    }
+
+    AnthroPersoAdultDeformation {
+        id: anthroPersoAdultDeformation
+    }
+        BodyDimTargetGen {
+            id: myBodyDimTargetGen
+
+        }
 
 
 }
-

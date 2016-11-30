@@ -103,7 +103,10 @@ GroupBox
             {
                 title: "Model History"
             }
-            onModelChanged: selection.select(0)
+            onModelChanged: {
+                if (model.count > 0)
+                    selection.select(0) 
+            }
         }
         onAccepted: {
             tableView.selection.forEach(function(rowIndex) {

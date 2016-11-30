@@ -81,7 +81,6 @@ namespace piper {
         curve_point = ComputePointsFromBezier(bezier_ctrl_pts,1.0);
 		double p3[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
-
         // Create a vtkPoints object and store the points in it
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
         points->InsertNextPoint(p0);
@@ -110,62 +109,28 @@ namespace piper {
     }
 
  
+
+    bool ContourGen::ReadContourCL(string file)
+   {
+        bool status = false;
+        pInfo() << INFO << "ContourCL Parsing starts";
+        status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
+        pInfo() << INFO << "Parsing status " << status;
+        return status;
+    }
+
     bool ContourGen::ComputeSkeleton()
 	{
-        bool status = true;
 
-        //Parse the control line xml
-            pInfo() << INFO << "ContourCL Parsing starts";
-            //TODO: remove this when file menu is implemented.
-            status = parsecontcl.readContourCLxml(m_fem, m_meta);
-            pInfo() << INFO << "Parsing status "  << status;
-        
-        if(status == true)
-        {
-            //Populate the VTK DS from the intitalized hierarchy
-            pDebug() << "Populate VTK constructs for contourCL";
+        //Populate the VTK DS from the intitalized hierarchy
+        pDebug() << "Populate VTK constructs for contourCL";
 
-            PopulateVTKConstructs(m_fem,m_meta);
+        PopulateVTKConstructs(m_fem, m_meta);
 
-            //Refresh the display
-            Context::instance().display().Refresh();
-        }
-        else
-        {
-             pCritical() << " Parsing Error or File not present";
-        }
+        //Refresh the display
+        Context::instance().display().Refresh();
 
-        return status;
-
-	}
-
-
-
-	bool ContourGen::ComputeSkeleton(string file)
-	{
-		bool status = true;
-
-		//Parse the control line xml
-			//TODO: remove this when file menu is implemented.
-			status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
-
-		if (status == true)
-		{
-			//Populate the VTK DS from the intitalized hierarchy
-			pDebug() << "Populate VTK constructs for contourCL";
-
-			PopulateVTKConstructs(m_fem, m_meta);
-
-			//Refresh the display
-			Context::instance().display().Refresh();
-		}
-		else
-		{
-			pCritical() << " Parsing Error or File not prseent";
-		}
-
-		return status;
-
+        return true;
 	}
 
 
@@ -264,7 +229,7 @@ namespace piper {
         VectorXd::Map(&p4[0], temp_vector.size()) = temp_vector;
 
 
-        mum1 = 1 - u;
+        mum1 = 1.0f - u;
         mum13 = mum1 * mum1 * mum1;
         mu3 = u*u*u;
         p.resize(3);

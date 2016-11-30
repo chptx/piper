@@ -36,7 +36,7 @@ ComboBox {
     model: myListModel
 
     Component.onCompleted: {
-        rootPath = "file:/"+context.applicationDirPath
+        rootPath = "file:/"+context.applicationDirPath()
         setFilePath();
     }
 

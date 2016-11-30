@@ -139,7 +139,8 @@ ModuleToolWindow {
         id: form
         anchors.fill: parent
 
-        interactorButton.action: root.interactor
+        cameraInteractorButton.action: cameraInteractor
+        spineInteractorButton.action: root.interactor
         addButton.enabled: vertebraTableView.selection.count >= 2 && !removeButton.enabled
         removeButton.enabled: false
 

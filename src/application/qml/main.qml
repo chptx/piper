@@ -7,13 +7,13 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-//import piper.BodyDimTargetGen 1.0
+import piper.BodyDimTargetGen 1.0
 
 import SofaScene 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
 
-//import "qrc:///module//bodyDimTargetGen" 1.0
+import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -29,7 +29,7 @@ ApplicationWindow {
     property string currentModuleName
 
     property string projectFilePath: {
-        if (context.projectFile.toString().length==0) "new project";
+        if (context.projectFile.toString().length === 0) "new project";
         else context.projectFile
     }
 
@@ -37,6 +37,9 @@ ApplicationWindow {
         applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
     }
 
+    /*
+     * Sofa simulation
+     */
     property var sofaScene: SofaScene { asynchronous: true }
     Connections {
         target: sofaScene
@@ -45,6 +48,48 @@ ApplicationWindow {
                 context.setBusy();
             else
                 context.setNotBusy();
+        }
+    }
+    /** Keep track of the up to date sofa scene
+      */
+    QtObject {
+        id: sofaSceneUpToDate
+        // current sofa scene is ready for module \a moduleName
+        property string moduleName: ""
+
+        function reset() {
+            if (moduleName !== currentModuleName)
+                sofaScene.source = "";
+            else
+                context.logInfo("You need to reload the module for the parameter change to take effect");
+            moduleName = "";
+        }
+    }
+    Connections {
+        target: sofaScene
+        onStatusChanged: {
+            if (sofaScene.ready)
+                sofaSceneUpToDate.moduleName = currentModuleName;
+        }
+    }
+    Connections {
+        target: context
+        onModelChanged: sofaSceneUpToDate.reset()
+        onModelUpdated: sofaSceneUpToDate.reset()
+        onMetadataUpdated: sofaSceneUpToDate.reset()
+    }
+    Connections {
+        target: moduleParameter
+        onValueChanged: {
+            if (0 === sofaSceneUpToDate.moduleName.length)
+                return;
+            var paramKey;
+            if ("Positioning" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiInter"
+            else if ("Deformation" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiDefo"
+            if (-1 !== key.indexOf(paramKey))
+                sofaSceneUpToDate.reset();
         }
     }
 
@@ -73,9 +118,9 @@ ApplicationWindow {
         settingsWindow.height = applicationWindow.height
     }
 
-//     BodyDimTargetGen {
-//         id: myBodyDimTargetGen
-//     }
+     BodyDimTargetGen {
+         id: myBodyDimTargetGen
+     }
 
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
@@ -301,6 +346,24 @@ ApplicationWindow {
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
     }
+
+    Action {
+        id: exportLandmarksAction
+        enabled: context.hasModel
+        text: qsTr("Export landmarks coordinates")
+        tooltip: qsTr("Export landmarks coordinates in a simple ascii file")
+        onTriggered: exportLandmarks.open()
+    }
+
+    Action {
+        id: exportEntityNodesAction
+        enabled: context.hasModel
+        text: qsTr("Export nodes coordinates")
+        tooltip: qsTr("Export nodes coordinates with original id in a simple ascii files (one per entity)")
+        onTriggered: exportNodes.open()
+    }
+
+
     
     Action {
         id: exportTargetAction
@@ -365,14 +428,14 @@ ApplicationWindow {
         }
     }
 
-//    Action {
-//        id: bodyDimTargetGenAction
-//        //checkable: true
-//        text: qsTr("BodyDimTargetGen")
-//        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-//        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-//        onTriggered: myBodyDimTargetGenDialog.open()
-//    }
+    Action {
+        id: bodyDimTargetGenAction
+        //checkable: true
+        text: qsTr("BodyDimTargetGen")
+        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
+        onTriggered: myBodyDimTargetGenDialog.open()
+    }
 
     ExclusiveGroup {
         id: moduleGroup
@@ -532,6 +595,10 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuSeparator { }
+                MenuItem { action: exportLandmarksAction }
+                MenuItem { action: exportEntityNodesAction }
+
             }
             //MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
@@ -547,17 +614,6 @@ ApplicationWindow {
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
         }
-//        Menu {
-//            id: menuKriging
-//            enabled: !context.isBusy
-//            title: qsTr("Personalization")
-//            MenuItem { action: bodyDimTargetGenAction}
-////            MenuItem { action: loadCtrlPtSrcAction }
-////            MenuItem { action: loadCtrlPtDestAction }
-////            MenuItem { action: loadCtrlPtWeightAction }
-//            MenuItem { action: loadDBAction }
-//        }
-
         Menu {
             id: menuHistory
             enabled: !context.isBusy && context.hasModel
@@ -769,6 +825,7 @@ ApplicationWindow {
                     visible=true;
                 }
                 function clear() {
+                    logMessage.cursorPosition = 0;
                     logMessage.text = "";
                 }
 
@@ -872,9 +929,9 @@ ApplicationWindow {
         }
     }
 
-//    BodyDimTargetGenDialog {
-//         id: myBodyDimTargetGenDialog
-//    }
+    BodyDimTargetGenDialog {
+         id: myBodyDimTargetGenDialog
+    }
 
     ImportEnvModelDialog {
         id: importEnvModelDialog
@@ -962,6 +1019,26 @@ ApplicationWindow {
         selectFolder: true
         onAccepted: {
             context.exportModel(exportDialog.fileUrl)
+        }
+    }
+
+    FileDialog {
+        id: exportLandmarks
+        title: qsTr("Export Landmarks - Select output file")
+        selectExisting: false
+        nameFilters: ["Landmark files (*.txt)"]
+        onAccepted: {
+            context.exportLandmarks(exportLandmarks.fileUrl);
+        }
+    }
+
+    FileDialog {
+        id: exportNodes
+        title: qsTr("Export entities nodes - Select output folder")
+        selectExisting: false
+        selectFolder : true
+        onAccepted: {
+            context.exportEntityNodes(exportNodes.folder);
         }
     }
     

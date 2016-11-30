@@ -95,6 +95,12 @@ ModuleToolWindow {
                     checked: false
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
                 }
+                CheckBox {
+                    text: "Normals"
+                    checked: false
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowNormals", checked)
+                }
+
 //                CheckBox {
 //                    text: "Integration points"
 //                    checked: false

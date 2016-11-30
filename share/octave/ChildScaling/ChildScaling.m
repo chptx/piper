@@ -6,11 +6,12 @@
 arg_list = argv();
 
 age = str2double(arg_list{1}); 
-targetFile = arg_list{2}; 
-InputPointFile = arg_list{3}; 
-OutputPointFile = arg_list{4};
-jar1 = arg_list{5}; 
-jar2 = arg_list{6}; 
+targetAge = str2double(arg_list{2}); 
+targetFile = arg_list{3}; 
+InputPointFile = arg_list{4}; 
+OutputPointFile = arg_list{5};
+jar1 = arg_list{6}; 
+jar2 = arg_list{7}; 
 
 %% Uncomment for GUI checking
 %age = 6;
@@ -23,11 +24,12 @@ jar2 = arg_list{6};
 
 
 % add java path for octave xml parser
-javaaddpath(jar1);
-javaaddpath(jar2);
+%javaaddpath(jar1);
+%javaaddpath(jar2);
 
 % get target age
-[TargetAge]=getTarget(targetFile, 'Age');
+%[TargetAge]=getTarget(targetFile, 'Age');
+TargetAge.AGE=targetAge
 
 % get AnthropometricLength targets
 %[TargetAnthropometricLength]=getTarget(targetFile, 'AnthropometricLength');

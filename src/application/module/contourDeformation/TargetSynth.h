@@ -46,6 +46,10 @@ namespace piper {
 
             TargetSynth();
 
+			hbm::LandmarkTarget target_lanmk;
+			hbm::ContourCLj* joint_pointer;
+
+
         private:
 
             int Process(ContourCLbr *root);
@@ -93,6 +97,7 @@ namespace piper {
                                                      std::vector <std::string> axes3, std::vector<std::string> l_mark);
            Eigen::Quaterniond QuaternionRot(Eigen::Vector3d x1, Eigen::Vector3d y1, Eigen::Vector3d z1,
                                       Eigen::Vector3d x2, Eigen::Vector3d y2, Eigen::Vector3d z2);
+
 
         private:
             std::map<std::string,std::vector<std::string>> m_bone_targets;

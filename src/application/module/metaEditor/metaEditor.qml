@@ -16,233 +16,168 @@ ModuleLayout
     {
         id: myMetaEditor
     }
-    Component.onCompleted: 
-    {
-        visible = true;
-    }
     content: DefaultVtkViewer { }
     toolbar:
     ColumnLayout
     {
-        GroupBox
+        anchors.fill: parent
+        ColumnLayout
         {
-            Layout.fillWidth: true
-            title: "Editor"
-            GridLayout
+            anchors.top: parent.top
+            id: moduleSpecificControls
+            GroupBox
             {
-                anchors.centerIn: parent
-                ModuleToolWindowButton
+                Layout.fillWidth: true
+                title: "Editor"
+                GridLayout
                 {
-                    Layout.row: 0
-                    Layout.column : 0
-                    iconSource: "qrc:///icon/editor-entity.png"
-                    tooltip: "Entity Editor"
-                    toolWindow: editorEntityWindow
-                }
-                ModuleToolWindowButton
-                {
-                    Layout.row: 0
-                    Layout.column : 1
-                    iconSource: "qrc:///icon/editor-landmark.png"
-                    tooltip: "Landmark Editor"
-                    toolWindow: editorLandmarkWindow
-                    onClicked: {
-                        if(checked)
-                        {
-                            contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
-                        }
-                        else
-                        {
-                            contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
-                        }
-                    }
-                }
-                ModuleToolWindowButton
-                {
-                    Layout.row: 0
-                    Layout.column : 2
-                    iconSource: "qrc:///icon/editor-genericmetadata.png"
-                    tooltip: "GenericMetadata Editor"
-                    toolWindow: editorGenericMetadataWindow
-                }
-                ModuleToolWindowButton
-                {
-                    Layout.row: 1
-                    Layout.column : 0
-                    iconSource: "qrc:///icon/editor-joint.png"
-                    tooltip: "Joint Editor"
-                    toolWindow: editorJointWindow
-                    onClicked: {
-                        if(checked)
-                        {
-                            contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
-                        }
-                        else
-                        {
-                            contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
-                        }
-                /*
-                Button
-                {
-                    id: exportSelection
-                    text: "\&Export selection"
-                    onClicked:
+                    anchors.centerIn: parent
+                    ModuleToolWindowButton
                     {
-                        if(context.isSomethingSelected()== true)
-                        {
-                           select3DEditSoft.open();
+                        Layout.row: 0
+                        Layout.column : 0
+                        iconSource: "qrc:///icon/editor-entity.png"
+                        tooltip: "Entity Editor"
+                        toolWindow: editorEntityWindow
+                    }
+                    ModuleToolWindowButton
+                    {
+                        Layout.row: 0
+                        Layout.column : 1
+                        iconSource: "qrc:///icon/editor-landmark.png"
+                        tooltip: "Landmark Editor"
+                        toolWindow: editorLandmarkWindow
+                        onClicked: {
+                            if(checked)
+                            {
+                                contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+                            }
+                            else
+                            {
+                                contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+                            }
                         }
                     }
-                }
-                TextField
-                {
-                    id: selectedProgram
-                    Layout.fillWidth: true
-                    placeholderText: qsTr("Select 3D editor program")
-                    readOnly: true
-                }
-                */
+                    ModuleToolWindowButton
+                    {
+                        Layout.row: 0
+                        Layout.column : 2
+                        iconSource: "qrc:///icon/editor-genericmetadata.png"
+                        tooltip: "GenericMetadata Editor"
+                        toolWindow: editorGenericMetadataWindow
                     }
-                }
-                ModuleToolWindowButton
-                {
-                    visible:false
-                    Layout.row: 1
-                    Layout.column : 1
-                    iconSource: "qrc:///icon/editor-frame.png"
-                    tooltip: "Frame Editor"
-                    toolWindow: editorFrameWindow
-                }
+                    ModuleToolWindowButton
+                    {
+                        Layout.row: 1
+                        Layout.column : 0
+                        iconSource: "qrc:///icon/editor-joint.png"
+                        tooltip: "Joint Editor"
+                        toolWindow: editorJointWindow
+                        onClicked: {
+                            if(checked)
+                            {
+                                contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                            }
+                            else
+                            {
+                                contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                            }
+                        }
+                    }
+                    ModuleToolWindowButton
+                    {
+                        visible:false
+                        Layout.row: 1
+                        Layout.column : 1
+                        iconSource: "qrc:///icon/editor-frame.png"
+                        tooltip: "Frame Editor"
+                        toolWindow: editorFrameWindow
+                    }
 
+                }
             }
-        }
-        ModuleToolWindowButton
-        {
-            text: "Complete ContourCL"
-            tooltip: "Define the required ContourCl elements"
-            toolWindow: completeContourCLWindow
-        }
-        GroupBox{
-            Layout.fillWidth: true
-            title: "Load/Save Metadata"
-
-            RowLayout {
-                anchors.fill: parent
-                id: buttonsColumn
-                ToolButton { action: openMetadataAction }
-                FileDialog {
-                    id: openMetadataDialog
-                    title: qsTr("Open Metadata File...")
-                    nameFilters: ["Metadata files (*.xml)"]
-                    onAccepted: {
-                        myMetaEditor.openMetadata(openMetadataDialog.fileUrl);
-                    }
-                }
-                Action {
-                    id: saveMetadataAction
-                    text: qsTr("Save Metadata as")
-                    iconSource: "qrc:///icon/document-save.png"
-                    onTriggered: saveAsDialog.open()
-                }
-                ToolButton { action: saveMetadataAction }
-                FileDialog {
-                    id: saveAsDialog
-                    title: qsTr("Save Metadata as...")
-                    selectExisting: false
-                    nameFilters: ["Metadata files (*.xml)"]
-                    onAccepted: {
-                         myMetaEditor.saveMetadata(saveAsDialog.fileUrl)
-                    }
-                }
-                Action {
-                    id: openMetadataAction
-                    text: qsTr("Open Metadata file")
-                    tooltip: qsTr("Open Metadata file")
-                    iconSource: "qrc:///icon/document-open.png"
-                    onTriggered: openMetadataDialog.open()
-                }
-            }            
-        }
-    /*
-    FileDialog 
-    {
-        id: select3DEditSoft
-        title: qsTr("Select a FEM editor software...")
-        nameFilters: ["exe (*.exe)"]
-        onAccepted: 
-        {
-            selectedProgram.text = select3DEditSoft.fileUrl
-        }
-    }
-    MessageDialog 
-    {
-        id: msgExportError
-        title: "Export error"
-        text: "No element selected"
-        onAccepted: visible = false
-    }
-    MessageDialog 
-    {
-        id: msgExportSuccess
-        title: "Export selection to ..."
-        text: "Choose a program in the list :"
-        onAccepted: visible = false
-    }
-    */
-        CompleteContourCLWindow{
-            id:completeContourCLWindow
-        }
-        QualityColorationWindow
-        {
-            id: qualityColorationWindow
-        }
-        PickersOptionWindow
-        {
-            id: pickingWindow
-        }
-        BlankingOptionWindow
-        {
-            id: blankingWindow
-        }
-        EditorEntityWindow
-        {
-            id: editorEntityWindow
-        }
-        EditorLandmarkWindow
-        {
-            id: editorLandmarkWindow
-            Component.onCompleted:
+            ModuleToolWindowButton
             {
-                if (vtkCommonTools)
-                    editorLandmarkWindow.pickingWindow = vtkCommonTools.pickers
+                text: "Complete ContourCL"
+                tooltip: "Define the required ContourCl elements"
+                toolWindow: completeContourCLWindow
+            }
+            GroupBox{
+                Layout.fillWidth: true
+                title: "Load/Save Metadata"
+
+                RowLayout {
+                    anchors.fill: parent
+                    id: buttonsColumn
+                    ToolButton { action: openMetadataAction }
+                    FileDialog {
+                        id: openMetadataDialog
+                        title: qsTr("Open Metadata File...")
+                        nameFilters: ["Metadata files (*.xml)"]
+                        onAccepted: {
+                            myMetaEditor.openMetadata(openMetadataDialog.fileUrl);
+                        }
+                    }
+                    Action {
+                        id: saveMetadataAction
+                        text: qsTr("Save Metadata as")
+                        iconSource: "qrc:///icon/document-save.png"
+                        onTriggered: saveAsDialog.open()
+                    }
+                    ToolButton { action: saveMetadataAction }
+                    FileDialog {
+                        id: saveAsDialog
+                        title: qsTr("Save Metadata as...")
+                        selectExisting: false
+                        nameFilters: ["Metadata files (*.xml)"]
+                        onAccepted: {
+                             myMetaEditor.saveMetadata(saveAsDialog.fileUrl)
+                        }
+                    }
+                    Action {
+                        id: openMetadataAction
+                        text: qsTr("Open Metadata file")
+                        tooltip: qsTr("Open Metadata file")
+                        iconSource: "qrc:///icon/document-open.png"
+                        onTriggered: openMetadataDialog.open()
+                    }
+                }            
             }
         }
-        EditorGenericMetadataWindow
-        {
-            id: editorGenericMetadataWindow
-        }
-        EditorFrameWindow
-        {
-            id: editorFrameWindow
-        }
-        EditorJointWindow
-        {
-            id: editorJointWindow
-        }
-        EditorContourWindow
-        {
-            id: editorContourWindow
-        }
-        VtkViewerCommonTools
-        {
-            id: vtkCommonTools
+        ColumnLayout
+        {            
+            id: generalControls
             anchors.bottom: parent.bottom
-            Component.onCompleted:
+            VtkViewerCommonTools
             {
-                if (editorLandmarkWindow)
-                    editorLandmarkWindow.pickingWindow = vtkCommonTools.pickers
             }
-        }       
-        Item {Layout.fillHeight: true}
+        }
+    }    
+    CompleteContourCLWindow{
+        id:completeContourCLWindow
+    }
+    EditorEntityWindow
+    {
+        id: editorEntityWindow
+    }
+    EditorLandmarkWindow
+    {
+        id: editorLandmarkWindow
+    }
+    EditorGenericMetadataWindow
+    {
+        id: editorGenericMetadataWindow
+    }
+    EditorFrameWindow
+    {
+        id: editorFrameWindow
+    }
+    EditorJointWindow
+    {
+        id: editorJointWindow
+    }
+    EditorContourWindow
+    {
+        id: editorContourWindow
     }
 }

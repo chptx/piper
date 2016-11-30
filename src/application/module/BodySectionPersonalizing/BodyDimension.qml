@@ -294,6 +294,7 @@ ModuleToolWindow
         onTriggered: {
             bodydimTableView.selection.clear()
             _persoSourceTargetDialog.showtarget=false
+            _persoSourceTargetDialog.title = "Dimensions Source"
             _persoSourceTargetDialog.show()
             _persoSourceTargetDialog.width= 700
 

@@ -111,6 +111,7 @@ namespace piper {
 
 			vectors vec1(a2[0], a2[1], a2[2]);
 			vectors vec2(a3[0], a3[1], a3[2]);
+
 			double angle;
 /*			angle = a1.dot(a2);
 			double d1 = sqrt(a1.a[0] * a1.a[0] + a1.a[1] * a1.a[1] + a1.a[2] * a1.a[2]);
@@ -135,12 +136,80 @@ namespace piper {
 			return angle;
 		}
 
+		double ComputeTarget::angleSTargetLandmark(vector<Coord> planepoints, vector<string> veclandmark, Metadata c_meta, FEModel fem){
+
+
+			Coord coorda, coordb;
+			coorda = c_meta.landmark(veclandmark.at(0)).position(fem);
+			coordb = c_meta.landmark(veclandmark.at(1)).position(fem);
+
+			
+
+			coorda[0] = (coorda[0] - coordb[0]);
+			coorda[1] = (coorda[1] - coordb[1]);
+			coorda[2] = (coorda[2] - coordb[2]);
+
+			vectors flexaxis(coorda[0], coorda[1], coorda[2]);
+			flexaxis = flexaxis.unit();
+
+			Coord a1, a2, a3;
+
+			a1 = planepoints.at(0);
+			a2 = planepoints.at(1);
+			a3 = planepoints.at(2);
+			a2[0] = a2[0] - a1[0];
+			a2[1] = a2[1] - a1[1];
+			a2[2] = a2[2] - a1[2];
+			a3[0] = a3[0] - a1[0];
+			a3[1] = a3[1] - a1[1];
+			a3[2] = a3[2] - a1[2];
+
+			vectors vec1(a2[0], a2[1], a2[2]);
+			vectors vec2(a3[0], a3[1], a3[2]);
+
+			Coord vec_i, vec_f;
+			double angle;
+			vec_i << a2[0], a2[1], a2[2];
+			vec_f << a3[0], a3[1], a3[2];
+
+			if (vec_i.isApprox(Coord::Zero()) || vec_f.isApprox(Coord::Zero()))
+				angle = 0;
+			else
+				angle = vec1.angle(vec2);
+
+			std::cout << "magnitude: " << angle << std::endl;
+
+			double sign;
+
+			vectors crossvec = vec1.cross(vec2);
+			crossvec = crossvec.unit();
+
+			
+			
+			sign = crossvec.dot(flexaxis);
+			std::cout << "magnitude: " << sign << std::endl;
+
+			angle = sign*angle;
+			return angle;
+		}
+
+
 		double ComputeTarget::computeTargetAngle(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<std::string> landmarkvec, LandmarkTarget targetlmk, string lmkname){
 			Coord jointcenter = computeJoinntCenter(c_meta, c_fem, landmarkvec);
 			std::vector<Coord> planepoints = projPointsOnPlane(jointcenter, landmarkvec, targetlmk, lmkname, c_meta, c_fem);
 			double angle = angleTargetLandmark(planepoints);
 			return angle;
 		}
+
+		double ComputeTarget::computeSignedTargetAngle(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<std::string> landmarkvec, LandmarkTarget targetlmk, string lmkname){
+			Coord jointcenter = computeJoinntCenter(c_meta, c_fem, landmarkvec);
+			std::vector<Coord> planepoints = projPointsOnPlane(jointcenter, landmarkvec, targetlmk, lmkname, c_meta, c_fem);
+//			double angle = angleTargetLandmark(planepoints);
+			double angle1 = angleSTargetLandmark(planepoints, landmarkvec, c_meta, c_fem);
+
+			return angle1;
+		}
+
 
 		double ComputeTarget::computeJointAngle(hbm::Metadata& c_meta, hbm::FEModel& c_fem, std::vector<std::string> landmarkvec, std::string landmark_parent, std::string landmark_child){
 			std::cout << "1";

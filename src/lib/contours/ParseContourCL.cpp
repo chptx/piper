@@ -104,19 +104,16 @@ namespace piper {
 				tempbr->setName(bname);
 				tinyxml2::XMLElement* element1 = element->FirstChildElement("tiger");
 				if (element1 == NULL){
-					//cout << "fuckoff";
 				}
 				//cout << "1uo" << endl;
 				cout << element1->GetText() << endl;
 /*				cout << "1";
 				tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
 				if (element1 == NULL){
-					cout << "fuckoff" << endl;
 				}
 				*/
 /*				tinyxml2::XMLElement* element2 = element1->FirstChildElement("ctrlpointlandmark");
 				if (element2 == NULL){
-					cout << "fuckoff" << endl;
 				}
 				cout << element2->GetText() << endl;
 				while (element2 != NULL){
@@ -254,7 +251,7 @@ namespace piper {
 				landmarknames.push_back(ctrlpointlandmark);
 				if (!c_meta.hasLandmark(ctrlpointlandmark)){
 					std::vector<std::string> values;
-					values.push_back("Control point landmark");
+					values.push_back("Control Point Landmark");
 					values.push_back(tempbr->name);
 					values.push_back(ctrlpointlandmark_info);
 					c_meta.ctrl_line.undefinedCLElements[ctrlpointlandmark] = values;
@@ -327,7 +324,7 @@ namespace piper {
 
 				if (!c_meta.hasLandmark(circumfi)){
 					std::vector<std::string> values;
-					values.push_back("Circumference landmark");
+					values.push_back("Circumference Landmark");
 					values.push_back(tempbr->name);
 					values.push_back(circumfi_info);
 					c_meta.ctrl_line.undefinedCLElements[circumfi] = values;
@@ -495,7 +492,7 @@ namespace piper {
 
 					if (!c_meta.hasLandmark(circumfi)){
 						std::vector<std::string> values;
-						values.push_back("Circumference landmark");
+						values.push_back("Circumference Landmark");
 						values.push_back(tempj->name);
 						values.push_back(circumfi_info);
 						c_meta.ctrl_line.undefinedCLElements[circumfi] = values;
@@ -517,7 +514,7 @@ namespace piper {
 
 					if (!c_meta.hasLandmark(flex)){
 						std::vector<std::string> values;
-						values.push_back("Flexion Axis landmark");
+						values.push_back("Flexion Axis Landmark");
 						values.push_back(tempj->name);
 						values.push_back(flexionaxis_info);
 						c_meta.ctrl_line.undefinedCLElements[flex] = values;
@@ -542,7 +539,7 @@ namespace piper {
 
 					if (!c_meta.hasLandmark(twist)){
 						std::vector<std::string> values;
-						values.push_back("Twist Axis landmark");
+						values.push_back("Twist Axis Landmark");
 						values.push_back(tempj->name);
 						values.push_back(twistaxes__info);
 						c_meta.ctrl_line.undefinedCLElements[twist] = values;
@@ -574,7 +571,7 @@ namespace piper {
 
 					if (!c_meta.hasLandmark(tempj->special_landmark1)){
 						std::vector<std::string> values;
-						values.push_back("Special landmark");
+						values.push_back("Special Landmark");
 						values.push_back(tempj->name);
 						values.push_back(special_landmark_info);
 						c_meta.ctrl_line.undefinedCLElements[tempj->special_landmark1] = values;
@@ -595,7 +592,7 @@ namespace piper {
 
 					if (!c_meta.hasLandmark(tempj->special_landmark2)){
 						std::vector<std::string> values;
-						values.push_back("Special landmark");
+						values.push_back("Special Landmark");
 						values.push_back(tempj->name);
 						values.push_back(special_landmark_info);
 						c_meta.ctrl_line.undefinedCLElements[tempj->special_landmark2] = values;
@@ -615,7 +612,7 @@ namespace piper {
 					}
 					if (!c_meta.hasLandmark(pt0)){
 						std::vector<std::string> values;
-						values.push_back("Spline landmark");
+						values.push_back("Spline Landmark");
 						values.push_back(tempj->name);
 						values.push_back(spline_info);
 						c_meta.ctrl_line.undefinedCLElements[pt0] = values;
@@ -629,7 +626,7 @@ namespace piper {
 					}
 					if (!c_meta.hasLandmark(pt1)){
 						std::vector<std::string> values;
-						values.push_back("Spline landmark");
+						values.push_back("Spline Landmark");
 						values.push_back(tempj->name);
 						values.push_back(spline_info);
 						c_meta.ctrl_line.undefinedCLElements[pt1] = values;
@@ -644,7 +641,7 @@ namespace piper {
 					}
 					if (!c_meta.hasLandmark(t1)){
 						std::vector<std::string> values;
-						values.push_back("Spline landmark");
+						values.push_back("Spline Landmark");
 						values.push_back(tempj->name);
 						values.push_back(spline_info);
 						c_meta.ctrl_line.undefinedCLElements[t1] = values;
@@ -658,7 +655,7 @@ namespace piper {
 					}
 					if (!c_meta.hasLandmark(t2)){
 						std::vector<std::string> values;
-						values.push_back("Spline landmark");
+						values.push_back("Spline Landmark");
 						values.push_back(tempj->name);
 						values.push_back(spline_info);
 						c_meta.ctrl_line.undefinedCLElements[t2] = values;

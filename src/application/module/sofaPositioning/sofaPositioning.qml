@@ -64,12 +64,26 @@ ModuleLayout {
         }
     }
 
+    function initGui() {
+        fixedBoneToolWindow.init();
+        landmarkToolWindow.init()
+        jointToolWindow.init();
+        frameToolWindow.init();
+        spineToolWindow.init();
+        cameraInteractor.trigger();
+    }
+
     Component.onCompleted: {
-        loadSimulation();
+        if (currentModuleName !== sofaSceneUpToDate.moduleName)
+            loadSimulation();
+        else {
+            context.logInfo("Simulation already loaded")
+            initGui();
+        }
         visible = true;
     }
     Component.onDestruction: {
-//        sofaScene.source = "file:empty.scn"; // TODO find a way to free sofa ressources
+
     }
 
     Connections {
@@ -86,11 +100,7 @@ ModuleLayout {
                 sofaScene.source = "file:scenePositioning.py";
             }
             else {
-                fixedBoneToolWindow.init();
-                landmarkToolWindow.init()
-                jointToolWindow.init();
-                frameToolWindow.init();
-                spineToolWindow.init();
+                initGui();
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);

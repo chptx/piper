@@ -13,6 +13,23 @@ ModuleToolWindow {
     property FrameToolWindow frameToolWindow: null // used to control the pelvis orientation
     property DofController pelvicOrientationController: null // the pelvis DofController
 
+    function addPelvicOrientationController() {
+        pelvicOrientationController = frameToolWindow.addController("W_Origin", "Pelvic_frame", [0,0,0,1,1,1]);
+        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setCompliance", "W_Origin_to_Pelvic_frame_rx_ry_rz", 1e-10);
+        context.logInfo("Pelvic orientation controller added");
+        if (!project.isGravityDefined())
+            context.logWarning("No gravity defined in the model, gravity taken as world Z vector");
+    }
+
+    function removePelvicOrientationController() {
+        // TODO remove spine shape controller only once here
+        if (null !== pelvicOrientationController) {
+            pelvicOrientationController.remove();
+            pelvicOrientationController = null;
+            context.logInfo("Pelvic orientation controller removed");
+        }
+    }
+
     ColumnLayout {
         width: parent.width
         height: parent.height
@@ -29,15 +46,13 @@ ModuleToolWindow {
             onCheckedChanged: {
                 if (null === frameToolWindow) return;
                 if (checked) {
-                    pelvicOrientationController = frameToolWindow.addController("W_Origin", "Pelvic_frame", [0,0,0,1,1,1]);
-                    context.logInfo("Pelvic orientation controller added automatically");
-                    if (!project.isGravityDefined())
-                        context.logWarning("No gravity defined in the model, posture alignment on gravity is not available");
+                    // TODO add spine shape controller only once here
+                    if (alignOnGravity.checked)
+                        addPelvicOrientationController();
                 }
-                else if (null !== pelvicOrientationController) {
-                    pelvicOrientationController.remove();
-                    pelvicOrientationController = null;
-                    context.logInfo("Pelvic orientation controller removed");
+                else {
+                    sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "removeController");
+                    removePelvicOrientationController();
                 }
             }
 
@@ -78,15 +93,17 @@ ModuleToolWindow {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    enabled: project.isGravityDefined()
                     text:"Align on gravity:"
                 }
                 Switch {
                     id: alignOnGravity
-//                    enabled: project.isGravityDefined()
-//                    checked: project.isGravityDefined()
-                    enabled: false
-                    checked: false
+                    checked: true
+                    onCheckedChanged: {
+                        if (checked)
+                            addPelvicOrientationController();
+                        else
+                            removePelvicOrientationController();
+                    }
                 }
                 Button {
                     Layout.columnSpan: 2
@@ -100,17 +117,25 @@ ModuleToolWindow {
                         if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)
                             && sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
                             // context.octaveProcessPtr(),
-                            spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", alignOnGravity.checked);
+                            spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", false);
                         }
                     }
                     Connections {
                         target: spinePredictor
                         onComputeFinished: {
-                            var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
-                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
-                            for (var i=0; i<3; ++i)
-                                pelvicOrientationController.setValue(i+3, pelvisRotVec[i]);
-                            context.logInfo("Pelvic orientation target updated");
+//                            var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
+                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline",
+                                                                context.tempDirectoryPath("PhysPosiInter")+"/CS.dat",
+                                                                context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
+                            if (null !== pelvicOrientationController) {
+                                var pelvisRotVec =
+                                        sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation",
+                                                                            sourcePosture.currentIndex, targetPosture.currentIndex,
+                                                                            postureValue.value);
+                                for (var i=0; i<3; ++i)
+                                    pelvicOrientationController.setValue(i+3, pelvisRotVec[i]);
+                                context.logInfo("Pelvic orientation target updated");
+                            }
                         }
                     }
                 }

@@ -415,7 +415,6 @@ namespace piper {
     }
 
     void BodySection::ComputeFrameSection(piper::hbm::HumanBodyModel* model) {
-        hbm::Coord sectioncenter;
         if (m_prox_axis.size() > 0 && m_dist_axis.size() > 0) {
             // define segment axis from landmarks
             prox.resize(3, m_prox_axis.size());
@@ -429,10 +428,9 @@ namespace piper {
             distcenter = dist.rowwise().sum().array() / m_dist_axis.size();
             //
             hbm::Coord normalsection = distcenter - proxcenter;
-            double axisnorm = normalsection.norm();
-            normalsection.normalize();
             // Define position along axis to define section
-            m_sectionentity.translation() = proxcenter + normalsection * axisnorm * m_position;
+            m_sectionentity.translation() = proxcenter + normalsection * m_position;
+            normalsection.normalize();
             // re align
             // move entity frame to position on axis
             hbm::Coord origin = m_sectionentity.translation();
@@ -454,7 +452,6 @@ namespace piper {
             dist.resize(3, m_dist_axis.size());
             for (size_t n = 0; n < m_dist_axis.size(); ++n)
                 dist.col(n) = model->metadata().landmark(m_dist_axis[n]).position(model->fem());
-            distcenter = dist.rowwise().sum().array() / m_dist_axis.size();
             m_sectionentity.translation() = distcenter;
         }
         else if (m_prox_axis.size() > 0 && m_dist_axis.size() == 0) {
@@ -564,7 +561,7 @@ namespace piper {
         return value;
     }
 
-    vtkSmartPointer<vtkCutter>& BodySection::getBodySectionCutters() {
+    vtkSmartPointer<vtkCutter>const & BodySection::getBodySectionCutters() const {
         return m_cutter;
     }
 
@@ -611,7 +608,7 @@ namespace piper {
         // compute intersection betwee skin region entity and plan section
         defineCutter(model);
         // get contour
-        defineContour(model);
+        defineContour();
     }
 
     void BodySection::orientFrameSection() {
@@ -646,15 +643,15 @@ namespace piper {
         return &(m_sectionentity.matrix()(0));
     }
 
-    void BodySection::defineContour(piper::hbm::HumanBodyModel* model) {
+    void BodySection::defineContour() {
         Eigen::Isometry3d sectionentityInv = m_sectionentity.inverse();
         m_contour.resize(3, 0);
         int nbcols = 0;
 
         // get points from cutter
-        if (m_cutter->GetOutput()->GetPoints()->GetNumberOfPoints() > 0) {
-            vtkSmartPointer<vtkPoints> points = m_cutter->GetOutput()->GetPoints();
-            int nb = points->GetNumberOfPoints();
+        vtkSmartPointer<vtkPoints> points = m_cutter->GetOutput()->GetPoints();
+        int nb = points->GetNumberOfPoints();
+        if (nb > 0) {
             m_contour.conservativeResize(3, nbcols + nb);
             for (int i = 0; i < nb; ++i) {
                 double coord[3];

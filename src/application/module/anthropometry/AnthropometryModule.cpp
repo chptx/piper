@@ -3,8 +3,7 @@
 #include "hbm/Metadata.h"
 #include "kriging/CtrlPtLoader.h"
 
-#include <vtkIntArray.h>
-#include <vtkPointData.h>
+
 
 #include <QStringList>
 #include <QString>
@@ -32,7 +31,23 @@ using namespace std;
         AnthropometryModule::AnthropometryModule()
             : m_testOctaveComputeResult(0)
             , previewDone(false)
-        {}
+            , myBodySectionpersonalizer(Context::instance().project().bodysectionpersonalizer())
+        {
+            connect(&Context::instance(), &Context::targetChanged, this, &AnthropometryModule::updateTarget);
+        }
+
+        void AnthropometryModule::setOperationSignals(bool anthropoModelChanged, bool previewModelChanged, bool targetsUpdated, bool modelDeformed)
+        {
+            disconnect(&Context::instance(), &Context::operationFinished, 0, 0);
+            if (anthropoModelChanged)
+                connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::anthropoModelChanged);
+            if (previewModelChanged)
+                connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::previewModelChanged);
+            if (targetsUpdated)
+                connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::targetsUpdated);
+            if (modelDeformed)
+                connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::deformed);
+        }
 
         QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
         {
@@ -86,6 +101,7 @@ using namespace std;
 
         void AnthropometryModule::CreateTargets(QStringList userInputArray)
         {
+            setOperationSignals(false, false, false, false);
             Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
         }
 
@@ -162,16 +178,18 @@ using namespace std;
 
         //Check if the result folder and his subfolders (/sample & /regression) exists in the anthropoPerso folder
         //If not it creates these folders
-        void AnthropometryModule::checkIfResultFolderExists(QString folderPath)
+        void AnthropometryModule::checkIfResultFolderExists()
         {
-            QFileInfo folderPathFI(folderPath);
 
-            QString resultFolderPath = folderPathFI.absoluteFilePath();
-            QString sampleFolderPath = resultFolderPath + "/sample";
-            QString regressionFolderPath = resultFolderPath + "/regression";
+            QString resultFolderPath = QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result" ;
+            QFileInfo folderPathFI(resultFolderPath);
 
-            if (QDir(resultFolderPath).exists() == false)
-                QDir().mkdir(resultFolderPath);
+            QString resultFolderAbsolutePath = folderPathFI.absoluteFilePath();
+            QString sampleFolderPath = resultFolderAbsolutePath + "/sample";
+            QString regressionFolderPath = resultFolderAbsolutePath + "/regression";
+
+            if (QDir(resultFolderAbsolutePath).exists() == false)
+                QDir().mkdir(resultFolderAbsolutePath);
 
             if (QDir(sampleFolderPath).exists() == false)
                 QDir().mkdir(sampleFolderPath);
@@ -235,9 +253,17 @@ using namespace std;
             return result;
         }
 
-        QString AnthropometryModule::getAbsoluteRegressionPath()
+
+
+        QString AnthropometryModule::getAbsoluteScriptPath()
         {
-            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result/regression");
+            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/script");
+            return folderPathFI2.absoluteFilePath();
+        }
+
+        QString AnthropometryModule::getAbsoluteDatabasePath()
+        {
+            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/dataBase");
             return folderPathFI2.absoluteFilePath();
         }
 
@@ -247,8 +273,15 @@ using namespace std;
             return folderPathFI2.absoluteFilePath();
         }
 
+        QString AnthropometryModule::getAbsoluteRegressionPath()
+        {
+            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result/regression");
+            return folderPathFI2.absoluteFilePath();
+        }
+
         void AnthropometryModule::loadAnthropoModel(QUrl const& filename) {
             if (Context::instance().hasModel()) {
+                setOperationSignals(true, true, true, false);
                 void(*loadAnthropoModelWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)(std::string const&), std::string const&)
                     = &piper::wrapClassMethodCall < piper::AnthropometryModule, void (piper::AnthropometryModule::*)(std::string const&), std::string const& >;
                 Context::instance().performAsynchronousOperation(std::bind(loadAnthropoModelWrapper, this, &piper::AnthropometryModule::doLoadAnthropoModel, filename.toLocalFile().toStdString()),
@@ -262,11 +295,11 @@ using namespace std;
         void AnthropometryModule::doLoadAnthropoModel(std::string const& filename) {
             pInfo() << START << "Read Body Section file";
             validateXml(filename);
-            Context::instance().project().bodysectionpersonalizer().clear();
-            Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
-            Context::instance().project().bodysectionpersonalizer().importBodySection(filename);
-            std::vector<std::string> listing = Context::instance().project().bodysectionpersonalizer().getListBodySection();
-            Context::instance().project().bodysectionpersonalizer().check();
+            myBodySectionpersonalizer.clear();
+            myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+            myBodySectionpersonalizer.importBodySection(filename);
+            std::vector<std::string> listing = myBodySectionpersonalizer.getListBodySection();
+            myBodySectionpersonalizer.check();
 
             std::string msg;
             if (listing.size() > 0) {
@@ -278,7 +311,7 @@ using namespace std;
             pInfo() << INFO << "Body Sections : " << msg;
 
             //determine value of ANSUR dim
-            std::vector<std::pair<std::string, BodyDimensionType>> listingdim = Context::instance().project().bodysectionpersonalizer().getListBodySectionDimension();
+            std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListBodySectionDimension();
             std::string msgdim;
             if (listingdim.size() > 0) {
                 msgdim = listingdim[0].first;
@@ -287,9 +320,10 @@ using namespace std;
             }
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
-            Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
-            Context::instance().project().bodysectionpersonalizer().initTargets();
-            emit this->anthropoModelLoaded();
+            myBodySectionpersonalizer.setModel(&Context::instance().project().model()); // to init the personalizer
+            myBodySectionpersonalizer.setOptionScaleSkeleton(true);
+            myBodySectionpersonalizer.initTargets();
+            previewDone = false;
             pInfo() << DONE;
         }
 
@@ -309,46 +343,56 @@ using namespace std;
         }
 
         void AnthropometryModule::doInit() {
-            m_kriging.clearSystemMatrix();
-            coord_source.clear();
-            coord_target.clear();
-            preview_source.clear();
-            preview_target.clear();
             hbm_nodes.clear();
             previewDone = false;
-            m_preview.clear();
-            if (Context::instance().hasModel() && Context::instance().project().bodysectionpersonalizer().isDefined()) {
-                Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
-                Context::instance().project().bodysectionpersonalizer().setOptionScaleSkeleton(true);
-                Context::instance().project().bodysectionpersonalizer().initTargets();
+            if (Context::instance().hasModel() && myBodySectionpersonalizer.isDefined()) {
+                myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+                myBodySectionpersonalizer.setOptionScaleSkeleton(true);
+                myBodySectionpersonalizer.initTargets();
             }
-            emit this->anthropoModelLoaded();
+            emit this->anthropoModelChanged();
 
         }
 
         void AnthropometryModule::generatePreview() {
             if (!Context::instance().hasModel())
                 pCritical() << QStringLiteral("No model is present: can not generate preview.");
-            else if (!Context::instance().project().bodysectionpersonalizer().isDefined())
+            else if (!myBodySectionpersonalizer.isDefined())
                 pCritical() << QStringLiteral("No Anthropo model is defined: can not generate preview.");
             else {
+                setOperationSignals(true, true, false, false);
                 void(*generatePreviewWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)())
                     = &piper::wrapClassMethodCall < piper::AnthropometryModule, void (piper::AnthropometryModule::*)() >;
                 Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::AnthropometryModule::doGeneratePreview),
                     false, false, false, false, false);
             }
-
         }
 
-        void AnthropometryModule::doGeneratePreview() {
-            if (!previewDone) {
-                //Context::instance().project().bodysectionpersonalizer().setModel(&Context::instance().project().model());
-                BodySectionPersonalizer& myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
-                pInfo() << START << "Load anthropometricBodySection targets";
+        void AnthropometryModule::updateTarget()
+        {
+            if (m_targetsLoaded) // if the targets were requested before, reload them, otherwise do nothing
+            {
+                m_targetsLoaded = false; // invalidate them
+                loadTargets(); // then re-load them
+            }
+        }
+
+        bool AnthropometryModule::isTargetLoaded()
+        {
+            return m_targetsLoaded;
+        }
+
+        void AnthropometryModule::loadTargets()
+        {
+            if (!m_targetsLoaded)
+            {
                 std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
                 std::set<std::string> listbodydim, listtarget;
                 for (auto const& cur : listdim)
+                {
                     listbodydim.insert(cur.first);
+                    myBodySectionpersonalizer.addTarget(cur.first, -1); // reset the loaded targets
+                }
                 for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
                     if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
                         pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
@@ -360,104 +404,36 @@ using namespace std;
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {
                     myBodySectionpersonalizer.setTargetHeight(Context::instance().project().target().height.begin()->value());
-                    myBodySectionpersonalizer.setHeightcontrolPoints( m_setname);
                     myBodySectionpersonalizer.setOptionScaleSkeleton(true);
-                    myBodySectionpersonalizer.updateTargets();
                 }
+                m_targetsLoaded = true;
+                if (previewDone)
+                {
+                    previewDone = false;
+                    generatePreview();
+                }
+                emit targetsUpdated();
+            }
+        }
 
-                //collecte coontrol points and configure kriring matrix systeù
-                coord_source.clear();
-                coord_target.clear();
-                myBodySectionpersonalizer.computeControlPoints();
-                myBodySectionpersonalizer.getControlPoints(coord_source, coord_target);
+        void AnthropometryModule::doGeneratePreview() {
+            if (!previewDone) {
+                pInfo() << START << "Load anthropometricBodySection targets";
+                loadTargets();
+                //collect control points and configure kriring matrix system
+                myBodySectionpersonalizer.initDeformation();
 
-                m_kriging.clearSystemMatrix();
-                m_kriging.setControlPoints(coord_source, coord_target);
-
-                m_kriging.compute();
                 //apply kriging
-                preview_target = Nodes(preview_source);
-                updatePreview();
                 previewDone = true;
                 pInfo() << DONE;
             }
         }
 
-        void AnthropometryModule::initPreview() {
-            m_preview.clear();
-            //look for entity skin(s)
-            std::vector<std::string> listskins;
-            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-            if (entities.size() > 0) {
-                for (auto const& cur : entities) {
-                    if (cur.first.substr(0, 4) == "Skin")
-                        listskins.push_back(cur.first);
-                }
-            }
-            if (listskins.size() == 0) {
-                pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
-                return;
-            }
-
-            // get nodes ids
-            VId skinnodeids;
-            for (auto const& cur : listskins) {
-                VId curskinnodeids;
-                Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem(), curskinnodeids);
-                skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
-            }
-            //get unique node ids
-            SId s(skinnodeids.begin(), skinnodeids.end());
-            skinnodeids.assign(s.begin(), s.end());
-            // get copy of nodes that define entities skin(s)
-            for (auto const& cur : skinnodeids) {
-                NodePtr nd(new Node(*Context::instance().project().model().fem().get<Node>(cur)));
-                preview_source.setEntity(NodePtr(nd));
-            }
-            preview_target = Nodes(preview_source);
-
-            // extract VTK mesh entities to display them
-            for (auto const& cur : listskins) {
-                vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
-                curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
-                if (curentity == nullptr)
-                    pWarning() << "Missing mesh display for entity: " << cur << ".";
-                m_preview[cur] = curentity;
-                // add preview models as non persistent actors
-                std::string name("preview_" + cur);
-                Context::instance().display().AddVtkPointSet(curentity, name, false, DISPLAY_MODE::ALL, false, true);
-                Context::instance().display().SetActorVisible(name, false);
-                // change color and opacity
-                Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
-
-            }
-
-        }
-
-        void AnthropometryModule::updatePreview() {
-            if (Context::instance().hasModel() && m_preview.size() == 0) {
-                initPreview();
-            }
-            m_kriging.applyDeformation(preview_source, &preview_target);
-            for (auto & cur : m_preview) {
-                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-                bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == MeshDefType::INDEX;
-                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-                {
-                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                    if (preview_target.getEntity(feNodeId) != nullptr) {
-                        cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
-                    }
-                }
-                // add preview models as non persistent actors
-                Context::instance().display().SetActorVisible("preview_" + cur.first, true);
-            }
-            Context::instance().display().Refresh();
-        }
-
         void AnthropometryModule::setResultinHistory(QString const& historyName) {
             void(*setResultinHistoryWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::AnthropometryModule, void(piper::AnthropometryModule::*)(std::string const&), std::string const& >;
+
+            setOperationSignals(false, false, false, false);
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::AnthropometryModule::doSetResultinHistory, historyName.toStdString()),
@@ -468,7 +444,6 @@ using namespace std;
             pInfo() << START << "Save model in history ";
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(QString::fromStdString(historyName));
-            Context::instance().display().RemoveNonpersistentActors();
             // copy new nodes coordinates in the current model in history
             femodel.getNodes() = hbm_nodes;
             femodel.updateVTKRepresentation();
@@ -494,9 +469,10 @@ using namespace std;
         void AnthropometryModule::krige() {
             if (!Context::instance().hasModel())
                 pCritical() << QStringLiteral("No model is present: can not apply the scaling.");
-            else if (!Context::instance().project().bodysectionpersonalizer().isDefined())
+            else if (!myBodySectionpersonalizer.isDefined())
                 pCritical() << QStringLiteral("No Anthropo model is defined: can not apply the scaling.");
             else  {
+                setOperationSignals(false, false, false, true);
                 void(*krigeWrapper)(piper::AnthropometryModule*, void (piper::AnthropometryModule::*)())
                     = &piper::wrapClassMethodCall < piper::AnthropometryModule, void (piper::AnthropometryModule::*)() > ;
                 Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::AnthropometryModule::doKrige),
@@ -507,45 +483,26 @@ using namespace std;
 
         void AnthropometryModule::doKrige() {
             pInfo() << START << "Applying kriging to the model.";
+            if (!previewDone)
+                doGeneratePreview();
             HumanBodyModel& hbmref = Context::instance().project().model();
             hbm_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-            m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
+            myBodySectionpersonalizer.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
 
             pInfo() << DONE;
-            emit this->deformed();
         }
 
         bool AnthropometryModule::isAnthropoModelDefined() const {
-            return Context::instance().project().bodysectionpersonalizer().isDefined();
-        }
-
-        QStringList AnthropometryModule::getListControlpointset() const {
-            hbm::Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
-            QStringList list;
-            list.append("");
-            if (ctrlPtCont.size() > 0) {
-                for (auto const& cur : ctrlPtCont) {
-                    list.append(QString::fromStdString(cur.first));
-                }
-            }
-            return list;
-        }
-
-        void AnthropometryModule::setListControlpointset(QString const& setname) {
-            if (m_setname != setname.toStdString()) {
-                previewDone = false;
-                m_setname = setname.toStdString();
-                Context::instance().project().bodysectionpersonalizer().setHeightcontrolPoints(setname.toStdString());
-                coord_source.clear();
-                coord_target.clear();
-            }
+            return myBodySectionpersonalizer.isDefined();
         }
 
         AnthroChildScaling::AnthroChildScaling()
             : previewDone(false)
-            , m_targetage(0.0)
-        {
-            doInit();
+            , m_targetage(0.0),
+            m_setname("")
+        {   
+           m_krigingdisplay.init(&m_kriging, &Context::instance().display());
+           connect(&Context::instance(), &Context::modelChanged, this, &AnthroChildScaling::doInit);
         }
 
         AnthroChildScaling::~AnthroChildScaling()
@@ -568,6 +525,11 @@ using namespace std;
             coord_target.clear();
             id_source.clear();
             m_setname = "";
+            previewDone = false;
+            m_krigingdisplay.setPreviewValid(false);
+            emit this->initialized();
+            if (!previewDone)
+                emit this->previewModelChanged();
         }
 
         double AnthroChildScaling::getModelAge() const {
@@ -596,29 +558,33 @@ using namespace std;
             return list;
         }
 
-        void AnthroChildScaling::generatePreview(double const& targetage) {
-            // check if control points is ok
-            if (coord_source.size() == 0) {
-                pWarning() << "No set onf control points is selected!";
-                return;
-            }
-            //check if age model is defined
-            if (!Context::instance().project().model().metadata().anthropometry().age.isDefined())
-                pWarning() << "Age of the current human body model is not defined!";
-            double source_age = Context::instance().project().model().metadata().anthropometry().age.value();
-            
-            if (m_targetage != targetage) {
+        void AnthroChildScaling::setTargetAge(double targetage)
+        {
+            if (targetage != m_targetage) // if the target actually did not change, do nothing
+            {
                 m_targetage = targetage;
-                previewDone = false;
+                if (previewDone)
+                {
+                    previewDone = false;
+                    generatePreview();
+                }
             }
+        }
 
-            if (!previewDone) {
+        void AnthroChildScaling::generatePreview() {
+            if (!previewDone && coord_source.size() > 0)
+            {
+                //check if age model is defined
+                if (!Context::instance().project().model().metadata().anthropometry().age.isDefined())
+                    pWarning() << "Age of the current human body model is not defined!";
+                double source_age = Context::instance().project().model().metadata().anthropometry().age.value();
+
                 // creta target age
                 std::list<hbm::AgeTarget>& agetarget = Context::instance().project().target().age;
                 hbm::AgeTarget ageTarget;
                 if (agetarget.size() == 0) {
                     ageTarget.setUnit(units::Age::month);
-                    ageTarget.setValue(targetage);
+                    ageTarget.setValue(m_targetage);
                     ageTarget.setName("AGE");
                     ageTarget.convertToUnit(Context::instance().project().model().metadata().ageUnit());
                     agetarget.push_back(ageTarget);
@@ -626,7 +592,7 @@ using namespace std;
                 else {
                     agetarget.begin()->setName("AGE");
                     agetarget.begin()->setUnit(units::Age::month);
-                    agetarget.begin()->setValue(targetage);
+                    agetarget.begin()->setValue(m_targetage);
                     agetarget.begin()->convertToUnit(Context::instance().project().model().metadata().ageUnit());
                     ageTarget = *agetarget.begin();
                 }
@@ -663,7 +629,7 @@ using namespace std;
                 ChildScaling myChildScaling;
 
                 // load result
-                myChildScaling.compute(source_age, targetfilepath, controlpointfilepath, outputFilePath);
+                myChildScaling.compute(source_age, ageTarget.value(), targetfilepath, controlpointfilepath, outputFilePath);
 
                 // read target in outputfile and make association
                 if (!infofiletarget.exists()) {
@@ -678,13 +644,13 @@ using namespace std;
                 m_kriging.clearSystemMatrix();
                 m_kriging.setControlPoints(coord_source, coord_target);
                 m_kriging.compute();
-                m_kriging.reCompute();
+                //m_krigingdisplay.updatePreview();
                 pInfo() << SUCCESS << "Initialize Kriging System done.";
 
                 //apply kriging
-                preview_target = Nodes(preview_source);
-                updatePreview();
                 previewDone = true;
+                m_krigingdisplay.setPreviewValid(false);
+                emit this->previewModelChanged();
                 pInfo() << DONE;
             }
             //
@@ -743,7 +709,7 @@ using namespace std;
         }
 
         void AnthroChildScaling::setListControlpointset(QString const& setname) {
-            if (m_setname != setname.toStdString()) {
+            if (m_setname != setname.toStdString() && setname.size() >0) {
                 previewDone = false;
                 m_setname = setname.toStdString();
                 id_source.clear();
@@ -769,82 +735,11 @@ using namespace std;
                         count++;
                     }
                 }
-
+                m_krigingdisplay.reset();
+                emit this->previewModelChanged();
             }
         }
 
-
-        void AnthroChildScaling::initPreview() {            
-            m_preview.clear();
-            //look for entity skin(s)
-            std::vector<std::string> listskins;
-            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-            if (entities.size() > 0) {
-                for (auto const& cur : entities) {
-                    if (cur.first.substr(0, 4) == "Skin")
-                        listskins.push_back(cur.first);
-                }
-            }
-            if (listskins.size() == 0) {
-                pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
-                return;
-            }
-
-            // get nodes ids
-            VId skinnodeids;
-            for (auto const& cur : listskins) {
-                VId curskinnodeids;
-                Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem(), curskinnodeids);
-                skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
-            }
-            //get unique node ids
-            SId s(skinnodeids.begin(), skinnodeids.end());
-            skinnodeids.assign(s.begin(), s.end());
-            // get copy of nodes that define entities skin(s)
-            for (auto const& cur : skinnodeids) {
-                NodePtr nd(new Node(*Context::instance().project().model().fem().get<Node>(cur)));
-                preview_source.setEntity(NodePtr(nd));
-            }
-            preview_target = Nodes(preview_source);
-
-            // extract VTK mesh entities to display them
-            for (auto const& cur : listskins) {
-                vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
-                curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
-                if (curentity == nullptr)
-                    pWarning() << "Missing mesh display for entity: " << cur << ".";
-                m_preview[cur] = curentity;
-                // add preview models as non persistent actors
-                std::string name("preview_" + cur);
-                Context::instance().display().AddVtkPointSet(curentity, name, false, DISPLAY_MODE::ALL, false, true);
-                Context::instance().display().SetActorVisible(name, false);
-                // change color and opacity
-                Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
-
-            }
-
-        }
-
-        void AnthroChildScaling::updatePreview() {
-            if (Context::instance().hasModel() && m_preview.size() == 0) {
-                initPreview();
-            }
-            m_kriging.applyDeformation(preview_source, &preview_target);
-            for (auto & cur : m_preview) {
-                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-                bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == MeshDefType::INDEX;
-                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-                {
-                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                    if (preview_target.getEntity(feNodeId) != nullptr) {
-                        cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
-                    }
-                }
-                // add preview models as non persistent actors
-                Context::instance().display().SetActorVisible("preview_" + cur.first, true);
-            }
-            Context::instance().display().Refresh();
-        }
 
         void AnthroChildScaling::krige() {
             void(*krigeWrapper)(piper::AnthroChildScaling*, void (piper::AnthroChildScaling::*)())
@@ -877,7 +772,6 @@ using namespace std;
             pInfo() << START << "Save model in history ";
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(QString::fromStdString(historyName));
-            Context::instance().display().RemoveNonpersistentActors();
             // copy new nodes coordinates in the current model in history
             femodel.getNodes() = hbm_nodes;
             femodel.updateVTKRepresentation();
@@ -891,6 +785,26 @@ using namespace std;
                     metadata.anthropometry().age.setValue(target.age.begin()->value());
             }
             std::string curmodel = Context::instance().currentModel().toStdString();
+            // reload source control point positions
+            std::string temp = m_setname;
+            m_setname = ""; // to force the reload
+            setListControlpointset(QString::fromStdString(temp));
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
+        }
+
+        void AnthroChildScaling::displayControlPointsSource(QString const& setname, bool const& visible, bool refreshDisplay) {
+            m_krigingdisplay.displayControlPointsSource(setname.toStdString(), visible, refreshDisplay);
+        }
+
+        void AnthroChildScaling::displayControlPointsTarget(QString const& setname, bool const& visible, bool refreshDisplay) {
+            m_krigingdisplay.displayControlPointsTarget(setname.toStdString(), visible, refreshDisplay);
+        }
+        
+        void AnthroChildScaling::displayPreview(bool const& visible, bool refreshDisplay)
+        {
+            if (visible)
+                generatePreview();
+            if (previewDone)
+                m_krigingdisplay.visiblePreview(visible, refreshDisplay);
         }
 }

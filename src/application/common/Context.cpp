@@ -431,6 +431,20 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         emit operationFinished();
     }
 
+    void Context::exportLandmarks(const QUrl &filename)
+    {
+        std::size_t nb = project().model().exportLandmarks(filename.toLocalFile().toStdString());
+        pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
+    }
+
+    void Context::exportEntityNodes(const QUrl &directory)
+    {
+        performAsynchronousOperation(
+                    std::bind( &HumanBodyModel::exportEntityNodes, &project().model(),
+                               directory.toLocalFile().toStdString() ),
+                    false, false, false, false, false);
+    }
+
     void Context::setProjectFile(QUrl const& projectFile)
     {
         m_projectFile = projectFile;
@@ -447,6 +461,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         m_memoryUsage = (unsigned int) getMemoryUsage();
         emit memoryUsageChanged();
     }
+
+	void Context::reloadDisplay()
+	{
+		reloadVisualization();
+	}
 
 #pragma region VtkDisplayManagement
 
