@@ -43,7 +43,7 @@ else()
     set(Piper_VERSION_GIT_HASH "none")
 endif()
 
-message(STATUS "Configuring PIPER version ${Piper_VERSION_MAJOR}.${Piper_VERSION_MINOR}.${Piper_VERSION_PATH}.#${Piper_VERSION_GIT_HASH}")
+message(STATUS "Configuring PIPER version ${Piper_VERSION_MAJOR}.${Piper_VERSION_MINOR}.${Piper_VERSION_PATCH}.#${Piper_VERSION_GIT_HASH}")
 
 configure_file (
     ${PROJECT_SOURCE_DIR}/version.h.in
