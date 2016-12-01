@@ -13,8 +13,6 @@
 
 #include "VtkDisplay.h"
 
-#include <boost/container/map.hpp>
-
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
@@ -28,11 +26,9 @@ namespace piper {
 
 		public:
 			MetaViewManager();
-			MetaViewManager(std::string displayNameInQML);
-			~MetaViewManager();		
+            ~MetaViewManager();
 
-			static QQmlApplicationEngine* qmlEngine;
-			void RegisterToQmlContextAs(std::string name = "myMetaViewManager");
+			
 
 		public slots:
 			void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -40,24 +36,129 @@ namespace piper {
 			//TABLES ---
 			QList<QString> getEntityList();
 			QList<QString> getLandmarkList();
+			QList<QString> getLandmarkTypeList();
+			QList<QString> getAnatomyDBEntityList();
+			QList<QString> getAnatomyDBLandmarksList();
+			QList<QString> getAnatomyDBJointList();
+
+			QVariantMap  ui_getUndefinedContourCLElements();
+			 
+			QString getAnatomyDBDescription(QString);			
 			QList<int> getFrameList();
+			QList<QString> getJointList();
+			QList<QString> getJointEntity1List();
+			QList<QString> getJointEntity2List();
+			QList<QString> getJointEntity1FrameList();
+			QList<QString> getJointEntity2FrameList();
             QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
 			QList<QString> getGenericMetadataList();
+			QList<QString> getTargetList();
+			QList<QString> getTargetTypeList();
+
+			
 
 			//DISPLAY ---
-			void entityDisplay(int visible, QString name);
-			void genericMetadataDisplay(int visible, QString name);
-            void landmarkDisplay(bool visible, QString name, bool visualizeAsPoints);
-			void frameDisplay(int visible, int frameNo);
-			void contourBodyRegionDisplay(int visible, int bodyRegion);
-			void contourDisplay(int visible, int bodyRegion, int contourNo);
-			void contourPointDisplay(int visible, int bodyRegion, int contourNo, int point_no);
+            /// <summary>
+            /// Show/hide Specific Entity
+            /// </summary>
+            /// <param name="visible">Boolean value indicating the visibility of Entity, false: Hide, true: Show</param>
+            /// <param name="name">QSting value indicating the name of Entity</param>
+            void entityDisplay(bool visible, QString name);
 
-			void setOpacity(float value);
+            /// <summary>
+            /// Show/hide Specific genericMetadata
+            /// </summary>
+            /// <param name="visible">Integer value indicating the visibility of genericMetadata, 0: Hide, 1: Show</param>
+            /// <param name="name">QSting value indicating the name of genericMetadata</param>
+            void genericMetadataDisplay(bool visible, QString name);
+
+            /// <summary>
+            /// Show/hide Specific Landmark
+            /// </summary>
+            /// <param name="visible">Bool value indicating the visibility of Landmark.</param>
+            /// <param name="name">QSting value indicating the name of Landmark</param>
+            /// <param name="visualizeAsPoints">If set to <c>true</c>, landmarks will be visualized as sets of points that define the landmark.
+            /// If set to <c>false</c>, they will be visualized as a single sphere around the point defined by Landmark::position().</param>
+            void landmarkDisplay(bool visible, QString name, bool visualizeAsPoints);
+
+            /// <summary>
+            /// Updates visibility of all landmarks in the provided lists
+            /// </summary>
+            /// <param name="landmarkNames">Names of landmarks to be updated.</param>
+            /// <param name="landmarkVisibility">For each landmark in <c>landmarkNames</c>, a bool indicating whether it should be visible or not.
+            /// The order (and size) must match <c>landmarkNames</c>.</param>
+            /// <param name="visualizeAsPoints">If set to <c>true</c>, landmarks will be visualized as sets of points that define the landmark.
+            /// If set to <c>false</c>, they will be visualized as a single sphere around the point defined by Landmark::position().</param>
+            void landmarkDisplayList(QVariantList landmarkNames, QVariantList landmarkVisibility, bool visualizeAsPoints);
+
+            /// <summary>
+            /// Show/hide Specific Frame
+            /// </summary>
+            /// <param name="visible">Boolean value indicating the visibility of Frame, false: Hide, true: Show</param>
+            /// <param name="name">QSting value indicating the name of Frame</param>
+            void frameDisplay(bool visible, int frameNo);
+
+            /// <summary>
+            /// Updates visibility of all frames in the provided lists
+            /// </summary>
+            /// <param name="frameNumbers">ID numbers of frames to be updated.</param>
+            /// <param name="frameVisibility">For each frame in <c>frameNumbers</c>, a bool indicating whether it should be visible or not.
+            /// The order (and size) must match <c>frameNumbers</c>.</param>
+            void frameDisplayList(QVariantList frameNumbers, QVariantList frameVisibility);
+            /// <summary>
+            /// Show/hide Specific Joint
+            /// </summary>
+            /// <param name="visible">Boolean value indicating the visibility of Joint, false: Hide, true: Show</param>
+            /// <param name="name">QSting value indicating the name of Joint</param>
+            void jointDisplay(bool visible, QString name);
+
+            /// <summary>
+            /// Updates visibility of all joints in the provided lists
+            /// </summary>
+            /// <param name="jointNames">Names of joints to be updated.</param>
+            /// <param name="jointVisibility">For each joint in <c>jointNames</c>, a bool indicating whether it should be visible or not.
+            /// The order (and size) must match <c>jointNames</c>.</param>
+            void jointDisplayList(QVariantList jointNames, QVariantList jointVisibility);
+
+			void contourBodyRegionDisplay(bool visible, int bodyRegion);
+            void contourDisplay(bool visible, int bodyRegion, int contourNo);
+            void contourPointDisplay(bool visible, int bodyRegion, int contourNo, int point_no);
+
+            /// <summary>
+            /// Show/hide Specific Target
+            /// </summary>
+            /// <param name="visible">Integer value indicating the visibility of Target, 0: Hide, 1: Show</param>
+            /// <param name="name">QSting value indicating the name of Target</param>
+            /// <param name="type">QSting value indicating the type of Target</param>
+            void targetDisplay(bool visible, QString name, QString type);
+
+            /// <summary>
+            /// Updates visibility of all targets in the provided lists
+            /// </summary>
+            /// <param name="targetNames">Names of targets to be updated.</param>
+            /// <param name="targetVisibility">For each joint in <c>targetNames</c>, a bool indicating whether it should be visible or not.
+            /// The order (and size) must match <c>targetNames</c>.</param>
+            /// <param name="targetTypes">For each joint in <c>targetNames</c>, its type.
+            /// The order (and size) must match <c>targetNames</c>.</param>
+            void targetDisplayList(QVariantList targetNames, QVariantList targetVisibility, QVariantList targetTypes);
+
+            // sets the same opacity to all actors that are registered under the display mode FULL_MESH
+            void setFullModelOpacity(float value);
+
+            // sets the same opacity to all actors that are registered under the display mode ENTITIES
+            void setEntitiesOpacity(float value);
 
             // Sets a given display mode as active of inactive
             // DISPLAY_MODE: { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
             void setDisplayModeActive(unsigned int displayMode, bool active = true);
+
+			//DISPLAY CONFIGS ---
+			void changeColor(QString color, QString name, float alpha = 0.8);
+			void changeRadius(QString name, float radius);
+
+			bool getIsModelChanged();
+			void setIsModelChanged(bool val);
+			
 
 		protected:
 			void openContour(std::string const& modelFile);
@@ -73,13 +174,20 @@ namespace piper {
 
 			std::vector<piper::hbm::Node*> vec_node;
 			std::vector<piper::hbm::Node*> vec_node_new;
-			std::vector<piper::hbm::Node*> vec_spline_new;
+			std::vector<piper::hbm::NodePtr> vec_spline_new;
 			std::map<int, piper::hbm::Plane*> contour_plane;
 			std::map<int, piper::hbm::Plane*> contour_plane_new;
 			std::map<int, piper::hbm::Contour*> contour_map;
 			std::vector<piper::hbm::Contour*> vec_circle_cont;
 			std::vector<piper::hbm::Contour*> vec_spline_cont;
 			std::vector<piper::hbm::Contour*> vec_poly_cont;
+
+			//HEX to RGB colorConverter
+			float HexadecimalToDecimal(std::string hex);
+			std::vector<float> HexadecimalToRGB(std::string hex);
+
+			bool is_model_changed = false;
+
 	};
 
 

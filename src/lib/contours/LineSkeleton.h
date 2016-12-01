@@ -14,7 +14,6 @@
 #include "ContoursHbmInterface.h"
 #include "Joint.h"
 #include "BodyRegion.h"
-#include"Joint.h"
 #include <queue>
 namespace piper {
 	namespace contours {

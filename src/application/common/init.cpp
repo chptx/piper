@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QCoreApplication>
 
+#pragma warning(push, 0)
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <SofaSimulationGraph/init.h>
@@ -16,11 +17,13 @@
 #include <SofaComponentAdvanced/initComponentAdvanced.h>
 #include <SofaComponentMisc/initComponentMisc.h>
 #include <sofa/helper/system/PluginManager.h>
+#pragma warning(pop)
 
 #include <anatomyDB/query.h>
 
 #include "helper.h"
 #include "logging.h"
+#include "OctaveProcess.h"
 
 namespace piper {
 
@@ -58,13 +61,21 @@ void init()
 #endif
     sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
     sofa::helper::system::DataRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/share/sofa");
+
+    // Octave
+    OctaveProcess op;
+    if (!op.canBeStarted())
+        pWarning() << "Octave cannot be started, some functionnalities are disabled - octave command: " << op.program();
+    else {
+        pDebug() << "Octave executable: " << op.program();
+        pDebug() << "Octave version: " << op.version();
+    }
 }
 
 void cleanup()
 {
     pDebug() << "Cleaning up Piper...";
     // Sofa cleanup
-    sofa::simulation::setSimulation(nullptr);
     sofa::simulation::graph::cleanup();
 
     // remove tmp directory

@@ -50,6 +50,8 @@
 #include <stdlib.h>
 #include <iostream>
 
+#include "query.h"
+
 /**
  * @brief TreeModel::TreeModel the constructor to use
  * @param relations
@@ -178,6 +180,141 @@ QHash<int, QByteArray> TreeModel::roleNames() const
     return m_roleNameMapping;
 }
 
+QModelIndex TreeModel::child(const QModelIndex &indexParent, int row) const
+{
+    if (!indexParent.isValid()){
+//        std::cerr << "parent index not valid" ;
+        return QModelIndex();
+    }
+
+    TreeItem *parentItem = static_cast<TreeItem*>(indexParent.internalPointer());
+
+    if(parentItem->childCount()<1){
+//        std::cerr << "parent item has no child" ;
+        return QModelIndex();
+    }
+
+    TreeItem *childItem = parentItem->child(row); //childItem->parentItem();
+//    std::cerr << "parent item : " << parentItem->data(0).toString().toStdString() <<
+//                 " has child no " << row << " equal to " << childItem->data(0).toString().toStdString() << "\n";
+
+//    if (parentItem == rootItem)
+
+//    return createIndex(parentItem->row(), parentItem->columnCount(), parentItem); // former error
+    return createIndex(childItem->row(), 0, childItem);
+}
+
+int TreeModel::rowInParent(const QModelIndex &index) const
+{
+    if(!index.isValid())
+        return -1;
+
+//    std::cerr << "index is valid\n";
+
+    QModelIndex parent = this->parent(index);
+    if(!parent.isValid())   //This is a root item
+        return index.row();
+//    std::cerr << "parent is valid\n";
+
+    TreeItem * parentItem = static_cast<TreeItem*>(parent.internalPointer());
+
+    int nbChild = parentItem->childCount();
+//    std::cerr << "parent has " << nbChild <<" children\n";
+    while(nbChild > 0){
+        nbChild --;
+        if(parent.child(nbChild,0) == index){
+//            std::cerr << "the child no " << nbChild << "is ok !";
+            return nbChild;
+        }
+//        std::cerr << "the child no " << nbChild << "is not ok !";
+    }
+    return -1;
+}
+
+QList<QVariant> TreeModel::getChildrenIndexes(const QModelIndex &parent, bool recursive) const
+{
+    TreeItem* current;
+    QList<QVariant> indexes;
+
+    if(!parent.isValid())
+        current = this->rootItem;
+    else
+        current = static_cast<TreeItem*>(parent.internalPointer());
+
+    int count = current->childCount();
+//    std::cerr << "get index of " << current->data(0).toString().toStdString() << " has "<< count << " kids \n";
+
+    for(int i = 0; i < count; ++i){
+//        std::cerr << "add child " << i << std::endl;
+        indexes.append(index(i,0,parent));
+        if (recursive)
+            indexes.append(getChildrenIndexes(index(i,0,parent),true));
+    }
+    return indexes;
+}
+
+QList<QVariant> TreeModel::getLeafIndexes(const QModelIndex &parent) const
+{
+    TreeItem* current;
+    QList<QVariant> indexes;
+
+    if (!parent.isValid())
+        current = this->rootItem;
+    else
+        current = static_cast<TreeItem*>(parent.internalPointer());
+
+    int count = current->childCount();
+    for (int i = 0; i < count; ++i){
+        QModelIndex childIndex = index(i, 0, parent);
+        if (static_cast<TreeItem*>(childIndex.internalPointer())->childCount() == 0) // if it has no children, append it to the list
+            indexes.append(childIndex);
+        else // ...otherwise get its leafs
+            indexes.append(getLeafIndexes(childIndex));
+    }
+    return indexes;
+}
+
+void TreeModel::_findIndex(const QModelIndex &parentItemIndex, TreeItem* parentItem, QVariant data, bool doCompareRefName, int role, QList<QVariant>& indexes)
+{
+    int count = parentItem->childCount();
+    for (int i = 0; i < count; ++i) {
+        QModelIndex childIndex = index(i, 0, parentItemIndex);
+        TreeItem* childItem = parentItem->child(i);
+        QVariant treeData = childItem->data(role);
+        if (doCompareRefName) {
+            std::string treeName = treeData.toString().toStdString();
+            if (anatomydb::exists(treeName))
+                treeData = QString::fromStdString(anatomydb::getReferenceName(treeName));
+        }
+        if (treeData == data)
+            indexes.append(childIndex);
+        _findIndex(childIndex, childItem, data, doCompareRefName, role, indexes);
+    }
+}
+
+QList<QVariant> TreeModel::findIndex(QVariant data, bool doCompareRefName, int role, const QModelIndex &parent)
+{
+    QList<QVariant> indexes;
+    TreeItem* rootItem;
+    if (!parent.isValid())
+        rootItem = this->rootItem;
+    else
+        rootItem = static_cast<TreeItem*>(parent.internalPointer());
+
+    QVariant userData = data;
+    if (doCompareRefName) {
+        std::string treeName = data.toString().toStdString();
+        if (anatomydb::exists(treeName))
+            userData = QString::fromStdString(anatomydb::getReferenceName(treeName));
+    }
+    _findIndex(parent, rootItem, userData, doCompareRefName, role, indexes);
+    return indexes;
+}
+
+QList<QVariant> TreeModel::getAllIndexes() const
+{
+    return getChildrenIndexes();
+}
 
 TreeItem* TreeModel::buildData(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QVariant current, TreeItem* parent){
     TreeItem* item;

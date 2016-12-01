@@ -1,0 +1,48 @@
+/*! \page modulebodysection BodySection Module
+
+\section secBodySectionOverview Overview
+
+- \b Parameters: None
+- \b Metadata: 
+  - Required: Skin entities, landmarks
+  - Optional: None
+- \b Target Input: Target of type Body Section Dimension, target height, target weight
+- \b Target Output: Target of type Body Section Dimension, target height, target weight
+- \b Outputs:
+  - A set of control points (added in metadata) and target points (added in target) to perform deformation in \ref modulekriging.
+
+  
+This module deals with target of type Body Section Dimension, height and weight. It is composed of:
+-# \ref secBodySectionBodySectTools allows to describe body section of the human body model using model metadata.
+-# \ref secBodySectionBodyDimTools to associated a body dimension to body section(s).
+-# \ref secBodySectionTargetTools to handle targets, edit target values, save targets.
+-# \ref secBodySectionKrigingTools to produce contol points and target points for \ref modulekriging.
+
+The description of Body Sections and Body dimensions are saved with the PIPER project and can be exported, imported.
+
+\image html bodysection_overview.png "Body Section Module GUI overview" 
+\image latex bodysection_overview.png "Body Section Module GUI overview" width=0.8\textwidth
+
+
+\section secBodySectionBodySectTools Body Sections Tools
+
+\image html bodysection_bodysectiontools.png "Body Sections Tools" 
+\image latex bodysection_bodysectiontools.png "Body Sections Tools" width=0.8\textwidth
+
+
+\section secBodySectionBodyDimTools Body Dimensions Tools
+
+\image html bodysection_bodydimtools.png "Body Dimensions Tools" 
+\image latex bodysection_bodydimtools.png "Body Dimensions Tools" width=0.8\textwidth
+
+\section secBodySectionTargetTools Body Dimensions Target Tools
+
+\image html bodysection_targettools.png "Body Dimensions Target Tools" 
+\image latex bodysection_targettools.png "Body Dimensions Target Tools" width=0.8\textwidth
+
+\section secBodySectionKrigingTools Kriging Deformation Tools
+
+\image html bodysection_krigingtools.png "Kriging Deformation Tools" 
+\image latex bodysection_krigingtools.png "Kriging Deformation Tools" width=0.8\textwidth
+
+*/

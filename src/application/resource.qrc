@@ -5,6 +5,12 @@
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
         <file>module/kriging/Kriging.qml</file>
+        <file>module/kriging/ImportControlPointsDialog.qml</file>
+        <file>module/kriging/ImportTargetPointsDialog.qml</file>
+        <file>module/kriging/TargetPoints.qml</file>
+        <file>module/kriging/ControlPoints.qml</file>
+        <file>module/kriging/ComboTableComponent.qml</file>
+        <file>module/kriging/ComboTableTargetComponent.qml</file>
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaPositioning/sofaPositioning.qml</file>
         <file>module/sofaDisplay/DisplayOptionsTab.qml</file>
@@ -13,6 +19,11 @@
         <file>module/sofaDisplay/sofaDisplay.qml</file>
         <file>module/scalingParameter/scalingParameter.qml</file>
         <file>module/meshOptimizing/meshOptimizing.qml</file>
+        <file>module/meshOptimizing/MesquiteOptionWindow.qml</file>
+        <file>module/meshOptimizing/CreaseDetectionOptionWindow.qml</file>
+        <file>module/meshOptimizing/SurfaceSmoothingOptionWindow.qml</file>
+        <file>module/meshOptimizing/KrigingInABoxOptionWindow.qml</file>
+        <file>module/meshOptimizing/BaseModelSelectGroupBox.qml</file>
         <file>module/bodyDimTargetGen/BodyDimTargetGenDialog.qml</file>
         <file>icon/module_personalizing_kriging.png</file>
         <file>icon/module_display.png</file>
@@ -22,94 +33,104 @@
         <file>icon/module_smoothing_clicked.png</file>
         <file>qml/ImportFEModelDialog.qml</file>
         <file>qml/ImportGeomModelDialog.qml</file>
-        <file>module/iitd/iitd.qml</file>
-        <file>module/iitd/ToolsTab.qml</file>
-        <file>module/iitd/DisplayTab.qml</file>
-        <file>module/iitd/ContoursTab.qml</file>
-        <file>module/iitd/ReposTab.qml</file>
         <file>qml/FormatRulesChooser.qml</file>
         <file>qml/ImportEnvModelDialog.qml</file>
         <file>qml/LengthUnitChooser.qml</file>
         <file>icon/list-add.png</file>
         <file>icon/list-remove.png</file>
         <file>qml/ModuleParameter.qml</file>
-        <file>module/iitd/PersonalizeTab.qml</file>
-        <file>module/iitd/LandmarksTab.qml</file>
         <file>icon/module_iitd.png</file>
         <file>icon/module_check_clicked.png</file>
         <file>icon/module_display_clicked.png</file>
         <file>icon/module_parameter_clicked.png</file>
-        <file>module/metaEditor/icon/contour_make.png</file>
-        <file>module/metaEditor/icon/contour_pt_add.png</file>
-        <file>module/metaEditor/icon/contour_pt_delete.png</file>
-        <file>module/metaEditor/icon/contour_pt_edit.png</file>
-        <file>module/metaEditor/icon/cursor.png</file>
-        <file>module/metaEditor/icon/disect.png</file>
-        <file>module/metaEditor/icon/frame_make.png</file>
-        <file>module/metaEditor/icon/plot_line.png</file>
-        <file>module/metaEditor/icon/plot_plane.png</file>
-        <file>module/metaEditor/icon/plot_point.png</file>
-        <file>module/metaEditor/icon/slice.png</file>
-        <file>module/metaEditor/icon/picker-entity.png</file>
-        <file>module/metaEditor/icon/picker-node.png</file>
-        <file>module/metaEditor/icon/picker-landmark.png</file>
-        <file>module/metaEditor/icon/picker-element.png</file>
-        <file>module/metaEditor/icon/rubberband-element.png</file>
-        <file>module/metaEditor/icon/display-entity.png</file>
-        <file>module/metaEditor/icon/display-landmark.png</file>
-        <file>module/metaEditor/icon/display-frame.png</file>
-        <file>module/metaEditor/icon/display-contour.png</file>
-        <file>module/metaEditor/icon/display-genericmetadata.png</file>
-        <file>module/metaEditor/icon/editor-entity.png</file>
-        <file>module/metaEditor/icon/editor-landmark.png</file>
-        <file>module/metaEditor/icon/editor-frame.png</file>
-        <file>module/metaEditor/icon/editor-contour.png</file>
-        <file>module/metaEditor/icon/editor-genericmetadata.png</file>
+        <file>icon/picker-entity.png</file>
+        <file>icon/picker-node.png</file>
+        <file>icon/picker-landmark.png</file>
+        <file>icon/picker-element.png</file>
+        <file>icon/picker-frame.png</file>
+        <file>icon/picker-genericmetadata.png</file>
+        <file>icon/rubberband-entity.png</file>
+        <file>icon/rubberband-node.png</file>
+        <file>icon/rubberband-landmark.png</file>
+        <file>icon/rubberband-element.png</file>
+        <file>icon/rubberband-frame.png</file>
+        <file>icon/rubberband-genericmetadata.png</file>
+        <file>icon/box-element.png</file>
+        <file>icon/box-entity.png</file>
+        <file>icon/box-frame.png</file>
+        <file>icon/box-genericmetadata.png</file>
+        <file>icon/box-landmark.png</file>
+        <file>icon/box-node.png</file>
+        <file>icon/display-entity.png</file>
+        <file>icon/display-landmark.png</file>
+        <file>icon/display-frame.png</file>
+        <file>icon/display-joint.png</file>
+        <file>icon/display-contour.png</file>
+        <file>icon/display-contourcl.png</file>
+        <file>icon/display-genericmetadata.png</file>
+        <file>icon/display-target.png</file>
+        <file>icon/editor-entity.png</file>
+        <file>icon/editor-landmark.png</file>
+        <file>icon/editor-frame.png</file>
+        <file>icon/editor-contour.png</file>
+        <file>icon/editor-genericmetadata.png</file>
+        <file>icon/editor-joint.png</file>
+        <file>icon/display-config.png</file>
         <file>icon/configure.png</file>
+        <file>icon/element-edges.png</file>
+        <file>icon/parallel-projection.png</file>
+        <file>icon/reset-camera.png</file>
+        <file>icon/element-normal.png</file>
+        <file>icon/rotation-center.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
         <file>icon/module_personalizing_kriging_clicked.png</file>
         <file>icon/arrow-right.png</file>
         <file>icon/arrow-left.png</file>
+        <file>icon/information-icon.png</file>
         <file>icon/module_physics_positioning_deformation.png</file>
         <file>icon/module_physics_positioning_deformation_clicked.png</file>
         <file>icon/module_physics_positioning_interactive.png</file>
         <file>icon/module_physics_positioning_interactive_clicked.png</file>
         <file>module/sofaPositioning/DofController.qml</file>
         <file>module/sofaPositioning/TargetLoad.qml</file>
-        <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
-        <file>module/metaEditor/DisplayEntityWindow.qml</file>
-        <file>module/metaEditor/DisplayLandmarkWindow.qml</file>
-        <file>module/metaEditor/DisplayGenericMetadataWindow.qml</file>
-        <file>module/metaEditor/DisplayFrameWindow.qml</file>
-        <file>module/metaEditor/DisplayContourWindow.qml</file>
         <file>module/metaEditor/EditorEntityWindow.qml</file>
         <file>module/metaEditor/EditorLandmarkWindow.qml</file>
         <file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
         <file>module/metaEditor/EditorFrameWindow.qml</file>
+        <file>module/metaEditor/EditorJointWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
+        <file>module/metaEditor/CompleteContourCLWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
-        <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
+        <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
         <file>module/BodySectionPersonalizing/Listmodeldimensiontype.qml</file>
-        <file>icon/module_bodysection.png</file>
+        <file>module/BodySectionPersonalizing/ControlPointsNameDialog.qml</file>
+        <file>module/BodySectionPersonalizing/TargetDimension.qml</file>
+        <file>module/BodySectionPersonalizing/Krigingdeformation.qml</file>
+        <file>module/BodySectionPersonalizing/BodyDimension.qml</file>
+        <file>module/BodySectionPersonalizing/BodySection.qml</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>
-        <file>module/contourDeformation/PersonalizeTab.qml</file>
-        <file>module/contourDeformation/ReposTab.qml</file>
+        <file>module/contourDeformation/ContourCLWindow.qml</file>
+        <file>module/contourDeformation/RepositioningWindow.qml</file>
+        <file>module/contourDeformation/PersonalizationWindow.qml</file>
+        <file>module/contourDeformation/EditLandmarkTargetWindow.qml</file>
+        <file>module/contourDeformation/ContourDeformationHelp.qml</file>
+        <file>module/contourDeformation/ReposHelp.qml</file>
+        <file>module/contourDeformation/PersonalizationHelp.qml</file>
         <file>icon/module_metadata_editor.png</file>
         <file>module/metaEditor/metaEditor.qml</file>
-        <file>module/metaEditor/DisplayTab.qml</file>
-        <file>module/metaEditor/EditorTab.qml</file>
-        <file>module/check/DisplayToolWindow.qml</file>
-        <file>module/check/QualityColorationWindow.qml</file>
+        <file>module/check/SetOctaveFilesWindow.qml</file>
+        <file>qml/Piper/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
         <file>qml/Piper/ModuleToolWindow.qml</file>
         <file>qml/Piper/qmldir</file>
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
+        <file>qml/Piper/OctaveScriptChooser.qml</file>
         <file>module/sofaPositioning/ControlToolWindow.qml</file>
         <file>module/sofaPositioning/FixedBoneToolWindow.qml</file>
         <file>module/sofaPositioning/FrameToolWindow.qml</file>
@@ -121,9 +142,37 @@
         <file>module/sofaPositioning/sofaDeformingFEM.qml</file>
         <file>module/sofaPositioning/UpdateModel.qml</file>
         <file>module/sofaPositioning/SpineToolWindow.qml</file>
+        <file>qml/Piper/MouseInteractorToolButton.qml</file>
+        <file>module/sofaPositioning/SpineToolWindowForm.ui.qml</file>
+        <file>qml/Piper/LabeledSlider.qml</file>
+        <file>qml/Piper/PickersOptionWindow.qml</file>
+        <file>qml/Piper/BlankingOptionWindow.qml</file>
+        <file>qml/Piper/DisplayGroupBox.qml</file>
+        <file>qml/Piper/DisplayEntityWindow.qml</file>
+        <file>qml/Piper/DisplayLandmarkWindow.qml</file>
+        <file>qml/Piper/DisplayGenericMetadataWindow.qml</file>
+        <file>qml/Piper/DisplayFrameWindow.qml</file>
+        <file>qml/Piper/DisplayJointWindow.qml</file>
+        <file>qml/Piper/DisplayContourWindow.qml</file>
+        <file>qml/Piper/DisplayTargetWindow.qml</file>
+        <file>qml/Piper/DispSettingsGroupBox.qml</file>
+        <file>qml/Piper/EntityTreeBrowser.qml</file>
+        <file>qml/Piper/LandmarkTreeBrowser.qml</file>
+        <file>qml/Piper/DisplayConfigurationsWindow.qml</file>
+        <file>qml/Piper/ColorPicker.qml</file>
+        <file>qml/Piper/VtkViewerCommonTools.qml</file>
+        <file>qml/Piper/SpinSliderComponent.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
-        <file>module/sofaPositioning/SpineToolWindowForm.ui.qml</file>
-        <file>qml/Piper/MouseInteractorToolButton.qml</file>
+        <file>icon/module_personalizing_Anthropo.png</file>
+        <file>module/anthropometry/AnthroPerso.qml</file>
+        <file>module/anthropometry/AnthroPersoTool.qml</file>
+        <file>module/anthropometry/AnthroPersoChild.qml</file>
+        <file>module/anthropometry/AnthroPersoAdultDeformation.qml</file>
+        <file>module/sofaPositioning/PredictorToolWindow.qml</file>
+        <file>module/sofaPositioning/DeformationTargetToolWindow.qml</file>
+        <file>module/anthropometry/AnthroPersoWindow.qml</file>
+        <file>icon/module_bodySection.png</file>
+        <file>qml/Piper/DefaultVtkViewer.qml</file>
     </qresource>
 </RCC>

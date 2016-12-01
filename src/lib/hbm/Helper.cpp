@@ -113,33 +113,30 @@ namespace piper {
 // inspired by http://www.geometrictools.com/GTEngine/Include/GteApprSphere3.h
 unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations)
 {
-    typedef double Real;
-    unsigned int numPoints = points.size();
+    size_t numPoints = points.size();
 
     // Compute the average of the data points.
-    Coord average = points[0];
-    for (int i = 1; i < points.size(); ++i)
-        average += points[i];
-    Real invNumPoints = 1./static_cast<Real>(numPoints);
+    Coord average = Coord::Zero();
+    for (Coord point : points)
+        average += point;
+    double invNumPoints = 1.0/numPoints;
     average *= invNumPoints;
     // The initial guess for the center.
     center = average;
-
     unsigned int iteration;
     for (iteration = 0; iteration < maxIterations; ++iteration) {
         // Update the iterates.
         Coord current = center;
 
         // Compute average L, dL/da, dL/db, dL/dc.
-        double lenAverage = 0.;
+        double lenAverage = 0.0;
         Coord derLenAverage = Coord::Zero();
-        for (unsigned int i = 0; i < numPoints; ++i) {
-            Coord diff = points[i] - center;
-            Real length = diff.norm();
-            if (length > 0.){
+        for (Coord point : points) {
+            Coord diff = point - center;
+            double length = diff.norm();
+            if (length > 0.0){
                 lenAverage += length;
-                Real invLength = ((Real)1) / length;
-                derLenAverage -= invLength * diff;
+                derLenAverage -= diff / length;
             }
         }
         lenAverage *= invNumPoints;
@@ -152,8 +149,6 @@ unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsi
             break;
     }
     return ++iteration;
-
-
 }
 
 void getFiles(const std::string& p, const std::string& ext, std::vector<std::string>& ret)
@@ -173,6 +168,39 @@ void getFiles(const std::string& p, const std::string& ext, std::vector<std::str
     }
 }
 
+void getValidName(std::string& name, std::vector<std::string> const& listnames) {
+    // find history name that starts with trame
+    int appendNumber = 0;
+    while (true) // for overflow protection
+    {
+        for (auto const& cur : listnames) {
+            if (name == cur)
+                appendNumber = appendNumber == 0 ? 1 : appendNumber; // if no number was appended yet, use 1, otherwise keep the highest
+            else {
+                std::size_t pos = cur.find_last_of("_");
+                if (pos != std::string::npos && name == cur.substr(0, pos)) {// possibliy an auto increment name
+                    std::string check = cur.substr(pos + 1);
+                    if (check.find_last_not_of("0123456789") == std::string::npos)// check that it has only numbers
+                    {
+                        if (check.size() > 9) // to prevent overflow, add another "_" until a valid appendnumber can be set
+                        {
+                            name += "_";
+                            continue;
+                        }
+                        int number = stoi(check); // no need to check for exceptions - we know check has only numbers. only exception can be 
+                        if (number >= appendNumber)
+                            appendNumber = number + 1; // set what should be appended -> 1 higher
+                    }
+                }
+            }
+        }
+        break;
+    }
+    if (appendNumber > 0) {
+        name += "_" + std::to_string(appendNumber);
+    }
+
+}
 
 }
 }

@@ -1,40 +1,41 @@
-#include <QObject>
-#include <QString>
-
 #include "common/Context.h"
 #include "hbm/Metadata.h"
 
+#include <QObject>
+#include <QString>
+
 namespace piper {
 
-/** @brief Info module.
+/** @brief Check module.
  *
  * @author Thomas Lemaire @date 2014
+ * \todo check for duplicated landmarks and entities (synonym)
+ * \todo check for duplicated entities (part of)
+ * \todo make highlight word case agnostic
  */
 class Check : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QString info READ info NOTIFY infoChanged)
-    Q_PROPERTY(QString highlightWord WRITE setHighlightWord)
 
 public:
     Check();
     QString info() const;
-    void setHighlightWord(QString word);
 
 public slots:
-    void check();
-    void exportLandmarks(QUrl filename);
+    void check(bool anatomicalFrameOption, bool verbose);
     void setDirty() {m_isDirty=true;}
+    void highlight(QString word);
 
 signals:
-    void infoChanged();
+    void infoAppend(QString message);
+    void infoChanged(QString message);
 
 private:
-    void highlight();
 
-    QString m_rawInfo;
+    void doCheck(bool anatomicalFrameOption, bool verbose);
+
     QString m_info;
-    QString m_highlightWord;
+    QString m_searchedWord;
     bool m_isDirty;
 
 };

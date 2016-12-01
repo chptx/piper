@@ -39,7 +39,6 @@ protected:
         std::vector<Mesquite2::EntityTopology> topologies;
         topologies.resize(myOptimizer.getNumberElements());
         Mesquite2::EntityTopology  topology;
-        const int size(myOptimizer.getNumberElements());
         std::vector<Mesquite2::Mesh::ElementHandle> velth;
         myOptimizer.get_all_elements(velth, err);
         EXPECT_EQ(velth.size(), femodel.getNbElement2D() + femodel.getNbElement3D());
@@ -92,7 +91,9 @@ protected:
                     EXPECT_TRUE(topology == Mesquite2::EntityTopology::HEXAHEDRON);
             }
             // check elemdef
-            hbm::ElemDef cureltdef(curelt.begin(), curelt.end());
+            hbm::ElemDef cureltdef;
+            for (size_t id : curelt)
+                cureltdef.push_back((hbm::Id)id);
             EXPECT_TRUE(VectorMatch(curelem, cureltdef));
         }
     }
@@ -147,7 +148,7 @@ protected:
             }
         }
         //check elements attached to node id 33
-        hbm::Node* cur = femodel.get<hbm::Node>("*NODE", 33);
+        hbm::NodePtr cur = femodel.get<hbm::Node>("*NODE", 33);
         Mesquite2::Mesh::VertexHandle vh;
         EXPECT_TRUE(myOptimizer.getVertexHandle(vh, cur->getId(), err));
         EXPECT_EQ(26, (size_t)vh);
@@ -163,7 +164,7 @@ protected:
         Mesquite2::TagHandle tag_eid = myOptimizer.tag_get("eid", err);
         myOptimizer.tag_get_element_data(tag_eid, myOptimizer.getNumberElements(), &velth[0], &tageid[0], err);
         //
-        hbm::Element3D* cure = femodel.get<hbm::Element3D>("*ELEMENT_SOLID", 5);
+        hbm::Element3DPtr cure = femodel.get<hbm::Element3D>("*ELEMENT_SOLID", 5);
         EXPECT_EQ(cure->getId(), tageid[(size_t)elementsattached[0]]);
         cure = femodel.get<hbm::Element3D>("*ELEMENT_SOLID", 6);
         EXPECT_EQ(cure->getId(), tageid[(size_t)elementsattached[1]]);

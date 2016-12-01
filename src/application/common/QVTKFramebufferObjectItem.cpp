@@ -11,6 +11,7 @@
 #include <vtkSmartPointer.h>
 #include <vtkRendererCollection.h>
 #include <vtkCamera.h>
+#include <vtkProperty.h>
 
 #include <qglfunctions.h>
 
@@ -38,6 +39,7 @@ public:
     ~QVTKFramebufferObjectRenderer()
     {
         m_vtkRenderWindow->QtParentRenderer = 0;
+        glFrontFace(GL_CCW); // restore default settings
     }
 
     virtual void synchronize(QQuickFramebufferObject * item)
@@ -67,7 +69,6 @@ public:
 
     QOpenGLFramebufferObject *createFramebufferObject(const QSize &size)
     {
-        qDebug("QVTKFramebufferObjectRenderer::createFramebufferObject");
         QOpenGLFramebufferObjectFormat format;
         format.setAttachment(QOpenGLFramebufferObject::Depth);
         m_framebufferObject = new QOpenGLFramebufferObject(size, format);
@@ -100,10 +101,10 @@ QtParentRenderer(0)
 
 void vtkInternalOpenGLRenderWindow::OpenGLInitState()
 {
+    this->MakeCurrent();
     vtkOpenGLRenderWindow::OpenGLInitState();
     // Before any of the gl* functions in QOpenGLFunctions are called for a
     // given OpenGL context, an initialization must be run within that context
-    this->MakeCurrent();
     initializeOpenGLFunctions();
     // use depth peeling for rendering transluscent objects
     if (hasTransparentObjects && this->GetContextSupportsOpenGL32())
@@ -116,52 +117,80 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
         this->defaultRenderer->SetUseDepthPeeling(1);
         this->defaultRenderer->SetMaximumNumberOfPeels(10);
         this->defaultRenderer->SetOcclusionRatio(0.01);
-        this->pickingRender->SetUseDepthPeeling(1);
-        this->pickingRender->SetMaximumNumberOfPeels(10);
-        this->pickingRender->SetOcclusionRatio(0.01);
     }
 
-    //glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
-    //     glDisable(GL_DEPTH_TEST); // depth buffer fighting between the cone and the backround without this
-    //     glDisable(GL_BLEND);      // doesn't seem crucial (?) but it is one of the differnces that showed up in apitrace analysis
+    glFrontFace(GL_CW); // to compensate for the switched Y axis
 }
 
 void vtkInternalOpenGLRenderWindow::InternalRender()
 {
-    if (!blockScenePicker && !scenePickerUpToDate) // if we want scene picking and the picker is not up to date, do a scenePicker render pass
+    if (!blockRendering)
     {
-        pickerRenderPass = true;
-        // switch active renderer
-        defaultRenderer->DrawOff();
-        defaultRenderer->EraseOff();
-        pickingRender->DrawOn();
-        pickingRender->EraseOn();
+        if (!blockScenePicker && !scenePickerUpToDate && pickingRenderer->GetActors()->GetNumberOfItems() > 0) // if we want scene picking and the picker is not up to date, do a scenePicker render pass
+        {
+            pickerRenderPass = true;
+            // switch active renderer
+            defaultRenderer->DrawOff();
+            defaultRenderer->EraseOff();
+            scenePicker->ClearBuffers();
+            pickingRenderer->DrawOn();
+            pickingRenderer->EraseOn();
+            // if edge rendering is on, we have to disable it as it creates artifacts in nodes picking when exactly the edge is clicked
+            // note - this assumes that if it is turned on, it is turned on for all actors. If the would API enables selective on/off of edge visibility,
+            // we would have to create a mask for each actor and turn it on/off selectively
+            bool renderEdgesOn = false;
+            vtkActorCollection *actors = pickingRenderer->GetActors();
+            if (actors->GetLastItem()->GetProperty()->GetEdgeVisibility())
+            {
+                renderEdgesOn = true;
+                actors->InitTraversal();
+                vtkActor *actor;
+                while ((actor = actors->GetNextActor()) != NULL)
+                    actor->GetProperty()->SetEdgeVisibility(false);
+            }
+            // disable translucency - has no use for picking, only slows it down
+            actors->InitTraversal();
+            vtkActor *actor;
+            while ((actor = actors->GetNextActor()) != NULL)
+                actor->ForceOpaqueOn();
 
-        scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
-        scenePicker->CaptureBuffers();
-        scenePickerUpToDate = true;
-        // switch renderers back
-        defaultRenderer->DrawOn();
-        defaultRenderer->EraseOn();
-        pickingRender->DrawOff();
-        pickingRender->EraseOff();
-        pickerRenderPass = false;
+            scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
+            scenePicker->CaptureBuffers();
+            scenePickerUpToDate = true;
+            pickingRenderer->DrawOff();
+            pickingRenderer->EraseOff();
+            pickerRenderPass = false;
+            if (renderEdgesOn) // set back edge rendering if it was disabled
+            {
+                actors->InitTraversal();
+                vtkActor *actor;
+                while ((actor = actors->GetNextActor()) != NULL)
+                    actor->GetProperty()->SetEdgeVisibility(true);
+            }
+            // re-enable translucency
+            actors->InitTraversal();
+            while ((actor = actors->GetNextActor()) != NULL)
+                actor->ForceOpaqueOff();
+            // switch renderers back
+            defaultRenderer->DrawOn();
+            defaultRenderer->EraseOn();
+        }
+        vtkOpenGLRenderWindow::Render();
     }
-    vtkOpenGLRenderWindow::Render();
 }
 
 void vtkInternalOpenGLRenderWindow::SetPickingRenderer(vtkSmartPointer<vtkRenderer> renderer)
 {
-    pickingRender = renderer;
+    pickingRenderer = renderer;
     scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
     scenePicker->SetRenderer(renderer);
     vtkRenderWindow::AddRenderer(renderer);
 
     // make both renderers share the same camera of the default renderer
     if (defaultRenderer)
-        pickingRender->SetActiveCamera(defaultRenderer->GetActiveCamera());
-    pickingRender->DrawOff();
-    pickingRender->EraseOff();
+        pickingRenderer->SetActiveCamera(defaultRenderer->GetActiveCamera());
+    pickingRenderer->DrawOff();
+    pickingRenderer->EraseOff();
 }
 
 void vtkInternalOpenGLRenderWindow::SetDefaultRenderer(vtkSmartPointer<vtkRenderer> renderer)
@@ -169,8 +198,8 @@ void vtkInternalOpenGLRenderWindow::SetDefaultRenderer(vtkSmartPointer<vtkRender
     defaultRenderer = renderer;
     vtkRenderWindow::AddRenderer(renderer);
     // make both renderers share the same camera of the default renderer
-    if (pickingRender)
-        pickingRender->SetActiveCamera(defaultRenderer->GetActiveCamera());
+    if (pickingRenderer)
+        pickingRenderer->SetActiveCamera(defaultRenderer->GetActiveCamera());
 }
 
 void vtkInternalOpenGLRenderWindow::AddRenderer(vtkRenderer *renderer)
@@ -217,20 +246,18 @@ void vtkInternalOpenGLRenderWindow::SetFramebufferObject(QOpenGLFramebufferObjec
     this->Modified();
 }
 
+
 #pragma endregion // render window
 
 #pragma region QVTKFrameBufferObjectItem
 
 void QVTKFrameBufferObjectItem::Start()
 {
-    this->window()->openglContext()->makeCurrent(this->window());
-    m_win->PushState();
     m_win->OpenGLInitState();
 }
 
 void QVTKFrameBufferObjectItem::End()
 {
-    m_win->PopState();
 }
 
 
@@ -274,10 +301,6 @@ QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem(QQuickItem *parent) : QQuic
     mConnect->Connect(m_win, vtkCommand::EndEvent, this, SLOT(End()));
     mConnect->Connect(m_win, vtkCommand::WindowIsDirectEvent, this, SLOT(IsDirect(vtkObject*, unsigned long, void*, void*)));
     mConnect->Connect(m_win, vtkCommand::WindowSupportsOpenGLEvent, this, SLOT(SupportsOpenGL(vtkObject*, unsigned long, void*, void*)));
-
-
-    mConnect->Connect(m_win->scenePicker, vtkCommand::StartEvent, this, SLOT(Start()));
-    mConnect->Connect(m_win->scenePicker, vtkCommand::EndEvent, this, SLOT(End()));
 }
 
 QVTKFrameBufferObjectItem::~QVTKFrameBufferObjectItem()
@@ -299,7 +322,6 @@ vtkSmartPointer<vtkInternalOpenGLRenderWindow> QVTKFrameBufferObjectItem::GetRen
 
 void QVTKFrameBufferObjectItem::init()
 {
-   qDebug("QVTKFrameBufferObjectItem::init");
 }
 
 // theoretically not needed now - the Y is being flipped in render and devicePixelRatio will almost always be = 1 on a PC anyway...but lets keep it to be sure
@@ -307,7 +329,7 @@ QMouseEvent QVTKFrameBufferObjectItem::openGLToNative(QMouseEvent const& event)
 {
     QPointF localPos(event.localPos());
     localPos.setX(localPos.x() * window()->devicePixelRatio());
-	localPos.setY((this->height() - localPos.y()) * window()->devicePixelRatio());  // OpenGL has its Y coordinate inverted compared to Qt 
+	localPos.setY(localPos.y() * window()->devicePixelRatio());
     QMouseEvent nativeEvent(event.type(), localPos, event.button(), event.buttons(), event.modifiers());
     return nativeEvent;
 }
@@ -340,6 +362,8 @@ void QVTKFrameBufferObjectItem::mouseDoubleClickEvent(QMouseEvent * event)
     // in case of success, notify the interactor that the following event is a double click. in case of other interactor...well, its up to the author of that interactor
     if (style != NULL)
         style->SetIsDoubleClick();
+    m_win->GetInteractor()->SetSize(this->width(), this->height());
+    QMouseEvent nativeEvent = openGLToNative(*event);
     m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
 }
 

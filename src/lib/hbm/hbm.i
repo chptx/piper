@@ -32,9 +32,25 @@
 #include "target.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
+
+%}
+
+%inline %{
+namespace piper {
+namespace units {
+    template <typename UnitType>
+    std::string unitToStr(UnitType unit) {
+        return units::UnitTraits<UnitType>::unitToStr(unit);
+    }
+}
+}
 %}
 
 namespace piper {
+namespace units {
+enum class Length {m, dm, cm, mm};
+}
+
 namespace hbm {
 
 typedef unsigned int Id;
@@ -42,8 +58,15 @@ typedef std::set<Id> SId;
 typedef std::vector<Id> VId;
 typedef Eigen::Vector3d Coord;
 
-}
-}
+template<typename T>
+class TargetUnit {
+public:
+    T const&  unit() const;
+    void setUnit(T const& unit);
+};
+
+} // namespace hbm
+} // namespace piper
 
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
 %template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
@@ -53,20 +76,23 @@ typedef Eigen::Vector3d Coord;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
-%template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
+%template(InteractionControlPointCont) std::map<std::string, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
 
 // target
 %template(RigidTransformationTargetValueCont) std::map<unsigned int, double>;
 %template(FixedBoneTargetCont) std::list<piper::hbm::FixedBoneTarget>;
+%template(LandmarkTargetCont) std::list<piper::hbm::LandmarkTarget>;
 %template(JointTargetCont) std::list<piper::hbm::JointTarget>;
 %template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
 
-namespace piper {
+%nodefaultctor TargetUnit;
+%nodefaultdtor TargetUnit;
+typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
+%template(TargetLengthUnit) piper::hbm::TargetUnit<piper::units::Length>;
+%template(unitToStr) piper::units::unitToStr<piper::units::Length>;
 
-namespace units {
-enum class Length {m, dm, cm, mm};
-}
+namespace piper {
 
 namespace hbm {
 
@@ -82,7 +108,7 @@ public:
 
     piper::hbm::Metadata& metadata();
     piper::hbm::FEModel& fem();
-	bool empty();
+    bool empty() const;
 
 };
 
@@ -105,6 +131,7 @@ class Entity : public BaseMetadataGroup {
 public:
 
     std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
+    piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
     
     piper::hbm::VId get_groupElement1D();
     piper::hbm::VId get_groupElement2D();
@@ -171,6 +198,7 @@ public:
     double const& getCoordX() const;
     double const& getCoordY() const;
     double const& getCoordZ() const;
+    piper::hbm::Coord const& get() const;
 };
 
 class FEModel {
@@ -206,8 +234,6 @@ public:
 class InteractionControlPoint {
 public: 
 
- bool hasId();
- piper::hbm::Id id();
  int getControlPointRole();
 };
 
@@ -229,10 +255,12 @@ typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
-typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
+typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 
 piper::units::Length lengthUnit() const;
-std::string lengthUnitStr() const;
+
+bool isGravityDefined() const;
+piper::hbm::Coord const& gravity() const;
 
 EntityCont const& entities() const;
 piper::hbm::Entity const& entity(const std::string& entityname) const;
@@ -260,13 +288,6 @@ public:
 
 };
 
-%nodefaultctor TargetUnit;
-%nodefaultdtor TargetUnit;
-class TargetUnit {
-public:
-    piper::units::Length lengthUnit;
-};
-
 class FixedBoneTarget : public AbstractTarget {
 public:
     FixedBoneTarget();
@@ -274,7 +295,7 @@ public:
     std::string bone;
 };
 
-class AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit {
+class AbstractRigidTransformationTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
 public:
     typedef std::map<unsigned int, double> ValueType;
     ValueType const& value() const;
@@ -293,12 +314,23 @@ public:
     std::string frameSource, frameTarget;
 };
 
+class LandmarkTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
+public:
+    typedef std::map<unsigned int, double> ValueType;
+
+    std::string landmark;
+
+    ValueType const& value() const;
+    void setValue(ValueType const& value);
+};
+
 class TargetList {
 public:
     TargetList();
     void clear();
-    size_t size();
+    std::size_t size();
     void add(FixedBoneTarget const& t);
+    void add(LandmarkTarget const& t);
     void add(JointTarget const& t);
     void add(FrameToFrameTarget const& t);
 
@@ -306,8 +338,10 @@ public:
     void write(std::string const& filename) const;
 
     std::list<FixedBoneTarget> fixedBone;
+    std::list<LandmarkTarget> landmark;
     std::list<JointTarget> joint;
     std::list<FrameToFrameTarget> frameToFrame;
+
 };
 
 }

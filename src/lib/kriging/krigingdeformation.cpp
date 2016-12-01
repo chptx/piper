@@ -353,7 +353,7 @@ bool KrigingDeformation::SolveSystemMatrixDense(){
 bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMesh, std::shared_ptr< MatrixXd > destMesh){
     if(!srcMesh || !destMesh)
         return false;
-    int nbRows=srcMesh->rows();
+    int nbRows = (int)srcMesh->rows();
     return KrigingDeformation::ApplyDeformationDense(std::move(srcMesh),std::move(destMesh),0,0,nbRows);
 }
 

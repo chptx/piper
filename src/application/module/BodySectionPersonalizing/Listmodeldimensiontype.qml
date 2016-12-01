@@ -7,5 +7,5 @@ import QtQuick.Dialogs 1.0
 ListModel {
     ListElement {  text: "CIRC" }
     ListElement {  text: "WIDTH" }
-    ListElement {  text: "BREADTH"  }
+    ListElement {  text: "DEPTH"  }
 }

@@ -1,6 +1,8 @@
 #ifndef MESHCOMPONENT__H
 #define MESHCOMPONENT__H
 
+#pragma warning(disable:4251) // this should eventually be removed and dealt with properly through pImpl or other means
+
 #ifdef WIN32
 #	ifdef hbm_EXPORTS
 #		define HBM_EXPORT __declspec( dllexport )
@@ -14,10 +16,7 @@
 #include<map>
 #include<iostream>
 
-#include "types.h"
 #include "IdGenerator.h"
-
-#include <map>
 
 namespace piper { 
 	namespace hbm {
@@ -32,7 +31,8 @@ namespace piper {
 		public:
 
 			// ------------- copy-constructor --------------
-			MeshComponent(const MeshComponent& other);
+            MeshComponent(const MeshComponent& other);
+            explicit MeshComponent(const Id id);
 			// ------------- assignement-operator --------------
 			MeshComponent<Tdef, Tid>& operator=( const MeshComponent<Tdef, Tid>& other );
 			// ------------- destructor --------------
@@ -57,7 +57,6 @@ namespace piper {
 
 			// ------------- constructor --------------
 			MeshComponent( );
-			explicit MeshComponent(const Id id);
 
 		};
 

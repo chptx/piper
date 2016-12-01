@@ -1,46 +1,59 @@
 /*! \page pageGui 
 
+This page provides basic documentation on the Graphical User Interface (GUI) of the PIPER application.
+
 \tableofcontents
 
-This section provides basic help on the Graphical User Interface (GUI) of the Piper application.
-
-\section guiprincipal Piper main window
+\section guiprincipal PIPER main window
 
 The main window is composed of:
-- \ref secGuiMenuProject : to create from FE files, save and load a Piper model and update the FE model.
-- \ref secGuiMenuTarget : manage project targets
-- \ref modulselect : to available modules in the Piper application.
-- <b>Module area</b> : to display the current module user interface.
-- <b>Log message panel</b>: output status messages from the application and the modules (Log panel button: show/hide the log panel).
+- A <b>menu bar</b> which gives access to
+  - \ref secGuiMenuProject : to create from FE files, save and load a Piper model and update the FE model.
+  - \ref secGuiMenuTarget : manage project targets
+  - \ref secGuiMenuHistory
+- \ref secGuiModuleSelect to load a module
+- The <b>module area</b> displays the current module user interface which are built using the same layout:
+  - The center area of the main window is dedicated to the main module output, often a \ref secDisplay3D of the model with feedback of the modifications applied by the module
+  - The module functionalities are accessed through GUIs organized in \e toolbox windows
+  - The right side of the main window contains: 
+    - specific buttons to show and hide these \e toolbox, this can also be done using keyboard shortcuts, <tt>Ctrl + Shift + specific letter</tt>
+    - buttons to select the current mouse tool
+- The <b>Log panel</b> outputs status messages from the application and the modules (Log panel button: show/hide the log panel).
+
+The \e toolbox windows let the user organize his display, even on multi monitors setups, according to its current task. Moreover the size and position of the \e toolbox windows are persistent through executions of the application.
 
 \image html app_mainWindow.png "Piper main window" 
 \image latex app_mainWindow.png "Piper main window" width=0.8\textwidth
 
 \subsection secGuiMenuProject Project menu
-- <b>Project &rarr; New:</b>
+- <b>Project &rarr; New</b> :
 Clear the current project and start with empty model, metadata, environment and target.
-- <b>Project &rarr; Open:</b>
+- <b>Project &rarr; Open</b> :
 Open an existing Piper project <tt>.ppj</tt> file.
-- <b>Project &rarr; Save:</b>
+- <b>Project &rarr; Save</b> :
 Save the current project, model, metadata, targets and links to the environment definition files.
-- <b>Project &rarr; Import &rarr; Import HBM from vendor files:</b>
+- <b>Project &rarr; Import &rarr; Import HBM from vendor files</b> :
 Creates a new Piper model from a finite element human body model in vendor files. It Requires to select:
   - xml file with rule to parse the format (*.pfr) (\ref genstruct)
   - xml file with model description (*.pmd) (\ref modeldescr)
   - FE model file
 \image html app_importFEModel.png "Import a FE model from vendor files" 
 \image latex app_importFEModel.png "Import a FE model from vendor files" width=0.8\textwidth
-- <b>Project &rarr; Import &rarr; Import HBM from .obj files:</b>
+- <b>Project &rarr; Import &rarr; Import HBM from .obj files</b> :
 Creates a new Piper model from a list of geometric meshes in waveFront format (obj). It requires to select:
   - xml file with model description (*.pmd) (\ref modeldescr). All obj files are in the same directory as this model description file.
 \image html app_importGeomModel.png "Import a geometric model from obj files" 
 \image latex app_importGeomModel.png "Import a geometric model from obj files" width=0.8\textwidth
-- <b>Project &rarr; Import &rarr; Import Piper HBM:</b>
+- <b>Project &rarr; Import &rarr; Import Piper HBM</b> :
 Import a Piper model from a <tt>.pmd</tt> file, geometry and metadata.
-- <b>Project &rarr; Export &rarr; Export HBM to vendor files:</b>
+- <b>Project &rarr; Export &rarr; Export HBM to vendor files</b> :
 Exports the model (transformed by the Piper application) in a new directory. It Generates a copy of the original Finite Element Model files in the selected output directory with updated node coordinates and updated parameter values.
-- <b>Project &rarr; Export &rarr; Export Piper model:</b>
+- <b>Project &rarr; Export &rarr; Export Piper model</b> :
 Export the Piper model, the geometry in the <tt>.vtu</tt> in the VTK format, and metadata in the <tt>.pmd</tt> file.
+- <b>Project &rarr; Export &rarr; Export landmarks coordinates</b> :
+Export landmarks name and coordinates in a simple ascii file
+- <b>Project &rarr; Export &rarr; Export nodes coordinates</b> :
+Export entities nodes FE code id and coordinates in simple ascii files, one file per entity
 - <b>Manage environment models:</b>
 Add or remove environment models defined in vendor files.
 \image html app_importEnv.png "Manage environment models"
@@ -56,26 +69,110 @@ Replace the current target list with the list contained in a <tt>.ptt</tt> file.
 - <b>Target &rarr; Export targets:</b>
 Export the current target list to a <tt>.ptt</tt> file.
 
-\subsection secGuimoduleParam Module parameters
+\subsection secGuiMenuHistory Model History menu
+
+All actions that modify the loaded model create a "history node" in the history menu. You can use this menu to undo those action. The history is linear, i.e. it is not possible to do multiple "branches": if you undo an action, you can redo it, but if you undo, then do some other action, the previously undone action will be lost forever. The current state is highlighted in the menu by <b>bold</b> font. The "state" is effectively the coordinates of the nodes of the model.
+
+\subsection secGuiModuleSelect Module Selection
+
+Available modules integrated in the PIPER application can be selected in the module selection panel, see \ref pageModules page for documentation on each module. The application starts with the \ref modulecheck loaded.
+
+\section secGuimoduleParam Module parameters
 
 Some modules have parameters which can be set in the <em>Module Parameters</em> dialog accessible in the Project menu and a tool icon. The meaning of these parameters are described in respective module documentation pages. The modules parameters are saved in the project <tt>.ppj</tt> file.
 
 \image html app_moduleParameter.png "Set modules parameters"
 \image latex app_moduleParameter.png "Set modules parameters" width=0.5\textwidth
 
-\subsection modulselect Module Selection
-
-Available modules integrated in the Piper application can be selected in the module selection panel, see \ref pageModules page for documentation on each module.
-
-\subsection display3DContext 3D Display Context
+\section secDisplay3D 3D Display
 
 The interactive navigation is performed using the mouse :
-\li \b rotate (yaw+pitch) : right click "press&hold"
-\li \b pan : middle click "press&hold"
-\li \b zoom : the scroll wheel
-\li \b rotate (roll) : left click "press&hold" while "holding" the "Ctrl" key
-\li <b>center view</b> : double left click on a displayed object
-\li <b>align view on closest axis</b> : double right click any where on the view
+- \b rotate (yaw+pitch) : right click "press&hold"
+- \b rotate (roll) : right click "press&hold" while "holding" the "Ctrl" key
+- \b pan : middle click "press&hold"
+- \b zoom : the scroll wheel
+
+The left click is kept for interactive manipulation in the 3D view.
+
+The application integrates two distinct viewer: The \ref secDisplay3DSofa available in physics based modules and the \ref secDisplay3DVtk in other modules.
+
+\subsection secDisplay3DVtk Generic viewer
+The generic 3D viewer is a tool available in all modules where visual exploration of the data is relevant or helpful. Figure \ref guiI "Generic 3D viewer: Tools" shows an interface of a module using the generic viewer. The marked GUI controls operate tools available in the viewer: \ref secDisplay3DVtkSettings - under number 1 in the Figure - provide a few additional options to control behaviour of camera and some rendering options; \ref secDisplay3DVtkOptions - under number 2 - are used to choose which parts of the loaded project should be displayed and which should be hidden; \ref secDisplay3DVtkPicking  - under number 3 - provide useful tools for selecting any part of the model seen on the screen using mouse; and \ref secDisplay3DVtkBlanking - also under 3 - is a simple, yet effective tool to further ease exploration of the model by removing selected elements.\n
+Each module that uses the generic 3D viewer is using the same "instance" of it. This means that whatever settings you change, data you load, the way you move the camera etc. will remain the same when you switch to another module. An exception for that are data that are module specific - for example, kriging control points you load in the \ref modulekriging will be removed from the viewer once you leave the module.\n
+The display is capable of displaying all the geometry and metadata in your project. However, some features, such as e.g. highlighting of selected points, displaying normals, landmarks and others, require a graphic card with OpenGL 3.2 capabilities. OpenGL 3.2 is a standard from the year 2009, so you should not run into problems if your computer is not older than that. If it is, you will be warned in the application log. Some of the features will switch to using a "legacy code", so you should still be able to use them, but the performance will be significantly slower and might have some bugs, as the "legacy code" is not tested very thoroughly.\n
+If you encounter some problems or glitches related to the 3D viewer, please first make sure that your graphic card drivers are up to date before reporting the issue.\n
+
+\anchor guiI \image html generic3DViewerTools.png "Generic 3D viewer: Tools"
+\image latex generic3DViewerTools.png "Generic 3D viewer: Tools" width=0.5\textwidth
+
+\subsubsection secDisplay3DVtkSettings Display Settings
+The group of "display settings" buttons currently consists of five buttons in two rows. The first row serves to manipulate the camera by which the scene (your model) is observed, the second row contains tools for displaying geometrical properties of the model.\n
+<b>Camera settings (functionality of each button, from left to right):</b>\n
+- Reset Camera: clicking this button will reset the focal point of the camera (the point the camera is "looking at") to (0,0,0), resets zoom factor to 1 (i.e. no zoom) and sets the camera position to such position that all visible objects in the scene are within sight. However, it does not change the direction of the camera. It is useful mainly if you "get lost" while exploring the data.
+- Toggle Projection Type: this button controls the type of geometrical projection the camera uses - perspective or parallel (orthogonal). When it is on (by default), parallel projection is used. Be aware that internally, many variables controlling the camera, e.g. zoom factor, are dependent on the type of projection, therefore, switching the projection types will likely make it appear that the moved or changed position.
+- Pick Focal Point: clicking this button will enable picking of custom focal point of the camera, which is, among other thigns, the center of rotation for the camera. Click anywhere on the model to set the point as the focal point. Note that until you disable the button, the focal point picking is still active, so you can try many different points until you find one you are satisfied with. Picking the focal point will disable any other \ref secDisplay3DVtkPicking you might have active and vice versa, choosing some picking tool will disable the focal point picking. This tool is useful when you need to inspect part of the model from up close.
+.
+<b>Geometrical properties (functionality of each button, from left to right):</b>
+- See element edges: toggling this button (default off) allows you to see outlines of edges of each element.
+- See element normals: toggling this button (default off) allows you to see normalized normals of each element (this can take a few seconds for large models).
+
+\subsubsection secDisplay3DVtkOptions Display Options
+In this group of buttons, there is one button for each type of metadata (left to right, top to bottom): entities, landmarks, generic metadata, frames, joints, contours and targets.  Upon clicking it, you will open a window similar to the one in Figure \ref guiII "Display options" (that one is for the "entity" metadata type). By clicking on each object in the list, you will hide or show it - by default, everything is shown. There are also buttons for showing all, hiding all and inverting the selection.\n
+The last button in the group contains visual settings, allowing you to change the colours, opacity and other visual properties of the metadata.\n
+The "entity" window also contains two additional checkboxes: "visualize entities" and "visualize full model". This allows you to choose the mode in which the model is displayed - either as a set of multiple objects, one for each entity as they are defined by your metadata; or as a single mesh consisting of all the elements in the model. Since they obviously exist in the same place, you will usually want to have displayed only one of them, although you have the option to see both, which might be useful in conjuction with \ref secDisplay3DVtkBlanking or the opacity settings (right next to the entities).
+
+\anchor guiII \image html 3dDisplayVtkEntityDisplay.png "Display options" 
+\image latex 3dDisplayVtkEntityDisplay.png "Display options" width=0.2\textwidth
+
+\subsubsection secDisplay3DVtkPicking Picking
+Upon clicking the "Picking" button in the right-hand panel, a pop-up window with picking tools will open - see the \ref guiIII "Figure below". In Piper, "picking" is the word we use for "selecting using the display". Whenever you need to select something, you will find all the available tools in this window. All selection is persistent across all modules that use the generic 3D viewer - what you select in one module, you can process in another one. Selected objects will be highlighted by bright green colour.\n
+<i>Hint: Note that in some cases, especially in the case of picking elements, the objects need to be coloured in another way - for example based on the element quality. This will disable the selection highlighting, but will not de-select the elements! They will still be selected - to turn the selection highlighting back on, simply click on some element picker (see below) and the "highlighting by selection mode" will be turned on again (while, naturally, "highlighting by quality" will be turned off).</i>\n
+The first part of the window is a grid of buttons called "Pickers". Each of the buttons initializes some type of picking on a specified "target". Currently, there are three different types and five different targets, though not all combinations are available. Before explaining each of them, a few general notes:
+- Picking is done by single clicking the left mouse button. This currently cannot be re-mapped.
+- You can change the behaviour of picking by using SHIFT and CTRL keys. The behaviour is slightly different based on the type of the picker, but the general idea is that by holding SHIFT, you are appending to the current selection, by holding CTRL you are de-selecting from the current selection and if you not hold anything, the previous selection is discarded before doing a new one.
+- Check the "See hints" checkbox on the bottom of the Picking window to see detailed description for each picker, including the behaviour of SHIFT and CTRL keys.
+.
+<b>Picking types:</b>
+- Single pick: picking is done by single left mouse button click on the target. Always selects only one target, useful when you are selecting only a handful of specific objects.
+- Rubber band: picking is done by holding the left mouse button and dragging. This will draw a rectangle and interactively (i.e. as you are dragging) select all that is on the surface beneath the rectangle.
+- Box: picking is done by holding left mouse button and dragging. As with the rubber band, this will draw a rectangle on the screen, however, picking is done only after the mouse is released. Upon the release, a box will be constructed by projecting the rectangle orthogonally "from the screen into the scene" - the front and back side of the box will be computed so that everything in the scene within the drawn rectangle is inside the box. Because the box is constructed based on orthogonal projection of the rectangle, the camera is automatically switched to orthogonal projection mode if it was in perspective. You can switch it to perspective manually after activating the picker, however, the shape of the resulting box you will get when using perspective projection will be rather counter-intuitive, so we recommend using orthogonal projection.
+.
+<b>Picking targets:</b>
+- Entity: will pick entire entities. Note that while this will colour the entity all in the birght green colour, it does not mean that the elements are selected. If you attempt to do some selected elements-based operation, it will not do anything as all the elements will still be internally marked as not selected.
+- Node: will pick nodes of the mesh. Picked nodes will be highlighted by small green spheres around them. When using the single picker for nodes, the nodes are selected based on vicinity to the point you click, i.e. you do not need to click "exactly" on the node (as that is theoretically not possible, since a node has no size), but rather a node that is closest to the point you click will be selected.
+- Element: will select elements. <i>Known performance issue: in the current version of Piper, highlighting selected elements on transparent models uses up a lot of computational resources, resulting in slow performance of camera interaction. We are currently looking for a solution. In the meantime, it is recommended to turn off transparency when doing complicated element selection tasks (you can do that in the \ref secDisplay3DVtkOptions - entity window).</i>
+- Landmark: will select landmark. You have to click directly on the sphere that represents the landmark. For landmarks that consist of multiple points, all points of the selected landmark will be highlighted by teal colour, while the exact selected point will be highlighted by the standard bright green.
+- Frame: will select a whole frame. Simply click on any of the arrows representing the frame.
+
+\anchor guiIII \image html 3dDisplayVtkPicking.png "Picking" 
+\image latex 3dDisplayVtkPicking.png "Picking" width=0.5\textwidth
+
+Second part of the Picking window - "Selection on entire scene" - contains several buttons for performing global selection tasks, most of them rather self-explanatory. The tasks are performed on each object that is in the scene and is visible. The last two buttons in the that group - "Build boxes..." - server to create a selection box around selected elements and nodes. Note that clicking these buttons will not perform any actual selection, only creates the boxes - those can than be used for selection using the "Selection boxes options" (see below) or other tasks, e.g. in the \ref meshoptimTranssmoothing. A simple algorithm for point clustering is used for building the boxes - the points/elements are clustered and box is built around each cluster. While the algorithm will work well for some basic cases of well defined clusters, in many cases a manually constructed box will have a better fit.
+\n
+The last part is "Selection boxes option". You have to select some box picker to make this part of the window enabled. It groups together several control elements for using selection boxes (from top to bottom):\n
+<ul>
+<li> See selection boxes: this checkbox allows you to toggle the visibility of all selection boxes. When visible, boxes are rendered as semi-transparent green boxes.
+<li> Remove all boxes: this will remove all the boxes from the viewer, but note that it will not do any de-selection of the content within the boxes. This cannot be undone!
+<li> Select box: using these two buttons you can cycle through and select the created boxes. The selected box will be highlighted by a teal colour (it is recommended to check the "See selection boxes" if you are about to use this feature). Upon selecting some box, the buttons below will become enabled allowing some basic operations on the box:
+<ol>
+<li> Remove selected box: removes the box from the scene. Again, note that this will not do any de-selection and that it cannot be undone!
+<li> Select/deselect inside of the box: selects or deselects all primitives inside the box. The type of primitive that will be processed (element or node) depends on what picking target is chosen in the "Pickers" section of the Picking window - this, among other things, allows you to use the same box to select both the nodes and the elements using the same box.
+</ol>
+</ul>
+\subsubsection secDisplay3DVtkBlanking Blanking
+Element blanking is a simple tool that allows you to explore the inside of your FE model. Normally, you can only see the outer shell of your model and even with transparency, you cannot inspect the shape of internal elements. With blanking you can "cut off" part of the model to look inside. Upon clicking the "Blank elements" button, a simple window with three buttons will open: blank selected elements, undo last and undo all.\n
+The first button will remove all elements that are currently selects among all visible objects. See \ref secDisplay3DVtkPicking for description of the picking tools you can use to make the selection (box selection is probably the most useful for the purpose of blanking). Note that the blanking is done only on the visual representation of the model - it does not actually change your FE model, it is not an editing tool, simply an exploration tool.\n
+The other two buttons serve for undoing. Undo last will undo the last action, while undo all will return to the original state. Although there is no re-do action, the elements selected before the blanking remain selected after the undo, so you can toggle back and forth between two blanked states (but going back more than one step will lose the latest selection entirely).\n
+The following figure shows an exemplar workflow for model exploration using blanking - selects a part of the mesh by box, blanks the selection and then uses the \ref meshoptimVtktoolkit to inspect quality of elements inside the model:
+
+\image html 3dDisplayVtkExample.png "Simple exploration workflow - select elements by box -> blank selected elements -> compute and visualize quality to inspect the elements inside (the See element edges option is turned on)" width=0.25\textwidth
+\image latex 3dDisplayVtkExample.png "Selecting by box" width=0.25\textwidth
+
+\subsection secDisplay3DSofa Physics simulation viewer
+This viewer is utilized in the \ref modulePhysPosiInter and \ref modulePhysPosiDeform modules. The model displayed in this viewer is derived from the loaded FE model specifically for the purpose of physics based positioning. This means that the tools available in the \ref secDisplay3DVtk are not available here, because the displayed model is technically not the original one.\n
+Additional navigation tools in the \ref secDisplay3DSofa are:
+- <b>center view</b> : double left click on a displayed object (available only in \ref secDisplay3DSofa)
+- <b>align view on closest axis</b> : double right click any where on the view (available only in \ref secDisplay3DSofa)
 
 \subsubsection secDisplay3dMultiview MultiView
 
@@ -84,14 +181,7 @@ MultiView display is available by drag+dropping the very Top-Right corner of the
 In order to remove the Multiple views created, one has to operate backward, namely drag+dropping the very Top-Right corner of the multiple (sub) 3D context towards another sub 3D context located on its right side or on its upper side. Alternatively, the bottom left corner offers the same functionality in opposite directions.
 
 The creation order should be reversely followed, for instance in the following image, one of the two vertically stacked 3D display context should be merged (removed) with the other one before trying to remove the remaining left or right 3D display context.
-\image html 3ddisplaymultiview.png "3D Display Module : Multiview"
-\image latex 3ddisplaymultiview.png "3D Display Module : Multiview" width=0.8\textwidth
-
-\subsubsection secDisplay3d Viewer configuration
-
-\image html 3ddisplayConfig.png "3D view configuration"
-\image latex 3ddisplayConfig.png "3D view configuration" width=0.8\textwidth
-
-The current view can be configured using the right dynamic panel which appears when clicking on the + sign. The displayed component is \b viewer, selected by the bottom dynamic panel.
+\image html 3ddisplaymultiview.png "Physics simulation viewer: Multiview"
+\image latex 3ddisplaymultiview.png "Physics simulation viewer: Multiview" width=0.5\textwidth
 
 */

@@ -5,16 +5,28 @@
 #include <string>
 #include <list>
 
-#include "gtest/gtest.h"
+#include <gtest/gtest.h>
 
 #include <QCoreApplication>
 #include <QProcessEnvironment>
 #include <QString>
 #include <QFileInfo>
 #include <QDir>
+#include <QTextDocument>
 
 #include <common/init.h>
 #include <common/logging.h>
+
+void gtestMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    static QTextDocument document;
+    switch (type) {
+    case QtCriticalMsg:
+    case QtFatalMsg:
+        document.setHtml(msg);
+        ADD_FAILURE_AT(context.file, context.line) << document.toPlainText().toStdString();
+    }
+}
 
 using namespace piper;
 
@@ -40,16 +52,21 @@ TEST(selfTest, selfTest_01) {
     }
 
 PIPER_INTEGRATION_TEST(target)
+
 PIPER_INTEGRATION_TEST(child_import_save_export)
-PIPER_INTEGRATION_TEST(child_positioning_hip)
+PIPER_INTEGRATION_TEST(child_positioning_physics)
 
 PIPER_INTEGRATION_TEST(ghbm_import_save_export)
+
+PIPER_INTEGRATION_TEST(viva_import_save_export)
 
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
 
     piper::LoggingParameter::instance().setVerboseLevel(piper::LoggingParameter::VerboseLevel::VERBOSE);
+    piper::LoggingParameter::instance().addMessageHandler(gtestMessageHandler);
+
     Py_SetProgramName(argv[0]);
     piper::init();
     std::atexit(piper::cleanup);

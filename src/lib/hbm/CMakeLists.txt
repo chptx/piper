@@ -53,11 +53,14 @@ set(HEADER_FILES
 	ModCoord.h
 	BaseMetadata.h
     GenericMetadata.h
+    HistoryManager.h
     History.h
     History.inl
+    AnthropoMetadata.h
     contourCLbr.h
     contourCLj.h
     contourCL.h
+    apriorKnowledge.h
     VtkSelectionTools.h
 )
 
@@ -93,10 +96,13 @@ set(SOURCE_FILES
     ModCoord.cpp
     BaseMetadata.cpp
     GenericMetadata.cpp
+    HistoryManager.cpp
     IdGenerator.cpp
+    AnthropoMetadata.cpp
     contourCLbr.cpp
     contourCLj.cpp
     contourCL.cpp
+    apriorKnowledge.cpp
     VtkSelectionTools.cpp
 )
 
@@ -108,7 +114,7 @@ find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES} ${VTK_LIBRARIES} anatomyDB)
+target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES} ${VTK_LIBRARIES} anatomyDB units)
 if(WIN32)
 	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 else()
@@ -119,22 +125,29 @@ install(FILES ${HEADER_FILES} DESTINATION include/piper/hbm)
 
 
 
-find_package(SWIG)
+find_package(SWIG 3)
 IF(NOT PYTHONLIBS_FOUND)
 	find_package(PythonLibs)
 endif()
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.hbm python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
-    if(WIN32)
-        include_directories(${PYTHON_INCLUDE_PATH}/../Lib/site-packages/numpy/core/include)
+    
+    find_path(PYTHON_NUMPY_INCLUDE_PATH "numpy/numpyconfig.h" "${PYTHON_INCLUDE_PATH}" "${PYTHON_INCLUDE_PATH}/../Lib/site-packages/numpy/core/include" "/opt/local/Library/Frameworks/Python.framework/Versions/2.7/lib/python2.7/site-packages/numpy/core/include")
+    if (DEFINED PYTHON_NUMPY_INCLUDE_PATH)
+        message(STATUS "Found numpy headers in ${PYTHON_NUMPY_INCLUDE_PATH}")
+        include_directories(${PYTHON_NUMPY_INCLUDE_PATH})
+    else()
+        message(FATAL_ERROR "python numpy includes were not found, set the PYTHON_NUMPY_INCLUDE_PATH variable")
     endif()
+
     include(${SWIG_USE_FILE})
 
-    set_source_files_properties(hbm.i PROPERTIES CPLUSPLUS ON)
-    set_source_files_properties(hbm.i PROPERTIES SWIG_FLAGS "-includeall")
-    swig_add_module(hbm python hbm.i)
-    swig_link_libraries(hbm ${PYTHON_LIBRARIES} hbm)
+    set(SWIG_FILE hbm.i)
+    set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
+    set_source_files_properties(${SWIG_FILE} PROPERTIES SWIG_FLAGS "-includeall")
+    swig_add_module(${PROJECT_NAME} python ${SWIG_FILE})
+    swig_link_libraries(${PROJECT_NAME} ${PYTHON_LIBRARIES} ${PROJECT_NAME})
     set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
     install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
     install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python2.7/site-packages/piper)
@@ -144,11 +157,9 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     endif()
 endif()
 
-if(MSVC)
-    add_definitions(/arch:SSE2)
-else()
+if(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
-endif()
+endif(NOT MSVC)
 
 add_subdirectory(test)
 

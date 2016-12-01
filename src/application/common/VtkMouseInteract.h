@@ -12,40 +12,25 @@
 #endif
 
 #include "VtkDisplayHighlighters.h"
-#include <vtkObjectFactory.h>
-#include <vtkRenderer.h>
-#include <vtkGenericOpenGLRenderWindow.h>
-#include <vtkDataSetMapper.h>
-#include <vtkPolyDataMapper.h>
-#include <vtkPropPicker.h>
+#include "hbm/VtkSelectionTools.h"
+
 #include <vtkCellPicker.h>
 
-#include <vtkSphereSource.h>
-
-#include <vtkMath.h>
-#include <vtkActor.h>
-#include <vtkProperty.h>
-
-#include <vtkCellArray.h>
-#include <vtkPoints.h>
-#include <vtkPolyLine.h>
-#include <vtkPolyData.h>
-#include <vtkMultiBlockDataSet.h>
-//Area picking
 #include <vtkInteractorStyleRubberBandPick.h>
-#include <vtkAreaPicker.h>
-#include <vtkExtractGeometry.h>
-#include <vtkVertexGlyphFilter.h>
-#include <vtkPlanes.h>
 
-#include <QVTKInteractor.h>
 
 // For vtkBoxWidget2:
 #include <vtkBoxWidget2.h>
 #include <vtkBoxRepresentation.h>
 #include <vtkCommand.h>
 #include <vtkTransform.h>
-#include <vtkActor2D.h>
+#include <vtkActorCollection.h>
+#include <QVTKInteractor.h>
+
+class vtkDataSetMapper;
+class vtkActor2D;
+
+#define VTKEVENT_SURF_POINT_PICKED 1 // code of a custom vtk event invoked after surface point has been picked
 
 namespace piper {
 
@@ -59,6 +44,10 @@ namespace piper {
         APPEND_ACTOR, // selected primitives in the actor to which the newly picked one belongs will be preserved as selected, but primitives in all other actors will be reset
         DESELECT_ACTOR, // all primitives in the actor to which the newly picked one belongs will be deselected (except the new one of course), but primitives belonging to other actors will be left intact
         DESELECT_ALL // all primitives in all actors will be deselected, the newly picked primitive will be the only one marked as selected in the end
+    };
+
+    enum INTERACT_ACTIONS {
+        ROTATE, ZOOM, PICK, PAN, NONE
     };
 
     /// <summary>
@@ -102,16 +91,28 @@ namespace piper {
         /// </summary>
         /// <param name="parent">The parent VtkDisplay that uses this interactor. Selection results are passed to it when the interactor evaluates them.</param>
         void SetParentDisplay(VtkDisplay *parent);
+        
+        /// <summary>
+        /// Initializes picking of "free points", i.e. any point on the surface of a mesh. When user clicks the pick button (default LMB),
+        /// the coordinates of the pick will be sent along with the (vtkCommand::UserEvent + VTKEVENT_SURF_POINT_PICKED) signal.
+        /// </summary>
+        void InitSurfacePointPick();
 
-
-		//Functions for Picking        
         /// <summary>
         /// Sets the type of the picking.
         /// </summary>
         /// <param name="target">The target to pick (points, elements etc.).</param>
         /// <param name="activateRubberBand">If set to <c>true</c>, picking will be done using the rubberband, otherwise a simple one-click picking will be used.</param>
-        void SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand);
-		void PickEntity();
+        /// <param name="activateBox">If set to <c>true</c> picking will be done using a box - user draws a rectangle, a box is created from near plane to far
+        /// plane of the camera and everything inside it is selected.</param>
+        /// <returns>A text with a hint for user on how to use the given picking type.</returns>
+        std::string SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand, bool activateBox);
+		void PickEntity();        
+        /// <summary>
+        /// Gets the coordinates of the points on the closest surface right beneath the cursor and writes it to the freePointTarget buffer.
+        /// Call InitSurfacePointPick before this to set up the buffer, otherwise the pick will be ignored.
+        /// </summary>
+        void PickSurfacePoint();
         void CreatePointWC();
 		void PickElement();        
         /// <summary>
@@ -132,8 +133,6 @@ namespace piper {
 		void EndRotation();
         void ZoomIn();
         void ZoomOut();
-        void InitRubberBandPicking(int startPosition[2]);
-        void EndRubberBandPicking();
 
 		//metaEditor
 		std::vector<vtkSmartPointer<vtkCellPicker>> getSelectedElements();
@@ -161,9 +160,28 @@ namespace piper {
         /// <returns>The pick appending style - it controls what to do with primitives that were selected previously.</returns>
         /// <seealso cref="PICK_APPENDING_STYLE" />
         PICK_APPENDING_STYLE getPickAppendingStyle();
-
+        
+        /// <summary>
+        /// Initializes drawing of the rubber band - a yellow rectangle based on the mouse position
+        /// </summary>
+        void initDrawRubberBand();
+        
+        /// <summary>
+        /// Redraws the rubber band rectangle based on the current mouse position - must be stored in the RBP_currPosition.
+        /// </summary>
+        void redrawRubberBandRectangle();
+      
+        void initRubberBandPicking(int startPosition[2]);
+        void endRubberBandPicking();
         // called during mouse move when rubberband picking is going on
         void updateRubberBandPick(int pickPos[2]);
+
+        void initBoxPicking(int startPosition[2]);
+        void endBoxPicking();
+        // called during mouse move when box picking is going on
+        void updateBoxPick(int pickPos[2]);
+
+        void doSelectByBox();
 
 
 		vtkActor    *LastPickedActor;
@@ -176,7 +194,7 @@ namespace piper {
 		vtkSmartPointer<vtkPolyData> Data;
 		vtkSmartPointer<vtkDataSetMapper> selectedMapper;
 
-		std::map<std::string, std::string> actionBinding; // a map that binds mouse/keyboard buttons to actions
+		std::map<std::string, INTERACT_ACTIONS> actionBinding; // a map that binds mouse/keyboard buttons to actions
 
         bool doubleClick = false;
 
@@ -194,6 +212,9 @@ namespace piper {
         vtkSmartPointer<vtkActor2D> RBP_Actor;
         bool RBP_active = false; // is true only when the mouse is down and the rubberband picking is being done
         bool useRBP = false; // set to true to activate RBP
+        bool useBox = false; // set to true to activate box
+
+        double freePointTarget[3]; // for free point picking - a buffer to which the next picked point is written
 
 		struct point{
 			double cords[3];

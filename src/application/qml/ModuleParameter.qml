@@ -8,16 +8,20 @@ Dialog {
     title: "Modules Parameters"
     standardButtons: StandardButton.Close
     visible: false
-    width: 400
 
     function initParameterValue() {
         param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
         param_PhysPosiInter_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
-        param_PhysPosi_boneCollision.checked = moduleParameter.PhysPosi_boneCollision;
+        param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
+        param_PhysPosiInter_boneCollisionNbVertex.value = moduleParameter.PhysPosiInter_boneCollisionNbVertex;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
+        param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
+        param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
+        param_PhysPosiDefo_boneCollisionNbVertex.value = moduleParameter.PhysPosiDefo_boneCollisionNbVertex;
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
+        param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
     }
 
     onVisibleChanged: {
@@ -35,7 +39,8 @@ Dialog {
             GridLayout {
                 columns: 2
                 Label {
-                    text: "max iterations: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "max iterations:"
                 }
                 SpinBox {
                     id: param_PhysPosiInter_autoStopNbIterationMax
@@ -46,7 +51,8 @@ Dialog {
                     onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
                 }
                 Label {
-                    text: "velocity (m/s): "
+                    Layout.alignment: Qt.AlignRight
+                    text: "velocity (m/s):"
                 }
                 TextField {
                     id: param_PhysPosiInter_autoStopVelocity
@@ -57,23 +63,38 @@ Dialog {
                             moduleParameter.PhysPosi_autoStopVelocity=parseFloat(text);
                     }
                 }
-                Label {
-                    text: "bone collision: "
-                }
-                Switch {
-                    id: param_PhysPosi_boneCollision
-                    onCheckedChanged: { moduleParameter.PhysPosi_boneCollision = checked; }
-                }
             }
         }
 
         GroupBox {
             Layout.fillWidth: true
-            title: "Physics based Positioning - Interactive "
+            title: "Physics based Positioning"
             GridLayout {
                 columns: 2
                 Label {
-                    text: "voxel size: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "bone collision:"
+                }
+                Switch {
+                    id: param_PhysPosiInter_boneCollisionEnabled
+                    onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollisionEnabled = checked; }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Number of collision vertices:"
+                }
+                SpinBox {
+                    id: param_PhysPosiInter_boneCollisionNbVertex
+                    minimumValue: 1
+                    maximumValue: 10000
+                    decimals: 0
+                    stepSize: 1
+                    value: 10
+                    onValueChanged: { moduleParameter.PhysPosiInter_boneCollisionNbVertex = parseInt(value); }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "voxel size:"
                 }
                 SpinBox {
                     id: param_PhysPosiInter_voxelSize
@@ -85,12 +106,28 @@ Dialog {
                     onValueChanged: { moduleParameter.PhysPosiInter_voxelSize=value; }
                 }
                 Label {
-                    text: "affine density: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "voxel coarsening:"
+                }
+                SpinBox {
+                    id: param_PhysPosiInter_voxelCoarsening
+                    minimumValue: 1
+                    maximumValue: 10
+                    decimals: 0
+                    stepSize: 1
+                    value:1
+                    onValueChanged: { moduleParameter.PhysPosiInter_voxelCoarsening=value; }
+                }
+
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "affine density:"
                 }
                 SpinBox {
                     id: param_PhysPosiInter_affineDensity
                     minimumValue: 0
                     maximumValue: 10000
+                    stepSize: 100
                     suffix: "/m3"
                     onValueChanged: { moduleParameter.PhysPosiInter_affineDensity = value; }
                 }
@@ -99,11 +136,34 @@ Dialog {
 
         GroupBox {
             Layout.fillWidth: true
-            title: "Physics based Positioning - Deformation"
+            title: "Physics based Deformation"
             GridLayout {
                 columns: 2
                 Label {
-                    text: "voxel size: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "bone collision:"
+                }
+                Switch {
+                    id: param_PhysPosiDefo_boneCollisionEnabled
+                    onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Number of collision vertices:"
+                }
+                SpinBox {
+                    id: param_PhysPosiDefo_boneCollisionNbVertex
+                    minimumValue: 1
+                    maximumValue: 10000
+                    decimals: 0
+                    stepSize: 1
+                    value: 10
+                    onValueChanged: { moduleParameter.PhysPosiDefo_boneCollisionNbVertex = parseInt(value); }
+                }
+
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "voxel size:"
                 }
                 SpinBox {
                     id: param_PhysPosiDefo_voxelSize
@@ -115,15 +175,44 @@ Dialog {
                     onValueChanged: { moduleParameter.PhysPosiDefo_voxelSize = value; }
                 }
                 Label {
-                    text: "affine density: "
+                    Layout.alignment: Qt.AlignRight
+                    text: "affine density:"
                 }
                 SpinBox {
                     id: param_PhysPosiDefo_affineDensity
                     minimumValue: 0
                     maximumValue: 10000
+                    stepSize: 100
                     suffix: "/m3"
                     onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
                 }
+            }
+        }
+
+        GroupBox
+        {            
+            Layout.fillWidth: true
+            title: "Kriging"
+            ColumnLayout
+            {
+    	        Text
+                {
+    		        id: defaultNugget
+    		        text : qsTr("Default nugget (will be ignored if a tool specifies nugget on it's own): ")
+    		        fontSizeMode : Text.Fit;
+                    minimumPixelSize: 9;
+    		        horizontalAlignment : Text.AlignLeft
+    	        }
+                TextField
+                {
+    		        id: param_Kriging_defaultNugget
+                    inputMask : qsTr("-99999.99")
+    		        font.pointSize : 9
+    		        horizontalAlignment : Text.AlignRight
+                    onEditingFinished: {
+                        moduleParameter.Kriging_defaultNugget = parseFloat(text)
+                    }
+    	        }
             }
         }
     }

@@ -2,12 +2,6 @@
 #define PARSERFORMATRULE__H
 
 #include "ParserHelper.h"
-#include "Helper.h"
-
-
-#include <map>
-#include <set>
-#include <string>
 
 #ifdef WIN32
 #	ifdef hbm_EXPORTS
@@ -47,7 +41,7 @@ namespace piper {
 
             class ParserFormatRule;
 
-            class TermParserFormatRule : public Prototype<TermParserFormatRule> {
+            class HBM_EXPORT TermParserFormatRule : public Prototype<TermParserFormatRule> {
             public:
                 TermParserFormatRule() {}
                 virtual ~TermParserFormatRule();

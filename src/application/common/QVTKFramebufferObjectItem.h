@@ -12,6 +12,11 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
+#include <vtkEventQtSlotConnect.h>
+#include <vtkSmartPointer.h>
+#include <vtkGenericOpenGLRenderWindow.h>
+#include <vtkHardwareSelector.h>
+#include <vtkRenderer.h>
 
 #include <QtQuick/QQuickFramebufferObject>
 // Use the OpenGL API abstraction from Qt instead of from VTK because vtkgl.h
@@ -20,11 +25,6 @@
 #include <QOpenGLFunctions>
 
 #include <qqmlapplicationengine.h>
-#include <vtkEventQtSlotConnect.h>
-#include <vtkSmartPointer.h>
-#include <vtkGenericOpenGLRenderWindow.h>
-
-#include <vtkHardwareSelector.h>
 
 class vtkGenericOpenGLRenderWindow;
 class QVTKFramebufferObjectRenderer;
@@ -45,7 +45,7 @@ class PIPERCOMMON_EXPORT QVTKFrameBufferObjectItem : public QQuickFramebufferObj
     Q_OBJECT
 
 public:
-    static QQmlApplicationEngine* qmlEngine;
+//    static QQmlApplicationEngine* qmlEngine;
     QVTKFrameBufferObjectItem(QQuickItem *parent = 0);
     ~QVTKFrameBufferObjectItem();
     Renderer *createRenderer() const;
@@ -99,6 +99,7 @@ protected:
 /// <seealso cref="QOpenGLFunctions" />
 class vtkInternalOpenGLRenderWindow : public vtkGenericOpenGLRenderWindow, protected QOpenGLFunctions
 {
+
 public:
     static vtkInternalOpenGLRenderWindow* New();
     vtkTypeMacro(vtkInternalOpenGLRenderWindow, vtkGenericOpenGLRenderWindow)
@@ -119,22 +120,24 @@ public:
     /// </summary>
     /// <param name="renderer">The renderer.</param>
     void SetPickingRenderer(vtkSmartPointer<vtkRenderer> renderer);
-    
+
     /// <summary>
     /// Gets the picking renderer.
+    /// WARNING - If you want to add or remove objects rendered by this renderer, make sure you are doing it from within the main thread - when IsRenderingBlocked() is false.
     /// </summary>
     /// <returns>A renderer that the renderWindow does not use for visualization, but only for picking - i.e. only actors in this renderer are pickable,
     /// but to visualize them you have to also add them to the default renderer.</returns>
-    vtkSmartPointer<vtkRenderer> GetPickingRenderer() { return this->pickingRender; }
+    vtkSmartPointer<vtkRenderer> GetPickingRenderer() { return this->pickingRenderer; }
 
     /// <summary>
     /// Stores a reference for the default renderer meant to draw every visible prop and adds it to the active renderers collection of the renderwindow.
     /// </summary>
     /// <param name="renderer">The renderer.</param>
     void SetDefaultRenderer(vtkSmartPointer<vtkRenderer> renderer);
-    
+
     /// <summary>
     /// Gets the default renderer.
+    /// WARNING - If you want to add or remove objects rendered by this renderer, make sure you are doing it from within the main thread - when IsRenderingBlocked() is false.
     /// </summary>
     /// <returns>Renderer containing all actors that should be visible on the screen.</returns>
     vtkSmartPointer<vtkRenderer> GetDefaultRenderer() { return this->defaultRenderer; }
@@ -151,18 +154,26 @@ public:
     // QOpenGLFramebufferObject
     void SetFramebufferObject(QOpenGLFramebufferObject *fbo);
 
+    void BlockRendering(bool val) {
+        this->blockRendering = val;
+    }
+
+    bool IsRenderingBlocked() {
+        return blockRendering;
+    }
+
     QVTKFramebufferObjectRenderer *QtParentRenderer;
 
     bool hasTransparentObjects = false;
     vtkSmartPointer<vtkHardwareSelector> scenePicker;
     bool scenePickerUpToDate = false;
-    bool blockScenePicker = true;
-
+    bool blockScenePicker = true; // if true, rendering pass for the ScenePicker is not performed
 protected:
 
+    bool blockRendering = false; // if true, no rendering is done at all
     bool pickerRenderPass = false;
     vtkSmartPointer<vtkRenderer> defaultRenderer = NULL;
-    vtkSmartPointer<vtkRenderer> pickingRender = NULL;
+    vtkSmartPointer<vtkRenderer> pickingRenderer = NULL;
 
     vtkInternalOpenGLRenderWindow(); 
 

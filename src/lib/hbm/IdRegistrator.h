@@ -12,13 +12,15 @@
 #endif
 
 #include "xmlTools.h"
-#include "types.h"
 
 #include <iostream>
 #include <string>
 #include <unordered_map>
+#include <map>
 #include <boost/functional/hash.hpp>
 #include <boost/unordered_map.hpp>
+#include <memory>
+
 namespace piper {
     namespace hbm {
         /**
@@ -127,9 +129,9 @@ namespace piper {
             void serializeIdXml(tinyxml2::XMLElement* element);
 
             /// register a id component associated with Key (can be a module, a FE keyword...)
-            void registerId(TT* piper, const std::string& key);
+            void registerId(std::shared_ptr<TT> piper, const std::string& key);
             /// register a id component associated with Key (can be a module, a FE keyword...), a integer Id and a string name
-            void registerId(TT* piper, const std::string& key, const IdKey& id);
+            void registerId(std::shared_ptr<TT> piper, const std::string& key, const IdKey& id);
 
             //unsigned int get(const std::string& key, const IdKey& id);
 
@@ -141,7 +143,10 @@ namespace piper {
             VId getIdfromIdFormat(const std::string& key) const;
             bool getIdfromIdFormat(Id& idpiper, const std::string& key, const IdKey& id) const;
 
+            void getId_FE(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const;
             void getId_FE(const Id& idpiper, std::string& key, IdKey& id) const;
+
+            std::map<hbm::Id, IdKey> computePiperIdToIdKeyMap() const;
 
             void unregisteredId(const std::vector<Id>& vid);
             void unregisteredId(const Id& vid);

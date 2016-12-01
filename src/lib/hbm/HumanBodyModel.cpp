@@ -6,10 +6,16 @@
 namespace piper {
 namespace hbm {
 
-HumanBodyModel::HumanBodyModel() {}
+HumanBodyModel::HumanBodyModel() {
+    m_historydata.setData(&m_fem);
+    m_historydata.setData(&m_metadata.anthropometryHistory());
+
+}
 
 HumanBodyModel::HumanBodyModel(std::string const& file)
 {
+    m_historydata.setData(&m_fem);
+    m_historydata.setData(&m_metadata.anthropometryHistory());
     read(file);
 }
 
@@ -17,6 +23,7 @@ void HumanBodyModel::clear()
 {
     m_metadata.clear();
     m_fem.clear();
+    m_historydata.clear();
 }
 
 bool HumanBodyModel::empty() const
@@ -34,8 +41,9 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
         m_fem.parseMesh(m_metadata);
     else // no use of parsing rules
         m_fem.readGeomMesh(m_metadata);
-    m_metadata.lengthUnit() = lengthUnit;
+    m_metadata.setLengthUnit(lengthUnit);
     m_fem.normalizedFrame(lengthUnit);
+    m_historydata.renameCurrentModel("import_model");
 }
 
 void HumanBodyModel::read(std::string const& file)
@@ -44,12 +52,17 @@ void HumanBodyModel::read(std::string const& file)
     m_metadata.read(file);
     m_fem.readModel(m_metadata.meshPath());
     m_fem.readModelMetadata( file);
-
+    m_historydata.read(file);
 	m_fem.getFEModelVTK()->setMeshAsEntities(this->m_metadata.entities(), m_fem, true);
 }
 
 void HumanBodyModel::reloadFEMesh() {
-	m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath(), m_metadata.sourcePath());
+    std::string modelname = m_historydata.getCurrent();
+    m_historydata.renameCurrentModel("*root");
+    m_historydata.addNewHistory(modelname);
+    m_historydata.setCurrentModel("*root");
+    m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath(), m_metadata.sourcePath());
+    m_historydata.setCurrentModel(modelname);
 }
 
 void HumanBodyModel::write(std::string const& file)
@@ -57,6 +70,7 @@ void HumanBodyModel::write(std::string const& file)
     m_metadata.write(file);
     m_fem.writeModel(m_metadata.meshPath());
     m_fem.writeModelMetadata( file);
+    m_historydata.write(file);
 }
 
 void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::string> const& msg) {
@@ -73,6 +87,7 @@ std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
 {
     std::ofstream data;
     data.open(filename);
+    data << "# name x y z node_0_x node_0_y node_0_z node_1_x node_1_y node_1_z [...]" << std::endl;
     std::size_t nb=0;
     hbm::Coord coord;
     for (auto const& landmarkPair: metadata().landmarks()) {
@@ -83,10 +98,28 @@ std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
         data << vcoord.size() << " ";
         for (Coord const& c: vcoord)
             data << c[0] << " " << c[1] << " " << c[2] << " ";
-        data << ::endl;
+        data << std::endl;
         ++nb;
     }
     return nb;
+}
+
+void HumanBodyModel::exportEntityNodes(std::string const& directory)
+{
+    hbm::VId entityIds;
+    hbm::Node node;
+    std::map<hbm::Id, IdKey> piperIdToIdKey = fem().computePiperIdToIdKeyMap<Node>();
+    for(auto const& name_entity : metadata().entities()) {
+        std::ofstream data;
+        data.open(directory+"/"+name_entity.first+".dat");
+        data << "# Entity: " << name_entity.first << std::endl;
+        data << "# nodeId x y z" << std::endl;
+        name_entity.second.getEntityNodesIds(fem(), entityIds);
+        for (hbm::Id id: entityIds) {
+            node = fem().getNode(id);
+            data << piperIdToIdKey[id].id << " " << node.getCoordX() << " " << node.getCoordY() << " " << node.getCoordZ() << std::endl;
+        }
+    }
 }
 
 VId HumanBodyModel::findBoneElements()
@@ -129,5 +162,21 @@ VId HumanBodyModel::findBoneNodes(bool skip1D, bool skip2D, bool skip3D)
 	return ret;
 }
 
+    void HumanBodyModel::exportModelCustom(std::string directory, std::vector<std::string> const& msg, FEModel fem, Metadata met)
+    {
+       
+        fem.restoreFrame();
+       
+        // apply scaling to parameter 
+        fem.updateFEModelParameters(met.hbmParameters());
+       
+        fem.update(met, directory, msg);
+       
+        fem.normalizedFrame(met.lengthUnit());
+       
+        // restore scaling to parameter 
+        fem.restoreFEModelParameters(met.hbmParameters());
+        
+    }
 }
 }

@@ -15,6 +15,7 @@
 
 #include "Metadata.h"
 #include "FEModel.h"
+#include "HistoryManager.h"
 
 namespace piper {
 namespace hbm {
@@ -52,6 +53,8 @@ public:
     Metadata const& metadata() const {return m_metadata;}
     FEModel& fem() {return m_fem;}
     FEModel const& fem() const {return m_fem;}
+    HistoryManager& history() { return m_historydata; }
+    HistoryManager const& history() const { return m_historydata; }
 
 
     /// write the current model to @param file
@@ -64,6 +67,11 @@ public:
      * \returns the number of exported landmarks
      */
     std::size_t exportLandmarks(std::string const& filename);
+
+    /** Export entities nodes coordinates along with their original id into \a directory.
+     *  Each entity nodes are exported in a separate file.
+     */
+    void exportEntityNodes(std::string const& directory);
 	
 	/// <summary>
 	/// Finds all elements that belong to any bone.
@@ -80,10 +88,15 @@ public:
 	/// <returns>IDs of all nodes belonging to a bone.</returns>
 	VId findBoneNodes(bool skip1D = false, bool skip2D = false, bool skip3D = false);
 
+    void exportModelCustom(std::string directory, std::vector<std::string> const& msg, FEModel fem, Metadata met);
+
+
 private:
 
     Metadata m_metadata;
     FEModel m_fem;
+    HistoryManager m_historydata;
+
 };
 
 }

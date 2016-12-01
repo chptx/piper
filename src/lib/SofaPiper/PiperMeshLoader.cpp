@@ -23,15 +23,15 @@
 * Contact information: contact@sofa-framework.org                             *
 ******************************************************************************/
 
+#include "tools.h"
 #include "PiperMeshLoader.h"
-
-#include <sofa/core/ObjectFactory.h>
-#include <sofa/core/topology/Topology.h>
 #include <hbm/HumanBodyModel.h>
 #include <hbm/FEModel.h>
 #include <hbm/EnvironmentModels.h>
 
-#include "tools.h"
+#pragma warning(push, 0)
+#include <sofa/core/ObjectFactory.h>
+#pragma warning(pop)
 
 namespace sofa
 {
@@ -57,7 +57,7 @@ PiperMeshLoader::PiperMeshLoader()
     , d_loadAllNodes(initData(&d_loadAllNodes, false, "loadAllNodes", "flag to load all nodes from the model"))
     , d_entityName(initData(&d_entityName, "entityName", "Name of the entity"))
     , d_environmentName(initData(&d_environmentName, "environmentName", "Name of the environment"))
-    , d_controlPointId(initData(&d_controlPointId, "controlPointId", "Id of the controlPointSet"))
+    , d_controlPointName(initData(&d_controlPointName, "controlPointId", "Id of the controlPointSet"))
     , d_landmarkName(initData(&d_landmarkName, "landmarkName", "Name of the landmark"))
     , d_positionsId(initData(&d_positionsId, "positionId", "ids of the positions"))
     , m_piperIdToIndex2(initData(&m_piperIdToIndex2, "piperIdToIndex", "map of piper id / sofa ids"))
@@ -93,9 +93,9 @@ bool PiperMeshLoader::canLoad()
     else if (d_environmentName.isSet()) {
         return sofaPiper::project().environment().isExistingName(d_environmentName.getValue());
     }
-    else if (d_controlPointId.isSet()){
+    else if (d_controlPointName.isSet()){
         auto ctrlPtIdCont = sofaPiper::project().model().metadata().interactionControlPoints();
-        return ctrlPtIdCont.find(d_controlPointId.getValue())!=ctrlPtIdCont.end();
+        return ctrlPtIdCont.find(d_controlPointName.getValue())!=ctrlPtIdCont.end();
     }
     else if (d_landmarkName.isSet())
         return sofaPiper::project().model().metadata().hasLandmark(d_landmarkName.getValue());
@@ -276,11 +276,11 @@ void PiperMeshLoader::loadEnvironment(std::string const& environmentName)
 		addElement2D((*idElem), envModel, true);
 }
 
-void PiperMeshLoader::loadCtrlPt(piper::hbm::Id ctrlPtSetId){
-    sout << "loadCtrlPt(): " << ctrlPtSetId << sendl;
+void PiperMeshLoader::loadCtrlPt(std::string const& ctrlPtSetName){
+    sout << "loadCtrlPt(): " << ctrlPtSetName << sendl;
     FEModel const& fem = sofaPiper::project().model().fem();
-    if(sofaPiper::project().model().metadata().hasInteractionControlPoint(ctrlPtSetId)){
-        InteractionControlPoint const& ctrlPt = sofaPiper::project().model().metadata().getInteractionControlPoint(ctrlPtSetId);
+    if(sofaPiper::project().model().metadata().hasInteractionControlPoint(ctrlPtSetName)){
+        InteractionControlPoint const& ctrlPt = sofaPiper::project().model().metadata().interactionControlPoint(ctrlPtSetName);
 
         for (auto it = ctrlPt.getGroupNodeId().begin(); it!=ctrlPt.getGroupNodeId().end(); ++it)
             addNode(fem.getNode(*it));
@@ -365,15 +365,15 @@ bool PiperMeshLoader::load()
         }
         else  {
             m_piperIdToIndex = _extPiperMeshLoaderPtr->getPiperIdToIndex(); //m_piperIdToIndex2.beginEdit();
-            m_lastNodeIndex = m_piperIdToIndex->size(); //TODOThomas : reverifier que c'est bien ca ce qu'il faut faire ?
+            m_lastNodeIndex = (unsigned int) m_piperIdToIndex->size(); //TODOThomas : reverifier que c'est bien ca ce qu'il faut faire ?
         }
 
         if (d_entityName.isSet())
             loadEntity(d_entityName.getValue(), d_envelopOnly.getValue());
         else if (d_environmentName.isSet())
             loadEnvironment(d_environmentName.getValue());
-        else if (d_controlPointId.isSet())
-            loadCtrlPt(d_controlPointId.getValue());
+        else if (d_controlPointName.isSet())
+            loadCtrlPt(d_controlPointName.getValue());
         else if (d_landmarkName.isSet())
             loadLandmark(d_landmarkName.getValue());
         else if (d_loadModel.getValue())

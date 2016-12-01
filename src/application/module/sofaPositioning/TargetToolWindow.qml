@@ -22,6 +22,15 @@ ModuleToolWindow {
             else
                 context.logWarning("Fixed bone target failed: "+boneName);
         }
+        onNewLandmarkTarget: {
+            var success = landmarkToolWindow.addController(landmarkName, mask, value);
+            if (success) {
+                context.logDebug("Landmark target added: "+targetName)
+                ++nbTarget;
+            }
+            else
+                context.logWarning("Landmark target failed: "+targetName);
+        }
         onNewJointTarget : {
             var success = jointToolWindow.addController(jointName, value);
             if (success) {
@@ -32,8 +41,8 @@ ModuleToolWindow {
                 context.logWarning("Joint target failed: "+targetName);
         }
         onNewFrameToFrameTarget: {
-            var success = frameToolWindow.addController(frameSource, frameTarget, mask, value);
-            if (success) {
+            var controllerGui = frameToolWindow.addController(frameSource, frameTarget, mask, value);
+            if (null !== controllerGui) {
                 context.logDebug("Frame target added: "+targetName)
                 ++nbTarget;
             }
@@ -49,7 +58,7 @@ ModuleToolWindow {
     ColumnLayout {
         GroupBox {
             Layout.fillWidth: true
-            title: "Save"
+            title: "Create"
             GridLayout {
                 width: parent.width
                 columns: 2
@@ -63,31 +72,42 @@ ModuleToolWindow {
                     exclusiveGroup: targetTypeSelection
                 }
                 RadioButton {
+                    id: targetAllLandmarks
+                    text: "All Landmarks"
+                    checked: false
+                    exclusiveGroup: targetTypeSelection
+                }
+                RadioButton {
                     id: targetAllBones
                     text: "All bones position"
                     checked: false
                     exclusiveGroup: targetTypeSelection
                 }
+
                 //                                RadioButton {
                 //                                    id: targetJointsAll
                 //                                    text: "All joints"
                 //                                    checked: false
                 //                                }
                 Button {
-                    text: "Save"
-                    tooltip: "Save target list"
+                    Layout.alignment: Qt.AlignRight
+                    text: "Create"
+                    tooltip: "Create target list"
                     onClicked: {
                         if (targetUserDefined.checked)
-                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveUserTargets")
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "createUserTargets")
                         else if (targetAllBones.checked)
-                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllBones")
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllBoneTargets")
+                        else if (targetAllLandmarks.checked)
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllLandmarkTargets")
                     }
                 }
             }
 
         }
         TargetLoad {
-            Layout.fillWidth: true
+//            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignRight
             targetLoader: targetLoader
         }
     }

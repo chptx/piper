@@ -27,6 +27,7 @@ def getFirstVertex(mesh):
 def RigidMassInfo_setFromMesh(self, entityName, density = 1000, scale3d=[1,1,1], rotation=[0,0,0]):
     """ designed to replace SofaPython.mass.RigidMassInfo.setFromMesh
     """
+    self.density = density
     hbmModel = piper.sofa.project().model()
     rigidInfo = piper.sofa.generateRigid(hbmModel, entityName, density)
     self.mass = rigidInfo[0]

@@ -2,8 +2,6 @@
 #define MESHDAMAGEDETECTOR_PIPER_H
 
 #include "hbm/FEModel.h"
-#include "vtkPolyData.h"
-#include <boost/container/vector.hpp>
 #include "meshQualityAbstract.h"
 #include "hbm/FEModelVTK.h"
 #include <vtkWindowedSincPolyDataFilter.h>
@@ -30,8 +28,8 @@ namespace piper {
 		/// undeformed model, the whole mesh is one cluster. After deformation, several clusters can appear, with 
 		/// small (meaning majority of elements on the boundary of the cluster) clusters marking a potential error.
 		/// The detection is processed in the ComputeQuality method, results can be obtained by getClusters and getDamagedClustersIDs methods.
-		/// Nodes and cells that are part of damaged clusters are marked in the output polydata (but not in the input unstructured grid!) in the 
-		/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) scalar point data array.
+		/// Nodes and cells that are part of damaged clusters are marked in the output polydata, in the input unstructured grid and in the parent entity mesh in the 
+		/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) scalar cell data array.
 		/// @author Tomas Janak
 		/// </summary>
 		class MESHOPTIMIZER_EXPORT meshDamageDetector : public meshQualityAbstract
@@ -57,30 +55,22 @@ namespace piper {
 			/// Initializes a new instance of the <see cref="meshDamageDetector"/> class.
 			/// </summary>
 			/// <param name="original">The original mesh before the deformation.</param>
-			/// <param name="deformed">The deformed mesh on which to look for damage.</param>
 			/// <param name="dihedralAngleThreshold">The dihedral angle difference threshold, meaning the maximal allowed change in
 			/// dihedral angle before and after the deformation. It is used to decide whether to put neighboring
 			/// triangles into the same cluster or not. In radians. Default = 0.09 ~ 5 degrees.</param>
 			/// <param name="damagedClusterSizeDef">Percentage of elements that have to be on the boundary of a cluster
 			/// for that cluster to be considered damaged. Default 60%.</param>
-			meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold = 0.09, double damagedClusterSizeDef = 0.6);
+			meshDamageDetector(vtkPolyData *original, double dihedralAngleDifThreshold = 0.09, double damagedClusterSizeDef = 0.6);
 
-			void SetOriginalModel(vtkPolyData *original);
 			void SetDeformedModel(vtkPolyData *deformed);			
 			/// <summary>
-			/// Gets the original model polygons.
-			/// </summary>
-			/// <returns>2D elements of the original model</returns>
-			vtkSmartPointer<vtkPolyData> GetOriginalModelPolys();
-			/// <summary>
-			/// Gets the deformed model polygons. After the detection, this (and only this) mesh will contain
+			/// Gets the deformed model polygons. After the detection, this mesh will contain
 			/// the scalar arrays SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTool.h) for both cells and points
 			/// marking the primitives that are part of damaged clusters.
 			/// </summary>
 			/// <returns>2D elements of the deformed model</returns>
 			vtkSmartPointer<vtkPolyData> GetDeformedModelPolys();
 
-			piper::hbm::FEModelVTK *GetOriginalModel();
 			piper::hbm::FEModelVTK *GetDeformedModel();
 
 			/// <summary>
@@ -99,6 +89,12 @@ namespace piper {
 			/// E.g. if set to 0.6, clusters that have 60% or more of elements on their boundaries will be considered
 			/// as damage (this should localize small and narrow clusters of elements).</param>
 			void SetDamageSizeDef(double damagedClusterSizeDef);
+            
+            /// <summary>
+            /// Sets the name of the target entity that will be processed by this detector.
+            /// </summary>
+            /// <param name="entityName">Name of the entity.</param>
+            void SetTargetEntityName(std::string entityName);
 
 			/// <summary>
 			/// Gets the clusters.
@@ -121,6 +117,7 @@ namespace piper {
 			/// Note that each has separate and unique points and cells arrays, so their indices do not match the indices of the parent mesh.</returns>
 			boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> CreateDamagedClustersAsUnstrGrids();
 
+            virtual boost::container::vector<vtkOBBNodePtr> generateSelectionBoxes(bool mergeOverlapping);
 
 			/// <summary>
 			/// Executes the damage detection.
@@ -129,32 +126,36 @@ namespace piper {
 
 			void reset();
 			// None of these is used - perhaps remove them from the abstract class as pure virtual??
-			void writeQualityResults(std::string const& filename)  { return; };
-			bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue)  const { return false; };
-			bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) const  { return false; };
-			bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const  { return false; };
-			bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const  { return false; };
-			bool getQualityMetrics_2D(QualityMetrics const& metric, std::vector<double>& metricvalue) const  { return false; };
-			bool getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue)const  { return false; };
-			double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const   { return false; };
-			double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const { return false; };
+            void writeQualityResults(std::string const& filename)  { return; }
+            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue)  override { return false; }
+            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) override  { return false; }
+            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) override  { return false; }
+            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) override  { return false; }
+            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, std::vector<double>& metricvalue) override  { return false; }
+            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue)override  { return false; }
+            virtual double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) override   { return false; }
+            virtual double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) override { return false; }
 			/// Finds all 3D elements E for which [(E.metric (compareOperation) threshold) == true]. used by the user functions findmetricbelow/equal/above etc.
-			bool findmetrics_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
-				std::function<bool(double, double)> compareOperation) const  { return false;	};
+            virtual bool findmetrics_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
+                std::function<bool(double, double)> compareOperation)  { return false;	}
 			/// Finds all 2D elements E for which [(E.metric (compareOperation) threshold) == true]. used by the user functions findmetricbelow/equal/above etc.
-			bool findmetrics_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
-				std::function<bool(double, double)> compareOperation) const { return false;	};
+            virtual bool findmetrics_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
+                std::function<bool(double, double)> compareOperation) { return false;	}
+            
+            /// <summary>
+            /// Computes the normals of the specified mesh and stores them for future reference. The entityToProcess MUST be set before calling this.
+            /// </summary>
+            /// <param name="fem">The baseline fem.</param>
+            virtual void processBaselineMesh(hbm::FEModel& fem) override;
 
 		protected:
-			vtkSmartPointer<vtkPolyData> original; // the model before deformation
 			vtkSmartPointer<vtkPolyData> deformed; // the model after deformation
-			piper::hbm::FEModelVTK *m_modelOrig; // FEModelVTK representation of the original model
 			piper::hbm::FEModelVTK *m_model; // FEModelVTK representation of the deformed model			
 			double dihedralAngleDifThreshold; // The maximal allowed dihedral angle difference after deformation
 			double damagedClusterSizeDef; // definition of what should be considered a damaged cluster in percentage of elements on its boundary
 			boost::container::vector<boost::container::vector<int>> clusters; // vector containing individual clusters (clusters = lists of element IDs)
 			boost::container::vector<int> damagedClusters; // IDs into the "clusters" vector of clusters that are damaged
-
+            vtkSmartPointer<vtkDoubleArray> origNormals; // normals of the baseline mesh
 
 			void generateClusters();
 			void identifyDamagedClusters();

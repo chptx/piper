@@ -11,18 +11,22 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
-#include <QObject>
-#include <QString>
-#include <QQmlApplicationEngine>
-#include <vtkPointSet.h>
-#include <vtkSmartPointer.h>
-#include <vtkRenderWindow.h>
-#include <vtkActor.h>
+
 #include <string>
 #include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
-#include "QVTKFramebufferObjectItem.h"
 #include "VtkMouseInteract.h"
+
+#include "QVTKFramebufferObjectItem.h"
+#include <QObject>
+#include <QString>
+#include <QQmlApplicationEngine>
+#include <QFutureWatcher>
+
+#include <vtkCamera.h>
+
+class vtkPointSet;
+class vtkScalarsToColors;
 
 namespace piper {
 
@@ -30,7 +34,8 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-	enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 5, GEBOD = 6, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4,
+        GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, HIGHLIGHTERS = 256, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -89,7 +94,12 @@ namespace piper {
     class PIPERCOMMON_EXPORT VtkDisplay : public QObject
 	{
 		Q_OBJECT
-		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)
+        Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
+        Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
+        Q_PROPERTY(bool useParallelProjection READ GetUseParallelProjection WRITE SetUseParallelProjection NOTIFY useParallelProjectionChanged)
+        Q_PROPERTY(bool renderEdges READ GetRenderEdges WRITE SetRenderEdges NOTIFY renderEdgesChanged)
+        Q_PROPERTY(bool renderNormals READ GetRenderNormals WRITE SetRenderNormals NOTIFY renderNormalsChanged)
+        Q_PROPERTY(int blankLevel READ GetBlankLevel NOTIFY blankLevelChanged)
 
 	public:
 		VtkDisplay();	
@@ -99,9 +109,7 @@ namespace piper {
 		/// this display will be added as a context property to the root Qt context so that you can access it in your qml file using this name.
 		/// </summary>
 		/// <param name="displayNameInQML">The display name to be used in qml files.</param>
-		VtkDisplay(std::string displayNameInQML);
 		~VtkDisplay();
-		static QQmlApplicationEngine* qmlEngine;
 
         /// <summary>
         /// Creates an actor for the model and add it to the current render window.
@@ -223,7 +231,7 @@ namespace piper {
 		/// Sets the diffuse color of the object and opacity.
 		/// </summary>
 		/// <param name="name">The name of the object.</param>
-		/// <param name="color">The color in the UINT 4x8-bit format.</param>
+		/// <param name="color">The color in the UINT 4x8-bit ARGB format.</param>
 		void SetObjectColor(std::string name, unsigned int color)
 		{
 			float r, g, b, a;
@@ -261,9 +269,32 @@ namespace piper {
         /// <param name="name">The name of the object.</param>
         /// <param name="value">The value of the opacity - 1 totally opaque, 0 transparent.</param>
         void SetObjectOpacity(std::string name, float value);
-
-        void SetObjectWidth(std::string name, float width);
         
+        /// <summary>
+        /// Sets the same opacity to all objects that are registered under the specified display mode.
+        /// Is performed for all actors in the display mode, regardless of whether the mode is active or the actor is visible.
+        /// </summary>
+        /// <param name="mode">The display mode for which to change the opacity.</param>
+        /// <param name="value">The value between 0 and 1 - 0 = transparent, 1 = solid.</param>
+        void SetDisplayModeOpacity(unsigned int mode, float value);
+
+        /// <summary>
+        /// Sets the same opacity to all objects that are registered under the specified display mode.
+        /// Is performed for all actors in the display mode, regardless of whether the mode is active or the actor is visible.
+        /// </summary>
+        /// <param name="mode">The display mode for which to change the opacity.</param>
+        /// <param name="value">The value between 0 and 1 - 0 = transparent, 1 = solid.</param>
+        void SetDisplayModeOpacity(DISPLAY_MODE mode, float value) { SetDisplayModeOpacity((unsigned int)mode, value); }
+
+        /// <summary>
+        /// Set the width of a line,contour,frames 
+        /// Note that the default VTK width is 1.0
+        /// </summary>
+        /// <param name="name">The name of the actor. If not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="width"> Width in float,expressed in screen units. The default is 1.0
+        /// </param>
+        void SetObjectWidth(std::string name, float width);
+                
         /// <summary>
         /// Marks the specified actor as selected. Then re-renders the display so that the actor is properly highlighted.
         /// </summary>
@@ -287,6 +318,7 @@ namespace piper {
         /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
         /// If no actor is specified, deselects all actors.</param>
         void SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append);
+
         
         /// <summary>
         /// Selects all active actors, i.e. only those that are being rendered.
@@ -309,8 +341,112 @@ namespace piper {
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
         /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append);
+        /// <param name="forceValue">If set to <c>true</c>, the value specified in the next argument will be set to a cell if it is picked no matter if it is currently selected or not.</param>
+        /// <param name="value">If set to <c>true</c>, cell will be marked as selected, otherwise as not selected. This is ignored if <c>forceValue</c> is set to <c>false</c>.</param>
+        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append, bool forceValue = false, bool value = true);
         
+        /// <summary>
+        /// Selects all that is within a specified box.
+        /// </summary>
+        /// <param name="boxOrigin">The box origin.</param>
+        /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
+        /// <param name="append">Controls the way previously selected primitives are handled. If set to DESELECT_ACTOR, all inside the box will be deselected
+        /// instead of selected, but things outside this box will be left alone. If set to APPEND_ACTOR, everything will be deselected 
+        /// and all box cleared, only this box will remain. If set to APPEND_ALL, all boxes will be left intact.</param>
+        /// <param name="target">What should be selected - currently supports only elements and nodes.</param>
+        /// <param name="createBoxVisualization">If set to <c>true</c>, new actor for the box' geometry will be created and added to the scene, 
+        /// display will be refreshed afterwards.</param>
+        /// <param name="deselect">If set to <c>true</c>, everything inside the box will be deselected instead of selected.</param>
+        void SelectByBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append,
+            piper::hbm::SELECTION_TARGET target, bool createBoxVisualization);
+
+        /// <summary>
+        /// Removes all selection boxes from the scene.
+        /// </summary>
+        Q_INVOKABLE void ClearSelectionBoxes();
+
+        /// <summary>
+        /// Creates a bounding box around all selected cells of all visible actors in the scene,
+        /// then subdivides it in order to create a box around groups of selected cells that are significantly far away from other groups,
+        /// i.e. creates the boxes around clusters of cells.
+        /// </summary>
+        Q_INVOKABLE void BuildBoxesBySelCells();
+
+        /// <summary>
+        /// Creates a bounding box around all selected points of all visible actors in the scene,
+        /// then subdivides it in order to create a box around groups of selected points that are significantly far away from other groups,
+        /// i.e. creates the boxes around clusters of points.
+        /// </summary>
+        Q_INVOKABLE void BuildBoxesBySelPoints();
+
+        /// <summary>
+        /// Returns the list of the selected actors
+        /// </summary>
+        Q_INVOKABLE std ::vector < std::string > GetSelectedActorNames();
+
+		/// <summary>
+		/// Returns the list of the selected actors
+		/// </summary>
+		Q_INVOKABLE QString getSelectedActorNameAsQString();
+        
+        /// <summary>
+        /// Turns visualization of selection boxes on or off. Also changes the starting visibility of any boxes added in the future to the specified value.
+        /// </summary>
+        /// <param name="visualize">If set to <c>true</c>, boxes will be visualized, otherwise they will be hidden.</param>
+        Q_INVOKABLE void SetBoxesVisible(bool visualize);
+
+        /// <summary>
+        /// Selects the next selection box managed by this display's VtkDisplayHighlighters. The selected box will be rendered in the secondary picking color.
+        /// </summary>
+        /// <returns>The ID of the selected box.</returns>
+        Q_INVOKABLE int SelectNextSelectionBox();
+        
+        /// <summary>
+        /// Selects the previous selection box managed by this display's VtkDisplayHighlighters. The selected box will be rendered in the secondary picking color.
+        /// </summary>
+        /// <returns>The ID of the selected box.</returns>
+        Q_INVOKABLE int SelectPrevSelectionBox();
+
+        /// <summary>
+        /// Removes the selected box. Does not deselect what was inside. Which box is selected is handled by the VtkDisplayHighlighters belonging to this display.
+        /// </summary>
+        Q_INVOKABLE void RemoveSelectedBox();
+
+        /// <summary>
+        /// Deselects all that is inside the selected selection box. Which box is selected is handled by the VtkDisplayHighlighters belonging to this display.
+        /// The type of selection has to be set using the SetPickingType / SelectionTargetChanged.
+        /// </summary>
+        /// <param name="deselect">If set to <c>true</c>, everything inside the box will be deselected instead of selected.</param>
+        /// <returns>Returns <c>true</c> if the selection was succesful, <c>false</c> in case the selected box is no longer valid.</returns>
+        Q_INVOKABLE bool SelectBySelectedBox(bool deselect);
+        
+        /// <summary>
+        /// For each active actor in the scene, selects all elements that have at least one node selected.
+        /// </summary>
+        /// <param name="deselect">If set to <c>true</c>, the nodes will be deselected instead.</param>
+        Q_INVOKABLE void SelectNodesByElements(bool deselect);
+
+        /// <summary>
+        /// For each active actor in the scene, selects all nodes that belong to at least one selected element.
+        /// </summary>
+        Q_INVOKABLE void SelectElementsByNodes();
+        
+        /// <summary>
+        /// For each active actor in the scene, selects all nodes that are not selected and deselect all that are.
+        /// </summary>
+        Q_INVOKABLE void InvertMeshNodesSelection();
+
+        /// <summary>
+        /// For each active actor in the scene, selects all elements that are not selected and deselect all that are.
+        /// </summary>
+        Q_INVOKABLE void InvertCellsSelection();
+                
+        /// <summary>
+        /// Selects the selection box with the specified actor name that is managed by this display's highlights. Nothing happens if it there is no box with this ID.
+        /// </summary>
+        /// <param name="boxID">TThe name of the box' actor.</param>
+        void SelectSelectionBox(std::string boxActorName);
+
         /// <summary>
         /// Deselects all cells in all actors.
         /// </summary>
@@ -321,13 +457,24 @@ namespace piper {
         /// The counter is stored in the dataset's celldata array HIT_PIXEL_COUNT. If the pixel count changes to/from 0, the cell is deselected / selected.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
-        /// <param name="select">True if the counter should be increased (pixel was selected), false if decreased (pixel was deselected).</param>
-        void SelectCellPixel(int pickPosition[2], bool select);
+        /// <param name="hitOrLeft">If set to <c>true</c>, it marks that the pixel was picked, if set to <c>false</c> it marks that the mouse / selection rectangle has left the pixel.</param>
+        /// <param name="append">Controls the way previously selected points are handled. Only two values have meaning here - APPEND_ALL and DESELECT_ALL.
+        /// If APPEND_ALL is specified, the hit cell will be selected once it's hit pixel count is above zero, if DESELECT_ALL, cell will be deselected once hit pixel count is above zero.
+        /// If something else is specified, it will be treated as DESELECT_ALL.</param>
+        void SelectCellPixel(int pickPosition[2], bool hitOrLeft, PICK_APPENDING_STYLE append);
         
         /// <summary>
         /// Removes the cell pixel hit arrays for each actor (see SelectCellPixel).
         /// </summary>
         void RemoveCellPixelHitArrays();
+        
+        /// <summary>
+        /// Computes the coordinates of a point that is beneath the picked screen coordinates.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="returnCoordinates">Upon returning, this will contain the coordinates the picked point. This 
+        /// is effectively an intersection of the displayed mesh and the ray casted from the screen through the specified pickPosition.</param>
+        bool GetPickedPointOnMesh(int pickPosition[2], double returnCoordinates[3]);
 
         /// <summary>
         /// Selects a node of some mesh that has been rendered near a given screen space coordinates.
@@ -347,6 +494,20 @@ namespace piper {
         /// <param name="pickOnlyThisName">If this string is non-empty (empty by default), the picking will be processed only if the picked actor has the specified name.</param>
         /// <returns>The ID of the picked point, -1 if nothing was picked. -1 is also returned if pickOnlyThisName is specified but the picked actor has a different name.</returns>
         int SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append, std::string pickOnlyThisName = "");
+        
+        /// <summary>
+        /// For all actors that are currently visible, removes selected elements from the parent dataset and creates a new actor
+        /// based on this data that share the name with original actor. The original actor is removed from the actor list and is 
+        /// replace with the blanked one. Reference to the original actor is kept by the new actor so that it can be reversed.
+        /// </summary>
+        void BlankSelectedElements();
+
+        /// <summary>
+        /// For all actors that were created by blanking, restores their parent.
+        /// </summary>
+        /// <param name="UnblankAll">If set to <c>true</c>, restores the very original state of the actor.
+        /// If set to <c>false</c>, restores only to the state before the last blank.</param>
+        void Unblank(bool unblankAll);
 
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
@@ -357,9 +518,11 @@ namespace piper {
         /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
-        /// render the rest.
-		/// </param>
-        void HighlightElementsByScalars(std::string name = "", std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+        /// render the rest. </param>
+        /// <param name="updateBlanked">If set to <c>true</c>, the scalar arrays of actors that were created by blanking
+        /// will be first updated according to values in the original dataset.</param>
+        void HighlightElementsByScalars(std::string name = "",
+            std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0, bool updateBlanked = true);
        
         /// <summary>
         /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
@@ -385,13 +548,16 @@ namespace piper {
         /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
         void HighlightPointsOff(std::string name);
 
-		/// <summary>
-		/// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
-		/// </summary>
-		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-		/// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
+        /// <summary>
+        /// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
+        /// </summary>
+        /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
         /// (i.e. all point highlighters must have the same size).</param>
-		void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+        /// <param name="blockRefreshing">If set to <c>true</c>, the display will not be refreshed after adding the point highlighters.
+        /// This significantly improves performance if you are turning highlighting on for more than one actor,
+        /// but do not forget to call Refresh explicitly once you are done, otherwise the point highlighters will not be added to the scene.</param>
+        void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS, bool blockRefreshing = false);
         
         /// <summary>
         /// Turns off highlighting of points for a given actor off (invisible).
@@ -420,14 +586,19 @@ namespace piper {
         
         /// <summary>
         /// Removes an actor from the VtkDisplay completely - this does not just hide it, it removes it!.
+        /// Do not forget to call Refresh after you are done with removing to make the changes visible.
         /// </summary>
         /// <param name="name">The name of the actor. If actor with the name is non-existent, nothing will happen.</param>
-        void RemoveActor(std::string const& name);
+        /// <param name="removeDependentActors">If set to <c>true</c>, dependent actors of this actor,
+        /// such as point highlighters, normal highlighters etc., will also be removed.</param>
+        void RemoveActor(std::string const& name, bool removeDependentActors = true);
         
         /// <summary>
         /// Removes all actors from the display - not just hide, it removes!.
+        /// Only cleans the internal storage, does not touch the renderer - call Refresh to make the changes visible
         /// </summary>
         void RemoveAllActors();
+
         /// <summary>
         /// Sets a flag
         /// </summary>
@@ -464,6 +635,20 @@ namespace piper {
         /// </summary>
         /// <param name="mode">The mode to deactivate.</param>
         void DeactivateDisplayMode(DISPLAY_MODE mode) { DeactivateDisplayMode((unsigned int)mode); }
+        
+        /// <summary>
+        /// Determines whether the specified display mode is active.
+        /// </summary>
+        /// <param name="mode">The display mode.</param>
+        /// <returns><c>True</c> if it is currently active, <c>false</c> otherwise.</returns>
+        bool IsDisplayModeActive(DISPLAY_MODE mode) { return IsDisplayModeActive((unsigned int)mode); }
+
+        /// <summary>
+        /// Determines whether the specified display mode is active.
+        /// </summary>
+        /// <param name="mode">The display mode, or their combination (use bitwise operators to combine modes).</param>
+        /// <returns><c>True</c> if it is currently active, <c>false</c> otherwise.</returns>
+        Q_INVOKABLE bool IsDisplayModeActive(unsigned int mode);
 
         /// <summary>
         /// Deactivates the specified display mode. If it is not active, nothing will change.
@@ -572,12 +757,6 @@ namespace piper {
         /// </summary>
         /// <param name="currentSelectionTarget">The current selection target.</param>
         void SelectionTargetChanged(piper::hbm::SELECTION_TARGET currentSelectionTarget);
-	
-		/// <summary>
-		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
-		/// </summary>
-		/// <param name="name">The name by which to register this display. This name can be then used in the qml to refer to this display.</param>
-		void RegisterToQmlContextAs(std::string name = "myVtkDisplay");
         
         /// <summary>
         /// Forces the VTK pipeline connected to this actor to update (specifically, the actor's mapper will be updated).
@@ -602,21 +781,33 @@ namespace piper {
         VtkDisplayHighlighters highlights;
         // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
         // that is used for rendering and contains only 2D elements. these arrays contain for each output cell an ID of the original cell that created it (and the same for points)
-        std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
-        std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
+        std::string OriginalCellIdsArrayName = ORIGINAL_CELL_IDS;
+        std::string OriginalPointIdsArrayName = ORIGINAL_POINT_IDS;
 
-        // visualization parameters
-        unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
-        // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
-        unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
-        unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
+        unsigned int _p_defaultColor = 0xFFDDDDDD;
 
 	public slots:
 
         /// <summary>
-        /// Forces the display to render its content.
+        /// Re-setups the scene and then renders the content. This should be called after you have added or removed some object to the scene,
+        /// otherwise the addition/removal will not be registered by the renderers. 
+        /// If you did not add or removed anything, only changed properties of objects that are already in the scene (e.g. color), calling <c>Render</c> should be sufficient (and more efficient).
         /// </summary>
-        void Refresh();
+        /// <param name="resetCam">You may specify <c>true</c> to ensure that the camera will be reset after the refresh. If you keep the parameter as <c>false</c>,
+        /// the camera will still be reset in case it was already set to be resetted by some other call (e.g. AddVtkPointSet). I.e. explicitly setting this
+        /// to <c>false</c> has no effect, only <c>true</c> has some meaning.</param>
+        void Refresh(bool resetCam = false);
+        
+        /// <summary>
+        /// Renders the content of the scene. This does not re-setup the scene, i.e. if you added or removed something from the scene,
+        /// you need to call <c>Refresh</c> instead.
+        /// </summary>
+        void Render();
+                
+        /// <summary>
+        /// Resets the camera of the display - whole scene becomes visible, focus point gets reset to (0,0,0).
+        /// </summary>
+        Q_INVOKABLE void ResetCamera();
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
@@ -643,10 +834,91 @@ namespace piper {
         /// Removes all actors that were not marked as persistent from the display.
         /// </summary>
         void RemoveNonpersistentActors();
+        
+        /// <summary>
+        /// Sets the type of the picking.
+        /// </summary>
+        /// <param name="pickType">
+        /// -1 = nothing (picking turned off)
+        /// 0 = nodes picking
+        /// 1 = faces picking
+        /// 2 = elements picking
+        /// 3 = entities picking
+        /// 4 = free points (landmarks) picking
+        /// 5 = rubberband element picking
+        /// 6 = create points on intersection with picked element
+        ///</param>
+        /// <returns>A text with a hint for user on how to use the given picking type.</returns>
+        QString SetPickingType(int pickType = 0);
+        
+        /// <summary>
+        /// Initializes picking of camera focus points - provides the vtkMousePicker the pointer to the focus point 
+        /// to fill it with the new coordinates on next click.
+        /// </summary>
+        Q_INVOKABLE void PickCameraFocus();
+        
+        /// <summary>
+        /// Slot for vtkMouseInteractorStyle signal - updates the camera focus after it has been changed by the mouse interactor style.
+        /// </summary>
+        /// <param name="call_data">The new focal point.</param>
+        void UpdateCameraFocus(vtkObject* caller, unsigned long vtk_event, void* client_data, void* call_data);
+
+        bool optionVisualizeBoxes() const;
+
+        void setOptionVisualizeBoxes(const QVariant &value);
+
+        bool GetUseParallelProjection();
+        
+        bool GetRenderEdges();
+        bool GetRenderNormals();        
+        /// <summary>
+        /// Gets the blank level.
+        /// </summary>
+        /// <returns>Order number indicating the latest blanking action.</returns>
+        int GetBlankLevel();
+
+        /// <summary>
+        /// Toggles perspective and parallel projection of camera.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, parallel projection will be used.</param>
+        void SetUseParallelProjection(const QVariant &value);
+
+        /// <summary>
+        /// Toggles rendering of element edges of all actors.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, edges will be rendered.</param>
+        void SetRenderEdges(const QVariant &value);
+        
+        /// <summary>
+        /// Toggles rendering of face normals of all actors.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, normals will be rendered.</param>
+        void SetRenderNormals(const QVariant &value);
+                
+        /// <summary>
+        /// Blocks all rendering by the current RenderWindow and registers the UnblockRendering to be called
+        /// after the specified QFutureWatcher's "finished" signal is fired, thus enabling the rendering again.
+        /// </summary>
+        /// <param name="futureWatcher">The future watcher that will be used for the upcoming "action". Rendering using the current
+        /// render window will be blocked until this future watcher's "finished" signal is emitted.</param>
+        void PrepareRenderBlockingAction(QFutureWatcher<void>& futureWatcher);        
+
+        /// <summary>
+        /// Unblocks the rendering of the current render window.
+        /// </summary>
+        void UnblockRendering();
+
 
 	signals:
-		void onFrameBufferChanged();
-
+        void frameBufferChanged();
+        void optionVisualizeBoxesChanged();
+        void useParallelProjectionChanged();
+        void renderEdgesChanged();
+        void renderNormalsChanged();
+        void actorSelectDeselect();
+        void displayModeChanged();
+        void pickTargetChanged();
+        void blankLevelChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
@@ -657,9 +929,18 @@ namespace piper {
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
+        bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
+        bool renderEdges = false; // if set to true, edges of cells will be rendered as visible
+        bool renderNormals = false; // if set to true, normals of cells will be rendered
+        bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
+        int blankLevel = 0; // counter of how many blank operations were made - to enable unblanking one by one
+        vtkSmartPointer<vtkEventQtSlotConnect> mConnect;
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
+        vtkSmartPointer<vtkCamera> activeCamera = NULL; // the camera that is being used (and shared) by the default and picking renderer
+
+        hbm::SELECTION_TARGET activeSelectionTarget = hbm::SELECTION_TARGET::NONE;
 
         /// <summary>
         /// Initializes the scene based on the current DISPLAY_MODE, i.e. sets which actors are active and which are not.
@@ -714,6 +995,20 @@ namespace piper {
         /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
         void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+        
+        /// <summary>
+        /// Goes reccursively up the blanking hierarchy and updates the children cell scalar array based on the values in the original parent using the pedigree cell IDs.
+        /// </summary>
+        /// <param name="actor">The actor to update.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to update.</param>
+        void updateCellScalarsFromParent(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName);
+
+        /// <summary>
+        /// Creates a normal-actor for the specified actor and adds it as the "normalHighlights" actor of the specified actor.
+        /// The normal actor is given a name: actor->GetName() + "_normals".
+        /// </summary>
+        /// <param name="actor">The actor for which to create normals.</param>
+        void renderActorsNormal(vtkSmartPointer<VtkDisplayActor> actor);
 	};
 
 

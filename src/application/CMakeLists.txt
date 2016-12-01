@@ -20,52 +20,38 @@ add_subdirectory(test)
 
 set(HEADER_FILES
     module/check/Check.h
+    module/anthropometry/AnthropometryModule.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
     module/bodyDimTargetGen/BodyDimTargetGen.h
     EnvManager.h
     QTargetLoader.h
-	module/iitd/iitd.h
-	module/iitd/ModelDisplayGLWidget.h
-	module/iitd/FrameDisplay.h
-	module/iitd/EntityDisplay.h
-	module/iitd/ContourDisplay.h
-    module/iitd/LandmarksTable.h
-    UpdateMemoryUsageThread.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
+    module/BodySectionPersonalizing/AnthropoModelDisplay.h
 	module/contourDeformation/ContourDeformation.h
-    module/contourDeformation/VtkSkeleton.h
+    module/contourDeformation/ContourGen.h
+    module/contourDeformation/TargetSynth.h
 	module/metaEditor/MetaEditor.h
 )
 
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
+    module/anthropometry/AnthropometryModule.cpp
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
-	module/iitd/iitd.cpp
     module/bodyDimTargetGen/BodyDimTargetGen.cpp
     EnvManager.cpp
     QTargetLoader.cpp
-	module/iitd/ModelDisplayGLWidget.cpp
-	module/iitd/FrameDisplay.cpp
-	module/iitd/EntityDisplay.cpp
-	module/iitd/ContourDisplay.cpp
-    module/iitd/LandmarksTable.cpp
-	module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
+    module/BodySectionPersonalizing/AnthropoModelDisplay.cpp
     module/contourDeformation/ContourDeformation.cpp
-    module/contourDeformation/VtkSkeleton.cpp
+    module/contourDeformation/ContourGen.cpp
+    module/contourDeformation/TargetSynth.cpp
 	module/metaEditor/MetaEditor.cpp
 )
-
-if(WIN32)
-    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_win32.cpp)
-else()
-    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_linux.cpp)
-endif()
 
 set(QML_FILES
     qml/main.qml
@@ -77,14 +63,33 @@ set(QML_FILES
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
     qml/Piper/MouseInteractorToolButton.qml
+    qml/Piper/DefaultVtkViewer.qml
+    qml/Piper/LabeledSlider.qml
+    qml/Piper/PickersOptionWindow.qml
+    qml/Piper/BlankingOptionWindow.qml
+    qml/Piper/DisplayGroupBox.qml
+    qml/Piper/DisplayContourWindow.qml
+    qml/Piper/DisplayEntityWindow.qml
+    qml/Piper/DisplayFrameWindow.qml
+    qml/Piper/DisplayGenericMetadataWindow.qml
+    qml/Piper/DisplayLandmarkWindow.qml
+    qml/Piper/DisplayJointWindow.qml
+    qml/Piper/DisplayTargetWindow.qml
+	qml/Piper/DisplayConfigurationsWindow.qml
+	qml/Piper/ColorPicker.qml
+    qml/Piper/QualityColorationWindow.qml
+    qml/Piper/EntityTreeBrowser.qml
+    qml/Piper/LandmarkTreeBrowser.qml
+    qml/Piper/OctaveScriptChooser.qml
+    qml/Piper/DispSettingsGroupBox.qml
+    qml/Piper/VtkViewerCommonTools.qml
+    qml/Piper/SpinSliderComponent.qml
     qml/Piper/qmldir
     module/check/Check.qml
-    module/check/DisplayToolWindow.qml
-    module/check/QualityColorationWindow.qml
-    module/vtkDisplay/vtkDisplay.qml
+#    module/check/SetOctaveFilesWindow.qml
 #
 # physics positioning
-#
+#   
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
     module/sofaPositioning/sofaDeformingFEM.qml
@@ -100,43 +105,45 @@ set(QML_FILES
     module/sofaPositioning/ControlToolWindow.qml
     module/sofaPositioning/VisualizationToolWindow.qml
     module/sofaPositioning/TargetToolWindow.qml
+    module/sofaPositioning/DeformationTargetToolWindow.qml
     module/sofaPositioning/TargetLoad.qml
     module/sofaPositioning/UpdateModel.qml
+    module/sofaPositioning/PredictorToolWindow.qml
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml
-	module/iitd/iitd.qml
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
-	module/iitd/DisplayTab.qml
-	module/iitd/ToolsTab.qml
-	module/iitd/ContoursTab.qml
-	module/iitd/ReposTab.qml
-	module/iitd/PersonalizeTab.qml
-	module/iitd/LandmarksTab.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
-    module/BodySectionPersonalizing/SpinSliderComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
+    module/BodySectionPersonalizing/ControlPointsNameDialog.qml
+    module/BodySectionPersonalizing/TargetDimension.qml
+    module/BodySectionPersonalizing/Krigingdeformation.qml
+    module/BodySectionPersonalizing/BodyDimension.qml
+    module/BodySectionPersonalizing/BodySection.qml
 	module/contourDeformation/contourDeformation.qml
-	module/contourDeformation/PersonalizeTab.qml
-	module/contourDeformation/ReposTab.qml
+	module/contourDeformation/PersonalizationWindow.qml
+	module/contourDeformation/RepositioningWindow.qml
 	module/metaEditor/metaEditor.qml
-	module/metaEditor/DisplayTab.qml
-	module/metaEditor/EditorTab.qml
-    module/metaEditor/DisplayContourWindow.qml
-    module/metaEditor/DisplayEntityWindow.qml
-    module/metaEditor/DisplayFrameWindow.qml
-    module/metaEditor/DisplayGenericMetadataWindow.qml
-    module/metaEditor/DisplayLandmarkWindow.qml
+    module/meshOptimizing/MesquiteOptionWindow.qml
+    module/meshOptimizing/CreaseDetectionOptionWindow.qml
+    module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
+    module/meshOptimizing/KrigingInABoxOptionWindow.qml
+    module/meshOptimizing/BaseModelSelectGroupBox.qml
     module/metaEditor/EditorContourWindow.qml
     module/metaEditor/EditorEntityWindow.qml
     module/metaEditor/EditorFrameWindow.qml
     module/metaEditor/EditorGenericMetadataWindow.qml
     module/metaEditor/EditorLandmarkWindow.qml
+    module/anthropometry/AnthroPerso.qml
+    module/anthropometry/AnthroPersoTool.qml
+    module/anthropometry/AnthroPersoChild.qml
+    module/anthropometry/AnthroPersoWindow.qml
+    module/anthropometry/AnthroPersoAdultDeformation.qml
 )
 
 set(SOFA_SCENES
@@ -147,7 +154,7 @@ set(SOFA_SCENES
     module/sofaPositioning/sceneDeformingFEM.py
     module/sofaPositioning/interactors.py
     module/sofaPositioning/sceneCommon.py
-    module/sofaDisplay/DisplayTools.py
+#    module/sofaDisplay/DisplayTools.py
     module/empty.scn
 )
 
@@ -176,10 +183,15 @@ file(GLOB FORMAT_RULES_PATH
         "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
 get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
 
-
 CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
 LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
+
+# copy octave scripts to the build dir
+file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${PIPER_BUILD_SHARE_DIR}/octave")
+
+# install octave scripts
+install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share/octave)
 
 if(NOT MSVC_IDE)
     # sofa scene: copy to build tree
@@ -213,10 +225,6 @@ if(WIN32)
 	INSTALL(DIRECTORY "${XMLLINT_DIR}/" DESTINATION bin COMPONENT Runtime)
 endif(WIN32)
 
-#installing tetgen
-if(WIN32)
-	INSTALL(DIRECTORY "${TETGEN_DIR}/" DESTINATION bin COMPONENT Runtime)
-endif(WIN32)
 
 #copying DTD and SOFA SCENES + DLLS to VS directory to ease debugging
 if(MSVC_IDE)
@@ -264,22 +272,29 @@ if(WIN32)
     if(MSVC_IDE)
         foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
             file(COPY "${XMLLINT_DIR}/xmllint.exe" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/")
+            set (PATH_WINDOWS $ENV{PATH})
+            STRING(REPLACE ";" "\\;" PATH_WINDOWS "${PATH_WINDOWS}")
+            set (PATH_WINDOWS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/\;${XMLLINT_DIR}\;${Mesquite_BINARY_DIR}\;${Boost_LIBRARY_DIRS}\;${VTK_INSTALL_PREFIX}/bin\;${_qt5Core_install_prefix}/bin\;${SOFA_ROOT}/bin/;${OCTAVE_ROOT_DIR}/bin/;${PATH_WINDOWS};") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+            if (QASSISTANT_EXECUTABLE)
+                file(COPY ${QASSISTANT_EXECUTABLE} DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/")
+            endif (QASSISTANT_EXECUTABLE)
         endforeach()
-        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
-        QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-        QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-        QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-        SOFA_ROOT=${SOFA_ROOT}
-        PYTHONPATH=${PYTHON_DIR}
-        PYTHONHOME=${PYTHON_DIR}
-        PYTHONUSERBASE=${PYTHON_DIR}")
+        SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;
+            QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+            QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+            QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms
+            QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+            SOFA_ROOT=${SOFA_ROOT}
+            PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/
+            PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/
+            PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
+
         # Configure the template file
         SET(USER_FILE piper.vcxproj.user)
         SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
         CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
     else()
-        SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
+        SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;
         SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
         SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
         SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
@@ -319,7 +334,23 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQuick" DESTINATION bin COMPONENT Runtime)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/Qt" DESTINATION bin COMPONENT Runtime)
 	INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtGraphicalEffects" DESTINATION bin COMPONENT Runtime)
+    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQml" DESTINATION bin COMPONENT Runtime)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/plugins/sqldrivers" DESTINATION bin COMPONENT Runtime)
+    INSTALL(DIRECTORY "${SOFA_ROOT}/share/sofa/shaders/orderIndependentTransparency" DESTINATION "${CMAKE_INSTALL_PREFIX}/share/sofa/shaders/" COMPONENT Runtime)
+    INSTALL(DIRECTORY "${PYTHON_DIR}" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime)      
+    if (INSTALL_OCTAVE)
+        if (EXISTS ${OCTAVE_ROOT_DIR})
+            INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/bin" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
+            INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/lib/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/lib/" COMPONENT Runtime)
+            INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/share/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/" COMPONENT Runtime)
+            INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octavePathSetter.exe" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
+            INSTALL(FILES  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/template_octave_packages" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/octave/" COMPONENT Runtime)
+        else ()
+            message(WARNING "OCTAVE_ROOT_DIR not found, Octave will not be installed!")
+        endif()
+    ENDIF()
+
+    INSTALL(PROGRAMS "${CMAKE_SOURCE_DIR}/../script/RunPiper_windows.bat" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime RENAME "RunPiper.bat")
 	
 	IF(EXISTS ${systemRoot}/System32/python27.dll)
 		INSTALL(PROGRAMS ${systemRoot}/System32/python27.dll DESTINATION bin COMPONENT Runtime)
@@ -328,7 +359,7 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
 	ENDIF()
 	
     # directories to look for dependencies
-   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${Piper_BINARY_DIR}/bin/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR})
+   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${OCTAVE_ROOT_DIR}/bin ${Piper_BINARY_DIR}/bin/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR})
 
     # looking for dependencies and installing files
     INSTALL(CODE "

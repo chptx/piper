@@ -2,12 +2,11 @@
 #define PIPER_QTARGETLOADER_H
 
 #include <string>
+#include <hbm/target.h>
 
 #include <QObject>
 #include <QString>
 #include <QVariantList>
-
-#include <hbm/target.h>
 
 namespace piper {
 
@@ -24,16 +23,20 @@ public:
     /// \todo get the correct targetList by name
     void process(std::string const& targetListName);
 
-    Q_INVOKABLE void process(QString targetListName) {process(targetListName.toStdString());}
+    Q_INVOKABLE void process(QString targetListName) { process(targetListName.toStdString()); }
 
     void process(hbm::TargetList const& targetList);
 
 signals:
     void started();
     void fixedBone(QString boneName);
+    void newLandmarkTarget(QString targetName, QString landmarkName, QVariantList mask, QVariantList value);
     void newJointTarget(QString targetName, QString jointName, QVariantList value);
     void newFrameToFrameTarget(QString targetName, QString frameSource, QString frameTarget, QVariantList mask, QVariantList value);
     void finished();
+
+private:
+    void _process(hbm::TargetList const& targetList);
 
 };
 

@@ -1,10 +1,15 @@
 <?xml version="1.0"?>
 <piper-bodysection version="0.5">
 <BodySectionDimension>
-    <dimension name="CALF_CIRC"  type="circ">
-        <sectionname>CALF_CIRC_L1 CALF_CIRC_L2</sectionname>
+    <dimension name="CALF_CIRC_UP"  type="circ">
+        <referencesection name="CALF_CIRC_L1"/>
+        <sectiondimension name="CALF_CIRC_L1">1.0</sectiondimension> 
+        <sectiondimension name="CALF_CIRC_L2">0.6</sectiondimension> 
     </dimension>
-
+    <dimension name="CALF_CIRC_DOWN"  type="width">
+        <referencesection name="CALF_CIRC_L2"/>
+        <sectiondimension name="CALF_CIRC_L2">0.4</sectiondimension> 
+    </dimension>    
     <section name="CALF_CIRC_L1">
         <segment>
             <proximalLandmark>landmark1</proximalLandmark>
@@ -28,5 +33,6 @@
         <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 225 315</controlPoint>
         <orient>0</orient>
     </section> 
+    <controlpoint>controlpoint_1</controlpoint>
 </BodySectionDimension>
 </piper-bodysection>

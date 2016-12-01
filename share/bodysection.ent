@@ -1,15 +1,19 @@
 
-<!ELEMENT BodySectionDimension (dimension*,section*)>
+<!ELEMENT BodySectionDimension (dimension*,section*,controlpoint?)>
 
 
-<!ELEMENT dimension (sectionname)>
+<!ELEMENT dimension (referencesection,sectiondimension*)>
 <!ATTLIST dimension name CDATA #REQUIRED>
-<!ATTLIST dimension type (circ|width|breadth) #REQUIRED>
+<!ATTLIST dimension type (circ|width|depth) #REQUIRED>
 
-<!ELEMENT sectionname (#PCDATA)>
+<!ELEMENT referencesection EMPTY>
+<!ATTLIST referencesection name CDATA #REQUIRED>
+
+<!ELEMENT sectiondimension (#PCDATA)>
+<!ATTLIST sectiondimension name CDATA #REQUIRED>
 
 
-<!ELEMENT section (segment?,frame,skinRegion,controlPoint,orient?,rotaxis?)>
+<!ELEMENT section (segment?,frame?,skinRegion,controlPoint,orient?,rotaxis?)>
 <!ATTLIST section name CDATA #REQUIRED>
 
 <!ELEMENT segment (proximalLandmark,distalLandmark,position)>
@@ -30,3 +34,4 @@
 
 <!ELEMENT orient (#PCDATA)>
 <!ELEMENT rotaxis (#PCDATA)>
+<!ELEMENT controlpoint (#PCDATA)>

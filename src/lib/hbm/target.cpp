@@ -5,8 +5,14 @@
 
 #include "version.h"
 
+#include "xmlTools.h"
+
 namespace piper {
 namespace hbm {
+
+template class TargetUnit<piper::units::Length>;
+template class TargetUnit<piper::units::Age>;
+template class TargetUnit<piper::units::Mass>;
 
 static std::map<std::string, unsigned int> frameDofToIndex = {{"x",0},{"y",1},{"z",2},{"rx",3},{"ry",4},{"rz",5}};
 static std::map<unsigned int, std::string> indexToframeDof = {{0,"x"},{1,"y"},{2,"z"},{3,"rx"},{4,"ry"},{5,"rz"}};
@@ -17,7 +23,9 @@ static std::map<unsigned int, std::string> indexToframeDof = {{0,"x"},{1,"y"},{2
 
 void AbstractTarget::parseXml(const tinyxml2::XMLElement* element)
 {
-    m_name = element->FirstChildElement("name")->GetText();
+    auto name = element->FirstChildElement("name");
+    if (name)
+        m_name = name->GetText();
 }
 
 void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
@@ -31,26 +39,26 @@ void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
  * TargetUnit
  */
 
-void TargetUnit::parseXml(const tinyxml2::XMLElement* element)
-{
-    if (element->FirstChildElement("units") != nullptr)
-        lengthUnit = units::strToLength.at(element->FirstChildElement("units")->Attribute("length"));
-}
-
-void TargetUnit::serializeXml(tinyxml2::XMLElement* element) const
-{
-    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
-    xmlName->SetAttribute("length", units::lengthToStr.at(lengthUnit).c_str());
-    element->InsertEndChild(xmlName);
-}
-
-void TargetUnit::convertToUnit(units::Length targetLengthUnit)
-{
-    if (lengthUnit==targetLengthUnit)
-        return;
-    doConvertToUnit(targetLengthUnit);
-    lengthUnit = targetLengthUnit;
-}
+//void TargetUnit::parseXml(const tinyxml2::XMLElement* element)
+//{
+//    if (element->FirstChildElement("units") != nullptr)
+//        lengthUnit = units::strToLength.at(element->FirstChildElement("units")->Attribute("length"));
+//}
+//
+//void TargetUnit::serializeXml(tinyxml2::XMLElement* element) const
+//{
+//    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
+//    xmlName->SetAttribute("length", units::lengthToStr.at(lengthUnit).c_str());
+//    element->InsertEndChild(xmlName);
+//}
+//
+//void TargetUnit::convertToUnit(units::Length targetLengthUnit)
+//{
+//    if (lengthUnit==targetLengthUnit)
+//        return;
+//    doConvertToUnit(targetLengthUnit);
+//    lengthUnit = targetLengthUnit;
+//}
 
 
 /*
@@ -68,11 +76,6 @@ void AnthropometricLengthTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
-
-    if (element->FirstChildElement("landmarkSource") != nullptr && element->FirstChildElement("landmarkSource")->GetText()!=nullptr)
-        landmarkSource = element->FirstChildElement("landmarkSource")->GetText();
-    if (element->FirstChildElement("landmarkTarget") != nullptr && element->FirstChildElement("landmarkTarget")->GetText()!=nullptr)
-        landmarkTarget = element->FirstChildElement("landmarkTarget")->GetText();
 
     double value;
     if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText()!=nullptr){
@@ -92,19 +95,12 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
     ss << value();
     xmlValue->SetText(ss.str().c_str());
     element->InsertEndChild(xmlValue);
-
-    tinyxml2::XMLElement* xmlLandmarkSource = element->GetDocument()->NewElement("landmarkSource");
-    xmlLandmarkSource->SetText(landmarkSource.c_str());
-    element->InsertEndChild(xmlLandmarkSource);
-
-    tinyxml2::XMLElement* xmlLandmarkTarget = element->GetDocument()->NewElement("landmarkTarget");
-    xmlLandmarkTarget->SetText(landmarkTarget.c_str());
-    element->InsertEndChild(xmlLandmarkTarget);
 }
 
 void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
-    units::convert(lengthUnit, targetLengthUnit, m_value);
+//    m_unit.convert(m_value, targetLengthUnit);
+    units::convert(m_unit, targetLengthUnit, m_value);
 }
 
 /*
@@ -135,6 +131,24 @@ void FixedBoneTarget::serializeXml(tinyxml2::XMLElement* element) const
  * Landmark
  */
 
+void LandmarkTarget::setValue(const ValueType &value)
+{
+    // check for index
+    for (auto const& v : value)
+        if (v.first>2)
+            throw std::runtime_error("Invalid LandmarkTarget value, index out of bound [0,2]");
+    m_value = value;
+}
+
+LandmarkTarget::MaskType LandmarkTarget::mask() const
+{
+    MaskType mask={false,false,false};
+    for (auto const& v : value()) {
+        mask[v.first]=true;
+    }
+    return mask;
+}
+
 void LandmarkTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
@@ -143,8 +157,14 @@ void LandmarkTarget::parseXml(const tinyxml2::XMLElement* element)
 
     landmark = element->FirstChildElement("landmark")->GetText();
 
-    std::stringstream ss(element->FirstChildElement("value")->GetText());
-    ss >> m_value[0] >> m_value[1] >> m_value[2];
+    ValueType value;
+    const tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
+    while (elValue != nullptr) {
+        std::stringstream ss(elValue->GetText());
+        ss >> value[frameDofToIndex.at(elValue->Attribute("dof"))];
+        elValue = elValue->NextSiblingElement("value");
+    }
+    setValue(value);
 }
 
 void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
@@ -152,11 +172,13 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
     AbstractTarget::serializeXml(element);
     TargetUnit::serializeXml(element);
 
-    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
-    std::stringstream ss;
-    ss << m_value[0] << " " << m_value[1] << " " << m_value[2];
-    xmlValue->SetText(ss.str().c_str());
-    element->InsertEndChild(xmlValue);
+    for (auto const& v : value()) {
+        tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+        xmlValue->SetAttribute("dof", indexToframeDof.at(v.first).c_str());
+        std::stringstream ss; ss << v.second;
+        xmlValue->SetText(ss.str().c_str());
+        element->InsertEndChild(xmlValue);
+    }
 
     tinyxml2::XMLElement* xmlLandmark = element->GetDocument()->NewElement("landmark");
     xmlLandmark->SetText(landmark.c_str());
@@ -165,7 +187,8 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
-    units::convert(lengthUnit, targetLengthUnit, m_value);
+    for(auto & val : m_value )
+        units::convert(m_unit, targetLengthUnit, val.second);
 }
 
 /*
@@ -200,7 +223,7 @@ void AbstractRigidTransformationTarget::setValue(const ValueType &value)
     // check for index
     for (auto const& v : value)
         if (v.first>5)
-            throw std::runtime_error("Invalid JointTarget value, index out of bound [0,5]");
+            throw std::runtime_error("Invalid RigidTransformation value, index out of bound [0,5]");
     m_value = value;
 }
 
@@ -246,7 +269,7 @@ void AbstractRigidTransformationTarget::doConvertToUnit(units::Length targetLeng
 {
     for(auto & val : m_value )
         if (val.first < 3)
-            units::convert(lengthUnit, targetLengthUnit, val.second);
+            units::convert(m_unit, targetLengthUnit, val.second);
 }
 
 /*
@@ -308,7 +331,7 @@ void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 void AnthropometricBodySectiontarget::setValue(double value)
 {
     if (value < 0)
-        throw std::runtime_error("AnthropometricLengthTarget::setValue: negative value");
+        throw std::runtime_error("AnthropometricBodySectiontarget::setValue: negative value");
     m_value = value;
 }
 
@@ -351,22 +374,175 @@ void AnthropometricBodySectiontarget::serializeXml(tinyxml2::XMLElement* element
 
 void AnthropometricBodySectiontarget::doConvertToUnit(units::Length targetLengthUnit)
 {
-    units::convert(lengthUnit, targetLengthUnit, m_value);
+    units::convert(m_unit, targetLengthUnit, m_value);
 }
 
 /*
- * TargetList
- */
+* AgeTarget
+*/
+
+void AgeTarget::setValue(double value)
+{
+    if (value < 0)
+        throw std::runtime_error("AgeTarget::setValue: negative value");
+    m_value = value;
+}
+
+void AgeTarget::parseXml(const tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
+
+    double value;
+    if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText() != nullptr){
+        std::stringstream ss(element->FirstChildElement("value")->GetText());
+        ss >> value;
+        setValue(value);
+    }
+}
+
+void AgeTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+    xmlValue->SetText(value());
+    element->InsertEndChild(xmlValue);
+}
+
+void AgeTarget::doConvertToUnit(units::Age targetUnit)
+{
+    units::convert(m_unit, targetUnit, m_value);
+}
+
+/*
+* WeightTarget
+*/
+
+void WeightTarget::setValue(double value)
+{
+    if (value < 0)
+        throw std::runtime_error("WeightTarget::setValue: negative value");
+    m_value = value;
+}
+
+void WeightTarget::parseXml(const tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
+
+    double value;
+    if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText() != nullptr){
+        std::stringstream ss(element->FirstChildElement("value")->GetText());
+        ss >> value;
+        setValue(value);
+    }
+}
+
+void WeightTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+    xmlValue->SetText(value());
+    element->InsertEndChild(xmlValue);
+}
+
+void WeightTarget::doConvertToUnit(units::Mass targetUnit)
+{
+    units::convert(m_unit, targetUnit, m_value);
+}
+
+/*
+* HeightTarget
+*/
+
+void HeightTarget::setValue(double value)
+{
+    if (value < 0)
+        throw std::runtime_error("HeightTarget::setValue: negative value");
+    m_value = value;
+}
+
+void HeightTarget::parseXml(const tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
+
+    double value;
+    if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText() != nullptr){
+        std::stringstream ss(element->FirstChildElement("value")->GetText());
+        ss >> value;
+        setValue(value);
+    }
+}
+
+void HeightTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+    xmlValue->SetText(value());
+    element->InsertEndChild(xmlValue);
+}
+
+void HeightTarget::doConvertToUnit(units::Length targetUnit)
+{
+    units::convert(m_unit, targetUnit, m_value);
+}
+
+
+
+
+/*
+* ControlPointTarget
+*/
+
+void ControlPoint::parseXml(const tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
+
+    parseVecCoord(this->m_value, element->FirstChildElement("value"));
+}
+
+void ControlPoint::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlPoint3d;
+    xmlPoint3d = element->GetDocument()->NewElement("value");
+    serializeVecCoord(xmlPoint3d, this->m_value);
+    element->InsertEndChild(xmlPoint3d);
+}
+
+void ControlPoint::doConvertToUnit(units::Length targetLengthUnit) {
+    for (auto & cur : m_value)
+        units::convert(m_unit, targetLengthUnit, cur);
+}
+
+
+/*
+* TargetList
+*/
 
 bool TargetList::empty() const
 {
     return anthropometricLength.empty()
-            && fixedBone.empty()
-            && landmark.empty()
-            && joint.empty()
-            && frameToFrame.empty()
-            && scalingparameter.empty()
-            && anthropometricBodySection.empty();
+        && fixedBone.empty()
+        && landmark.empty()
+        && joint.empty()
+        && frameToFrame.empty()
+        && scalingparameter.empty()
+        && anthropometricBodySection.empty()
+        && age.empty()
+        && weight.empty()
+        && height.empty()
+        && controlPoint.empty();
 }
 
 void TargetList::clear()
@@ -378,7 +554,12 @@ void TargetList::clear()
     joint.clear();
     frameToFrame.clear();
     scalingparameter.clear();
+    age.clear();
+    weight.clear();
+    height.clear();
+    controlPoint.clear();
 }
+
 
 size_t TargetList::size() const
 {
@@ -388,58 +569,85 @@ size_t TargetList::size() const
             joint.size() +
             frameToFrame.size() +
             scalingparameter.size() +
-            anthropometricBodySection.size();
+            anthropometricBodySection.size() +
+            age.size() +
+            weight.size() +
+            height.size() +
+            controlPoint.size();
 
 }
 
-AbstractTarget& TargetList::addTarget(std::string type)
+AbstractTarget *TargetList::addTarget(std::string type)
 {
     if (0==type.compare(AnthropometricLengthTarget::type())) {
         anthropometricLength.push_back(AnthropometricLengthTarget());
-        return anthropometricLength.back();
+        return &anthropometricLength.back();
     }
     else if (0==type.compare(FixedBoneTarget::type())) {
         fixedBone.push_back(FixedBoneTarget());
-        return fixedBone.back();
+        return &fixedBone.back();
     }
     else if (0==type.compare(LandmarkTarget::type())) {
         landmark.push_back(LandmarkTarget());
-        return landmark.back();
+        return &landmark.back();
     }
     else if (0==type.compare(JointTarget::type())) {
         joint.push_back(JointTarget());
-        return joint.back();
+        return &joint.back();
     }
     else if (0==type.compare(FrameToFrameTarget::type())) {
         frameToFrame.push_back(FrameToFrameTarget());
-        return frameToFrame.back();
+        return &frameToFrame.back();
     }
 	else if (0 == type.compare(ScalingParameterTarget::type())) {
 		scalingparameter.push_back(ScalingParameterTarget());
-		return scalingparameter.back();
+		return &scalingparameter.back();
 	}
     else if (0 == type.compare(AnthropometricBodySectiontarget::type())) {
         anthropometricBodySection.push_back(AnthropometricBodySectiontarget());
-        return anthropometricBodySection.back();
+        return &anthropometricBodySection.back();
+    }
+    else if (0 == type.compare(AgeTarget::type())) {
+        age.push_back(AgeTarget());
+        return &age.back();
+    }
+    else if (0 == type.compare(HeightTarget::type())) {
+        height.push_back(HeightTarget());
+        return &height.back();
+    }
+    else if (0 == type.compare(WeightTarget::type())) {
+        weight.push_back(WeightTarget());
+        return &weight.back();
+    }
+    else if (0 == type.compare(ControlPoint::type())) {
+        controlPoint.push_back(ControlPoint());
+        return &controlPoint.back();
     }
     else
-        throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
+        return nullptr;
 }
 
-void TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
+
+std::string TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
 {
     if (parentElement->FirstChildElement("targetList")==nullptr)
-        return;
+        return "";
+    std::stringstream errors;
+    errors.str("");
     const tinyxml2::XMLElement* xmlTarget = parentElement->FirstChildElement("targetList")->FirstChildElement("target");
     while(xmlTarget!=nullptr) {
         std::string type = xmlTarget->Attribute("type");
-        AbstractTarget& target = addTarget(type);
-        target.parseXml(xmlTarget);
+        AbstractTarget *target = addTarget(type);
+        if (target == nullptr)
+            errors << "TargetList::addTarget: unknown target type: " + type << "; ";
+        else
+            target->parseXml(xmlTarget);
         xmlTarget = xmlTarget->NextSiblingElement("target");
     }
+    return errors.str();
 }
 
-void TargetList::read(std::string const& filename)
+std::string TargetList::read(std::string const& filename)
 {
     clear();
     tinyxml2::XMLDocument xmlTarget;
@@ -454,7 +662,7 @@ void TargetList::read(std::string const& filename)
         throw std::runtime_error(str.str().c_str());
     }
 
-    parseXml(xmlTarget.RootElement());
+    return parseXml(xmlTarget.RootElement());
 }
 
 void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
@@ -482,6 +690,17 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
     // AnthropometricBodySection
     for (AnthropometricBodySectiontarget const& target : anthropometricBodySection)
         targetSerializeXml(target, xmlTargetList);
+    for (AgeTarget const& target : age)
+        targetSerializeXml(target, xmlTargetList);
+    // weight
+    for (WeightTarget const& target : weight)
+        targetSerializeXml(target, xmlTargetList);
+    // height
+    for (HeightTarget const& target : height)
+        targetSerializeXml(target, xmlTargetList);
+    // AnthropometricBodySection
+    for (ControlPoint const& target : controlPoint)
+        targetSerializeXml(target, xmlTargetList);
 }
 
 void TargetList::write(std::string const& filename) const
@@ -494,7 +713,7 @@ void TargetList::write(std::string const& filename) const
 
     tinyxml2::XMLElement* xmlTarget = xmlDocument.NewElement("piper-target");
     std::ostringstream version;
-    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
     xmlTarget->SetAttribute("version", version.str().c_str());
     xmlDocument.InsertEndChild(xmlTarget);
 
@@ -531,6 +750,22 @@ void TargetList::convertToUnit(units::Length targetLengthUnit)
     // AnthropometricBodySection
     for (AnthropometricBodySectiontarget & target : anthropometricBodySection)
         target.convertToUnit(targetLengthUnit);
+    for (ControlPoint & target : controlPoint)
+        target.convertToUnit(targetLengthUnit);
+    for (HeightTarget & target : height)
+        target.convertToUnit(targetLengthUnit);
+}
+
+void TargetList::convertToUnit(units::Mass targetMassUnit)
+{
+    for (WeightTarget & target : weight)
+        target.convertToUnit(targetMassUnit);
+}
+
+void TargetList::convertToUnit(units::Age targetAgeUnit)
+{
+    for (AgeTarget & target : age)
+        target.convertToUnit(targetAgeUnit);
 }
 
 } // namespace hbm

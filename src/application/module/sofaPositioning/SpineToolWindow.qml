@@ -1,6 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.0
+import QtQuick.Dialogs 1.2
 
 import SofaApplication 1.0
 import SofaInteractors 1.0
@@ -78,8 +79,6 @@ ModuleToolWindow {
             property var sofaScene
             property int index: -1
 
-            visible: manipulator.index===root.currentSplineCtrlpIndex
-
             Manipulator3D_Translation {
                 id: tx
                 visible: manipulator.visible
@@ -124,40 +123,41 @@ ModuleToolWindow {
         SofaApplication.addInteractor("Select spline knot", selectSplineCtrlp);
     }
 
+    function setDefaultVertebraSelection() {
+        vertebraTableView.selection.clear();
+        vertebraTableView.selection.select(0);
+        vertebraTableView.selection.select(13);
+        vertebraTableView.selection.select(23);
+    }
+
+    function updateVertebraSelectedText() {
+        form.selectedVertebraText.text="";
+        vertebraTableView.selection.forEach( function(rowIndex) {form.selectedVertebraText.insert(form.selectedVertebraText.length, vertebraList.get(rowIndex)["vertebra"]+" ");} );
+    }
+
     SpineToolWindowForm {
+        id: form
         anchors.fill: parent
 
-        vertebraTableView.model: vertebraList
-        interactorButton.action: root.interactor
-        addButton.enabled: true
+        cameraInteractorButton.action: cameraInteractor
+        spineInteractorButton.action: root.interactor
+        addButton.enabled: vertebraTableView.selection.count >= 2 && !removeButton.enabled
         removeButton.enabled: false
 
         ListModel {
             id: vertebraList
-            Component.onCompleted: {
-                var vertebra = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "L1", "L2", "L3", "L4", "L5"];
-                for(var i = 0; i<vertebra.length; ++i) {
-                    vertebraList.append({"vertebra": vertebra[i]})
-                }
-            }
         }
 
-        function setDefaultVertebraSelection() {
-            console.log("setDefaultVertebraSelection",vertebraList.count)
-            vertebraTableView.selection.clear();
-            vertebraTableView.selection.select(0);
-            vertebraTableView.selection.select(13);
-            vertebraTableView.selection.select(23);
-        }
+        selectVertebra.onClicked: selectVertebraDialog.open()
 
         addButton.onClicked: {
             var initPoints = [];
             vertebraTableView.selection.forEach( function(rowIndex) {initPoints.push(vertebraList.get(rowIndex)["vertebra"]);} );
-            sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "addController", initPoints);
+            var controllerCreated = sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "addController", initPoints);
+            if (!controllerCreated) return;
             for(var i = 0; i < sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "getNbCtrlp"); ++i) {
                 sofaScene.addManipulator(manipulatorComponent.createObject(root, {objectName:"spineCtrlp", sofaScene: sofaScene, index: i, visible: Qt.binding(function () {return this.index === root.currentSplineCtrlpIndex;})}));
             }
-            addButton.enabled=false;
             removeButton.enabled=true;
             interactor.enabled=true;
         }
@@ -165,8 +165,9 @@ ModuleToolWindow {
         removeButton.onClicked: {
             sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "removeController");
             currentSplineCtrlpIndex=-1;
-            sofaScene.removeManipulatorByName("spineCtrlp");
-            addButton.enabled=true;
+            var removedManipulators = sofaScene.removeManipulatorByName("spineCtrlp");
+            for(var i = 0; i < removedManipulators.length; ++i)
+                removedManipulators[i].destroy();
             removeButton.enabled=false;
             if (interactor.checked)
                 cameraInteractor.trigger()
@@ -174,6 +175,38 @@ ModuleToolWindow {
         }
 
         defaultButton.onClicked: setDefaultVertebraSelection()
+    }
+
+    Dialog {
+        id: selectVertebraDialog
+        title: "Select spline control points"
+        standardButtons: StandardButton.Close
+        visible: false
+        TableView {
+            id: vertebraTableView
+            anchors.fill: parent
+            TableViewColumn {
+                role: "vertebra"
+                title: "Vertebra"
+            }
+            alternatingRowColors: true
+            selectionMode: SelectionMode.MultiSelection
+            headerVisible: false
+        }
+    }
+
+    Connections {
+        target: vertebraTableView.selection
+        onSelectionChanged: updateVertebraSelectedText()
+    }
+
+    Component.onCompleted: {
+        var vertebra = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "L1", "L2", "L3", "L4", "L5"]; // TODO display only vertebra available in the current HBM
+        for(var i = 0; i<vertebra.length; ++i) {
+            vertebraList.append({"vertebra": vertebra[i]})
+        }
+        vertebraTableView.model = vertebraList;
+        setDefaultVertebraSelection();
     }
 
 

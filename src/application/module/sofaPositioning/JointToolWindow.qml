@@ -12,9 +12,8 @@ ModuleToolWindow {
     
     title: "Joint Controller"
 
-    property var controlledJointList:[]
-
-    property var controlledValue:[]
+    property var controlledJointList: []
+    property var jointNames: []
     
     property var dofControllerComponent: Qt.createComponent("qrc:///module/sofaPositioning/DofController.qml");
 
@@ -26,7 +25,7 @@ ModuleToolWindow {
     
     function init() {
         jointsListModel.clear();
-        var jointNames = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getJointIds");
+        jointNames = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getJointIds");
         for (var i=0; i < jointNames.length; i++) {
             jointsListModel.append({text: jointNames[i]})
         }
@@ -74,9 +73,12 @@ ModuleToolWindow {
                     id: jointsCombo
                     Layout.minimumWidth: 200
                     Layout.fillWidth: true
+                    editable: true
                     model: ListModel {
                         id: jointsListModel
                     }
+                    onCurrentIndexChanged: addControllerButton.updateEnabled()
+                    onEditTextChanged: addControllerButton.updateEnabled()
                 }
                 Button {
                     id: addControllerButton
@@ -90,12 +92,10 @@ ModuleToolWindow {
                     }
 
                     function updateEnabled() {
-                        enabled = (jointsListModel.count>0 && jointsCombo.currentIndex>=0 && controlledJointList.indexOf(jointsCombo.currentText) ==-1);
+                        enabled = (jointsListModel.count>0 && jointsCombo.currentIndex>=0
+                                   && (-1 !== jointNames.indexOf(jointsCombo.editText))
+                                   && controlledJointList.indexOf(jointsCombo.currentText) ==-1);
                     }
-                }
-                Connections {
-                    target: jointsCombo
-                    onCurrentIndexChanged : addControllerButton.updateEnabled()
                 }
             }
         }

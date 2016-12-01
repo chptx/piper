@@ -5,62 +5,172 @@ import QtQuick.Dialogs 1.2
 
 import piper.Kriging 1.0
 import Piper 1.0
+import VtkQuick 1.0
 
-Item {
 
-    Kriging {
-        id: myKriging
-    }
 
-    Component.onCompleted: {
-        visible = true;
-    }
-
-    property int margin: 10
-
+ModuleLayout
+{
+    id: root
     anchors.fill: parent
-    TextArea {
-        id: display
-        anchors.fill: parent
-        textFormat: TextEdit.RichText
-        readOnly: true
-        text:myKriging.info
-        Button {
-            id: buttonapply
-            anchors.top: parent.top
-            anchors.topMargin: margin
-            anchors.right: parent.right
-            anchors.rightMargin: margin
-            action: applyKriging
-        }
-    }
 
-    Action {
-        id: applyKriging
-        text: "ApplyKriging"
-        shortcut: StandardKey.Refresh
-        onTriggered: {
-            if (myKriging.doKriging()===true) {
+    content: DefaultVtkViewer { }
+
+    toolbar:
+    ColumnLayout
+    {
+        anchors.fill: parent
+
+        GroupBox
+        {
+            id: moduletools
+            anchors.margins: itemMargin
+            Layout.fillWidth: true
+            title: qsTr("Control Points")
+            anchors.top: parent.top
+
+            Connections
+            {
+                target: context
+                onModelUpdated: contextVtkDisplay.Refresh();
+            }
+
+
+            ColumnLayout
+            {
+                anchors.fill: parent
+                ModuleToolWindowButton
+                {
+                    id: controlPointsButton
+                    text:"\&Control Points"
+                    toolWindow: controlPoints
+                    shortcutChar: "C"
+                    checkable: true
+                }
+
+                ModuleToolWindowButton
+                {
+                    id: targetPointsButton
+                    text:"\&Target Points"
+                    toolWindow: targetPoints
+                    shortcutChar: "T"
+                    checkable: true
+                }
+            }
+        }
+
+        GroupBox
+        {
+            id: deformationtools
+            anchors.margins: itemMargin
+            Layout.fillWidth: true
+            title: qsTr("Deformation")
+            anchors.top: moduletools.bottom
+
+            ColumnLayout {
+                anchors.fill: parent
+                Layout.fillWidth: true
+                Button
+                {
+                    id: previewButton
+                    action: previewAction
+                    Layout.fillWidth: true
+                }
+                Button
+                {
+                    id: applyKrigingButton
+                    action: applyKrigingAction
+                    Layout.fillWidth: true
+                }
+            }
+
+        }
+        Action {
+            id: applyKrigingAction
+            text: "Apply"
+            shortcut: StandardKey.Refresh
+            onTriggered: {
+                kriging.krige()
+            }
+        }
+
+        Action {
+            id: previewAction
+            text: "Preview"
+            onTriggered: kriging.generatePreview()
+        }
+
+        Connections {
+            target: kriging
+            onDeformed: 
+            {
+                myModelValidator.text = context.getValidHistoryName("Model_Kriging")
                 myModelValidator.open()
             }
         }
+
+        MessageDialog {
+            id: warningDialog
+            title: "WARNING:"
+            icon: StandardIcon.Warning
+            text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
+            standardButtons: StandardButton.Yes | StandardButton.No
+            onYes: kriging.setResultinHistory(qsTr("*"+myModelValidator.text))
+            onNo: context.logInfo(qsTr("Model is not saved in history"))
+        }
+
+        ModelHistoryNameDialog {
+            id: myModelValidator
+    //        text: context.getValidHistoryName("Model_Kriging")
+    //        onAccepted: warningDialog.open()
+            onAccepted: kriging.setResultinHistory(text)
+        }
+
+        TargetPoints
+        {
+            id: targetPoints
+            sizeWidth: 500
+            tableHeight: 130
+        }
+
+        ControlPoints
+        {
+            id: controlPoints
+            sizeWidth: 200
+            tableHeight: 180
+        }
+        Item
+        {
+            Kriging
+            {
+                id: kriging
+            }
+            Component.onCompleted: {
+                controlPoints._kriging = kriging
+                targetPoints._kriging = kriging
+                kriging.InitModuleData(krigingAutoLoaControlPointsName);
+                if (krigingAutoLoaControlPointsName !== "none") {
+                    controlPointsButton.checked=true
+                    targetPointsButton.checked=true
+                    krigingAutoLoaControlPointsName="none"
+                }
+            }
+            Connections
+            {
+                target: context
+                onVisDataLoaded: {
+                    kriging.InitModuleData(krigingAutoLoaControlPointsName);
+                    if (krigingAutoLoaControlPointsName !== "none") {
+                        controlPointsButton.checked=true
+                        targetPointsButton.checked=true
+                        krigingAutoLoaControlPointsName="none"
+                    }
+                }
+            }
+        }        
+        VtkViewerCommonTools
+        {
+            anchors.bottom: parent.bottom
+        }
     }
-
-    ModelHistoryNameDialog {
-        id: myModelValidator
-        text: context.getValidHistoryName("Model_Kriging")
-        onAccepted: warningDialog.open()
-    }
-
-
-    MessageDialog {
-        id: warningDialog
-        title: "WARNING:"
-        icon: StandardIcon.Warning
-        text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
-        standardButtons: StandardButton.Yes | StandardButton.No
-        onYes: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
-        onNo: context.logInfo(qsTr("Model is not saved in history"))
-    }
-
 }

@@ -35,11 +35,32 @@ namespace piper {
 			std::vector<std::string> cplandmarks;
 			std::vector<Eigen::Vector3d> ctrlpts;
 			std::vector<ContourCLj*> childrenjts;
-            std::vector<Contour*> brcont;
+			std::string circumf;
+			std::vector<std::string> circumfvec;
+			std::vector<Contour*> brcont;
             bool flexible;
             std::string skingenericmetadata;
             std::string fleshgenericmetadata;
-            
+			std::string description;
+			std::vector<std::string> cplandmarks_info;
+			std::vector<std::string> circumfvec_info;
+			std::string brtype;
+			std::vector<std::string> axisdof1;
+			std::vector<std::string> axisdof2;
+			std::vector<std::string> axisdof3;
+			std::vector<std::string> vecskinentity;
+			std::vector<std::string> vecskinentity_info;
+			std::vector<std::string> dof1;
+			std::vector<std::string> dof2;
+			std::vector<std::string> dof3;
+			std::vector<std::string> dof1_info;
+			std::vector<std::string> dof2_info;
+			std::vector<std::string> dof3_info;
+			std::vector<std::string> reference_landmark;
+			std::vector<std::string> reference_landmark_info;
+            bool Isprocessed;
+			double brangle;
+
         public:
 			void setName(std::string name);
 			void setBodyRegionLandmarks(std::vector<std::string>);

@@ -28,7 +28,7 @@ namespace piper {
         IdKey::IdKey(const unsigned int& idinput) : idstr(""), id(idinput) {}
         IdKey::IdKey(const double& idinput) : idstr("") {
             if (idinput >= 0 && round(idinput) == idinput)
-                id = idinput;
+                id = (int)round(idinput);
             else {
                 std::stringstream str;
                 str << "Id must be an unsigned integer" << std::endl;

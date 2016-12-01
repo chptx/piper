@@ -1,22 +1,83 @@
 import math
-import sys
 import numpy as np
 import numpy.linalg as la
 
 import Sofa
+import SofaPython.Tools
 import SofaPython.units
 import Anatomy.Constraint
+import ContactMapping.StructuralAPI
 
 import piper.app
 import piper.sofa
 
 import sceneCommon
 
+userTargetCompliance = 1e-8
+progressiveTargetStepTranslation = 0.005 # m
+progressiveTargetStepRotation = math.radians(5) # degree
+
 class SimulationControlInteractor(Sofa.PythonScriptController) :
+
+#    doUpdateBoneCollisionActivation = False # TODO : make those instance variables
+#    boneCollisionActivated = None
+
+#    def onLoaded(self,node): # looks like it is never called...
+#        piper.app.logDebug("loaded")
+#        return 0
+
+#    def onBeginAnimationStep(self, dt):
+#        if SimulationControlInteractor.doUpdateBoneCollisionActivation:
+#            for contact in sceneCommon.scene.collisionContacts.values():
+#                contact.node.activated = SimulationControlInteractor.boneCollisionActivated
+#            SimulationControlInteractor.doUpdateBoneCollisionActivation = False
 
     def setBoneCollision(self, activated):
         for contact in sceneCommon.scene.collisionContacts.values():
             contact.node.activated = activated
+#        SimulationControlInteractor.doUpdateBoneCollisionActivation = True
+#        SimulationControlInteractor.boneCollisionActivated = activated
+
+    def setBoneCollisionNbVertex(self, nbVertex):
+        for contact in sceneCommon.scene.collisionContacts.values():
+            if not contact.closestKeepNSmallestEngine is None:
+                contact.closestKeepNSmallestEngine.keepNSmallest = int(nbVertex)
+
+    def checkBoneCollision(self):
+        violated = dict()
+        maxViolatedName = None
+        maxViolatedDistance = 0
+        for contact in sceneCommon.scene.collisionContacts.itervalues():
+            for d in contact.dofs.position:
+                if len(d) < 0 : # the simulation has not yet been started, no value
+                    continue
+                if d[0] < 0 :
+                    nameSplit = contact.node.name.split("__")
+                    name = nameSplit[1]+"/"+nameSplit[2]
+                    if not name in violated:
+                        violated[name] = 0
+                    if d[0] < violated[name]:
+                        violated[name] = d[0]
+                    if d[0] < maxViolatedDistance:
+                        maxViolatedDistance = d[0]
+                        maxViolatedName = name
+        if len(violated) > 0:
+            message = "Violated collisions: "
+            unitStr = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit())
+            for name, d in violated.iteritems():
+                m = "{0} ({1:.2f} {2}), ".format(name, math.fabs(d), unitStr)
+                if name == maxViolatedName:
+                    m = "<b>"+m+"</b>"
+                message += m
+            piper.app.logInfo(message)
+        else:
+            piper.app.logInfo("No violated collision")
+
+    def setSolverStabilization(self, activated):
+        if (activated):
+            sceneCommon.scene.root.getObject("odesolver").stabilization="post-stabilization assembly"
+        else:
+            sceneCommon.scene.root.getObject("odesolver").stabilization="pre-stabilization"
 
     def setAllNodesActivated(self,activated):
         sceneCommon.allNodes.activated = activated
@@ -51,7 +112,7 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         self.autoStopNbIteration = 0
         self.autoStopLastNbIteration = 0
         self.autoStopNbIterationMax = piper.sofa.project().moduleParameter().getUInt("PhysPosi","autoStopNbIterationMax")
-        self.setAutoStopMaxCartesianVelocity(piper.sofa.project().moduleParameter().getFloat("PhysPosi","autoStopVelocity"))
+        self.setAutoStopMaxCartesianVelocity(piper.sofa.project().moduleParameter().getDouble("PhysPosi","autoStopVelocity"))
 
     def onEndAnimationStep(self,dt):
         if not self.autoStop:
@@ -74,6 +135,8 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     Qt_PartiallyChecked=1
     Qt_Checked=2
 
+    def createGraph(self,node):
+        self.rootNode = node
 
     def setShowBonesRigids(self, show):
         for bone in sceneCommon.scene.rigids.values():
@@ -89,7 +152,7 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
     def setShowAnatomicalFrames(self, show):
         for name,frame in sceneCommon.controllableFrames.items():
-            if "A_" in name:
+            if not "W_" in name and not "B_" in name:
                 frame.dofs.showObject = show
 
     def setShowWorldFrames(self, show):
@@ -112,7 +175,6 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
                 visual.node.activated = (show != DisplayQmlInteractor.Qt_UnChecked)
                 if (show != DisplayQmlInteractor.Qt_UnChecked):
                     visual.node.propagatePositionAndVelocity()
-
                 visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
     def setShowSkin(self, show):
@@ -123,9 +185,21 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
                     visual.node.propagatePositionAndVelocity()
                 visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
+    def setShowSkinOpacity(self, opacity):
+        for solid in sceneCommon.model.getSolidsByTags({"skin"}):
+            for visual in sceneCommon.scene.visuals[solid.id].values():
+                color = solid.getValueByTag(sceneCommon.scene.param.color)
+                color[3] = opacity
+                visual.node.getObject("model").setColor(color[0], color[1], color[2], color[3])
+
+
     def setShowSlidingContact(self, show):
         for slidingContact in sceneCommon.scene.slidingContacts.values():
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
+
+    def setShowNormals(self, show):
+        self.rootNode.getObject("VisualStyle").displayFlags = "showNormals" if show else "hideNormals"
+
 
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
@@ -135,11 +209,24 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
             bones.append(solid.id)
         return sorted(bones)
 
-    def setBoneFixed(self, boneId, isFixed):
+    def getBoneNames(self):
+        bones=[]
+        for solid in sceneCommon.model.getSolidsByTags({"bone"}):
+            bones.append(solid.name)
+        return sorted(bones)
+
+    def setBoneFixed(self, boneName, isFixed):
+        boneId = piper.anatomyDB.getReferenceName(boneName)
         if not boneId in sceneCommon.scene.rigids:
             piper.app.logWarning("Bone {0} does not exists - ignored".format(boneId))
             return False
         sceneCommon.scene.rigids[boneId].setFixed(isFixed)
+        color = None
+        if (isFixed):
+            color = sceneCommon.scene.param.color["selected"]
+        else:
+            color = sceneCommon.scene.param.color["bone"]
+        sceneCommon.scene.rigids[boneId].collision.visual.model.setColor(color[0],color[1],color[2],color[3])
         return True
 
 class JointControllersQmlInteractor(Sofa.PythonScriptController) :
@@ -162,9 +249,8 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         if not jointName in sceneCommon.scene.joints:
             piper.app.logWarning("Joint {0} does not exist - ignored".format(jointName))
             return False
-        sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=1e-9, isCompliance=False)
-        sceneCommon.jointControllers[jointName].progressiveTarget.step = math.radians(1) # TODO these are value for controlled angles
-        sceneCommon.jointControllers[jointName].progressiveTarget.tolerance = math.radians(5)
+        sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=userTargetCompliance, isCompliance=False)
+        sceneCommon.jointControllers[jointName].progressiveTarget.step = progressiveTargetStepRotation # TODO these are value for controlled angles
         return True
 
     def removeController(self, jointName):
@@ -187,31 +273,60 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
 class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
+    def onLoaded(self,node):
+        self.landmarkCtrlp = dict() # landmark ctrlp as tuple (ComputeMaskedPosition, MechanicalObjects) which are used for picking
+        self.showCtrlp = False
+
     def getLandmarkNames(self):
         return sorted(sceneCommon.controllableLandmarks.keys())
 
-    def getFrameNames(self):
-        return sorted(sceneCommon.controllableFrames.keys())
+#    def getFrameNames(self): # not used for now, landmarks are controlled in the world reference frame
+#        return sorted(sceneCommon.controllableFrames.keys())
 
     def addController(self, name, landmarkName, mask):
         # TODO check if the requested controller already exists !
-        sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=1e-9, isCompliance=False)
+        sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=userTargetCompliance, isCompliance=False, progressive=True)
+        sceneCommon.landmarkControllers[name].landmarkName = landmarkName
+        sceneCommon.landmarkControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(progressiveTargetStepTranslation)
+
+        # landmark target control point
+        landmarkTargetCtrlpNode = sceneCommon.landmarkControllers[name].node.createChild("landmarkTargetCtrlp")
+        engine = landmarkTargetCtrlpNode.createObject("ComputeMaskedPosition", template="Vec3,Vec1", name="computeTargetFullPosition",
+                                             position="@../../dofs.position",
+                                             mask="@../mask/mapping.dofs", maskPosition="@../mask/target/target.target")
+        dofs = landmarkTargetCtrlpNode.createObject(
+            "MechanicalObject", template="Vec3", name=name, tags="landmark_ctrlp",
+            position="@computeTargetFullPosition.output",
+            drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale), showColor="0 1 0 1", showObject=self.showCtrlp
+        )
+        self.landmarkCtrlp[name] = (engine, dofs)
         return True
 
-    def removeController(self, landmarkName):
-        if not landmarkName in sceneCommon.landmarkControllers:
-            piper.app.logWarning("Landmark {0} not controlled - not removed".format(landmarkName))
+    def removeController(self, name):
+        if not name in sceneCommon.landmarkControllers:
+            piper.app.logWarning("Landmark {0} not controlled - not removed".format(name))
             return False
-        sceneCommon.landmarkControllers[landmarkName].detachFromGraph()
-        del sceneCommon.landmarkControllers[landmarkName]
+        sceneCommon.landmarkControllers[name].detachFromGraph()
+        del sceneCommon.landmarkControllers[name]
+        del self.landmarkCtrlp[name]
+        return True
 
-    def getCurrentPosition(self, landmarkName):
-        return sceneCommon.landmarkControllers[landmarkName].getTarget()
+    def getCurrentPosition(self, name):
+        return sceneCommon.landmarkControllers[name].getTarget()
 
-    def setTarget(self, landmarkName, dofIndex, value):
-        target=list(sceneCommon.landmarkControllers[landmarkName].getTarget())
-        target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.landmarkControllers[landmarkName].mask)]=value # int(dofIndex) workaround for dof beeing a float
-        sceneCommon.landmarkControllers[landmarkName].setTarget(target)
+    def setTarget(self, name, dofIndex, value):
+        target=sceneCommon.landmarkControllers[name].getTarget()
+        target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.landmarkControllers[name].mask)]=value # int(dofIndex) workaround for dof beeing a float
+        sceneCommon.landmarkControllers[name].setTarget(target)
+
+    def setShowCtrlp(self, show):
+        self.showCtrlp = show
+        for ctrlp in self.landmarkCtrlp.itervalues():
+            ctrlp[1].showObject=show
+
+    def getCtrlpPosition(self, name):
+        self.landmarkCtrlp[name][0].updateIfDirty()
+        return self.landmarkCtrlp[name][1].position[0]
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
@@ -219,14 +334,27 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         return sorted(sceneCommon.controllableFrames.keys())
 
     def addController(self, name, frame1, frame2, mask):
+        if not frame1 in sceneCommon.controllableFrames:
+            return False
+        if not frame2 in sceneCommon.controllableFrames:
+            return False
         if name in sceneCommon.frameControllers:
             return False
-        if not (frame1 in sceneCommon.controllableFrames and frame2 in sceneCommon.controllableFrames):
-            return False
-        sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidRigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-9, isCompliance=False)
-        sceneCommon.frameControllers[name].frame1Name = frame1
-        sceneCommon.frameControllers[name].frame2Name = frame2
+
+        controller = Anatomy.Constraint.RigidRigidTransformation(
+                       name, sceneCommon.controllableFrames[frame1],
+                       sceneCommon.controllableFrames[frame2], mask,
+                       compliance=userTargetCompliance, isCompliance=False, progressive=True)
+        controller.frame1Name = frame1
+        controller.frame2Name = frame2
+        controller.progressiveTarget.step = SofaPython.Tools.listToStr([SofaPython.units.length_from_SI(progressiveTargetStepTranslation), progressiveTargetStepRotation])
+        sceneCommon.frameControllers[name] = controller
         return True
+
+    def setCompliance(self, name, compliance) :
+        uc = sceneCommon.frameControllers[name].node.getChild("target_rotation").getObject("compliance") # TODO cleaner way, add a methode in RigidRigidTransformation class
+        uc.compliance = compliance
+        uc.reinit()
 
     def removeController(self, name):
         if not name in sceneCommon.frameControllers:
@@ -248,13 +376,14 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.splineEngine = None # the engine which compute the spline
         self.ctrlpNode = None # Node which contains ctrlp dof and topology to pick and display them
         self.spline = None # contact object for the spline
-        self.spine = sceneCommon.spine # shortcut
-        self.spineReferencePoints = sceneCommon.spineReferencePoints # shortcut
         self.contact = None # The contact to constrain the spine on the spline
         self.curvatureCtrlp = dict() # the control points which control the curvature, to ensure C1 continuity of the spline
         self.referenceCtrlp = dict() # bezier segments end points, to ensure C1 continuity and intuitive interactive manipulation
 
     def addController(self, initPoints):
+        if sceneCommon.spine is None:
+            piper.app.logError("No spine defined on the model")
+            return False
         self.spline = ContactMapping.StructuralAPI.ContactObject()
         self.curvatureCtrlp.clear()
         self.referenceCtrlp.clear()
@@ -263,10 +392,10 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         ctrlp = list()
         for pt in initPoints:
             refName = piper.anatomyDB.getReferenceName(pt)
-            if not refName in self.spineReferencePoints:
+            if not refName in sceneCommon.spineReferencePoints:
                 piper.app.logWarning("Missing vertebra {0}".format(pt))
                 continue
-            ctrlp.append(self.spineReferencePoints[refName].dofs.position[0])
+            ctrlp.append(sceneCommon.spineReferencePoints[refName].dofs.position[0])
 
         self.splineEngine = self.spline.node.createObject("SplineEngine", template="Vec3", name="spline", useBezier=True, initSpline=SofaPython.Tools.listListToStr(ctrlp), ds=0.01)
         self.spline.dofs = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position")
@@ -288,12 +417,16 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
 
         # MechanicalObject to pick the spline control points
         self.ctrlpNode = self.spline.node.createChild("spineSplineCtrlp")
-        self.ctrlpNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", drawMode=1, showObjectScale=SofaPython.units.length_from_SI(0.01), showColor="0 1 0 1")
+        self.ctrlpNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale), showColor="0 1 0 1")
         self.ctrlpNode.createObject("MeshTopology", name="topology", position="@ctrlp.position", edges=SofaPython.Tools.listToStr(ctrlpDisplayEdges)) # just to display bezier curve controls
 
         # create the constraint between the vertebra centers and the spline
-        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.spline, compliance=1e-2, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.spline, compliance=2e-4, isCompliance=False, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
         self.contact.closestPoints.drawMode=1
+        # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
+        self.contact.node.removeObject(self.contact.compliance)
+        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=2e-4, errorMin=SofaPython.units.length_from_SI(0.002))
+        return True
 
     def removeController(self):
         # TODO remove node
@@ -309,13 +442,19 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.referenceCtrlp.clear()
 
     def getNbCtrlp(self):
+        if self.splineEngine is None:
+            return 0
         return len(self.splineEngine.controlPoints)
 
     def setShowCtrlp(self, show):
+        if self.ctrlpNode is None:
+            return
         self.ctrlpNode.getObject("ctrlp").showObject=show
         self.ctrlpNode.getObject("topology").drawEdges=show
 
     def setCtrlpPosition(self, index, position):
+        if self.splineEngine is None:
+            return
         allCtrlp = self.splineEngine.controlPoints
         if index in self.curvatureCtrlp:
             # align the curvature ctrlp keeping his distance to the mid point
@@ -337,5 +476,193 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.splineEngine.controlPoints=SofaPython.Tools.listListToStr(allCtrlp)
 
     def getCtrlpPosition(self, index):
+        if self.splineEngine is None:
+            return
         return self.splineEngine.controlPoints[index]
+
+class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
+
+#    polylineSize = -1
+
+    def onLoaded(self,node):
+        self.polyline = None
+        self.contact = None
+
+    def addController(self):
+        if sceneCommon.spine is None:
+            piper.app.logError("Human body model has no spine, spine predictor controller cannot be created")
+            return False
+        pelvicSkeletonRefName = piper.anatomyDB.getReferenceName("Pelvic_skeleton")
+        if not pelvicSkeletonRefName in sceneCommon.scene.rigids:
+            piper.app.logError("Human body model has no pelvic skeleton, spine predictor controller cannot be created")
+            return False
+        self.pelvicSkeletonRigid = sceneCommon.scene.rigids[pelvicSkeletonRefName]
+        self.polyline = ContactMapping.StructuralAPI.ContactObject()
+        self.polyline.node = self.pelvicSkeletonRigid.node.createChild("spinePredictorPolyline")
+        self.polyline.dofs = self.polyline.node.createObject("MechanicalObject", template="Vec3", name="dofs")
+        self.polyline.topology = self.polyline.node.createObject("MeshTopology", name="topology", position="@dofs.position", drawEdges=True)
+        self.mapping = self.polyline.node.createObject("RigidMapping", name="mapping", globalToLocalCoords=True)
+        self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
+        # create the constraint between the vertebra centers and the spline
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=1e-6, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact.closestPoints.drawMode = 1
+        # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
+        self.contact.node.removeObject(self.contact.compliance)
+        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=2e-4, errorMin=SofaPython.units.length_from_SI(0.002))
+        return True
+
+    def removeController(self):
+        if not self.contact is None:
+            self.contact.node.detachFromGraph()
+            self.contact=None
+        if not self.polyline is None:
+            self.polyline.node.detachFromGraph()
+            self.polyline = None
+
+    def generateCSFile(self, CSFilePath):
+        nbFrames = 0
+        with open(CSFilePath, 'w') as CSFile:
+            CSFile.write("# Generated by Piper - module phys-posi \n")
+            for name,frame in sceneCommon.controllableFrames.iteritems():
+                if piper.anatomyDB.exists(name) and ( piper.anatomyDB.isEntityPartOf(name, "Vertebral_column", True) or "Pelvic_frame" == name ): # TODO check for biblio ISB_BCS, one day JCS will be there too
+                    rotMat = SofaPython.Quaternion.to_matrix(frame.dofs.position[0][3:])
+                    wp2name = name.split('_')[0] # TODO workaround octave script does not use anatomyDB names
+                    if "Pelvic" == wp2name : # TODO workaround octave script uses Sacrum instead of pelvis
+                        self.PelvicCurrent = frame.dofs.position[0]
+                        wp2name = "Sacrum"
+                    if "L5" == wp2name : # TODO hack to keep current L5 frame to transform polyline back to that frame
+                        self.L5Current = frame.dofs.position[0]
+                    CSFile.write("{0} {1} {2} {3} {4} \n".format(
+                        wp2name,
+                        " ".join(map(str, frame.dofs.position[0][0:3])),
+                        " ".join(map(str, rotMat[:,0])),
+                        " ".join(map(str, rotMat[:,1])),
+                        " ".join(map(str, rotMat[:,2])) ))
+                    nbFrames+=1
+        if 25 != nbFrames:
+            piper.app.logError("Spine predictor: missing {0} vertebra or pelvic frame".format(25-nbFrames))
+            return False
+        return True
+
+    def generateGravityFile(self, gravityFilePath):
+        metadata = piper.sofa.project().model().metadata()
+        with open(gravityFilePath, 'w') as gravityFile:
+            gravityFile.write("# Generated by Piper - module phys-posi \n")
+            if metadata.isGravityDefined():
+                g = metadata.gravity().flatten()
+                gravityFile.write("{0} {1} {2}\n".format(g[0], g[1], g[2]))
+            else :
+                gravityFile.write("0 0 0\n")
+        return True
+
+
+    def setPolyline(self, CSFilePath, polylineFilePath):
+        self.getL5Target(CSFilePath)
+        TL5target = np.identity(4) # construct transformation matrix
+        TL5target[0:3,3] = self.L5Target[0:3]
+        TL5target[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Target[3:])
+        TL5targetInv = la.inv(TL5target)
+        TL5current = np.identity(4) # construct transformation matrix
+        TL5current[0:3,3] = self.L5Current[0:3]
+        TL5current[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Current[3:])
+
+        self.removeController() # workaround a bug in sofa simulation which occurs when the size of the polyline changes
+        self.addController()
+        polyline = []
+        edges = []
+        T = TL5current.dot(TL5targetInv) # global transformation to apply
+        coordH = np.empty((4)) # homogeneous coordinate
+        coordH[3] = 1
+        with open(polylineFilePath, 'r') as polylineFile:
+            for i,pointData in enumerate(polylineFile):
+                coordH[:3] = map(float, pointData.split(','))
+                coordH = T.dot(coordH)
+                polyline += coordH[:3].tolist()
+                if i>0:
+                    edges += [i-1,i]
+        self.mapping.initialPoints=""
+        self.polyline.dofs.position = SofaPython.Tools.listToStr(polyline)
+        self.mapping.reinit()
+        self.polyline.topology.edges = SofaPython.Tools.listToStr(edges)
+
+    def getL5Target(self, CSFilePath):
+        with open(CSFilePath, 'r') as CSFile:
+            for CS in CSFile:
+                if "L5" in CS:
+                    values = CS.split(' ')
+                    values.pop(0) # pop frame name
+                    t = np.empty((3)) # origin
+                    for i in range(3):
+                        t[i] = values.pop(0)
+                    R = np.empty((3,3)) # orientation
+                    for i in range(3):
+                        for j in range(3):
+                            R[j,i] = values.pop(0)
+                    self.L5Target =  np.concatenate(( t, np.array(SofaPython.Quaternion.from_matrix(R)) ))
+
+#    def getPelvisOrientation(self, CSFilePath):
+#        pelvisOrientation = None
+#        with open(CSFilePath, 'r') as CSFile:
+#            for CS in CSFile:
+#                if "Sacrum" in CS:
+#                    values = CS.split(' ')
+#                    values.pop(0) # pop frame name
+#                    for i in range(3): # pop origin
+#                        values.pop(0)
+#                    R = np.empty((3,3))
+#                    for i in range(3):
+#                        for j in range(3):
+#                            R[j,i] = values.pop(0)
+#                    pelvisOrientation = SofaPython.Quaternion.quatToRotVec( SofaPython.Quaternion.from_matrix(R) ).tolist() # maybe not the shortest path
+#                elif "L5" in CS:
+#                    values = CS.split(' ')
+#                    values.pop(0) # pop frame name
+#                    t = np.empty((3)) # origin
+#                    for i in range(3):
+#                        t[i] = values.pop(0)
+#                    R = np.empty((3,3)) # orientation
+#                    for i in range(3):
+#                        for j in range(3):
+#                            R[j,i] = values.pop(0)
+#                    self.L5Target =  np.concatenate(( t, np.array(SofaPython.Quaternion.from_matrix(R)) ))
+#        return pelvisOrientation
+
+    # pelvis orientation from literature (file TransformationParameters.xlsx)
+    theta = { 0: 89.5,
+              1: 86.8582083911405,
+              2: 84.6582083911405,
+              3: -0.451000645651462,
+              4: 140.500696396046,
+              5: 67.8909867531177 }
+    def getPelvisOrientation(self, sourcePosture, targetPosture, alpha):
+        # let's build the pelvis FMA rotation matrix, in the theta=0, ie CC axis is horizontal
+        pelvicR = np.empty((3,3))
+        metadata = piper.sofa.project().model().metadata()
+        # x vector (FMA AP axis) is along the vertical, pointing up
+        if metadata.isGravityDefined() :
+            pelvicR[:,0] = -1.*metadata.gravity().flatten()
+            pelvicR[:,0]/= la.norm(pelvicR[:,0])
+        else :
+            pelvicR[:,0] = [0,0,-1.]
+        # z vector (FMA ML axis) going to the right, keep the current pelvic ML axis
+        pelvicCurrentR = SofaPython.Quaternion.to_matrix(self.PelvicCurrent[3:])
+        pelvicR[:,2] = pelvicCurrentR[:,2]
+        # TODO check that AP and ML axis are not colinear
+        # x vector (FMA AP axis), compute it so that the frame is direct oriented
+        pelvicR[:,1] = np.cross(pelvicR[:,2], pelvicR[:,0])
+        # make sure the frame is orthonormal, keep the original saggital plane
+        pelvicR[:,0] = np.cross(pelvicR[:,1], pelvicR[:,2])
+        # apply the physiological interpolated rotation
+        # theta interpolation
+        t = self.theta[sourcePosture] + alpha * (self.theta[targetPosture] - self.theta[sourcePosture])
+        # rotation matrix
+        tR = SofaPython.Quaternion.to_matrix(SofaPython.Quaternion.axisToQuat(pelvicR[:,2], math.radians(-1.*t)))
+        pelvicTargetR = tR.dot(pelvicR)
+        return SofaPython.Quaternion.quatToRotVec(SofaPython.Quaternion.from_matrix(pelvicTargetR)).tolist()
+
+
+
+
+
+
 

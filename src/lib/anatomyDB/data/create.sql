@@ -1,4 +1,4 @@
--- .trace "create.log"
+--.trace "create.log"
 
 PRAGMA foreign_keys = ON;
 
@@ -107,14 +107,12 @@ DROP TABLE entity_user;
 -- populate database - regions.csv  -- Addition of the anatomical regions
 .import regions.csv regions
 INSERT INTO entity(name,description) SELECT name,description FROM regions;
-INSERT INTO subClassOf(entity,subClassOf)
-    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
-    WHERE NOT regions.subClassOf_01=""
-        AND regions.name=entity.name AND regions.subClassOf_01=subClassOf.name;
-INSERT INTO subClassOf(entity,subClassOf)
-    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
-    WHERE NOT regions.subClassOf_02=""
-        AND regions.name=entity.name AND regions.subClassOf_02=subClassOf.name;
+INSERT INTO subClassOf(entity,subClassOf) SELECT entity.id,(SELECT id FROM entity WHERE name='Region')
+    FROM regions,entity
+    WHERE NOT regions.name="" AND regions.name=entity.name;
+INSERT INTO subClassOf(entity,subClassOf) SELECT entity.id,(SELECT id FROM entity WHERE name='Anatomical_entity')
+    FROM regions,entity
+    WHERE NOT regions.name="" AND regions.name=entity.name;
 INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regions, entity, entity AS partOf
     WHERE NOT partOf=""
         AND regions.name=entity.name AND regions.partOf=partOf.name;
@@ -198,6 +196,10 @@ INSERT INTO partOf(entity,partOf)  SELECT entity.id,partOf.id FROM frames_tmp,en
 WHERE NOT frames_tmp.name="" AND NOT frames_tmp.partOf=""
     AND frames_tmp.name=entity.name
     AND frames_tmp.partOf=partOf.name;
+INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
+    FROM frames_tmp, entity, entity AS bibliography
+    WHERE NOT frames_tmp.name="" AND NOT frames_tmp.bibliography_00=""
+        AND entity.name=frames_tmp.name AND bibliography.name=frames_tmp.bibliography_00;
 -- synonym_01
 INSERT INTO entity(name) SELECT synonym_01 FROM frames_tmp
     WHERE NOT frames_tmp.name="" AND NOT synonym_01="";
@@ -206,6 +208,10 @@ INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE
     WHERE NOT frames_tmp.name="" AND NOT synonym_01="" AND synonym_01=entity.name;
 INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM frames_tmp, entity, entity AS synonym
     WHERE NOT frames_tmp.name="" AND NOT synonym_01="" AND frames_tmp.name=entity.name AND synonym_01=synonym.name;
+INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
+    FROM frames_tmp, entity, entity AS bibliography
+    WHERE NOT frames_tmp.name="" AND NOT frames_tmp.synonym_01="" AND NOT frames_tmp.bibliography_01=""
+        AND entity.name=frames_tmp.synonym_01 AND bibliography.name=frames_tmp.bibliography_01;
 -- synonym_02
 INSERT INTO entity(name) SELECT synonym_02 FROM frames_tmp
     WHERE NOT frames_tmp.name="" AND NOT synonym_02="";
@@ -287,11 +293,31 @@ INSERT INTO fromBibliography(entity, fromBibliography) SELECT frame.id, bibliogr
 
 DROP TABLE joint_extra_info_tmp;
 
--- populate database - regional_part.csv -- add the region relations
-.import regional_part.csv regional_part
-INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regional_part, entity, entity AS partOf
-    WHERE regional_part.entity = entity.name AND regional_part.partOf = partOf.name;
-DROP TABLE regional_part;
+-- populate database - entity_partOf_region.csv -- add the region relations
+.import entity_partOf_region.csv entity_partOf_region_tmp
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM entity_partOf_region_tmp, entity, entity AS partOf
+    WHERE entity_partOf_region_tmp.entity = entity.name AND entity_partOf_region_tmp.partOf = partOf.name;
+DROP TABLE entity_partOf_region_tmp;
+
+-- populate database - skin.csv
+.import skin.csv skin_tmp
+INSERT INTO entity(name,description) SELECT name,description FROM skin_tmp WHERE NOT name="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT entity.id,(SELECT id FROM entity WHERE name='Skin')
+    FROM skin_tmp,entity
+    WHERE NOT skin_tmp.name="" AND skin_tmp.name=entity.name;
+INSERT INTO subClassOf(entity,subClassOf) SELECT entity.id,(SELECT id FROM entity WHERE name='Anatomical_entity')
+    FROM skin_tmp,entity
+    WHERE NOT skin_tmp.name="" AND skin_tmp.name=entity.name;
+-- partOf skin entities
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM skin_tmp, entity, entity AS partOf
+    WHERE NOT skin_tmp.name="" AND NOT skin_tmp.partOf=""
+        AND skin_tmp.name=entity.name AND skin_tmp.partOf=partOf.name;
+-- partOf region
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM skin_tmp, entity, entity AS partOf
+    WHERE NOT skin_tmp.name="" AND NOT skin_tmp.region_partOf=""
+        AND skin_tmp.name=entity.name AND skin_tmp.region_partOf=partOf.name;
+DROP TABLE skin_tmp;
+
 
 
 .tables

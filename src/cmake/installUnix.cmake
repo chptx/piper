@@ -55,7 +55,6 @@ foreach(mesquite_lib_i ${PIPER_MESQUITE_LIBS})
 endforeach()
 
 # sofa
-install(DIRECTORY "${SOFA_ROOT}/bin" DESTINATION .)
 install(DIRECTORY "${SOFA_ROOT}/lib" DESTINATION .)
 install(DIRECTORY "${SOFA_ROOT}/etc" DESTINATION .)
 install(DIRECTORY "${SOFA_ROOT}/share/sofa/shaders" DESTINATION "share/sofa")
@@ -99,7 +98,7 @@ SET(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Piper application")
 SET(CPACK_PACKAGE_VENDOR "Piper team")
 SET(CPACK_PACKAGE_VERSION_MAJOR ${Piper_VERSION_MAJOR})
 SET(CPACK_PACKAGE_VERSION_MINOR ${Piper_VERSION_MINOR})
-SET(CPACK_PACKAGE_VERSION_PATCH 0) # For now we do not need patch version number for piper
+SET(CPACK_PACKAGE_VERSION_PATCH ${Piper_VERSION_PATCH})
 
 set(CPACK_GENERATOR "STGZ")
 

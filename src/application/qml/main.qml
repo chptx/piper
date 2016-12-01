@@ -7,9 +7,9 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.Kriging 1.0
 import piper.BodyDimTargetGen 1.0
 
+import SofaScene 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
 
@@ -17,17 +17,8 @@ import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
-    //Update the value of memory usage in the status bar
-    function onMemoryUsageUpdated( number ){
-        memValue.text = number;
-    }
-
-    function onModuleChanged( moduleNameUpdated ){
-        moduleName.text = moduleNameUpdated;
-    }
-
     id: applicationWindow
-    //title: "Piper "+Qt.application.version+" "+context.projectFile.toString()
+    title: "Piper "+Qt.application.version+" - "+projectFilePath
     visible: true
     x:settingsWindow.x
     y:settingsWindow.y
@@ -36,23 +27,75 @@ ApplicationWindow {
 
     property int itemMargin: 10
     property string currentModuleName
-    onCurrentModuleNameChanged: updateApplicationWindowTitle()
+
+    property string projectFilePath: {
+        if (context.projectFile.toString().length === 0) "new project";
+        else context.projectFile
+    }
 
     function updateApplicationWindowTitle() {
         applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
     }
 
-    property var sofaScene: SofaScene { }
+    /*
+     * Sofa simulation
+     */
+    property var sofaScene: SofaScene { asynchronous: true }
+    Connections {
+        target: sofaScene
+        onStatusChanged: {
+            if (SofaScene.Loading === newStatus || SofaScene.Unloading === newStatus)
+                context.setBusy();
+            else
+                context.setNotBusy();
+        }
+    }
+    /** Keep track of the up to date sofa scene
+      */
+    QtObject {
+        id: sofaSceneUpToDate
+        // current sofa scene is ready for module \a moduleName
+        property string moduleName: ""
+
+        function reset() {
+            if (moduleName !== currentModuleName)
+                sofaScene.source = "";
+            else
+                context.logInfo("You need to reload the module for the parameter change to take effect");
+            moduleName = "";
+        }
+    }
     Connections {
         target: sofaScene
         onStatusChanged: {
             if (sofaScene.ready)
-                context.setNotBusy();
-            else
-                context.setBusy();
+                sofaSceneUpToDate.moduleName = currentModuleName;
+        }
+    }
+    Connections {
+        target: context
+        onModelChanged: sofaSceneUpToDate.reset()
+        onModelUpdated: sofaSceneUpToDate.reset()
+        onMetadataUpdated: sofaSceneUpToDate.reset()
+    }
+    Connections {
+        target: moduleParameter
+        onValueChanged: {
+            if (0 === sofaSceneUpToDate.moduleName.length)
+                return;
+            var paramKey;
+            if ("Positioning" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiInter"
+            else if ("Deformation" === sofaSceneUpToDate.moduleName)
+                paramKey = "PhysPosiDefo"
+            if (-1 !== key.indexOf(paramKey))
+                sofaSceneUpToDate.reset();
         }
     }
 
+    // used when going directly from the body section module to the kriging module, it indicates the name of the control points source & target to be
+    // selected at the init of the kriging module
+    property string krigingAutoLoaControlPointsName: "none"
     // used when going directly from the interactive positioning module to the positioning deformation module
     // tells the deformation module to start directly
     property bool physPosiDeformAutoLoadTarget: false
@@ -75,10 +118,6 @@ ApplicationWindow {
         settingsWindow.height = applicationWindow.height
     }
 
-     Kriging {
-            id: myKrigingCtrlPtLoader
-        }
-
      BodyDimTargetGen {
          id: myBodyDimTargetGen
      }
@@ -88,6 +127,8 @@ ApplicationWindow {
          title: qsTr("Rename the current model")
          text: context.currentModel
          onAccepted: context.renameCurrentModel(text)
+         onVisibleChanged: text = context.currentModel
+
      }
 
 
@@ -145,6 +186,7 @@ ApplicationWindow {
         id: settings
         category: "application"
         property alias recentProjects: recentProjects.projects
+        property alias recentScripts: scripting.recentScripts
     }
 
     Action {
@@ -305,6 +347,24 @@ ApplicationWindow {
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
     }
+
+    Action {
+        id: exportLandmarksAction
+        enabled: context.hasModel
+        text: qsTr("Export landmarks coordinates")
+        tooltip: qsTr("Export landmarks coordinates in a simple ascii file")
+        onTriggered: exportLandmarks.open()
+    }
+
+    Action {
+        id: exportEntityNodesAction
+        enabled: context.hasModel
+        text: qsTr("Export nodes coordinates")
+        tooltip: qsTr("Export nodes coordinates with original id in a simple ascii files (one per entity)")
+        onTriggered: exportNodes.open()
+    }
+
+
     
     Action {
         id: exportTargetAction
@@ -346,21 +406,11 @@ ApplicationWindow {
         }
     }
 
-    //Open the User manual
     Action {
-        id: openUserManualAction
-        text: qsTr("User Manual")
+        id: showUserGuideAction
+        text: qsTr("User Guide")
         shortcut: "F1"
-        onTriggered:{
-            //If the file doesn't exist
-            if(context.htmlDocFound === false){
-                //Print warning in log panel
-                context.logWarning("No documentation found !");
-            }else{
-                //Open the documentation file
-                Qt.openUrlExternally(context.applicationDirPath+"/../share/doc/piper/html/index.html"); 
-            }   			
-         }
+        onTriggered: context.showUserGuide()
     }
 
     Action {
@@ -388,6 +438,110 @@ ApplicationWindow {
         onTriggered: myBodyDimTargetGenDialog.open()
     }
 
+    /*
+     * Scripting
+     */
+    QtObject {
+        id: scripting
+        property int maxRecentScripts: 5
+        property string recentScripts: ""
+
+        function recentScriptsList() {
+            var scriptsList = recentScripts.split(";")
+            if (scriptsList.length===1 && scriptsList[0].length===0)
+                scriptsList=[]
+            return scriptsList;
+        }
+
+        function runScript(scriptPath) {
+            context.runScript(scriptPath);
+
+            var scriptsList = recentScriptsList();
+
+            var scriptPathStr = Qt.resolvedUrl(scriptPath);
+            var i=scriptsList.indexOf(scriptPathStr);
+            if (i!==-1) {
+                scriptsList.splice(i,1);
+            }
+            scriptsList.unshift(scriptPathStr);
+            scriptsList = scriptsList.slice(0,maxRecentScripts);
+
+            recentScripts = scriptsList.join(";");
+            updateRecentScriptMenu();
+        }
+
+        function clear() {
+            recentScripts = ""
+            updateRecentScriptMenu();
+        }
+
+        function updateRecentScriptMenu() {
+            menuScripting.clear();
+            runMostRecentScriptAction.path = "";
+
+            var scriptsList = recentScriptsList();
+
+            var item = menuScripting.addItem(runScriptAction.text);
+            item.action = runScriptAction;
+            item = menuScripting.addItem(runMostRecentScriptAction.text);
+            item.action = runMostRecentScriptAction;
+
+            menuScripting.addSeparator();
+
+            for (var i=0; i<scriptsList.length; i++) {
+                if (scriptsList[i].length === 0)
+                    continue;
+                item = menuScripting.addItem(scriptsList[i]);
+                item.action = runRecentScriptAction;
+            }
+            if (0 < scriptsList.length) {
+                runMostRecentScriptAction.path = scriptsList[0];
+                menuScripting.addSeparator();
+                item = menuScripting.addItem(clearRecentScriptAction.text);
+                item.action = clearRecentScriptAction;
+            }
+        }
+
+        Component.onCompleted:  {
+            updateRecentScriptMenu();
+        }
+
+        Component.onDestruction: {
+            settings.recentScripts = recentScripts;
+        }
+
+
+
+    }
+
+    Action {
+        id: runScriptAction
+        text: "Run script..."
+        tooltip: "Run a python script"
+        onTriggered: runScriptDialog.open()
+    }
+
+    Action {
+        id: runMostRecentScriptAction
+        text: "Re-run script"
+        tooltip: "Re-run the last script"
+        shortcut: "Ctrl+R"
+        enabled: path != Qt.resolvedUrl("")
+        property url path: ""
+        onTriggered: scripting.runScript(path);
+    }
+
+    Action {
+        id: runRecentScriptAction
+        onTriggered: scripting.runScript(source.text);
+    }
+
+    Action {
+        id: clearRecentScriptAction
+        text: "Clear"
+        onTriggered: scripting.clear();
+    }
+
     ExclusiveGroup {
         id: moduleGroup
         Action {
@@ -395,6 +549,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Check")
             iconSource: "qrc:///icon/module_check.png"
+            shortcut: "Ctrl+Alt+C"
             tooltip: qsTr("Check the current model")
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
@@ -402,6 +557,20 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/check/Check.qml");
             }
         }
+        Action {
+            id: anthroPersoAction
+            checkable: true
+            text: qsTr("Anthropometry")
+            iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
+            tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
+            onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/anthropometry/AnthroPersoTool.qml");
+            }
+        }
+
+
          Action {
             id: krigingAction
             checkable: true
@@ -412,18 +581,6 @@ ApplicationWindow {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml");
-            }
-        }
-        Action {
-            id: vtkDisplayAction
-            checkable: true
-            text: qsTr("3D Display")
-            iconSource : "qrc:///icon/module_VTKdisplay.png"
-            tooltip : qsTr("Vtk 3D Display")
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml");
             }
         }
         Action {
@@ -441,20 +598,20 @@ ApplicationWindow {
         Action {
             id: physPositioningInteractiveAction
             checkable: true
-            text: qsTr("Positioning")
+            text: "Positioning"
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
+            shortcut: "Ctrl+Alt+P"
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
-                onModuleChanged(physPositioningInteractiveAction.text);
             }
         }
         Action {
             id: physPositioningDeformationAction
             checkable: true
-            text: qsTr("Deformation")
+            text: "Deformation"
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             onTriggered: {
@@ -489,7 +646,7 @@ ApplicationWindow {
          Action {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Mesh")
+            text: qsTr("Smoothing")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
@@ -499,23 +656,11 @@ ApplicationWindow {
             }
         }
          Action {
-            id: iitModuleAction
-            checkable: true
-            text: qsTr("IITD Module")
-            tooltip: qsTr("IITD Module")
-            iconSource: "qrc:///icon/module_iitd.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/iitd/iitd.qml");
-            }
-        }
-         Action {
             id: bodysectionModuleAction
             checkable: true
             text: qsTr("Body Section")
             tooltip: qsTr("Body Section")
-            iconSource: "qrc:///icon/module_bodysection.png"
+            iconSource: "qrc:///icon/module_bodySection.png"
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
@@ -547,7 +692,7 @@ ApplicationWindow {
 
             Menu {
                 id: menuRecentProjects
-                title: qsTr("Recent projects...")
+                title: qsTr("&Recent projects...")
             }
             MenuSeparator { }
             MenuItem { action: saveAction }
@@ -566,6 +711,10 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuSeparator { }
+                MenuItem { action: exportLandmarksAction }
+                MenuItem { action: exportEntityNodesAction }
+
             }
             //MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
@@ -576,32 +725,17 @@ ApplicationWindow {
         }
         Menu {
             enabled: !context.isBusy
-            title: "Target"
+            title: "&Target"
             MenuItem { action: clearTargetAction }
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
         }
         Menu {
-            id: menuKriging
-            enabled: !context.isBusy
-            title: qsTr("Personalization")
-            MenuItem { action: bodyDimTargetGenAction}
-            MenuItem { action: loadCtrlPtSrcAction }
-            MenuItem { action: loadCtrlPtDestAction }
-            MenuItem { action: loadCtrlPtWeightAction }
-            MenuItem { action: loadDBAction }
-        }
-
-        Menu {
             id: menuHistory
             enabled: !context.isBusy && context.hasModel
-            title: qsTr("Model History")
-            Menu {
-                id: menuHistoryAction
-                title: qsTr("History action...")
-                MenuItem { action: renameCurrentModelAction }
-                MenuItem { action: reloadFEmeshAction }
-            }
+            title: qsTr("Model H&istory")
+            MenuItem { action: renameCurrentModelAction }
+            MenuItem { action: reloadFEmeshAction }
             MenuSeparator { }
             Instantiator {
                 id: instHistory
@@ -633,9 +767,33 @@ ApplicationWindow {
         }
         Menu {
             enabled: !context.isBusy
+            title: qsTr("&Modules")
+            MenuItem { action: checkAction }
+            MenuItem { action: metaEditorAction }
+            MenuSeparator { }
+            MenuItem { action: anthroPersoAction }
+            MenuItem { action: bodysectionModuleAction }
+            MenuItem { action: krigingAction }
+            MenuSeparator { }
+            MenuItem { action: physPositioningInteractiveAction }
+            MenuItem { action: physPositioningDeformationAction }
+            MenuItem { action: contourDeformationAction }
+            MenuSeparator { }
+            MenuItem { action: meshoptimizingAction }
+            MenuItem { action: scalingParameterAction }
+        }
+        Menu {
+            id: menuScripting
+            enabled: !context.isBusy
+            title: qsTr("&Scripting")
+            // menu updated by updateRecentScriptMenu()
+        }
+
+        Menu {
+            enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
-            MenuItem { action: openUserManualAction }
+            MenuItem { action: showUserGuideAction }
         }
     }
 
@@ -695,31 +853,27 @@ ApplicationWindow {
                ColumnLayout {
                     spacing: 0
                     Button {
-                        id: infoButton
                         action: checkAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
-//                    Button {
-//                        id: vtkDisplayButton
-//                        action: vtkDisplayAction
-//                        activeFocusOnPress: true
-//                        style: moduleButtonStyle
-//                    }
                     Button {
-                        id: metaEditorButton
                         action: metaEditorAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: krigingButton
-                        action: krigingAction
+                        action: anthroPersoAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        action: physPositioningInteractiveAction
+                        action: bodysectionModuleAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        action: krigingAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
@@ -734,32 +888,17 @@ ApplicationWindow {
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: scalingparameterButton
-                        action: scalingParameterAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        id: iitModuleButton
-                        action: iitModuleAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        id: contourDeformationButton
                         action: contourDeformationAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: meshoptimizingButton
                         action: meshoptimizingAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
-                        id: bodysectionButton
-                        action: bodysectionModuleAction
+                        action: scalingParameterAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
@@ -771,97 +910,101 @@ ApplicationWindow {
             id: logPanelButton
             anchors.bottom: leftPanel.bottom
             anchors.right: leftPanel.right
-            anchors.left: leftPanel.left
-            //anchors.rightMargin: itemMargin
+            anchors.rightMargin: itemMargin
             action: showLogPanelAction	
         }
     }
 
-    SplitView {
+        SplitView {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-        Layout.fillHeight: true
-        Layout.fillWidth: true
-        orientation: Qt.Vertical
-        Loader {
-            id: moduleLoader
+            Layout.fillHeight: true
             Layout.fillWidth: true
+            orientation: Qt.Vertical
+            Loader {
+                id: moduleLoader
+                Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 400
-            enabled: !context.isBusy
-        }
+                enabled: !context.isBusy
+            }
 
-        TextArea {
-            id: logMessage
+            TextArea {
+                id: logMessage
                 anchors.left: parent.left
                 anchors.right: parent.right
-            Layout.fillWidth: true
-            Layout.minimumHeight: 100
-            enabled: true
-            textFormat: TextEdit.RichText
-            frameVisible: true
-            readOnly: true
-            text: context.logMessage
-            function scroll_to_bottom() {
-                logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
-                return;
-            }
-                function onimportantMessageReceived() {
-                visible=true;
-            }
-            Component.onCompleted: {
-                context.logMessageChanged.connect(logMessage.scroll_to_bottom);
-                    context.importantMessageReceived.connect(logMessage.onimportantMessageReceived);
-                onHeightChanged.connect(logMessage.scroll_to_bottom);
-            }
-
-            ColumnLayout {
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.margins: itemMargin
-                width: 100
-                ComboBox {
-                    Layout.fillWidth: true
-                    model: ListModel {
-                        ListElement {text: "Default" }
-                        ListElement {text: "Verbose"}
-                        ListElement {text: "Very Verbose"}
-                    }
-                    currentIndex: context.verboseLevel()
-                    onCurrentIndexChanged : {context.setVerboseLevel(currentIndex);}
+                Layout.fillWidth: true
+                Layout.minimumHeight: 100
+                enabled: true
+                textFormat: TextEdit.RichText
+                frameVisible: true
+                readOnly: true
+                text: ""
+                function scroll_to_bottom() {
+                    logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
+                    return;
                 }
-                Button {
-                    Layout.fillWidth: true
-                    text: "clear"
-                    onClicked: {
-                        context.clearLog();
+                function onImportantMessageReceived() {
+                    visible=true;
+                }
+                function clear() {
+                    logMessage.cursorPosition = 0;
+                    logMessage.text = "";
+                }
+
+                Component.onCompleted: {
+                    context.importantMessageReceived.connect(logMessage.onImportantMessageReceived);
+                    onHeightChanged.connect(logMessage.scroll_to_bottom);
+                }
+                Connections {
+                    target: context
+                    onNewLogMessage : {
+                        logMessage.append(message);
+                        logMessage.scroll_to_bottom();
                     }
                 }
 
-                states: State
-                {
-                    name: "closing"; 
-                    when: {
-                        logPanelButton.pressed == true;
+                ColumnLayout {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: itemMargin
+                    width: 100
+                    ComboBox {
+                        Layout.fillWidth: true
+                        model: ListModel {
+                            ListElement {text: "Default" }
+                            ListElement {text: "Verbose"}
+                            ListElement {text: "Very Verbose"}
+                        }
+                        currentIndex: context.verboseLevel()
+                        onCurrentIndexChanged : {context.setVerboseLevel(currentIndex);}
                     }
-                    PropertyChanges
-                    {
-                        target: logMessage;
-                        height: 0;
+                    Button {
+                        Layout.fillWidth: true
+                        text: "clear"
+                        onClicked: logMessage.clear()
                     }
-                }
 
-                transitions: Transition
-                {
-                    from: ""; to: "closing"; reversible: true
-                    ParallelAnimation
-                    {
-                        NumberAnimation{ properties: "height"; duration: 500; easing.type: Easing.InOutQuad; }
+                    states: State {
+                        name: "closing";
+                        when: {
+                            logPanelButton.pressed == true;
+                        }
+                        PropertyChanges {
+                            target: logMessage;
+                            height: 0;
+                        }
+                    }
+
+                    transitions: Transition {
+                        from: ""; to: "closing"; reversible: true
+                        ParallelAnimation {
+                            NumberAnimation{ properties: "height"; duration: 500; easing.type: Easing.InOutQuad; }
+                        }
                     }
                 }
-            }
             }//TextArea
-    }//SplitView
+        }//SplitView
     }
 
     BusyIndicator {
@@ -874,47 +1017,24 @@ ApplicationWindow {
 
     statusBar: StatusBar {
         RowLayout {
+            width: parent.width
             spacing: 20
+            Label { text: "Module: "+currentModuleName }
             RowLayout {
-                spacing: 5
-                Label { 
-                    id: moduleName
-                    font.bold: true
-                }
-                /*Label {
-                    text: "Module" 
-                    font.bold: true 
-                }*/
-            }
-            RowLayout {
-                spacing: 5
-                Label { text: "Project:" }
+                spacing: 0
+                Label { text: "Project: " }
                 Label {
                     id: projectStatus
-                    text: {
-                        if (context.projectFile.toString().length==0)
-                            {font.italic=true; projectStatus.text = "not yet saved";}
-                        else
-                            {font.italic=false; projectStatus.text = context.projectFile;}
+                    text: projectFilePath
+                    onTextChanged: {
+                        if (context.projectFile.toString().length == 0) projectStatus.font.italic = true;
+                        else projectStatus.font.italic = false;
                     }
                 }
             }
-            RowLayout {
-                spacing: 5
-                Label { text: "Current Model:" }
-                Label {
-                    id:modelStatus
-                    text: context.currentModel
-                }
-            }
-            RowLayout {
-                spacing: 5
-                Label { text: "Current Memory Use: " }
-                Label { 
-                    id: memValue
-                }
-                Label { text: " Mb" }
-            }
+            Label { text: "Current Model: "+context.currentModel }
+            Item { Layout.fillWidth: true }
+            Label { text: "Memory usage: "+Math.round(context.memoryUsage/1000000)+" MB" }
         }
     }
 
@@ -932,7 +1052,7 @@ ApplicationWindow {
         }
     }
 
-     BodyDimTargetGenDialog {
+    BodyDimTargetGenDialog {
          id: myBodyDimTargetGenDialog
     }
 
@@ -982,42 +1102,15 @@ ApplicationWindow {
         }
     }
 
-    FileDialog {
-        id: openCtrlPtSrc
-        title: qsTr("Open source control point...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-         console.log("Open source control point")
-         myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
-        }
-    }
-    FileDialog {
-        id: openCtrlPtDest
-        title: qsTr("Open target control point...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-        console.log("Open target control point.")
-            myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
-        }
-    }
-    FileDialog {
-        id: openCtrlPtWeight
-        title: qsTr("Open control point weights...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-        console.log("Open control point weights.")
-        myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
-        }
-    }
 
     FileDialog {
         id: openDataBase
         title: qsTr("Open anthropometric database")
         nameFilters: ["Model files (*.xml)"]
-onAccepted: {
-        console.log("Open anthropometric database.")
-        myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-}
+        onAccepted: {
+            console.log("Open anthropometric database.")
+            myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
+        }
 
     }
 
@@ -1051,6 +1144,35 @@ onAccepted: {
             context.exportModel(exportDialog.fileUrl)
         }
     }
+
+    FileDialog {
+        id: exportLandmarks
+        title: qsTr("Export Landmarks - Select output file")
+        selectExisting: false
+        nameFilters: ["Landmark files (*.txt)"]
+        onAccepted: {
+            context.exportLandmarks(exportLandmarks.fileUrl);
+        }
+    }
+
+    FileDialog {
+        id: exportNodes
+        title: qsTr("Export entities nodes - Select output folder")
+        selectExisting: false
+        selectFolder : true
+        onAccepted: {
+            context.exportEntityNodes(exportNodes.folder);
+        }
+    }
+
+    FileDialog {
+        id: runScriptDialog
+        title: qsTr("Select a python script...")
+        nameFilters: ["Python files (*.py)"]
+        onAccepted: {
+            scripting.runScript(runScriptDialog.fileUrl);
+        }        
+    }
     
     MessageDialog {
         id: aboutDialog
@@ -1058,7 +1180,9 @@ onAccepted: {
         title: "About"
         text: "Piper application\n"
               +"version "+Qt.application.version+"\n"
-              +"licence GPL v3"
+//              +"licence GPL v2 or later \n"
+              +"The use of this beta version is restricted by the terms of the NDA that must be signed with the PIPER consortium.\n"
+              +"The software will be released under the GPLv2 on April 30, 2017 at the latest."
         standardButtons: StandardButton.Close
     }
 }

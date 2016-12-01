@@ -13,7 +13,6 @@
 #endif
 
 #include "ParserHelper.h"
-#include "Helper.h"
 
 #include <string>
 
@@ -54,9 +53,12 @@ namespace piper {
             class AssociationAnthropometry : public TermDescription {
             public:
                 AssociationAnthropometry() {}
-                bool parseXml(tinyxml2::XMLElement* element) { return true; }
-                void fillmetadata(FEModel* femodel, Metadata& metadata) const {}
+                bool parseXml(tinyxml2::XMLElement* element);
+                void fillmetadata(FEModel* femodel, Metadata& metadata) const;
                 TermDescription* Clone() const { return new AssociationAnthropometry(*this); }
+            private:
+                double m_value;
+                std::string m_unit_type, m_unit;
             };
 
 
@@ -77,13 +79,14 @@ namespace piper {
             
             class AssociationEntity : public TermDescription {
 			public:
-				AssociationEntity(): m_auto(false) {}
+                AssociationEntity() : m_auto(false), m_innernormal(false) {}
 				bool parseXml( tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
                 TermDescription* Clone() const {return new AssociationEntity(*this);}
 				void setAuto() {m_auto=true;}
 				bool isAuto() const {return m_auto;}
 			protected:
+                bool m_innernormal;
 				bool m_auto; //for auto association with a dictionnaire
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
@@ -113,9 +116,10 @@ namespace piper {
                 TermDescription* Clone() const {return new AssociationControlPoint(*this);}
 			protected:
 				std::string _ctrlPtRole;
-				hbm::Id _id;
+				std::string _name;
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
+                VCoord vcoord;
                 //nugget ? TODO
 
 			};

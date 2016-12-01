@@ -74,7 +74,7 @@ namespace piper {
                     initialValuesVect.push_back(std::make_pair(valuesNameVect.at(i).toStdString(), initialValuesQList.toList().at(i).toDouble()));
             }
 
-            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnitStr();
+            _bodyDb->_conv.outputLengthUnit = units::LengthUnit::unitToStr(Context::instance().project().model().metadata().lengthUnit());
             _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM
             _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM
 
@@ -114,17 +114,34 @@ namespace piper {
 
             Context::instance().project().target().anthropometricLength.clear();
             for (auto itDim = _lastTargetDimensionResult->begin(); itDim != _lastTargetDimensionResult->end(); ++itDim){
-                AnthropometricLengthTarget target;
-                target.setName((*itDim).first);
-                try{
-                    target.setValue((*itDim).second);
-                    target.lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
+                if ((*itDim).first == "AGE") {
+                    AgeTarget agetarget;
+                    agetarget.setName((*itDim).first);
+                    try{
+                        agetarget.setValue((*itDim).second);
+                        agetarget.setUnit(units::AgeUnit::strToUnit(_bodyDb->_conv.outputAgeUnit));
+                        agetarget.convertToUnit(Context::instance().project().model().metadata().ageUnit());
+                    }
+                    catch (std::exception e) {
+                        pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what();
+                        emit infoChanged();
+                    }
+                    Context::instance().project().target().age.push_back(agetarget);
                 }
-                catch (std::exception e) {
-                    pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what() ;
-                    emit infoChanged();
+                else {
+                    AnthropometricLengthTarget target;
+                    target.setName((*itDim).first);
+                    try{
+                        target.setValue((*itDim).second);
+                        target.setUnit(units::LengthUnit::strToUnit(_bodyDb->_conv.outputLengthUnit));
+                        target.convertToUnit(Context::instance().project().model().metadata().lengthUnit());
+                    }
+                    catch (std::exception e) {
+                        pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what();
+                        emit infoChanged();
+                    }
+                    Context::instance().project().target().anthropometricLength.push_back(target);
                 }
-                Context::instance().project().target().anthropometricLength.push_back(target);
             }
 
             bool targetWasUpdated = Context::instance().project().target().anthropometricLength.size() != tempOldTargetList.size();
@@ -245,7 +262,7 @@ namespace piper {
             if (_reader.isDbLoaded()) {
                 if (_bodyDb->m_subjects.find(subject.toStdString()) != _bodyDb->m_subjects.end()){
                     if (_bodyDb->m_subjects.at(subject.toStdString()).m_equations.find(equation.toStdString()) != _bodyDb->m_subjects.at(subject.toStdString()).m_equations.end()){
-                        return _bodyDb->m_subjects.at(subject.toStdString()).m_equations.at(equation.toStdString()).m_variables.size();
+                        return (int)(_bodyDb->m_subjects.at(subject.toStdString()).m_equations.at(equation.toStdString()).m_variables.size());
                     }
                 }
 
@@ -265,7 +282,7 @@ namespace piper {
 
         QList<double > BodyDimTargetGen::variableRange(QString subject, QString equation, QString variable){
             QList<double> range;
-            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnitStr();
+            _bodyDb->_conv.outputLengthUnit = units::LengthUnit::unitToStr(Context::instance().project().model().metadata().lengthUnit());
             _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM et libunit
             _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM et libunit
 

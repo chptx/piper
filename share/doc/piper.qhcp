@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<QHelpCollectionProject version="1.0">
+    <assistant>
+        <title>PIPER User Guide</title>
+        <homePage>qthelp://eu.piper-project.piper/doc/index.html</homePage>
+        <startPage>qthelp://eu.piper-project.piper/doc/index.html</startPage>
+        <enableFilterFunctionality>false</enableFilterFunctionality>
+        <enableDocumentationManager>false</enableDocumentationManager>
+        <enableAddressBar>false</enableAddressBar>
+    </assistant>
+    <docFiles>
+        <generate>
+            <file>
+                <input>html/index.qhp</input>
+                <output>piper.qch</output>
+            </file>
+        </generate>
+        <register>
+            <file>piper.qch</file>
+        </register>
+    </docFiles>
+</QHelpCollectionProject>

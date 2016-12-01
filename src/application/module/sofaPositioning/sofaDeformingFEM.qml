@@ -29,7 +29,7 @@ ModuleLayout {
         visible = true;
     }
     Component.onDestruction: {
-        sofaScene.source = "file:empty.scn";
+//        sofaScene.source = "file:empty.scn";
     }
 
     Connections {
@@ -78,33 +78,33 @@ ModuleLayout {
 
         Button {
             Layout.fillWidth: true
-            action: controlToolWindow.sofaSceneAnimateAction
+//            action: controlToolWindow.sofaSceneAnimateAction
         }
 
         UpdateModel { }
 
-        ModuleToolWindowButton {
-            text: "\&Control"
-            shortcutChar: "Ctrl+C"
-            toolWindow: controlToolWindow
-        }
-        ModuleToolWindowButton {
-            text: "\&Display"
-            shortcutChar: "Ctrl+D"
-            toolWindow: visualizationToolWindow
-        }
+//        ModuleToolWindowButton {
+//            text: "\&Control"
+//            shortcutChar: "Ctrl+C"
+//            toolWindow: controlToolWindow
+//        }
+//        ModuleToolWindowButton {
+//            text: "\&Display"
+//            shortcutChar: "Ctrl+D"
+//            toolWindow: visualizationToolWindow
+//        }
         TargetLoad {
             Layout.fillWidth: true
             targetLoader: sofaDeformationTargetLoader
             //TODO: remove all current targets
         }
     }
-    ControlToolWindow {
-        id: controlToolWindow
-    }
-    VisualizationToolWindow {
-        id: visualizationToolWindow
-    }
+//    ControlToolWindow {
+//        id: controlToolWindow
+//    }
+//    VisualizationToolWindow {
+//        id: visualizationToolWindow
+//    }
 
     ModelHistoryNameDialog {
         id: myModelValidator

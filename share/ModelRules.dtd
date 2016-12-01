@@ -34,6 +34,7 @@
 <!ELEMENT entity				(keyword*)>
 <!ATTLIST entity
 		  name					CDATA			#REQUIRED
+          innernormals        (true|false)    #IMPLIED
 >
 
 <!-- ************************************* -->
@@ -48,11 +49,13 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION CONTROL POINT-->
 <!-- ************************************* -->
-<!ELEMENT controlPoint			(keyword*)>
+<!ELEMENT controlPoint			(keyword*|coord)>
 <!ATTLIST controlPoint
-		  id					CDATA			#REQUIRED
+		  name					CDATA			#REQUIRED
 		  role					(source|target)	#REQUIRED
 >
+<!ELEMENT coord				(#PCDATA)>
+
 <!-- ************************************* -->
 <!-- ASSOCIATION JOINT-->
 <!-- ************************************* -->

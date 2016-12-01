@@ -1,7 +1,6 @@
 #include "hbm/HumanBodyModel.h"
 #include "kriging/KrigingPiperInterface.h"
 
-#include <memory>
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
@@ -13,24 +12,24 @@ std::unique_ptr<HumanBodyModel> hbm_ptr;
 TEST(Kriging_test, testMove3DPointsToFEModel){
     std::string modelFile = "model_01.pmd";
     HumanBodyModel hbmCOPY(modelFile);
-	int initialnbnode = hbmCOPY.fem().getNbNode();
+	size_t initialnbnode = hbmCOPY.fem().getNbNode();
 	int lastid = Node::getLastId();
-    int nbnodeSrc = hbmCOPY.metadata().interactionControlPoints().at(0).getControlPt3dCont().size();
-    int nbnodeTarget = hbmCOPY.metadata().interactionControlPoints().at(1).getControlPt3dCont().size();
+    size_t nbnodeSrc = hbmCOPY.metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont().size();
+    size_t nbnodeTarget = hbmCOPY.metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont().size();
 
-    hbmCOPY.metadata().interactionControlPoints().at(0).move3DPointsToFEModel(hbmCOPY.fem());
-    hbmCOPY.metadata().interactionControlPoints().at(1).move3DPointsToFEModel(hbmCOPY.fem());
-    EXPECT_EQ(nbnodeSrc, hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().size());
-    EXPECT_EQ(nbnodeTarget, hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().size());
+    hbmCOPY.metadata().interactionControlPoints().at("controlpoint_0").move3DPointsToFEModel(hbmCOPY.fem());
+    hbmCOPY.metadata().interactionControlPoints().at("controlpoint_1").move3DPointsToFEModel(hbmCOPY.fem());
+    EXPECT_EQ(nbnodeSrc, hbmCOPY.metadata().interactionControlPoints().at("controlpoint_0").getGroupNodeId().size());
+    EXPECT_EQ(nbnodeTarget, hbmCOPY.metadata().interactionControlPoints().at("controlpoint_1").getGroupNodeId().size());
     EXPECT_EQ(hbmCOPY.fem().getNbNode(), initialnbnode + nbnodeSrc + nbnodeTarget);
 
-	EXPECT_EQ(lastid + 1, *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().begin());
+    EXPECT_EQ(lastid + 1, *hbmCOPY.metadata().interactionControlPoints().at("controlpoint_0").getGroupNodeId().begin());
 	EXPECT_EQ(lastid + nbnodeSrc,
-        *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().rbegin());
+        *hbmCOPY.metadata().interactionControlPoints().at("controlpoint_0").getGroupNodeId().rbegin());
 
-	EXPECT_EQ(lastid + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().begin());
+    EXPECT_EQ(lastid + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoints().at("controlpoint_1").getGroupNodeId().begin());
 	EXPECT_EQ(lastid + nbnodeSrc + nbnodeTarget,
-        *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().rbegin());
+        *hbmCOPY.metadata().interactionControlPoints().at("controlpoint_1").getGroupNodeId().rbegin());
 
 
 }
@@ -49,8 +48,8 @@ TEST(Kriging_test, testModelDataForKriging){
     }
     EXPECT_EQ(1,nbSrc); 
     EXPECT_EQ(1,nbTarget);
-    EXPECT_EQ(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE,hbm_ptr->metadata().interactionControlPoints().at(0).getControlPointRole());
-    EXPECT_EQ(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET,hbm_ptr->metadata().interactionControlPoints().at(1).getControlPointRole());
+    EXPECT_EQ(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE, hbm_ptr->metadata().interactionControlPoints().at("controlpoint_0").getControlPointRole());
+    EXPECT_EQ(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET, hbm_ptr->metadata().interactionControlPoints().at("controlpoint_1").getControlPointRole());
 }
 
 TEST(Kriging_test, testKrigingRandomData) {
@@ -61,14 +60,16 @@ TEST(Kriging_test, testKrigingRandomData) {
 
 TEST(Kriging_test, solveKrigingSystem){
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getControlPt3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getControlPt3dCont());
+    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont(),
+        hbm_ptr->metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont(), 0);
     kriging.compute();
     EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
 }
 
 TEST(Kriging_test, applyDeformationKrigingSystem){
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getControlPt3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getControlPt3dCont());
+    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont(),
+        hbm_ptr->metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont(), 0);
     kriging.compute();
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm_ptr->fem().getNodes(),&hbm_ptr->fem().getNodes());
@@ -92,7 +93,8 @@ TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
     HumanBodyModel hbm(modelFile);
  
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(hbm.metadata().interactionControlPoints().at(0).getControlPt3dCont(),hbm.metadata().interactionControlPoints().at(1).getControlPt3dCont());
+    kriging.setControlPoints(hbm.metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont(),
+        hbm.metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont(), 0);
     kriging.compute(true,1e-04);
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm.fem().getNodes(),&hbm.fem().getNodes());

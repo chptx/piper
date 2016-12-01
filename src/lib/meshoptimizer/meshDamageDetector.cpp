@@ -1,8 +1,7 @@
 #include "meshDamageDetector.h"
-#include "vtkCellData.h"
+
 #include "vtkCellArray.h"
 #include "vtkSmartPointer.h"
-#include "vtkPolygon.h"
 #include "vtkVector.h"
 #include "vtkDoubleArray.h"
 
@@ -14,8 +13,6 @@
 #include "vtkInformationVector.h"
 #include "vtkObjectFactory.h"
 #include "vtkPointData.h"
-#include "vtkPolyData.h"
-#include "vtkPolygon.h"
 #include "vtkTriangle.h"
 #include "vtkTriangleFilter.h"
 
@@ -23,36 +20,10 @@
 #include "vtkExtractSelectedIds.h"
 #include "vtkSelection.h"
 #include "vtkSelectionNode.h"
+#include <vtkBitArray.h>
 
 
 using namespace boost::container;
-
-
-/// <summary>
-/// Computes the normals (and normalizes them) for a given vtkPolyData mesh and add them as cell data array "Normals" (accessible by getNormals())
-/// Strangely enough, there is apparently no such functionality inside vtk (vtkPolyDataNormals creates a new polydata instance
-/// and does a lot of other useless things we do not care about).
-/// If anybody feels like you can use it and want to move this function to some more easily accesible location, feel free to do so.
-/// </summary>
-/// <param name="mesh">The mesh for which to compute normals without altering anything about it (except for adding the normals ;))</param>
-void computeNormalizedNormalsInPlace(vtkSmartPointer<vtkPolyData> mesh)
-{
-	vtkSmartPointer<vtkDoubleArray> normals = vtkSmartPointer<vtkDoubleArray>::New();
-	normals->SetNumberOfComponents(3); // x,y,z for each normal
-	normals->SetNumberOfTuples(mesh->GetNumberOfPolys()); // normal for each element
-	vtkIdType *pts;
-	double normal[3];
-	vtkIdType npts;
-	vtkCellArray *meshPolys = mesh->GetPolys();
-	meshPolys->InitTraversal(); // init so that we can use GetNextCell safely to get all cells
-	for (vtkIdType i = 0; i < mesh->GetNumberOfPolys(); i++)
-	{
-		meshPolys->GetNextCell(npts, pts);
-		vtkPolygon::ComputeNormal(mesh->GetPoints(), npts, pts, normal); // computes normalized normal
-		normals->SetTuple3(i, normal[0], normal[1], normal[2]);
-	}
-	mesh->GetCellData()->SetNormals(normals);
-}
 
 
 namespace piper {
@@ -60,15 +31,14 @@ namespace piper {
 
 		meshDamageDetector::meshDamageDetector(double dihedralAngleDifThreshold, double damagedClusterSizeDef) : meshQualityAbstract()
 		{
-			original = nullptr;
+			origNormals = nullptr;
 			deformed = nullptr;
 			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
 			this->damagedClusterSizeDef = damagedClusterSizeDef;
 		}
 
-		meshDamageDetector::meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
+		meshDamageDetector::meshDamageDetector(vtkPolyData *original, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
 		{
-			this->original = original;
 			this->deformed = deformed;
 			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
 			this->damagedClusterSizeDef = damagedClusterSizeDef;
@@ -81,17 +51,14 @@ namespace piper {
 
 		void meshDamageDetector::reset()
 		{
-			original = nullptr;
+            origNormals = nullptr;
 			deformed = nullptr;
 			clusters.clear();
 			damagedClusters.clear();
 		}
 
-		void meshDamageDetector::SetOriginalModel(vtkPolyData *original) { this->original = original; }
 		void meshDamageDetector::SetDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
-		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetOriginalModelPolys() { return this->original; }
 		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetDeformedModelPolys() { return this->deformed; }
-		piper::hbm::FEModelVTK *meshDamageDetector::GetOriginalModel() { return this->m_modelOrig; }
 		piper::hbm::FEModelVTK *meshDamageDetector::GetDeformedModel() { return this->m_model; }
 
 		void meshDamageDetector::SetDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
@@ -100,7 +67,38 @@ namespace piper {
 		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
 
+        void meshDamageDetector::processBaselineMesh(hbm::FEModel& fem)
+        {
+            bool spy = fem.setMeshDef_INDEX();
 
+            vtkSmartPointer<vtkPolyData> original = vtkPolyData::New();
+            original->SetPoints(fem.getFEModelVTK()->getVTKMesh()->GetPoints()); // the points are the same across all entities
+            original->Allocate();
+            for (auto it = entitiesToProcess.begin(); it != entitiesToProcess.end(); it++)
+            {
+                vtkSmartPointer<vtkPolyData> ent = fem.getFEModelVTK()->getEntity2DElements(*it);
+                if (ent != NULL)
+                {
+                    // push back the cells of the entity to "original"
+                    for (vtkIdType i = 0; i < ent->GetNumberOfCells(); i++)
+                    {
+                        vtkCell *cell = ent->GetCell(i);
+                        original->InsertNextCell(cell->GetCellType(), cell->GetPointIds());
+                    }
+                }
+            }
+            hbm::vtkSelectionTools::computeNormalizedNormalsInPlace(original);
+            origNormals = vtkDoubleArray::SafeDownCast(original->GetCellData()->GetNormals());
+            if (spy) fem.setMeshDef_NID();
+        }
+
+        boost::container::vector<vtkOBBNodePtr> meshDamageDetector::generateSelectionBoxes(bool mergeOverlapping)
+        {
+            // for each damaged cluster, compute its bounding box
+            vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = CreateDamagedClustersAsUnstrGrids();
+            vtkSmartPointer<hbm::vtkSelectionTools> st = vtkSmartPointer<hbm::vtkSelectionTools>::New();
+            return st->GenerateOBBs(damagedClusterMeshes, mergeOverlapping);
+        }
 
 		/// <summary>
 		/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters that contains only points and cells of the damaged elements.
@@ -144,20 +142,58 @@ namespace piper {
 
 		void meshDamageDetector::computeQuality()
 		{
-			if (m_fem == nullptr || m_fem_Orig == nullptr)	return;
-			// create geometrical representation of the fem meshes
-			if (original == nullptr || deformed == nullptr)
-			{
-				m_modelOrig = m_fem_Orig->getFEModelVTK();
-				m_model = m_fem->getFEModelVTK();
-				//original = m_modelOrig->get2DElements(false);
-				//deformed = m_model->get2DElements(false);
-
-				original = m_modelOrig->getSkin2DElements();
-				deformed = m_model->getSkin2DElements();
-			}
-			generateClusters();
-			identifyDamagedClusters();
+            if (m_fem == nullptr || origNormals == nullptr)	return;
+            std::map<std::string, vtkSmartPointer<vtkPolyData>> selectedEntities;
+			// create geometrical representation of the fem mesh
+			m_model = m_fem->getFEModelVTK();
+            deformed = vtkPolyData::New();
+            deformed->SetPoints(m_model->getVTKMesh()->GetPoints()); // the points are the same across all entities
+            deformed->Allocate();
+            for (auto it = entitiesToProcess.begin(); it != entitiesToProcess.end(); it++)
+            {
+                vtkSmartPointer<vtkPolyData> ent = m_model->getEntity2DElements(*it);
+                if (ent != NULL)
+                {
+                    selectedEntities[*it] = ent;
+                    // push back the cells of the entity to "deformed"
+                    for (vtkIdType i = 0; i < ent->GetNumberOfCells(); i++)
+                    {
+                        vtkCell *cell = ent->GetCell(i);
+                        deformed->InsertNextCell(cell->GetCellType(), cell->GetPointIds());
+                    }
+                }
+            }
+            if (selectedEntities.size() > 0) // process only if the target entity exists
+            {
+                generateClusters();
+                identifyDamagedClusters();
+                // set the point selection to the full mesh
+                auto selectedPointData = hbm::vtkSelectionTools::ObtainSelectionArrayPoints(deformed, false);
+                m_model->getVTKMesh()->GetPointData()->AddArray(selectedPointData);
+                vtkSmartPointer<vtkBitArray> origMeshselection = hbm::vtkSelectionTools::ObtainSelectionArrayCells(m_model->getVTKMesh(), true);
+                vtkSmartPointer<vtkBitArray> detected_cells = hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
+                int cellGlobalIndex = 0; 
+                for (auto it = selectedEntities.begin(); it != selectedEntities.end(); it++) // for each processed entity, update cell and point selection according to the results
+                {
+                    // if the mapping to the original mesh exists, mark the selected cells also in the original mesh
+                    vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(it->second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                    if (origCells)
+                    {
+                        vtkSmartPointer<vtkBitArray> origMeshselectionEntity = hbm::vtkSelectionTools::ObtainSelectionArrayCells(m_model->getEntity(it->first), true);
+                        vtkSmartPointer<vtkIntArray> origCellsEntity = vtkIntArray::SafeDownCast(m_model->getEntity(it->first)->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                        for (int i = 0; i < it->second->GetNumberOfCells(); i++)
+                        {
+                            if (detected_cells->GetValue(i + cellGlobalIndex) == IS_PRIMITIVE_SELECTED) // if the cell is selected in the aggregated "deformed" polydata
+                            {
+                                origMeshselectionEntity->SetValue(origCells->GetValue(i), IS_PRIMITIVE_SELECTED); // mark it in the entity
+                                origMeshselection->SetValue(origCellsEntity->GetValue(origCells->GetValue(i)), IS_PRIMITIVE_SELECTED); // mark it in the full mesh
+                            }
+                        }
+                        cellGlobalIndex += it->second->GetNumberOfCells(); // move onto the next entity in the aggregated "deformed" polydata
+                    }
+                    m_model->getEntity(it->first)->GetPointData()->AddArray(selectedPointData); // the points are the same for all data sub-sets -> the same point selection array as well
+                }
+            }
 		}
 
 		/// <summary>
@@ -170,18 +206,13 @@ namespace piper {
 		void meshDamageDetector::generateClusters()
 		{
 			// check if models have normals, if not, compute them
-			//if (original->GetCellData()->GetNormals() == nullptr)
-				computeNormalizedNormalsInPlace(original);
-			//if (deformed->GetCellData()->GetNormals() == nullptr)
-				computeNormalizedNormalsInPlace(deformed);
+			hbm::vtkSelectionTools::computeNormalizedNormalsInPlace(deformed);
 
-			vtkDoubleArray *origNormals = (vtkDoubleArray *)original->GetCellData()->GetNormals();
-			vtkDoubleArray *defNormals = (vtkDoubleArray *)deformed->GetCellData()->GetNormals();
-			int noOfElem = deformed->GetNumberOfPolys();
+            vtkSmartPointer<vtkDoubleArray> defNormals = vtkDoubleArray::SafeDownCast(deformed->GetCellData()->GetNormals());
+            int noOfElem = deformed->GetNumberOfCells();
 
 			// build adjacency information
 			deformed->BuildLinks();
-			original->BuildLinks();
 
 			vtkSmartPointer<vtkIntArray> isBoundary = vtkSmartPointer<vtkIntArray>::New(); // map of elements on the boundary of their clusters
 			isBoundary->SetNumberOfValues(noOfElem); // for each element, -1 if is not, ID of the neighbor element if it is
@@ -243,64 +274,54 @@ namespace piper {
 				}
 
 				int currCellID = clusters[currClusterID][currClusterEnd];
-				if (processedEleMap[currCellID]) // should not ever happen because we have assignedEleMap to ensure no duplicities
-				{// it was already processed (cell can be visited from multiple other cells so it can be pushed into the list more times before it is processed)
-					clusters[currClusterID].erase(clusters[currClusterID].begin() + currClusterEnd); // remove it 
-					std::cout << "if you see this message there is something wrong";
-					// currClusterEnd must not be incremented so that it points to the following item in the list
-				}
-				else
+
+				vtkCell *currCell = deformed->GetCell(currCellID); // pts and npts contain the current element now
+
+				double n1[3], n2[3];
+				// get the neighbors of the element - for each edge, get the edge neighbor
+				for (int i = 0; i < currCell->GetNumberOfEdges(); i++) 
 				{
-					vtkCell *currCell = deformed->GetCell(currCellID); // pts and npts contain the current element now
+					// it will always add at least 1 neighbor assuming there are no boundaries
+					deformed->GetCellEdgeNeighbors(currCellID, currCell->GetEdge(i)->GetPointId(0), currCell->GetEdge(i)->GetPointId(1), neighborIDs);
 
-					double n1[3], n2[3];
-					// get the neighbors of the element - for each edge, get the edge neighbor
-					for (int i = 0; i < currCell->GetNumberOfEdges(); i++) 
+					//process the neighbours, in case there is a boundary, noOfNei == 0, so just continue
+					for (int j = 0; j < neighborIDs->GetNumberOfIds(); j++) // the mesh does not have to be manifold - more than one neighbor is possible
 					{
-						// it will always add at least 1 neighbor assuming there are no boundaries
-						deformed->GetCellEdgeNeighbors(currCellID, currCell->GetEdge(i)->GetPointId(0), currCell->GetEdge(i)->GetPointId(1), neighborIDs);
+						int neiID = neighborIDs->GetId(j);
 
-						//process the neighbours, in case there is a boundary, noOfNei == 0, so just continue
-						for (int j = 0; j < neighborIDs->GetNumberOfIds(); j++) // the mesh does not have to be manifold - more than one neighbor is possible
-						{
-							int neiID = neighborIDs->GetId(j);
-							if (neiID > noOfElem)
-								std::cout << "big nieID = " << neiID << std::endl;
+						// if this element was already processed or assigned to the same cluster, no point in processing it again 
+						// (this will happen when two neighbours on the boundary of two clusters meet)
+						if (!processedEleMap[neiID] && !assignedEleMap[neiID])
+                        { // if it was not proceesed yet, do it
 
-							// if this element was already processed or assigned to the same cluster, no point in processing it again 
-							// (this will happen when two neighbours on the boundary of two clusters meet)
-							if (!processedEleMap[neiID] && !assignedEleMap[neiID])
-							{ // if it was not proceesed yet, do it
-								defNormals->GetTupleValue(currCellID, n1);
-								defNormals->GetTupleValue(neiID, n2);
+                            origNormals->GetTupleValue(currCellID, n1);
+                            origNormals->GetTupleValue(neiID, n2);
+                            double origDihedralAngle = vtkMath::Dot(n1, n2); //cosine of dihedral angle
 
-								double origDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
+                            defNormals->GetTupleValue(currCellID, n1);
+                            defNormals->GetTupleValue(neiID, n2);
+                            double defDihedralAngle = vtkMath::Dot(n1, n2); //cosine of dihedral angle
 
-								origNormals->GetTupleValue(currCellID, n1);
-								origNormals->GetTupleValue(neiID, n2);
-								double defDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
-								
-								if (abs((acos(origDihedralAngle) - acos(defDihedralAngle))) > dihedralAngleDifThreshold)
-								{ // difference is bigger than tolerated, put it new cluster
-									newCluster.clear();
-									newCluster.push_back(neiID);
-									clusters.push_back(newCluster);
-									// mark both elements as boundary - set the ID of the neighbor
-									isBoundary->SetValue(currCellID, neiID);
-									isBoundary->SetValue(neiID, currCellID);
-								}
-								else
-								{ // difference is acceptable, put it in this cluster
-									assignedEleMap[neiID] = true; // mark that this element already has a cluster it belongs to that will definately not change
-									clusters[currClusterID].push_back(neiID);
-								}
+                            if (fabs((acos(origDihedralAngle) - acos(defDihedralAngle))) > dihedralAngleDifThreshold)
+                            { // difference is bigger than tolerated, put it new cluster
+								newCluster.clear();
+								newCluster.push_back(neiID);
+								clusters.push_back(newCluster);
+								// mark both elements as boundary - set the ID of the neighbor
+								isBoundary->SetValue(currCellID, neiID);
+								isBoundary->SetValue(neiID, currCellID);
+							}
+							else
+							{ // difference is acceptable, put it in this cluster
+								assignedEleMap[neiID] = true; // mark that this element already has a cluster it belongs to that will definately not change
+								clusters[currClusterID].push_back(neiID);
 							}
 						}
 					}
-					processedEleMap[currCellID] = true;
-					noOfProcessedElem++;
-					currClusterEnd++; // move to the next element in the list
 				}
+				processedEleMap[currCellID] = true;
+				noOfProcessedElem++;
+				currClusterEnd++; // move to the next element in the list
 			}
 
 			delete[]processedEleMap;
@@ -442,7 +463,7 @@ namespace piper {
 #define VTK_FEATURE_EDGE_VERTEX 2
 #define VTK_BOUNDARY_EDGE_VERTEX 3
 
-		vtkStandardNewMacro(vtkWindowedSincPolyDataFilterSelective);
+        vtkStandardNewMacro(vtkWindowedSincPolyDataFilterSelective);
 
 		// Special structure for marking vertices
 		typedef struct _vtkMeshVertex
@@ -756,7 +777,7 @@ namespace piper {
 			//post-process edge vertices to make sure we can smooth them
 			for (i = 0; i<numPts; i++)
 			{
-				if (selectedPoints && selectedPoints->GetValue(i) == -1)
+				if (selectedPoints && selectedPoints->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)
 					Verts[i].type = VTK_FIXED_VERTEX;
 
 				if (Verts[i].type == VTK_SIMPLE_VERTEX)

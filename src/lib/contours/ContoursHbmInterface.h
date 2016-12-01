@@ -12,6 +12,7 @@
 #endif
 
 #include "hbm/HumanBodyModel.h"
+#include "contours/SpaceTransform.h"
 
 namespace piper {
 	namespace contours {
@@ -29,6 +30,7 @@ namespace piper {
 
 			ContoursHbmInterface();
 			~ContoursHbmInterface();
+			SpaceTransform sptrans;
 
 			/// <summary>
 			/// Get the set of nodeids from the corresponding Landmark.
@@ -116,7 +118,7 @@ namespace piper {
 
 			hbm::Id register_new_frame(std::vector<hbm::Id>, hbm::FEModel& c_femodel);
 
-
+			hbm::Coord landmarkProjectionOnPlane(std::string, hbm::FEModel fem, hbm::Metadata c_meta, std::vector<double> normal, std::vector<double> pointonplane);
 
 
 		};

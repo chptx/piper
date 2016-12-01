@@ -28,11 +28,11 @@ frameControllers = dict()
 controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
 controllableLandmarks = dict() # landmarkName -> Compliant.StructuralAPI.RigidBody.MappedPoint or Compliant.StructuralAPI.RigidBody
 
-spine = ContactMapping.StructuralAPI.ContactObject() # to constrain the shape of the spine
+spine = None # to constrain the shape of the spine
 spineReferencePoints=dict() # reference point mapped under vertebra
 allNodes = None # sofa node which contains all nodes from model
 
-currentModule = None # physPosiInter or physPosiDeform
+currentModule = None # PhysPosiInter or PhysPosiDefo
 
 def dofToTargetIndex(dofIndex, mask):
     """from a dofIndex and the mask, get the target index
@@ -46,13 +46,18 @@ def dofToTargetIndex(dofIndex, mask):
         if dofCurrentIndex==dofIndex: return targetIndex
     return None
 
-def init() :
+def init(moduleName) :
+    global currentModule
+    currentModule = moduleName
     jointControllers.clear()
     frameControllers.clear()
     controllableFrames.clear()
-    SofaPython.units.setLocalUnits(length=piper.sofa.project().model().metadata().lengthUnitStr())
+    SofaPython.units.setLocalUnits(length = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit()))
+    piper.anatomyDB.FrameFactory.instance().landmark().clear()
     global model
     model = SofaPiper.sml.Model()
+    if piper.sofa.project().moduleParameter().getBool(currentModule, "boneCollisionEnabled"):
+        model.addBoneCollision()
     global scene
     scene = None
     global allNodes
@@ -84,19 +89,30 @@ def addVisualStyle():
 
 def addLandmarks():
     for (name,landmark) in piper.sofa.project().model().metadata().landmarks().iteritems():
-        if not piper.anatomyDB.exists(name) or not piper.anatomyDB.isLandmark(name):
-            piper.app.logWarning("Unknown landmark: {0} - ignored".format(name))
-            continue
-        rigid = findLandmarkRigid(name)
-        if rigid is None:
-            piper.app.logWarning("No anatomical entity found to attach landmark {0} - ignored".format(name))
-            continue
-        mappedPoint = rigid.addAbsoluteMappedPoint(name, np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3))
+        entity = None
+        if piper.anatomyDB.exists(name) and piper.anatomyDB.isLandmark(name):
+            entity = findLandmarkRigid(name)
+        mappedPoint=None
+        if entity is None:
+            # default is to attach the landmark to the flesh
+            piper.app.logWarning("No anatomical entity found to attach landmark {0} - attached to the flesh".format(name))
+            mappedPoint = scene.addMappedPoint(name,
+                                 np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3),
+                                 map(lambda s: s.id, model.getSolidsByTags({"skin"})) )
+        else :
+            # attach the landmark to a bone, simple RigidMapping under the bone rigid
+            mappedPoint = entity.addAbsoluteMappedPoint(name, np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3))
+        mappedPoint.dofs.tags = "landmark" # for landmark picking
         mappedPoint.dofs.drawMode = 1 # to draw a sphere
         mappedPoint.dofs.showColor = SofaPython.Tools.listToStr(scene.param.showLandmarkColor)
         mappedPoint.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showLandmarkScale)
-
         controllableLandmarks[name] = mappedPoint
+
+def setBoneVisualTag():
+    scene.param.color["selected"] = [.8,.0,.0,1]
+    for boneSolid in scene.model.getSolidsByTags({"bone"}):
+        for visual in scene.rigids[boneSolid.id].visuals.itervalues():
+            visual.model.tags = "bone"
 
 def addControllableFrameBones():
     """ add bones inertia frame as controllableFrames """
@@ -108,25 +124,29 @@ def addControllableFrameWorld():
     """ add a world reference frame in [0,0,0,0,0,0,1] """
     controllableFrames["W_Origin"] = Compliant.StructuralAPI.RigidBody(scene.node, "Origin")
     controllableFrames["W_Origin"].setManually([0,0,0,0,0,0,1])
-    controllableFrames["W_Origin"].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+    controllableFrames["W_Origin"].dofs.showObjectScale = 2*SofaPython.units.length_from_SI(scene.param.showRigidScale)
     controllableFrames["W_Origin"].setFixed()
 
 def addAnatomicalFrames():
     """add anatomical frames to the scene"""
-    # we do not want all possible frames
-    frameList = ["C2_frame", "C3_frame", "C4_frame", "C5_frame", "C6_frame", "C7_frame", "T1_frame", "T2_frame", "T3_frame", "T4_frame", "T5_frame", "T6_frame", "T7_frame", "T8_frame", "T9_frame", "T10_frame", "T11_frame", "T12_frame", "L1_frame", "L2_frame", "L3_frame", "L4_frame", "L5_frame"]
 
     # fill landmarks
     ff = piper.anatomyDB.FrameFactory.instance()
     for landmark in piper.sofa.project().model().metadata().landmarks().values():
-        ff.landmark().add(landmark.name(), landmark.position(piper.sofa.project().model().fem()))
+        try:
+            ff.landmark().add(landmark.name(), landmark.position(piper.sofa.project().model().fem()))
+        except BaseException, e:
+            piper.app.logWarning(str(e)+" - ignored")
 
     # create anatomical bone frames
+    # get ISB Bone Coordinate System frames only
+    frameList = piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_BCS")
     addedFrames = list()
-    for frameName in ff.registeredFrameList() :
+    for frameName in frameList :
         try:
             framePosition = ff.computeFrame(frameName)
-        except:
+        except Exception as e:
+            piper.app.logDebug("Skipped {0} - {1}".format(frameName, str(e)))
             continue
         else:
             # to which bone belongs this frame ?
@@ -138,26 +158,27 @@ def addAnatomicalFrames():
             if rigid is None:
                 piper.app.logWarning("No entity found for frame {0} - ignored".format(frameName))
                 continue
-            frameUIName = frameName
-            controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frameName, framePosition.flatten().tovec())
-            controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            controllableFrames[frameName] = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
+            controllableFrames[frameName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
             addedFrames.append(frameName)
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))
 
 def addSpineReferencePoints():
-    spine.node = None
+    global spine
+    spine = None
     spineReferencePoints.clear()
     vertebraList = list() # used for log debug
     allInput=""
     allIndexPairs=""
     i=0
     for name,rigid in scene.rigids.iteritems():
-        if piper.anatomyDB.isEntityPartOf(name,"Spine"):
+        if piper.anatomyDB.isEntityPartOf(name, "Vertebral_column", True):
             refName = piper.anatomyDB.getReferenceName(name)
             vertebraList.append(name)
             spineReferencePoints[refName] = rigid.addAbsoluteMappedPoint("com", position=rigid.framecom.translation)
-            if spine.node is None:
+            if spine is None:
+                spine = ContactMapping.StructuralAPI.ContactObject()
                 spine.node = spineReferencePoints[refName].node.createChild("spine")
             else :
                 spineReferencePoints[refName].node.addChild(spine.node)
@@ -169,7 +190,7 @@ def addSpineReferencePoints():
     else:
         piper.app.logInfo("{0} vertebra found".format(len(spineReferencePoints)))
         piper.app.logDebug("Vertebra: {0}".format(vertebraList))
-    if not spine.node is None :
+    if not spine is None :
         spine.dofs = spine.node.createObject("MechanicalObject", template="Vec3")
         spine.dofs.showObject = False
         spine.dofs.showObjectScale = SofaPython.units.length_from_SI(0.005)

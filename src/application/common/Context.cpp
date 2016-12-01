@@ -3,30 +3,29 @@
 #include <exception>
 
 #include <QDebug>
-#include <QFileInfo>
+#include <QTimer>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
+#include <QUrl>
+#include <QDesktopServices>
 
-//#include <sofa/simulation/graph/DAGSimulation.h>
+#include <vtkMath.h>
 
-#include "message.h"
-
-//#define BOOST_FILESYSTEM_NO_DEPRECATED
-//#include <boost/algorithm/string.hpp>
-//#include <boost/filesystem.hpp>
-
+#include "helper.h"
+#include "memoryUsage.h"
 #include "version.h"
-#include "hbm/Helper.h"
-#include "hbm/FEModelVTK.h"
 
-#include <vtkColorTransferFunction.h>
+#include <units/units.h>
 
+#include <hbm/Helper.h>
+#include <hbm/FEModelVTK.h>
+#include <functional>
 
 namespace piper {
 
 using namespace hbm;
 
-// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
+// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic piper::wrapClassMethodCall solution)
 void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
     try {
         project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
@@ -71,11 +70,48 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return context;
     }
 
+    void Context::performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataUpdated, bool target, bool environment)
+    {
+        m_opWatcherLock.lock();
+        if (m_operationWatcher.future().isRunning())
+        {
+            m_opWatcherLock.unlock();
+            qDebug() << WARNING << "operationWatcher already has a task, the new task will be now handled sequentially."
+                << "If this task is being invoked by the task currently observed by the operationWatcher, it will run within that \"parent\" task's thread, but consider refactoring your code to avoid this anyway."
+                << "But if this task is being invoked from a completely different, parallel thread, it is very likely it will cause data corruption and crashes - refactor your code if that is the case.";
+            operation();
+            if (modelChanged) emit this->modelChanged();
+            if (modelUpdated) emit this->modelUpdated();
+            if (metadataUpdated) emit this->metadataUpdated();
+            if (target) emit this->targetChanged();
+            if (environment) emit this->envChanged();
+            qDebug() << WARNING << "Sequential task done.";
+        }
+        else
+        {
+            setOperationSignals(modelChanged, modelUpdated, target, environment);
+            m_display.PrepareRenderBlockingAction(m_operationWatcher);
+            m_operationWatcher.setFuture(QtConcurrent::run(operation));
+            m_opWatcherLock.unlock();
+        }
+    }
+
     Context::Context()
         : m_isBusy(false)
+        , m_memoryUsage(0)
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
-        setOperationSignals(true, true, true);
+        connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
+        connect(this, &Context::modelChanged, this, &Context::metadataUpdated); // whenever model changes, metadata change
+        connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
+        connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
+        connect(this, &Context::modelUpdated, this, &Context::historyListChanged);
+        connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
+        connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
+        // regular update of memory usage
+        QTimer *timer = new QTimer(this);
+        connect(timer, SIGNAL(timeout()), this, SLOT(updateMemoryUsage()));
+        timer->start(1000);
     }
 
     bool Context::isBusy() const
@@ -83,15 +119,17 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return m_isBusy;
     }
 
-    void Context::setOperationSignals(bool model, bool target, bool environment)
+    void Context::setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment)
     {
         // disconect all
         disconnect(&m_operationWatcher, &QFutureWatcher<void>::finished, 0, 0);
         // internal method
         connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::onOperationWatcherFinished);
         // select correct signals
-        if (model)
+        if (modelChanged)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::modelChanged);
+        if (modelUpdated)
+            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::modelUpdated);
         if (target)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::targetChanged);
         if (environment)
@@ -107,36 +145,36 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (m_isBusy)
             return;
         m_isBusy = true;
-        emit busyChanged();
+        emit busyChanged(m_isBusy);
     }
     void Context::setNotBusy()
     {
         if (!m_isBusy)
             return;
         m_isBusy = false;
-        emit busyChanged();
+        emit busyChanged(m_isBusy);
     }
 
     QString Context::modelLengthUnit()  {
-       return QString::fromStdString(project().model().metadata().lengthUnitStr());
+       return QString::fromStdString(units::LengthUnit::unitToStr(project().model().metadata().lengthUnit()));
+    }
+
+    QString Context::tempDirectoryPath(QString module, bool doCreate)
+    {
+        return QString::fromStdString(piper::tempDirectoryPath(module.toStdString(), doCreate));
     }
 
     void Context::clearProject()
     {
         m_project.clear();
         setProjectFile(QUrl());
-        reloadVisualization();
+        emit projectFileChanged();
         emit modelChanged();
         emit envChanged();
         emit targetChanged();
         emit operationFinished();
     }
 
-    void Context::clearLog()
-    {
-        m_logMessage.clear();
-        emit logMessageChanged();
-    }
     void Context::log(QString const& message) {
         pInfo() << message;
     }
@@ -165,37 +203,51 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         pInfo() << piper::FAILEDMSG << message;
     }
 
+    void Context::showUserGuide() {
+//        if (QProcess::NotRunning == m_qtAssistantProcess.state()) {
+//            // let's start
+//            m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
+//            m_qtAssistantProcess.setArguments(QStringList() << "-collectionFile" << qtHelpFilePath());
+//            m_qtAssistantProcess.start();
+//            if (!m_qtAssistantProcess.waitForStarted()) {
+//                pWarning() << "The documentation browser cannot be started";
+//                return;
+//            }
+//        }
+//        else {
+//            // TODO find a way to ask the windowing system to raise the assistant window above other windows
+//        }
+        QUrl docUrl(QCoreApplication::applicationDirPath()+"/../share/doc/html/index.html");
+        if (!QDesktopServices::openUrl(docUrl))
+            pWarning() << "Documentation is not found, check your installation";
+    }
+
     void Context::newEmptyProject()
     {
-        clearLog();
         clearProject();
         pInfo() << INFO << "New empty project" ;
     }
 
     void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
     {
-        setOperationSignals(true, false, false);
-        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
-
-        // model is changing, reload it after it is changed
-        reloadVisualization();
+        performAsynchronousOperation(std::bind(&wrap_Project_importModel, &m_project,
+            formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), 
+            sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
+            true, false, false, false, false);
     }
 
     void Context::openProject(const QUrl& projectFile) {
         setProjectFile(projectFile);
 
-        setOperationSignals(true, true, true);
         void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const&)
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
-
-        // model is changing, reload it after it is changed
-        reloadVisualization();
+        performAsynchronousOperation(std::bind(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()),
+            true, false, false, true, true);
     }
 
     QString const Context::currentModel() {
-        return QString::fromStdString(m_project.model().fem().getcurrentModelId());
+        return QString::fromStdString(m_project.model().history().getCurrent());
     }
 
     void Context::setCurrentModel(QString const& historyname) {
@@ -210,43 +262,88 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     void Context::reloadFEMesh() {
-	    setOperationSignals(true, false, false);
 	    void(*reloadFEMeshWrapper)(piper::Project*, void (Project::*)())
-		    = &wrapClassMethodCall<Project, void (Project::*)()>;
+            = &piper::wrapClassMethodCall<Project, void (Project::*)()>;
 
-	    operationWatcher().setFuture(QtConcurrent::run(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh));
+	    performAsynchronousOperation(std::bind(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh),
+            true, false, false, false, false);
     }
+
 
 
     QStringList const Context::getHistory() {
         QStringList Qhistory;
-        std::vector<std::string> const history = m_project.model().fem().getHistoryList();
+        std::vector<std::string> const history = m_project.model().history().getHistoryList();
         for (std::string const& hist : history)
+            Qhistory.push_back(QString::fromStdString(hist));
+        return Qhistory;
+    }
+
+    QStringList Context::getHistoryList()
+    {
+        QStringList Qhistory;
+        std::vector<std::string> const history = m_project.model().history().getHistoryList();
+        for (std::string hist : history)
             Qhistory.push_back(QString::fromStdString(hist));
         return Qhistory;
     }
 
     QString Context::getValidHistoryName(QString const& historyName)
     {
-        return QString::fromStdString(m_project.model().fem().getValidHistoryName(historyName.toStdString()));
+       return QString::fromStdString(m_project.model().history().getValidHistoryName(historyName.toStdString()));
     }
 
     void Context::addNewHistory(QString const& historyName)
     {
-        m_project.model().fem().addNewHistory(
-                    m_project.model().fem().getValidHistoryName(historyName.toStdString())
+        m_project.model().history().addNewHistory(
+            m_project.model().history().getValidHistoryName(historyName.toStdString())
                 );
+        emit historyListChanged();
     }
 
     void Context::renameCurrentModel(QString const& proposal) {
 	    try{
-		    project().model().fem().renameCurrentModel(proposal.toStdString());
+            project().model().history().renameCurrentModel(proposal.toStdString());
 	    }
 	    catch (std::exception e){
 		    pCritical() << e.what();
 		    return;
 	    }
-	    emit modelChanged();
+        emit historyListChanged();
+    }
+
+
+    void Context::updateModelVTKRepresentation()
+    {
+        if (!project().model().empty())
+        {
+            project().model().fem().updateVTKRepresentation();
+            if (m_display.GetRenderNormals()) // recompute normals if they are visualized
+                ShowNormals(true);
+            else // if normals are computed, it will call refresh anyway
+                m_display.Render();
+        }
+    }
+
+    void Context::BlankSelectedElements()
+    {
+        performAsynchronousOperation(std::bind(&VtkDisplay::BlankSelectedElements, &m_display),
+            false, false, false, false, false);
+    }
+
+    void Context::Unblank(bool unblankAll)
+    {
+        performAsynchronousOperation(std::bind(&VtkDisplay::Unblank, &m_display, unblankAll),
+            false, false, false, false, false);
+    }
+
+    void Context::ShowNormals(bool show)
+    {
+        if (m_display.GetRenderWindow()->GetContextSupportsOpenGL32()) // this means setting normals would be unsuccessful
+            performAsynchronousOperation(std::bind(&VtkDisplay::SetRenderNormals, &m_display, show),
+                false, false, false, false, false);
+        else
+            logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the incovenience.");
     }
 
     void Context::saveProject(const QUrl& projectFile)
@@ -258,22 +355,19 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         setProjectFile(QUrl::fromLocalFile(_projectFile));
 
         void (*writeProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        setOperationSignals(false, false, false);
-        m_operationWatcher.setFuture(QtConcurrent::run(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()));
+        performAsynchronousOperation(std::bind(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()),
+            false, false, false, false, false);
     }
 
     void Context::loadModel(const QUrl& modelFile)
     {
         void (*loadModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        setOperationSignals(true, false, false);
-        m_operationWatcher.setFuture(QtConcurrent::run(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()));
-
-        // model is changing, reload it after it is changed
-        reloadVisualization();
+        performAsynchronousOperation(std::bind(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()),
+            true, false, false, false, false);
     }
 
     void Context::saveModel(const QUrl& modelFile)
@@ -283,29 +377,29 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             _modelFile += ".pmd";
 
         void (*saveModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        setOperationSignals(false, false, false);
-        m_operationWatcher.setFuture(QtConcurrent::run(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()));
+        performAsynchronousOperation(std::bind(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()),
+            false, false, false, false, false);
     }
 
     void Context::exportModel(const QUrl& modelDirectory)
     {
-        setOperationSignals(false, false, false);
         void(*exportModelWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
-        m_operationWatcher.setFuture(QtConcurrent::run(
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+        performAsynchronousOperation(std::bind(
             exportModelWrapper,
-            &m_project, &Project::exportModel, modelDirectory.toLocalFile().toStdString()));
+            &m_project, &Project::exportModel, modelDirectory.toLocalFile().toStdString()),
+            false, false, false, false, false);
     }
 
     void Context::loadTarget(const QUrl& targetFile)
     {
-        setOperationSignals(false, true, false);
         void(*loadTargetWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
-        m_operationWatcher.setFuture(
-                    QtConcurrent::run(loadTargetWrapper, &m_project, &Project::loadTarget, targetFile.toLocalFile().toStdString()));
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+        performAsynchronousOperation(
+            std::bind(loadTargetWrapper, &m_project, &Project::loadTarget, targetFile.toLocalFile().toStdString()),
+            false, false, false, true, false);
     }
 
     void Context::saveTarget(const QUrl& targetFile)
@@ -314,17 +408,18 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (QFileInfo(_targetFile).suffix() != "ptt")
             _targetFile += ".ptt";
 
-        setOperationSignals(false, false, false);
         void(*saveTargetWrapper)(Project*, void (Project::*)(std::string const&) const, std::string const&)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&) const, std::string const&>;
-        m_operationWatcher.setFuture(
-                    QtConcurrent::run(saveTargetWrapper, &m_project, &Project::saveTarget, _targetFile.toStdString()));
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&) const, std::string const&>;
+        performAsynchronousOperation(
+            std::bind(saveTargetWrapper, &m_project, &Project::saveTarget, _targetFile.toStdString()),
+            false, false, false, false, false);
     }
 
     void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
     {
-        setOperationSignals(false, false, true);
-        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
+        performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name.toStdString(),
+            envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
+            false, false, false, false, true);
     }
 
     void Context::clearTarget()
@@ -334,6 +429,20 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         pInfo() << INFO << "Cleared " << s << " target(s)" ;
         emit targetChanged();
         emit operationFinished();
+    }
+
+    void Context::exportLandmarks(const QUrl &filename)
+    {
+        std::size_t nb = project().model().exportLandmarks(filename.toLocalFile().toStdString());
+        pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
+    }
+
+    void Context::exportEntityNodes(const QUrl &directory)
+    {
+        performAsynchronousOperation(
+                    std::bind( &HumanBodyModel::exportEntityNodes, &project().model(),
+                               directory.toLocalFile().toStdString() ),
+                    false, false, false, false, false);
     }
 
     void Context::setProjectFile(QUrl const& projectFile)
@@ -347,50 +456,59 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         setNotBusy();
     }
 
+    void Context::updateMemoryUsage()
+    {
+        m_memoryUsage = (unsigned int) getMemoryUsage();
+        emit memoryUsageChanged();
+    }
+
+	void Context::reloadDisplay()
+	{
+		reloadVisualization();
+	}
+
 #pragma region VtkDisplayManagement
 
 	void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload)
     {
+        if (!m_project.model().empty())
+        {
+            loadFullMesh = loadFullMesh && (forceReload || !fullModelLoadedInDisplay);
+            loadEntities = loadEntities &&
+                (forceReload || !entitiesLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size());
+            loadLandmarks = loadLandmarks && (forceReload || !landmarksLoadedInDisplay);
+            loadGenericMetadatas = loadGenericMetadatas &&
+                (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size());
+
+            performAsynchronousOperation(std::bind(&Context::doLoadDataIntoDisplay, this, loadFullMesh, loadEntities, loadLandmarks, loadGenericMetadatas),
+                false, false, false, false, false);
+        }
+        else
+        {
+            // if the model is empty, mark these flags as if something was loaded - after all, all of the loaded data (none) is visualized as requested
+            // without this, data won't be visualized if user loads something AFTER this function was called - the reloadVisualization needs to know what type of data is requested
+            fullModelLoadedInDisplay = loadFullMesh;
+            entitiesLoadedInDisplay = loadEntities;
+            landmarksLoadedInDisplay = loadLandmarks;
+            genericMetadatasLoadedInDisplay = loadGenericMetadatas;
+            m_display.Refresh(); // if the project was not empty and was cleaned now, call refresh to get rid of the old actors
+            emit visDataLoaded();
+        }
+    }
+
+    void Context::doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas)
+    {
         if (loadFullMesh)
-        {
-            std::string fullMeshName = objectName().toStdString();
-            if (fullMeshName == "")
-                fullMeshName = "full_model";
-            if (forceReload || !fullModelLoadedInDisplay)
-            {
-                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createActorFullHBM));
-            }
-        }
+            createActorFullHBM();
         if (loadEntities)
-        {
-            // re-create entities if reload is forced or the amount of entities in the vtk-rep does not match what is in the hbm
-            if (forceReload || !entitiesLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size())
-            {
-                m_operationWatcher.waitForFinished();
-                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createEntityActorsFromHBM));
-            }
-        }
+            createEntityActorsFromHBM();
         if (loadLandmarks)
-        {
-            if (forceReload || !landmarksLoadedInDisplay)
-            {
-                m_operationWatcher.waitForFinished();
-                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createLandmarkActorsFromHBM));
-            }
-        }
-		if (loadGenericMetadatas)
-		{
-			// re-create genericMetadatas if reload is forced or the amount of genericMetadatas in the vtk-rep does not match what is in the hbm
-			if (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size())
-			{
-				m_operationWatcher.waitForFinished();
-				m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createGenericMetadataActorsFromHBM));
-			}
-		}
-        
-        // wait for the data to be loaded, then refresh the display
-        m_operationWatcher.waitForFinished();
+            createLandmarkActorsFromHBM();
+        if (loadGenericMetadatas)
+            createGenericMetadataActorsFromHBM();
+
         m_display.Refresh();
+        emit visDataLoaded();
     }
 
     void Context::createActorFullHBM()
@@ -423,7 +541,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // for each entity, create its actor
         for (auto it = map->begin(); it != map->end(); it++)
         {
-            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES); // if at least one adding fails, stop the process
+            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES);
             m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
         }
         entitiesLoadedInDisplay = true;
@@ -439,9 +557,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // create an actor for the landmarks - all points of the full mesh
         m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
             POINTHIGHLIGHT_DEF_RADIUS, true, true, fem.getFEModelVTK());
-        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display._p_defaultHighlighterColor);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display.highlights._p_defaultHighlighterColor);
         m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
-        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display._p_defaultHighlighterColor);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display.highlights._p_defaultHighlighterColor);
         landmarksLoadedInDisplay = true;
         pInfo() << DONE;
     }
@@ -481,152 +599,72 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 			entitiesLoadedInDisplay = false;
             landmarksLoadedInDisplay = false;
             genericMetadatasLoadedInDisplay = false;
-            m_operationWatcher.waitForFinished();
-			m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::loadDataIntoDisplay, oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false));
+			loadDataIntoDisplay(oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false);
         }
     }
 
-    void Context::exportQualityFile(const QUrl& file, int indexMetricUsed) {
-        //Check if a model has been loaded in the application
-        if (m_project.model().empty() == false)
+    bool Context::isSomethingSelected()
+    {
+        bool result = false;
+        auto map = m_display.GetDisplayActors();
+
+        //Create a copy of the humanbodymodel displayed in the scene
+        piper::hbm::HumanBodyModel tempModelSelection = m_project.model();
+
+        //For every entity composing this copy of the model
+        for (auto it = map->begin(); it != map->end(); it++)
         {
-            m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::doExportQualityFile, file.toLocalFile().toStdString(), indexMetricUsed));
-        }
-        else{
-            pInfo() << WARNING << QStringLiteral("No mesh loaded yet");
-        }
-    }
-
-    //Allow you to lauch the saving in a file of mesh qualitiy
-    void Context::doExportQualityFile(std::string const& filePath, int indexMetricUsed)
-    {
-        pInfo() << START << "Save Quality in file: " << filePath;
-        hbm::FEModelVTK* vtkUnstructuredMesh = m_project.model().fem().getFEModelVTK();
-        vtkUnstructuredMesh->writeEntitiesQualityIntoFile(filePath, indexMetricUsed);
-        pInfo() << DONE;
-    }
-
-    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
-    void Context::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
-    {
-        m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed, alphaValue));
-    }
-
-
-    // compute mesh quality and displays it whith the color code choosed by the user
-    void Context::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
-    {
-        pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
-        //Check if a model has been loaded in the application
-        if (m_project.model().empty() == false)
-        {
-            //Define ranges
-            double rangeMin, rangeMax;
-
-            //Define some colors
-            QColor firstColorInterpol, lastColorInterpol;
-
-            //This object will compute colors between the two given by the user
-            vtkSmartPointer<vtkColorTransferFunction> ctf =
-                vtkSmartPointer<vtkColorTransferFunction>::New();
-
-            //set default color for every polygons not in the ranges of the ctf
-            double defaultColor[3] = {0.9, 0.9, 0.9};
-
-            ctf->SetAboveRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
-            ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
-            ctf->UseAboveRangeColorOn();
-            ctf->UseBelowRangeColorOn();
-
-            //If the parameters array is not empty
-            if (userInputArray.size())
+            //If current entity have some cells selected, do things + return true.
+            if (it->second->GetNoSelectedCells() > 0)    
             {
-                //Get the number of ranges seted in GUI by the user
-                int nbRanges = userInputArray.size();
-                double rangesBias = 0.00000001;
-
-                //Go trough the user input array given by QML
-                for (int y = 0; y < nbRanges; y++)
-                {
-                    //Read the user input array line by line
-                    QList <QVariant> currentLine = userInputArray[y].toList();
-
-                    //Get the min and max of this range
-                    rangeMin = currentLine[3].toDouble();
-                    rangeMax = currentLine[4].toDouble();
-
-                    //If just the first color of the line is defined
-                    if (currentLine[1].toString() != " " && currentLine[2].toString() == " ")
-                    {
-                        //We only need one color, so set the same color as first and last interpollation color
-                        firstColorInterpol = QColor(currentLine[1].toString());
-                        lastColorInterpol = QColor(currentLine[1].toString());
-                    }
-                    //If color A and B are defined, then proceed to interpolation
-                    else if (currentLine[1].toString() != " " && currentLine[2].toString() != " ")
-                    {
-                        //Get the two defined colors
-                        firstColorInterpol = QColor(currentLine[1].toString());
-                        lastColorInterpol = QColor(currentLine[2].toString());
-                    }
-                    //Set the first and last colors for color transfert function
-                    //We use a Bias to respect the includes or excludes some values on the edge of the interval (as displayed in GUI)
-                    //[[  range 1
-                    if (y == 0)
-                    {
-                        ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(rangeMax - rangesBias, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
-                    }
-                    //[]  range 2
-                    else if (y == 1)
-                    {
-                        ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
-                    }
-                    //]]  range 3
-                    else if (y == 2)
-                    {
-                        ctf->AddRGBPoint(rangeMin + rangesBias, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
-                    }
-                }
-                ctf->SetAlpha(alphaValue);
-
-                // Get the fem models in the scene and browse through them 
-                FEModel& fem = m_project.model().fem();
-
-                std::string name = objectName().toStdString();
-                if (name == "")
-                    name = "full_model";
-
-                if (fullModelLoadedInDisplay && m_display.IsActorVisible(name)) // if the full mesh is being rendered, color it, otherwise color the entities
-                {
-                    FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, fem.getFEModelVTK()->getVTKMesh());
-                    m_display.UpdateActor(name);
-                    m_display.HighlightElementsByScalars(name, QUALITY_SCALAR_ARRAY, ctf);
-                }
-                else if (entitiesLoadedInDisplay)
-                {
-                    auto map = fem.getFEModelVTK()->getVTKEntityMesh();
-                    for (auto it = map->begin(); it != map->end(); it++)
-                    {
-                        //Compute quality for current mesh
-                        FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, it->second);
-                        m_display.UpdateActor(it->first);
-                        m_display.HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
-                    }
-                }
-                //Update the scene
-                m_display.GetRenderWindow()->Render();
+                std::cout << "actors ID = " << it->second->GetName() << std::endl;
+                std::cout << "nbSelectedCells = " << it->second->GetNoSelectedCells() << std::endl;
+                result = true;
+            }
+            //If the current entity is fully selected, do things + return true
+            else if (it->second->GetIsSelected())   
+            {
+                std::cout << "actors ID = " << it->second->GetName() << std::endl;
+                result = true;
+            }
+            //else remove this entity from the copy of the model.
+            else
+            {
+                tempModelSelection.metadata().removeEntity(it->second->GetName());
             }
         }
-        else
+
+        /*
+        const piper::hbm::Metadata::EntityCont entityList = tempModelSelection.metadata().entities();
+        for (auto it2 = entityList.begin(); it2 != entityList.end(); it2++)
         {
-            pInfo() << INFO << QStringLiteral("No mesh loaded yet");
+            std::cout << "actors IDFINAL = " << it2->second.name() << std::endl;
         }
-        pInfo() << DONE;
+        */
+
+        //If some scene elements have been selected
+        if (result == true)
+        {
+            std::string dirPath = tempDirectoryPath().toStdString() + "/exportTest2";
+            const std::vector<std::string>  vs;
+            tempModelSelection.exportModel(dirPath, vs);
+            //tempModelSelection.exportModelCustom(dirPath, vs, tempModelSelection.fem(),tempModelSelection.metadata());
+        }
+        else
+            pInfo() << WARNING << QStringLiteral("No element displayed");
+        return result;
     }
 
 #pragma endregion
+
+    void Context::runScript(QUrl scriptPath)
+    {
+        void (*runScriptWrapper)(piper::PythonScript*, void (PythonScript::*)(QString), QString)
+                = &piper::wrapClassMethodCall<piper::PythonScript, void (PythonScript::*)(QString), QString>;
+
+        performAsynchronousOperation(
+            std::bind(runScriptWrapper, &m_pythonScript, &PythonScript::run, scriptPath.toLocalFile()),
+            false, false, false, false, false);
+    }
 
 }

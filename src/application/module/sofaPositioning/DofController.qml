@@ -12,10 +12,20 @@ GroupBox {
     property var sofaPythonInteractorName
     property var mask
     property var initialValue
+    property var dofComponents: ({})
 
+    signal valueChangedByUser()
     signal removed(string controllerName)
 
     Layout.fillWidth: true
+
+    // remove this controller
+    function remove() {
+        sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "removeController", controllerName);
+        root.destroy();
+        root.removed(controllerName);
+    }
+
     RowLayout {
         width: parent.width
 
@@ -30,11 +40,7 @@ GroupBox {
             iconSource: "qrc:///icon/list-remove.png"
             tooltip: "Remove this controller"
             anchors.right: parent.right
-            onClicked: {
-                sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "removeController", controllerName);
-                root.destroy();
-                root.removed(controllerName);
-            }
+            onClicked: remove()
         }
     }
 
@@ -43,25 +49,35 @@ GroupBox {
         RowLayout {
 
             property int index
-            property var value
+            property var initialValue
 
             function isAngularDof() {return index>2;}
+
+            function setValue(value) {
+                if (undefined === value) return;
+                setValue.scriptEdit = true;
+                valueSpinBox.value = isAngularDof() ? Math.round(value*180/Math.PI) : value
+                setValue.scriptEdit = false;
+            }
 
             Label {
                 color: DofConstants.dofLabelColor[parent.index]
                 text: DofConstants.dofLabel[parent.index]+":"
             }
             SpinBox {
+                id: valueSpinBox
                 suffix: isAngularDof() ? "°" : "mm" // TODO: take care of units
                 minimumValue: isAngularDof() ? -180 : -1000
                 maximumValue: isAngularDof() ? 180 : 1000
                 stepSize: 5.
                 decimals: isAngularDof() ? 0 : 1
-                value: isAngularDof() ? Math.round(parent.value*180/Math.PI) : parent.value
+//                value: isAngularDof() ? Math.round(parent.initialValue*180/Math.PI) : parent.initialValue
                 onValueChanged: {
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
+                    if (!setValue.scriptEdit) valueChangedByUser();
                 }
                 Component.onCompleted: {
+                    setValue(parent.initialValue);
                     // necessary when the initial value is not the current simulation value (target loading)
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
                 }
@@ -73,9 +89,16 @@ GroupBox {
         var it=0;
         for (var i=0 ; i < mask.length ; i++) {
             if (mask[i]===1) {
-                dofComponent.createObject(dofComponentContainer, { "index": i, "value": initialValue[it] } );
+                root.dofComponents[i]=dofComponent.createObject(dofComponentContainer, { "index": i, "initialValue": initialValue[it] } );
                 it+=1;
             }
         }
+    }
+
+    function setValue(dofIndex, value) {
+        if (dofIndex in root.dofComponents)
+            root.dofComponents[dofIndex].setValue(value);
+        else
+            console.log("WARNING: "+controllerName+" does not control dof index "+dofIndex);
     }
 }

@@ -50,12 +50,16 @@ namespace piper {
                 ContourCL();
                 ~ContourCL();
 				void printSkele();
+				
             
 
                 ContourCLbr* root;  //pointer to body region
  //               piper::contours::ContoursHbmInterface conthbm;
+				ContourCLj* findparentJoint(std::string);
 
+				std::map<std::string, std::vector<std::string>> undefinedCLElements;
 
+				
 		};
 
 

@@ -6,7 +6,9 @@
 
 #include <boost/filesystem.hpp>
 
-#include "gtest/gtest.h"
+#pragma warning(push, 0) // disable all warnings from gtest
+#include "gtest/gtest-param-test.h"
+#pragma warning(pop)
 
 #include "TestHelper.h"
 
@@ -43,8 +45,9 @@ protected:
 			kwgg.push_back("*SET_PART_LIST_TITLE");
 			nbgg=3;
 			// nb frame
-			nbfr=3;
-			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+			nbfr=4;
+            kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+            kwframe.push_back("*DEFINE_COORDINATE_NODES");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
 			modelfile="model_01_separator.dyn";
@@ -69,8 +72,9 @@ protected:
 			kwgg.push_back("*SET_PART_LIST_TITLE");
 			nbgg=3;
 			// nb frame
-			nbfr=3;
-			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+			nbfr=4;
+            kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
+            kwframe.push_back("*DEFINE_COORDINATE_NODES");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			modelfile="model_01.pc";
@@ -95,7 +99,8 @@ protected:
 			nbgg=12;
 			// nb frame
 			nbfr=5;
-			kwframe.push_back("FRAME");
+            kwframe.push_back("FRAME");
+            kwframe.push_back("FRAME");
 		}	
 
 		//~FEModel_test() {
@@ -121,7 +126,8 @@ protected:
 		Id tmp2[] = { 7048469, 17019074 };
 		elem1d.push_back( VId ( tmp2, tmp2+2 ));
 		//frame id to test
-		frameid.push_back(60010);
+        frameid.push_back(60010);
+        frameid.push_back(1992101);
 
 	}
 
@@ -132,12 +138,12 @@ protected:
 	void checkNode() {
 		EXPECT_EQ(nbnode, femodel.getNbNode());
 		EXPECT_EQ(0, femodel.getNodes().listId()[0]);
-        Node* cur = femodel.get<Node>(kwnode, IdKey(nodeid));
+        NodePtr cur = femodel.get<Node>(kwnode, IdKey(nodeid));
 		EXPECT_TRUE(cur!=nullptr);
 		EXPECT_GE(1e-5,std::abs(cur->getCoordX() - coordx));
         EXPECT_GE(1e-5, std::abs(cur->getCoordY() - coordy));
         EXPECT_GE(1e-5, std::abs(cur->getCoordZ() - coordz));
-        Node* nd = femodel.get<Node>(kwnode, 0);
+        NodePtr nd = femodel.get<Node>(kwnode, 0);
         EXPECT_TRUE(nd == nullptr);
     }
 
@@ -146,7 +152,7 @@ protected:
 		EXPECT_EQ(nbe1d, femodel.getNbElement1D());
 		EXPECT_EQ(0, femodel.getElements1D().listId()[0]);
 		for(size_t n=0; n<kwe1d.size(); n++) {
-            Element1D* cur = femodel.get<Element1D>(kwe1d[n], IdKey(e1did[n]));
+            Element1DPtr cur = femodel.get<Element1D>(kwe1d[n], IdKey(e1did[n]));
             EXPECT_TRUE(cur!=nullptr);
 			//EXPECT_TRUE(Element1D::searchId(id, kwe1d[n], e1did[n]));
             VId elem = cur->get();
@@ -225,13 +231,25 @@ protected:
 	void checkFrame()  {
 		EXPECT_EQ(nbfr, femodel.getNbFrames());
 		EXPECT_EQ(0, femodel.getFrames().listId()[0]);
-		Frame* fr=femodel.get<Frame>( kwframe[0], frameid[0]);
+		FramePtr fr=femodel.get<Frame>( kwframe[0], frameid[0]);
         EXPECT_TRUE(fr!=nullptr);
         EXPECT_EQ(femodel.get<Node>(kwnode, 6000011)->getId(), fr->getOriginId());
 		EXPECT_EQ(AxisName::X, fr->getFirstDirection());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000013)->getId(), fr->getFirstDirectionId());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000014)->getId(), fr->getPlaneId());
 		EXPECT_EQ(AxisName::Y, fr->getSecondDirection());
+        fr = femodel.get<Frame>(kwframe[1], frameid[1]);
+        EXPECT_TRUE(fr != nullptr);
+        EXPECT_EQ(femodel.get<Node>(kwnode, 7048467)->getId(), fr->getOriginId());
+        EXPECT_EQ(AxisName::Z, fr->getFirstDirection());
+        EXPECT_EQ(femodel.get<Node>(kwnode, 7048788)->getId(), fr->getFirstDirectionId());
+        EXPECT_EQ(femodel.get<Node>(kwnode, 7048466)->getId(), fr->getPlaneId());
+        EXPECT_EQ(AxisName::X, fr->getSecondDirection());
+        Frames const& frames = femodel.getFrames();
+        for (auto const& frame : frames) {
+            if (!frame->hasOnlyOrigin())
+                EXPECT_TRUE(frame->isCompletelyDefined());
+        }
 	}
 
 	void checkParameter() {
@@ -245,10 +263,10 @@ protected:
 			std::vector<double> values=femodel.get<FEModelParameter>( "*MAT_PLASTIC_KINEMATIC_TITLE",7000015)->get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
 				std::vector<double> valuesThick=femodel.get<FEModelParameter>( "*ELEMENT_SHELL_THICKNESS",7000410)->get("Thickness");
-				EXPECT_TRUE(abs(0.674551 - valuesThick[0]) < 1e-7 );
-				EXPECT_TRUE(abs(0.801332 - valuesThick[1]) < 1e-7 );
-				EXPECT_TRUE(abs(0.716657 - valuesThick[2]) < 1e-7 );
-				EXPECT_TRUE(abs(0.701641 - valuesThick[3]) < 1e-7 );
+				EXPECT_TRUE(fabs(0.674551 - valuesThick[0]) < 1e-7 );
+				EXPECT_TRUE(fabs(0.801332 - valuesThick[1]) < 1e-7 );
+				EXPECT_TRUE(fabs(0.716657 - valuesThick[2]) < 1e-7 );
+				EXPECT_TRUE(fabs(0.701641 - valuesThick[3]) < 1e-7 );
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			EXPECT_EQ(0, femodel.getParameters().listId()[0]);
@@ -381,54 +399,6 @@ INSTANTIATE_TEST_CASE_P(InstantiationName,
 						FEModel_test,
 						::testing::Values("LSDyna_fixed", "LSDyna_separator","Pamcrash"));
 
-
-TEST(FEModel_test, modelHistory) {
-    FEModel model;
-    model.readModel("model_01.vtu");
-    Nodes const& firstnodes = model.getNodes();
-    model.addNewHistory("test_1");
-    model.addNewHistory("test_2");
-    std::vector<std::string> check_history = model.getHistoryList();
-	EXPECT_TRUE(check_history[0] == "init");
-	EXPECT_TRUE(check_history[1] == "test_1");
-	EXPECT_TRUE(check_history[2] == "test_2");
-    model.setCurrentModel("test_1");
-    model.addNewHistory("test_3");
-    check_history = model.getHistoryList();
-	EXPECT_TRUE(check_history[0] == "init");
-	EXPECT_TRUE(check_history[1] == "test_1");
-	EXPECT_TRUE(check_history[2] == "test_3");
-    // modify a node in current history
-    VId nidlist = model.getNodes().listId();
-    double value_test_before = model.getNode(nidlist[0]).get()[2];
-    model.getNode(nidlist[0]).get()[2] += 10.0;
-    double value_test_after = model.getNode(nidlist[0]).get()[2];
-    // add a new history
-	model.addNewHistory("test_4");
-    // make active the root history
-    model.setCurrentModel("init");
-    // test het a aprticular history
-    EXPECT_EQ(model.getNodes("init").getEntity(nidlist[0])->get()[2], value_test_before);
-    EXPECT_EQ(model.getNodes("test_1").getEntity(nidlist[0])->get()[2], value_test_before);
-    EXPECT_EQ(model.getNodes("test_3").getEntity(nidlist[0])->get()[2], value_test_after);
-    EXPECT_EQ(model.getNodes("test_4").getEntity(nidlist[0])->get()[2], value_test_after);
-    model.clear();
-}
-
-TEST(FEModel_test, modelHistory_unicity) {
-    FEModel model;
-    model.readModel("model_01.vtu");
-    model.addNewHistory("test_10");
-    model.addNewHistory("test_1b");
-    model.addNewHistory("test");
-    model.addNewHistory("test_123");
-    model.addNewHistory("test_test_124");
-    std::string newhistoryname = model.getValidHistoryName("test");
-    EXPECT_TRUE(newhistoryname == "test_124");
-    model.clear();
-}
-
-
 TEST(FEModel_test, doubleRead)
 {
 	FEModel model;
@@ -509,8 +479,8 @@ TEST(FEModel_test, defaultvalue)
     parser::ParserModelFile* p;
     p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Separator.pfr", "model_01_description_LSDyna.pmr");
     femodel.parse(p, "model_01_separator.dyn");
-    Id id;
-    FEModelParameter* pp = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
+
+    FEModelParameterPtr pp = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
     std::vector<double> cur = pp->get("Thickness");
     std::vector<double> checkvaluethick = { 0, 0, 0, 0 };
     EXPECT_TRUE(VectorMatch(cur, checkvaluethick));
@@ -521,7 +491,7 @@ TEST(FEModel_test, defaultvalue)
     femodel.clear();
     p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Separator.pfr", "model_01_description_LSDyna.pmr");
     femodel.parse(p, updatefiles.string()+"/model_01_separator.dyn");
-    FEModelParameter* curr = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
+    FEModelParameterPtr curr = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
     std::vector<double> cur2 = curr->get("Thickness");
     EXPECT_TRUE(VectorMatch(cur2, checkvaluethick));
     femodel.clear();
@@ -566,3 +536,37 @@ TEST(FEModel_test, parse_meshonly) {
     femodel.clear();
 }
 
+TEST(FEModel_test, checkClosedSurface) {
+    FEModel surface_ok, surface_invertedelem;
+    parser::ParserModelFile* p;
+    p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Fixed.pfr", "hbm_cube_entity.pmr");
+    surface_ok.parse(p, "hbm_cube_entity.dyn");
+    std::vector<ElemDef> e2D;
+    bool isEnvelopValid = false;;
+    int numberClosePositiveSurface = 0;
+    int numberCloseNegativeSurface = 0;
+    bool hasInvertedElements = false;
+    for (auto it_e2D = surface_ok.getElements2D().begin(); it_e2D != surface_ok.getElements2D().end(); ++it_e2D)
+        e2D.push_back(it_e2D->get()->get());
+    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
+    EXPECT_TRUE(isEnvelopValid);
+    EXPECT_TRUE(numberClosePositiveSurface == 1.0);
+    EXPECT_TRUE(numberCloseNegativeSurface == 0.0);
+    EXPECT_FALSE(hasInvertedElements);
+
+    surface_invertedelem.parse(p, "hbm_cube_entity_inverted.dyn");
+    e2D.clear();
+    isEnvelopValid = false;;
+    numberClosePositiveSurface = 0;
+    numberCloseNegativeSurface = 0;
+    hasInvertedElements = false;
+    for (auto it_e2D = surface_invertedelem.getElements2D().begin(); it_e2D != surface_invertedelem.getElements2D().end(); ++it_e2D)
+        e2D.push_back(it_e2D->get()->get());
+    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
+    EXPECT_FALSE(isEnvelopValid);
+    EXPECT_TRUE(numberClosePositiveSurface == 0.0);
+    EXPECT_TRUE(numberCloseNegativeSurface == 0.0);
+    EXPECT_TRUE(hasInvertedElements);
+
+
+}

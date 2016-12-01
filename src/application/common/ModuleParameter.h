@@ -17,6 +17,10 @@
 
 #include <tinyxml/tinyxml2.h>
 
+#define PARAM_MODULE_KRIG "Kriging"
+
+#define PARAM_KRIG_DEF_NUGGET "defaultNugget" // nugget to apply when no nugget is chosen
+
 namespace piper {
 
 /** Parameters for the piper modules.
@@ -36,17 +40,24 @@ public:
      */
     ModuleParameter();
 
+    /// set parameters default values
+    void setDefault();
+
     ModuleParameterType const& parameter() const { return m_parameter; }
     ModuleParameterType & parameter() { return m_parameter; }
 
     bool getBool(std::string const& moduleName, std::string const& parameterName);
     unsigned int getUInt(std::string const& moduleName, std::string const& parameterName);
-    double getFloat(std::string const& moduleName, std::string const& parameterName);
+    double getDouble(std::string const& moduleName, std::string const& parameterName);
 
     template<typename T>
     void set(std::string const& moduleName, std::string const& parameterName, T value)
     {
-        m_parameter.insert(checkKey(moduleName, parameterName), QVariant(value));
+        QVariant valueVariant(value);
+        QString key = checkKey(moduleName, parameterName);
+        if (!valueVariant.convert(m_parameter[key].type()))
+            throw std::runtime_error("ModuleParameter: invalid parameter type module: "+moduleName+" parameter: "+parameterName);
+        m_parameter.insert(key, valueVariant);
     }
 
     /** Parse moduleParameters from \a xmlDocument

@@ -15,9 +15,6 @@
 #include "tinyxml/tinyxml2.h"
 
 #include <string>
-#include <set>
-
-
 
 namespace piper {
 	namespace hbm {
@@ -55,7 +52,7 @@ namespace piper {
 		class HBM_EXPORT FEModelParameters : public MeshComponentContainer< FEModelParameter> {
 		public:
             FEModelParameters(): MeshComponentContainer< FEModelParameter>( "FEModelParameter")  {}
-			void setEntity( FEModelParameter* param);
+            void setEntity(std::shared_ptr<FEModelParameter> param);
 
 			//const std::map<std::string, SId>& getListParameters() const {return m_listparam;};
 			void setValue( const Id& id, const std::string& valuename, const std::vector<double>& value); 

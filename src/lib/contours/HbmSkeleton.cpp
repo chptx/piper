@@ -13,7 +13,7 @@ namespace piper {
 		}
 
 		void HbmSkeleton::insertskeleton(string jointname){
-			Joint* temp;
+			Joint* temp = head;
 			temp->j_name = jointname;
 			if (head != NULL) temp->children = head;
 			head = temp;
@@ -29,16 +29,10 @@ namespace piper {
 		}
 
 		void HbmSkeleton::insertjoint(string nodename){
-			Joint* temp;
+			Joint* temp = head;
 			temp->j_name = nodename;
 			if (head != NULL) temp->child_body_region = headd;
 			head = temp;
-		}
-
-		void HbmSkeleton::insertbodyregion(string nodename){
-			BodyRegion* temp;
-			temp->b_name = nodename;
-
 		}
 
 		void HbmSkeleton::insertFirstNode(std::string nodename){
@@ -49,7 +43,7 @@ namespace piper {
 
 		void HbmSkeleton::printnode(){
 			BodyRegion* temp = root;
-			Joint* tempo;
+			Joint* tempo = temp->child;
 			cout << "list is " << endl;
 			while (tempo != NULL){
 				cout << temp->b_name;
@@ -118,7 +112,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						p0 << iter->getCoordX()
 							, iter->getCoordY()
@@ -129,9 +123,9 @@ namespace piper {
 
 					/********************** special landmark *****************************/
 
-					Node* newnode1 = new Node();
-					Node* newnode2 = new Node();
-					Node* newnode3 = new Node();
+					NodePtr newnode1 = std::make_shared<Node>();
+                    NodePtr newnode2 = std::make_shared<Node>();
+                    NodePtr newnode3 = std::make_shared<Node>();
 
 					//ContoursHbmInterface conthbm;
 					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->special_landmark1);
@@ -139,7 +133,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						double ax, ay, az;
 						ax = iter->getCoordX();
 						ay = iter->getCoordY();
@@ -155,7 +149,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						double ax, ay, az;
 						ax = iter->getCoordX();
 						ay = iter->getCoordY();
@@ -170,7 +164,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						double ax, ay, az;
 						ax = iter->getCoordX();
 						ay = iter->getCoordY();
@@ -191,7 +185,7 @@ namespace piper {
 						hbm::Id tu = conthbm.register_new_frame(abc, c_fem);
 
 						piku << "/*************************************************/" << std::endl;
-						hbm::Frame* as = new Frame();
+                        hbm::FramePtr as = std::make_shared<Frame>();
 						as = c_fem.get<Frame>(tu);
 						temp1->fm = *c_fem.get<Frame>(tu);
 
@@ -220,7 +214,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						p1 << iter->getCoordX()
 							, iter->getCoordY()
@@ -234,7 +228,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						z1 << iter->getCoordX()
 							, iter->getCoordY()
@@ -249,7 +243,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						z2 << iter->getCoordX()
 							, iter->getCoordY()
@@ -264,7 +258,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						cir1 << iter->getCoordX()
 							, iter->getCoordY()
@@ -312,7 +306,7 @@ namespace piper {
 				for (it = newnode.begin(); it != newnode.end(); ++it)
 				{
 					int x = *it; 
-					Node* iter = c_fem.get<Node>(*it);
+					NodePtr iter = c_fem.get<Node>(*it);
 					piku << "  " << x << iter->getCoordX() << "  "  << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 
 				}
@@ -323,7 +317,7 @@ namespace piper {
 				for (it = newnode.begin(); it != newnode.end(); ++it)
 				{
 					int x = *it;
-					Node* iter = c_fem.get<Node>(*it);
+					NodePtr iter = c_fem.get<Node>(*it);
 					piku << "  " << x << iter->getCoordX()
 						<< "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 				}
@@ -344,7 +338,7 @@ namespace piper {
 		void HbmSkeleton::finalprint(){
 			Joint* temp = head;
 			Joint* temp1;
-			Joint* temp2;
+
 			while (temp != NULL){
 				cout << "list is " << endl;
 				cout << temp->j_name << endl;

@@ -6,18 +6,32 @@ namespace piper {
 
 ModuleParameter::ModuleParameter()
 {
+    setDefault();
+}
+
+void ModuleParameter::setDefault()
+{
     // Physics Positioning common parameter
-    init("PhysPosi","boneCollision", true);
-    init("PhysPosi","autoStopNbIterationMax", 50);
-    init("PhysPosi","autoStopVelocity", 1e-6);
+    init("PhysPosi","autoStopNbIterationMax", (unsigned int)50);
+    init("PhysPosi","autoStopVelocity", (double)1e-6);
 
     // Physics based interactive positioning module
-    init("PhysPosiInter","affineDensity", 0);
-    init("PhysPosiInter","voxelSize", 5e-3);
+    init("PhysPosiInter","boneCollisionEnabled", true);
+    init("PhysPosiInter","boneCollisionNbVertex", (unsigned int)10);
+    init("PhysPosiInter","affineDensity", (unsigned int)0);
+    init("PhysPosiInter","voxelSize", (double)8e-3);
+    init("PhysPosiInter","voxelCoarsening", (unsigned int)2);
 
     // Physics based positioning module deformation
-    init("PhysPosiDefo","affineDensity", 1000);
-    init("PhysPosiDefo","voxelSize", 5e-3);
+    init("PhysPosiDefo","boneCollisionEnabled", false);
+    init("PhysPosiDefo","boneCollisionNbVertex", (unsigned int)10);
+    init("PhysPosiDefo","affineDensity", (unsigned int)1000);
+    init("PhysPosiDefo","voxelSize", (double)5e-3);
+
+    init("PhysPosiDefoFEM", "boneCollisionEnabled", false);
+
+    // Kriging
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET, (double)0);
 //    add("PhysPosiDefo","hexahedronSize", 30e-3);
 }
 
@@ -37,12 +51,12 @@ unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string
     return value.toUInt();
 }
 
-double ModuleParameter::getFloat(std::string const& moduleName, std::string const& parameterName)
+double ModuleParameter::getDouble(std::string const& moduleName, std::string const& parameterName)
 {
     QVariant value = m_parameter.value(checkKey(moduleName, parameterName));
-    if (!value.canConvert(QMetaType::Float))
-        throw std::runtime_error("ModuleParameter: cannot get parameter as float module: "+moduleName+" parameter: "+parameterName);
-    return value.toFloat();
+    if (!value.canConvert(QMetaType::Double))
+        throw std::runtime_error("ModuleParameter: cannot get parameter as double - module: "+moduleName+" parameter: "+parameterName);
+    return value.toDouble();
 }
 
 void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
@@ -53,8 +67,12 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
     while(xmlValue!=nullptr) {
         std::string module = xmlValue->Attribute("module");
         std::string parameter = xmlValue->Attribute("parameter");
-        QVariant value(QString::fromStdString(xmlValue->GetText()));
-        init(module, parameter, value);
+        if (m_parameter.contains(key(module, parameter))) {
+            QVariant value(QByteArray(xmlValue->GetText()));
+            set(module, parameter, value);
+        }
+        // silently ignore the parameter if it does not exist, it is safe, the default value is used
+        // but avoid creating ghost parameter
         xmlValue = xmlValue->NextSiblingElement("parameterValue");
     }
 }
@@ -68,7 +86,7 @@ void ModuleParameter::serializeXml(tinyxml2::XMLElement* parentElement) const
         QStringList moduleValue = key.split('_');
         xmlValue->SetAttribute("module", moduleValue.at(0).toLatin1().data());
         xmlValue->SetAttribute("parameter", moduleValue.at(1).toLatin1().data());
-        xmlValue->SetText(m_parameter.value(key).toByteArray().data());
+        xmlValue->SetText(m_parameter.value(key).toByteArray().constData());
         xmlParameter->InsertEndChild(xmlValue);
     }
 }

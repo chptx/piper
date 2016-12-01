@@ -13,7 +13,8 @@ set(HEADER_FILES
     message.h
     logging.h
     helper.h
-    Context.h
+    Context.h # TODO: move it to application/
+    memoryUsage.h # TODO: move it to application/
     Project.h
     XMLValidationProcess.h
     ModuleParameter.h
@@ -23,6 +24,13 @@ set(HEADER_FILES
     QVTKFramebufferObjectItem.h
     VtkDisplay.h
     MetaViewManager.h
+# Classes to call octave scripts
+    OctaveProcess.h
+    SpinePredictor.h
+    PythonScript.h
+    KrigingTargetGenerator.h
+    ChildScaling.h
+    KrigingDisplay.h
 )
 
 set(SOURCE_FILES
@@ -36,12 +44,26 @@ set(SOURCE_FILES
     ModuleParameter.cpp
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
+    batch_contourPositioning.cpp
     QVTKFramebufferObjectItem.cpp
     VtkDisplay.cpp
     VtkMouseInteract.cpp
     VtkDisplayHighlighters.cpp
     MetaViewManager.cpp
+# Classes to call octave scripts
+    OctaveProcess.cpp
+    SpinePredictor.cpp
+    PythonScript.cpp
+    KrigingTargetGenerator.cpp
+    ChildScaling.cpp
+    KrigingDisplay.cpp
 )
+
+if(WIN32) # TODO: move it to application/
+    list(APPEND SOURCE_FILES memoryUsage_win32.cpp)
+else()
+    list(APPEND SOURCE_FILES memoryUsage_linux.cpp)
+endif()
 
 set(SWIG_FILE app.i)
 

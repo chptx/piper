@@ -12,8 +12,7 @@ import sceneCommon
 def createSceneAndController(rootNode):
     piper.app.logStart("Loading physics based FEM deformation...")
 
-    sceneCommon.init()
-    sceneCommon.currentModule = "physPosiDeformFem"
+    sceneCommon.init("PhysPosiDefoFEM")
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
@@ -25,8 +24,8 @@ def createSceneAndController(rootNode):
     param = sceneCommon.scene.param # shortcut
     moduleParam = piper.sofa.project().moduleParameter()
 
-    param.voxelSize=moduleParam.getFloat("PhysPosiDefo","voxelSize") # m
-    param.coarseningFactor=1
+    param.voxelSize = moduleParam.getDouble("PhysPosiDefo","voxelSize") # m
+    param.coarseningFactor = 1
     param.sampleSkinSurfaceRatherThanVolume = False
 
     # fem

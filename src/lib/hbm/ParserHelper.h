@@ -15,8 +15,6 @@
 
 #include "Helper.h"
 #include "FEModel.h"
-#include "IdRegistrator.h"
-#include "tinyxml/tinyxml2.h"
 
 #include <vector>
 #include <map>
@@ -26,8 +24,6 @@
 #include <iostream>
 #include <iomanip>
 #include <sstream>
-
-
 
 
 namespace piper {
@@ -42,7 +38,7 @@ namespace piper {
             unsigned int stringToUnsignedInt(const char *str);
 
             class ParserContext;
-            template <class T> class Prototype
+            template <class T> class HBM_EXPORT Prototype
             {
             public:
                 virtual ~Prototype(){}
@@ -197,7 +193,7 @@ namespace piper {
 
                 void initVar(ParseParam const& parseparam);
                 void initVar(Type& type);
-                void pushValue(std::string const& varname, const char *str);
+                void pushValue(std::string const& varname, std::string const& str);
                 void clearVar();
                 size_t size() const;
                 var const* getLast() const;
@@ -247,7 +243,7 @@ namespace piper {
                 void setVar(const std::string& varname, Type type, std::vector<T> const& value);
                 void initVar(const std::string& varname, ParseParam const& parseparam);
                 void initVar(const std::string& varname, Type type);
-                void pushValue(std::string const& varname, const char *str);
+                void pushValue(std::string const& varname, std::string const& str);
                 void catchValues(std::string& ss, paramParseCont const& paramparse, catchParamCont const& catchparam);
                 vectorVar const* getVar(std::string const& varname) const;
             private:
@@ -256,9 +252,9 @@ namespace piper {
             
 
 			template< typename T>
-			T* searchId(FEModel* fem, const std::set<std::string>& key, const IdKey& id) {
+			std::shared_ptr<T> searchId(FEModel* fem, const std::set<std::string>& key, const IdKey& id) {
 				for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
-					T* cur = fem->get<T>(*it, id);
+					std::shared_ptr<T> cur = fem->get<T>(*it, id);
 					if (cur != nullptr)
 						return cur;
 				}
@@ -283,6 +279,8 @@ namespace piper {
 			void updateValueinLineSeparatorFormat(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 
             void keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey);
+
+            void VCoordParseXml(tinyxml2::XMLElement* element, std::vector<IdKey>& vid, VCoord& vcoord);
 
 
 		}//Parser

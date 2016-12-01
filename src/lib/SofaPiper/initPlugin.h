@@ -25,8 +25,9 @@
 #ifndef INITSofaPiper_H
 #define INITSofaPiper_H
 
-
+#pragma warning(push, 0)
 #include <sofa/helper/system/config.h>
+#pragma warning(pop)
 
 #ifdef SOFA_BUILD_SOFAPIPER
 #define SOFA_SofaPiper_API SOFA_EXPORT_DYNAMIC_LIBRARY

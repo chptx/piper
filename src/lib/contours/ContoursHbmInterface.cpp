@@ -107,12 +107,9 @@ namespace piper {
 
 		void ContoursHbmInterface::writeDelaunayInput(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node> all_bones)
 		{
-			char fname[512];
-			strcpy(fname, filename.c_str());
-			char *pch;
-			pch = strtok(fname, ".");
-			string delaunay_file = string(pch) + ".node";
-			string key_file = string(pch) + ".k";
+            size_t lastDot = filename.find_last_of('.');
+            string delaunay_file = filename.substr(0, lastDot) + ".node";
+            string key_file = filename.substr(0, lastDot) + ".k";
 
 			int num = 0;
 			vector<Node> c_point;
@@ -170,8 +167,6 @@ namespace piper {
 				const int MAXLEN = 512;
 				char line[MAXLEN];
 				data.getline(line, MAXLEN, '\n');
-				int nid;
-				double x, y, z;
 
 				for (int i = 0; i<c_point.size(); i++)
 				{
@@ -229,22 +224,28 @@ namespace piper {
 
 		
 		hbm::Id ContoursHbmInterface::register_new_frame(std::vector<hbm::Id> rfid, hbm::FEModel& c_femodel){
-			std::ofstream hello("hello.txt");
-			hbm::Frame* xyz = new hbm::Frame();
+			hbm::FramePtr xyz = std::make_shared<hbm::Frame>();
 //			xyz->register_frameinfo(rfid);
 			xyz->setOrigin(rfid.at(0));
-			hello << rfid.at(0) << std::endl;
-			hello << xyz->getOriginId() << std::endl;
 			xyz->setFirstDirection(rfid.at(1));
-			hello << rfid.at(1) << std::endl;
-			hello << xyz->getFirstDirectionId() << std::endl;
 			xyz->setSecondDirection(rfid.at(2));
 			c_femodel.set(xyz);
 			hbm::Id piku = xyz->getId();
-			hello << "id: " << piku << std::endl;
 			return piku;
 		}
 
+		hbm::Coord ContoursHbmInterface::landmarkProjectionOnPlane(string landmarkname, FEModel fem, hbm::Metadata c_meta, std::vector<double> normal, std::vector<double> pointonplane){
+			
+			SId nid_content;
+			Coord projcoord;
+			projcoord = c_meta.landmark(landmarkname).position(fem);
+			std::vector<double> testpoint;
+			testpoint.push_back(projcoord[0]);
+			testpoint.push_back(projcoord[1]);
+			testpoint.push_back(projcoord[2]);
+			projcoord = sptrans.pointProjectionOnPlane(normal,testpoint,pointonplane);
+			return projcoord;
 
+		}
 	}
 }

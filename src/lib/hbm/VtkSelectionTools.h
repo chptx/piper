@@ -11,36 +11,33 @@
 #	define HBM_EXPORT
 #endif
 
-#include "vtkExtractSelection.h"
-#include "vtkSmartPointer.h"
-#include "vtkPointSetAlgorithm.h"
-#include "vtkRenderer.h"
-#include <vtkIntArray.h>
-#include <vtkBitArray.h>
-#include <vtkFloatArray.h>
+#include <vtkExtractSelection.h>
+#include <vtkSmartPointer.h>
+#include <vtkPointSetAlgorithm.h>
+#include <vtkPolygon.h>
+#include <vtkDoubleArray.h>
+#include <vtkPolyData.h>
+#include <vtkCellData.h>
 #include <boost/container/vector.hpp>
+#include <vtkOBBTree.h>
+#include <memory>
+typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 
 // macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1)
 // and which are not (0).
 #define SELECTED_PRIMITIVES "selected_primitives" 
 #define HIT_PIXEL_COUNT "hit_pixel_count" // macro for vtkIntArray cellData that counts how many pixels of the given cells are currently selected - used for area picking
 #define SELECTED_POINT_GROUPS "selected_groups_of_points" // macro for vtkBitArray pointData that marks points belonging to a group of points that has at least one selected point
+#define ORIGINAL_CELL_IDS "vtkOriginalCellIds" // name of arrays for mapping indices between parent-child type of meshes (child = subset of parent mesh)
+#define ORIGINAL_POINT_IDS "vtkOriginalPointIds"
 #define IS_PRIMITIVE_SELECTED 1
 #define IS_NOT_PRIMITIVE_SELECTED 0
+#define DEF_CLUSTER_SPLIT_DISTANCE 0.02
+#define DEF_MIN_CLUSTER_SIZE 10
 
-class vtkOBBNode;
-
-HBM_EXPORT inline void normalize3DVectorInPlace(double vector[3])
-{
-    double invLength = 1.0 / sqrt(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2]);
-    vector[0] = vector[0] * invLength; vector[1] = vector[1] * invLength; vector[2] = vector[2] * invLength;
-}
-
-HBM_EXPORT inline double dotProduct(double v1[3], double v2[3])
-{
-    return v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2];
-}
-
+class vtkRenderer;
+class vtkBitArray;
+class vtkIntArray;
 
 namespace piper {
     namespace hbm {
@@ -49,8 +46,9 @@ namespace piper {
         /// </summary>
         enum class HBM_EXPORT SELECTION_TOOL
         {
+            NONE, // use to not perform any selectino - useful if you want to only blank
             OBB, // will select everything inside a specified OBB
-            SECTION // will select everything on the positive side of a specified section plane
+            PLANE // will select everything on the positive side of a specified plane
         };
 
         /// Defines what type of primitives to take into account for selection.
@@ -67,19 +65,34 @@ namespace piper {
             CREATE_POINTS = 64 // used to create points on the selected coordinates
         };
 
-        HBM_EXPORT inline SELECTION_TARGET operator|(SELECTION_TARGET a, SELECTION_TARGET b)
+        HBM_EXPORT inline unsigned int operator|(SELECTION_TARGET a, SELECTION_TARGET b)
         {
-            return static_cast<SELECTION_TARGET>(static_cast<int>(a) | static_cast<int>(b));
+            return static_cast<unsigned int>(static_cast<unsigned int>(a) | static_cast<unsigned int>(b));
         }
 
-        HBM_EXPORT inline SELECTION_TARGET operator&(SELECTION_TARGET a, SELECTION_TARGET b)
+        HBM_EXPORT inline unsigned int operator&(SELECTION_TARGET a, SELECTION_TARGET b)
         {
-            return static_cast<SELECTION_TARGET>(static_cast<int>(a)& static_cast<int>(b));
+            return static_cast<unsigned int>(static_cast<unsigned int>(a)& static_cast<unsigned int>(b));
+        }
+
+        HBM_EXPORT inline unsigned int operator&(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<unsigned int>(static_cast<unsigned int>(a)& static_cast<unsigned int>(b));
         }
 
         HBM_EXPORT inline bool operator==(unsigned int a, SELECTION_TARGET b)
         {
             return static_cast<int>(a) == static_cast<int>(b);
+        }
+
+        HBM_EXPORT inline bool operator!=(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<int>(a) != static_cast<int>(b);
+        }
+
+        HBM_EXPORT inline unsigned int operator^(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<unsigned int>(static_cast<int>(a) ^ static_cast<int>(b));
         }
 
         /*
@@ -101,6 +114,28 @@ namespace piper {
             /// </summary>
             /// <param name="type">The type. You can use bitwise operations to set more types at once.</param>
             void SetSelectionTargetType(SELECTION_TARGET type) { this->targetType = (unsigned int)type; }
+            
+            /// <summary>
+            /// Sets whether the selector should select (default) or deselect.
+            /// </summary>
+            /// <param name="inverse">If set to <c>true</c>, primitives inside the selection will be deselected instead of selected.</param>
+            void SetInverseSelection(bool inverse) { this->p_inverseSelection = inverse; }
+
+            /// <summary>
+            /// Sets what kind of primitives should be selected.
+            /// </summary>
+            /// <param name="type">The type. You can use bitwise operations to set more types at once.</param>
+            void SetSelectionTargetType(unsigned int type) { this->targetType = type; }
+            
+            /// <summary>
+            /// If set, an output will be created that contains only those cells or points of the input data set that were not selected.
+            /// Because there can be only one output mesh, only the first input mesh will be considered. If you need to do a section of 
+            /// multiple meshes, do the selection for each of them separately (changing the input / using a different instance of vtkSelectionTools).
+            /// </summary>
+            /// <param name="blankSelected">If set to <c>true</c>, an output mesh that contains only cells/points that are NOT selected will be created.</param>
+            /// <param name="keepPoints">If set to <c>true</c>, the output mesh will share the points array with the original mesh, i.e. the points
+            /// array will use the same pointer. This mode is faster and uses less memory, but might be undesirable for some cases.</param>
+            void SetBlankSelected(bool blankSelected, bool keepPoints) { this->p_blankSelected = blankSelected; this->p_keepPoints = keepPoints; }
 
             /// <summary>
             /// Clears all the selection results.
@@ -109,19 +144,13 @@ namespace piper {
             /// all the previous selection querries will be have their "selected" flags reset,
             /// i.e. all nodes and elements will be marked as not selected. False by default.</param>
             void ResetResults(bool alsoResetData = false);
-
+            
             /// <summary>
-            /// Selects what is inside a given rectangle on a screen in the data and marks it in the SELECTED_PRIMITIVES scalar array.
-            /// NOT IMPLEMENTED YET.
+            /// Resets this selection tools to default values - SELECTION_TOOL::NONE, SELECTION_TARGET::NONE,
+            /// inverse selection off, blanking off.
             /// </summary>
-            /// <param name="data">The data which to search.</param>
-            /// <param name="ren">The renderer that was used to render the data and the selection rectangle.</param>
-            /// <param name="topLeftCorner">The top left corner of the search rectangle in screen coordinates of the renderer.</param>
-            /// <param name="width">The width of the rectangle.</param>
-            /// <param name="height">The height of the rectangle.</param>		
-            static void SelectByRectangle(vtkPointSet *data, vtkRenderer *ren, double topLeftCorner[2], double width, double height) {} //TODO - implement
-
-
+            void Reset();
+            
             /// <summary>
             /// Sets the selection mode of the selection tool to selects everything of the input data that is inside of a given box. 
             /// Results will be written to the SELECTED_PRIMITIVES scalar arrays. DOES NOT PUT ANYTHING TO THE OUTPUT PORT!
@@ -135,19 +164,46 @@ namespace piper {
             /// <summary>
             /// Sets the selection mode of the selection tool to selects the portion of the mesh that is above a specified plane.
             /// The selected cells will be marked in the input's SELECTED_PRIMITIVES array.
-            /// Also, a vtkUnstructuredGrid containing only the selected portion of the model will be set as the output of this filter.
             /// If the selection target is set to elements/faces, only elements that are FULLY above the plane will be selected.
             /// If the selection target is set to nodes, only elements that have all points above the plane will be in the output.
             /// Simply - this method will NOT cut any cells - if they are not fully above the plane, they will not be selected.
             /// If selection target is not elements, faces or nodes, nothing will be selected.
-            /// Because there can be only one output mesh, only the first input mesh will be considered. If you need to do a section of 
-            /// multiple meshes, do SelectBySection for each of them separately (changing the input / using a different instance of vtkSelectionTools).
             /// Note that this method alone does not run the computation, you have to make sure that the filter is updated to get the results (e.g. by calling Update()).
             /// </summary>
-            /// <param name="pointInPlane">An arbitrary point in the section plane.</param>
+            /// <param name="pointInPlane">An arbitrary point in the plane.</param>
             /// <param name="planeNormal">The plane normal.</param>
-            void UseSelectBySection(double pointInPlane[3], double planeNormal[3]);
+            void UseSelectByPlane(double pointInPlane[3], double planeNormal[3]);
+            
+            /// <summary>
+            /// For each cell in the dataset that is selected (based on the SELECTED_PRIMITIVES CellData array),
+            /// selects all of it's points (marks them in SELECTED_PRIMITIVES PointData array).
+            /// </summary>
+            /// <param name="data">The dataset. Will modify the SELECTED_PRIMITIVES PointData array, but not reset it,
+            /// i.e. if something was selected there before, it will remain selected.</param>
+            /// <param name="inverse">If set to <c>true</c>, the points will be deselected instead.</param>
+            static void SelectPointsByCells(vtkSmartPointer<vtkPointSet> data, bool inverse);
 
+            /// <summary>
+            /// For each point in the dataset that is selected (based on the SELECTED_PRIMITIVES PointData array),
+            /// selects all cells that are made by this point (marks them in SELECTED_PRIMITIVES CellData array).
+            /// </summary>
+            /// <param name="data">The dataset. Will modify the SELECTED_PRIMITIVES CellData array, but not reset it,
+            /// i.e. if something was selected there before, it will remain selected.</param>
+            static void SelectCellsByPoints(vtkSmartPointer<vtkPointSet> data);
+            
+            /// <summary>
+            /// Selects cells of a specified data set based on values of another scalar array.
+            /// </summary>
+            /// <param name="data">The data containing the scalar array. The SELECTED_PRIMITIVES CellData array of this dataset will be modified.</param>
+            /// <param name="scalarArrayName">Name of the scalar array based on which to select. The values of this array will be treated as doubles.
+            /// If it does not exist, nothing will happen.</param>
+            /// <param name="selectionRanges">Each entry is a range, first number is a minimum value, second is maximum.
+            /// Only cells that have scalar values within the ranges in this vector will be selected.</param>
+            /// <param name="reset">If set to <c>true</c>, the SELECTED_PRIMITIVES CellData array of the <c>data</c> will be reset prior to the selection,
+            /// otherwise it will be kept intact, i.e. what was selected before will remain selected.</param>
+            static void SelectCellsByScalars(vtkSmartPointer<vtkPointSet> data, std::string scalarArrayName,
+                boost::container::vector <std::pair<double, double>> *selectionRanges, bool reset);
+            
             /// <summary>
             /// Creates a visualizable representation of a bounding box.
             /// </summary>
@@ -155,16 +211,29 @@ namespace piper {
             /// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
             /// <param name="output">The polydata that will containt the box' geometry.</param>
             static void GeneratePolygonOBBRepresentation(double origin[3], double axes[3][3], vtkSmartPointer<vtkPolyData> output);
+            
+            /// <summary>
+            /// Separates the specified points into clusters by recursively splitting oriented bounding boxes in the middle.
+            /// The two split children are considered different clusters if the distance between two closest points from each of them
+            /// is larger than <c>splitDistanceRatio * length of the bounding box edge along which it was splitted</c>.
+            /// </summary>
+            /// <param name="points">The points to assign to clusters.</param>
+            /// <param name="splitDistanceRatio">A constant defining minimal distance (relative to the size of the bounding box of the points)
+            /// that is considered significant enough to do the split. 
+            /// Values should be between 0-1 - if it is more than 1 = no split will ever be done, 
+            /// if it is less than 0 = boxes will always be split until only 1 point remains in the cluster.</param>
+            /// <param name="points">Minimal amount of points in a cluster - below this number the cluster won't be further subdivided.</param>
+            /// <returns>Array of clusters - each cluster is an array of points in that cluster.</returns>
+            static boost::container::vector<vtkSmartPointer<vtkPoints>> CreateSpatialClusters(vtkSmartPointer<vtkPoints> points, 
+                double splitDistanceRatio = DEF_CLUSTER_SPLIT_DISTANCE, int minClusterSize = DEF_MIN_CLUSTER_SIZE);
 
             /// <summary>
             /// For a given list of meshes, creates an OBB for each of them and optionally merges those OBBs.
             /// </summary>
             /// <param name="meshes">List of meshes for which to compute the OBBs.</param>
             /// <param name="mergeOverlapping">If true, overlapping OBBs will be (recursively) merged.</param>
-            /// <returns>List of pointers to OBB nodes representing the OBBs. Note that these were created by dynamic allocation, which seems to be the only
-            /// reasonable way for vtkOBBNode. You are responsible for deallocating this memory!
-            /// </returns>
-            static boost::container::vector<vtkOBBNode *> GenerateOBBs(boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
+            /// <returns>List of pointers to OBB nodes representing the OBBs.</returns>
+            boost::container::vector<vtkOBBNodePtr> GenerateOBBs(boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
                 bool mergeOverlapping);
 
             /// <summary>
@@ -172,7 +241,7 @@ namespace piper {
             /// </summary>
             /// <param name="OBBNodes">The obb nodes to merge. Note that this list will be modified, if you want to keep the
             /// boxes before merging as well, make a copy before calling this method.</param>
-            static void MergeOverlappingBoxes(boost::container::vector<vtkOBBNode *> &OBBNodes);
+            static void MergeOverlappingBoxes(boost::container::vector<vtkOBBNodePtr> &OBBNodes);
 
             /// <summary>
             /// Splits the specified OBB recursively until none of the newly created OBBs have more than the specified amount of points inside of it.
@@ -185,8 +254,23 @@ namespace piper {
             /// <param name="overlap">A percentage (0-1) by which the boxes should overlap after splitting. E.g. setting it to 0.25
             /// will make the split in the middle, but then add 25% of length beyond the splitplane to each of the two newly created boxes. Default 0 (i.e. exact split).</param>
             /// <returns>A list of new OBBs together with the list of indices of points that are inside that OBB for each of the sets defined in pointIndicesAndLimits.</returns>
-            boost::container::vector<std::pair<vtkOBBNode *, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> SplitOBBRecursivelyByPoints
-                (vtkOBBNode *OBB, vtkSmartPointer<vtkPoints> data, boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap = 0);
+            boost::container::vector<std::pair<vtkOBBNodePtr, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> SplitOBBRecursivelyByPoints
+                (vtkOBBNodePtr OBB, vtkSmartPointer<vtkPoints> data, boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap = 0);
+            
+            /// <summary>
+            /// Splits the oriented bounding box (OBB) into two halves along the specified axis.
+            /// The axes of the new boxes are reordered in such a way to have the longest axis at index 0, second longest at 1 and shortest at 3.
+            /// </summary>
+            /// <param name="splitAxisIndex">Index of the split axis.</param>
+            /// <param name="parent">The OBB to split.</param>
+            /// <param name="firstChild">Upon return, this will contain the child OBB on the positive side of the split axis,
+            /// i.e. its corner will be in the middle of the original box.</param>
+            /// <param name="secondChild">Upon return, this will contain the child OBB on the negative side of the spli axis,
+            /// i.e. its corner will be equal to the parent box' corner.</param>
+            /// <param name="overlap">A percentage (0-1) by which the boxes should overlap after splitting. E.g. setting it to 0.25
+            /// will make the split in the middle, but then add 25% of length beyond the splitplane to each of the two newly created boxes. 0 = exact split.</param>
+            /// <returns>The index into the Axes array of the created children of the axis used as splitAxis after reordering.</returns>
+            static int SplitOBB(int splitAxisIndex, vtkOBBNodePtr parent, vtkOBBNodePtr firstChild, vtkOBBNodePtr secondChild, double overlap);
 
 
             /// <summary>
@@ -265,20 +349,57 @@ namespace piper {
             /// </summary>
             /// <param name="selectionX">The X-coordinate of the selected point on the screen.</param>
             /// <param name="selectionY">The Y-coordinate of the selected point on the screen.</param>
+            /// <param name="useParallelProjection">Specify whether parallel (<c>true</c>) or perspective (<c>false</c>) projection should be used.</param>
             /// <param name="renderer">The renderer.</param>
             /// <param name="ray1World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the near clipping plane.</param>
             /// <param name="ray2World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the far clipping plane.</param>
-            void ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[3], double ray2World[3]);
-
+            /// <returns><c>False</c> in case of some failure - renderer being NULL or numerical failure.</returns>
+            static bool ComputePointInScreenRay(double selectionX, double selectionY, bool useParallelProjection, vtkRenderer *renderer, double ray1World[3], double ray2World[3]);
+            
             /// <summary>
-            /// For a given cell in a specified dataset, finds the closest of its points to a given ray.
+            /// Computes intersection of a ray and a plane defined by the specified cell.
             /// </summary>
             /// <param name="data">The dataset containing the cell in questino.</param>
             /// <param name="cellID">The cell identifier.</param>
             /// <param name="ray1World">Coordinates of one endpoint of the ray.</param>
             /// <param name="ray2World">Coordinates of the second endpoint.</param>
-            /// <returns>Index of the dataset point that is closest to the ray. Returns -1 for cells that cannot be processed (are not planar).</returns>
-            vtkIdType FindClosestCellPointToRay(vtkPointSet *data, vtkIdType cellID, double ray1World[3], double ray2World[3]);
+            /// <param name="intersection">Upon returning, this will contain the intersection.</param>
+            /// <returns><c>True</c> if the intersection was computed - it isn't if the specified cell is not planar.</returns>
+            static bool ComputeCellRayIntersection(vtkPointSet *data, vtkIdType cellID, double ray1World[3], double ray2World[3], double intersection[3]);
+
+            /// <summary>
+            /// For a given cell in a specified dataset, finds the closest of its vertices to a given point.
+            /// </summary>
+            /// <param name="data">The dataset containing the cell in questino.</param>
+            /// <param name="cellID">The cell identifier.</param>
+            /// <param name="searchPoint">Coordinates of the point to which find the closest one.</param>
+            /// <returns>Index of the dataset point that is closest to the point.</returns>
+            static vtkIdType FindClosestCellPointToPoint(vtkPointSet *data, vtkIdType cellID, double searchPoint[3]);
+
+
+            /// <summary>
+            /// Computes the normals (and normalizes them) for a given vtkPolyData mesh and add them as cell data array "Normals" (accessible by getNormals())
+            /// Strangely enough, there is apparently no such functionality inside vtk (vtkPolyDataNormals creates a new polydata instance
+            /// and does a lot of other useless things we do not care about).
+            /// If anybody feels like you can use it and want to move this function to some more easily accesible location, feel free to do so.
+            /// </summary>
+            /// <param name="mesh">The mesh for which to compute normals without altering anything about it (except for adding the normals)</param>
+            static void computeNormalizedNormalsInPlace(vtkSmartPointer<vtkPolyData> mesh)
+            {
+                vtkSmartPointer<vtkDoubleArray> normals = vtkSmartPointer<vtkDoubleArray>::New();
+                normals->SetNumberOfComponents(3); // x,y,z for each normal
+                normals->SetNumberOfTuples(mesh->GetNumberOfCells()); // normal for each element
+                double normal[3];
+                for (vtkIdType i = 0; i < mesh->GetNumberOfCells(); i++)
+                {
+                    vtkCell *curCell = mesh->GetCell(i);
+                    vtkPolygon::ComputeNormal(mesh->GetPoints(), curCell->GetNumberOfPoints(),
+                        curCell->GetPointIds()->GetPointer(0), normal); // computes normalized normal
+                    normals->SetTuple3(i, normal[0], normal[1], normal[2]);
+                }
+                normals->SetName("Normals");
+                mesh->GetCellData()->SetNormals(normals);
+            }
 
         protected:
 
@@ -310,13 +431,10 @@ namespace piper {
 
 
             /// <summary>
-            /// Performs the selection by section. See UseSelectBySection for details.
+            /// Performs the selection by plane. See UseSelectBySection for details.
             /// </summary>
-            /// <param name="pointInPlane">An arbitrary point in the section plane.</param>
-            /// <param name="planeNormal">The plane normal.</param>
-            /// <param name="output">The output containing the sectioned mesh.</param>
-            /// <seealso cref="UseSelectBySection" />
-            void selectBySection(vtkSmartPointer<vtkUnstructuredGrid> output);
+            /// <seealso cref="UseSelectByPlane" />
+            void selectByPlane();
 
             /// <summary>
             /// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
@@ -335,7 +453,20 @@ namespace piper {
             /// <param name="data">The dataset which has the cells to be selected.</param>
             /// <param name="indices">The indices of the selected cells that should be marked.</param>
             void markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices);
+            
+            /// <summary>
+            /// The output dataset will be created by blanking selected cells or points(based on the target type) of the input dataset.
+            /// </summary>
+            /// <param name="output">The output containing the blanked mesh.</param>
+            void blankSelected(vtkSmartPointer<vtkUnstructuredGrid> output);
 
+            /// <summary>
+            /// The output dataset will be created by blanking selected cells or points(based on the target type) of the input dataset.
+            /// The output's point array will point to the array of the input, hence no points pedigree ID will be created, only for cells.
+            /// All pointData arrays will be shared as well.
+            /// </summary>
+            /// <param name="output">The output containing the blanked mesh.</param>
+            void blankSelectedKeepPoints(vtkSmartPointer<vtkUnstructuredGrid> output);
 
             /// <summary>
             /// Check each edge of a given cell for intersection with a given OBB.
@@ -352,6 +483,9 @@ namespace piper {
             // input parameters
             SELECTION_TOOL currentTool;
             unsigned int targetType; // type of the primitives that the user wants to select; see SELECTION_TARGET enum for details
+            bool p_inverseSelection; // if set to true, things will be deselected instead of selected
+            bool p_blankSelected; // if set to true, the output will be created by blanking selected cells of the input
+            bool p_keepPoints; // if set to true, the output dataset will share the points array with the input dataset
             double planeNormal[3];
             double pointInPlane[3];
             double OBBOrigin[3];

@@ -31,7 +31,7 @@ namespace piper {
     enum class BodyDimensionType {
         CIRC = 0,     ///< defined a skin circumference
         WIDTH,     ///< defined a skin width
-        BREADTH,     ///< defined a skin breadth
+        DEPTH,     ///< defined a skin depth
     };
 
 	static const std::array<std::string, 4> AxisName_str = { { "X", "Y", "Z" } };
@@ -39,7 +39,9 @@ namespace piper {
     *  \brief Defined string equivalent to BodyDimensionType
     *
     */
-    static const std::array<std::string, 4> BodyDimensionType_str = { { "CIRC", "WIDTH", "BREADTH" } };
+    static const std::array<std::string, 4> BodyDimensionType_str = { { "CIRC", "WIDTH", "DEPTH" } };
+    
+    BODYSECTIONPERSONALIZER_EXPORT BodyDimensionType getBodyDimensionTypeFromString(std::string const& typestr);
 
     class BodySection;
 
@@ -71,21 +73,16 @@ namespace piper {
         */
         void setName(std::string const& name) { m_nametarget = name; }
 
-        /*!
-        *  \brief set target value of the body section
-        *
-        * \param value: target value of the body section
-        */
-        void setTargetValue(double const& value);
+
         /*!
         *  \brief update target description: recompute the target contour, target control points from a source body section on HBM and a body section type
         *
         * \param bodysection: a BodySection defined on HBM
         * \param type: the BodyDimensionType of the BodySectionDimension 
         */
-        void updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type);
+        void updateTargetBodySection(BodySection const& bodysection, std::vector<double> scalefactors, std::vector<BodyDimensionType> types, double const& globalscalefactor = 1.0);
 
-        void updateTargetControlPoints(BodySection const& bodysection, BodyDimensionType const& type);
+        void updateTargetControlPoints(BodySection const& bodysection, std::vector<double> scalefactors, std::vector<BodyDimensionType> types, double const& globalscalefactor = 1.0);
 
         /*!
         *  \brief get the target contour
@@ -99,20 +96,27 @@ namespace piper {
         * \return the vector of control points
         */
         std::vector<hbm::Coord> const& getControlPoints() const;
-        /*!
-        *  \brief get value of the target contour
-        *
-        * \param type: the BodyDimensionType of the dimension to compute the value
-        * \return the value
-        */
-        double const& getValue() const;
+        ///*!
+        //*  \brief get value of the target contour
+        //*
+        //* \param type: the BodyDimensionType of the dimension to compute the value
+        //* \param type: the BodyDimensionType of the BodySectionDimension
+        //* \return the value
+        //*/
+        //double const& getValue(BodyDimensionType const& type ) const;
+
+        //bool isTargetDefined() const;
+
+        void reset();
+
+        bool isDefined() const;
 
     private:
         std::string m_nametarget;
         std::vector<hbm::Coord> m_controlpointstarget;
         Eigen::Matrix3Xd m_contourtarget;
-        double m_targetvalue;
 
+        void init();
     };
 
 	
@@ -161,21 +165,41 @@ namespace piper {
 
 		std::string const& name() const;
         void setName(std::string const& name) { m_name = name; }
-		double getValue(BodySection const& section) const;
-		std::vector<std::string> const& getSectionNames() const { return m_sections; }
-		std::vector<std::string>& getSectionNames() { return m_sections; }
+		double const& getValue() const;
+        std::vector<std::string> const getSectionNames() const;
+        std::map<std::string, double> const& getSections() const { 
+            //std::cout << "m_sections.size() " << m_sections.size() << std::endl;
+            return m_sections; 
+        }
 
 
         void setType( std::string const& type);
+        void setType(BodyDimensionType const& type);
         BodyDimensionType const& getType() const { return m_type; }
 
-		void setBodysection(std::string const& nameBodysection);
+		void setBodysection(std::string const& nameBodysection, double const& weight=1.0);
 		void removeBodysection(std::string const& nameBodysection);
+
+        void setReferenceBodysection(std::string const& nameBodysection);
+        std::string const& getReferenceBodysection() const;
+        void removeReferenceBodysection();
+        bool isBodySectionRefDefined() const;
+        /*!
+        *  \brief set target value of the body section
+        *
+        * \param value: target value of the body section
+        * \param type: BodyDimensionType to scale the body section
+        */
+        void setTargetValue( double const& value);
+
+        bool isTargetValueDefined() const;
 
 	private:
 		std::string m_name;
 		BodyDimensionType m_type;
-		std::vector<std::string> m_sections;
+		std::map<std::string, double> m_sections;
+        std::string m_refsection;
+        double m_targetvalue;
 
 
 		void parseXml(tinyxml2::XMLElement* element);
@@ -318,21 +342,19 @@ namespace piper {
 		void addDistLandmarks(std::string const& name);
 		void removeDistLandmarks(std::string const& name);
 
-        vtkSmartPointer<vtkCutter>& getBodySectionCutters();
+        vtkSmartPointer<vtkCutter>const& getBodySectionCutters() const;
 
 		void defineBodySection(piper::hbm::HumanBodyModel* model);
 
 		double const* getMatrix() const;
 
-		void checkmetadata(piper::hbm::HumanBodyModel* model) const;
+		void checkmetadata(piper::hbm::HumanBodyModel* model);
 
-        /*!
-        *  \brief compute value of dimension related to the body section considering a BodyDimensionType
-        *
-        % \param type: the BodyDimensionType used to compute the value
-        * \return: Coord of proximal extremitiy of the segment
-        */
         double getValue(BodyDimensionType const& type) const;
+
+        void setBodyDimension(std::string const& nameBodydim, double const& scale = 1.0);
+        void removeBodyDimension(std::string const& nameBodydim);
+        std::map<std::string, double> const& getBodyDimensions() const;
 
 	private:
 		// body section description
@@ -365,11 +387,13 @@ namespace piper {
 
 		std::string m_nameframe; //todo: to remove when pose frame are available in anatomyDB
 
+        std::map<std::string, double> m_dimensions;
+
 
 		void parseXml(tinyxml2::XMLElement* element);
         void defineSkinRegion(piper::hbm::HumanBodyModel* model);
         void defineCutter(piper::hbm::HumanBodyModel* model);
-		void defineContour(piper::hbm::HumanBodyModel* model);
+        void defineContour();
         std::vector<hbm::Coord> defineControlPoints(Eigen::Matrix3Xd & contour) const;
 
 
@@ -385,6 +409,8 @@ namespace piper {
 				return left.second < right.second;
 			}
 		};
+
+        static double angulardistance(double const& v1, double const& v2);
 
 	};
 

@@ -16,30 +16,33 @@
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
-#include <vtkPointSet.h>
-#include <vtkSmartPointer.h>
-#include <vtkRenderWindow.h>
-#include <vtkOpenGLActor.h>
+
 #include <string>
 #include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
-#include "lib/hbm/VtkSelectionTools.h"
-#include "QVTKFramebufferObjectItem.h"
+
+#include <vtkOpenGLActor.h>
 #include "lib/hbm/FEModelVTK.h"
-#include <vtkSmartPointer.h>
-#include <vtkAssembly.h>
-#include <vtkPropAssembly.h>
 #include <vtkAxesActor.h>
-#include <vtkLookupTable.h>
-#include <vtkPolyDataMapper.h>
-#include <vtkGlyph3DMapper.h>
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
+#include <vtkPointSet.h>
 
+#include <memory>
+
+
+class vtkOBBNode;
+class vtkLookupTable;
+class vtkGlyph3DMapper;
+class vtkFloatArray;
 
 namespace piper {
 
+    typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
+
 #define POINTHIGHLIGHT_DEF_RADIUS 1
+
+#define SELECTION_BOX_ACTOR "piper_cur_selection_box"
     
 
     /// <summary>
@@ -95,14 +98,15 @@ namespace piper {
         void CellsDeselected(int noOfCells) { this->noOfSelectedCells -= noOfCells; }
         bool HasSelectedCells() { return this->noOfSelectedCells > 0; }
         void AllCellsDeselected() { this->noOfSelectedCells = 0; }
-        void AllCellsSelected() { this->noOfSelectedCells = this->GetMapper()->GetInput()->GetNumberOfCells(); }
+        void AllCellsSelected() { this->noOfSelectedCells = originalDataSet->GetNumberOfCells(); }
 
         int GetNoSelectedPoints() { return noOfSelectedPoints; }
         void PointsSelected(int noOfPoints) { this->noOfSelectedPoints += noOfPoints; }
         void PointsDeselected(int noOfPoints) { this->noOfSelectedPoints -= noOfPoints; }
         bool HasSelectedPoints() { return this->noOfSelectedPoints > 0; }
         void AllPointsDeselected() { this->noOfSelectedPoints = 0; }
-        void AllPointsSelected() { this->noOfSelectedPoints = this->GetMapper()->GetInput()->GetNumberOfPoints(); }
+        void AllPointsSelected() { this->noOfSelectedPoints = originalDataSet->GetNumberOfPoints(); }
+
 
         void SetDisplayMode(unsigned int displayMode) { this->DisplayMode = displayMode; }
         unsigned int GetDisplayMode() { return this->DisplayMode; }
@@ -153,6 +157,29 @@ namespace piper {
 
         vtkSmartPointer<VtkDisplayActor> GetSelectedPointHighlights() { return this->selectedPointHighlights; }
         void SetSelectedPointHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->selectedPointHighlights = actor; }
+
+        vtkSmartPointer<VtkDisplayActor> GetNormalHighlights() { return this->normalHighlights; }
+        void SetNormalHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->normalHighlights = actor; }
+        
+        /// <summary>
+        /// Parent actor - used for blanking of elements. This actor shares the same name and original dataset,
+        /// basically it is a derived copy of the parent actor.
+        /// </summary>
+        /// <returns>The actor that was used as a base for this actor.</returns>
+        vtkSmartPointer<VtkDisplayActor> GetBlankParent() { return this->blankParent; }
+        
+        /// <summary>
+        /// Sets the blank parent actor.
+        /// </summary>
+        /// <param name="actor">The actor.</param>
+        /// <param name="blankLevel">The blank level - number indicating which operation created this actor.</param>
+        void SetBlankParent(vtkSmartPointer<VtkDisplayActor> actor, int blankLevel) { this->blankParent = actor; this->currentBlankLevel = blankLevel; }
+        
+        /// <summary>
+        /// Gets the blank level - a number indicating by which blanking operation the current blankParent was created.
+        /// </summary>
+        /// <returns>The blank level, 0 if no blanking was done on this actor.</returns>
+        int GetBlankLevel() { return this->currentBlankLevel; }
         
         /// <summary>
         /// If it is not NULL, this model has been used to create this actor.
@@ -169,7 +196,12 @@ namespace piper {
 
     protected:
 
-        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; originalDataSet == NULL; parentAxesActor = NULL; modelContainingLandmarkInfo = NULL; }
+        VtkDisplayActor() 
+        {
+            pointHighlights = NULL; selectedPointHighlights = NULL;
+            originalDataSet == NULL; parentAxesActor = NULL;
+            modelContainingLandmarkInfo = NULL; blankParent = NULL;
+        }
         ~VtkDisplayActor(){}
 
         std::string Name;
@@ -189,6 +221,10 @@ namespace piper {
 
         vtkSmartPointer<VtkDisplayActor> pointHighlights;
         vtkSmartPointer<VtkDisplayActor> selectedPointHighlights;
+        vtkSmartPointer<VtkDisplayActor> normalHighlights;
+
+        vtkSmartPointer<VtkDisplayActor> blankParent;
+        int currentBlankLevel = 0;
     };
 
     /// <summary>
@@ -199,11 +235,12 @@ namespace piper {
 		public:
 
             VtkDisplayHighlighters();
+            ~VtkDisplayHighlighters();
 
-            void plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+            vtkSmartPointer<VtkDisplayActor> plane(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 			vtkSmartPointer<vtkAxesActor> frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
             vtkSmartPointer<vtkAxesActor> frame(double const* tmp, double const& size);
-            void cube(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double center[3]);
+            vtkSmartPointer<VtkDisplayActor> cube(double center[3]);
             
             
             /// <summary>
@@ -215,6 +252,15 @@ namespace piper {
             /// <param name="radius">The radius of the sphere representing a point.</param>
             /// <returns>The mapper that represents all points of the parent dataset.</returns>
             vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+            
+            /// <summary>
+            /// Creates a new mapper for arrow glyphs to represent cell normals of the specified data set.
+            /// The input of the mapper will be a newly created vtkPolyData containing only points, one for each centroid of each cell
+            /// of the sourceData. Normals have their beginning in those centroids.
+            /// </summary>
+            /// <param name="sourceData">The source data.</param>
+            /// <returns>Mapper representing all normals of the parent dataset.</returns>
+            vtkSmartPointer<vtkGlyph3DMapper> CellNormals(vtkSmartPointer<vtkPolyData> sourceData);
             
             /// <summary>
             /// Creates a sphere at a specified location as a highlighter for a point. A unique name in the form of "point_x_y_z" is generated
@@ -285,6 +331,58 @@ namespace piper {
             /// <returns>The created look-up table.</returns>
             vtkSmartPointer<vtkLookupTable> CreateColorLUT(vtkFloatArray *colors, vtkIntArray *values);
 
+
+            /// <summary>
+            /// Retrieves the list of selection boxes managed by this instance of highlighters.
+            /// </summary>
+            /// <returns>Boxes are mapped by their index which is used to create the actor name as SELECTION_BOX_ACTORin, 
+            /// where SELECTION_BOX_ACTOR is a macro defined in VtkDisplayHighlighters.h and in is the index - there are no spaces or other characters in between.</returns>
+            boost::container::map<int, vtkOBBNodePtr> *GetSelectionBoxes();
+
+            /// <summary>
+            /// Adds the specified selection box to the collection of boxes in the scene. The box will be managed by this instance of highlighters.
+            /// Note that this does not perform any actual selection, only adds the highlighter!
+            /// </summary>
+            /// <param name="obb">The box origin as an isntance vtkOBBNode.</param>
+            /// <returns>A VtkDisplay actor of the selection box.</returns>
+            vtkSmartPointer<VtkDisplayActor> SelectionBox(vtkOBBNodePtr obb);
+
+            /// <summary>
+            /// Creates an instance of vtkOBBNode and then added based on the specified origin and axes
+            /// and adds is to the collection of boxes in the scene. The box will be managed by this instance of highlighters.
+            /// Note that this does not perform any actual selection, only adds the highlighter!
+            /// </summary>
+            /// <param name="boxOrigin">The box origin. The color will be default selection color and opacity = 0.5.</param>
+            /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
+            /// <returns>A VtkDisplay actor of the selection box.</returns>
+            vtkSmartPointer<VtkDisplayActor> SelectionBox(double boxOrigin[3], double boxAxes[3][3]);
+            
+            /// <summary>
+            /// Selects the next selection box. The ID of the selected box is stored in the selectedBoxID. -1 if there are no boxes
+            /// </summary>
+            void SelectNextSelectionBox();
+
+            /// <summary>
+            /// Selects the next selection box. The ID of the selected box is stored in the selectedBoxID. -1 if there are no boxes
+            /// </summary>
+            void SelectPrevSelectionBox();
+            
+            /// <summary>
+            /// Removes the selected box. Resets selectedBoxID to -1.
+            /// </summary>
+            void RemoveSelectedBox();
+
+            // visualization parameters
+            unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
+            // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
+            unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
+            unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
+            bool boxesVisible = true; // all new boxes will be added visible or invisible based on this value
+            int selectedBoxID = -1; // currently selected box that will be modified by the methods that work with "Selected box"
+    protected:
+        // mapped by index, index is used to generate name of actor 
+        // => simple vector will not do (removing element would cause re-indexing and that would make it unable to retrieve correct name)
+        boost::container::map<int, vtkOBBNodePtr> selectionBoxes;
 	};
 }
 

@@ -1,4 +1,3 @@
-import os.path
 import shutil
 
 import Sofa
@@ -16,11 +15,14 @@ import piper.sofa
 
 import sceneCommon
 
+Compliant.StructuralAPI.geometric_stiffness = 2
+Compliant.sml.printLog = False
+Anatomy.sml.rigidAffine.printLog = False
+
 def createSceneAndController(rootNode):
     piper.app.logStart("Loading physics based deformation...")
     
-    sceneCommon.init()
-    sceneCommon.currentModule = "physPosiDeform"
+    sceneCommon.init("PhysPosiDefo")
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
@@ -29,7 +31,7 @@ def createSceneAndController(rootNode):
     
     sceneCommon.scene = Anatomy.sml.rigidAffine.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
 
-    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getFloat("PhysPosiDefo","voxelSize") # m
+    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getDouble("PhysPosiDefo","voxelSize") # m
     sceneCommon.scene.param.coarseningFactor = 1
     sceneCommon.scene.param.nodeDensity = piper.sofa.project().moduleParameter().getUInt("PhysPosiDefo","affineDensity") # m^-3
 

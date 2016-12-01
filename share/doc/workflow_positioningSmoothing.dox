@@ -1,0 +1,52 @@
+/*! \page workflowPositioningSmoothing Pre-crash positioning and smoothing
+
+-# Import the Child model using the \c Child_model.pmr and \c Child_model.dyn files (see \ref secGuiMenuProject)
+-# In the module parameters (\ref secGuimoduleParam), set bone collision off and voxel size to 6mm for <em>Physics based Positioning</em>
+-# Start the \b Positioning module and do some positioning tasks, for instance :
+  -# Head positioning:
+    -# Fix both legs (\ref secPhysPosiInterBone)
+    -# Display <em>World frames</em> to see the reference coordinate system (\ref secModulePhysPosiInterDisplay)
+    -# Add a frame controller between \b W_Origin and \b B_Skull on x and y (\ref secPhysPosiInterFrame)
+    -# Set x value to \b 400mm
+    -# Run the positioning until it is stable (\ref secPhysPosiInterControl)
+  -# Left arm positioning
+    -# Fix all bones except the left arm, be sure to fix scapula and clavicle too
+    -# Display <em>Joint frames</em> to see the joint axis
+    -# Add joint controller for \b Left_wirst, \b Left_elbow and \b Left_glenohumeral (\ref secPhysPosiInterJoint)
+    -# Set Left_elbow ry to \b -45° and Left_glenohumeral ry to \b -45°
+    -# Run the positioning until it is stable
+-# You should get something similar to the following screenshot:
+\image html workflow_positioningSmoothing_screenshot01.png "Positionned child model"
+\image latex workflow_positioningSmoothing_screenshot01.png "Positionned child model" width=0.8\textwidth
+-# Update the model nodes coordinates (\ref secModulePhysPosiInterUpdate)
+-# Start the \b Smoothing module
+  -# Open <em>Crease Detection</em>, a window will pop up. Do these actions in it:
+	-# Select the imported from history model as baseline 
+	-# Select <i>Left_upper_limb -> Skin_of_left_free_upper_limb </i>, <i> Body_proper -> Skin_of_trunk</i>,  <i> Left_lower_limb -> Skin_of_left_free_lower_limb</i> and <i> Right_lower_limb -> Skin_of_right_free_lower_limb</i> entities to be processed
+	-# Check both the "Generate boxes..." checkboxe on the bottom of the window, uncheck "See selection boxes"
+	-# Press Compute Quality (see \ref creasedetection for details). This will perform automatic selection of damaged parts of the skin - you can manually enhance this selection if you feel that the automatic one left out some part that should be considered as damage too.
+  -# Then open <em>Smooth Surface</em> and in the tool window do:
+	-# Select the same entities as in the previous step
+	-# Check <em>Smooth only selected</em> (should be checked by default)
+	-# Press Smooth Surface (see \ref surfacesmooth for details). You should get something similar to the following screenshot:
+\image html workflow_positioningSmoothing_screenshot02.png "Smoothed skin of the arm"
+\image latex workflow_positioningSmoothing_screenshot02.png "Smoothed skin of the arm" width=0.8\textwidth
+  -# The skin now looks better, but we can use \ref secDisplay3DVtkBlanking and \ref meshoptimVtktoolkit to see that the inside elements are significantly distorted. <i>Note - we no longer need the nodes to be selected, you may deselect them in order to "clean-up" the visualization.</i>
+	-# Use element selection by box to select the left arm and half of the shoulder
+	-# Blank selected elements using the <i>Blank elements</i> tool
+	-# Use the <i>Compute Quality</i> tool too see the element quality - the color scale setting can be seen on the screenshot (white elements are elements out of the scale, in this case with scaled jacobian below -0.3):  
+\image html workflow_positioningSmoothing_screenshot03.png "Internal element quality of shoulder"
+\image latex workflow_positioningSmoothing_screenshot03.png "Internal element quality of shoulder" width=0.8\textwidth
+  -# We will smooth the transformation to get a better result:
+	-# Use the \ref secDisplay3DVtkPicking toolbox to create a box around the shoulder area, similar to the one in the following figure (we used the node box picking and held CTRL so that no points were selected, but anything that will create some box will do the job):
+\image html workflow_positioningSmoothing_screenshot04.png "Box for transformation smoothing"
+\image latex workflow_positioningSmoothing_screenshot04.png "Box for transformation smoothing" width=0.8\textwidth
+	-# Open the \ref meshoptimTranssmoothing window 
+	-# Select the whole \e Body_proper and \e Left_upper_limb regions - not only the skin, but whole regions, this way both the bones and the skin will be used as targets.
+	-# Press <i>Smooth by kriging</i>, wait for the result
+	-# Compute the element quality again using the same color-scale. As you can see in the followin figure, the element quality will increase significantly:
+	-# Now you can repeat this step (6d) in a similar way to smooth the hip joints region as well - or do it all at once, the \ref meshoptimTranssmoothing will process all boxes that you create. However, don't forget to additionally select entities relevant as targets for the hip smoothing, i.e. both lower limbs
+\image html workflow_positioningSmoothing_screenshot05.png "After transformation smoothing"
+\image latex workflow_positioningSmoothing_screenshot05.png "After transformation smoothing" width=0.8\textwidth
+-# And finally you can export the positionned model back to the FE code format in the \ref secGuiMenuProject
+*/

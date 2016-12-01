@@ -1,9 +1,8 @@
 ﻿#include "meshOptimizer.h"
 
 #include <Eigen/Dense>
-#include "vtkSmoothPolyDataFilter.h"
-#include "vtkWindowedSincPolyDataFilter.h"
-#include "vtkCellData.h"
+#include <vtkSmoothPolyDataFilter.h>
+#include <vtkCellData.h>
 #include "meshDamageDetector.h"
 #include "kriging/KrigingPiperInterface.h"
 
@@ -155,7 +154,7 @@ namespace piper {
         void meshOptimizer::setMesh2D(hbm::Elements2D const& elem2D) {
 
 
-            int count = eid.size();
+            size_t count = eid.size();
             for (hbm::Elements2D::const_iterator it = elem2D.begin(); it != elem2D.end(); ++it) {
                 hbm::ElemDef& elem = elem2D.curDef(it)->get(); //elem = vertex IDs
                 std::vector<size_t> elemconv(elem.begin(), elem.end());
@@ -177,7 +176,7 @@ namespace piper {
 
         void meshOptimizer::setMesh3D(hbm::Elements3D const& elem3D) {
 
-            int count = eid.size();
+            size_t count = eid.size();
             for (hbm::Elements3D::const_iterator it = elem3D.begin(); it != elem3D.end(); ++it) {
                 hbm::ElemDef& elem = elem3D.curDef(it)->get();
                 std::vector<size_t> elemconv(elem.begin(), elem.end());
@@ -209,7 +208,7 @@ namespace piper {
             hbm::VId nnid;
             int count = 0;
             for (hbm::Nodes::const_iterator it = nodes.begin(); it != nodes.end(); ++it) {
-                hbm::Node * curnode = nodes.curDef(it);
+                hbm::NodePtr curnode = nodes.curDef(it);
                 vid.push_back((VertexHandle)count);
                 nnid.push_back(nodes.curId(it));
                 double *coordarray = &curnode->get()[0];
@@ -411,7 +410,7 @@ namespace piper {
             return (nbinverted + tmp);
         }
 				
-		void meshOptimizer::optimizeMesh_SurfaceLaplaceSmooth(vtkPolyData *mesh)
+        void meshOptimizer::optimizeMesh_SurfaceLaplaceSmooth(vtkSmartPointer<vtkPolyData> mesh)
 		{
 			vtkSmoothPolyDataFilter *smoother = vtkSmoothPolyDataFilter::New();
 			smoother->SetInputData(mesh);
@@ -424,13 +423,7 @@ namespace piper {
 			smoother->Delete();
 		}
 
-		/// <summary>
-		/// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
-		/// </summary>
-		/// <param name="mesh">The mesh to smooth.</param>
-		/// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
-		/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) will be smoothed.</param>
-		void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing)
+        void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkSmartPointer<vtkPolyData> mesh, bool useSelectiveSmoothing, int numberOfIterations, double passBandValue)
 		{
 			vtkWindowedSincPolyDataFilter *smoother;
 			if (useSelectiveSmoothing)
@@ -438,7 +431,8 @@ namespace piper {
 			else
 				smoother = vtkWindowedSincPolyDataFilter::New();
 			smoother->SetInputData(mesh);
-			smoother->SetNumberOfIterations(25);
+			smoother->SetNumberOfIterations(numberOfIterations);
+            smoother->SetPassBand(passBandValue);
 			smoother->Update();
 			// copy new vertex positions from the output object back to the original mesh
 			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
@@ -477,7 +471,7 @@ namespace piper {
 				// if it is a control point, it will be added as well as a regular point and will be kriged - if nugget is used, it might get to other position than its current one
 				if (selectedIDs->GetValue(i) == 1)
 				{
-					Node *node = new Node();
+					hbm::NodePtr node = std::make_shared<hbm::Node>();
 					node->setId(i);
 					double *point = originalMeshPoints->GetPoint(i);
 					node->setCoord(point[0], point[1], point[2]);
@@ -504,11 +498,7 @@ namespace piper {
                 << "number of nodes" << nodes.size() << std::endl;
 
 			if (srcControlPoints.size() < 5 || nodes.size() < 60)
-			{
-				for (auto it = nodes.begin(); it != nodes.end(); it++)
-					delete *it; //clean up allocated memory
 				return false; // no point in processing if there is no usable data
-			}
 			// run kriging
 			KrigingPiperInterface k;
             
@@ -523,7 +513,6 @@ namespace piper {
 				//	targetMeshPoints->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
 				double *origPoint = resultCummulative->GetPoint((*it)->getId());
 				resultCummulative->SetPoint((*it)->getId(), (*it)->getCoordX() + origPoint[0], (*it)->getCoordY() + origPoint[1], (*it)->getCoordZ() + origPoint[2]);
-				delete *it; //clean up allocated memory
 			}
 			return true;
 		}
@@ -589,7 +578,7 @@ namespace piper {
                 unsigned dim = Mesquite2::TopologyInfo::dimension(type);
                 int sides = Mesquite2::TopologyInfo::adjacent(type, dim - 1);
                 bool midedge, midface, midvol;
-                Mesquite2::TopologyInfo::higher_order(type, verts.size(), midedge, midface, midvol, err);
+                Mesquite2::TopologyInfo::higher_order(type, (unsigned int)verts.size(), midedge, midface, midvol, err);
                 MSQ_ERRRTN(err);
                 const bool midside = (dim == 2 && midedge) || (dim == 3 && midface);
                 const bool midsubside = dim == 3 && midedge;

@@ -1,14 +1,7 @@
-#include "ParserHelper.h"
-
 #include "ParserContext.h"
-#include "ParserFormatRule.h"
-#include "FEModel.h"
 #include "Metadata.h"
 
 #include <stdlib.h>
-
-#include "ParserFormatRule.h"
-#include "ParserModelDescription.h"
 
 using namespace std;
 namespace piper {
@@ -190,16 +183,16 @@ namespace piper {
                 m_var.push_back(newvar);
             }
 
-            void vectorVar::pushValue(std::string const& varname, const char *str) {
+            void vectorVar::pushValue(std::string const& varname, std::string const& str) {
                 switch (m_param.m_type) {
                 case Type::UIpos: {
-                    unsigned int val = stringToUnsignedInt(str);
+                    unsigned int val = stoul(str);
                     if (val > 0)
-                        m_var.back()->pushValue(stringToUnsignedInt(str));
+                        m_var.back()->pushValue(val);
                     break;
                 }
                 case Type::UI: {
-                    m_var.back()->pushValue(stringToUnsignedInt(str));
+                    m_var.back()->pushValue((unsigned int)stoul(str));
                     break;
                 }
                 case Type::F: {
@@ -282,7 +275,7 @@ namespace piper {
                     map_var[varname]->initVar(type);
             }
 
-            void localVar::pushValue(std::string const& varname, const char *str) {
+            void localVar::pushValue(std::string const& varname, std::string const& str) {
                 map_var[varname]->pushValue(varname, str);
             }
 
@@ -311,16 +304,10 @@ namespace piper {
                 return x;
             }
 
-
-
-
-
             void localVar::catchValues(std::string& ss, paramParseCont const& paramparse, catchParamCont const& catchparam) {
                 // declare new variable in localvar
                 for (auto it = paramparse.begin(); it != paramparse.end(); ++it)
                     this->initVar(it->first,it->second);
-                int lengthprevious = 0;
-                char* ret = new char[1];
                 bool checkdefault;
                 for (auto it = catchparam.begin(); it != catchparam.end(); ++it) {
                     checkdefault = false;
@@ -329,14 +316,9 @@ namespace piper {
                     if (length > 0) { // fixed format
                         int lengthchar = std::min((int)ss.length() - start, length);
                         if (lengthchar > 0) {
-                            if (lengthprevious != lengthchar) {
-                                delete[] ret;
-                                ret = new char[lengthchar + 1];
-                                lengthprevious = lengthchar;
-                            }
-                            strncpy(ret, &ss[start], lengthchar);
-                            ret[lengthchar] = '\0';
-                            this->pushValue(it->varname, ret);
+                            // copy lengthchar characters after "start" to the target string
+                            std::string param = ss.substr(start, lengthchar);
+                            this->pushValue(it->varname, param);
                         }
                         else
                             checkdefault = true;
@@ -353,7 +335,7 @@ namespace piper {
                         //catch  just after the offset sperator
                         if (start < tokens.size())
                             if (tokens[start].size()>0)
-                                this->pushValue(it->varname, tokens[start].c_str());
+                                this->pushValue(it->varname, tokens[start]);
                             else
                                 checkdefault = true;
                         else
@@ -361,9 +343,8 @@ namespace piper {
                     }
                     if (checkdefault && paramparse.at(it->varname).hasDefault)
                         // check if a default value is defined
-                        this->pushValue(it->varname, paramparse.at(it->varname).m_default.c_str());
+                        this->pushValue(it->varname, paramparse.at(it->varname).m_default);
                 }
-                delete[] ret;
             }
 
 
@@ -462,6 +443,17 @@ namespace piper {
 				}
 			}
 
+            void VCoordParseXml(tinyxml2::XMLElement* element, std::vector<IdKey>& vid, VCoord& vcoord) {
+                if (element != nullptr && element->GetText() != nullptr) {
+                    double coords[3];
+                    double id;
+                    std::istringstream elemCoords(element->GetText());
+                    while (elemCoords >> id && elemCoords >> coords[0] && elemCoords >> coords[1] && elemCoords >> coords[2]){
+                        vcoord.push_back(Coord(coords[0], coords[1], coords[2]));
+                        vid.push_back(IdKey(id));
+                    }
+                }
+            }
 
             void methodContext::clear() {
                 method_name.clear();

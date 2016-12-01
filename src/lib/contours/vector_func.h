@@ -36,11 +36,14 @@ public:
 		vectors(piper::hbm::Node s, piper::hbm::Node t);
 
 
-		vectors(piper::hbm::Node* s, piper::hbm::Node* t);
+		vectors(piper::hbm::NodePtr s, piper::hbm::NodePtr t);
 
+
+        vectors(piper::hbm::NodePtr p);
+
+//        vectors(piper::hbm::NodePtr p) { vectors(p.get()); }
 
 		vectors(piper::hbm::Node* p);
-
 
 		vectors(piper::hbm::Node p);
 

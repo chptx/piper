@@ -25,7 +25,7 @@
 
 
 //#define CONTOURS_EXPORT __declspec( dllexport )
-
+using namespace std;
 
 namespace piper {
 	namespace contours {
@@ -51,9 +51,18 @@ namespace piper {
 			ProcessingFunc repo;
 		private:
 
-			std::vector<piper::hbm::Node*> node_list;
+			std::vector<piper::hbm::NodePtr> node_list;
 			std::vector<point> tet_node_list;
+
+// old implement
 			std::vector<tet_element> tet_list;
+
+
+			//new datastruct tet_element_new_srr implement
+			std::vector<tet_element_new> tet_list1;
+			// new_iomplement
+
+			//float c2 = 0;
 			std::vector<volume_cordinates> mapped_node_list;
 			//Mapping of node id's to the indices in node_list
 			std::map<hbm::Id, int> hash_node;
@@ -100,7 +109,7 @@ namespace piper {
 				}
 			};
 
-			//			bool tet_contains_point(const Node* p, const Node* p0, const Node* p1, const Node* p2, const Node* p3, vector<double>& vol_coord);
+			//			bool tet_contains_point(const NodePtr p, const NodePtr p0, const NodePtr p1, const NodePtr p2, const NodePtr p3, vector<double>& vol_coord);
 
 
 			inline bool tet_contains_point(const point& p, const point& p0, const point& p1, const point& p2, const point& p3, std::vector<double>& vol_coord)
@@ -155,20 +164,21 @@ namespace piper {
 
 			inline bool PointInTet(const point & n, const point & p0, const point& p1, const point & p2, const point & p3, std::vector<double>&ratios)
 			{
-
+			//	clock_t t1, t2;
+		//		t1 = clock();
 				double tetvol = FindVolume(p0, p1, p2, p3);
 
-				ratios[0] = FindVolume(n, p1, p2, p3) / tetvol; //A point is in a tet if and only if the volume of the tet and the tet formed by the point 
-				ratios[1] = FindVolume(p0, n, p2, p3) / tetvol; //and the other three points have the same sign
-				ratios[2] = FindVolume(p0, p1, n, p3) / tetvol;
-				ratios[3] = FindVolume(p0, p1, p2, n) / tetvol;
+//				ratios[0] = FindVolume(n, p1, p2, p3) / tetvol; //A point is in a tet if and only if the volume of the tet and the tet formed by the point 
+//				ratios[1] = FindVolume(p0, n, p2, p3) / tetvol; //and the other three points have the same sign
+//				ratios[2] = FindVolume(p0, p1, n, p3) / tetvol;
+//				ratios[3] = FindVolume(p0, p1, p2, n) / tetvol;
 				bool result = false;
 
-				if ((ratios[0]>0.0) && (ratios[1]>0.0) && (ratios[2]>0.0) && (ratios[3]>0.0))
+				if ((ratios[0] = (FindVolume(n, p1, p2, p3) / tetvol))>0.0 && (ratios[1] = (FindVolume(p0, n, p2, p3) / tetvol))>0.0 && (ratios[2] = FindVolume(p0, p1, n, p3) / tetvol)>0.0 && (ratios[3]=FindVolume(p0, p1, p2, n) / tetvol)>0.0)
 				{
 					result = true;
 				}
-
+			//	t2 = clock();
 				return result;
 			}
 
@@ -196,12 +206,16 @@ namespace piper {
 			void readTetListFile(std::string fileName, int calc_volume = 0);
 //This should be improved, added it to resolve the linux build error, because delaunay code is referring itoa.
 
+			void readtetlistFiletetnewstruct(std::string fileName, int calc_volume = 0);
+
+			
+
 			void reverse(char str[], int length);
             // Implementation of itoa()
 			char* itoa(int num, char* str, int base);
 
 
-			void mappingNodesToTet4(std::vector<piper::hbm::Node*>& nodes_for_mapping);
+			void mappingNodesToTet4(std::vector<piper::hbm::NodePtr>& nodes_for_mapping);
 
 			void mappingNodesToTxTets(std::string node_fileName);
 
@@ -212,11 +226,11 @@ namespace piper {
 			void clear_all();
 
 
-			std::vector<point> call_delaunay(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
+			std::vector<point> call_delaunay(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::NodePtr>& mapping_nodes);
 
 			void tetgentesting(std::string tetGen_file);
 		
-			std::vector<point> call_delaunay_2(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
+			std::vector<point> call_delaunay_2(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::NodePtr>& mapping_nodes);
 
 
 
@@ -225,17 +239,32 @@ namespace piper {
 
 			//Vtk Delaunay Related APIs
 			void readNodes(std::vector<piper::hbm::Node> node_list);
+
 			void readTets(std::vector<tet_element> tet_list, int calc_volume = 0);
 			std::vector<point> ProcessTetMapping(std::vector<piper::hbm::Node> initial_node_list,std::vector<piper::hbm::Node> final_node_list,
-					std::vector<piper::hbm::Node*>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
+					std::vector<piper::hbm::NodePtr>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
 			void DebugTets();
 
 
 			/********New Implementation********/
-			void MappingNodes(std::vector<hbm::Node*>&);
+			void MappingNodes(std::vector<hbm::NodePtr>&);
 			/********New Implementation********/
 
+			/********New Implementation********/
+			void MappingNodeshashtet(std::vector<hbm::NodePtr>&);
+			/********New Implementation********/
 
+			/********New Implementation********/
+
+			void MappingNodeswithnewtetstruct(std::vector<hbm::NodePtr>&);
+				/********New Implementation********/
+
+			void MappingNodeshashtetserr(std::vector<hbm::NodePtr> &nodes_for_mapping);
+
+
+			void Transform(point & p1, point & p2, std::vector<point>& NodesToMap);
+
+			bool SortByZmin(tet_element_new &a, tet_element_new &b);
 
 		};
 

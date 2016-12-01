@@ -11,6 +11,18 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
+
+#include <mutex>
+#pragma warning(push, 0)
+#include <sofa/simulation/Simulation.h>
+#pragma warning(pop)
+#include "logging.h"
+#include "Project.h"
+#include "VtkDisplay.h"
+#include "MetaViewManager.h"
+#include "OctaveProcess.h"
+#include "PythonScript.h"
+
 #include <QObject>
 #include <QList>
 #include <QUrl>
@@ -18,16 +30,8 @@
 #include <QTextStream>
 #include <QCoreApplication>
 #include <QFileInfo>
-
 #include <QFutureWatcher>
 
-#include <sofa/simulation/Simulation.h>
-
-#include "message.h"
-#include "logging.h"
-#include "Project.h"
-#include "VtkDisplay.h"
-#include "MetaViewManager.h"
 
 #define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
 #define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
@@ -45,18 +49,31 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY busyChanged)
     Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
     Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
-    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit)
-	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
-    Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
-    Q_PROPERTY(QStringList historylist READ getHistory NOTIFY modelChanged)
-    Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelChanged)
-	Q_PROPERTY(bool htmlDocFound READ htmlDocFound)
+    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit NOTIFY modelChanged)
+    Q_PROPERTY(QStringList historylist READ getHistory NOTIFY historyListChanged)
+    Q_PROPERTY(QString currentModel READ currentModel NOTIFY historyListChanged)
+    Q_PROPERTY(unsigned int memoryUsage READ memoryUsage NOTIFY memoryUsageChanged)
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
 public:
 
     /// @return the unique context
     static Context& instance();
+
+    /// <summary>
+    /// Performs the specified operation using the Context's operations watcher, i.e. runs it in worker thread that is asynchronous
+    /// with the main thread. Also makes sure that rendering the Context's VtkDisplay is disabled for the duration of the operation to avoid
+    /// the worker and the render thread accessing the data at the same time (which would cause crashes)
+    /// </summary>
+    /// <param name="operation">The operation to process. 
+    /// To wrap your method call in the required std::function<void()>, use std::bind(pointer to your method, pointer to the owner of the method, arg1, arg2,...)</param>
+    /// <param name="modelChanged">If set to <c>true</c>, modelChanged signal will be emitted after the operation finishes.</param>
+    /// <param name="modelUpdated">If set to <c>true</c>, modelUpdated signal will be emitted after the operation finishes.</param>
+    /// <param name="metadataUpdated">If set to <c>true</c>, metadataUpdated signal will be emitted after the operation finishes.</param>
+    /// <param name="target">If set to <c>true</c>, targetChanged signal will be emitted after the operation finishes.</param>
+    /// <param name="environment">If set to <c>true</c>, envChanged signal will be emitted after the operation finishes.</param>
+    /// \todo use a flag style parameter instead of a list of bools, it would make the code more readable
+    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataUpdated, bool target, bool environment);
 
 	bool isBusy() const;
     QUrl const& projectFile() const { return m_projectFile; }
@@ -72,65 +89,70 @@ public:
     bool hasModel() { return !project().model().empty(); }
     QString modelLengthUnit();
 
-    /** Select the signals which are emitted when the operation finishes.
-     * the Context::operationFinished() signal is always emitted as the last signal
-     * \sa Context::operationWatcher
-     */
-    void setOperationSignals(bool model, bool target, bool environment);
-	
-    /** The Context operationWatcher can be used in other modules to start lengthy operations.
-     * \code{.cpp}
-     * Context::instance().setOperationSignals(false, false, false);
-     * Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
-     * \endcode
-     * \sa Context::setOperationSignals
-     * \sa Context::wrapClassMethodCall
-     * \sa Context::wrapFunctionCall
-     */
-    QFutureWatcher<void>& operationWatcher() { return m_operationWatcher; }
-
-    QString const& logMessage() const {return m_logMessage;}
+    unsigned int memoryUsage() const { return m_memoryUsage;}
 
     /// @todo remove this when it is avaible in a standard qml module
-    QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
+    Q_INVOKABLE QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
-	// Tells us if the html doc files are found on user's computer
-	bool htmlDocFound() const{
-		QFileInfo userDocHtmlFile(Context::applicationDirPath() + "/../share/doc/piper/html/index.html");
-		return userDocHtmlFile.exists();
-	}
+    Q_INVOKABLE QString tempDirectoryPath(QString module = "", bool doCreate=false);
+
+    Q_INVOKABLE piper::OctaveProcess* octaveProcessPtr() {return &m_octaveProcess;} // only OctaveProcess* fit the QMetaType system
+    OctaveProcess & octaveProcess() {return m_octaveProcess;}
 	
 //    QString bodyDimDBFileName();
-
-    ///Call function with args, catch any exception and display an error message to the log.
-    template<typename FunctionPtrT, typename... Args>
-    static void wrapFunctionCall(FunctionPtrT function, Args... args) {
-        try {
-            (*function)(args...);
-        }
-        catch (std::exception const& e) {
-            pCritical() << e.what();
-        }
-    }
-    ///Call method of instance with args, catch any exception and display an error message to the log.
-    template<class ClassT, typename MethodPtrT, typename... Args>
-    static void wrapClassMethodCall(ClassT *instance, MethodPtrT method, Args... args) {
-        try {
-            (instance->*method)(args...);
-        }
-        catch (std::exception const& e) {
-            pCritical() << e.what();
-        }
-    }
 
     Q_INVOKABLE unsigned int verboseLevel() const {return static_cast<unsigned int>(LoggingParameter::instance().verboseLevel());}
     Q_INVOKABLE void setVerboseLevel(unsigned int level) {LoggingParameter::instance().setVerboseLevel(static_cast<LoggingParameter::VerboseLevel>(level));}
 
     QString const currentModel();
     QStringList const getHistory();
+    // accessing list as Q_PROPERTY is ineffective and apparently can cause some bugs - when you want to only read the list
+    // without assigning it as a dataModel for some qml component, use this method instead of the historyList property
+    Q_INVOKABLE QStringList getHistoryList();
     Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
     Q_INVOKABLE void addNewHistory(QString const& historyName);
-	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
+    Q_INVOKABLE void renameCurrentModel(QString const& proposal);
+    // updates the VTK representation of the current project's FE model
+    Q_INVOKABLE void updateModelVTKRepresentation();
+
+    /// <summary>
+    /// Invokes the method "BlankSelectedElements" of the context's VtkDisplay as an asynchronous operation (removes all selected elements from the scene).
+    /// </summary>
+    Q_INVOKABLE void BlankSelectedElements();
+
+    /// <summary>
+    /// Invokes the method "Unblank" of the context's VtkDisplay as an asynchronous operation (restores actors to their unblanked state)
+    /// </summary>
+    /// <param name="UnblankAll">If set to <c>true</c>, restores the very original state of the actor.
+    /// If set to <c>false</c>, restores only to the state before the last blank.</param>
+    Q_INVOKABLE void Unblank(bool unblankAll);
+
+
+    /// <summary>
+    /// Invokes the method "SetRenderNormals" of the context's VtkDisplay as an asynchronous operation (renders normals of all actors)
+    /// </summary>
+    /// <param name="show">If set to <c>true</c>, normals will be rendered, otherwise thew will be hidden.</param>
+    Q_INVOKABLE void ShowNormals(bool show);
+
+    /// <summary>
+    /// Loads data from the current hbm into the context's VtkDisplay.
+    /// </summary>
+    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
+    /// The actor is added to the display in the FULL_MESH display mode.</param>
+    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
+    /// All these actors are added to the display in the ENTITIY display mode.</param>
+    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
+    /// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
+    /// All these actors are added to the display in the GENERICMETADATA display mode.</param>
+    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
+    /// Both are added in the LANDMARK display mode.</param>
+    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
+    Q_INVOKABLE void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
+
+    /** Run script at \a scriptPath. The script is run asynchroneously.
+     */
+    Q_INVOKABLE void runScript(QUrl scriptPath);
+
     
 public slots:
 
@@ -156,7 +178,8 @@ public slots:
     void saveTarget(const QUrl& targetFile);
     void clearTarget();
 
-	void clearLog();
+    void exportLandmarks(const QUrl &filename);
+    void exportEntityNodes(const QUrl &directory);
 
     void log(QString const& message);
     void logSuccess(QString const& message);
@@ -167,53 +190,70 @@ public slots:
     void logWarning(QString const& message);
     void logError(QString const& message);
     void logFailed(QString const& message);
-
-
-    /// <summary>
-    /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
-    /// </summary>
-    /// <param name="file">The file we want to export quality values in. </param>
-    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-    void exportQualityFile(const QUrl& file, int indexMetricUsed);
     
-    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
-    void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
-
     /// <summary>
-    /// Loads data from the current hbm into the context's VtkDisplay.
+    /// Tells us if the user have selected something with a picker in the scene
     /// </summary>
-    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
-    /// The actor is added to the display in the FULL_MESH display mode.</param>
-    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
-    /// All these actors are added to the display in the ENTITIY display mode.</param>
-    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
-	/// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
-	/// All these actors are added to the display in the GENERICMETADATA display mode.</param>
-    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
-    /// Both are added in the LANDMARK display mode.</param>
-    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
-	void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
+    /// <returns>Return true if something has been selected by the user </returns>
+    bool isSomethingSelected();
+
+    /// Start the Qt assitant process or promote the window if already started
+    void showUserGuide();
+
+	void reloadDisplay();
 
 signals:
-    void busyChanged();
+    void busyChanged(bool isBusy);
     void projectFileChanged();
+
+    /** This signal is emitted after operation that causes the internal structure of the model to change,
+    * e.g. when a new model is opened, when parts of the model (metadata, nodes, elements) are added or removed etc.
+    * Emitting this signal will, among others, cause a reload and reinitialization of all data related to visualization - this can be a lengthy action!
+    * \sa Context::setOperationSignals
+    */
     void modelChanged();
+
+    /** This signal is emitted when the nodes coordinates change, but no topological change occured.
+     * \sa Context::modelChanged()
+     * \sa Context::setOperationSignals
+     */
+    void modelUpdated();
+    /** This signal is emitted when the metadata change, with no impact on model (tipycally textual metadata)
+    * \sa Context::modelChanged()
+    * \sa Context::setOperationSignals
+    */
+    void metadataUpdated();
     void targetChanged();
     void envChanged();
     /** This signal is emitted when an operation is finished
      * \sa Context::setOperationSignals
      */
     void operationFinished();
-    void logMessageChanged();
+    void newLogMessage(QString message);
     void importantMessageReceived();
+    void memoryUsageChanged();
+    void historyListChanged();
+
+    // signals for visualization
+    void visDataLoaded();
 
 private:
+    
+    /** Select the signals which are emitted when the operation finishes.
+    * Also disconnects all other signals that were previously associated with the operation watcher.
+    * the Context::operationFinished() signal is always emitted as the last signal
+    * \sa Context::operationWatcher
+    */
+    void setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment);
+
 //    FRIEND_TEST(common_test, read);
     friend void piper::logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
     Context();
     Context(Context const&) { }
 
+    // does the actual loading of data - called using the operation watcher from loadDataIntoDisplay
+    void doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas);
     // VtkDisplay-related methods
     // converts the whole context HBM into a single mesh
     void createActorFullHBM();
@@ -232,13 +272,17 @@ private:
 //    Context& operator=(Context const&) { } //must return a value
 
     QFutureWatcher<void> m_operationWatcher; ///< object to monitor operations worker thread
+    std::mutex m_opWatcherLock;
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     // boolean: true if current operation are related to open/save project operations
     Project m_project;
     QUrl m_projectFile; ///< current project file
+    unsigned int m_memoryUsage; ///< current memory usage (in byte)
 
-    QString m_logMessage;
+    OctaveProcess m_octaveProcess;
+
+    PythonScript m_pythonScript;
 
     void setProjectFile(QUrl const& projectFile);
 
@@ -249,19 +293,13 @@ private:
     bool landmarksLoadedInDisplay = false;
 	bool genericMetadatasLoadedInDisplay = false;
 
+    /// qt assistant process to browse the user guide
+    QProcess m_qtAssistantProcess;
 
-    /// <summary>
-    /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
-    /// </summary>
-    /// <param name="file">The file we want to export quality values in. </param>
-    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-    void doExportQualityFile(std::string const& filePath, int indexMetricUsed);
-
-    // compute mesh quality and displays it whith the color code choosed by the user
-    void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
 private slots:
     void onOperationWatcherFinished();
+    void updateMemoryUsage();
 
 };
 

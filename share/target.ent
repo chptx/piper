@@ -10,12 +10,16 @@
         (posture?))
         )>
 
-<!ATTLIST target type (AnthropometricLength|FixedBone|Landmark|Joint|FrameToFrame|ScalingParameter|AnthropometricBodySection) #REQUIRED>
+<!ATTLIST target type (AnthropometricLength|FixedBone|Landmark|Joint|FrameToFrame|ScalingParameter|AnthropometricBodySection|Age|Weight|Height|ControlPoint) #REQUIRED>
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>
+
+<!-- target unit -->
 <!ELEMENT units EMPTY>
-<!ATTLIST units length (m|dm|cm|mm) #REQUIRED>
+<!ATTLIST units age (year|month) #IMPLIED>
+<!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
+<!ATTLIST units mass (kg|hg|g|dg|cg|mg) #IMPLIED>
 <!ELEMENT value (#PCDATA)>
 <!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
 
@@ -29,6 +33,7 @@
 <!-- target type Landmark -->
 <!ELEMENT landmark (#PCDATA)>
 
+<!-- target type joint -->
 <!ELEMENT joint (#PCDATA)>
 
 <!ELEMENT frameSource (#PCDATA)>
@@ -38,4 +43,5 @@
 <!-- target type AnthropometricBodySection -->
 <!ELEMENT posture (#PCDATA)>
 <!ATTLIST posture type CDATA #REQUIRED>
+
 

@@ -22,9 +22,9 @@ namespace piper {
 namespace hbm {
 
 /**
- * @brief base class for joint metadata
+ * Base class for joint metadata.
  *
- * @author Thomas Lemaire @date 2016
+ * \author Thomas Lemaire \date 2016
  */
 class HBM_EXPORT BaseJointMetadata: public BaseMetadata {
 public:
@@ -32,9 +32,9 @@ public:
                                    SOFT  ///< The constrained dof are authorized to move appart to meet other more important constraints
                                   };
     /// string representation to ConstrainedDofType map
-    static std::map<std::string, ConstrainedDofType> strToConstrainedDofType;
+    static const std::map<std::string, ConstrainedDofType> strToConstrainedDofType;
     /// ConstrainedDofType to string representation map
-    static std::map<ConstrainedDofType, std::string> constrainedDofTypeToStr;
+    static const std::map<ConstrainedDofType, std::string> constrainedDofTypeToStr;
 
     BaseJointMetadata();
     BaseJointMetadata(std::string const& name);
@@ -59,9 +59,9 @@ protected:
 
 
 /**
- * @brief metadata for joint.
+ * Metadata for robotic joint definition.
  *
- * @author Thomas Lemaire @date 2015
+ * \author Thomas Lemaire \date 2015
  */
 class HBM_EXPORT EntityJoint: public BaseJointMetadata {
 public:
@@ -93,9 +93,10 @@ private:
 };
 
 /**
- * @brief metadata for anatomical joint.
+ * Metadata for a robotic joint defined according to the ISB frames.
  *
- * @author Thomas Lemaire @date 2016
+ * \todo define and document ISB frames and joint
+ * \author Thomas Lemaire \date 2016
  */
 class HBM_EXPORT AnatomicalJoint : public BaseJointMetadata {
 public:

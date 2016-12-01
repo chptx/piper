@@ -2,7 +2,6 @@
 
 #include <boost/filesystem.hpp>
 
-#include "gtest/gtest.h"
 #include "TestHelper.h"
 
 using namespace piper::hbm;
@@ -38,7 +37,7 @@ TEST(HumanBodyModel_test, doubleread) {
 TEST(HumanBodyModel_test, setSource) {
 	HumanBodyModel hbm;
     hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
-	EXPECT_EQ(36, hbm.fem().getNbNode());
+	EXPECT_EQ(41, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(5, hbm.metadata().landmarks().size());
     EXPECT_EQ(3, hbm.metadata().joints().size());
@@ -52,7 +51,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	std::string ruleFile="../formatrules/Formatrules_LSDyna_Fixed.pfr";
     HumanBodyModel hbm;
     hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, piper::units::Length::mm);
-	EXPECT_EQ(36, hbm.fem().getNbNode());
+	EXPECT_EQ(41, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement1D().size());
@@ -76,6 +75,17 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_NEAR(coord[0] , 410.141, 1e-3);
     EXPECT_NEAR(coord[1], -155.623, 1e-3);
     EXPECT_NEAR(coord[2], -115.12, 1e-3);
+    //control point
+    EXPECT_EQ(3, hbm.metadata().interactionControlPoints().size());
+    EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_0"));
+    EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_1"));
+    EXPECT_EQ(1,hbm.metadata().interactionControlPoint("CP_0").getGroupNodeId().size());
+    EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1").getGroupNodeId().size());
+    EXPECT_EQ(5, hbm.metadata().interactionControlPoint("CP_2").getGroupNodeId().size());
+    EXPECT_EQ(1, hbm.metadata().interactionControlPoint("CP_0").getNbControlPt());
+    EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1").getNbControlPt());
+    EXPECT_EQ(5, hbm.metadata().interactionControlPoint("CP_2").getNbControlPt());
+
     //joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_1"));
@@ -126,6 +136,10 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(0, hbm.metadata().genericmetadata("Gen_2_node").get_groupElement1D().size());
     EXPECT_EQ(0, hbm.metadata().genericmetadata("Gen_2_node").get_groupElement2D().size());
     EXPECT_EQ(0, hbm.metadata().genericmetadata("Gen_2_node").get_groupElement3D().size());
+    // anthropometry
+    EXPECT_EQ(28, hbm.metadata().anthropometry().age.value());
+    EXPECT_EQ(77, hbm.metadata().anthropometry().weight.value());
+    EXPECT_EQ(1749, hbm.metadata().anthropometry().height.value());
 }
 
 
@@ -133,14 +147,65 @@ TEST(HumanBodyModel_test, write) {
 	HumanBodyModel hbm01("model_01.pmd");
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "piper_hbm_test_HumanBodyModel.pmd";
+    hbm01.history().renameCurrentModel("hist_01");
+    EXPECT_TRUE(hbm01.history().getCurrent() == "hist_01");
 	hbm01.write(tmp.string());
 	hbm01.clear();
 
-	HumanBodyModel hbm02(tmp.string());
-	EXPECT_EQ(36, hbm02.fem().getNbNode());
-	EXPECT_EQ(4, hbm02.metadata().entities().size());
-	EXPECT_EQ(5, hbm02.metadata().landmarks().size());
-	EXPECT_EQ(3, hbm02.metadata().joints().size());
+    HumanBodyModel hbm02(tmp.string());
+    EXPECT_TRUE(hbm02.history().getCurrent() == "hist_01");
+    hbm02.history().addNewHistory("hist_02");
+    hbm02.history().addNewHistory("hist_03");
+    std::vector<std::string> check_history = hbm02.history().getHistoryList();
+    EXPECT_TRUE(check_history[0] == "hist_01");
+    EXPECT_TRUE(check_history[1] == "hist_02");
+    EXPECT_TRUE(check_history[2] == "hist_03");
+    EXPECT_TRUE(check_history.size() == 3);
+    hbm02.history().setCurrentModel("hist_01");
+    hbm02.history().addNewHistory("hist_04");
+    check_history = hbm02.history().getHistoryList();
+    EXPECT_TRUE(check_history[0] == "hist_01");
+    EXPECT_TRUE(check_history[1] == "hist_04");
+    EXPECT_TRUE(check_history.size() == 2);
+
+    // modify a node in current history
+    hbm02.history().setCurrentModel("hist_01");
+    VId nidlist = hbm02.fem().getNodes().listId();
+    double value_test_before = hbm02.fem().getNode(nidlist[0]).get()[2];
+    hbm02.fem().getNode(nidlist[0]).get()[2] += 10.0;
+    double value_test_after = hbm02.fem().getNode(nidlist[0]).get()[2];
+    // modify height metadata
+    double age_before = hbm02.metadata().anthropometry().height.value();
+    double age_after = 2150;
+    hbm02.metadata().anthropometry().height.setValue(age_after);
+    // 
+    EXPECT_EQ(hbm02.fem().getNodes("hist_04").getEntity(nidlist[0])->get()[2], value_test_before);
+    EXPECT_EQ(hbm02.fem().getNodes("hist_01").getEntity(nidlist[0])->get()[2], value_test_after);
+    EXPECT_EQ(hbm02.metadata().anthropometry("hist_04").height.value(), age_before);
+    EXPECT_EQ(hbm02.metadata().anthropometry("hist_01").height.value(), age_after);
+    //
+    hbm02.history().setCurrentModel("hist_01");
+    boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
+    tmp01 /= "piper_hbm_test_HumanBodyModel_hist_01.pmd";
+    hbm02.write(tmp01.string());
+    //
+    hbm02.history().setCurrentModel("hist_04");
+    boost::filesystem::path tmp04 = boost::filesystem::temp_directory_path();
+    tmp04 /= "piper_hbm_test_HumanBodyModel_hist_04.pmd";
+    hbm02.write(tmp04.string());
+    hbm02.clear();
+    //
+    HumanBodyModel hbm_hist01(tmp01.string());
+    EXPECT_EQ(hbm_hist01.history().getCurrent() , "hist_01");
+    EXPECT_NEAR(hbm_hist01.fem().getNodes().getEntity(nidlist[0])->get()[2], value_test_after, 1e-4);
+    EXPECT_EQ(hbm_hist01.metadata().anthropometry().height.value(), age_after);
+    //
+    HumanBodyModel hbm_hist04(tmp04.string());
+    EXPECT_EQ(hbm_hist04.history().getCurrent() , "hist_04");
+    EXPECT_NEAR(hbm_hist04.fem().getNodes().getEntity(nidlist[0])->get()[2], value_test_before, 1e-4);
+    EXPECT_EQ(hbm_hist04.metadata().anthropometry().height.value(), age_before);
+
+
 }
 
 // test to check that a newly created model from a vendor file is equivalent to its saved version in the piper format
@@ -181,7 +246,7 @@ TEST(HumanBodyModel_test, new_write_read)
 
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-    Node* nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
+    NodePtr nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
     EXPECT_TRUE(nd!=nullptr);
 	//EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
     EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordX() - coordX));
@@ -202,7 +267,12 @@ TEST(HumanBodyModel_test, new_write_read)
 	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( "*SET_PART_LIST_TITLE",1)->size());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
-
+    Frames const& frames = hbm2.fem().getFrames();
+    for (auto const& frame : frames) {
+        if (!frame->hasOnlyOrigin())
+            EXPECT_TRUE(frame->isCompletelyDefined());
+    }
+ 
     EXPECT_TRUE(hbm2.fem().get<GroupElements3D>("*ELEMENT_SOLID", 7000005)->isPart());
 
 }
@@ -222,7 +292,7 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
 	v2d = Element3D::extractElement2DfromElement3Ddefinition( v3d);
     std::vector<ElemDef> const& env2d = entity.getEnvelopElements(hbm.fem());
 	EXPECT_EQ( 9, v2d.size());
-	EXPECT_EQ( 13, env2d.size());
+	EXPECT_EQ( 22, env2d.size());
     EXPECT_EQ( 18, entity.getEnvelopNodes(hbm.fem()).size());
     EXPECT_EQ( 18, entity.getEnvelopNodesToIndexMap(hbm.fem()).size());
     EXPECT_EQ( 7, entity.getEnvelopNodesToIndexMap(hbm.fem()).at(15));
@@ -251,7 +321,7 @@ TEST(HumanBodyModel_test, updated_model)
     hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
 
 	//read ls-dyna
-	unsigned int nbNode = hbm.fem().getNbNode();
+	size_t nbNode = hbm.fem().getNbNode();
 	double coordX = hbm.fem().get<Node>( "*NODE",7020563)->getCoordX();
 	double coordY = hbm.fem().get<Node>( "*NODE",7020563)->getCoordY();
 	double coordZ = hbm.fem().get<Node>( "*NODE",7020563)->getCoordZ();
@@ -285,7 +355,7 @@ TEST(HumanBodyModel_test, updated_model)
 
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-    Node* nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
+    NodePtr nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
     EXPECT_TRUE(nd != nullptr);
     //EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
     EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordX() - coordX));
@@ -330,14 +400,14 @@ TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
 	hbm.read(tmp.string());
 	hbm.reloadFEMesh();
     // check history
-    std::vector<std::string> history = hbm.fem().getHistoryList();
+    std::vector<std::string> history = hbm.history().getHistoryList();
     EXPECT_EQ(2, history.size());
     EXPECT_EQ("*root", history[0]);
     // 
-    hbm.fem().setCurrentModel("*root");
-    Node* noderoot = hbm.fem().get<Node>(key, idkey);
-    hbm.fem().setCurrentModel(history[1]);
-    Node* nodemodif = hbm.fem().get<Node>(key, idkey);
+    hbm.history().setCurrentModel("*root");
+    NodePtr noderoot = hbm.fem().get<Node>(key, idkey);
+    hbm.history().setCurrentModel(history[1]);
+    NodePtr nodemodif = hbm.fem().get<Node>(key, idkey);
     EXPECT_NEAR(noderoot->getCoordX() + 10.0, nodemodif->getCoordX(),1e-5);
     EXPECT_NEAR(noderoot->getCoordY() + 20.0, nodemodif->getCoordY(),1e-5);
     EXPECT_NEAR(noderoot->getCoordZ() + 30.0, nodemodif->getCoordZ(),1e-5);
@@ -363,4 +433,81 @@ TEST(HumanBodyModel_test, geometric_model) {
     EXPECT_EQ(1, hbm.metadata().landmark("land_1").node.size());
     EXPECT_EQ(Landmark::Type::BARYCENTER, hbm.metadata().landmark("land_2").type());
     EXPECT_EQ(4, hbm.metadata().landmark("land_2").node.size());
+}
+
+TEST(EntityEnvelop, HumanBodyModel_test) {
+    HumanBodyModel hbm;
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_entity_envelop.pmr", "model_entity_envelop.k", piper::units::Length::mm);
+    //
+    std::vector<ElemDef> elem_entity_1, elem_entity_2, elem_entity_3, elem_entity_env1, elem_entity_env2;
+    double vol1, vol2, vol_env1, vol_env2, vol_env3;
+    Entity const& entity_1 = hbm.metadata().entity("Entity_1_2Douter");
+    entity_1.getEntityElemDef(hbm.fem(), elem_entity_1);
+    vol1 = Element2D::computeVolume(elem_entity_1, hbm.fem());
+    elem_entity_env1 = entity_1.getEnvelopElements(hbm.fem());
+    EXPECT_TRUE(entity_1.isEnvelopValid);
+    vol_env1 = Element2D::computeVolume(elem_entity_env1, hbm.fem());
+    EXPECT_NEAR(vol1, 8.0, 1e-4);
+    EXPECT_NEAR(vol_env1, 8.0, 1e-4);
+    //
+    Entity const& entity_2 = hbm.metadata().entity("Entity_2_2Dinner");
+    entity_2.getEntityElemDef(hbm.fem(), elem_entity_2);
+    vol2 = Element2D::computeVolume(elem_entity_2, hbm.fem());
+    elem_entity_env2 = entity_2.getEnvelopElements(hbm.fem());
+    EXPECT_TRUE(entity_2.isEnvelopValid);
+    vol_env2 = Element2D::computeVolume(elem_entity_env2, hbm.fem());
+    EXPECT_NEAR(vol2, -8.0,1e-4);
+    EXPECT_NEAR(vol_env2, 8.0, 1e-4);
+    //
+    Entity const& entity_3 = hbm.metadata().entity("Entity_3_3D");
+    entity_3.getEntityElemDef(hbm.fem(), elem_entity_3);
+    elem_entity_3 = entity_3.getEnvelopElements(hbm.fem());
+    EXPECT_TRUE(entity_3.isEnvelopValid);
+    vol_env3 = Element2D::computeVolume(elem_entity_3, hbm.fem());
+    EXPECT_NEAR(vol_env3, 8.0, 1e-4);
+}
+
+TEST(HumanBodyModel_test, history) {
+    HumanBodyModel hbm;
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
+    EXPECT_TRUE(hbm.history().getCurrent() == "import_model");
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_hbm_test_HumanBodyModel_history.pmd";
+    hbm.write(tmp.string());
+    hbm.clear();
+    EXPECT_TRUE(hbm.history().getCurrent() == "init");
+    EXPECT_TRUE(hbm.history().getHistoryList().size() == 1);
+
+
+
+}
+
+TEST(HumanBodyModel_test, history_unicity) {
+    HumanBodyModel hbm;
+    hbm.read("model_01.pmd");
+    hbm.history().addNewHistory("test_10");
+    hbm.history().addNewHistory("test_1b");
+    hbm.history().addNewHistory("test");
+    hbm.history().addNewHistory("test_123");
+    hbm.history().addNewHistory("test_test_124");
+    std::string newhistoryname = hbm.history().getValidHistoryName("test");
+    EXPECT_TRUE(newhistoryname == "test_124");
+    hbm.history().clear();
+}
+
+TEST(EntityEnvelop, getInfoId_NodeEntity) {
+    HumanBodyModel hbm;
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
+
+    Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
+    VId vid;
+    entity.getEntityNodesIds(hbm.fem(), vid);
+
+    std::vector<std::string> key;
+    std::vector<IdKey> id;
+    hbm.fem().getInfoId<Node>(vid, key, id);
+    int check=0;
+    for (auto const& cur : id)
+        check += cur.id;
+    EXPECT_TRUE(check == 350);
 }

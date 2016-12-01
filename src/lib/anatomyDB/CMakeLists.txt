@@ -36,6 +36,7 @@ set(SOURCE_FILES
 
 set(QML_FILES
     qml/AnatomyDB/SearchComponent.qml
+    qml/AnatomyDB/SearchTree.qml
     qml/AnatomyDB/qmldir
 )
 
@@ -45,8 +46,11 @@ set(DATA_CSV_FILES
     data/entity_user.csv
     data/synonym.csv
     data/landmark.csv
-#    data/frames.csv
+    data/regions.csv
+    data/entity_partOf_region.csv
+    data/frames.csv
     data/joint_extra_info.csv
+    data/skin.csv
 )
 
 set(QRC_FILES
@@ -135,7 +139,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
 endif()
 
 find_package(Octave)
-if(SWIG_FOUND AND OCTAVE_FOUND)
+if(FALSE AND SWIG_FOUND AND OCTAVE_FOUND)
     message(STATUS "Add anatomyDB octave package generation using SWIG")
     include_directories(${OCTAVE_INCLUDE_DIRS})
     include_directories("${OCTAVE_INCLUDE_DIRS}/../")
@@ -153,13 +157,11 @@ if(SWIG_FOUND AND OCTAVE_FOUND)
         set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
         set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
     endif()
-
 endif()
 
 add_subdirectory(test)
 add_subdirectory(demo)
 
 if(MSVC_IDE)
-    add_dependencies(test_anatomyDB copyAnatomyDb)
+  add_dependencies(test_anatomyDB copyAnatomyDb)
 endif()
-

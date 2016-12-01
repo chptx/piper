@@ -9,10 +9,23 @@
 
 \subsection secLimitationsPhysPosiInter Physics based Interactive Positioning
 - The gui of the joint controller only offers to control rotational degrees of freedom, no translation.
+- There is no way to save spine spline positioning target
+- If a bone is close to the skin of an other limb (for example rib close to the arm), flesh of that part can be wrongly attached to this bone, a workaroud is to reduce the voxel size. This is going to be fixed.
 
 \subsection secLimitationsPhysPosiDeform Physics based Positioning Deformation
 - This is a temporary module, it may produce bad quality elements
-- In batch mode, only fixed bones and joints target are considered
 
+\subsection secLimitationsMetaEditor Metadata editor
+- Created joints are not appended to the existing ones
+- Currently cannot edit existing entities, only create new ones
+
+\subsection secLimitationsContourDeformationPositioning Contour Defromation Positioning
+- Sometimes an infinite yellow line appears or the model disappears when we load contourCL xml from the positioning window. To bypass this issue load the contourCL xml file again.
+- There are limits of the angles by which each joint in the full ghbmc model is positioned. The restriction is because of the current classification of Skin Entities in the model. 
+- Currently positioning at Shoulder Joint and Thorax region is not included in this release.
+
+\subsection secLimitationsContourDeformationPersonalization Contour Defromation GEBOD Personalization 
+- Please select the parameter values such that they lie above the 5th percentile values of the human body model.\n Please generate the the GEBOD target values again from the Anthropometry module.
+- Only those ANSUR target parameters which correspond to 35 GEBOD parametersare used to personalize the full GHBMC Model. 
 
 */

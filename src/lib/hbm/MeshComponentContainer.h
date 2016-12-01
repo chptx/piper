@@ -4,10 +4,8 @@
 
 #include "MeshComponent.h"
 
-#include <vector>
-#include <iostream>
-#include <vector>
 #include <algorithm>
+#include <memory>
 
 namespace piper { 
 	namespace hbm {
@@ -16,7 +14,7 @@ namespace piper {
 		class MeshComponentContainer: public IBase  {
 
 
-			typedef typename std::vector   < Tcomponent*> Vector_container;
+			typedef typename std::vector   < std::shared_ptr<Tcomponent>> Vector_container;
 
 
 		public:
@@ -35,10 +33,10 @@ namespace piper {
 			virtual void clear();
 			// ------------- utilities --------------
 
-			void setEntity( Tcomponent* entity);
+            void setEntity(std::shared_ptr<Tcomponent> entity);
 			//void concatenate(MeshComponentContainer<Tcomponent>& other);
-			Tcomponent* getEntity(const Id& id);
-			const Tcomponent* getEntity(const Id& id) const;
+            std::shared_ptr<Tcomponent> getEntity(const Id& id);
+            const std::shared_ptr<Tcomponent> getEntity(const Id& id) const;
 			void delEntity(const Id id);
 			void delEmpty();
 			void delEmpty( std::vector<Id>& vid);
@@ -60,9 +58,9 @@ namespace piper {
 			iterator end() { return container.end(); }
 			const_iterator end() const { return container.end(); }
             Id curId(const_iterator it) const {return (*it)->getId();}
-			Tcomponent* curDef(const_iterator it) const { return (*it); }
+            std::shared_ptr<Tcomponent> curDef(const_iterator it) const { return (*it); }
 			Id curId(iterator it) { return (*it)->getId(); }
-			Tcomponent* curDef(iterator it) { return (*it); }
+            std::shared_ptr<Tcomponent> curDef(iterator it) { return (*it); }
 
 
 
@@ -79,16 +77,16 @@ namespace piper {
 
 		template< typename Tcomponent>
 		struct OrderContainer {
-			inline bool operator () (const Tcomponent *_left, const Id &id) {
+            inline bool operator () (const std::shared_ptr<Tcomponent> _left, const Id &id) {
 				return _left->getId() < id;
 			}
-			inline bool operator () (const Id &id, const Tcomponent *_right) {
+            inline bool operator () (const Id &id, const std::shared_ptr<Tcomponent> _right) {
 				return id < _right->getId();
 			}
 		};
 
 		template< typename Tcomponent>
-		inline bool ComparatorContainer(const Tcomponent* pair1, const Tcomponent* pair2)
+        inline bool ComparatorContainer(const std::shared_ptr<Tcomponent> pair1, const std::shared_ptr<Tcomponent> pair2)
 		{
 			return pair1->getId() < pair2->getId();
 		}

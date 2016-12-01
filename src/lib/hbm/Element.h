@@ -7,11 +7,6 @@
 
 #include <string>
 #include <assert.h>
-#include <vector>
-#include <map>
-#include <algorithm>
-
-#include <iostream>
 
 
 namespace piper {
@@ -29,7 +24,8 @@ namespace piper {
 		
 		template <typename T>
 		class Element : public MeshComponent< ElemDef, T>  {
-		public:
+        public:
+            explicit Element(const Id& nid) : MeshComponent< ElemDef, T>(nid) {}
 
 			//Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
 			// ------------- interface --------------
@@ -48,7 +44,6 @@ namespace piper {
 			virtual void setElemDef( const ElemDef& elemdef);
 
             Element(): MeshComponent< ElemDef, T>( ) {}
-            explicit Element(const Id& nid) : MeshComponent< ElemDef, T>(nid) {}
 		
 		private:
 			//struct Order {
@@ -74,7 +69,8 @@ namespace piper {
 			//friend class ModelReader;
             friend class FEModelVTK;
         public:
-			Element3D();
+            Element3D();
+            explicit Element3D(const Id& nid);
             virtual ~Element3D() {}
 
 			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
@@ -83,23 +79,30 @@ namespace piper {
             void set( const ElemDef& elemdef) {setElemDef( elemdef);}
 		protected:
 			static ElementType getTypeFromN( std::size_t n);
-			explicit Element3D(const Id& nid);
 		};
 
 		class HBM_EXPORT Element2D: public Element<Element2D> {
 			//friend class ModelReader;
             friend class FEModelVTK;
         public:
-			Element2D();
+            Element2D();
+            explicit Element2D(const Id& nid);
             virtual ~Element2D() {}
 
-			static bool checkFreeEdge( std::vector<ElemDef>& elem2d);
+            /*!
+            *  \brief define if a \a vecElemDef forms a closed surfaces. check if each edge is shared only by two 2D elements.
+            * It can not detect if it forms one or several closed surfaces
+            *
+            *  \param elem2d: vector of \a ElemDef
+            *  \return true if \a vecElemDef forms a closed surface
+            */
+            static bool checkClosedSurface(std::vector<ElemDef>& elem2d, const FEModel& femodel, int& numberClosePositiveSurface, int& numberCloseNegativeSurface, bool& hasInvertedElements);
+            static double computeVolume(std::vector<ElemDef>const& elem2d, const FEModel& femodel);
 			void setElemDef( const ElemDef& elemdef);
             void set( const ElemDef& elemdef) {setElemDef( elemdef);}
 
 		protected:
 			static ElementType getTypeFromN( const int& n);
-			explicit Element2D(const Id& nid);
 
 
 		};
@@ -108,7 +111,8 @@ namespace piper {
 			//friend class ModelReader;
             friend class FEModelVTK;
         public:
-			Element1D();
+            Element1D();
+            explicit Element1D(const Id& nid);
             virtual ~Element1D() {}
 
 			void setElemDef( const ElemDef& elemdef);
@@ -116,7 +120,6 @@ namespace piper {
 
 		protected:
 			static ElementType getTypeFromN( const int& n);
-			explicit Element1D(const Id& nid);
 
 		};
 
@@ -157,7 +160,19 @@ namespace piper {
 				return std::is_permutation(e1.begin(), e1.end(), e2.begin());
 		}
 
-		struct OrderElemDef {
+        struct ComparatorEdgeElem {
+            inline bool operator () (const ElemDef& e1, const ElemDef& e2) {
+                if (std::is_permutation(e1.begin(), e1.end(), e2.begin()))
+                    return false;
+                else {
+                    auto it1 = std::min_element(e1.begin(), e1.end());
+                    auto it2 = std::min_element(e2.begin(), e2.end());
+                    return *it1 < *it2;
+                }
+            }
+        };
+
+        struct OrderElemDef {
 			inline bool operator () (const ElemDef& e1, const ElemDef& e2) {
 				if (e1.size() == e2.size() &&
 					std::is_permutation(e1.begin(), e1.end(), e2.begin()))

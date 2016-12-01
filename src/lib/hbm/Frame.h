@@ -11,8 +11,6 @@
 #	define HBM_EXPORT
 #endif
 
-#include <string>
-#include <set>
 #include <array>
 
 #include <Eigen/Dense>
@@ -24,8 +22,11 @@
 
 namespace piper {
 	namespace hbm {
-			HBM_EXPORT enum class AxisName {X=0, Y, Z, SIZE }; // SIZE must be the last element
-			static const std::array<std::string,4> AxisName_str={{"X","Y", "Z"}};
+            HBM_EXPORT enum class AxisName {X=0, Y, Z};
+            static const std::map<std::string, AxisName> strToAxisName = { { "x", AxisName::X }, { "X", AxisName::X },
+                                                                           { "y", AxisName::Y }, { "Y", AxisName::Y },
+                                                                           { "z", AxisName::Z }, { "Z", AxisName::Z } };
+            static const std::array<std::string,3> AxisNameToStr={{"x","y","y"}};
 
 		/**
 		* @brief A Frame.

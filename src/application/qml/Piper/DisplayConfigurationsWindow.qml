@@ -1,0 +1,479 @@
+import QtQuick 2.0
+import QtQuick.Controls 1.2
+import QtQuick.Layouts 1.0
+import Qt.labs.settings 1.0
+import QtQuick.Dialogs 1.1
+import QtQuick.Controls.Styles 1.2
+import Piper 1.0
+
+ModuleToolWindow
+{
+    id: displayConfigurationsWindow
+    title: "Display Configurations"
+    minimumHeight : 300
+    minimumWidth : 250
+    property int nb: 0;
+
+    ColumnLayout
+    {
+        id:grid
+        property int recHeightRow1: 300
+        property int recWidthRow1: 300
+        property int recHeightRow2: 300
+        property int recWidthRow2: 300
+        anchors.leftMargin: 7
+        anchors.topMargin: 7
+        width: parent.width
+        Layout.fillHeight: true
+        RowLayout
+        {
+            width: parent.width
+
+            // Entity display configurations
+            Rectangle
+            {
+                height:grid.recHeightRow1; width:grid.recWidthRow1
+                color:"transparent"
+                GroupBox
+                {
+                    height:parent.height; width:parent.width
+                    title:"Entity"
+                    ColumnLayout
+                    {
+                        Label{ text:"Entity select"}
+                        RowLayout
+                        {
+                            width:childrenRect.width
+                            Button
+                            {
+                                text: "None"
+                                tooltip: "Clear selection"
+                                onClicked:
+                                {
+                                    entityTableView.selection.clear();
+                                }
+                            }
+                            Button
+                            {
+                                text: "All"
+                                tooltip: "Select all"
+                                onClicked:
+                                {
+                                    entityTableView.selection.selectAll();
+                                }
+                            }
+                            Button
+                            {
+                                text: "Invert"
+                                tooltip: "Invert selection"
+                                onClicked:
+                                {
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(entityTableView.selection.contains(i))
+                                        {
+                                            entityTableView.selection.deselect(i)
+                                        }
+                                        else
+                                        {
+                                            entityTableView.selection.select(i)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        ListModel
+                        {
+                            id:listModel
+                        }
+                        TableView
+                        {
+                            id: entityTableView
+                            Layout.minimumHeight: 100
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            clip: true
+                            focus: false
+                            headerVisible:true
+                            selectionMode:SelectionMode.MultiSelection
+                            model: listModel
+                            property variant vals;
+                            function getList()
+                            {
+                                vals = contextMetaManager.getEntityList();
+                                for(var i =0; i<vals.length; i++)
+                                {
+                                    listModel.append({role: vals[i]});
+                                    nb++;
+                                }
+                            }
+                            TableViewColumn
+                            {
+                                role: "role"
+                                title: "Entities"
+                            }
+
+                            Component.onCompleted:
+                            {
+                                getList();
+                            }
+                            Connections
+                            {
+                                target: context
+                                onVisDataLoaded:
+                                {
+                                    entityTableView.getList();
+                                }
+                            }
+                        }
+                        RowLayout{
+                            ColorPicker{
+                                id: colorEntity
+                                titleBarValue: "Select entity color"
+                                onColorSelectedChanged: {
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(entityTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeColor(colorEntity.colorSelected, listModel.get(i).role, alphaEntity.value)
+                                        }
+                                    }
+                                }
+                            }
+                            Label
+                            {
+                                text:" Alpha: "
+                            }
+                            SpinBox
+                            {
+                                id: alphaEntity;
+                                decimals: 2
+                                minimumValue: 0
+                                maximumValue: 1
+                                stepSize: 0.1
+                                value: 0.80
+                                enabled: true
+                                onValueChanged:{
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(entityTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeColor(colorEntity.colorSelected, listModel.get(i).role, alphaEntity.value)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            //Landmarks display configurations
+            Rectangle
+            {
+                height:grid.recHeightRow1; width:grid.recWidthRow1
+                color:"transparent"
+                GroupBox
+                {
+                    height:parent.height; width:parent.width
+                    title:"Landmark"
+                    ColumnLayout
+                    {
+                        Label{ text:"Landmark select"}
+                        RowLayout
+                        {
+                            width:childrenRect.width
+                            Button
+                            {
+                                text: "None"
+                                tooltip: "Clear selection"
+                                onClicked:
+                                {
+                                    ladnmarkTableView.selection.clear();
+                                }
+                            }
+                            Button
+                            {
+                                text: "All"
+                                tooltip: "Select all"
+                                onClicked:
+                                {
+                                    ladnmarkTableView.selection.selectAll();
+                                }
+                            }
+                            Button
+                            {
+                                text: "Invert"
+                                tooltip: "Invert selection"
+                                onClicked:
+                                {
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(ladnmarkTableView.selection.contains(i))
+                                        {
+                                            ladnmarkTableView.selection.deselect(i)
+                                        }
+                                        else
+                                        {
+                                            ladnmarkTableView.selection.select(i)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        ListModel
+                        {
+                            id:landmarkListModel
+                        }
+                        TableView
+                        {
+                            id: ladnmarkTableView
+                            Layout.minimumHeight: 100
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            clip: true
+                            focus: false
+                            headerVisible:true
+                            selectionMode:SelectionMode.MultiSelection
+                            model: landmarkListModel
+                            property variant vals;
+                            function getList()
+                            {
+                                vals = contextMetaManager.getLandmarkList();
+                                for(var i =0; i<vals.length; i++)
+                                {
+                                    landmarkListModel.append({role: vals[i]});
+                                    nb++;
+                                }
+                            }
+                            TableViewColumn
+                            {
+                                role: "role"
+                                title: "Landmarks"
+                            }
+
+                            Component.onCompleted:
+                            {
+                                getList();
+                            }
+                            Connections
+                            {
+                                target: context
+                                onVisDataLoaded:
+                                {
+                                    ladnmarkTableView.getList();
+                                }
+                            }
+                        }
+                        RowLayout{
+                            ColorPicker{
+                                id: colorLandmark
+                                titleBarValue: "Select landmark color"
+                                onColorSelectedChanged: {
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(ladnmarkTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeColor(colorLandmark.colorSelected, landmarkListModel.get(i).role, alphaLandmark.value)
+                                        }
+                                    }
+                                }
+                            }
+                            Label
+                            {
+                                text:" Alpha: "
+                            }
+                            SpinBox
+                            {
+                                id: alphaLandmark;
+                                decimals: 2
+                                minimumValue: 0
+                                maximumValue: 1
+                                stepSize: 0.1
+                                value: 0.80
+                                enabled: true
+                                onValueChanged:{
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(ladnmarkTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeColor(colorLandmark.colorSelected, landmarkListModel.get(i).role, alphaLandmark.value)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        RowLayout{
+                            Label
+                            {
+                                text:" Radius: "
+                            }
+                            SpinBox
+                            {
+                                id: radiusLandmark;
+                                decimals: 2
+                                minimumValue: 0
+                                stepSize: 0.1
+                                value: 3.00
+                                enabled: true
+                                onValueChanged:{
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(ladnmarkTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeRadius(landmarkListModel.get(i).role, radiusLandmark.value)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                    }
+                }
+            }
+        }
+        // Second Row
+
+        RowLayout
+        {
+            // GenericMetadata display configurations
+            Rectangle
+            {
+                height:grid.recHeightRow1; width:grid.recWidthRow1
+                color:"transparent"
+                GroupBox
+                {
+                    height:parent.height; width:parent.width
+                    title:"GenericMetadata"
+                    ColumnLayout
+                    {
+                        Label{ text:"GenericMetadata select"}
+                        RowLayout
+                        {
+                            width:childrenRect.width
+                            Button
+                            {
+                                text: "None"
+                                tooltip: "Clear selection"
+                                onClicked:
+                                {
+                                    genericMetadataTableView.selection.clear();
+                                }
+                            }
+                            Button
+                            {
+                                text: "All"
+                                tooltip: "Select all"
+                                onClicked:
+                                {
+                                    genericMetadataTableView.selection.selectAll();
+                                }
+                            }
+                            Button
+                            {
+                                text: "Invert"
+                                tooltip: "Invert selection"
+                                onClicked:
+                                {
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(genericMetadataTableView.selection.contains(i))
+                                        {
+                                            genericMetadataTableView.selection.deselect(i)
+                                        }
+                                        else
+                                        {
+                                            genericMetadataTableView.selection.select(i)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        ListModel
+                        {
+                            id: genericMetadataListModel
+                        }
+                        TableView
+                        {
+                            id: genericMetadataTableView
+                            Layout.minimumHeight: 100
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            clip: true
+                            focus: false
+                            headerVisible:true
+                            selectionMode:SelectionMode.MultiSelection
+                            model: genericMetadataListModel
+                            property variant vals;
+                            function getList()
+                            {
+                                vals = contextMetaManager.getGenericMetadataList();
+                                for(var i =0; i<vals.length; i++)
+                                {
+                                    genericMetadataListModel.append({role: vals[i]});
+                                    nb++;
+                                }
+                            }
+                            TableViewColumn
+                            {
+                                role: "role"
+                                title: "GenericMetadatas"
+                            }
+
+                            Component.onCompleted:
+                            {
+                                getList();
+                            }
+                            Connections
+                            {
+                                target: context
+                                onVisDataLoaded:
+                                {
+                                    genericMetadataTableView.getList();
+                                }
+                            }
+                        }
+                        RowLayout{
+                            ColorPicker{
+                                id: colorGenericMetadata
+                                titleBarValue: "Select GenericMetadata color"
+                                onColorSelectedChanged: {
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(entityTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeColor(colorGenericMetadata.colorSelected, listModel.get(i).role, alphaGenericMetadata.value)
+                                        }
+                                    }
+                                }
+                            }
+                            Label
+                            {
+                                text:" Alpha: "
+                            }
+                            SpinBox
+                            {
+                                id: alphaGenericMetadata;
+                                decimals: 2
+                                minimumValue: 0
+                                maximumValue: 1
+                                stepSize: 0.1
+                                value: 0.80
+                                enabled: true
+                                onValueChanged:{
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(entityTableView.selection.contains(i))
+                                        {
+                                            contextMetaManager.changeColor(colorGenericMetadata.colorSelected, listModel.get(i).role, alphaGenericMetadata.value)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -90,6 +90,48 @@ namespace piper {
                 Factory<TermDescription>::Register("contact", new AssociationContact);
             }
 
+            bool AssociationAnthropometry::parseXml(tinyxml2::XMLElement* element) {
+                name = element->Attribute("name");
+                std::string testname(name);
+                std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
+                if (element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str())) {
+                    m_unit_type = units::LengthUnit::type();
+                    m_unit = element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str());
+                }
+                else if (element->FirstChildElement("units")->Attribute(units::MassUnit::type().c_str())) {
+                    m_unit_type = units::MassUnit::type();
+                    m_unit = element->FirstChildElement("units")->Attribute(units::MassUnit::type().c_str());
+                }
+                else if (element->FirstChildElement("units")->Attribute(units::AgeUnit::type().c_str())) {
+                    m_unit_type = units::AgeUnit::type().c_str();
+                    m_unit = element->FirstChildElement("units")->Attribute(units::AgeUnit::type().c_str());
+                }
+                std::stringstream strvalue(element->FirstChildElement("value")->GetText());
+                strvalue >> m_value;
+                return true;
+
+            }
+            
+            void AssociationAnthropometry::fillmetadata(FEModel* femodel, Metadata& metadata) const {
+                if (name == "height") {
+                    metadata.anthropometry().height.setValue(m_value);
+                    metadata.anthropometry().height.unit() = units::LengthUnit::strToUnit(m_unit);
+                    metadata.anthropometry().height.convertToUnit(metadata.lengthUnit());
+                }
+                else if (name == "weight") {
+                    metadata.anthropometry().weight.setValue(m_value);
+                    metadata.anthropometry().weight.unit() = units::MassUnit::strToUnit(m_unit);
+                    metadata.anthropometry().weight.convertToUnit(metadata.massUnit());
+                }
+                else if (name == "age") {
+                    metadata.anthropometry().age.setValue(m_value);
+                    metadata.anthropometry().age.unit() = units::AgeUnit::strToUnit(m_unit);
+                    metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
+                }
+
+            }
+
+
             bool AssociationGenericMetadata::parseXml(tinyxml2::XMLElement* element) {
                 //type = TYPE::ENTITY;
                 name = element->Attribute("name");
@@ -142,35 +184,35 @@ namespace piper {
                             if (isAuto())  {
                                 stringstream str;
                                 str << "For Generic Metadata: " << name << endl;
-                                str << " Can not used Auto mode when it is defined by node  or eleemnts ids instead of groups" << endl;
+                                str << " Can not used Auto mode when it is defined by node or elements ids instead of groups" << endl;
                                 throw std::runtime_error(str.str().c_str());
                             }
                             Id newGroupId;
                             newgen.setName(name);
                             // greade a group
                             if (spyNode) {
-                                GroupNode* newgroup = new GroupNode();
+                                GroupNodePtr newgroup = std::make_shared<GroupNode>();
                                 newgroup->set(vid);
                                 femodel->set(newgroup);
                                 newGroupId = newgroup->getId();
                                 newgen.get_groupNode().push_back(newGroupId);
                             }
                             else if (spyE1D) {
-                                GroupElements1D* newgroup = new GroupElements1D();
+                                GroupElements1DPtr newgroup = std::make_shared< GroupElements1D>();
                                 newgroup->set(vid);
                                 femodel->set(newgroup);
                                 newGroupId = newgroup->getId();
                                 newgen.get_groupElement1D().push_back(newGroupId);
                             }
                             else if (spyE2D) {
-                                GroupElements2D* newgroup = new GroupElements2D();
+                                GroupElements2DPtr newgroup = std::make_shared<GroupElements2D>();
                                 newgroup->set(vid);
                                 newGroupId = newgroup->getId();
                                 femodel->set(newgroup);
                                 newgen.get_groupElement2D().push_back(newGroupId);
                             }
                             else if (spyE3D) {
-                                GroupElements3D* newgroup = new GroupElements3D();
+                                GroupElements3DPtr newgroup = std::make_shared<GroupElements3D>();
                                 newgroup->set(vid);
                                 femodel->set(newgroup);
                                 newGroupId = newgroup->getId();
@@ -179,11 +221,11 @@ namespace piper {
                         }
                         else if (!spyNode && !spyE1D && !spyE2D && !spyE3D) {
                             for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                                GroupNode* gn = femodel->get<GroupNode>(*it, *itid);
-                                GroupGroups* gg = femodel->get<GroupGroups>(*it, *itid);
-                                GroupElements1D* g1d = femodel->get<GroupElements1D>(*it, *itid);
-                                GroupElements2D* g2d = femodel->get<GroupElements2D>(*it, *itid);
-                                GroupElements3D* g3d = femodel->get<GroupElements3D>(*it, *itid);
+                                GroupNodePtr gn = femodel->get<GroupNode>(*it, *itid);
+                                GroupGroupsPtr gg = femodel->get<GroupGroups>(*it, *itid);
+                                GroupElements1DPtr g1d = femodel->get<GroupElements1D>(*it, *itid);
+                                GroupElements2DPtr g2d = femodel->get<GroupElements2D>(*it, *itid);
+                                GroupElements3DPtr g3d = femodel->get<GroupElements3D>(*it, *itid);
                                 if (gn == nullptr &&
                                     gg == nullptr &&
                                     g1d == nullptr &&
@@ -286,6 +328,7 @@ namespace piper {
             bool AssociationEntity::parseXml(tinyxml2::XMLElement* element) {
 				//type = TYPE::ENTITY;
 				name = element->Attribute("name");
+                element->QueryBoolAttribute("innernormals", &m_innernormal);
                 std::string testname(name);
                 std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
 				element = element->FirstChildElement("keyword");
@@ -298,15 +341,16 @@ namespace piper {
 			void AssociationEntity::fillmetadata( FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
 					Entity newentity;
+                    newentity.setFlagNormalesInner(m_innernormal);
                     auto itt = vidkey.begin();
 					// based on keyword, get type of mesh component
                     for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                         for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
 
-                            GroupGroups* gg = femodel->get<GroupGroups>(*it, *itid);
-                            GroupElements1D* g1d = femodel->get<GroupElements1D>(*it, *itid);
-                            GroupElements2D* g2d = femodel->get<GroupElements2D>(*it, *itid);
-                            GroupElements3D* g3d = femodel->get<GroupElements3D>(*it, *itid);
+                            GroupGroupsPtr gg = femodel->get<GroupGroups>(*it, *itid);
+                            GroupElements1DPtr g1d = femodel->get<GroupElements1D>(*it, *itid);
+                            GroupElements2DPtr g2d = femodel->get<GroupElements2D>(*it, *itid);
+                            GroupElements3DPtr g3d = femodel->get<GroupElements3D>(*it, *itid);
                             if (gg == nullptr &&
                                 g1d == nullptr &&
                                 g2d == nullptr &&
@@ -423,8 +467,8 @@ namespace piper {
                         auto itt = vidkey.begin();
                         for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                             for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                                GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
-                                Node* curn = femodel->get<Node>(*it, *itid);
+                                GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
+                                NodePtr curn = femodel->get<Node>(*it, *itid);
                                 if (cur == nullptr && curn == nullptr) {
                                     stringstream str;
                                     str << "For landmarks: " << name << endl;
@@ -444,7 +488,7 @@ namespace piper {
                         auto itt = vidkey.begin();
                         for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                             for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                                GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
+                                GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
                                 if (cur == nullptr) {
                                     stringstream str;
                                     str << "For landmarks: " << name << endl;
@@ -464,37 +508,62 @@ namespace piper {
 
 			bool AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
 				//type = TYPE::CONTROLPOINT;
-				_id = std::atoi(element->Attribute("id"));
+                _name = element->Attribute("name");
 				_ctrlPtRole = std::string(element->Attribute("role"));
 
-				element = element->FirstChildElement("keyword");
-                keywordParseXml(element, key, vidkey);
-
+                if (element->FirstChildElement("keyword")) {
+                    element = element->FirstChildElement("keyword");
+                    keywordParseXml(element, key, vidkey);
+                }
+                else {
+                    key.push_back(_name + "_ControlPoint");
+                    std::vector<IdKey> newvidkey;
+                    VCoordParseXml(element->FirstChildElement("coord"), newvidkey, vcoord);
+                    vidkey.push_back(newvidkey);
+                }
 				return true;
 			}
 
 			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
-					SId idgn;
-                    auto itt = vidkey.begin();
-                    for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
-                        for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                            GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
-                            if (cur == nullptr) {
-                                stringstream str;
-                                str << "For controlpoint: " << _id << endl;
-                                str << " Group (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
-                                throw std::runtime_error(str.str().c_str());
+                    InteractionControlPoint ctrlPt(_name);
+                    ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
+                    if (vcoord.size() == 0) {
+                        auto itt = vidkey.begin();
+                        for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                            for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                                GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
+                                NodePtr curn = femodel->get<Node>(*it, *itid);
+                                if (cur == nullptr && curn == nullptr) {
+                                    stringstream str;
+                                    str << "For Control Point : " << name << endl;
+                                    str << " Group or Nodes (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                    throw std::runtime_error(str.str().c_str());
+                                }
+                                if (cur != nullptr) {
+                                    VId currentGroupNode = femodel->getGroupNode(cur->getId()).get();
+                                    for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2)
+                                        ctrlPt.addNodeId(femodel->getNode(*it2).getId());
+                                }
+                                else if (curn != nullptr)
+                                    ctrlPt.addNodeId(curn->getId());
                             }
-                            idgn.insert(cur->getId());
+                            itt++;
                         }
-                        itt++;
-					}
-					InteractionControlPoint ctrlPt(idgn);
-					ctrlPt.reSetControlPtId(_id);
-					ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
-					ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
-					metadata.addInteractionControlPoint( ctrlPt);
+                    }
+                    else {
+                        for (int i = 0; i < vcoord.size(); i++) {
+                            std::shared_ptr<Node> nd = std::make_shared<Node>();
+                            nd->setCoord(vcoord[i]);
+                            femodel->set<Node>(nd, key[0], vidkey[0][i]);
+                            ctrlPt.addNodeId(nd->getId());
+                        }
+
+                    }
+                    //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+                    //ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
+                    //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+                    metadata.addInteractionControlPoint(ctrlPt);
 				}
 			}
 
@@ -556,7 +625,7 @@ namespace piper {
 				newJoint.setEntity1( entityA);
 				newJoint.setEntity2( entityB);
 				if (typeFrameA=="local") {
-                    Frame* cur = femodel->get<Frame>(keyFrameA, idFrameA);
+                    FramePtr cur = femodel->get<Frame>(keyFrameA, idFrameA);
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -566,7 +635,7 @@ namespace piper {
                     newJoint.setEntity1FrameId(cur->getId());
 				}
 				else {
-                    Node* cur = femodel->get<Node>(keyFrameA, idFrameA);
+                    NodePtr cur = femodel->get<Node>(keyFrameA, idFrameA);
                     if (cur  == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -574,7 +643,7 @@ namespace piper {
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
-					Frame* frglobal = new Frame();
+                    FramePtr frglobal = std::make_shared<Frame>();
 					//Frame* frglobal = new Frame( "CreatedFrame", name);
                     frglobal->setOrigin(cur->getId());
 					femodel->set(frglobal, "CreatedFrame", IdKey(name));
@@ -582,7 +651,7 @@ namespace piper {
 				}
 				//
 				if (typeFrameB=="local") {
-                    Frame* cur = femodel->get<Frame>(keyFrameB, IdKey(idFrameB));
+                    FramePtr cur = femodel->get<Frame>(keyFrameB, IdKey(idFrameB));
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -592,7 +661,7 @@ namespace piper {
                     newJoint.setEntity2FrameId(cur->getId());
 				}
 				else {
-                    Node* cur = femodel->get<Node>(keyFrameB, idFrameB);
+                    NodePtr cur = femodel->get<Node>(keyFrameB, idFrameB);
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -601,7 +670,7 @@ namespace piper {
 					}
 					if (idFrameB!=idFrameA) {
 						// add global frame in the femodel
-						Frame* frglobal = new Frame();
+                        FramePtr frglobal = std::make_shared<Frame>();
 						//Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
                         frglobal->setOrigin(cur->getId());
 						femodel->set(frglobal, "CreatedFrame", IdKey(name + "_slave"));
@@ -620,7 +689,7 @@ namespace piper {
 				}
 				newJoint.setDof( arraydof);
                 if (!constrainedDofType.empty())
-                    newJoint.setConstrainedDofType( EntityJoint::strToConstrainedDofType[constrainedDofType]);
+                    newJoint.setConstrainedDofType( EntityJoint::strToConstrainedDofType.at(constrainedDofType));
 				//
 				metadata.addJoint( newJoint);
 			}
@@ -651,7 +720,7 @@ namespace piper {
                     for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                         if (itt->size() > 0) {
                             for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                                FEModelParameter* cur = femodel->get<FEModelParameter>(*it, *itid);
+                                FEModelParameterPtr cur = femodel->get<FEModelParameter>(*it, *itid);
                                 if (cur != nullptr)
                                     sid.insert(cur->getId());
                                 else {
@@ -716,7 +785,7 @@ namespace piper {
 					newContact.setkeepThickness();
 				if (!keepthickness)
 					newContact.setThickness( thickness);
-                GroupNode* cur = femodel->get<GroupNode>(key1, id1);
+                GroupNodePtr cur = femodel->get<GroupNode>(key1, id1);
                 if (cur != nullptr)
                     newContact.setEntity1(entity1, cur->getId());
                 else

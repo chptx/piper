@@ -33,6 +33,8 @@ set(HEADER_FILES
     LineSkeleton.h
     ParseLineSkeleton.h
     ParseContourCL.h
+    SpinePredictor.h
+    ComputeTarget.h
 )
 
 SET(SOURCE_FILES
@@ -55,26 +57,24 @@ SET(SOURCE_FILES
     LineSkeleton.cpp
     ParseLineSkeleton.cpp
     ParseContourCL.cpp
-
+    SpinePredictor.cpp
+    ComputeTarget.cpp
 )
-
 
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(contours hbm ${Boost_LIBRARIES} )
 if(WIN32)
-	install(TARGETS contours LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+	install(TARGETS contours LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin )
 else()
-	install(TARGETS contours LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+	install(TARGETS contours LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib )
 endif()
 
 
 install(FILES ${HEADER_FILES} DESTINATION include/piper/contours)
 
-IF(MSVC)
-    ADD_DEFINITIONS(/arch:SSE2)
-else(NOT MSVC)
+IF(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
-ENDIF(MSVC)
+ENDIF(NOT MSVC)
 
 add_subdirectory(test)

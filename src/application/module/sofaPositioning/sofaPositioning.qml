@@ -1,4 +1,4 @@
-import QtQuick 2.0
+import QtQuick 2.5
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
 import QtQuick.Controls 1.4
@@ -13,12 +13,17 @@ import piper.QTargetLoader 1.0
 
 ModuleLayout {
 
-    id: sofaPositioning
+    id: root
 
     property bool scenePreparation: true
 
     ExclusiveGroup {
         id: interactorExclusiveGroup
+    }
+
+    Shortcut {
+        sequence: "F4"
+        onActivated: controlToolWindow.sofaSceneAnimateAction.trigger()
     }
 
     Action {
@@ -32,19 +37,54 @@ ModuleLayout {
         }
     }
 
+    Action {
+        id: startDeformation
+        text: "Deformation"
+        tooltip: "Physics based deformation on the current position"
+        iconSource: "qrc:/icon/arrow-right.png"
+        onTriggered: {
+            sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllBoneTargets");
+            physPositioningDeformationAction.trigger();
+            physPosiDeformAutoLoadTarget = true;
+        }
+    }
+
+    function loadSimulation() {
+        if (!context.hasModel) {
+            sofaScene.source = "";
+        }
+        else {
+            var sceneFile = "file:scenePreparePositioning.py"
+            scenePreparation=true;
+            if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+                sofaScene.reload()
+            else
+                sofaScene.source = sceneFile;
+            cameraInteractor.trigger();
+        }
+    }
+
+    function initGui() {
+        fixedBoneToolWindow.init();
+        landmarkToolWindow.init()
+        jointToolWindow.init();
+        frameToolWindow.init();
+        spineToolWindow.init();
+        visualizationToolWindow.init();
+        cameraInteractor.trigger();
+    }
+
     Component.onCompleted: {
-        if (!context.hasModel)
-            return;
-        var sceneFile = "file:scenePreparePositioning.py"
-        scenePreparation=true;
-        if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
-            sofaScene.reload()
-        else
-            sofaScene.source = sceneFile;
+        if (currentModuleName !== sofaSceneUpToDate.moduleName)
+            loadSimulation();
+        else {
+            context.logInfo("Simulation already loaded")
+            initGui();
+        }
         visible = true;
     }
     Component.onDestruction: {
-        sofaScene.source = "file:empty.scn";
+
     }
 
     Connections {
@@ -54,25 +94,35 @@ ModuleLayout {
                 return;
             if (!context.hasModel)
                 return;
-            if (Qt.resolvedUrl(sofaScene.source) !== Qt.resolvedUrl("file:scenePreparePositioning.py")
-                    && Qt.resolvedUrl(sofaScene.source) !== Qt.resolvedUrl("file:scenePositioning.py") )
+            if ("" === sofaScene.source)
                 return;
             if (scenePreparation) {
                 scenePreparation = false;
                 sofaScene.source = "file:scenePositioning.py";
             }
             else {
-                fixedBoneToolWindow.init();
-                landmarkToolWindow.init()
-                jointToolWindow.init();
-                frameToolWindow.init();
-                spineToolWindow.init();
+                initGui();
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
             }
         }
     }
+
+    Connections {
+        target: context
+        onModelChanged: loadSimulation();
+    }
+
+    // [TL] TODO optimal solution, just send one event, but QML does not find the updatePosition() function !?
+    // update manipulator position during simulation
+//    Connections {
+//        target: sofaScene
+//        onStepEnd : {
+//            if (null !== sofaScene.selectedManipulator)
+//                sofaScene.selectedManipulator.updatePosition();
+//        }
+//    }
 
     content: DynamicSplitView {
         id: dynamicSplitView
@@ -96,6 +146,7 @@ ModuleLayout {
             Layout.fillWidth: true
             action: controlToolWindow.sofaSceneAnimateAction
         }
+
         GroupBox {
             title: "Mouse manipulator"
             GridLayout {
@@ -104,19 +155,21 @@ ModuleLayout {
                     action: cameraInteractor
                 }
                 MouseInteractorToolButton {
-                    text: "L"
-                    tooltip: "Landmark manipulator"
-                    exclusiveGroup: interactorExclusiveGroup
-                    enabled: false
+                    action: fixedBoneToolWindow.interactor
                 }
+                MouseInteractorToolButton {
+                    action: landmarkToolWindow.interactor
+                }
+//                MouseInteractorToolButton {
+//                    action: frameToolWindow.interactor
+//                }
                 MouseInteractorToolButton {
                     action: spineToolWindow.interactor
                 }
             }
-        }
-
-        UpdateModel {
-            Layout.fillWidth: true
+            Component.onCompleted: {
+                enabled = context.hasModel;
+            }
         }
 
         ModuleToolWindowButton {
@@ -154,6 +207,12 @@ ModuleLayout {
             shortcutChar: "S"
             toolWindow: spineToolWindow
         }
+        ModuleToolWindowButton {
+            text: "\&Predictors"
+            shortcutChar: "P"
+            toolWindow: predictorToolWindow
+            tooltip: "Statistical predictors for positioning"
+        }
 
         ModuleToolWindowButton {
             text: "\&Target"
@@ -162,6 +221,13 @@ ModuleLayout {
         }
         Item {
             Layout.fillHeight: true
+        }
+        UpdateModel {
+            Layout.fillWidth: true
+        }
+        Button {
+            Layout.fillWidth: true
+            action: startDeformation
         }
     }
 
@@ -185,6 +251,10 @@ ModuleLayout {
     }
     SpineToolWindow {
         id: spineToolWindow
+    }
+    PredictorToolWindow {
+        id:predictorToolWindow
+        frameToolWindow: frameToolWindow
     }
     TargetToolWindow {
         id: targetToolWindow

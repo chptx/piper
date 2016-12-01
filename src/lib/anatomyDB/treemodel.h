@@ -48,7 +48,6 @@
 #include <QObject>
 #include <QHash>
 #include <QByteArray>
-#include <QModelIndex>
 #include <QtQml>
 
 //#include "treeitem.h"
@@ -76,7 +75,7 @@ public:
 
     ~TreeModel();
 
-    QVariant data(const QModelIndex &index, int role) const Q_DECL_OVERRIDE;
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const Q_DECL_OVERRIDE;
     Qt::ItemFlags flags(const QModelIndex &index) const Q_DECL_OVERRIDE;
     QVariant headerData(int section, Qt::Orientation orientation,
                         int role = Qt::DisplayRole) const Q_DECL_OVERRIDE;
@@ -92,6 +91,19 @@ public:
      */
     QHash<int, QByteArray> roleNames() const override;
 
+    Q_INVOKABLE QModelIndex child(const QModelIndex &indexParent, int row) const;
+    Q_INVOKABLE int rowInParent(const QModelIndex &index) const;
+    /// \return indexes of all children of \a parent if \a recursive is false return only direct children indexes
+    Q_INVOKABLE QList<QVariant> getChildrenIndexes(const QModelIndex &parent = QModelIndex(), bool recursive=true) const;
+    /// \return indexes of all elements in the model
+    Q_INVOKABLE QList<QVariant> getAllIndexes() const;
+    /// \return indexes of all leaf (have no children) elements of the specified parent element (specify none to get all leafs in model)
+    Q_INVOKABLE QList<QVariant> getLeafIndexes(const QModelIndex &parent = QModelIndex()) const;
+    /**
+     * \return a list a indexes of (data,role) in the tree starting at \a parent (starting at the tree root if \a parent is not specified, if \a doCompareRefName id true, the values in the tree are converted to their reference name when possible
+     */
+    Q_INVOKABLE QList<QVariant> findIndex(QVariant data, bool doCompareRefName = false, int role = Qt::DisplayRole, const QModelIndex &parent = QModelIndex());
+
 private:    
     /**
      * @brief buildData
@@ -102,6 +114,8 @@ private:
      * @return the TreeItem build from current, knowing the relations and the data, with all its descendants corrects
      */
     TreeItem* buildData(std::map<QVariant, QList<QVariant> > &relations, std::map<QVariant, QList<QVariant> > &data, QVariant current, TreeItem* parent);
+
+    void _findIndex(const QModelIndex &parentItemIndex, TreeItem* parentItem, QVariant data, bool doCompareRefName, int role, QList<QVariant>& indexes);
 
     TreeItem *rootItem;
     QHash<int, QByteArray> m_roleNameMapping;

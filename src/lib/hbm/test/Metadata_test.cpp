@@ -6,9 +6,7 @@
 #include "hbm/Metadata.h"
 #include "hbm/FEModel.h"
 #include "TestHelper.h"
-
-#include "gtest/gtest.h"
-#include "TestHelper.h"
+#include "units/units.h"
 
 using namespace piper::hbm;
 
@@ -29,6 +27,14 @@ protected:
 
     void checkUnits() {
         EXPECT_EQ(piper::units::Length::cm, metadata.lengthUnit());
+        EXPECT_EQ(piper::units::Mass::kg, metadata.massUnit());
+        EXPECT_EQ(piper::units::Age::year, metadata.ageUnit());
+    }
+
+    void checkGravity() {
+        EXPECT_TRUE(metadata.isGravityDefined());
+        Coord g; g << 0., 0., 9.81;
+        EXPECT_TRUE(metadata.gravity().isApprox(g));
     }
 
     void checkGenmetadata() {
@@ -110,7 +116,7 @@ protected:
     }
 
 	void checkContacts() {
-		EXPECT_EQ(2, metadata.contacts().size());
+        EXPECT_EQ(3, metadata.contacts().size());
 		EXPECT_TRUE( metadata.hasContact( "contact_1"));
 		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_1").type()]);
 		EXPECT_EQ("Entity_1", metadata.contact( "contact_1").entity1());
@@ -126,6 +132,12 @@ protected:
 		EXPECT_EQ(7, metadata.contact( "contact_2").group2());
 		EXPECT_FALSE( metadata.contact( "contact_2").keepThickness());
 		EXPECT_FLOAT_EQ(0.5, metadata.contact("contact_2").thickness());
+        EXPECT_TRUE( metadata.hasContact( "contact_3"));
+        EXPECT_EQ("ATTACHED", EntityContactType_str[(unsigned int) metadata.contact( "contact_3").type()]);
+        EXPECT_EQ("Entity_1", metadata.contact( "contact_3").entity1());
+        EXPECT_EQ("Entity_5_Auto", metadata.contact( "contact_3").entity2());
+        EXPECT_EQ(piper::hbm::ID_UNDEFINED, metadata.contact( "contact_3").group1());
+        EXPECT_EQ(piper::hbm::ID_UNDEFINED, metadata.contact( "contact_3").group2());
 	}
 
 	void checkHbmParameters() {
@@ -166,6 +178,18 @@ protected:
 
 	}
 	
+    void checkAnthropometry() {
+        EXPECT_TRUE(metadata.anthropometry().age.isDefined());
+        EXPECT_TRUE(metadata.anthropometry().age.value()==45.5);
+        EXPECT_TRUE(metadata.anthropometry().age.unit() == metadata.ageUnit());
+        EXPECT_TRUE(metadata.anthropometry().weight.isDefined());
+        EXPECT_TRUE(metadata.anthropometry().weight.value() == 75);
+        EXPECT_TRUE(metadata.anthropometry().weight.unit() == metadata.massUnit());
+        EXPECT_TRUE(metadata.anthropometry().height.isDefined());
+        EXPECT_TRUE(metadata.anthropometry().height.value() == 165.0);
+        EXPECT_TRUE(metadata.anthropometry().height.unit() == metadata.lengthUnit());
+    }
+
     Metadata metadata;
 
 };
@@ -184,6 +208,10 @@ TEST_F(Metadata_test, source) {
 
 TEST_F(Metadata_test, units) {
     checkUnits();
+}
+
+TEST_F(Metadata_test, gravity) {
+    checkGravity();
 }
 
 TEST_F(Metadata_test, entity) {
@@ -258,6 +286,10 @@ TEST_F(Metadata_test, parameters) {
 	checkHbmParameters();
 }
 
+TEST_F(Metadata_test, anthropometry) {
+    checkAnthropometry();
+} 
+
 TEST_F(Metadata_test, write) {
     // write current model to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -269,10 +301,12 @@ TEST_F(Metadata_test, write) {
     metadata.read(tmp.string());
     checkSource();
     checkUnits();
+    checkGravity();
     checkEntity();
 	checkLandmark();
 	checkJoint();
     checkAnatomicalJoint();
 	checkContacts();
     checkGenmetadata();
+    checkAnthropometry();
 }

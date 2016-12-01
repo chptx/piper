@@ -14,14 +14,18 @@
 #include "hbm/HumanBodyModel.h"
 #include "hbm/target.h"
 #include "BodySectionDimension.h"
+#include "kriging/KrigingPiperInterface.h"
 
+#define BODYSEC_COLOR_TARGET 0xFF00CCFF
+#define BODYSEC_COLOR_HEIGHTSRC 0xFFFF6600
+#define BODYSEC_COLOR_HEIGHTTRG 0xFFFFCC33
 
 namespace piper {
 
 
     class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
     public:
-        BodySectionPersonalizer() : m_hbm(nullptr) {};
+        BodySectionPersonalizer() : m_hbm(nullptr) {}
         BodySectionPersonalizer(hbm::HumanBodyModel* hbmref);
         void setModel(hbm::HumanBodyModel* hbmref);
 
@@ -29,6 +33,8 @@ namespace piper {
         void exportBodySection(std::string file);
         void serialize(tinyxml2::XMLElement* parentElement) const;
         void parseXml(tinyxml2::XMLElement* parentElement);
+
+        bool isDefined() const;
 
         std::vector<std::string> getListBodySection() const;
 
@@ -45,7 +51,7 @@ namespace piper {
         void BodySection_setOptionMinMaxDepth(std::string const& sectionname, bool truefalse);
         void BodySection_setOptionMinMaxWidth(std::string const& sectionname, bool truefalse);
         void BodySection_setPosition(std::string const& sectionname, const double &value);
-        void BodySection_setRefFrame(std::string const& sectionname, std::string const& framename);
+        //void BodySection_setRefFrame(std::string const& sectionname, std::string const& framename);
         void BodySection_setSkinRegion(std::string const& sectionname, std::string const& regionname);
         void BodySection_setProxLandmark(std::string const& sectionname, std::string const& landname);
         void BodySection_setDistLandmark(std::string const& sectionname, std::string const& landname);
@@ -61,16 +67,21 @@ namespace piper {
         bool addNewBodySection(std::string const& name);
 
         //void computeDimensions();
-        BodySectionDimension& getBodyDimension(std::string const& dimname);
         BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
+        BodySectionDimension& getBodyDimension(std::string const& dimname);
         std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
-        std::vector<std::string> const& getAssociatedBodySection(std::string const& bodydim) const;
+        std::map<std::string, double> const getAssociatedBodySection(std::string const& bodydim) const;
         void deleteBodyDimension(std::string const& name);
         bool renameBodyDimension(std::string const& oldname, std::string const& newname);
         bool addNewBodyDimension(std::string const& name, std::string const& type);
-        void addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
+        void setBodySectionRef(std::string const& nameBodydim, std::string const& nameBodysection);
+        void removeBodySectionRef(std::string const& nameBodydim);
+        void addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight = 1.0);
+        void setBodysectiondimWeight(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight = 1.0);
         void removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
-        void setBodyDimensionTargetValue(std::string const& nameBodydim, double const& value);
+        void BodyDimension_setTargetValue(std::string const& nameBodydim, double const& value);
+        void BodyDimension_setType(std::string const& nameBodydim, BodyDimensionType const& dimtype);
+        BodyDimensionType const& BodyDimension_getType(std::string const& nameBodydim) const;
         //std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
 
         void check();
@@ -79,24 +90,97 @@ namespace piper {
         //void loadTargets(piper::hbm::TargetList& target);
         std::vector<std::string> getListTargets() const;
         void initTargets();
-        void addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target);
+        void addTarget(std::string const& name, double const& target);
         void updateTargets();
+        void updateTargets(std::string const& bodysection);
+
         BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
         BodySectionTarget& getBodySectionTarget(std::string const& targetname);
-        void deleteTarget(std::string const& name);
+        
+        /// <summary>
+        /// Applies the kriging.
+        /// </summary>
+        /// <param name="outputnodes">Will contain node coordinates after kriging.</param>
+        /// <param name="nugget">The nugget - set to project's default nugget if no other nugget is chosen.</param>
+        void applyKriging(hbm::Nodes& outputnodes, double nugget);
+        /*!
+        *  \brief set option to scale to height of the hbm during transformation
+        *
+        */
+        void setOptionScaleSkeleton(bool const& truefalse);
+        /*!
+        *  \brief get option to scale to height of the hbm during transformation
+        *
+        * \return true if this option is set to true otherwise it return false.
+        */
+        bool const& optionScaleSkeleton() const;
+        /*!
+        *  \brief set the name of the control point in metadata used to drive the skeleton scaling
+        *
+        * \return if this option is set to true, it return true if control points metadata of the hbm is defined in metadata otherwise it return false and option is set to false. If set to false, it returns alsways true.
+        */
+        bool setHeightcontrolPoints(std::string const& name);
+        /*!
+        *  \brief get the name of the control point in metadata used to drive the skeleton scaling
+        *
+        */
+        std::string const& heightcontrolPoints() const;
+        /*!
+        *  \brief check if a HeightcontrolPoints is defined to drive the skeleton scaling
+        *
+        * \return true if it is defined
+        */
+        bool heightcontrolPointsDefined() const { return m_controlpointsid.size()>0; }
+        /*!
+        *  \brief get source control points for height skeleton scaling
+        *
+        * \return return vector of Coord
+        */
+        std::vector<hbm::Coord> const& controlpointsHeight_source() const { return m_controlpointsHeight_source; }
+        /*!
+        *  \brief get target control points for height skeleton scaling
+        *
+        * \return return vector of Coord
+        */
+        std::vector<hbm::Coord> const& controlpointsHeight_target() const { return m_controlpointsHeight_target; }
+        /*!
+        *  \brief set target height
+        *
+        */
+        void setTargetHeight(double const& value);
+        /*!
+        *  \brief get target height
+        *
+        * \return return the target height 
+        */
+        double const& targetHeight() const { return m_targetHeight; }
 
-        void applyKriging(hbm::Nodes& outputnodes);
+        void getControlPoints(hbm::VCoord& controlPointsSource, hbm::VCoord& controlPointsTarget);
+
+        void initDeformation(double nugget);
+        void applyDeformation(Nodes& srcNodes, Nodes* outputNodes);
+
+
     private:
 
         hbm::HumanBodyModel* m_hbm;
 
-
+        bool m_optionScaleSkeleton;
+        std::string m_controlpointsid;
+        std::vector<hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
+        double m_targetHeight;
+        double m_scalefactorHeight;
 
         BodySectionCont m_bodysection;
         BodySectionDimensionCont m_bodydimension;
         BodySectionTargetCont m_bodysectiontarget;
+        KrigingPiperInterface m_kriging;
 
         void init();
+        bool checkHeightMetadata();
+        void defineHeightcontrolPoints();
+        double getScaleFactorforHeight();
+
 
 
     };

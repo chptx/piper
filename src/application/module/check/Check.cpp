@@ -1,20 +1,29 @@
 #include "Check.h"
 
+#include <set>
+#include <functional>
+
 #include <QDebug>
 #include <QString>
 #include <QRegularExpression>
 #include <QTextStream>
 #include <QFileInfo>
+#include <QFile>
 #include <QProcess>
 #include <QCoreApplication>
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
 
+#include "common/helper.h"
 #include <tinyxml/tinyxml2.h>
-
 #include "common/message.h"
 #include "common/logging.h"
 #include "common/Project.h"
 #include "common/XMLValidationProcess.h"
+#include "common/Context.h"
+
 #include "hbm/Contour.h"
+#include "common/OctaveProcess.h"
 
 #include "anatomyDB/query.h"
 
@@ -28,10 +37,8 @@ Check::Check() :
     connect(&Context::instance(), &Context::modelChanged,  this, &Check::setDirty);
     connect(&Context::instance(), &Context::targetChanged, this, &Check::setDirty);
     connect(&Context::instance(), &Context::envChanged,    this, &Check::setDirty);
-    connect(&Context::instance(), &Context::operationFinished, this, &Check::check);
     // setup default values for the vtkDisplay
     Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-	check();
 }
 
 QString Check::info() const
@@ -39,17 +46,21 @@ QString Check::info() const
     return m_info;
 }
 
-void Check::setHighlightWord(QString word)
-{
-    m_highlightWord=word;
-    highlight();
-}
-
-void Check::check()
+void Check::check(bool anatomicalFrameOption, bool verbose)
 {
     if (!m_isDirty) return;
-    m_rawInfo.clear();
-    QTextStream out(&m_rawInfo, QIODevice::WriteOnly);
+    void (*doCheckWrapper)(piper::Check*, void (Check::*)(bool, bool), bool, bool)
+            = &piper::wrapClassMethodCall<piper::Check, void (piper::Check::*)(bool, bool), bool, bool>;
+    Context::instance().performAsynchronousOperation(std::bind(doCheckWrapper, this,
+                    &Check::doCheck, anatomicalFrameOption, verbose),
+                    false, false, false, false, false);
+}
+
+void Check::doCheck(bool anatomicalFrameOption, bool verbose)
+{
+    pInfo() << START <<  QStringLiteral("Checking project...");
+    m_info.clear();
+    QTextStream out(&m_info, QIODevice::WriteOnly);
     hbm::HumanBodyModel & model = Context::instance().project().model(); // TODO: should be a const reference
     if (!model.empty()) {
         QFileInfo source(QString::fromStdString(model.metadata().sourcePath()));
@@ -61,23 +72,95 @@ void Check::check()
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // units
-        out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
+        out << INFO << "Units -"
+            << " length: " << QString::fromStdString(units::LengthUnit::unitToStr(model.metadata().lengthUnit()))
+            << " weight: " << QString::fromStdString(units::MassUnit::unitToStr(model.metadata().massUnit()))
+            << " age: " << QString::fromStdString(units::AgeUnit::unitToStr(model.metadata().ageUnit())) << endl;
+
+        if (model.metadata().isGravityDefined()) {
+            Coord const& g = model.metadata().gravity();
+            out << INFO << "Gravity: [" << g(0) << "," << g(1) << "," << g(2) << "]" << endl; // TODO [TL] find a way to send Eigen::Matrix to the log, add the proper operator in logging.h
+        }
+        else
+            out << INFO << "Gravity: undefined " << endl; // [TL] TODO shouldn't it be a warning ?
+
+        // hbm anthropo
+        if (model.metadata().anthropometry().age.isDefined())
+            out << INFO << "Age : " << model.metadata().anthropometry().age.value() << " " << QString::fromStdString(units::AgeUnit::unitToStr(model.metadata().ageUnit())) << endl;
+        else
+            out << INFO << "Hbm Age is not defined." << endl;
+        if (model.metadata().anthropometry().weight.isDefined())
+            out << INFO << "Hbm Weight : " << model.metadata().anthropometry().weight.value() << " " << QString::fromStdString(units::MassUnit::unitToStr(model.metadata().massUnit())) << endl;
+        else
+            out << INFO << "Hbm Weight is not defined." << endl;
+        if (model.metadata().anthropometry().height.isDefined())
+            out << INFO << "Hbm Height : " << model.metadata().anthropometry().height.value() << " " << QString::fromStdString(units::LengthUnit::unitToStr(model.metadata().lengthUnit())) << endl;
+        else
+            out << INFO << "Hbm Height is not defined." << endl;
+
+        // build a set of entities ids to ease subsequent checks
+        std::set<unsigned int> entitiesId;
 
         // entities
-        out << INFO << "Entities (" << model.metadata().entities().size() << "): ";
-        Metadata::EntityCont const& entities = model.metadata().entities();
+        std::list<std::string> boneList;
+        std::list<std::string> skinList;
+        std::list<std::string> otherEntityList;
         std::list<std::string> unknownEntityList;
-        for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
-            out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::exists(it->second.name()) || !anatomydb::isAnatomicalEntity(it->second.name()))
-                unknownEntityList.push_back(it->second.name());
+        std::list<std::string> envelopIssueEntityList;
+        for(auto const& name_entity : model.metadata().entities()) {
+            if (!anatomydb::exists(name_entity.first) || !anatomydb::isAnatomicalEntity(name_entity.first))
+                unknownEntityList.push_back(name_entity.first);
+            else {
+                entitiesId.insert(anatomydb::getEntityId(name_entity.first));
+                if (anatomydb::isEntitySubClassOf(name_entity.first, "Bone"))
+                    boneList.push_back(name_entity.first);
+                else if (anatomydb::isEntitySubClassOf(name_entity.first, "Skin"))
+                    skinList.push_back(name_entity.first);
+                else
+                    otherEntityList.push_back(name_entity.first);
+            }
         }
-        out << endl;
+        if (!boneList.empty()) {
+            out << INFO << "Entities - Bones (" << boneList.size() << "): ";
+            for (std::string const& name: boneList)
+                out << QString::fromStdString(name) << ", ";
+            out << endl;
+        }
+        if (!skinList.empty()) {
+            out << INFO << "Entities - Skin (" << skinList.size() << "): ";
+            for (std::string const& name: skinList)
+                out << QString::fromStdString(name) << ", ";
+            out << endl;
+        }
+        else
+            out << WARNING << "No skin is defined in the model" << endl;
+        if (!otherEntityList.empty()) {
+            out << INFO << "Entities - Others (" << otherEntityList.size() << "): ";
+            for (std::string const& name: otherEntityList)
+                out << QString::fromStdString(name) << ", ";
+            out << endl;
+        }
         if (!unknownEntityList.empty()) {
-            out << WARNING << "Unknown anatomical entities: ";
+            out << WARNING << "Entities - Unknown (" << unknownEntityList.size() << "): ";
             for (std::string entity : unknownEntityList )
                 out << QString::fromStdString(entity) << ", ";
             out << endl;
+        }
+
+        if (verbose) {
+            if (boneList.size() > 0) {
+                for (auto const& bone : boneList) {
+                    model.metadata().entity(bone).getEnvelopElements(model.fem());
+                    if (!model.metadata().entity(bone).isEnvelopValid)
+                        envelopIssueEntityList.push_back(bone);
+                }
+            }
+            if (!envelopIssueEntityList.empty()) {
+                out << WARNING << "Entities with envelop issue (" << envelopIssueEntityList.size() << "): ";
+                for (std::string entity : envelopIssueEntityList)
+                    out << QString::fromStdString(entity) << ", ";
+                out << endl;
+            }
         }
 
         // landmarks
@@ -93,13 +176,9 @@ void Check::check()
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
                 bool hasEntity = false;
                 for (std::string entity : entityVec) {
-                    // get synonyms
-                    std::vector<std::string> entitySynVec = anatomydb::getSynonymList(entity);
-                    for (std::string entitySyn : entitySynVec) {
-                        if (model.metadata().hasEntity(entitySyn)) {
-                            hasEntity = true;
-                            break;
-                        }
+                    if (entitiesId.count(anatomydb::getEntityId(entity))>0) {
+                        hasEntity = true;
+                        break;
                     }
                 }
                 if (!hasEntity)
@@ -121,6 +200,39 @@ void Check::check()
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
 
+        if (anatomicalFrameOption) {
+            bool haveAnatomicalFrame=false;
+            // anatomical frames
+            out << INFO << "Available anatomical frames: ";
+            int warningOccured = false; // flag to add endl char when necessary
+            anatomydb::LandmarkCont & landmark = anatomydb::FrameFactory::instance().landmark();
+            landmark.clear();
+            for (auto const& name_landmark: model.metadata().landmarks()) {
+                landmark.add(name_landmark.second.name(), name_landmark.second.position(model.fem()));
+            }
+            std::string message;
+            for(std::string const& frameName : anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_BCS")) {
+                if (anatomydb::FrameFactory::instance().canComputeFrame(frameName, message)) {
+                    if (warningOccured)
+                        out << endl;
+                    warningOccured = false;
+                    out << QString::fromStdString(frameName) << ", ";
+                    haveAnatomicalFrame=true;
+                }
+                else if (verbose) {
+                    out << endl << WARNING << QString::fromStdString(message);
+                    warningOccured = true;
+                }
+            }
+            if (!haveAnatomicalFrame) {
+                if (warningOccured)
+                    out << endl;
+                out << "None";
+            }
+            out << endl;
+            landmark.clear();
+        }
+
 		// joints
         if (model.metadata().joints().size() >0 ) {
             out << INFO << "Joints (" << model.metadata().joints().size() << "): ";
@@ -130,7 +242,7 @@ void Check::check()
                     out << endl;
                 warningOccured = false;
                 out << QString::fromStdString( id_joint.second.name());
-                if (id_joint.second.getConstrainedDofType() == EntityJoint::ConstrainedDofType::SOFT)
+                if (hbm::BaseJointMetadata::ConstrainedDofType::SOFT == id_joint.second.getConstrainedDofType())
                     out << " (SOFT)";
                 out << ", ";
                 if (model.metadata().entities().find(id_joint.second.getEntity1()) == model.metadata().entities().end()) {
@@ -145,7 +257,7 @@ void Check::check()
         }
         else
             out << INFO << "No joint";
-		out << endl;
+        out << endl;
 
         // anatomical joints
         if (model.metadata().anatomicalJoints().size() >0 ) {
@@ -160,13 +272,32 @@ void Check::check()
                     out << endl << WARNING << "Unknown anatomical joint " << QString::fromStdString(id_joint.second.name()) << " ";
                     warningOccured=true;
                 }
+                else {
+                    for (std::string const& entity: anatomydb::getSubPartOfList(id_joint.second.name(), "Bone"))
+                        if (entitiesId.count(anatomydb::getEntityId(entity))==0) {
+                            out << endl << WARNING
+                                << "Anatomical joint: " << QString::fromStdString(id_joint.second.name())
+                                << " missing entity " << QString::fromStdString(entity) ;
+                            warningOccured=true;
+                        }
+                    if (anatomicalFrameOption) {
+                        std::string message;
+                        for(std::string const& frame : anatomydb::getSubPartOfList(id_joint.second.name(), "Frame"))
+                            if (!anatomydb::FrameFactory::instance().canComputeFrame(frame, message)) {
+                                out << endl << WARNING
+                                    << "Anatomical joint: " << QString::fromStdString(id_joint.second.name())
+                                    << QString::fromStdString(message);
+                                warningOccured=true;
+                            }
+                    }
+                }
             }
         }
         else
             out << INFO << "No anatomical joint";
         out << endl;
 
-		// contacts
+        // contacts
         if (model.metadata().contacts().size() > 0) {
             bool warningOccured = false; // flag to add endl char when necessary
             out << INFO << "Contacts (" << model.metadata().contacts().size() << "): ";
@@ -175,22 +306,22 @@ void Check::check()
                 if (warningOccured)
                     out << endl;
                 warningOccured = false;
-                out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
+                out << QString::fromStdString( it->second.name()) << " (" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
                     QString::fromStdString(it->second.entity1()) << " - " <<
                     QString::fromStdString(it->second.entity2()) << "), ";
                 if (model.metadata().entities().find(it->second.entity1()) == model.metadata().entities().end()) {
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity1()) << " does not exist";
                     warningOccured=true;
                 }
-                if (hbm::ID_UNDEFINED!=it->second.group1() && !model.fem().getGroupNodes().isValidId(it->second.group1())) {
-                    out << endl << WARNING << "Group " << it->second.group1() << " does not exist";
-                    warningOccured=true;
-                }
-                else {
-                    hbm::VId entityNodeId;
-                    model.metadata().entity(it->second.entity1()).getEntityNodesIds(model.fem(), entityNodeId);
-//                    pDebug() << it->second.entity1() << " " << it->second.group1() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group1());
-                    if (hbm::ID_UNDEFINED != it->second.group1()) {
+                if (hbm::ID_UNDEFINED != it->second.group1()) {
+                    if (!model.fem().getGroupNodes().isValidId(it->second.group1())) {
+                        out << endl << WARNING << "Group " << it->second.group1() << " does not exist";
+                        warningOccured=true;
+                    }
+                    else {
+                        hbm::VId entityNodeId;
+                        model.metadata().entity(it->second.entity1()).getEntityNodesIds(model.fem(), entityNodeId);
+    //                    pDebug() << it->second.entity1() << " " << it->second.group1() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group1());
                         for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group1()).get()) {
     //                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
                             if (std::find(entityNodeId.begin(), entityNodeId.end(), nodeId) == entityNodeId.end()) {
@@ -204,17 +335,17 @@ void Check::check()
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity2()) << " does not exist";
                     warningOccured=true;
                 }
-                if (hbm::ID_UNDEFINED!=it->second.group2() && !model.fem().getGroupNodes().isValidId(it->second.group2())) {
-                    out << endl << WARNING << "Group " << it->second.group2() << " does not exist";
-                    warningOccured=true;
-                }
-                else {
-                    hbm::VId entityNodeId;
-                    model.metadata().entity(it->second.entity2()).getEntityNodesIds(model.fem(), entityNodeId);
-//                    pDebug() << it->second.entity2() << " " << it->second.group2() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group2());
-                    if (hbm::ID_UNDEFINED != it->second.group2()) {
+                if (hbm::ID_UNDEFINED != it->second.group2()) {
+                    if (!model.fem().getGroupNodes().isValidId(it->second.group2())) {
+                        out << endl << WARNING << "Group " << it->second.group2() << " does not exist";
+                        warningOccured=true;
+                    }
+                    else {
+                        hbm::VId entityNodeId;
+                        model.metadata().entity(it->second.entity2()).getEntityNodesIds(model.fem(), entityNodeId);
+    //                    pDebug() << it->second.entity2() << " " << it->second.group2() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group2());
                         for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group2()).get()) {
-                            //                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
+    //                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
                             if (std::find(entityNodeId.begin(), entityNodeId.end(), nodeId) == entityNodeId.end()) {
                                 out << endl << WARNING << "Node " << nodeId << " does not belong to entity " << QString::fromStdString(it->second.entity2());
                                 warningOccured=true;
@@ -233,18 +364,24 @@ void Check::check()
 
         Metadata::InteractionControlPointCont & ctrlPts = model.metadata().interactionControlPoints();
         for(auto it = ctrlPts.begin() ; it != ctrlPts.end() ; ++it) {
-            out << "[id : "<<*it->second.getContrPtId().begin() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getControlPt3dCont().size()<<" points, "<<it->second.getGroupNodeId().size()<<" nodeIds, "<<it->second.getWeight().size()<<" weights], ";
+            out << "[name : " << QString::fromStdString(it->second.name()) << ", " << QString(it->second.getControlPointRoleStr().c_str()) << ", " << it->second.getControlPt3dCont().size() << " points, " << it->second.getGroupNodeId().size() << " nodeIds, " << it->second.getWeight().size() << " weights], ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
         out << endl;
 
-		//hbm paremters
+        //hbm paremters
         out << INFO << "HBM Parameters (" << model.metadata().hbmParameters().size() << "): ";
         const Metadata::HbmParameterCont& params = model.metadata().hbmParameters();
-		for (Metadata::HbmParameterCont::const_iterator it = params.begin(); it != params.end(); ++it) {
-			out << QString::fromStdString(it->second.name()) << ", ";
-		}
-		out << endl;
+
+        for (Metadata::HbmParameterCont::const_iterator it = params.begin(); it != params.end(); ++it) {
+            out << QString::fromStdString(it->second.name()) << ", ";
+        }
+        out << endl;
+
+        // body sections
+        size_t nb_sections = Context::instance().project().bodysectionpersonalizer().getListBodySection().size();
+        size_t nb_dims = Context::instance().project().bodysectionpersonalizer().getListBodySectionDimension().size();
+        out << INFO << "Body section personalizer :" << " Number Body Sections: " << nb_sections << " | Number Body Dimensions: " << nb_dims << endl;;
 
         // FE model
         out << INFO << "FE model: " << endl;
@@ -260,10 +397,10 @@ void Check::check()
             << " | elements3D: " << fem.getNbGroupElements3D()
             << " | groups: " << fem.getNbGroupGroups()
             << " |" << endl;
-		if (fem.getNbFrames() > 0) {
-			out << "Nb of  frames: " << fem.getNbFrames()
+        if (fem.getNbFrames() > 0) {
+            out << "Nb frames: " << fem.getNbFrames()
             << " |" << endl;
-		}
+        }
 
 
 
@@ -278,58 +415,98 @@ void Check::check()
                 FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(units::lengthToStr.at(environment.getEnvironmentModel(*it).lengthUnit()))
+                    << " | Unit length: " << QString::fromStdString(units::LengthUnit::unitToStr(environment.getEnvironmentModel(*it).lengthUnit()))
                     << " )" << endl;
             }
         }
         else
             out << INFO << "No environment"  << endl;
-	}
+    }
     else
         out << INFO << "No model" << endl;
 
     // Target
     if (!Context::instance().project().target().empty()) {
+        out << INFO << "Targets : [";
         TargetList const& targetList = Context::instance().project().target();
-        out << INFO << "Targets : (" << targetList.size() << ")" << endl;
+        //
+        out << "anthropometricLength (" << targetList.anthropometricLength.size() << ") ";
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        out << "] [";
+        //
+        out << "anthropometricBodySection (" << targetList.anthropometricBodySection.size() << ") ";
         for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << " - " << QString::fromStdString(target.posture()) << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        out << "] [";
+        //
+        out << "fixedBone (" << targetList.fixedBone.size() << ") ";
         for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
-            out << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << "), ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "landmark (" << targetList.landmark.size() << ") ";
         for (hbm::LandmarkTarget const& target : targetList.landmark)
-            out << QString::fromStdString(target.name()) << ", ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "joint (" << targetList.joint.size() << ") ";
         for (hbm::JointTarget const& target : targetList.joint)
-            out << QString::fromStdString(target.name()) << ", ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "frameToFrame (" << targetList.frameToFrame.size() << ") ";
         for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
-            out << QString::fromStdString(target.name()) << ", ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "scalingparameter (" << targetList.scalingparameter.size() << ") ";
         for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        out << "] [";
+        //
+        out << "controlPoint (" << targetList.controlPoint.size() << ") ";
+        for (hbm::ControlPoint const& target : targetList.controlPoint)
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size() << ")";
+        out << "]";
+        //
+        if (!targetList.age.empty())
+            out << " [Age - " << QString::fromStdString(targetList.age.front().name()) << "(" << targetList.age.front().value() << ")]";
+        if (!targetList.weight.empty())
+            out << " [Weight - " << QString::fromStdString(targetList.weight.front().name()) << "(" << targetList.weight.front().value() << ")]";
+        if (!targetList.height.empty())
+            out << " [Height - " << QString::fromStdString(targetList.height.front().name()) << "(" << targetList.height.front().value() << ")]";
+
         out << endl;
     }
     else
         out << INFO << "No target" << endl;
 
-    pInfo() << INFO << QStringLiteral("Project checked") ;
+    // print out the info by smaller parts because the TextArea seems to be unable to handle long lines
+    QStringList splitted = m_info.split("<br/>");
+    infoChanged("");
+    for (QString s : splitted)
+        emit infoAppend((s + "<br/>"));
     m_isDirty = false;
-    m_info = m_rawInfo;
 
-    highlight();
+    pInfo() << DONE;
 }
 
-void Check::highlight()
+void Check::highlight(QString word)
 {
-    m_info = m_rawInfo;
-    if (m_highlightWord.length()>0)
-        m_info.replace(QRegularExpression(m_highlightWord+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+m_highlightWord+"</font>");
-    emit infoChanged();
-}
-
-void Check::exportLandmarks(QUrl filename)
-{
-    std::size_t nb = Context::instance().project().model().exportLandmarks(filename.toLocalFile().toStdString());
-    pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
+    if (0 == word.length()) {
+        return;
+    }
+    static QString nbsp("nbsp"); // workaround for html non breaking space entity
+    if (-1 != nbsp.indexOf(word)) {
+        return;
+    }
+    QString highlightedInfo = m_info;
+    highlightedInfo.replace(QRegularExpression(word + "(?!([^<]+)?>)"), "<font style=\"background-color: yellow\">" + word + "</font>");
+    QStringList splitted = highlightedInfo.split("<br/>");
+    infoChanged("");
+    for (QString s : splitted)
+        emit infoAppend((s + "<br/>"));
 }
 
 }

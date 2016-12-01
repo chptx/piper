@@ -25,6 +25,6 @@ Button {
         id: shortcut
         context: Qt.ApplicationShortcut
         onActivated: {checked=!checked;}
-        sequence: "Shift+"+shortcutChar
+        sequence: "Ctrl+Shift+"+shortcutChar
     }
 }

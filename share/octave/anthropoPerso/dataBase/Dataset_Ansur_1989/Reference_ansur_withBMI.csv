@@ -1,0 +1,168 @@
+"Reference Code, ANSUR88",Unit,Posture,Description,Support WP3,Type
+SUBJECT_NUMBER,NA,NA,,,
+BMI,kg/m^2,StandingANSUR88,Subject weigth in kg divided by the square of the subject stature in m^2.,"No, translate into stature or weight if only one of them is available ",Numeric
+AB-EXT-DEPTH-SIT,mm,sittingANSUR88,The horizontal distance between the anterior point of the abdomen and the back at the same level is measured with a beam caliper. The subject sits erect looking straight ahead. The measurement is made at the maximum point of quiet respiration.,,Numeric
+ACROMION_HT,mm,standingANSUR88,The vertical distance between a standing surface and the acromion landmark on the tip of the right shoulder is measured with an anthropometer. The subject stands erect looking straight ahead. The heels are together with the weight distributed equally on both feet.  The shoulders and upper extremities are relaxed. The measurement is made at the maximum point of quiet respiration.,,Numeric
+ACR_HT-SIT,mm,sittingANSUR88,The vertical distance between a sitting surface and the acromion landmark on the tip of the right shoulder is measured with an anthropometer. The subject sits erect looking straight ahead. The shoulders and upper arms are relaxed and the forearms and hands are extended forward horizontally with the palms facing each other. The measurement is made at the maximum point of quiet respiration.,,Numeric
+ACR-RADL_LNTH,mm,standingANSUR88,The distance between the acromion landmark on the tip of the right shoulder and the radiale landmark on the right elbow is measured with a beam caliper held parallel to the long axis of the arm. The subject stands erect. The shoulders and upper extremities are relaxed with the palms facing the thighs.,,Numeric
+ANKLE_CIRC,mm,standingANSUR88,The minimum horizontal circumference of the right ankle is measured with a tape. The subject stands with the feet about 10 cm apart and the weight distributed equally on both feet.,"<target type=""AnthropometricBodySection"">",Numeric
+AXILLA_HT,mm,standingANSUR88,"The vertical distance between a standing surface and the right w.illary fold, as designated by the anterior-scye-on-the-torso landmark, is measured with ai, anthropometer. The subject stands erect looking straight ahead. The heels are together with the weight distributed equally on both feet. The shoulders and upper extremities are relaxed with the palms facing the thighs. The measurement is taken at the maximum point of quiet respiration.",,Numeric
+ARM_CIRC-AXILLARY,mm,standingANSUR88,The circumference of the right upper arm perpendicular to its long axis at the level of the anterior-scye-on-the-upper arm landmark is measured with a tape. The subject stands erect looking straight ahead with shoulders and upper extrermties relaxed and the oalms facing the sides.,,Numeric
+FOOT_CIRC,mm,standingANSUR88,The circumference of the foot at the first and fifth metatarsophalangeal landmarks on the ball of the right foot is measured with a tape. The subject stands with the feet about 10 cm apart and the weight distributed equally on both feet.,,Numeric
+INSTEP_LNTH,mm,standingANSUR88,The distance from the back of the heel to the landmark at the first metatarsophalangeal protrusion on the ball of the right foot is measured in a footbox. The subject stands erect with each foot in a footbox. The weight is distributed equally on both feet. The medial side of the right foot is parallel with the long axis of the box.,,Numeric
+BIACROMIAL_BRTH,mm,sittingANSUR88,The distance between the right and left acromion landmarks at the tips of the shoulders is measured with a beam caliper. The subject sits erect. The shoulders and upper arms are relaxed and the forearms and hands are extended forward horizontally with the palms facing each other. The measurement is taken at the maximum point of quiet respiration.,,Numeric
+ARMCIRCBCPS_FLEX,mm,sittingANSUR88_ArmHorizFlexed,"The circumference of the right upper arm around the flexed biceps muscle is measured with a tape held perpendicular to the long axis of the upper arm. The subject stands with the upper arm extended horizontally and the elbow flexed 90 degrees. The fist is clenched and held facing the head, and the subject exerts maximum effort in ""making a muscle.""",,Numeric
+BIDELTOID_BRTH,mm,standingANSUR88,The maximum horizontal distance between the lateral margins of the upper arms on the deltoid muscles is measured with a beam caliper. The subject sits erect looking straight ahead. The shoulders and upper arms are relaxed and the forearms and hands are extended forward horizontally with the palms facing each other. The measurement is made at the maximum point of quiet respiration.,"<target type=""AnthropometricBodySection"">",Numeric
+BIMALLEOLAR_BRTH,mm,standingANSUR88,,,Numeric
+BISPINOUS_BRTH,mm,standingANSUR88,,,Numeric
+BITR_MENTON_ARC,mm,headANSUR88,,,Numeric
+BITR-CORONAL_ARC,mm,headANSUR88,,,Numeric
+BITR-CRINION_ARC,mm,headANSUR88,,,Numeric
+BITR-MINIMUM_FRNTAL_ARC,mm,headANSUR88,,,Numeric
+BITR_SUBMANDIBULAR_ARC,mm,headANSUR88,,,Numeric
+BITR_SUBNASALE_ARC,mm,headANSUR88,,,Numeric
+BIZYGOMATIC_BRTH,mm,headANSUR88,,,Numeric
+BUSTPOINT_TO_BUSTPOINT_BRTH,mm,standingANSUR88,,,Numeric
+BUTTOCK_CIRC,mm,standingANSUR88,,,Numeric
+BUTT_DEPTH,mm,standingANSUR88,The horizontal depth uf the torso at the level of the maximum protrusion of the right buttock is measured using a beam caliper with a fixed paddle blade. The subject stands erect with the heels together and the weight distributed equally on both feet.,"<target type=""AnthropometricBodySection"">",Numeric
+BUTT_HT,mm,standingANSUR88,,,Numeric
+BUTT_KNEE_LNTH,mm,sittingANSUR88,,,Numeric
+BUTT_POPLITEAL_LNTH,mm,sittingANSUR88,,,Numeric
+CALF_CIRC,mm,standingANSUR88,The maximum horizontal circumference of the right calf is measured with a tape. The subject stands erect with the heels approximately 10 cm apart and weight distributed equally on both feet.,"<target type=""AnthropometricBodySection"">",Numeric
+CALF_HT,mm,standingANSUR88,,,Numeric
+CERVIC_HT,mm,standingANSUR88,,,Numeric
+CERVIC_HT_SITTING,mm,sittingANSUR88,,,Numeric
+CHEST_BRTH,mm,standingANSUR88,"The maximum horizontal breadth of the chest at the level of the right busipoint on women or the nipple on men is measured with a beam caliper. The subject stands erect looking straight ahead with the heels together, the weight distributed equally on both feet. The measurement is taken at the maximum point of quiet respiration. Note: Breast tissue and latissimus dorsi nuscle tissue are NOT included in this measurement if they extend beyond the rib cage.","<target type=""AnthropometricBodySection"">",Numeric
+CHEST_CIRC,mm,standingANSUR88,,,Numeric
+CHEST_CIRC_AT_SCYE,mm,standingANSUR88,,,Numeric
+CHEST_CIRC-BELOW_BUST_,mm,standingANSUR88,,,Numeric
+CHEST_DEPTH,mm,standingANSUR88,"The horizontal distance between the chest, at the level of the right bustpoint on women or the nipple on men, and the back at the same level is measured with a beam caliper. The subject stands erect looking straight ahead. The shoulders and upper extremities are relaxed. The measurement is taken at the maximum point of quiet respiration.","<target type=""AnthropometricBodySection"">",Numeric
+CHEST_HT,mm,standingANSUR88,,,Numeric
+CROTCH_HT,mm,standingANSUR88,,,Numeric
+CROTCH_UMBILICUS,mm,standingANSUR88,,,Numeric
+CROTCH_NAT_WAIST,mm,standingANSUR88,,,Numeric
+CRTCH_PST_NATURAL,mm,standingANSUR88_LegHorizFlexed,,,Numeric
+CRTCH_PST_OMPHALION,mm,standingANSUR88_LegHorizFlexed,,,Numeric
+EAR_BRTH,mm,headANSUR88,,,Numeric
+EAR_LNTH,mm,headANSUR88,,,Numeric
+EAR_LNTH-ABOVE_TRAGION,mm,headANSUR88,,,Numeric
+EAR_PROTRUSION,mm,headANSUR88,,,Numeric
+ELBOW_CIRC-EXTENDED,mm,standingANSUR88,The circumference of the right elbow in a plane perpendicular to the long axis of the arm is measured with a tape passing around the elbow at the level of the olecranon-center landmark. The subject stands with the arm straight and slightly away from the side.,"<target type=""AnthropometricBodySection"">",Numeric
+ELBOW_REST_HT,mm,standingANSUR88,,,Numeric
+EYE_HT-SITTING,mm,sittingANSUR88_ArmFlexed,,,Numeric
+FOOT_BRTH,mm,standingANSUR88,,,Numeric
+FOOT_LNTH,mm,standingANSUR88,,,Numeric
+FOREARM_CIRC-FLEXED,mm,standingANSUR88_ArmHorizFlexed,,,Numeric
+FOREARM_TO_FOREARM_BRTH,mm,sittingANSUR88_ArmFlexed,,,Numeric
+FOREARM-HAND_LENTH,mm,standingANSUR88_ArmFlexed,,,Numeric
+FUNCTIONAL_LEG_LNTH,mm,sittingANSUR88_LegExtended,,,Numeric
+GLUTEAL_FURROW_HT,mm,standingANSUR88,,,Numeric
+HAND_BRTH_AT_METACARPALE,mm,handANSUR88,,,Numeric
+HAND_CIRC_AT_METACARPALE,mm,handANSUR88,,,Numeric
+HAND_LNTH,mm,handANSUR88,,,Numeric
+HEAD_BRTH,mm,headANSUR88,,,Numeric
+HEAD_CIRC,mm,headANSUR88,,,Numeric
+HEAD_LNTH,mm,headANSUR88,,,Numeric
+HEEL_ANKLE_CIRC,mm,standingANSUR88,,,Numeric
+HEEL_BRTH,mm,standingANSUR88,,,Numeric
+HIP_BRTH,mm,standingANSUR88,,,Numeric
+HIP_BRTH_SITTING,mm,sittingANSUR88,The distance betwren the lateral points of the hips or thighs (whichever are broader) is measured with a beam caliper. The subject sits erect with the feet and knees together.,"<target type=""AnthropometricBodySection"">",Numeric
+ILIOCRISTALE_HT,mm,standingANSUR88,,,Numeric
+INTERPUPILLARY_DIST,mm,headANSUR88,,,Numeric
+INTRSCY_DIST,mm,standingANSUR88,,,Numeric
+INTRSCY_MID_DIST,mm,standingANSUR88,,,Numeric
+KNEE_CIRC,mm,standingANSUR88,,,Numeric
+PATELLA-MID_HT,mm,standingANSUR88,,,Numeric
+KNEE_HT_-_SITTING,mm,sittingANSUR88,,,Numeric
+LATERAL_FEMORAL_EPICONDYLE_HT,mm,standingANSUR88,,,Numeric
+LATERAL-MALLEOUS_HT,mm,standingANSUR88,,,Numeric
+THIGH_CIRC-DISTAL,mm,standingANSUR88,The horizontal circumference of the right thigh at the level of the suprapatella landmark at the top of the knee is measured with a tape. The subject stands erect with the feet about 10 cm apart and the weight distributed equally on both feet.,"<target type=""AnthropometricBodySection"">",Numeric
+MENTON_TO_NASAL_ROOT_DEP_LNTH,mm,headANSUR88,,,Numeric
+MIDSHOULDER_HT-SITTING,mm,sittingANSUR88,,,Numeric
+NECK_TO_BUSTPOINT_LNTH,mm,standingANSUR88,,,Numeric
+NECK_CIRC-OVER_LARYNX,mm,standingANSUR88,The circumference of the neck at the level of the infrathyroid landmark (Adam's apple) is measured with a tape. The plane of the measurement is perpendicular to the long axis of the neck. The subject stands erect with the head in the Frankfort plane. The shoulders and upper extremities are relaxed.,"<target type=""AnthropometricBodySection"">",Numeric
+NECK_CIRC-BASE,mm,standingANSUR88,,,Numeric
+NECK_HT-LATERAL,mm,standingANSUR88,,,Numeric
+OVRHD_REACH,mm,standingANSUR88_ArmUp,,,Numeric
+OVRHD_EXT_REACH,mm,standingANSUR88_ArmUpFeetUp,,,Numeric
+OVRHD_SIT_REACH,mm,standingANSUR88_ArmUp,,,Numeric
+POPLITEAL_HT-SITTING,mm,sittingANSUR88,,,Numeric
+RADIALE-STYLION_LNTH,mm,standingANSUR88_HandPalmFrontal,,,Numeric
+SCYE_CIRC_OVER_ACROMION,mm,standingANSUR88,,,Numeric
+SCYE_DEPTH,mm,standingANSUR88,,,Numeric
+SHOULDER_CIRC,mm,standingANSUR88,,,Numeric
+SHOULDER_ELBOW_LNTH,mm,standingANSUR88_ArmFlexed,,,Numeric
+SHOULDER_LNTH,mm,standingANSUR88,,,Numeric
+SITTING_HT,mm,sittingANSUR88_ArmFlexed,,,Numeric
+SPINE_TO_ELBOW_LNTH_(SL),mm,standingANSUR88_ArmLoop,,,Numeric
+SPINE_TO_SCYE_LNTH_(SL),mm,standingANSUR88_ArmLoop,,,Numeric
+SPINE_TO_WRIST_LNTH_(SL),mm,standingANSUR88_ArmLoop,,,Numeric
+SLEEVE-OUTSEAM_LNTH,mm,standingANSUR88_HandPalmFrontal,,,Numeric
+SPAN,mm,standingANSUR88_ArmSpan,,,Numeric
+STATURE,mm,StandingANSUR88,The vertical distance from a standing surface to the top of the head is measured with an anthropometer. The subject stands erect with the head in the Frankfort plane. The are together with the weight distributed equally on both feet. The shoulders and upperheels extremities are relaxed. The measurement is taken at the maximum point of quiet respiration.,"<target type=""Height"">",Numeric
+STRAP_LNTH,mm,standingANSUR88,,,Numeric
+SUPRASTERNALE_HT,mm,standingANSUR88,,,Numeric
+TENTH_RIB,mm,standingANSUR88,,,Numeric
+THIGH_CIRC-PROXIMAL,mm,StandingANSUR88,The circumference of the right thigh at its juncture with the buttock is measured with a tape. The measurement is made perpendicular to the long axis of the thigh. The subject stands erect with the weight distributed equally on both feet. The legs are spread apart just enough so that the thighs do not touch.,"<target type=""AnthropometricBodySection"">",Numeric
+THIGH_CLEARANCE,mm,sittingANSUR88,,,Numeric
+THUMB_BRTH,mm,handANSUR88,,,Numeric
+THUMB-TIP_REACH,mm,standingANSUR88_ThumbReach,,,Numeric
+TROCHANTERION_HT,mm,standingANSUR88,,,Numeric
+VERTICAL_TRUNK_CIRC,mm,standingANSUR88,,,Numeric
+WAIST_NAT_LNTH,mm,standingANSUR88,,,Numeric
+WAIST_OMPH_LNTH,mm,standingANSUR88,,,Numeric
+WAIST_BRTH_OMPHALION,mm,StandingANSUR88,The horizontal breadth of the waist at the level of omphalion is measured with a beam caliper. The subject stands erect looking straight ahead. The heels are together with the weight distributed equally on both feet. The measurement is taken at the maximum point of quiet respiration.,"<target type=""AnthropometricBodySection"">",Numeric
+WAIST_CIRC_NATURAL,mm,standingANSUR88,,,Numeric
+WAIST_CIRC-OMPHALION,mm,standingANSUR88,,,Numeric
+WAIST_DEPTH-OMPHALION,mm,StandingANSUR88,The horizontal distance between the front and back of the waist at the level of the center of the navel (omphalion) is measured with a beam caliper. The subject stands erect looking straight ahead. The heels are together with the weight distributed equally on both feet.  The measurement is taken at the maximum point of quiet respiration.,"<target type=""AnthropometricBodySection"">",Numeric
+WST_NAT_FRONT,mm,standingANSUR88,,,Numeric
+WST_OMP_FRONT,mm,standingANSUR88,,,Numeric
+WAIST_HT_NATURAL,mm,standingANSUR88,,,Numeric
+WAIST_HT-OMPHALION,mm,standingANSUR88,,,Numeric
+WAIST_HT_SIT_NATURAL,mm,sittingANSUR88,,,Numeric
+WAIST_HT-UMBILICUS-SITTING,mm,sittingANSUR88,,,Numeric
+WAIST_HIP_LNTH,mm,standingANSUR88,,,Numeric
+WAIST_NATURAL_TO_WAIST_UMBILICUS,mm,standingANSUR88,,,Numeric
+WEIGHT,hg,NA,The weight of the subject is taken to the nearest tenth of a kilogram. The subject stands on the platform of a scale.,"<target type=""Weight"">",Numeric
+WRIST_TO_CENTER_OF_GRIP_LNTH,mm,handANSUR88,,,Numeric
+WRIST_CIRC-STYLION,mm,standingANSUR88_ArmExtendedPalmUp,The circumference of the wrist perpendicular to the long axis of the forearm is measured with a tape passing over the stylion landmark on the wrist. The subject extends the right arm forward with the palm up.,"<target type=""AnthropometricBodySection"">",Numeric
+WRIST_HT,mm,standingANSUR88,,,Numeric
+WRIST_HT-SITTING,mm,sittingANSUR88,,,Numeric
+WRIST_TO_INDEX_FINGER_LNTH,mm,handANSUR88,,,Numeric
+WRIST_TO_THUMBTIP_LNTH,mm,handANSUR88,,,Numeric
+WRST_LNTH_TO_WALL,mm,standingANSUR88_ThumbReach,,,Numeric
+WRST_EXT_TO_WALL,mm,standingANSUR88_ThumbReachExtended,,,Numeric
+MONTH_MEASURED-ANSUR88,,,,,
+DAY_MEASURED-ANSUR88,,,,,
+YEAR_MEASURED-ANSUR88,,,,,
+UNIT-ANSUR88,,,,,
+WAS_SUBJ_MEASURED-ANSUR88,,,,,
+GENDER,,,,,
+MILITARY_COMPONENT,,,,,
+MILITARY_PERSONNEL_CLASS,,,,,
+HANDNES_WEAPON,,,,,
+WEAPON_SITTING-ANSUR88,,,,,
+HANDNESS_WRITING,,,,,
+GLASSES-ANSUR88,,,,,
+RANK-ANSUR88,,,,,
+GRADE-ANSUR88,,,,,
+YEARS_SERVED-ANSUR88,,,,,
+MONTHS_SERVED-ANSUR88,,,,,
+AGE-ANSUR88,,,,,
+BIRTH_MONTH-ANSUR88,,,,,
+BIRTH_DAY-ANSUR88,,,,,
+BIRTH_YEAR-ANSUR88,,,,,
+EST_HT_FEET_ANSUR88,,,,,
+EST_HT_INCH_ANSUR88,,,,,
+"ESTIMATED_WEIGHT,_LBS-ANSUR88",,,,,
+RACE_OF_SUBJECT-ANSUR88,,,,,
+RACE_OF_MOTHER-ANSUR88,,,,,
+RACE_OF_FATHER-ANSUR88,,,,,
+ETHN_SUBJECT,,,,,
+ETHNI_MOTHER,,,,,
+ETHNI_FATHER,,,,,
+BIRTH_PLACE,,,,,
+BIRTH_PL_MOTHER,,,,,
+BIRTH_PL_FATHER,,,,,
+PRIMARY_MOS_ANSUR88,,,,,
+SECONDARY_MOS_ANSUR88,,,,,

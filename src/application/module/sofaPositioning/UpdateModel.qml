@@ -5,9 +5,9 @@ import QtQuick.Controls 1.2
 import Piper 1.0
 
 GroupBox {
-    title: "Model"
+    title: "Update model"
     ColumnLayout {
-        Layout.fillWidth: true
+        width: parent.width
         CheckBox {
             text: "All nodes"
             checked: false
@@ -20,7 +20,9 @@ GroupBox {
         }
         Button {
             id: updateModelButton
+            Layout.fillWidth: true
             text: "Update"
+            tooltip: "Update model nodes coordinates"
             enabled: false
             onClicked: {
                 sofaScene.animate = false;
@@ -36,8 +38,9 @@ GroupBox {
             context.addNewHistory(myModelValidator.text);
             sofaScene.sendGUIEvent("","exportFullModel","");
             sofaScene.sendGUIEvent("","exportEntities","");
-            context.modelChanged();
-            context.logInfo("Model "+context.currentModel+" updated");
+            context.updateModelVTKRepresentation();
+            context.modelUpdated();
+            context.logInfo("Model nodes updated in \""+context.currentModel+"\"");
         }
     }
 }

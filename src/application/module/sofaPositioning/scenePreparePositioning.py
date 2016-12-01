@@ -1,4 +1,3 @@
-import os.path
 import shutil
 
 import Sofa
@@ -16,21 +15,14 @@ import piper.sofa
 
 import sceneCommon
 
+Compliant.StructuralAPI.geometric_stiffness = 2
+Compliant.sml.printLog = False
+Anatomy.sml.rigidAffine.printLog = False
+
 def createSceneAndController(rootNode):
     piper.app.logStart("Loading physics based positioning...")
 
-    # hbmModel = piper.sofa.project().model()
-    # print "entities:", hbmModel.metadata().entities().keys()
-    # print "*** BUG ***"
-    # CHECK = hbmModel.metadata().entities()["Left_femur"]
-    # print "CHECK Left_hip_joint", "Left_hip_joint" in hbmModel.metadata().joints(), CHECK.name(), CHECK.getEntity1()
-    # print "*** OK ***"
-    # CHECK = hbmModel.metadata().entity("Left_femur")
-    # print "CHECK Left_femur", "Left_femur" in hbmModel.metadata().entities(), CHECK.name(), len(CHECK.groupElement2D)
-    # CHECK.printInfo()
-
-    sceneCommon.init()
-    sceneCommon.currentModule = "physPosiInter"
+    sceneCommon.init("PhysPosiInter")
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
@@ -40,8 +32,8 @@ def createSceneAndController(rootNode):
     sceneCommon.scene = Anatomy.sml.rigidAffine.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
 
 #   lazy parameters
-    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getFloat("PhysPosiInter","voxelSize") # m
-    sceneCommon.scene.param.coarseningFactor = 1
+    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getDouble("PhysPosiInter","voxelSize") # m
+    sceneCommon.scene.param.coarseningFactor = piper.sofa.project().moduleParameter().getUInt("PhysPosiInter","voxelCoarsening")
     sceneCommon.scene.param.nodeDensity = piper.sofa.project().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
 
     sceneCommon.scene.param.GPDensity = 1

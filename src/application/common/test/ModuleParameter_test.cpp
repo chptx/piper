@@ -7,10 +7,11 @@ using namespace piper;
 
 TEST(ModuleParameter_test, init) {
     ModuleParameter parameter;
-    EXPECT_EQ(0,parameter.getUInt("PhysPosiInter","affineDensity"));
-    EXPECT_EQ(1000,parameter.getUInt("PhysPosiDefo","affineDensity"));
-    EXPECT_FLOAT_EQ(5e-3, parameter.getFloat("PhysPosiInter","voxelSize"));
-    EXPECT_TRUE(parameter.getBool("PhysPosi", "boneCollision"));
+    EXPECT_EQ(0, parameter.getUInt("PhysPosiInter","affineDensity"));
+    EXPECT_EQ(1000, parameter.getUInt("PhysPosiDefo","affineDensity"));
+    EXPECT_DOUBLE_EQ(8e-3, parameter.getDouble("PhysPosiInter", "voxelSize"));
+    EXPECT_EQ(2,  parameter.getUInt("PhysPosiInter","voxelCoarsening"));
+    EXPECT_FALSE(parameter.getBool("PhysPosiDefo", "boneCollisionEnabled"));
 }
 
 TEST(ModuleParameter_test, parseXml) {
@@ -20,7 +21,7 @@ TEST(ModuleParameter_test, parseXml) {
     ASSERT_FALSE(xmlProject.Error());
     parameter.parseXml(xmlProject.RootElement());
     EXPECT_EQ(10,parameter.getUInt("PhysPosiInter","affineDensity"));
-    EXPECT_FLOAT_EQ(1e-3,parameter.getFloat("PhysPosiInter","voxelSize"));
+    EXPECT_DOUBLE_EQ(1e-3, parameter.getDouble("PhysPosiInter", "voxelSize"));
 }
 
 TEST(ModuleParameter_test, serializeXml) {
@@ -30,8 +31,8 @@ TEST(ModuleParameter_test, serializeXml) {
     {
         // save an xml file with parameters
         ModuleParameter parameter;
-        parameter.parameter().insert("test_valueInt", 4);
-        parameter.parameter().insert("test_valueFloat", 15.6);
+        parameter.set("PhysPosiDefo", "boneCollisionEnabled", true);
+        parameter.set("PhysPosiInter", "affineDensity", 560.);
 
         tinyxml2::XMLDocument xmlDocument;
         tinyxml2::XMLElement* xmlProject = xmlDocument.NewElement("piper-project");
@@ -49,8 +50,8 @@ TEST(ModuleParameter_test, serializeXml) {
         ASSERT_FALSE(xmlDocument.Error());
 
         paramete.parseXml(xmlDocument.RootElement());
-        EXPECT_EQ(4,paramete.getUInt("test","valueInt"));
-        EXPECT_FLOAT_EQ(15.6,paramete.getFloat("test","valueFloat"));
+        EXPECT_TRUE(paramete.getBool("PhysPosiDefo", "boneCollisionEnabled"));
+        EXPECT_DOUBLE_EQ(560, paramete.getDouble("PhysPosiInter", "affineDensity"));
     }
 
 

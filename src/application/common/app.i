@@ -21,6 +21,7 @@
 #include "message.h"
 #include "logging.h"
 #include "helper.h"
+#include "Context.h"
 #include "ModuleParameter.h"
 #include "Project.h"
 
@@ -42,12 +43,20 @@ namespace units {
 enum class Length {m, dm, cm, mm};
 }
 
+%nodefaultctor Context;
+%nodefaultdtor Context;
+class Context {
+public:
+    static piper::Context& instance();
+    piper::Project& project();
+};
+
 class ModuleParameter {
 public:
 
     bool getBool(std::string const& moduleName, std::string const& parameterName);
     unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
-    double getFloat(std::string const& moduleName, std::string const& settingName);
+    double getDouble(std::string const& moduleName, std::string const& settingName);
 
     template<typename T>
     void set(std::string const& moduleName, std::string const& parameterName, T value);
