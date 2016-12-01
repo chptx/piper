@@ -9,7 +9,11 @@ The \e scripting capabilities of the PIPER application let the user insert custo
 
 From the \e Scripting menu any python script can be run at any time. Using the provided piper python packages, the user can access and modify the current application \e model, \e metadata and \e targets.
 
+The traditional <em>Hello world !</em> example :
 \include scripting/helloWorld.py
+
+The following example shows how to access the current model and metadata, and also query the anatomy database. The script computes the vertebrae centroids and print the result in the application log.
+\include scripting/vertebraeCentroid.py
 
 TODO: More examples
 TODO: doc for piper.app, piper.hbm and piper.anatomydb python packages
