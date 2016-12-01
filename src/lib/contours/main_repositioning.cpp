@@ -6214,7 +6214,7 @@ namespace piper {
 			}
 
 			
-			for (int i = forearm.size()-1; i>=0; i--)
+			for (size_t i = forearm.size()-1; i>=0; i--)
 			{
 				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6239,6 +6239,9 @@ namespace piper {
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					forearm.at(i)->final_contour_points.push_back(**it);
+				}
+				if (i == 0){
+					break;
 				}
 			}
 
@@ -6352,7 +6355,7 @@ namespace piper {
 			}
 
 
-			for (int i = forearm.size() - 1; i >= 0; i--)
+			for (size_t i = forearm.size() - 1; i >= 0; i--)
 			{
 				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6377,6 +6380,9 @@ namespace piper {
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					forearm.at(i)->final_contour_points.push_back(**it);
+				}
+				if (i == 0){
+					break;
 				}
 			}
 
