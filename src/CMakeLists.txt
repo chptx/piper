@@ -200,6 +200,7 @@ if(DOXYGEN_FOUND)
             COMMENT "Generating user guide pdf with LaTeX")
         add_dependencies(user-guide-pdf user-guide)
 #        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc)
+        # TODO: pdftk does not keep the pdf table of content as produced by LaTeX
         find_program(PDFTK_EXECUTABLE NAMES pdftk DOC "path to pdftk, an open source pdf manipulation tool, www.pdftk.com")
         find_program(LIBREOFFICE_EXECUTABLE NAMES libreoffice DOC "path to libreoffice, www.libreoffice.org")
         if (PDFTK_EXECUTABLE AND LIBREOFFICE_EXECUTABLE)

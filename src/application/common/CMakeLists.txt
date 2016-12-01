@@ -27,6 +27,7 @@ set(HEADER_FILES
 # Classes to call octave scripts
     OctaveProcess.h
     SpinePredictor.h
+    PythonScript.h
     KrigingTargetGenerator.h
     ChildScaling.h
     KrigingDisplay.h
@@ -52,6 +53,7 @@ set(SOURCE_FILES
 # Classes to call octave scripts
     OctaveProcess.cpp
     SpinePredictor.cpp
+    PythonScript.cpp
     KrigingTargetGenerator.cpp
     ChildScaling.cpp
     KrigingDisplay.cpp

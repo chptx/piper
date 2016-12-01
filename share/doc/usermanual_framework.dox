@@ -85,7 +85,7 @@ The specific \ref moduleMetaEditor metadata editor module can also update the mo
 
 \subsection secFrameworkModuleWorkflow Workflow
 
-To perform a complete task the user can run several modules in sequence, save intermediate results (targets or model) to work with then later in the application or using a the \ref pageBatchMode.
+To perform a complete task the user can run several modules in sequence, save intermediate results (targets or model) to work with later in the application or using the \ref secScriptingBatch
 
 A typical workflow is:
 -# import a HBM from its vendor format files (see \ref secGuiMenuProject)
@@ -96,6 +96,8 @@ A typical workflow is:
 -# deform the HBM using the \ref modulePhysPosiDeform using the bone positions targets and update the model nodes position
 -# or deform the HBM using the \ref moduleContourDeformation using the landmarks targets and update the model nodes position
 -# export the HBM to its original vendor format files (see \ref secGuiMenuProject)
+
+At any time in his workflow, the user can run custom operations by \ref secScriptingScript
 
 \section secFrameworkHistory Model history
 
