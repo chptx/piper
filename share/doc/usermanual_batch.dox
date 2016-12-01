@@ -1,7 +1,20 @@
 /**
-\page pageBatchMode
+\page pageScripting
 
-\section secBatchOverview Overview
+\section secScriptingOverview Overview
+
+The \e scripting capabilities of the PIPER application let the user insert custom operation in his workflow. It also possible to run complete workflows from scripts, this is the so called \ref secScriptingBatch.
+
+\section secScriptingScript Running a script
+
+From the \e Scripting menu any python script can be run at any time. Using the provided piper python packages, the user can access and modify the current application \e model, \e metadata and \e targets.
+
+\include scripting/helloWorld.py
+
+TODO: More examples
+TODO: doc for piper.app, piper.hbm and piper.anatomydb python packages
+
+\section secScriptingBatch Batch mode
 
 The <em>batch mode</em> enable the user to prepare \e scripts to run at once a sequence of operations. The functions available in batch mode includes Project read/write, import/export, target read/write and modification, module parameters modification and access to \ref pageModules.
 
