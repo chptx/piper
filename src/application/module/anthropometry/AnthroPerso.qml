@@ -346,7 +346,7 @@ ModuleToolWindow
                                         }
                                         else if(currentText ==="SNYDER")
                                         {
-                                            predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                            predictorList.treeView.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
                                             predictorBox.visible= true;
                                              if(nbBinsCombo.currentIndex !==0)
                                             {
@@ -415,13 +415,16 @@ ModuleToolWindow
                                 if(anthroDataCombo.currentIndex === 1 && anthroDataCombo.currentText === "ANSUR")
                                 {
                                     repeatBinsGrid.visible = true;
-                                    repeatBinsGridSNYDER.visible = false;
+                                    //repeatBinsGridSNYDER.visible = false;
                                 }
                                 else if(anthroDataCombo.currentIndex === 2 && anthroDataCombo.currentText === "SNYDER")
                                 {
-                                    repeatBinsGrid.visible = false;
-                                    repeatBinsGridSNYDER.visible = true;
-                                }
+                                    repeatBinsGrid.visible = true;
+                                    //repeatBinsGridSNYDER.visible = true;
+                                }else
+								{
+									repeatBinsGrid.visible = false;
+								}
                             }
                         }
                         Grid
@@ -434,7 +437,7 @@ ModuleToolWindow
                             visible: false
                             Repeater
                             {
-                                id: rectNbBinsRepeatANSUR
+                                id: rectNbBinsRepeat
                                 model: nbBinsCombo.currentText
                                 visible: false
 
@@ -467,12 +470,7 @@ ModuleToolWindow
 										width: 75
                                         Component.onCompleted:
                                         {
-                                            if(nbBinsCombo.currentText === "1")
-                                                text= "100"
-                                            if(nbBinsCombo.currentText === "2")
-                                                text= "50"
-                                            if(nbBinsCombo.currentText === "3")
-                                                text= "33.33"
+											text= Number((100 / parseFloat(nbBinsCombo.currentText)).toFixed(2));
                                         }
                                         onTextChanged:
                                         {
@@ -521,7 +519,14 @@ ModuleToolWindow
                                         anchors.left: popPorcentageLabel.right
                                         anchors.leftMargin: 5
 										currentIndex: 0
-                                        model: [ " ", "Hispanic", "Black", "White" , "Asian" ]
+                                        model: {
+											if(anthroDataCombo.currentText==="ANSUR")
+												model= [ " ", "Hispanic", "Black", "White" , "Asian" ]
+											if(anthroDataCombo.currentText==="SNYDER")
+												model= [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
+										}
+										
+										
                                         width: 75
                                         onCurrentIndexChanged:
                                         {
@@ -547,7 +552,12 @@ ModuleToolWindow
                                         anchors.left: popPorcentageLabel.right
                                         anchors.leftMargin: 5
 										currentIndex: 0
-                                        model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
+                                        model: {
+											if(anthroDataCombo.currentText==="ANSUR")
+												model= [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
+											if(anthroDataCombo.currentText==="SNYDER")
+												model= [" ", "[0,5]","[6,10]","[11,15]","[15,19]"]
+										}
                                         width: 75
                                         onCurrentIndexChanged:
                                         {
@@ -601,160 +611,7 @@ ModuleToolWindow
                                 }
                             }
                         }
-                        Grid
-                        {
-                            id: repeatBinsGridSNYDER
-                            rows: 1  
-                            columns: 3
-                            anchors.top: nbBinsCombo.bottom
-                            anchors.topMargin: 10   
-                            visible: false
-                            Repeater
-                            {
-                                id: rectNbBinsRepeatSNYDER
-                                model: nbBinsCombo.currentText
-                                visible: false
-
-                                Rectangle
-                                {
-                                    id: popCriteriasParams
-                                    width: 185
-                                    height: 120
-                                    Label
-                                    {
-                                        id: popPorcentageLabelSNYDER
-                                        anchors.top: popCriteriasParams.top
-                                        anchors.topMargin: 14
-                                        anchors.left: popCriteriasParams.left
-                                        anchors.leftMargin: 5
-                                        text: "% of population :"
-                                    }
-                                    TextField 
-                                    {
-                                        id: popPorcentageTxtSNYDER
-                                        anchors.top: popCriteriasParams.top
-                                        anchors.topMargin: 8
-                                        anchors.left: popPorcentageLabelSNYDER.right
-                                        anchors.leftMargin: 5
-                                        placeholderText: qsTr("% of population")
-                                        readOnly: false
-                                        width: 75
-                                        Component.onCompleted:
-                                        {
-                                            if(nbBinsCombo.currentText === "1")
-                                                text= "100"
-                                            if(nbBinsCombo.currentText === "2")
-                                                text= "50"
-                                            if(nbBinsCombo.currentText === "3")
-                                                text= "33.3333"
-                                        }
-                                    }
-                                    Label
-                                    {
-                                        id: genderLabelSNYDER
-                                        anchors.top: popPorcentageLabelSNYDER.bottom
-                                        anchors.topMargin: 14
-                                        anchors.left: popCriteriasParams.left
-                                        anchors.leftMargin: 5
-                                        text: "Gender :"
-
-                                    }
-                                    ComboBox 
-                                    {
-                                        id: genderComboSNYDER
-                                        anchors.top: popPorcentageTxtSNYDER.bottom
-                                        anchors.topMargin: 8
-                                        anchors.left: popPorcentageLabelSNYDER.right
-                                        anchors.leftMargin: 5
-                                        model: [ " ", "Male", "Female" ]
-                                        width: 75
-                                    }
-                                    Label 
-                                    {
-                                        id: raceLabelSNYDER
-                                        anchors.top: genderLabelSNYDER.bottom
-                                        anchors.topMargin: 14
-                                        anchors.left: popCriteriasParams.left
-                                        anchors.leftMargin: 5
-                                        text: "Ethnicity :"
-                                    }
-                                    ComboBox 
-                                    {
-                                        id: raceComboSNYDER
-                                        anchors.top: genderComboSNYDER.bottom
-                                        anchors.topMargin: 8
-                                        anchors.left: popPorcentageLabelSNYDER.right
-                                        anchors.leftMargin: 5
-                                        model: [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
-                                        width: 75
-                                    }
-                                    Label 
-                                    {
-                                        id: ageLabelSNYDER
-                                        anchors.top: raceLabelSNYDER.bottom
-                                        anchors.topMargin: 14
-                                        anchors.left: popCriteriasParams.left
-                                        anchors.leftMargin: 5
-                                        text: "Age range :"
-
-                                    }
-                                    ComboBox 
-                                    {
-                                        id: ageRangeComboSNYDER
-                                        anchors.top: raceComboSNYDER.bottom
-                                        anchors.topMargin: 8
-                                        anchors.left: popPorcentageLabelSNYDER.right
-                                        anchors.leftMargin: 5
-                                        model: [" ", "[0,5]","[6,10]","[11,15]","[15,19]"]
-                                        width: 75
-                                    }
-
-                                    /* Not implemented in the scripts yet
-                                    Label 
-                                    {
-                                        id: bmiLabel
-                                        anchors.top: ageLabel.bottom
-                                        anchors.topMargin: 15
-                                        anchors.left: popCriteriasParams.left
-                                        anchors.leftMargin: 10
-                                        text: "BMI range: From"
-                                    }
-                                    SpinBox 
-                                    {
-                                        id: bmiSpinboxMin
-                                        anchors.top: ageRangeCombo.bottom
-                                        anchors.topMargin: 10
-                                        anchors.left: bmiLabel.right
-                                        anchors.leftMargin: 10
-                                        minimumValue: 16
-                                        maximumValue: 39
-                                        stepSize: 0.5
-                                    }
-                                    Label 
-                                    {
-                                        id: bmiLabel2
-                                        anchors.top: ageLabel.bottom
-                                        anchors.topMargin: 15
-                                        anchors.left: bmiSpinboxMin.right
-                                        anchors.leftMargin: 10
-                                        text: " to :"
-                                    }
-                                    SpinBox 
-                                    {
-                                        id: bmiSpinboxMax
-                                        anchors.top: ageRangeCombo.bottom
-                                        anchors.topMargin: 10
-                                        anchors.left: bmiLabel2.right
-                                        anchors.leftMargin: 10
-                                        minimumValue: 17
-                                        maximumValue: 40
-                                        value: 40
-                                        stepSize: 0.5
-                                    }
-                                        */
-                                }
-                            }
-                        }
+						
                     }
                 }
                 RowLayout
@@ -1218,7 +1075,13 @@ ModuleToolWindow
         selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems())
 
         //Get list of all of the measures of interest //default
-        var selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("ANSUR")
+		var selectedMoiItemsList = []
+
+		if(anthroDataCombo.currentText=== "ANSUR")
+			selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("ANSUR")
+
+		else if(anthroDataCombo.currentText=== "SNYDER")
+			selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("SNYDER")
 
         if(selectedPredictorItemsList.length !== 0 )
         {
@@ -1252,84 +1115,79 @@ ModuleToolWindow
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
         
         //Dealing with the criterias in one line
-
         for(var i=0; i<nbBinsCombo.currentText; ++i)
         {
             var nbCriterias =0;
             var subString = ""
+
             if(anthroDataCombo.currentText === "ANSUR")
+				subString += ",criteria,GENDER,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
+			
+			if(anthroDataCombo.currentText === "SNYDER")
+				subString += ",criteria,Gender,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
+				
+			nbCriterias++	 
+
+            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex !== 0 )
             {
-                if(rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex !== 0)
-                {
-                    subString += ",criteria,GENDER,value,"+rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex
-                    nbCriterias++
-                }
-
-                if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentIndex !== 0 )
-                {
-                    if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Hispanic")
-                        subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,3"
-
-                    else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Black")
-                        subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,2"
+				if(anthroDataCombo.currentText === "ANSUR")
+				{
+					subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,"
                 
-                    else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "White")
-                        subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,1"
+					if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
+						subString += "1"
 
-                    else if(rectNbBinsRepeatANSUR.itemAt(i).children[5].currentText === "Asian")
-                        subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,4"
-                    
-                    nbCriterias++
-                }
-                //Add age criterias to substring
-                if(rectNbBinsRepeatANSUR.itemAt(i).children[7].currentIndex !== 0)
-                {
-                    subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeatANSUR.itemAt(i).children[7].currentText+'"'
-                    nbCriterias++
-                }
-                userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeatANSUR.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
-            }
-            if(anthroDataCombo.currentText === "SNYDER")
-            {
-                if(rectNbBinsRepeatSNYDER.itemAt(i).children[3].currentIndex !== 0)
-                {
-                    subString += ",criteria,Gender,value,"+rectNbBinsRepeatSNYDER.itemAt(i).children[3].currentIndex
-                    nbCriterias++
-                }
+					else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Black")
+						subString += "2"
 
-                if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentIndex !== 0 )
-                {
-                    subString += ",criteria,Race,value,"
+					if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Hispanic")
+						subString += "3"
 
-                    if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "Oriental")
+					 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Asian")
+						subString += "4"
+				}
+				else if(anthroDataCombo.currentText === "SNYDER")
+				{
+					subString += ",criteria,Race,value,"
+
+					if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
+						subString += "1"
+
+					else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Black")
+                        subString += "2"
+
+					else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Oriental")
                         subString += "3"
 
-                    else if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "Black")
-                        subString += "2"
-                
-                    else if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "White")
-                        subString += "1"
-
-                    else if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "American Indian")
+                    else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "American Indian")
                         subString += "4"
 
-                     else if(rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentText === "Other")
+                    else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Other")
                         subString += "5"
+				}
                     
-                    nbCriterias++
-                }
-
-                //Add age criterias to substring
-                if(rectNbBinsRepeatSNYDER.itemAt(i).children[7].currentIndex !== 0)
-                {
-                    subString += ",criteria,Age_In_Years,value,"+'"'+rectNbBinsRepeatSNYDER.itemAt(i).children[7].currentText+'"'
-                    nbCriterias++
-                }
-                userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeatSNYDER.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
+                nbCriterias++
             }
-        } 
-            
-        if(sampleTypeCombo.currentIndex !== -10)
+            //Add age criterias to substring
+            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0)
+            {
+				if(anthroDataCombo.currentText === "ANSUR")
+				{
+					subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
+					nbCriterias++
+				}
+				else if(anthroDataCombo.currentText === "SNYDER")
+				{
+					subString += ",criteria,Age_In_Years,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
+                    nbCriterias++
+				}
+            }
+			
+            userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
+        }
+           
+
+        if(sampleTypeCombo.currentIndex !== 0)
         {
             if(sampleTypeCombo.currentIndex === 1 && meanOnlyFileText.text!=="")
             {
@@ -1481,21 +1339,18 @@ ModuleToolWindow
 
     function checkIfPopulationDefined()
     {
-        if(anthroDataCombo.currentText === "ANSUR")
+        if(rectNbBinsRepeat.itemAt(i) !== null)
 		{
-            for(var i=0; i<rectNbBinsRepeatANSUR.count; ++i)
+            for(var i=0; i<rectNbBinsRepeat.count; ++i)
             {
-                if(rectNbBinsRepeatANSUR.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeatANSUR.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeatANSUR.itemAt(i).children[7].currentIndex == 0)
+                if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[7].currentIndex == 0)
                 {
                     return false;
 				}
 			}			
-			else
-			{
-				return false
-                }
-            }
         }
+
+		/*
         if(anthroDataCombo.currentText === "SNYDER")
         {
             for(var i=0; i<rectNbBinsRepeatSNYDER.count; ++i)
@@ -1506,7 +1361,7 @@ ModuleToolWindow
                 }
             }
         }
-        
+        */
 		return true
     }
 
@@ -1516,7 +1371,7 @@ ModuleToolWindow
         //{
             for(var i=0; i<fixedRepeat.count; ++i)
             {
-			if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text === "" && fixedRepeat.count!==0)
+				if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text === "" && fixedRepeat.count!==0)
                 {
                     return false
                 }
@@ -1567,6 +1422,8 @@ ModuleToolWindow
 				generateData.enabled=false
 			}
 		}
+		
+		generateData.enabled=true
 	}
 	
 	function resetGUI()
