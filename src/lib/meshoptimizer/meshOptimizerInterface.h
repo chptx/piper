@@ -23,7 +23,10 @@ class vtkOBBNode; // forward declaration, defined in vtkOBBTree.h (included in m
 #define SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP "controlPointsCountToSplitBox"
 #define SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP "totalPointsCountToSplitBox"
 #define SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE "computeNuggetByDistanceToBone"
+#define SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE "computeSkinNuggetByDistanceToBone"
 #define SMOOTH_OPT_KRIG_NUGGET_INTERNALP "nuggetForInternalNodes"
+#define SMOOTH_OPT_KRIG_NUGGET_BONES "nuggetForBones"
+#define SMOOTH_OPT_KRIG_NUGGET_SKIN "nuggetForSkin"
 #define SMOOTH_OPT_KRIG_DECIMATE_CP "decimateControlPoints"
 #define SMOOTH_OPT_KRIG_PROGRESSIVE "useProgressiveBoxKriging"
 

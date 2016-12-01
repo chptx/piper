@@ -42,6 +42,17 @@ void KrigingPiperInterface::testWithRandomValues(int nbCtrlPt, int nbDim)
     compute();
 }
 
+void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, double nuggetForAllPoints)
+{
+    if (nuggetForAllPoints != 0)
+    {
+        ctrlPtWeight->resize(piperSrcCtrlPt.size());
+        for (int i = 0; i < piperSrcCtrlPt.size(); ++i)
+            (*ctrlPtWeight)(i) = nuggetForAllPoints;
+    }
+    setControlPoints(piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>());
+}
+
 void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
 {
     try{
@@ -80,6 +91,18 @@ void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcC
             throw std::runtime_error(msg.c_str());
     }
     
+}
+
+void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
+    piper::hbm::VId const& piperTargetCtrlPt, double nuggetForAllPoints)
+{
+    if (nuggetForAllPoints)
+    {
+        ctrlPtWeight->resize(piperSrcCtrlPt.size());
+        for (int i = 0; i < piperSrcCtrlPt.size(); ++i)
+            (*ctrlPtWeight)(i) = nuggetForAllPoints;
+    }
+    setControlPoints(model, piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>());
 }
 
 void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
