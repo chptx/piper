@@ -60,14 +60,16 @@ TEST(Kriging_test, testKrigingRandomData) {
 
 TEST(Kriging_test, solveKrigingSystem){
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont(), hbm_ptr->metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont());
+    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont(),
+        hbm_ptr->metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont(), 0);
     kriging.compute();
     EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
 }
 
 TEST(Kriging_test, applyDeformationKrigingSystem){
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont(), hbm_ptr->metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont());
+    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont(),
+        hbm_ptr->metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont(), 0);
     kriging.compute();
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm_ptr->fem().getNodes(),&hbm_ptr->fem().getNodes());
@@ -91,7 +93,8 @@ TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
     HumanBodyModel hbm(modelFile);
  
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(hbm.metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont(), hbm.metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont());
+    kriging.setControlPoints(hbm.metadata().interactionControlPoints().at("controlpoint_0").getControlPt3dCont(),
+        hbm.metadata().interactionControlPoints().at("controlpoint_1").getControlPt3dCont(), 0);
     kriging.compute(true,1e-04);
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm.fem().getNodes(),&hbm.fem().getNodes());

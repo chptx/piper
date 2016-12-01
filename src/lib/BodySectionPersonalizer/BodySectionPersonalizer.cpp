@@ -606,7 +606,7 @@ void BodySectionPersonalizer::BodyDimension_setTargetValue(std::string const& na
 }
 
 
-void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
+void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes, double nugget) {
     KrigingPiperInterface kriging;
     std::vector<Coord> controlPointsSource, controlPointsTarget;
     for (auto const& cur : m_bodysection) {
@@ -635,10 +635,8 @@ void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
                 }
             }
         }
-
-
     }
-    kriging.setControlPoints(controlPointsSource, controlPointsTarget);
+    kriging.setControlPoints(controlPointsSource, controlPointsTarget, nugget);
     kriging.compute(true, 0.001);
     kriging.applyDeformation(m_hbm->fem().getNodes(), &outputnodes);
 }
@@ -767,13 +765,13 @@ void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource,
     }
 }
 
-void BodySectionPersonalizer::initDeformation() {
+void BodySectionPersonalizer::initDeformation(double nugget) {
     computeControlPoints();
     VCoord coord_source, coord_target;
     getControlPoints(coord_source, coord_target);
 
     m_kriging.clearSystemMatrix();
-    m_kriging.setControlPoints(coord_source, coord_target);
+    m_kriging.setControlPoints(coord_source, coord_target, nugget);
     m_kriging.compute();
 }
 
