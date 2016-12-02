@@ -1164,13 +1164,13 @@ namespace piper {
 				case 0:{
 					pInfo() << "Left knee " << endl;
 				
-						if (!m_meta.hasLandmark("femur_flexion_axis_a"))
+						if (!m_meta.hasLandmark("lateral_condyle_of_left_femur"))
 						{
-							pCritical() << "Missing femur_flexion_axis_a landmark";
+							pCritical() << "Missing lateral_condyle_of_left_femur landmark";
 						}
-						else if (!m_meta.hasLandmark("femur_flexion_axis_b"))
+						else if (!m_meta.hasLandmark("medial_condyle_left_femur"))
 						{
-							pCritical() << "Missing femur_flexion_axis_b landmark";
+							pCritical() << "Missing medial_condyle_left_femur landmark";
 						}
 						else if (!m_meta.hasLandmark("femur_twist_axis_a"))
 						{
@@ -1259,13 +1259,13 @@ namespace piper {
 				case 1:{
 					pInfo() << "Right " << endl;
 
-					if (!m_meta.hasLandmark("femur_flexion_axis_a_right"))
+					if (!m_meta.hasLandmark("lateral_condyle_of_right_femur"))
 					{
-						pCritical() << "Missing femur_flexion_axis_a_right landmark";
+						pCritical() << "Missing lateral_condyle_of_right_femur landmark";
 					}
-					else if (!m_meta.hasLandmark("femur_flexion_axis_b_right"))
+					else if (!m_meta.hasLandmark("medial_consdyle_of_right_femur"))
 					{
-						pCritical() << "Missing femur_flexion_axis_b_right landmark";
+						pCritical() << "Missing medial_consdyle_of_right_femur landmark";
 					}
 					else if (!m_meta.hasLandmark("femur_twist_axis_a_right"))
 					{
