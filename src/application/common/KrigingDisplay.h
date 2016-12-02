@@ -34,7 +34,8 @@ namespace piper {
             ~KrigingDisplay();
 
             void init(KrigingPiperInterface* kriging, piper::VtkDisplay* display);
-
+            // deletes all actors, reset all to default
+            void reset();
             // set refreshDisplay to false if you are using more display*** calls in a row for better performance - refresh only on the last call
             /// display a set of control points defined in medata
             Q_INVOKABLE void displayControlPointsSource(std::string const& setname, bool const& visible, bool refreshDisplay);
@@ -42,7 +43,8 @@ namespace piper {
             Q_INVOKABLE void displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay);
             /// udpate the preview (only skin entitites are deformed), according to current state of the kriging system
             Q_INVOKABLE void updatePreview();
-            
+
+            Q_INVOKABLE void setPreviewValid(bool valid);
             Q_INVOKABLE void visiblePreview(bool const& visible, bool refreshDisplay);
 
 
@@ -61,7 +63,7 @@ namespace piper {
 
             void deleteModuleActors();
             void initPreview();
-
+            bool m_previewValid = false;
 
         };
     }

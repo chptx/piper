@@ -9,7 +9,7 @@
 namespace piper {
 
 
-    void ChildScaling::compute(piper::OctaveProcess* op, double age, QString targetfile, QString inputCPFile, QString outputCPFile)
+    void ChildScaling::compute(piper::OctaveProcess* op, double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile)
     {
         ////addXMLPacakage
         //op->setScriptPath("xerces-2_11_0/addXMLPackage.m");
@@ -30,7 +30,7 @@ namespace piper {
         QString jar2 = piper::octaveScriptDirectoryPath() + QString::fromStdString("/xerces-2_11_0/xml-apis.jar");
 
         op->setScriptPath("ChildScaling/ChildScaling.m");
-        op->setScriptArguments(QStringList() << QString::number(age) << targetfile << inputCPFile << outputCPFile << jar1 << jar2);
+        op->setScriptArguments(QStringList() << QString::number(age) << QString::number(targetAge) << targetfile << inputCPFile << outputCPFile << jar1 << jar2);
         pInfo() << START << "Generate Target Points for Child Scaling";
         try {
             op->executeScript();
@@ -41,8 +41,8 @@ namespace piper {
         pInfo() << DONE;
     }
 
-    void ChildScaling::compute(double age, QString targetfile, QString inputCPFile, QString outputCPFile) {
-        compute(Context::instance().octaveProcessPtr(), age, targetfile, inputCPFile, outputCPFile);
+    void ChildScaling::compute(double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile) {
+        compute(Context::instance().octaveProcessPtr(), age, targetAge, targetfile, inputCPFile, outputCPFile);
     }
 
 }

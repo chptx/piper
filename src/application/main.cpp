@@ -97,9 +97,8 @@ int main(int argc, char *argv[])
     else {
         sofa::helper::logging::MessageDispatcher::clearHandlers();
     }
-    if (argumentParser.isSet(logToFileOption)) {
+//    if (argumentParser.isSet(logToFileOption))
         LoggingParameter::instance().addMessageHandler(piper::logFileMessageHandler);
-    }
 
     Py_SetProgramName(argv[0]);
     piper::init();

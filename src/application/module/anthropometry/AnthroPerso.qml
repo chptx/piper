@@ -433,7 +433,10 @@ ModuleToolWindow
                                         anchors.leftMargin: 5
                                         placeholderText: qsTr("% of population")
                                         readOnly: false
-                                        width: 75
+                                         validator: RegExpValidator {
+												regExp: /(100(\.[0]{1,2})?|[0-9]{1,2}(\.[0-9]{1,2})?)/
+											}
+										width: 75
                                         Component.onCompleted:
                                         {
                                             if(nbBinsCombo.currentText === "1")
@@ -441,7 +444,7 @@ ModuleToolWindow
                                             if(nbBinsCombo.currentText === "2")
                                                 text= "50"
                                             if(nbBinsCombo.currentText === "3")
-                                                text= "33.3333"
+                                                text= "33.33"
                                         }
                                         onTextChanged:
                                         {
@@ -1229,22 +1232,45 @@ ModuleToolWindow
 
             repeaterRectRow.visible = false
         }
-    }    
-
-    function checkIfPopulationDefined()
-    {
-		
-        for(var i=0; i<rectNbBinsRepeat.count; ++i)
+    }   
+	
+	function checkPopEqualHundredPercent()
+	{
+		var tempPercentage =0.0
+		for(var i=0; i<rectNbBinsRepeat.count; ++i)
         {
 			if(rectNbBinsRepeat.itemAt(i) !== null)
 			{
-				 if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[7].currentIndex == 0)
-				 {
-             		return false;
-				 }
+				tempPercentage += parseFloat(rectNbBinsRepeat.itemAt(i).children[1].text)
 			}
         }
-        return true
+		if(Math.round(tempPercentage) === 100)
+		{
+			return true
+		}
+		else{
+			//context.logWarning("Be sure that the sum of population % equals 100 !")
+			return false
+		}		
+	} 
+
+    function checkIfPopulationDefined()
+    {
+		for(var i=0; i<rectNbBinsRepeat.count; ++i)
+		{
+			if(rectNbBinsRepeat.itemAt(i) !== null)
+			{
+				if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[7].currentIndex == 0)
+				{
+             		return false
+				}
+			}			
+			else
+			{
+				return false
+			} 
+		}
+		return true
     }
 
 	function checkIfPredictorsDefined()
@@ -1261,14 +1287,13 @@ ModuleToolWindow
 
   function updateEnabledCreateRegressionButton() 
   {    
-	 
 	if(generateNewRegFileTextfield.text !== ""
 		&& regressDirText.text !== ""
 		&& sampleDirText.text !== ""
 		&& anthroDataCombo.currentIndex !==0
 		&& nbBinsCombo.currentIndex !== 0
 		&& _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems()).length !== 0
-		&& nbBinsCombo.currentIndex >0 &&  checkIfPopulationDefined())
+		&& nbBinsCombo.currentIndex >0 &&  checkIfPopulationDefined() && checkPopEqualHundredPercent())
 		{
 			regGenButton.enabled=true
 			return true

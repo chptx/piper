@@ -18,7 +18,6 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-    property alias targetage: ageTarget.valueComponent
     property alias controlpointset: listControlPoints.currentText;
 
     AnthroChildScaling
@@ -27,16 +26,20 @@ ModuleToolWindow
     }
 
     function refresh() {
-        myAnthroChildScaling.displayControlPointsSource(listControlPoints.currentText, displaySource.checked)
-        myAnthroChildScaling.displayControlPointsTarget(listControlPoints.currentText, displayTarget.checked)
+        myAnthroChildScaling.generatePreview() // preview needs to be generated to see target points
+        myAnthroChildScaling.displayPreview(previewButton.checked, false)
+        myAnthroChildScaling.displayControlPointsSource(listControlPoints.currentText, displaySource.checked, false)
+        myAnthroChildScaling.displayControlPointsTarget(listControlPoints.currentText, displayTarget.checked, true)
     }
 
     onVisibleChanged: {
         if (visible)
             refresh()
         else {
-            myAnthroChildScaling.displayControlPointsSource(listControlPoints.currentText, false)
-            myAnthroChildScaling.displayControlPointsTarget(listControlPoints.currentText, false)
+            myAnthroChildScaling.generatePreview() // preview needs to be generated to see target points
+            myAnthroChildScaling.displayPreview(previewButton.checked, false)
+            myAnthroChildScaling.displayControlPointsSource(listControlPoints.currentText, false, false)
+            myAnthroChildScaling.displayControlPointsTarget(listControlPoints.currentText, false, true)
         }
     }
 
@@ -49,6 +52,11 @@ ModuleToolWindow
     Connections {
         target: myAnthroChildScaling
         onPreviewModelChanged: refresh()
+        onDeformed:
+        {
+            myModelValidator.text = context.getValidHistoryName("Model_Scaling")
+            myModelValidator.open()
+        }
     }
 
     RowLayout {
@@ -66,7 +74,6 @@ ModuleToolWindow
                 maxValue: 72
                 minValue: 18
                 decimals: 1
-                //valueComponent: targetage
                 Component.onCompleted: valueComponent = myAnthroChildScaling.getModelAge()
                 updateValueWhileDragging: true
                 Connections {
@@ -75,6 +82,7 @@ ModuleToolWindow
                         ageTarget.valueComponent = myAnthroChildScaling.getModelAge()
                     }
                 }
+                onValueFinalized: myAnthroChildScaling.setTargetAge(ageTarget.valueComponent)
             }
             RowLayout {
                 Label {
@@ -97,24 +105,31 @@ ModuleToolWindow
                         }
                     }
                     Connections {
-                        target: context
-                        onModelChanged: {
+                        target: myAnthroChildScaling
+                        onInitialized: {
                             listControlPoints.model = myAnthroChildScaling.getListControlpointset()
                             listControlPoints.currentIndex = listControlPoints.find(controlpointset)
                             if (listControlPoints.currentIndex > 0)
+                            {
                                 krigingAutoLoaControlPointsName = controlpointset
+                                myAnthroChildScaling.setListControlpointset(controlpointset)
+                            }
                             else
                                 krigingAutoLoaControlPointsName = "none"
                         }
                     }
                 }
             }
-            Button {
+            CheckBox {
                 id:previewButton
+                enabled: listControlPoints.currentIndex > 0
                 anchors.margins : itemMargin
                 Layout.fillWidth : true
-                tooltip: qsTr("Generate target dimension. Skin only is deformed for preview.")
-                action: previewAction
+                checked: false
+                text: qsTr("Preview")
+                onCheckedChanged : {
+                   myAnthroChildScaling.displayPreview(previewButton.checked, true)
+                }
             }
             Button
             {
@@ -135,6 +150,7 @@ ModuleToolWindow
         }
         GroupBox {
             title: "Display Control Points"
+            enabled: listControlPoints.currentIndex > 0
             ColumnLayout {
                 //anchors.fill: parent
                 anchors.margins : itemMargin
@@ -143,8 +159,8 @@ ModuleToolWindow
                     text: qsTr("Source Control Points")
                     Layout.fillWidth: true
                     checked: true
-                    onClicked: {
-                        myAnthroChildScaling.displayControlPointsSource(listControlPoints.currentText, checked)
+                    onCheckedChanged: {
+                        myAnthroChildScaling.displayControlPointsSource(listControlPoints.currentText, checked, true)
                     }
                 }
                 CheckBox {
@@ -152,37 +168,24 @@ ModuleToolWindow
                     text: qsTr("Target Control Points")
                     Layout.fillWidth: true
                     checked: true
-                    onClicked: {
-                        myAnthroChildScaling.displayControlPointsTarget(listControlPoints.currentText, checked)
+                    onCheckedChanged: {
+                        myAnthroChildScaling.generatePreview() // preview needs to be generated to see target points
+                        myAnthroChildScaling.displayControlPointsTarget(listControlPoints.currentText, checked, true)
                     }
                 }
             }
         }
     }
 
-    Action{
-        id: previewAction
-        text: qsTr("Preview")
-        onTriggered : myAnthroChildScaling.generatePreview( targetage)
-    }
-
     Action {
         id: applyKrigingAction
+        enabled: listControlPoints.currentIndex > 0
         text: "Apply"
         shortcut: StandardKey.Refresh
         onTriggered: {
             myAnthroChildScaling.krige()
         }
     }
-    Connections {
-        target: myAnthroChildScaling
-        onDeformed:
-        {
-            myModelValidator.text = context.getValidHistoryName("Model_Scaling")
-            myModelValidator.open()
-        }
-    }
-
     ModelHistoryNameDialog {
         id: myModelValidator
         onAccepted: myAnthroChildScaling.setResultinHistory(text)

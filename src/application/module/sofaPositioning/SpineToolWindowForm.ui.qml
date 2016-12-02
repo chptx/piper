@@ -68,11 +68,13 @@ ColumnLayout {
 
         Button {
             id: addButton
+            tooltip: "Add spine controller"
             iconSource: "qrc:///icon/list-add.png"
         }
 
         Button {
             id: removeButton
+            tooltip: "Remove spine controller"
             iconSource: "qrc:///icon/list-remove.png"
         }
 

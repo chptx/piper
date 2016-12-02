@@ -5,16 +5,17 @@
 -# Start the \e Positioning module and do some spine positioning using the physiological spine predictor :
   - Fix both legs (\ref secPhysPosiInterBone)
   - Enable the \e Spine predictor from the \ref secModulePhysPosiInterPredictors
-  - For source posture select <b>Seating erect</b>, for target select <b>Forward flexed</b>, keep posture value to \b 0 and \e Update
+  - For source posture select <b>Seating erect</b>, for target select <b>Forward flexed</b>, keep posture value to \b 0, keep align on gravity \b on and \e Update
   - Set time step to \b 0.01, run the positioning until it is stable, if necessary reduce the simulation time-step (\ref secPhysPosiInterControl)
 -# You should get something similar to the following screenshot:
-\image html workflow_positioningSpinePrediction_sceenshot01.png "Spine posture predictor on GHBM model"
-\image latex workflow_positioningSpinePrediction_sceenshot01.png "Spine posture predictor on GHBM model" width=0.8\textwidth
+\image html workflow_positioningSpinePrediction_sceenshot01.png "Spine posture predictor on GHBM model, fixed bones, and automatically added pelvis orientation controller"
+\image latex workflow_positioningSpinePrediction_sceenshot01.png "Spine posture predictor on GHBM model, fixed bones, and automatically added pelvis orientation controller" width=0.8\textwidth
 -# Now let's do some more spine positioning :
   -# Be sure the simulation is stopped
   -# Fix the pelvis to keep its posture orientation
   -# Deactivate the \e Spine predictor
   -# Open the \ref secPhysPosiInterSpine, select \b C1, \b T1, \b T12 and \b L5 as spline control points
+  -# Activate the <b>mouse spine interactor</b>
   -# Adjust the \ref secModulePhysPosiInterDisplay, align a view on the back of the GHBM to be confortable to edit the spline and give it a scoliosis shape, you can obtain some thing like :
 \image html workflow_positioningSpinePrediction_sceenshot02.png "Scoliosis spine shape"
 \image latex workflow_positioningSpinePrediction_sceenshot02.png "Scoliosis spine shape" width=0.8\textwidth

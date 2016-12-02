@@ -493,12 +493,11 @@ using namespace std;
 
         AnthroChildScaling::AnthroChildScaling()
             : previewDone(false)
-            , m_targetage(0.0)
-        {
-            connect(this, &AnthroChildScaling::previewModelChanged, this, &AnthroChildScaling::updatePreview);
-           
-            
+            , m_targetage(0.0),
+            m_setname("")
+        {   
            m_krigingdisplay.init(&m_kriging, &Context::instance().display());
+           connect(&Context::instance(), &Context::modelChanged, this, &AnthroChildScaling::doInit);
         }
 
         AnthroChildScaling::~AnthroChildScaling()
@@ -521,7 +520,11 @@ using namespace std;
             coord_target.clear();
             id_source.clear();
             m_setname = "";
-            emit this->previewModelChanged();
+            previewDone = false;
+            m_krigingdisplay.setPreviewValid(false);
+            emit this->initialized();
+            if (!previewDone)
+                emit this->previewModelChanged();
         }
 
         double AnthroChildScaling::getModelAge() const {
@@ -550,29 +553,33 @@ using namespace std;
             return list;
         }
 
-        void AnthroChildScaling::generatePreview(double const& targetage) {
-            // check if control points is ok
-            if (coord_source.size() == 0) {
-                pWarning() << "No set onf control points is selected!";
-                return;
-            }
-            //check if age model is defined
-            if (!Context::instance().project().model().metadata().anthropometry().age.isDefined())
-                pWarning() << "Age of the current human body model is not defined!";
-            double source_age = Context::instance().project().model().metadata().anthropometry().age.value();
-            
-            if (m_targetage != targetage) {
+        void AnthroChildScaling::setTargetAge(double targetage)
+        {
+            if (targetage != m_targetage) // if the target actually did not change, do nothing
+            {
                 m_targetage = targetage;
-                previewDone = false;
+                if (previewDone)
+                {
+                    previewDone = false;
+                    generatePreview();
+                }
             }
+        }
 
-            if (!previewDone) {
+        void AnthroChildScaling::generatePreview() {
+            if (!previewDone && coord_source.size() > 0)
+            {
+                //check if age model is defined
+                if (!Context::instance().project().model().metadata().anthropometry().age.isDefined())
+                    pWarning() << "Age of the current human body model is not defined!";
+                double source_age = Context::instance().project().model().metadata().anthropometry().age.value();
+
                 // creta target age
                 std::list<hbm::AgeTarget>& agetarget = Context::instance().project().target().age;
                 hbm::AgeTarget ageTarget;
                 if (agetarget.size() == 0) {
                     ageTarget.setUnit(units::Age::month);
-                    ageTarget.setValue(targetage);
+                    ageTarget.setValue(m_targetage);
                     ageTarget.setName("AGE");
                     ageTarget.convertToUnit(Context::instance().project().model().metadata().ageUnit());
                     agetarget.push_back(ageTarget);
@@ -580,7 +587,7 @@ using namespace std;
                 else {
                     agetarget.begin()->setName("AGE");
                     agetarget.begin()->setUnit(units::Age::month);
-                    agetarget.begin()->setValue(targetage);
+                    agetarget.begin()->setValue(m_targetage);
                     agetarget.begin()->convertToUnit(Context::instance().project().model().metadata().ageUnit());
                     ageTarget = *agetarget.begin();
                 }
@@ -617,7 +624,7 @@ using namespace std;
                 ChildScaling myChildScaling;
 
                 // load result
-                myChildScaling.compute(source_age, targetfilepath, controlpointfilepath, outputFilePath);
+                myChildScaling.compute(source_age, ageTarget.value(), targetfilepath, controlpointfilepath, outputFilePath);
 
                 // read target in outputfile and make association
                 if (!infofiletarget.exists()) {
@@ -637,6 +644,7 @@ using namespace std;
 
                 //apply kriging
                 previewDone = true;
+                m_krigingdisplay.setPreviewValid(false);
                 emit this->previewModelChanged();
                 pInfo() << DONE;
             }
@@ -722,6 +730,7 @@ using namespace std;
                         count++;
                     }
                 }
+                m_krigingdisplay.reset();
                 emit this->previewModelChanged();
             }
         }
@@ -758,7 +767,6 @@ using namespace std;
             pInfo() << START << "Save model in history ";
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(QString::fromStdString(historyName));
-            Context::instance().display().RemoveNonpersistentActors();
             // copy new nodes coordinates in the current model in history
             femodel.getNodes() = hbm_nodes;
             femodel.updateVTKRepresentation();
@@ -772,22 +780,26 @@ using namespace std;
                     metadata.anthropometry().age.setValue(target.age.begin()->value());
             }
             std::string curmodel = Context::instance().currentModel().toStdString();
+            // reload source control point positions
+            std::string temp = m_setname;
+            m_setname = ""; // to force the reload
+            setListControlpointset(QString::fromStdString(temp));
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
         }
 
-        void AnthroChildScaling::displayControlPointsSource(QString const& setname, bool const& truefalse) {
-            m_krigingdisplay.displayControlPointsSource(setname.toStdString(), truefalse, true);
+        void AnthroChildScaling::displayControlPointsSource(QString const& setname, bool const& visible, bool refreshDisplay) {
+            m_krigingdisplay.displayControlPointsSource(setname.toStdString(), visible, refreshDisplay);
         }
 
-        void AnthroChildScaling::displayControlPointsTarget(QString const& setname, bool const& truefalse) {
+        void AnthroChildScaling::displayControlPointsTarget(QString const& setname, bool const& visible, bool refreshDisplay) {
+            m_krigingdisplay.displayControlPointsTarget(setname.toStdString(), visible, refreshDisplay);
+        }
+        
+        void AnthroChildScaling::displayPreview(bool const& visible, bool refreshDisplay)
+        {
+            if (visible)
+                generatePreview();
             if (previewDone)
-                m_krigingdisplay.displayControlPointsTarget(setname.toStdString(), truefalse, true);
-        }
-
-        void AnthroChildScaling::updatePreview() {
-            if (!previewDone)
-                m_krigingdisplay.visiblePreview(false, true);
-            else
-                m_krigingdisplay.updatePreview();
+                m_krigingdisplay.visiblePreview(visible, refreshDisplay);
         }
 }

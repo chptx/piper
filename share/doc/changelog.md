@@ -36,6 +36,7 @@ v0.6 - 10/2016 - alpha version
 - [3D viewer] VTK-based 3D viewer - model exploration, visualization of metadata
 - [3D viewer] Picking tools: rubber band, box and single-object picking
 - [3D viewer] Coloring elements based on quality
+- [app] uniform module layout, use of tool windows to gather specific parts of the GUI
 
 v0.5 - 12/2015
 --------------
