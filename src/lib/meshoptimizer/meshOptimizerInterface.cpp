@@ -208,7 +208,7 @@ namespace piper {
         //}
 
         void meshOptimizerInterface::doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
-            VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNodePtr> &OBBNodes,
+            VId &controlNodesCandidates, std::vector<bool> fixedNodes, vector<double> &ctrlPtWeight, vector<vtkOBBNodePtr> &OBBNodes,
             bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap)
         {
             std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
@@ -369,6 +369,12 @@ namespace piper {
                             }
                         }
                     }
+                    // de-select fixed nodes
+                    for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+                    {
+                        if (fixedNodes[sel_nodes->GetValue(i)])
+                            sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+                    }
                     // now perform the kriging
                     if (myoptimizer.optimizeMesh_KrigingSelectedOnly(referencePoints, deformedMesh->GetPoints(), result,
                         sel_nodes, control_nodes, ctrlPtWeight))
@@ -478,12 +484,21 @@ namespace piper {
                 // create a list of control node candidates by concatenating node IDs of entities that were selected as "target" entites
 				VId controlNodesCandidatesSkin;
                 VId controlNodesCandidatesBones;
+                std::vector<bool> fixedNodes = std::vector<bool>(wholeMesh->GetNumberOfPoints(), false);
                 for (auto it = controlEnts.begin(); it != controlEnts.end(); it++)
                 {
                     VId temp;
                     if (anatomydb::isBone(*it))
                     {
                         hbm->metadata().entity(*it).getEntityNodesIds(*m_fem, temp);
+                        if (paramDouble[SMOOTH_OPT_KRIG_NUGGET_BONES] == 0) // if nugget is zero, use only surface nodes as control points
+                        {
+                            // fix all bone nodes
+                            for (Id nodeId : temp)
+                                fixedNodes[nodeId] = true;
+                            // use only surface nodes as control points
+                            temp = hbm->metadata().entity(*it).getEnvelopNodes(*m_fem);
+                        }
                         controlNodesCandidatesBones.insert(controlNodesCandidatesBones.end(), temp.begin(), temp.end());
                     }
                     else // treat everything that is not a bone as skin
@@ -546,7 +561,7 @@ namespace piper {
                 // concatenate skin and bone control nodes
                 controlNodesCandidatesBones.insert(controlNodesCandidatesBones.end(), controlNodesCandidatesSkin.begin(), controlNodesCandidatesSkin.end());
                 // ==== perform the actual kriging ====
-                doKrigingInABox(wholeMesh, referencePoints, controlNodesCandidatesBones, ctrlPtWeight, selectionBoxes,
+                doKrigingInABox(wholeMesh, referencePoints, controlNodesCandidatesBones, fixedNodes, ctrlPtWeight, selectionBoxes,
                     paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
@@ -555,7 +570,7 @@ namespace piper {
 			}
 			case SURFSMOOTH_ALG::ELE_INV_KRIG:
             {
-                bool spy = hbm->fem().setMeshDef_INDEX();
+            /*    bool spy = hbm->fem().setMeshDef_INDEX();
                 if (paramBool.find(SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_DECIMATE_CP) == paramBool.end() ||
@@ -653,7 +668,7 @@ namespace piper {
                     paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
-                if (spy) hbm->fem().setMeshDef_NID();
+                if (spy) hbm->fem().setMeshDef_NID();*/
 				break;
 			}
 			}
