@@ -1287,13 +1287,13 @@ namespace piper {
 					else if (!m_meta.hasLandmark("femur_anatomical_axis_b_right")){
 						pCritical() << "Missing femur_anatomical_axis_b_right landmark";
 					}
-					else if (!m_meta.hasLandmark("thighr_distal"))
+					else if (!m_meta.hasLandmark("distal_diaphysis_of_right_femur"))
 					{
-						pCritical() << "Missing thighr_distal landmark";
+						pCritical() << "Missing distal_diaphysis_of_right_femur landmark";
 					}
-					else if (!m_meta.hasLandmark("thighr_proximal"))
+					else if (!m_meta.hasLandmark("proximal_diaphysis_of_right_femur"))
 					{
-						pCritical() << "Missing thighr_proximal landmark";
+						pCritical() << "Missing proximal_diaphysis_of_right_femur landmark";
 					}
 					else if (!m_meta.hasLandmark("ankletocalfr_distal"))
 					{
@@ -1325,12 +1325,12 @@ namespace piper {
 
 
 						std::vector<std::string> landmarkvec;
-						if (m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.size() == 2){
+						if (m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.size() == 2){
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
 							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
-							m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
+							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->joint_splinet2);
+							m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointangle = angle;
 
 							pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
 							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
@@ -1344,8 +1344,8 @@ namespace piper {
 								flexion_angle = 180 - angle;
 								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
 							}
-							else if (angle_limit < 100){
-								flexion_angle = 100 - angle;
+							else if (angle_limit < 120){
+								flexion_angle = 120 - angle;
 								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
 							}
 							else{

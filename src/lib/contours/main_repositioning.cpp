@@ -5220,7 +5220,7 @@ namespace piper {
 			///
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighr_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "distal_diaphysis_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
@@ -5229,7 +5229,7 @@ namespace piper {
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighr_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "proximal_diaphysis_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
 
