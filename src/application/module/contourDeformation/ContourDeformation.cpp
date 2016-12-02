@@ -1180,13 +1180,13 @@ namespace piper {
 						{
 							pCritical() << "Missing femur_twist_axis_b landmark";
 						}
-						else if (!m_meta.hasLandmark("thighl_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_femur"))
 						{
-							pCritical() << "Missing thighl_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_femur landmark";
 						}
-						else if (!m_meta.hasLandmark("thighl_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_femur"))
 						{
-							pCritical() << "Missing thighl_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_femur landmark";
 						}
 						else if (!m_meta.hasLandmark("lowerleg_distal"))
 						{

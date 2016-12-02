@@ -4810,7 +4810,7 @@ namespace piper {
 			///
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "distal_diaphysis_of_left_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 //			std::cout << "7" << std::endl;
@@ -4826,7 +4826,7 @@ namespace piper {
 //			std::cout << "8" << std::endl;
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "proximal_diaphysis_of_left_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
 //			std::cout << "9" << std::endl;
