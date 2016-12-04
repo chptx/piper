@@ -30,8 +30,10 @@ ModuleToolWindow
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentBodyDimChanged: {
-            dimTabView.getTab(dimTabView.currentIndex).item.currentDimension = dimTabView.getTab(dimTabView.currentIndex).item.modelDimension.get(_myBodySectionPersonalizing.currentBodyDim)
-            dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+            if (visible) {
+                dimTabView.getTab(dimTabView.currentIndex).item.currentDimension = dimTabView.getTab(dimTabView.currentIndex).item.modelDimension.get(_myBodySectionPersonalizing.currentBodyDim)
+                dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+            }
         }
     }
 

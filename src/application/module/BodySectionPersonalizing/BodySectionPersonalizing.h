@@ -133,7 +133,7 @@ namespace piper {
             Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(const std::map<std::string, double>& assbodysection);
+            void construct(const std::map<anthropometricmodel::AbstractAnthropoComponentNode*, double>& assbodysection);
             void clear();
             //private:
             QList<ModelAssBodySectionItem*> items;

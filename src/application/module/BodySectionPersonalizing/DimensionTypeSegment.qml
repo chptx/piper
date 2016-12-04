@@ -6,5 +6,5 @@ import QtQuick.Dialogs 1.0
 
 ListModel {
     ListElement {  text: "SEGMENT_LENGTH"  }
-    ListElement {  text: "SEGMENT_LENGTHMULTI"  }
+    ListElement {  text: "SEGMENT_MULTILENGTH"  }
 }

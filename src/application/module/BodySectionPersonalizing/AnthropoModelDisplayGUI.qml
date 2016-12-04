@@ -23,22 +23,22 @@ GroupBox {
     function refresh() {
         _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
         _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, true)
+//        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
+//        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
         _myAnthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true)
+        _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, true)
+//        _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
+//        _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true)
     }
     function clear() {
         _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
         _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
+//        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
+//        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
         _myAnthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true)
+        _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, true)
+//        _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
+//        _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true)
     }
 
     RowLayout {
@@ -92,7 +92,7 @@ GroupBox {
                     Layout.fillWidth: true
                     checked: false
                     onClicked: {
-                        _myAnthropoModelDisplay.displayTargetControlPointsSection(checked && displayTargetControlPoints.checked, false)
+//                        _myAnthropoModelDisplay.displayTargetControlPointsSection(checked && displayTargetControlPoints.checked, false)
                         _myAnthropoModelDisplay.displayTargetSection(checked, true)
                     }
                 }
@@ -102,7 +102,7 @@ GroupBox {
                     Layout.fillWidth: true
                     checked: false
                     onClicked: {
-                        _myAnthropoModelDisplay.displayTargetControlPointsSegment(checked && displayTargetControlPoints.checked, false)
+//                        _myAnthropoModelDisplay.displayTargetControlPointsSegment(checked && displayTargetControlPoints.checked, false)
                         _myAnthropoModelDisplay.displayTargetSegment(checked, true)
                     }
                 }
@@ -112,8 +112,8 @@ GroupBox {
                     Layout.fillWidth: true
                     checked: false
                     onClicked: {
-                        _myAnthropoModelDisplay.displayTargetControlPointsSegment(checked && displayTargetSegment.checked, false)
-                        _myAnthropoModelDisplay.displayTargetControlPointsSection(checked && displayTargetSection.checked, true)
+//                        _myAnthropoModelDisplay.displayTargetControlPointsSegment(checked && displayTargetSegment.checked, false)
+//                        _myAnthropoModelDisplay.displayTargetControlPointsSection(checked && displayTargetSection.checked, true)
                     }
                 }
             }

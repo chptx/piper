@@ -409,7 +409,6 @@ namespace piper {
             }
         }
 
-            normalsection.normalize();
         double BodySection::getValue(BodyDimensionType const& type) const {
             double value = 0;
             if (m_contour.cols() > 0) {

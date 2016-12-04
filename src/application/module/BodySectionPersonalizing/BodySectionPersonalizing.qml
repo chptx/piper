@@ -127,6 +127,7 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelChanged: {
+                    console.log("onAnthropoModelChanged " + myBodySectionPersonalizing.currentBodySegment)
                     if (visible)
                         myAnthropoModelDisplayGUI.refresh()
                 }
@@ -141,6 +142,7 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentBodySegmentChanged: {
+                    console.log("onCurrentBodySegmentChanged " + myBodySectionPersonalizing.currentBodySegment)
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,false)
                 }
@@ -155,6 +157,7 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentBodyDimChanged: {
+                    console.log("onCurrentBodyDimChanged " + myBodySectionPersonalizing.currentBodyDim)
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,false)
                 }
@@ -210,9 +213,6 @@ ModuleLayout
         PersoSourceTargetDialog {
             id: persoSourceTargetDialog
             showtarget: true
-            onTargetValueChanged: {
-                myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.bodySectionSourceTarget.getDimName(section), newvalue)
-            }
         }
         MessageDialog {
             id: warningDialog
@@ -240,6 +240,5 @@ ModuleLayout
                 persoSourceTargetDialog._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
             }
         }
-//        Component.onCompleted: myBodySectionPersonalizing.InitModuleData()
     }
 }

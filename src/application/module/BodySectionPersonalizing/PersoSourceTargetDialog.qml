@@ -22,24 +22,20 @@ ModuleToolWindow
     property AnthropoModelDisplay _myAnthropoModelDisplay
     property BodySectionPersonalizing _myBodySectionPersonalizing
     property bool showtarget
-    signal targetValueChanged(int section, double newvalue)
 
     property alias dimensionSegmentTabItem: tabsegment.item
     property alias dimensionSectionTabItem: tabsection.item
 
 
     function initSegment() {
-        dimensionSegmentTabItem._myBodySectionPersonalizing =  window._myBodySectionPersonalizing
-        dimensionSegmentTabItem._myAnthropoModelDisplay =  window._myAnthropoModelDisplay
         dimensionSegmentTabItem.currentRow=-1
         dimensionSegmentTabItem.selection.clear()
         dimensionSegmentTabItem._myBodySectionPersonalizing.currentBodyDim=""
     }
     function initSection() {
-        dimensionSectionTabItem._myBodySectionPersonalizing = window._myBodySectionPersonalizing
-        dimensionSectionTabItem._myAnthropoModelDisplay =  window._myAnthropoModelDisplay
-        dimensionSectionTabItem.selection.clear()
         dimensionSectionTabItem.currentRow=-1
+        dimensionSectionTabItem.selection.clear()
+        dimensionSectionTabItem._myBodySectionPersonalizing.currentBodyDim=""
     }
 
     onVisibleChanged: {
@@ -52,6 +48,53 @@ ModuleToolWindow
         dimensionSectionTabItem.currentRow=-1
     }
 
+
+    Component {
+        id: editableDelegateSection
+        Item {
+            Text {
+                width: parent.width
+                anchors.margins: 4
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                elide: styleData.elideMode
+                text: styleData.value !== undefined ? styleData.value : ""
+                color: styleData.textColor
+                visible: !styleData.selected
+            }
+            Loader {
+                id: loaderEditorTargetSection
+                anchors.fill: parent
+                anchors.margins: 4
+                Connections {
+                    target: loaderEditorTargetSection.item
+                    onEditingFinished: {
+                        if (styleData.role === "ValueTargetRole") {
+                            console.log("onEditingFinished " + styleData.row + " - " + styleData.column + " - " + loaderEditorTargetSection.item.text + " - " + window.showtarget )
+                            dimensionSectionTabItem.model.setData(styleData.row, styleData.column, loaderEditorTargetSection.item.text)
+                            _myBodySectionPersonalizing.setNewTargetValue(dimensionSectionTabItem.model.getDimName(styleData.row), loaderEditorTargetSection.item.text)
+                            dimensionSectionTabItem.selection.clear()
+                        }
+                    }
+                }
+                sourceComponent: styleData.selected ? editorTargetSection : null
+                Component {
+                    id: editorTargetSection
+                    TextInput {
+                        id: textinput
+                        color: styleData.textColor
+                        text: styleData.value
+                        MouseArea {
+                            id: mouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: textinput.forceActiveFocus()
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     Component {
         id: editableDelegate
@@ -74,9 +117,10 @@ ModuleToolWindow
                     target: loaderEditor.item
                     onEditingFinished: {
                         if (styleData.role === "ValueTargetRole") {
-                            tablemodelBodySection.setData(styleData.row, styleData.column, loaderEditor.item.text)
-                            window.targetValueChanged(styleData.row, loaderEditor.item.text)
-                            bodysectionTable.selection.clear()
+                            console.log("onEditingFinished " + styleData.row + " - " + styleData.column + " - " + loaderEditor.item.text + " - " + window.showtarget )
+                            dimensionSegmentTabItem.model.setData(styleData.row, styleData.column, loaderEditor.item.text)
+                            _myBodySectionPersonalizing.setNewTargetValue(dimensionSegmentTabItem.model.getDimName(styleData.row), loaderEditor.item.text)
+                            dimensionSegmentTabItem.selection.clear()
                         }
                     }
                 }
@@ -103,8 +147,7 @@ ModuleToolWindow
         id: dimensionSectionComp
         TableView {
             id: bodysectionTable
-            property BodySectionPersonalizing _myBodySectionPersonalizing
-            property AnthropoModelDisplay _myAnthropoModelDisplay
+            property BodySectionPersonalizing _myBodySectionPersonalizing:window._myBodySectionPersonalizing
             Layout.fillWidth: true
             model: _myBodySectionPersonalizing.bodySectionSourceTarget
             headerVisible: true
@@ -138,14 +181,18 @@ ModuleToolWindow
                 title: "Target Value"
                 resizable: true
                 visible: window.showtarget
-                delegate: editableDelegate
+                delegate: editableDelegateSection
                 movable: false
             }
             onCurrentRowChanged: {
-                if (currentRow>-1)
+                console.log("onCurrentRowChanged bodytarget")
+                if (currentRow>-1) {
+                    console.log("onCurrentRowChanged bodytarget " + currentRow + " " + model.getDimName(currentRow))
                     _myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
+                }
             }
             onModelChanged:{
+                console.log("onModelChanged bodytarget")
                 currentRow=-1
                 bodysectionTable.selection.clear()
             }
@@ -155,8 +202,7 @@ ModuleToolWindow
         id: dimensionSegmentComp
         TableView {
             id: bodylengthTable
-            property BodySectionPersonalizing _myBodySectionPersonalizing
-            property AnthropoModelDisplay _myAnthropoModelDisplay
+            property BodySectionPersonalizing _myBodySectionPersonalizing:window._myBodySectionPersonalizing
             Layout.fillWidth: true
             model: _myBodySectionPersonalizing.bodySegmentSourceTarget
             headerVisible: true
@@ -252,6 +298,8 @@ ModuleToolWindow
     }
 
     Component.onCompleted: {
+        tabsegment.sourceComponent=dimensionSegmentComp
+        tabsection.sourceComponent=dimensionSectionComp
         adjustWindowSizeToContent(20, 850)
     }
 

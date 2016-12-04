@@ -23,11 +23,11 @@ namespace piper {
     }
     namespace anthropometricmodel {
 
-        typedef std::map<std::string, AnthropoBodySegment> AnthropoBodySegmentCont;
+        typedef std::map<std::string, std::shared_ptr<AnthropoBodySegment>> AnthropoBodySegmentCont;
 
-        typedef std::map<std::string, AnthropoBodySection> AnthropoBodySectionCont;
+        typedef std::map<std::string, std::shared_ptr<AnthropoBodySection>> AnthropoBodySectionCont;
 
-        typedef std::map<std::string, AnthropoBodyDimension> AnthropoBodyDimensionCont;
+        typedef std::map<std::string, std::shared_ptr<AnthropoBodyDimension>> AnthropoBodyDimensionCont;
 
         enum class OptionScaleSkeleton {
             CONTROLPOINT_SET = 0,     ///< 
@@ -55,18 +55,18 @@ namespace piper {
 
             std::vector<std::string> listAnthropoBodySegment() const;
             bool hasAnthropoBodySegment(std::string const& name) const;
-            AnthropoBodySegment& getAnthropoBodySegment(std::string const& sectionname);
-            AnthropoBodySegment const& getAnthropoBodySegment(std::string const& sectionname) const;
+            AnthropoBodySegment* getAnthropoBodySegment(std::string const& sectionname);
+            AnthropoBodySegment const*const getAnthropoBodySegment(std::string const& sectionname) const;
 
             std::vector<std::string> listAnthropoBodySection() const;
             bool hasAnthropoBodySection(std::string const& name) const;
-            AnthropoBodySection& getAnthropoBodySection(std::string const& sectionname);
-            AnthropoBodySection const& getAnthropoBodySection(std::string const& sectionname) const;
+            AnthropoBodySection* getAnthropoBodySection(std::string const& sectionname);
+            AnthropoBodySection const*const getAnthropoBodySection(std::string const& sectionname) const;
 
             std::vector<std::string> listAnthropoBodyDimension() const;
             bool hasAnthropoBodyDimension(std::string const& name) const;
-            AnthropoBodyDimension& getAnthropoBodyDimension(std::string const& sectionname);
-            AnthropoBodyDimension const& getAnthropoBodyDimension(std::string const& sectionname) const;
+            AnthropoBodyDimension * getAnthropoBodyDimension(std::string const& sectionname);
+            AnthropoBodyDimension const*const getAnthropoBodyDimension(std::string const& sectionname) const;
 
 
             /*!
@@ -75,21 +75,6 @@ namespace piper {
             * \return true: value of the body dimension
             */
             bool isDefined() { return (m_bodysegment.size() > 0 || m_bodysection.size() > 0); }
-            /*!
-            *  \brief get value of the body dimension
-            *
-            * \param dimname: name of the dimension
-            * \return value: value of the body dimension
-            */
-            double getDimensionValue(std::string const& dimname);
-
-            /*!
-            *  \brief get contour that define a bodysection
-            *
-            * \param dimname: name of the body section
-            * \return value: value of the body dimension
-            */
-            vtkSmartPointer<vtkCutter>& getBodySectioncontour(std::string const& sectname);
             /*!
             *  \brief set option to scale the skeleton
             *
@@ -176,14 +161,14 @@ namespace piper {
             std::vector<piper::hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
-            AbstractAnthropoComponent *addAnthropoComponent(std::string const& type, std::string const& name);
+            std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);
 
             template<class AnthropoComponentType>
             void AnthropoComponentSerializeXml(AnthropoComponentType const& AnthropoComponent, tinyxml2::XMLElement* xmlAnthropoModel) const
             {
                 tinyxml2::XMLElement* xmlComponent = xmlAnthropoModel->GetDocument()->NewElement("anthropoComponent");
-                xmlComponent->SetAttribute("type", AnthropoComponent.type().c_str());
-                AnthropoComponent.serializeXml(xmlComponent);
+                xmlComponent->SetAttribute("type", AnthropoComponent->type().c_str());
+                AnthropoComponent->serializeXml(xmlComponent);
                 xmlAnthropoModel->InsertEndChild(xmlComponent);
             }
 

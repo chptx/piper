@@ -38,7 +38,7 @@ void AnthropoModel::parseXml(tinyxml2::XMLElement* parentElement, AnthropoModel&
     while (xmlAnthropoComponent != nullptr) {
         std::string type = xmlAnthropoComponent->Attribute("type");
         std::string name = xmlAnthropoComponent->FirstChildElement("name")->GetText();
-        AbstractAnthropoComponent *component = addAnthropoComponent(type, name);
+        std::shared_ptr<AbstractAnthropoComponent> component = addAnthropoComponent(type, name);
         component->parseXml(xmlAnthropoComponent, anthropomodel);
         xmlAnthropoComponent = xmlAnthropoComponent->NextSiblingElement("anthropoComponent");
     }
@@ -49,8 +49,8 @@ void AnthropoModel::parseXml(tinyxml2::XMLElement* parentElement, AnthropoModel&
     if (m_bodysection.size() > 0) {
         std::map<std::string, std::string> errorsegment;
         for (auto const& cur : m_bodysection) {
-            if (m_bodysegment.find(cur.second.bodySegment()) == m_bodysegment.end())
-                errorsegment[cur.first] = cur.second.bodySegment();
+            if (m_bodysegment.find(cur.second->bodySegment()) == m_bodysegment.end())
+                errorsegment[cur.first] = cur.second->bodySegment();
         }
         if (errorsegment.size() > 0) {
             spyerror = true;
@@ -66,29 +66,29 @@ void AnthropoModel::parseXml(tinyxml2::XMLElement* parentElement, AnthropoModel&
         std::map<std::string, std::vector<std::string>> wrongtype;
         std::map<std::string, std::string> missingrefcomp;
         for (auto const& cur : m_bodydimension) {
-            std::map<std::string, double> const& comp = cur.second.getAnthropoComponent();
-            std::string compref = cur.second.getReferenceAnthropoComponent();
-            AnthropoDimensionType type = cur.second.getType();
+            std::map<AbstractAnthropoComponentNode*, double> const& comp = cur.second->getAnthropoComponent();
+            std::string compref = cur.second->getReferenceAnthropoComponent();
+            AnthropoDimensionType type = cur.second->getType();
             if (m_bodysection.find(compref) == m_bodysection.end() &&
                 m_bodysegment.find(compref) == m_bodysegment.end())
                 missingrefcomp[cur.first] = compref;
-            if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_LENGTHMULTI)
+            if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH)
                 && m_bodysection.find(compref) != m_bodysection.end())
                 wrongtype[cur.first].push_back(compref);
-            else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_LENGTHMULTI)
+            else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH)
                 && m_bodysegment.find(compref) != m_bodysegment.end())
                 wrongtype[cur.first].push_back(compref);
             if (comp.size() > 0) {
                 for (auto const& curcomp : comp) {
-                    if (m_bodysection.find(curcomp.first) == m_bodysection.end() &&
-                        m_bodysegment.find(curcomp.first) == m_bodysegment.end())
-                        missingcomp[cur.first].push_back(curcomp.first);
-                    if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_LENGTHMULTI) && 
+                    if (m_bodysection.find(curcomp.first->name()) == m_bodysection.end() &&
+                        m_bodysegment.find(curcomp.first->name()) == m_bodysegment.end())
+                        missingcomp[cur.first].push_back(curcomp.first->name());
+                    if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH) && 
                         m_bodysection.find(compref) != m_bodysection.end())
-                        wrongtype[cur.first].push_back(curcomp.first);
-                    else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_LENGTHMULTI) && 
+                        wrongtype[cur.first].push_back(curcomp.first->name());
+                    else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH) && 
                         m_bodysegment.find(compref) != m_bodysegment.end())
-                        wrongtype[cur.first].push_back(curcomp.first);
+                        wrongtype[cur.first].push_back(curcomp.first->name());
                 }
             }
         }
@@ -167,26 +167,26 @@ void AnthropoModel::check() {
     if (m_hbm != nullptr) {
         // for each section & segment, check metadata
         for (auto & cur : m_bodysection)
-            cur.second.checkmetadata(m_hbm);
+            cur.second->checkmetadata(m_hbm);
         for (auto & cur : m_bodysegment)
-            cur.second.checkmetadata(m_hbm);
+            cur.second->checkmetadata(m_hbm);
         for (auto & cur : m_bodydimension)
-            cur.second.checkmetadata(m_hbm);
+            cur.second->checkmetadata(m_hbm);
     }
 }
 
-AbstractAnthropoComponent * AnthropoModel::addAnthropoComponent(std::string const& type, std::string const& name) {
+std::shared_ptr<AbstractAnthropoComponent> AnthropoModel::addAnthropoComponent(std::string const& type, std::string const& name) {
     if (0 == type.compare(AnthropoBodySegment::type())) {
-        m_bodysegment.insert(std::pair<std::string, AnthropoBodySegment>(name, AnthropoBodySegment()));
-        return &m_bodysegment[name];
+        m_bodysegment.insert(std::pair<std::string, std::shared_ptr<AnthropoBodySegment>>(name, std::shared_ptr<AnthropoBodySegment>(new AnthropoBodySegment())));
+        return m_bodysegment[name];
     }
     else if (0 == type.compare(AnthropoBodySection::type())) {
-        m_bodysection.insert(std::pair<std::string, AnthropoBodySection>(name, AnthropoBodySection()));
-        return &m_bodysection[name];
+        m_bodysection.insert(std::pair<std::string, std::shared_ptr<AnthropoBodySection>>(name, std::shared_ptr<AnthropoBodySection>(new AnthropoBodySection())));
+        return m_bodysection[name];
     }
     else if (0 == type.compare(AnthropoBodyDimension::type())) {
-        m_bodydimension.insert(std::pair<std::string, AnthropoBodyDimension>(name, AnthropoBodyDimension()));
-        return &m_bodydimension[name];
+        m_bodydimension.insert(std::pair<std::string, std::shared_ptr<AnthropoBodyDimension>>(name, std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension())));
+        return m_bodydimension[name];
     }
     else
         return nullptr;
@@ -194,8 +194,8 @@ AbstractAnthropoComponent * AnthropoModel::addAnthropoComponent(std::string cons
 
 void AnthropoModel::clearAnthropoModel() {
     m_bodysection.clear();
-    m_bodysegment.clear();
     m_bodydimension.clear();
+    m_bodysegment.clear();
 }
 
 std::vector<std::string> AnthropoModel::listAnthropoBodySegment() const {
@@ -209,16 +209,16 @@ bool AnthropoModel::hasAnthropoBodySegment(std::string const& name) const {
     return (m_bodysegment.find(name) != m_bodysegment.end());
 }
 
-AnthropoBodySegment& AnthropoModel::getAnthropoBodySegment(std::string const& name) {
+AnthropoBodySegment* AnthropoModel::getAnthropoBodySegment(std::string const& name) {
     if (m_bodysegment.find(name) != m_bodysegment.end())
-        return m_bodysegment.at(name);
+        return m_bodysegment.at(name).get();
     else
         throw std::runtime_error("Unknown body segment: " + name);
 }
 
-AnthropoBodySegment const& AnthropoModel::getAnthropoBodySegment(std::string const& name) const {
+AnthropoBodySegment const*const AnthropoModel::getAnthropoBodySegment(std::string const& name) const {
     if (m_bodysegment.find(name) != m_bodysegment.end())
-        return m_bodysegment.at(name);
+        return m_bodysegment.at(name).get();
     else
         throw std::runtime_error("Unknown body segment: " + name);
 }
@@ -236,17 +236,17 @@ bool AnthropoModel::hasAnthropoBodySection(std::string const& name) const {
 }
 
 
-AnthropoBodySection& AnthropoModel::getAnthropoBodySection(std::string const& name) {
+AnthropoBodySection* AnthropoModel::getAnthropoBodySection(std::string const& name) {
     if (m_bodysection.find(name) != m_bodysection.end())
-        return m_bodysection.at(name);
+        return m_bodysection.at(name).get();
     else
         throw std::runtime_error("Unknown body section: " + name);
 }
 
 
-AnthropoBodySection const& AnthropoModel::getAnthropoBodySection(std::string const& name) const {
+AnthropoBodySection const*const AnthropoModel::getAnthropoBodySection(std::string const& name) const {
     if (m_bodysection.find(name) != m_bodysection.end())
-        return m_bodysection.at(name);
+        return m_bodysection.at(name).get();
     else
         throw std::runtime_error("Unknown body section: " + name);
 }
@@ -263,17 +263,17 @@ bool AnthropoModel::hasAnthropoBodyDimension(std::string const& name) const {
 }
 
 
-AnthropoBodyDimension& AnthropoModel::getAnthropoBodyDimension(std::string const& name) {
+AnthropoBodyDimension* AnthropoModel::getAnthropoBodyDimension(std::string const& name) {
     if (m_bodydimension.find(name) != m_bodydimension.end())
-        return m_bodydimension.at(name);
+        return m_bodydimension.at(name).get();
     else
         throw std::runtime_error("Unknown body section: " + name);
 }
 
 
-AnthropoBodyDimension const& AnthropoModel::getAnthropoBodyDimension(std::string const& name) const {
+AnthropoBodyDimension const*const AnthropoModel::getAnthropoBodyDimension(std::string const& name) const {
     if (m_bodydimension.find(name) != m_bodydimension.end())
-        return m_bodydimension.at(name);
+        return m_bodydimension.at(name).get();
     else
         throw std::runtime_error("Unknown body section: " + name);
 }
@@ -283,20 +283,6 @@ bool AnthropoModel::isSegmentDimensionType(AnthropoDimensionType const& type) {
     if (type_str.substr(0, 7) == "SECTION")
         return false;
     return true;
-}
-
-
-double AnthropoModel::getDimensionValue( std::string const& dimname) {
-    std::string const& refcomp = getAnthropoBodyDimension(dimname).getReferenceAnthropoComponent();
-    if (isSegmentDimensionType(getAnthropoBodyDimension(dimname).getType()))
-        return getAnthropoBodySegment(refcomp).getValue(m_hbm, getAnthropoBodyDimension(dimname).getType());
-    else {
-        return getAnthropoBodySection(refcomp).getValue(m_hbm, getAnthropoBodyDimension(dimname).getType());
-    }
-}
-
-vtkSmartPointer<vtkCutter>& AnthropoModel::getBodySectioncontour( std::string const& sectname) {
-    return getAnthropoBodySection(sectname).getVTKsection(m_hbm);
 }
 
 void AnthropoModel::setOptionScaleSkeleton(OptionScaleSkeleton const& option) {
@@ -323,18 +309,18 @@ double const& AnthropoModel::getTargetHeight() const {
 void AnthropoModel::newAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname) {
     switch (comptype) {
     case AnthropoComponentType::SEGMENT: {
-        m_bodysegment[compname] = AnthropoBodySegment();
-        m_bodysegment[compname].setName(compname);
+        m_bodysegment[compname] = std::shared_ptr<AnthropoBodySegment>(new AnthropoBodySegment());
+        m_bodysegment[compname]->setName(compname);
         break;
     }
     case AnthropoComponentType::SECTION: {
-        m_bodysection[compname] = AnthropoBodySection();
-        m_bodysection[compname].setName(compname);
+        m_bodysection[compname] = std::shared_ptr<AnthropoBodySection>(new AnthropoBodySection());
+        m_bodysection[compname]->setName(compname);
         break;
     }
     default: { //AnthropoComponentType::DIMENSION
-        m_bodydimension[compname] = AnthropoBodyDimension();
-        m_bodydimension[compname].setName(compname);
+        m_bodydimension[compname] = std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension());
+        m_bodydimension[compname]->setName(compname);
         break;
     }
     }
@@ -346,8 +332,8 @@ void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptyp
         if (m_bodysegment.find(compname) != m_bodysegment.end()) {
             // update body section
             for (auto & cur : m_bodysection) {
-                if (cur.second.bodySegment() == compname) {
-                    cur.second.setBodySegment(nullptr);
+                if (cur.second->bodySegment() == compname) {
+                    cur.second->setBodySegment(nullptr);
                 }
             }
             m_bodysegment.erase(compname);
@@ -359,7 +345,7 @@ void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptyp
             m_bodysection.erase(compname);
         }
         for (auto & cur : m_bodydimension)
-            cur.second.removeAnthropoComponent(compname);
+            cur.second->removeAnthropoComponent(compname);
         break;
     }
     default: { //AnthropoComponentType::DIMENSION
@@ -383,23 +369,28 @@ void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptyp
             // rename body segment
             newAnthropoComponent(AnthropoComponentType::SEGMENT, newname);
             m_bodysegment.at(newname) = m_bodysegment.at(oldname);
-            m_bodysegment.at(newname).setName(newname);
+            m_bodysegment.at(newname)->setName(newname);
             // update body section
             for (auto & cur : m_bodysection)
-                if (cur.second.bodySegment() == oldname)
-                    cur.second.setBodySegment(&m_bodysegment.at(newname));
+                if (cur.second->bodySegment() == oldname)
+                    cur.second->setBodySegment(m_bodysegment.at(newname).get());
             //update bodydim
             for (auto & cur : m_bodydimension) {
-                if (cur.second.getReferenceAnthropoComponent() == oldname) {
-                    if (isSegmentDimensionType(cur.second.getType()))
-                        cur.second.setReferenceAnthropoComponent(&m_bodysegment.at(newname));
+                if (cur.second->getReferenceAnthropoComponent() == oldname) {
+                    if (isSegmentDimensionType(cur.second->getType()))
+                        cur.second->setReferenceAnthropoComponent(m_bodysegment.at(newname).get());
                     else
-                        cur.second.setReferenceAnthropoComponent(&m_bodysection.at(newname));
+                        cur.second->setReferenceAnthropoComponent(m_bodysection.at(newname).get());
                 }
-                std::map<std::string, double> cursections = cur.second.getAnthropoComponent();
-                if (cursections.find(oldname) != cursections.end()) {
-                    cur.second.removeAnthropoComponent(oldname);
-                    cur.second.setAnthropoComponent(newname, cursections[oldname]);
+                std::map<AbstractAnthropoComponentNode*, double> cursections = cur.second->getAnthropoComponent();
+                for (auto & curcomp : cursections) {
+                    if (curcomp.first->name() == oldname) {
+                        cur.second->removeAnthropoComponent(oldname);
+                        if (isSegmentDimensionType(cur.second->getType()))
+                            cur.second->setAnthropoComponent(m_bodysegment.at(newname).get(), curcomp.second);
+                        else
+                            cur.second->setAnthropoComponent(m_bodysection.at(newname).get(), curcomp.second);
+                    }
                 }
             }
             //erase old one
@@ -416,19 +407,24 @@ void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptyp
             // rename body section
             newAnthropoComponent(AnthropoComponentType::SECTION, newname);
             m_bodysection.at(newname) = m_bodysection.at(oldname);
-            m_bodysection.at(newname).setName(newname);
+            m_bodysection.at(newname)->setName(newname);
             // update body section dim
             for (auto & cur : m_bodydimension) {
-                if (cur.second.getReferenceAnthropoComponent() == oldname) {
-                    if (isSegmentDimensionType(cur.second.getType()))
-                        cur.second.setReferenceAnthropoComponent(&m_bodysegment.at(newname));
+                if (cur.second->getReferenceAnthropoComponent() == oldname) {
+                    if (isSegmentDimensionType(cur.second->getType()))
+                        cur.second->setReferenceAnthropoComponent(m_bodysegment.at(newname).get());
                     else
-                        cur.second.setReferenceAnthropoComponent(&m_bodysection.at(newname));
+                        cur.second->setReferenceAnthropoComponent(m_bodysection.at(newname).get());
                 }
-                std::map<std::string, double> cursections = cur.second.getAnthropoComponent();
-                if (cursections.find(oldname) != cursections.end()) {
-                    cur.second.removeAnthropoComponent(oldname);
-                    cur.second.setAnthropoComponent(newname, cursections[oldname]);
+                std::map<AbstractAnthropoComponentNode*, double> cursections = cur.second->getAnthropoComponent();
+                for (auto & curcomp : cursections) {
+                    if (curcomp.first->name() == oldname) {
+                        cur.second->removeAnthropoComponent(oldname);
+                        if (isSegmentDimensionType(cur.second->getType()))
+                            cur.second->setAnthropoComponent(m_bodysegment.at(newname).get(), curcomp.second);
+                        else
+                            cur.second->setAnthropoComponent(m_bodysection.at(newname).get(), curcomp.second);
+                    }
                 }
             }
             //erase old one
@@ -444,7 +440,7 @@ void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptyp
         else {
             newAnthropoComponent(AnthropoComponentType::SECTION, newname);
             m_bodydimension[newname] = m_bodydimension[oldname];
-            m_bodydimension[newname].setName(newname);
+            m_bodydimension[newname]->setName(newname);
             m_bodydimension.erase(oldname);
         }
         break;

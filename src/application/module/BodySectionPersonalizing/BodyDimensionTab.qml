@@ -219,6 +219,7 @@ Rectangle {
                     }
                     onRemoveCurrentItem: {
                         if (bodydimTableView.currentRow > -1) {
+                            console.log("onRemoveCurrentItem " + bodydimTableView.model.getName(bodydimTableView.currentRow) + " " + tableItem)
                             _myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
                         }
                     }

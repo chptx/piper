@@ -14,18 +14,40 @@ ModuleToolWindow
     width : childrenRect.width + 20
     height : childrenRect.height + 20
     id: window
-
-
     property BodySectionPersonalizing _myBodySectionPersonalizing
     //property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
-    property int currentSection:-1;
-
+    property string currentSection:""
     onVisibleChanged: {
-         _myBodySectionPersonalizing.currentBodySection=""
-        window.currentSection=-1
+        //        console.log("bodysection onVisibleChanged " + _myBodySectionPersonalizing.currentBodySection)
+        _myBodySectionPersonalizing.currentBodySection=""
+        //        console.log("bodysection onVisibleChanged ok" + _myBodySectionPersonalizing.currentBodySection)
     }
-
+    onCurrentSectionChanged: {
+        //        console.debug("bodysection onCurrentSectionChanged start :" + _myBodySectionPersonalizing.currentBodySection + " - " + window.currentSection + " - " + bodysectionTableView.currentRow)
+        _myBodySectionPersonalizing.currentBodySection=window.currentSection
+        bodysectionTableView.selection.clear()
+        if (window.currentSection!=="") {
+            bodysectionTableView.currentRow = bodysectionTableView.model.get(window.currentSection)
+            bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
+            currentSectionGroup.enabled=true
+            controlPointGroup.enabled=true
+        }
+        else {
+            bodysectionTableView.currentRow = -1
+            currentSectionGroup.enabled=false
+            controlPointGroup.enabled=false
+        }
+        //        console.debug("bodysection onCurrentSectionChanged ok " + _myBodySectionPersonalizing.currentBodySection + " - " + window.currentSection + " - " + bodysectionTableView.currentRow)
+    }
+    Connections {
+        target: _myBodySectionPersonalizing
+        onCurrentBodySectionChanged: {
+            //            console.log("bodysection onCurrentBodySegmentChanged " + _myBodySectionPersonalizing.currentBodySection + " - " + window.currentSection)
+            window.currentSection = _myBodySectionPersonalizing.currentBodySection
+            //            console.log("bodysection onCurrentBodySegmentChanged ok " + _myBodySectionPersonalizing.currentBodySection + " - " + window.currentSection)
+        }
+    }
     GridLayout
     {
         anchors.fill: parent
@@ -39,13 +61,10 @@ ModuleToolWindow
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 0
-
-
                 Button {
                     id: newBodysectionButton
                     Layout.fillWidth : true
                     action: newSection
-
                 }
                 TableView {
                     id: bodysectionTableView
@@ -56,47 +75,23 @@ ModuleToolWindow
                     model: _myBodySectionPersonalizing.modelBodysection
                     headerVisible: false
                     selectionMode: SelectionMode.SingleSelection
-                    currentRow: window.currentSection
-
-                    function deselectAllBodysection() {
-                        _myBodySectionPersonalizing.currentBodySection=""
-                        bodysectionTableView.selection.clear()
-                        currentSectionGroup.enabled=false
-                        controlPointGroup.enabled=false
-                    }
-
                     TableViewColumn {
                         role: "NameRole"
                         title: "Name"
                         resizable: false
                     }
                     onModelChanged: {
-                        currentRow=bodysectionTableView.model.get(_myBodySectionPersonalizing.currentBodySection)
+//                        console.log("bodysection onModelChanged " + _myBodySectionPersonalizing.currentBodySection + " " + currentRow)
+                        currentRow=-1
+                        console.log("bodysection onModelChanged cur/rentRow " +currentRow)
                     }
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
-                            window.currentSection = currentRow
-                            _myBodySectionPersonalizing.currentBodySection = model.get(currentRow)
-                            bodysectionTableView.selection.clear()
-                            bodysectionTableView.selection.select(currentRow, currentRow)
-                            currentSectionGroup.enabled=true
-                            controlPointGroup.enabled=true
+//                            console.log("bodysegment onCurrentRowChanged " +  model.get(currentRow) + " " + currentRow)
+                            window.currentSection = model.get(currentRow)
                         }
                         else {
-                            deselectAllBodysection()
-                        }
-                    }
-                    Connections {
-                        target: _myBodySectionPersonalizing
-                        onCurrentBodySectionChanged: {
-                            window.currentSection = bodysectionTableView.model.get(_myBodySectionPersonalizing.currentBodySection)
-                            if (window.currentSection>-1) {
-                                bodysectionTableView.selection.select(window.currentSection, window.currentSection)
-                                currentSectionGroup.enabled=true
-                                controlPointGroup.enabled=true
-                            }
-                            else
-                                bodysectionTableView.deselectAllBodysection()
+                            window.currentSection=""
                         }
                     }
                     Menu { id: contextMenuBodySection
@@ -349,8 +344,7 @@ ModuleToolWindow
         id: deleteBodysectionAction
         text: qsTr("Delete")
         onTriggered: {
-            _myBodySectionPersonalizing.deleteBodysection(_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
-            bodysectionTableView.deselectAllBodysection()
+            _myBodySectionPersonalizing.deleteBodysection(window.currentSection)
         }
     }
     Action {
@@ -373,7 +367,10 @@ ModuleToolWindow
                 spy = _myBodySectionPersonalizing.newBodysection(modelname.text)
                 if (!(spy))
                     _warningDialog.open()
-            }
+                else {
+                    window.currentSection = modelname.text
+                    modelname.text=""
+                }            }
         }
         onVisibleChanged: {
             if (visible == true) {
@@ -403,6 +400,9 @@ ModuleToolWindow
             renameDialog.spy = _myBodySectionPersonalizing.renameBodysection(_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
             if (!(spy))
                 _warningDialog.open()
+            else {
+                _myBodySectionPersonalizing.currentBodySection = modelrename.text
+            }
         }
         onVisibleChanged: {
             if (visible == true) {

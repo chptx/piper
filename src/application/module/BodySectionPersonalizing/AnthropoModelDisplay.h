@@ -7,12 +7,11 @@
 #include "common/VtkDisplay.h"
 #include "common/VtkDisplayHighlighters.h"
 
-#define ANTHROPO_COLOR_UNSELECTED 0xFFFFFFFF
-#define ANTHROPO_COLOR_SELECTED_1 0xFFFF0000
-#define ANTHROPO_COLOR_SELECTED_2 0xFF33FF00
-#define BODYSEC_COLOR_TARGET 0xFF00CCFF
-#define BODYSEC_COLOR_HEIGHTSRC 0xFFFF6600
-#define BODYSEC_COLOR_HEIGHTTRG 0xFFFFCC33
+#define ANTHROPO_COLOR_SOURCE_UNSELECTED 0xFFFFFFFF
+#define ANTHROPO_COLOR_SOURCE_SELECTED_1 0xFFFF0000
+#define ANTHROPO_COLOR_SOURCE_SELECTED_2 0xFF33FF00
+#define ANTHROPO_COLOR_TARGET_UNSELECTED 0xFF00CCFF
+#define ANTHROPO_COLOR_TARGET_SELECTED_1 0xFFFF6600
 
 namespace piper {
     namespace anthropometricmodel {
@@ -46,13 +45,13 @@ namespace piper {
             Q_INVOKABLE void displaySourceControlPointsSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSection");
             //
             Q_INVOKABLE void displayTargetSegment(bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void displayTargetSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            Q_INVOKABLE void displayTargetSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segmentTarget");
             Q_INVOKABLE void displayTargetSection(bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void displayTargetSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            Q_INVOKABLE void displayTargetSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "sectionTarget");
             Q_INVOKABLE void displayTargetControlPointsSegment(bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void displayTargetControlPointsSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            Q_INVOKABLE void displayTargetControlPointsSegment(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSegment");
             Q_INVOKABLE void displayTargetControlPointsSection(bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void displayTargetControlPointsSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
+            Q_INVOKABLE void displayTargetControlPointsSection(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetceSection");
             //           
             Q_INVOKABLE void highlightDimension(QString const& name, bool const& refreshDisplay);
             Q_INVOKABLE void highlightDimensionComponent(QString const& name, bool const& refreshDisplay);
@@ -68,9 +67,8 @@ namespace piper {
             void displaySourceControlPointsSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSegment");
             void displaySourceControlPointsSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsSourceSection");
             //
-            void displayTargetSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segment");
-            void highlightTargetSegment(std::string const& name, bool const& visible, bool refreshDisplay);
-            void displayTargetSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "section");
+            void displayTargetSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "segmentTarget");
+            void displayTargetSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "sectionTarget");
             void displayTargetControlPointsSegment(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSegment");
             void displayTargetControlPointsSection(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = "controlpointsTargetSection");
 
@@ -89,11 +87,13 @@ namespace piper {
             AnthropoModel& m_anthropomodel;
             VtkDisplay& m_display;
             std::set<std::string> drawnLandmark, drawnSegment, drawnSection, drawnControlPointsSegment, drawnControlPointsSection;
+            std::set<std::string> drawnSegmentTarget, drawnSectionTarget, drawnControlPointsSegmentTarget, drawnControlPointsSectionTarget;
             std::map<std::string, std::vector<std::string>> drawnHightlight;
             std::string highlightLandmark, highlightcomp, highlightDimensionComp;
             std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
             bool m_previewValid = false;
             hbm::Nodes preview_source, preview_target;
+
 
             void deleteModuleActors();
             void initPreview();
