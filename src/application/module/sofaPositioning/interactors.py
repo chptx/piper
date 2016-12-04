@@ -185,6 +185,14 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
                     visual.node.propagatePositionAndVelocity()
                 visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
+    def setShowSkinOpacity(self, opacity):
+        for solid in sceneCommon.model.getSolidsByTags({"skin"}):
+            for visual in sceneCommon.scene.visuals[solid.id].values():
+                color = solid.getValueByTag(sceneCommon.scene.param.color)
+                color[3] = opacity
+                visual.node.getObject("model").setColor(color[0], color[1], color[2], color[3])
+
+
     def setShowSlidingContact(self, show):
         for slidingContact in sceneCommon.scene.slidingContacts.values():
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"

@@ -117,9 +117,6 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
         this->defaultRenderer->SetUseDepthPeeling(1);
         this->defaultRenderer->SetMaximumNumberOfPeels(10);
         this->defaultRenderer->SetOcclusionRatio(0.01);
-        this->pickingRenderer->SetUseDepthPeeling(1);
-        this->pickingRenderer->SetMaximumNumberOfPeels(10);
-        this->pickingRenderer->SetOcclusionRatio(0.01);
     }
 
     glFrontFace(GL_CW); // to compensate for the switched Y axis
@@ -135,6 +132,7 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
             // switch active renderer
             defaultRenderer->DrawOff();
             defaultRenderer->EraseOff();
+            scenePicker->ClearBuffers();
             pickingRenderer->DrawOn();
             pickingRenderer->EraseOn();
             // if edge rendering is on, we have to disable it as it creates artifacts in nodes picking when exactly the edge is clicked
@@ -150,13 +148,15 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
                 while ((actor = actors->GetNextActor()) != NULL)
                     actor->GetProperty()->SetEdgeVisibility(false);
             }
+            // disable translucency - has no use for picking, only slows it down
+            actors->InitTraversal();
+            vtkActor *actor;
+            while ((actor = actors->GetNextActor()) != NULL)
+                actor->ForceOpaqueOn();
 
             scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
             scenePicker->CaptureBuffers();
             scenePickerUpToDate = true;
-            // switch renderers back
-            defaultRenderer->DrawOn();
-            defaultRenderer->EraseOn();
             pickingRenderer->DrawOff();
             pickingRenderer->EraseOff();
             pickerRenderPass = false;
@@ -167,6 +167,13 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
                 while ((actor = actors->GetNextActor()) != NULL)
                     actor->GetProperty()->SetEdgeVisibility(true);
             }
+            // re-enable translucency
+            actors->InitTraversal();
+            while ((actor = actors->GetNextActor()) != NULL)
+                actor->ForceOpaqueOff();
+            // switch renderers back
+            defaultRenderer->DrawOn();
+            defaultRenderer->EraseOn();
         }
         vtkOpenGLRenderWindow::Render();
     }

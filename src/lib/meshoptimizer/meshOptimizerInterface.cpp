@@ -1,6 +1,7 @@
 #include "meshOptimizerInterface.h"
 #include "meshQualityMesquite.h"
 #include "hbm/VtkSelectionTools.h"
+#include "anatomyDB/query.h"
 
 #include <vtkUnstructuredGrid.h>
 #include <vtkCellData.h>
@@ -207,7 +208,7 @@ namespace piper {
         //}
 
         void meshOptimizerInterface::doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
-            VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNodePtr> &OBBNodes,
+            VId &controlNodesCandidates, std::vector<bool> fixedNodes, vector<double> &ctrlPtWeight, vector<vtkOBBNodePtr> &OBBNodes,
             bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap)
         {
             std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
@@ -231,7 +232,6 @@ namespace piper {
             // modified so that an average of the cummulated values can be made in the end
             vtkSmartPointer<vtkPoints> result = vtkSmartPointer<vtkPoints>::New();
             result->SetNumberOfPoints(deformedMesh->GetNumberOfPoints());
-            //	result->DeepCopy(wholeMesh->GetPoints()); // copy the original points
             vtkSmartPointer<vtkIntArray> timesModified = vtkSmartPointer<vtkIntArray>::New();
             timesModified->SetNumberOfComponents(1);
             timesModified->SetNumberOfValues(deformedMesh->GetNumberOfPoints());
@@ -253,7 +253,7 @@ namespace piper {
                 control_nodes->DeepCopy(sel_nodes);
 
                 // the controlNodesCandidates list is sorted, use that to combine it with the selection array
-                unsigned int i = 0;
+                vtkIdType i = 0;
                 for (auto iter = controlNodesCandidates.begin(); iter != controlNodesCandidates.end(); iter++, i++)
                 {
                     for (; i < *iter; i++)
@@ -273,10 +273,10 @@ namespace piper {
                         && control_nodes->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)// ...and is not a control node already, it is a candidate to be a control node
                     {
                         deformedMesh->GetPointCells(i, cellIds);
-                        for (int j = 0; j < cellIds->GetNumberOfIds(); j++) // for each cell connected to the candidate node
+                        for (vtkIdType j = 0; j < cellIds->GetNumberOfIds(); j++) // for each cell connected to the candidate node
                         {
                             vtkCell *cell = deformedMesh->GetCell(cellIds->GetId(j));
-                            for (int k = 0; k < cell->GetNumberOfPoints(); k++)
+                            for (vtkIdType k = 0; k < cell->GetNumberOfPoints(); k++)
                             {
                                 // if one of the points connected to node "i" is not a bone and is not part of the selection,
                                 // it is outside the box -> "i" is on the boundary, use it as a control point
@@ -301,10 +301,10 @@ namespace piper {
                 controlNodesSqueezed->SetNumberOfComponents(1);
                 vtkSmartPointer<vtkIntArray> selNodesSqueezed = vtkSmartPointer<vtkIntArray>::New();
                 selNodesSqueezed->SetNumberOfComponents(1);
-                for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
+                for (vtkIdType i = 0; i < control_nodes->GetNumberOfTuples(); i++)
                 {
                     if (control_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED) controlNodesSqueezed->InsertNextValue(i);
-                    else if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED) selNodesSqueezed->InsertNextValue(i); // do not include control points among the regular points - they are fixed
+                    if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED) selNodesSqueezed->InsertNextValue(i);
                 }
 
                 vector < std::pair<vtkSmartPointer<vtkIntArray>, int>> nodesAndLimits;
@@ -321,9 +321,9 @@ namespace piper {
                         sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                         control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                     }
-                    for (int ctrlIter = 0; ctrlIter < (*iter).second[0]->GetNumberOfTuples(); ctrlIter++)
+                    for (vtkIdType ctrlIter = 0; ctrlIter < (*iter).second[0]->GetNumberOfTuples(); ctrlIter++)
                         control_nodes->SetValue((*iter).second[0]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
-                    for (int ctrlIter = 0; ctrlIter < (*iter).second[1]->GetNumberOfTuples(); ctrlIter++)
+                    for (vtkIdType ctrlIter = 0; ctrlIter < (*iter).second[1]->GetNumberOfTuples(); ctrlIter++)
                         sel_nodes->SetValue((*iter).second[1]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
 
                     // add boundary control nodes to each splitted bounding box
@@ -333,10 +333,10 @@ namespace piper {
                             && control_nodes->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)// ...and is not a control node already, it is a candidate to be a control node
                         {
                             deformedMesh->GetPointCells(i, cellIds);
-                            for (int j = 0; j < cellIds->GetNumberOfIds(); j++) // for each cell connected to the candidate node
+                            for (vtkIdType j = 0; j < cellIds->GetNumberOfIds(); j++) // for each cell connected to the candidate node
                             {
                                 vtkCell *cell = deformedMesh->GetCell(cellIds->GetId(j));
-                                for (int k = 0; k < cell->GetNumberOfPoints(); k++)
+                                for (vtkIdType k = 0; k < cell->GetNumberOfPoints(); k++)
                                 {
                                     if (cell->GetPointId(k) != i &&
                                         sel_nodes->GetValue(cell->GetPointId(k)) == IS_NOT_PRIMITIVE_SELECTED)
@@ -352,15 +352,15 @@ namespace piper {
                     if (decimateControlPoints)
                     {
                         // decimate control points
-                        for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
+                        for (i = 0; i < control_nodes->GetNumberOfTuples(); i++)
                         {
                             if (control_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
                             {
                                 deformedMesh->GetPointCells(i, cellIds);
-                                for (int j = 0; j < cellIds->GetNumberOfIds(); j++) // for each cell connected to the candidate node
+                                for (vtkIdType j = 0; j < cellIds->GetNumberOfIds(); j++) // for each cell connected to the candidate node
                                 {
                                     vtkCell *cell = deformedMesh->GetCell(cellIds->GetId(j));
-                                    for (int k = 0; k < cell->GetNumberOfPoints(); k++) // for each node of the cell, set it as not control point
+                                    for (vtkIdType k = 0; k < cell->GetNumberOfPoints(); k++) // for each node of the cell, set it as not control point
                                     {
                                         if (cell->GetPointId(k) != i)
                                             control_nodes->SetValue(cell->GetPointId(k), IS_NOT_PRIMITIVE_SELECTED);
@@ -369,13 +369,19 @@ namespace piper {
                             }
                         }
                     }
+                    // de-select fixed nodes
+                    for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+                    {
+                        if (fixedNodes[sel_nodes->GetValue(i)])
+                            sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+                    }
                     // now perform the kriging
                     if (myoptimizer.optimizeMesh_KrigingSelectedOnly(referencePoints, deformedMesh->GetPoints(), result,
                         sel_nodes, control_nodes, ctrlPtWeight))
                     {
                         // if it was performed (there were enough points/control nodes), increment the times the selected points were modified
                         // or write the new points to the mesh in case of progressive smoothing being active
-                        for (int ctrlIter = 0; ctrlIter < (*iter).second[1]->GetNumberOfTuples(); ctrlIter++)
+                        for (vtkIdType ctrlIter = 0; ctrlIter < (*iter).second[1]->GetNumberOfTuples(); ctrlIter++)
                         {
                             if (useProgressiveKriging)
                             {
@@ -398,7 +404,7 @@ namespace piper {
             if (!useProgressiveKriging)
             {
                 // write the cummulative results
-                for (int i = 0; i < deformedMesh->GetNumberOfPoints(); i++)
+                for (vtkIdType i = 0; i < deformedMesh->GetNumberOfPoints(); i++)
                 {
                     if (timesModified->GetValue(i)) // in case of non-zero timesModified, make an average of the new values, otherwise keep the original ones
                     {
@@ -410,7 +416,7 @@ namespace piper {
                 }
             }
 
-            deformedMesh->GetPointData()->AddArray(sel_nodesBackup); // return the original selection
+            sel_nodes->DeepCopy(sel_nodesBackup); // return the original selection
         }
 
 
@@ -461,39 +467,62 @@ namespace piper {
 			case SURFSMOOTH_ALG::KRIG_BOX:
 			{
                 if (paramBool.find(SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
+                    paramBool.find(SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_DECIMATE_CP) == paramBool.end() ||
                     paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP) == paramInt.end() ||
                     paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP) == paramInt.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_INTERNALP) == paramDouble.end() ||
+                    paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_BONES) == paramDouble.end() ||
+                    paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_SKIN) == paramDouble.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP) == paramDouble.end() ||
                     selectionBoxes.empty()) 
                     return false;
 
                 // ==== set up control nodes and nuggets ====
                 bool spy = hbm->fem().setMeshDef_INDEX();
-				// get all nodes on the bones - do not want to apply kriging to those
-				VId boneNodes = hbm->findBoneNodes();
                 // create a list of control node candidates by concatenating node IDs of entities that were selected as "target" entites
-				VId controlNodesCandidates;
+				VId controlNodesCandidatesSkin;
+                VId controlNodesCandidatesBones;
+                std::vector<bool> fixedNodes = std::vector<bool>(wholeMesh->GetNumberOfPoints(), false);
                 for (auto it = controlEnts.begin(); it != controlEnts.end(); it++)
                 {
                     VId temp;
-                    hbm->metadata().entity(*it).getEntityNodesIds(*m_fem, controlNodesCandidates);
-                    controlNodesCandidates.insert(controlNodesCandidates.end(), temp.begin(), temp.end());
+                    if (anatomydb::isBone(*it))
+                    {
+                        hbm->metadata().entity(*it).getEntityNodesIds(*m_fem, temp);
+                        if (paramDouble[SMOOTH_OPT_KRIG_NUGGET_BONES] == 0) // if nugget is zero, use only surface nodes as control points
+                        {
+                            // fix all bone nodes
+                            for (Id nodeId : temp)
+                                fixedNodes[nodeId] = true;
+                            // use only surface nodes as control points
+                            temp = hbm->metadata().entity(*it).getEnvelopNodes(*m_fem);
+                        }
+                        controlNodesCandidatesBones.insert(controlNodesCandidatesBones.end(), temp.begin(), temp.end());
+                    }
+                    else // treat everything that is not a bone as skin
+                    {
+                        hbm->metadata().entity(*it).getEntityNodesIds(*m_fem, temp);
+                        controlNodesCandidatesSkin.insert(controlNodesCandidatesSkin.end(), temp.begin(), temp.end());
+                    }
                 }
 				// nuggets
 				vector<double> ctrlPtWeight;
                 ctrlPtWeight.resize(wholeMesh->GetNumberOfPoints());
-                if (paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE])
+                // if either skin or flesh nodes are to have nuggets based on distance, we need to compute the distances
+                if (controlNodesCandidatesBones.size() > 0 &&
+                    (paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE] ||
+                    (paramBool[SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE] && controlNodesCandidatesSkin.size() > 0))
+                    )
                 {
-                    // create a point locator for control points - we will set nuggets based on distance to them
+                    // create a point locator for bone control points - we will set nuggets based on distance to them
                     vtkSmartPointer<vtkPoints> controlPoints = vtkSmartPointer<vtkPoints>::New();
                     controlPoints->Initialize();
-                    for (auto it = controlNodesCandidates.begin(); it < controlNodesCandidates.end(); it++)
+                    double point[3];
+                    for (Id boneId : controlNodesCandidatesBones)
                     {
-                        double point[3];
-                        referencePoints->GetPoint(*it, point);
+                        referencePoints->GetPoint(boneId, point);
                         controlPoints->InsertNextPoint(point);
                     }
                     vtkSmartPointer<vtkKdTreePointLocator> ctrlPointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
@@ -502,20 +531,37 @@ namespace piper {
                     ctrlPointsLocator->SetDataSet(ctrlPointsHolder);
                     ctrlPointsLocator->BuildLocator();
                     // set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest control point
-                    for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
-                        ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(i),
-                            ctrlPointsHolder->GetPoint(ctrlPointsLocator->FindClosestPoint(referencePoints->GetPoint(i)))));
+                    if (paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE])
+                    {
+                        for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
+                            ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(i),
+                                ctrlPointsHolder->GetPoint(ctrlPointsLocator->FindClosestPoint(referencePoints->GetPoint(i)))));
+                    }
+                    // set the nuggets of skin control points equal to the distance if that was selected
+                    if (paramBool[SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE])
+                    {                        
+                        for (Id skinId : controlNodesCandidatesSkin)
+                            ctrlPtWeight[skinId] = -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(skinId),
+                                ctrlPointsHolder->GetPoint(ctrlPointsLocator->FindClosestPoint(referencePoints->GetPoint(skinId)))));
+                    }
                 }
-                else // set the nuggets equal to the specified value
+                else if (!paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE]) // if internal flesh is to be set by absolute number, set it to all nodes (will be later rewritten for bones and skin)
                 {
                     for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
-                        ctrlPtWeight[i] =paramDouble[SMOOTH_OPT_KRIG_NUGGET_INTERNALP];
-                    // now rewrite nugget values for nodes that belong to chosen entities to 0
-                    for (auto it = controlNodesCandidates.begin(); it != controlNodesCandidates.end(); it++)
-                        ctrlPtWeight[*it] = 0;
+                        ctrlPtWeight[i] = paramDouble[SMOOTH_OPT_KRIG_NUGGET_INTERNALP];
                 }
+                if (!paramBool[SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE]) // if skin nuggets are set by number, set it
+                {
+                    for (Id skinId : controlNodesCandidatesSkin)
+                        ctrlPtWeight[skinId] = paramDouble[SMOOTH_OPT_KRIG_NUGGET_SKIN];
+                }
+                // set bone nuggets
+                for (Id boneId : controlNodesCandidatesBones)
+                    ctrlPtWeight[boneId] = paramDouble[SMOOTH_OPT_KRIG_NUGGET_BONES];
+                // concatenate skin and bone control nodes
+                controlNodesCandidatesBones.insert(controlNodesCandidatesBones.end(), controlNodesCandidatesSkin.begin(), controlNodesCandidatesSkin.end());
                 // ==== perform the actual kriging ====
-                doKrigingInABox(wholeMesh, referencePoints, controlNodesCandidates, ctrlPtWeight, selectionBoxes,
+                doKrigingInABox(wholeMesh, referencePoints, controlNodesCandidatesBones, fixedNodes, ctrlPtWeight, selectionBoxes,
                     paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
@@ -524,7 +570,7 @@ namespace piper {
 			}
 			case SURFSMOOTH_ALG::ELE_INV_KRIG:
             {
-                bool spy = hbm->fem().setMeshDef_INDEX();
+            /*    bool spy = hbm->fem().setMeshDef_INDEX();
                 if (paramBool.find(SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_DECIMATE_CP) == paramBool.end() ||
@@ -622,7 +668,7 @@ namespace piper {
                     paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
-                if (spy) hbm->fem().setMeshDef_NID();
+                if (spy) hbm->fem().setMeshDef_NID();*/
 				break;
 			}
 			}

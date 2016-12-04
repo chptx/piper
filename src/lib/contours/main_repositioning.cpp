@@ -4775,13 +4775,13 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			nid_content = repo.getLandmarks(fem, meta_ent, "lateral_condyle_of_left_femur");
 			double cdx = fem.get<Node>(*nid_content.begin())->getCoordX();
 
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
+			nid_content = repo.getLandmarks(fem, meta_ent, "medial_condyle_left_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
 
@@ -4810,7 +4810,7 @@ namespace piper {
 			///
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "distal_diaphysis_of_left_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 //			std::cout << "7" << std::endl;
@@ -4826,7 +4826,7 @@ namespace piper {
 //			std::cout << "8" << std::endl;
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "proximal_diaphysis_of_left_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
 //			std::cout << "9" << std::endl;
@@ -5187,11 +5187,11 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b_right");
+			nid_content = repo.getLandmarks(fem, meta_ent, "medial_consdyle_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a_right");
+			nid_content = repo.getLandmarks(fem, meta_ent, "lateral_condyle_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
 
@@ -5220,7 +5220,7 @@ namespace piper {
 			///
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighr_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "distal_diaphysis_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
@@ -5229,7 +5229,7 @@ namespace piper {
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighr_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "proximal_diaphysis_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
 
@@ -6214,7 +6214,7 @@ namespace piper {
 			}
 
 			
-			for (int i = forearm.size()-1; i>=0; i--)
+			for (size_t i = forearm.size()-1; i>=0; i--)
 			{
 				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6239,6 +6239,9 @@ namespace piper {
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					forearm.at(i)->final_contour_points.push_back(**it);
+				}
+				if (i == 0){
+					break;
 				}
 			}
 
@@ -6352,7 +6355,7 @@ namespace piper {
 			}
 
 
-			for (int i = forearm.size() - 1; i >= 0; i--)
+			for (size_t i = forearm.size() - 1; i >= 0; i--)
 			{
 				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6377,6 +6380,9 @@ namespace piper {
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					forearm.at(i)->final_contour_points.push_back(**it);
+				}
+				if (i == 0){
+					break;
 				}
 			}
 
@@ -6598,7 +6604,6 @@ namespace piper {
 
 		void MainRepositioning::NeckLateralFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
 
-			std::ofstream test("testingalpha.txt");
 
 			std::vector<hbm::Contour*> head;
 			//meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
@@ -6610,11 +6615,6 @@ namespace piper {
 					head.at(i)->initial_contour_points.push_back(**it);
 				}
 
-				for (size_t i = 0; i < head.size(); i++){
-					for (size_t j = 0; j < head.at(i)->contour_points.size(); j++){
-						test << head.at(i)->contour_points.at(j)->getCoordX() << "  " << head.at(i)->contour_points.at(j)->getCoordY() << "  " << head.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
-					}
-				}
 
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(2, 0, 0)));
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6656,7 +6656,6 @@ namespace piper {
 
 		void MainRepositioning::NeckFlexionExtensionContourCl(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
 
-			std::ofstream test("testingalpha.txt");
 
 			std::vector<hbm::Contour*> head;
 			//meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
@@ -6668,11 +6667,6 @@ namespace piper {
 					head.at(i)->initial_contour_points.push_back(**it);
 				}
 
-				for (int i = 0; i < head.size(); i++){
-					for (int j = 0; j < head.at(i)->contour_points.size(); j++){
-						test << head.at(i)->contour_points.at(j)->getCoordX() << "  " << head.at(i)->contour_points.at(j)->getCoordY() << "  " << head.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
-					}
-				}
 
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {

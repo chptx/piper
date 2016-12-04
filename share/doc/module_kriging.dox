@@ -83,6 +83,10 @@ Once all association between targets and control points are defined, select "App
 \image html kriging_Preview.png "Deformation Preview" 
 \image latex kriging_Preview.png "Deformation Preview" width=0.8\textwidth
 
+\section secKrigingNugget Nugget
+You can specify a global nugget* in the \ref secGuimoduleParam menu. This value will be used for all control points for any PIPER tool that utilizes kriging (e.g. the Kriging module or the scaling tools in Anthropometry module) - unless the nugget is explicitly specified to some other value, as it is for example in the \ref meshoptimTranssmoothing tool. The default value is 0, meaning the target positions of control points will be maintained perfectly.\n
+<i>* A nugget is a "relaxation weight" one can assign to a kriging control point. A non-zero nugget will allow the control point to violate the target position by at most the nugget value distance in order to make the global transformation more smooth. It is useful in situations where it is not necessarry to follow the target perfectly.</i>
+
 \section secKrigingDisplay Display
 TODO?
 

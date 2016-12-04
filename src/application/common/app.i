@@ -21,6 +21,7 @@
 #include "message.h"
 #include "logging.h"
 #include "helper.h"
+#include "Context.h"
 #include "ModuleParameter.h"
 #include "Project.h"
 
@@ -41,6 +42,14 @@ namespace piper {
 namespace units {
 enum class Length {m, dm, cm, mm};
 }
+
+%nodefaultctor Context;
+%nodefaultdtor Context;
+class Context {
+public:
+    static piper::Context& instance();
+    piper::Project& project();
+};
 
 class ModuleParameter {
 public:

@@ -11,6 +11,7 @@ namespace piper {
  * @author Thomas Lemaire @date 2014
  * \todo check for duplicated landmarks and entities (synonym)
  * \todo check for duplicated entities (part of)
+ * \todo make highlight word case agnostic
  */
 class Check : public QObject
 {

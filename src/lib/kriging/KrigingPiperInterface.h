@@ -18,15 +18,19 @@ using namespace Eigen;
 
 class KrigingPiperInterface {
 public :
-
+    
     KrigingPiperInterface();
     ~KrigingPiperInterface();
 
     void testWithRandomValues(int nbCtrlPt, int nbDim);
 
-    void setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
+    void setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight);
 
-    void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt, piper::hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
+    void setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, double nuggetForAllPoints);
+
+    void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt, piper::hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight);
+
+    void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt, piper::hbm::VId const& piperTargetCtrlPt, double nuggetForAllPoints);
     
     void setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight);
 

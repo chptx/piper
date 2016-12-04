@@ -54,8 +54,6 @@ private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const =0;
 
-public:
-
 protected:
     std::string m_name;
     VId groupNodeId;

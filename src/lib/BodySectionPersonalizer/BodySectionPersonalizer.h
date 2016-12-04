@@ -115,9 +115,13 @@ namespace piper {
 
             BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
             BodySectionTarget& getBodySectionTarget(std::string const& targetname);
-
-            //transformation & option
-            void applyKriging(hbm::Nodes& outputnodes);
+        
+            /// <summary>
+            /// Applies the kriging.
+            /// </summary>
+            /// <param name="outputnodes">Will contain node coordinates after kriging.</param>
+            /// <param name="nugget">The nugget - set to project's default nugget if no other nugget is chosen.</param>
+            void applyKriging(hbm::Nodes& outputnodes, double nugget);
             /*!
             *  \brief set option to scale to height of the hbm during transformation
             *
@@ -172,9 +176,8 @@ namespace piper {
 
             void getControlPoints(hbm::VCoord& controlPointsSource, hbm::VCoord& controlPointsTarget);
 
+        void initDeformation(double nugget);
 
-
-            void initDeformation();
             void applyDeformation(Nodes& srcNodes, Nodes* outputNodes);
             /*!
             *  \brief check if  body segment exist

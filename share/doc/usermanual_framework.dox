@@ -85,7 +85,7 @@ The specific \ref moduleMetaEditor metadata editor module can also update the mo
 
 \subsection secFrameworkModuleWorkflow Workflow
 
-To perform a complete task the user can run several modules in sequence, save intermediate results (targets or model) to work with then later in the application or using a the \ref pageBatchMode.
+To perform a complete task the user can run several modules in sequence, save intermediate results (targets or model) to work with later in the application or using the \ref secScriptingBatch
 
 A typical workflow is:
 -# import a HBM from its vendor format files (see \ref secGuiMenuProject)
@@ -97,10 +97,9 @@ A typical workflow is:
 -# or deform the HBM using the \ref moduleContourDeformation using the landmarks targets and update the model nodes position
 -# export the HBM to its original vendor format files (see \ref secGuiMenuProject)
 
-\section secFrameworkHistory Model history
+At any time in his workflow, the user can run custom operations by \ref secScriptingScript
 
-\image html app_history_menu.png "History menu" width=0.8\textwidth
-\image latex app_history_menu.png "History menu" width=0.8\textwidth
+\section secFrameworkHistory Model history
 
 In the "Model History" menu:
 - the current model can be renamed
@@ -112,11 +111,28 @@ Each time the human body model is transformed (for positioning or personalizing)
 
 \section secFrameworkTarget Target
 
+A target is a piece of data that is supported by metadata. There are different targets \e types :
+
 - <b>fixed bone</b> the name of a bone entity to be fixed (positioning process)
 - <b>joint</b> the coordinates of the free degrees of freedom of a \ref secFrameworkMetadataJoint
 - <b>frame to frame</b> the 3d transformation, translation [x,y,z] and rotation vector [rx,ry,rz] between two frames, a subset only of [x,y,z,rx,ry,rz] can be specified
 - <b>landmark</b> the coordinates of a \ref secFrameworkMetadataLandmark, a subset only of [x,y,z] can be specified
-- <b>Control Point</b>the target coordinates of a \ref secFrameworkMetadataInteractiveControlPoint
-- <b>Body Section Dimension</b>the dimension of a body section (can be a width, a depth of a circumference). see \ ref modulebodysection.
+- <b>Control Point</b> the target coordinates of a \ref secFrameworkMetadataInteractiveControlPoint
+- <b>Body Section Dimension</b> the dimension of a body section (can be a width, a depth of a circumference). see \ref modulebodysection.
+
+Targets are stored in <em>target lists</em>. Modules or even external scripts can create <em>target lists</em>, that can in turn be loaded later in the same module or an other module to drive the process. Target lists can be exported/imported to/from xml files.
+
+\subsection secFrameworkTargetValue Target value
+
+Most target value definitions are straightforward, nevertheless, here are a few specific points :
+
+- <b>rotation</b> are expressed as rotation vector \f$ r=[r_x, r_y, r_z] \f$ , 
+  - \f$ r \f$ is the rotation axis
+  - \f$ ||r|| \f$ is the rotation angle in radian
+- <b>partial value</b> : translation and rotation targets can be partially defined, either these dimensions are constrained by the kinematics of the model, or left free to be optimized by the numerical method.
+
+\subsection secFrameworkTargetEx Target example
+
+\include target_01.ptt
 
 */

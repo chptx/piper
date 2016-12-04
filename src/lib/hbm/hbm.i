@@ -108,7 +108,7 @@ public:
 
     piper::hbm::Metadata& metadata();
     piper::hbm::FEModel& fem();
-	bool empty();
+    bool empty() const;
 
 };
 
@@ -131,6 +131,7 @@ class Entity : public BaseMetadataGroup {
 public:
 
     std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
+    piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
     
     piper::hbm::VId get_groupElement1D();
     piper::hbm::VId get_groupElement2D();
@@ -197,6 +198,7 @@ public:
     double const& getCoordX() const;
     double const& getCoordY() const;
     double const& getCoordZ() const;
+    piper::hbm::Coord const& get() const;
 };
 
 class FEModel {
