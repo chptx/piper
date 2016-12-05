@@ -73,7 +73,7 @@ ModuleToolWindow
                             console.log("onEditingFinished " + styleData.row + " - " + styleData.column + " - " + loaderEditorTargetSection.item.text + " - " + window.showtarget )
                             dimensionSectionTabItem.model.setData(styleData.row, styleData.column, loaderEditorTargetSection.item.text)
                             _myBodySectionPersonalizing.setNewTargetValue(dimensionSectionTabItem.model.getDimName(styleData.row), loaderEditorTargetSection.item.text)
-                            dimensionSectionTabItem.selection.clear()
+                            //dimensionSectionTabItem.selection.clear()
                         }
                     }
                 }
@@ -120,7 +120,7 @@ ModuleToolWindow
                             console.log("onEditingFinished " + styleData.row + " - " + styleData.column + " - " + loaderEditor.item.text + " - " + window.showtarget )
                             dimensionSegmentTabItem.model.setData(styleData.row, styleData.column, loaderEditor.item.text)
                             _myBodySectionPersonalizing.setNewTargetValue(dimensionSegmentTabItem.model.getDimName(styleData.row), loaderEditor.item.text)
-                            dimensionSegmentTabItem.selection.clear()
+                            //dimensionSegmentTabItem.selection.clear()
                         }
                     }
                 }
@@ -191,11 +191,10 @@ ModuleToolWindow
                     _myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
                 }
             }
-            onModelChanged:{
-                console.log("onModelChanged bodytarget")
-                currentRow=-1
-                bodysectionTable.selection.clear()
-            }
+//            onModelChanged:{
+//                console.log("onModelChanged bodytarget")
+//                currentRow = model.find(_myBodySectionPersonalizing.currentBodyDim)
+//            }
         }
     }
     Component {
@@ -243,10 +242,9 @@ ModuleToolWindow
                 if (currentRow>-1)
                     _myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
             }
-            onModelChanged:{
-                currentRow=-1
-                bodylengthTable.selection.clear()
-            }
+//            onModelChanged:{
+//                currentRow = model.get(_myBodySectionPersonalizing.currentBodyDim)
+//            }
         }
     }
     ColumnLayout {
@@ -263,7 +261,7 @@ ModuleToolWindow
                     initSection()
                 }
                 onFocusChanged: {
-                    if (!focus) {
+                    if (focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
                         item.currentRow=-1
                         item.selection.clear()
@@ -278,7 +276,7 @@ ModuleToolWindow
                     initSegment()
                 }
                 onFocusChanged: {
-                    if (!focus) {
+                    if (focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
                         item.currentRow=-1
                         item.selection.clear()

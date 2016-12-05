@@ -416,7 +416,7 @@ using namespace std;
                 pInfo() << START << "Load anthropometricBodySection targets";
                 loadTargets();
                 //collect control points and configure kriring matrix system
-                m_anthropomodel.initDeformation(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
+                //m_anthropomodel.initDeformation(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
 
                 //apply kriging
                 previewDone = true;

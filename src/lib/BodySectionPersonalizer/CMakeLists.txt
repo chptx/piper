@@ -15,15 +15,13 @@ SET(HEADER_FILES BodySectionPersonalizer.h
     AnthropoComponent.h
 	BodySectionDimension.h
     BodySegmentDimension.h
-    AnthropoTree.h
 	)
 
 SET(SOURCE_FILES BodySectionPersonalizer.cpp 
     AnthropoModel.cpp
     AnthropoComponent.cpp
 	BodySectionDimension.cpp
-    BodySegmentDimension.cpp
-    AnthropoTree.cpp)
+    BodySegmentDimension.cpp)
 
 find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})

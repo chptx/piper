@@ -174,6 +174,9 @@ namespace piper {
             virtual void doComputeTarget(piper::hbm::HumanBodyModel *const model)=0;
 
             bool doComputeScaleTransformation(piper::hbm::HumanBodyModel *const model, AnthropoFrame& scaling);
+
+            AbstractAnthropoComponentNode* parent;
+            std::vector<AbstractAnthropoComponentNode*> children;
         };
         /**
         * @brief The AnthropoBodySegment class stores the description of a body segment to define an anthropometric length.

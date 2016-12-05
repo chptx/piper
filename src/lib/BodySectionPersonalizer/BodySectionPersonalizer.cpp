@@ -607,7 +607,7 @@ void BodySectionPersonalizer::BodyDimension_setTargetValue(std::string const& na
 }
 
 
-void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes, double nugget) {
+void BodySectionPersonalizer::applyKriging(Nodes& outputnodes, double nugget) {
     KrigingPiperInterface kriging;
     std::vector<Coord> controlPointsSource, controlPointsTarget;
     for (auto const& cur : m_bodysection) {

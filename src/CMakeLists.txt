@@ -127,7 +127,6 @@ endif(WIN32)
 # redistributed external libs
 add_subdirectory(extlibs/tinyxml)
 add_subdirectory(extlibs/tet)
-add_subdirectory(extlibs/stl_tree)
 
 include_directories(extlibs/eigen-3.2.3)
 include_directories(extlibs/glm)

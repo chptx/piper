@@ -840,30 +840,29 @@ bool AnthropoBodySection::isDefined() const {
 }
 
 void AnthropoBodySection::doComputeTarget(piper::hbm::HumanBodyModel *const model) {
+    std::cout << "AnthropoBodySection::doComputeTarget " << m_name << std::endl;
     AnthropoFrame scaling;
     scaling.setIdentity();
     m_componentTarget.resize(0, 0);
     m_controlpointsTarget.resize(0, 0);
-    std::cout << "ok 0 " << std::endl;
+    std::cout << "AnthropoBodySection::doComputeTarget step0" << std::endl;
     m_sectionentityTarget = m_segment->getPointatPositionTarget(model, m_position);
-    std::cout << "ok 1 " << std::endl;
+    std::cout << "AnthropoBodySection::doComputeTarget step1" << std::endl;
     if (AbstractAnthropoComponentNode::doComputeScaleTransformation(model, scaling)) {
-        std::cout << "ok 2 " << std::endl;
+        std::cout << "AnthropoBodySection::doComputeTarget step2" << std::endl;
         m_controlpointsTarget = m_controlpoints;
         // go to local source component fame;
         m_componentTarget = m_sectionentity.inverse() * m_component;
         m_controlpointsTarget = m_sectionentity.inverse() * m_controlpoints;
         // apply scaling
-        std::cout << "ok 3 " << std::endl;
         m_componentTarget = scaling * m_componentTarget;
         m_controlpointsTarget = scaling * m_controlpointsTarget;
-        std::cout << "ok 4 " << std::endl;
         // go to target position
         m_componentTarget = m_sectionentityTarget * m_componentTarget;
         m_controlpointsTarget = m_sectionentityTarget * m_controlpointsTarget;
+        m_isTargetComputed = true;
     }
-    m_isTargetComputed = true;
-    std::cout << "ok 5 " << std::endl;
+    std::cout << "AnthropoBodySection::doComputeTarget ok" << std::endl;
 }
 
 #pragma endregion AnthropoBodySection

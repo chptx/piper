@@ -23,8 +23,8 @@ GroupBox {
     function refresh() {
         _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
         _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
-//        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
-//        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
+        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
+        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
         _myAnthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
         _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, true)
 //        _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
@@ -33,8 +33,8 @@ GroupBox {
     function clear() {
         _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
         _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
-//        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
-//        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
+        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
+        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
         _myAnthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
         _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, true)
 //        _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)

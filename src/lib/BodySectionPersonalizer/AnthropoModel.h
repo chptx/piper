@@ -154,6 +154,7 @@ namespace piper {
             AnthropoBodySegmentCont m_bodysegment;
             AnthropoBodySectionCont m_bodysection;
             AnthropoBodyDimensionCont m_bodydimension;
+            std::vector<AbstractAnthropoComponentNode*> root;
             //height scaling
             OptionScaleSkeleton m_optionscaling;
             double m_targetHeight;
