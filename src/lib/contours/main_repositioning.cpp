@@ -4775,13 +4775,13 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			nid_content = repo.getLandmarks(fem, meta_ent, "lateral_condyle_of_left_femur");
 			double cdx = fem.get<Node>(*nid_content.begin())->getCoordX();
 
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
+			nid_content = repo.getLandmarks(fem, meta_ent, "medial_condyle_left_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
 
@@ -4810,7 +4810,7 @@ namespace piper {
 			///
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "distal_diaphysis_of_left_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 //			std::cout << "7" << std::endl;
@@ -4826,7 +4826,7 @@ namespace piper {
 //			std::cout << "8" << std::endl;
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighl_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "proximal_diaphysis_of_left_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
 //			std::cout << "9" << std::endl;
@@ -5187,11 +5187,11 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b_right");
+			nid_content = repo.getLandmarks(fem, meta_ent, "medial_consdyle_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a_right");
+			nid_content = repo.getLandmarks(fem, meta_ent, "lateral_condyle_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
 
@@ -5220,7 +5220,7 @@ namespace piper {
 			///
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighr_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "distal_diaphysis_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
@@ -5229,7 +5229,7 @@ namespace piper {
 			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "thighr_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "proximal_diaphysis_of_right_femur");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
 
