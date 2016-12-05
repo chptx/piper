@@ -3396,7 +3396,7 @@ namespace piper {
 			NodePtr thighl_distal_node(new Node);
 			thighl_distal_node->setCoord(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "lowerleg_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "proximal_diaphysis_of_left_tibia");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors tibial_prximal(coord[0], coord[1], coord[2]);
 			NodePtr tibial_prximal_node(new Node);
@@ -3412,7 +3412,7 @@ namespace piper {
 			diffz = thighl_distal.a[2] - thighl_proximal.a[2];
 			tangent1->setCoord(diffx, diffy, diffz);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "lowerleg_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "distal_diaphysis_of_left_tibia");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors tibial_distal(coord[0], coord[1], coord[2]);
 			NodePtr tangent2(new Node);
@@ -4852,11 +4852,11 @@ namespace piper {
 			/// tibia_anatomical_axis : b-knee , a-foot
 			///
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "lowerleg_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "distal_diaphysis_of_left_tibia");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors tibia_anatomical_axis_a(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "lowerleg_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "proximal_diaphysis_of_left_tibia");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors tibia_anatomical_axis_b(coord[0], coord[1], coord[2]);
 

@@ -1188,13 +1188,13 @@ namespace piper {
 						{
 							pCritical() << "Missing proximal_diaphysis_of_left_femur landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 						}
 						else if (!m_meta.hasGenericmetadata("Left_full_leg"))
 						{
@@ -1391,13 +1391,13 @@ namespace piper {
 						{
 							pCritical() << "Missing foot_flexion_axis_b_left landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 						}
 						else if (!m_meta.hasLandmark("footl_proximal")){
 							pCritical() << "Missing footl_proximal landmark";
@@ -1554,13 +1554,13 @@ namespace piper {
 						{
 							pCritical() << "Missing foot_twist_axis_b_left landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 						}
 						else if (!m_meta.hasLandmark("footl_proximal")){
 							pCritical() << "Missing footl_proximal landmark";
