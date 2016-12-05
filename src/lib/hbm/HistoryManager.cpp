@@ -61,7 +61,7 @@ namespace piper {
 
         void HistoryManager::addNewHistory(std::string const& stringID) {
             // reset top history to the current data
-            resetHistoryTo(m_id);
+         //   resetHistoryTo(m_id); - do not reset the history to allow toggle between two different states before choosing which one is the desired one
             if (!isHistory(stringID)) {
                 m_orderhistory.push_back(stringID);
                 for (auto & cur : m_data) {
