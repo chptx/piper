@@ -80,9 +80,9 @@ bool PiperMeshLoader::canLoad()
             serr << "canLoad() : cannot find pipermeshloaderpath"<<sendl;
     }
 
-     if (edges.isSet() || triangles.isSet() || quads.isSet() || polygons.isSet() || tetrahedra.isSet() || hexahedra.isSet() || pentahedra.isSet()
-    || pyramids.isSet() || normals.isSet() || edgesGroups.isSet() || trianglesGroups.isSet() || quadsGroups.isSet() || polygonsGroups.isSet()
-    || tetrahedraGroups.isSet() || hexahedraGroups.isSet() || pentahedraGroups.isSet() || pyramidsGroups.isSet()) {   //position
+     if (d_edges.isSet() || d_triangles.isSet() || d_quads.isSet() || d_polygons.isSet() || d_tetrahedra.isSet() || d_hexahedra.isSet() || d_pentahedra.isSet()
+    || d_pyramids.isSet() || d_normals.isSet() || d_edgesGroups.isSet() || d_trianglesGroups.isSet() || d_quadsGroups.isSet() || d_polygonsGroups.isSet()
+    || d_tetrahedraGroups.isSet() || d_hexahedraGroups.isSet() || d_pentahedraGroups.isSet() || d_pyramidsGroups.isSet()) {   //position
         _topologyFromData=true;
     }
 
@@ -337,13 +337,13 @@ void PiperMeshLoader::loadAllNodes()
 bool PiperMeshLoader::load()
 {
         if(!_topologyFromData){
-            m_editTriangles = triangles.beginEdit();
-            m_editQuads = quads.beginEdit();
-            m_editTetra = tetrahedra.beginEdit();
-            m_editHexa = hexahedra.beginEdit();
-            m_editPenta = pentahedra.beginEdit();
-            m_editPyramids = pyramids.beginEdit();
-            m_editBar = edges.beginEdit();
+            m_editTriangles = d_triangles.beginEdit();
+            m_editQuads = d_quads.beginEdit();
+            m_editTetra = d_tetrahedra.beginEdit();
+            m_editHexa = d_hexahedra.beginEdit();
+            m_editPenta = d_pentahedra.beginEdit();
+            m_editPyramids = d_pyramids.beginEdit();
+            m_editBar = d_edges.beginEdit();
     
             m_editTriangles->clear();
             m_editQuads->clear();
@@ -356,7 +356,7 @@ bool PiperMeshLoader::load()
 
         if(_extPiperMeshLoaderPtr==nullptr ){
             m_piperIdToIndex = m_piperIdToIndex2.beginEdit();
-            m_editPosition =  positions.beginEdit();
+            m_editPosition =  d_positions.beginEdit();
             m_editPositionsId =  d_positionsId.beginEdit();
 
             m_piperIdToIndex->clear();
@@ -383,34 +383,34 @@ bool PiperMeshLoader::load()
         else if(_extPiperMeshLoaderPtr==nullptr && !_topologyFromData)
             serr << "load(): nothing to load" << sendl;
 
-        triangles.endEdit();
-        quads.endEdit();
-        tetrahedra.endEdit();
-        hexahedra.endEdit();
-        pentahedra.endEdit();
-        pyramids.endEdit();
-        edges.endEdit();
+        d_triangles.endEdit();
+        d_quads.endEdit();
+        d_tetrahedra.endEdit();
+        d_hexahedra.endEdit();
+        d_pentahedra.endEdit();
+        d_pyramids.endEdit();
+        d_edges.endEdit();
 
         m_piperIdToIndex2.endEdit();
-        positions.endEdit();
+        d_positions.endEdit();
         d_positionsId.endEdit();
   
-        if(positions.isSet())
-            positions.endEdit();
-        if(triangles.isSet())
-            triangles.endEdit();
-        if(quads.isSet())
-            quads.endEdit();
-        if(tetrahedra.isSet())
-            tetrahedra.endEdit();
-        if(hexahedra.isSet())
-            hexahedra.endEdit();
-        if(pentahedra.isSet())
-            pentahedra.endEdit();
-        if(pyramids.isSet())
-            pyramids.endEdit();
-        if(edges.isSet())
-            edges.endEdit();
+        if(d_positions.isSet())
+            d_positions.endEdit();
+        if(d_triangles.isSet())
+            d_triangles.endEdit();
+        if(d_quads.isSet())
+            d_quads.endEdit();
+        if(d_tetrahedra.isSet())
+            d_tetrahedra.endEdit();
+        if(d_hexahedra.isSet())
+            d_hexahedra.endEdit();
+        if(d_pentahedra.isSet())
+            d_pentahedra.endEdit();
+        if(d_pyramids.isSet())
+            d_pyramids.endEdit();
+        if(d_edges.isSet())
+            d_edges.endEdit();
         if(m_piperIdToIndex2.isSet())
             m_piperIdToIndex2.endEdit();
 
@@ -427,7 +427,7 @@ const sofa::defaulttype::ResizableExtVector<sofa::defaulttype::ExtVec3fTypes::Co
 
 const sofa::defaulttype::ResizableExtVector<sofa::defaulttype::ExtVec3fTypes::Deriv>& PiperMeshLoader::getExtVnormals() const
 {
-    if(_extPiperMeshLoaderPtr!=nullptr && (!_topologyFromData || !createSubelements.getData() || !localNormal.getData()))
+    if(_extPiperMeshLoaderPtr!=nullptr && (!_topologyFromData || !d_createSubelements.getData() || !localNormal.getData()))
         return _extPiperMeshLoaderPtr->getExtVnormals();
     else
         return _extNormals;
@@ -459,49 +459,49 @@ const helper::vector<PiperMeshLoader::Edge>& PiperMeshLoader::getEdges() {
  if (_extPiperMeshLoaderPtr!=nullptr && !_topologyFromData)
         return _extPiperMeshLoaderPtr->getEdges();
     else
-        return edges.getValue();
+        return d_edges.getValue();
 }
 
 const helper::vector<PiperMeshLoader::Triangle>& PiperMeshLoader::getTriangles() {
     if (_extPiperMeshLoaderPtr!=nullptr && !_topologyFromData)
         return _extPiperMeshLoaderPtr->getTriangles();
     else
-        return triangles.getValue();
+        return d_triangles.getValue();
 }
 
 const helper::vector<PiperMeshLoader::Quad>& PiperMeshLoader::getQuads() {
     if (_extPiperMeshLoaderPtr!=nullptr && !_topologyFromData)
         return _extPiperMeshLoaderPtr->getQuads();
     else
-        return quads.getValue();
+        return d_quads.getValue();
 }
 
 const helper::vector<PiperMeshLoader::Tetrahedron>& PiperMeshLoader::getTetrahedra() {
     if (_extPiperMeshLoaderPtr!=nullptr && !_topologyFromData)
         return _extPiperMeshLoaderPtr->getTetrahedra();
     else
-        return tetrahedra.getValue();
+        return d_tetrahedra.getValue();
 }
 
 const helper::vector<PiperMeshLoader::Hexahedron>& PiperMeshLoader::getHexahedra() {
     if (_extPiperMeshLoaderPtr!=nullptr && !_topologyFromData)
         return _extPiperMeshLoaderPtr->getHexahedra();
     else
-        return hexahedra.getValue();
+        return d_hexahedra.getValue();
 }
 
 const helper::vector<PiperMeshLoader::Pentahedron>& PiperMeshLoader::getPentahedra() {
         if (_extPiperMeshLoaderPtr!=nullptr && !_topologyFromData)
         return _extPiperMeshLoaderPtr->getPentahedra();
     else
-        return pentahedra.getValue();
+        return d_pentahedra.getValue();
 }
 
 const helper::vector<PiperMeshLoader::Pyramid>& PiperMeshLoader::getPyramids() {
     if (_extPiperMeshLoaderPtr!=nullptr && !_topologyFromData)
         return _extPiperMeshLoaderPtr->getPyramids();
     else
-        return pyramids.getValue();
+        return d_pyramids.getValue();
 }
 
 std::map < piper::hbm::Id, unsigned int > * PiperMeshLoader::getPiperIdToIndex() 
@@ -517,7 +517,7 @@ const PiperMeshLoader::VecPosition* PiperMeshLoader::getPosition() const
     if (_extPiperMeshLoaderPtr!=nullptr)
         return _extPiperMeshLoaderPtr->getPosition();
     else
-        return &positions.getValue();
+        return &d_positions.getValue();
         
 }
 
@@ -531,25 +531,25 @@ const PiperMeshLoader::VecId* PiperMeshLoader::getPositionsId() const
 
 Data<helper::vector<sofa::defaulttype::Vec<3,SReal> > > & PiperMeshLoader::getNormals()
 {
-    if(_extPiperMeshLoaderPtr!=nullptr && (!_topologyFromData || !createSubelements.getData() || !localNormal.getData()))
+    if(_extPiperMeshLoaderPtr!=nullptr && (!_topologyFromData || !d_createSubelements.getData() || !localNormal.getData()))
         return _extPiperMeshLoaderPtr->getNormals();
     else
     {
-        return normals;
+        return d_normals;
     }
 }
 
 
 void PiperMeshLoader::updateNormals()
 {
-    if(_extPiperMeshLoaderPtr==nullptr || (_topologyFromData && createSubelements.getData())){
+    if(_extPiperMeshLoaderPtr==nullptr || (_topologyFromData && d_createSubelements.getData())){
 
     const helper::vector<sofa::defaulttype::Vector3>* raPositions = getPosition();
     const helper::vector<PiperMeshLoader::Triangle> raTriangles = getTriangles();
     const helper::vector<PiperMeshLoader::Quad> raQuads = getQuads();
 
     //look if we already have loaded normals
-    if (normals.getValue().size() == raPositions->size())
+    if (d_normals.getValue().size() == raPositions->size())
         return;
 
     helper::WriteAccessor<Data<helper::vector<sofa::defaulttype::Vec<3,SReal> > > > waNormals = getNormals();
@@ -599,10 +599,10 @@ void PiperMeshLoader::updateMesh(){
     MeshLoader::updateMesh();
 
     Data<helper::vector<sofa::defaulttype::Vec<3,SReal> > > & meshNormals = getNormals();
-    const helper::vector<sofa::defaulttype::Vector3>& meshPositions = positions.getValue();
-    const helper::vector<Triangle>& meshTriangles = triangles.getValue();
-    const helper::vector<Quad>& meshQuads = quads.getValue();
-    const helper::vector<Edge>& meshEdges= edges.getValue();
+    const helper::vector<sofa::defaulttype::Vector3>& meshPositions = d_positions.getValue();
+    const helper::vector<Triangle>& meshTriangles = d_triangles.getValue();
+    const helper::vector<Quad>& meshQuads = d_quads.getValue();
+    const helper::vector<Edge>& meshEdges= d_edges.getValue();
 
     _extNormals.clear();
     _extPosition.clear();
@@ -610,10 +610,10 @@ void PiperMeshLoader::updateMesh(){
     _extQuads.clear();
     _extEdges.clear();
 
-    if(_extPiperMeshLoaderPtr==nullptr || (_topologyFromData && createSubelements.getData() && localNormal.getData()))
+    if(_extPiperMeshLoaderPtr==nullptr || (_topologyFromData && d_createSubelements.getData() && localNormal.getData()))
     {
         _extNormals.reserve(meshNormals.getValue().size());
-        for(int i=0; i<meshNormals.getValue().size();i++){
+        for(int i=0; i < meshNormals.getValue().size();i++){
             _extNormals.push_back(Vec3f(meshNormals.getValue()[i].x(),meshNormals.getValue()[i].y(), meshNormals.getValue()[i].z()));
         }
     }
