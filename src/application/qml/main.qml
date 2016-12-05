@@ -388,6 +388,14 @@ ApplicationWindow {
         onTriggered: moduleParameterDialog.open()
     }
 
+	Action {
+        id: globalParameterAction
+        text: "Global parameters"
+        tooltip: "Edit global parameters"
+        iconSource: "qrc:///icon/configure.png"
+        onTriggered: globalParameterDialog.open()
+    }
+
     Action {
         id: aboutAction
         text: qsTr("About")
@@ -709,6 +717,7 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: importenvAction }
             MenuItem { action: moduleParameterAction }
+			MenuItem { action: globalParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
@@ -831,6 +840,7 @@ ApplicationWindow {
                 ToolButton { action: openAction }
                 ToolButton { action: saveAction }
                 ToolButton { action: moduleParameterAction }
+
             }
 
            ScrollView {
@@ -1052,6 +1062,10 @@ ApplicationWindow {
 
     ModuleParameter {
         id: moduleParameterDialog
+    }
+
+	GlobalParameter {
+        id: globalParameterDialog
     }
 
     FileDialog {
