@@ -29,7 +29,7 @@ Lacrimal_bone,Head,
 Left_capitate,,
 Left_clavicle,Left_pectoral_girdle,
 Left_cuboid_bone,Left_free_lower_limb,Skeleton_of_left_foot
-Left_femur,Left_free_lower_limb,Skeleton_of_left_free_lower_limb
+Left_femur,Left_thigh,Skeleton_of_left_free_lower_limb
 Left_fifth_metacarpal_bone,,
 Left_fifth_metatarsal_bone,Left_foot,
 Left_first_metacarpal_bone,,
@@ -108,7 +108,7 @@ Proximal_phalanx_of_right_thumb,,
 Right_capitate,,
 Right_clavicle,Right_pectoral_girdle,
 Right_cuboid_bone,Right_foot,
-Right_femur,Right_free_lower_limb,
+Right_femur,Right_thigh,
 Right_fifth_metacarpal_bone,,
 Right_fifth_metatarsal_bone,Right_foot,
 Right_first_metacarpal_bone,,
