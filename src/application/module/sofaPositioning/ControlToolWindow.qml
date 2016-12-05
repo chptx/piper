@@ -79,7 +79,7 @@ ModuleToolWindow {
             implicitWidth: 80
             Layout.fillWidth: true
             model: timeStepValues
-            currentIndex: 1
+            currentIndex: 2
             onCurrentIndexChanged: {
                 dtSpinBox.value = timeStepValues[currentIndex];
                 dtSpinBox.stepSize = Math.min(model[currentIndex], 0.1);
