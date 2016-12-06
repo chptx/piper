@@ -11,21 +11,36 @@ import SofaPython.sml
 
 class Model(SofaPython.sml.Model):
 
+    # skin solids to be created if possible: head, body, left/right arms and left/right legs
+    skinSolids = {"Skin_of_head", "Skin_of_body_proper", "Skin_of_left_free_upper_limb", "Skin_of_right_free_upper_limb", "Skin_of_left_free_lower_limb", "Skin_of_right_free_lower_limb"}
+
+    # entities in these regions are attached to several skin entities
+    boundaryRegionToSkinSolids = {
+        "Neck":        ["Skin_of_body_proper", "Skin_of_head"],
+        "Left_arm":    ["Skin_of_body_proper", "Skin_of_left_free_upper_limb"],
+        "Left_pectoral_girdle" : ["Skin_of_body_proper"],
+        "Right_arm":   ["Skin_of_body_proper", "Skin_of_right_free_upper_limb"],
+        "Right_pectoral_girdle" : ["Skin_of_body_proper"],
+        "Left_thigh":  ["Skin_of_body_proper", "Skin_of_left_free_lower_limb"],
+        "Right_thigh": ["Skin_of_body_proper", "Skin_of_right_free_lower_limb"] }
+
     def __init__(self):
         SofaPython.sml.Model.__init__(self)
         self.name="piper"
         hbmModel = piper.sofa.project().model()
         self.units["length"] = piper.hbm.unitToStr(hbmModel.metadata().lengthUnit())
         # create solids from piper entities
-        isSkinMultiEntities = False
-        # if skin is defined in multiple entities, group them in body, left/right arms and left/right legs
-        skinEntitiesByRegion = {"Skin_of_head":[], "Skin_of_body_proper":[], "Skin_of_left_free_upper_limb": [], "Skin_of_right_free_upper_limb": [], "Skin_of_left_free_lower_limb": [], "Skin_of_right_free_lower_limb": [] }
+        self.isSkinMultiEntities = False
+        # gather model entities into skin solids
+        skinSolidToEntities = {}
+        for skinSolid in self.skinSolids :
+            skinSolidToEntities[skinSolid] = []
         for entityName in hbmModel.metadata().entities().keys():
-            if piper.anatomyDB.isEntitySubClassOf(entityName,"Skin") and not piper.anatomyDB.isSynonymOf("Skin", entityName):
-                isSkinMultiEntities = True
-                for region in skinEntitiesByRegion.keys():
-                    if piper.anatomyDB.isSynonymOf(entityName, region) or piper.anatomyDB.isEntityPartOf(entityName, region, True):
-                        skinEntitiesByRegion[region].append(entityName)
+            if piper.anatomyDB.isEntitySubClassOf(entityName, "Skin") and not piper.anatomyDB.isSynonymOf("Skin", entityName):
+                self.isSkinMultiEntities = True
+                for skinSolid in skinSolidToEntities.iterkeys() :
+                    if piper.anatomyDB.isSynonymOf(entityName, skinSolid) or piper.anatomyDB.isEntityPartOf(entityName, skinSolid, True):
+                        skinSolidToEntities[skinSolid].append(entityName)
                 continue
             if not piper.anatomyDB.exists(entityName):
                 piper.app.logDebug("Unknown entity {0} - ignored".format(entityName))
@@ -59,10 +74,11 @@ class Model(SofaPython.sml.Model):
                 # solid.meshAttributes[mesh.id].collision = False # TODO optimization | modify oglmodel create so that it loads mesh using meshLoader...
             else:
                 piper.app.logWarning("Unknownn entity: "+entity.name()+" - ignored")
+                continue
             self.solids[solid.id] = solid
 
-        if isSkinMultiEntities:
-            for region, piperEntities in skinEntitiesByRegion.iteritems():
+        if self.isSkinMultiEntities:
+            for region, piperEntities in skinSolidToEntities.iteritems():
                 if (not len(piperEntities)):
                     piper.app.logWarning("No skin entity defined for region {0}".format(region))
                     continue
@@ -81,9 +97,59 @@ class Model(SofaPython.sml.Model):
                     self.meshes[mesh.id] = mesh
                     solid.addMesh(mesh)
                 self.solids[solid.id] = solid
-            piper.app.logDebug("Simulated skin defined in body parts: {0}".format(skinEntitiesByRegion))
+            piper.app.logDebug("Simulated skin defined in body parts: {0}".format(skinSolidToEntities))
         else:
             piper.app.logDebug("Simulated skin defined in a single Skin entity")
+
+        if self.isSkinMultiEntities:
+            # attach the inner entities (bones...) to the flesh (the inside of the skin)
+            # smallest region for each skin solid
+            regionToSkin = {}
+            for skinSolid in self.skinSolids :
+                regionToSkin[piper.anatomyDB.getPartOfSubClassList(skinSolid, "Region")[0]] = skinSolid
+            # gather solids without region, attach them to all skin solids
+            solidsWithoutRegion = []
+            # set to compute set intersection
+            boundaryRegionToSkinSolidsSet = set(self.boundaryRegionToSkinSolids.keys())
+            skinRegionSet = set(regionToSkin.keys())
+            for solid in self.solids.itervalues() :
+                if "skin" in solid.tags :
+                    continue
+                # find solid region
+                solidRegions = piper.anatomyDB.getPartOfSubClassList(solid.id, "Region", True)
+                solidboundaryRegionToSkinSolids = set(solidRegions) & boundaryRegionToSkinSolidsSet
+                if len(solidboundaryRegionToSkinSolids) > 0:
+                    for region in solidboundaryRegionToSkinSolids:
+                        for skinSolidName in self.boundaryRegionToSkinSolids[region] :
+                            skinSolid = self.solids[skinSolidName]
+                            contact = SofaPython.sml.Model.SurfaceLink()
+                            contact.id = solid.id+"_to_"+skinSolid.id
+                            contact.name = contact.id
+                            contact.tags.add("attached")
+                            contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                            contact.surfaces[0].solid = solid
+                            contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                            contact.surfaces[1].solid = skinSolid
+                            self.surfaceLinks[contact.id]=contact
+                else :
+                    solidSkinRegion = set(solidRegions) & skinRegionSet
+                    if 0 == len(solidSkinRegion) :
+                        solidsWithoutRegion.append(solid)
+                        continue
+                    for region in solidSkinRegion:
+                        skinSolid = self.solids[regionToSkin[region]]
+                        contact = SofaPython.sml.Model.SurfaceLink()
+                        contact.id = solid.id+"_to_"+skinSolid.id
+                        contact.name = contact.id
+                        contact.tags.add("attached")
+                        contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                        contact.surfaces[0].solid = solid
+                        contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                        contact.surfaces[1].solid = skinSolid
+                        self.surfaceLinks[contact.id]=contact
+
+            for solid in solidsWithoutRegion :
+                piper.app.logWarning("solid not attached to flesh: {0}".format(solid.name))
 
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():
@@ -179,14 +245,14 @@ class Model(SofaPython.sml.Model):
             if bones[0] in self.solids:
                 boneSolid0 = self.solids[bones[0]]
             else:
-                for bone in piper.anatomyDB.getPartOfList(bones[0], "Bone"):
+                for bone in piper.anatomyDB.getPartOfSubClassList(bones[0], "Bone"):
                     if bone in self.solids:
                         boneSolid0 = self.solids[bone]
             boneSolid1=None
             if bones[1] in self.solids:
                 boneSolid1 = self.solids[bones[1]]
             else:
-                for bone in piper.anatomyDB.getPartOfList(bones[1], "Bone"):
+                for bone in piper.anatomyDB.getPartOfSubClassList(bones[1], "Bone"):
                     if bone in self.solids:
                         boneSolid1 = self.solids[bone]
 
