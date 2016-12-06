@@ -365,39 +365,42 @@ namespace piper {
 
         void FEModelVTK::setPoints(FEModel& femodel)
         {
-            bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
-            vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
-            if (!m_mesh->GetPointData()->HasArray("nid")) // if it does not already have the nid array, create it
+            if (m_mesh)
             {
-                vtkSmartPointer<vtkIntArray> nid_tmp = vtkIntArray::New();
-                nid_tmp->SetName("nid");
-                m_mesh->GetPointData()->AddArray(nid_tmp);
-            }
-            vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
-            points->SetNumberOfPoints(femodel.getNbNode());
-            nid->SetNumberOfValues(femodel.getNbNode());
-            // insert Points coordinates & nid scalardata
-            std::vector< Id> vid = femodel.getListNid();
-            for (auto i = 0; i < femodel.getNbNode(); i++) {
-                double coord[3];
-                int feNodeId = isMeshDefIndex ? i : vid[i];
-                coord[0] = femodel.getNode(feNodeId).getCoordX();
-                coord[1] = femodel.getNode(feNodeId).getCoordY();
-                coord[2] = femodel.getNode(feNodeId).getCoordZ();
-                points->SetPoint(i, coord);
-                nid->SetValue(i, vid[i]);
-            }
-            // udpate the landmark positions
-            for (int i = 0; i < m_landmarkMap.size(); i++)
-            {
-                Coord pos = m_landmarkMap[i]->position(femodel);
-                m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
-            }
+                bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
+                vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
+                if (!m_mesh->GetPointData()->HasArray("nid")) // if it does not already have the nid array, create it
+                {
+                    vtkSmartPointer<vtkIntArray> nid_tmp = vtkIntArray::New();
+                    nid_tmp->SetName("nid");
+                    m_mesh->GetPointData()->AddArray(nid_tmp);
+                }
+                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+                points->SetNumberOfPoints(femodel.getNbNode());
+                nid->SetNumberOfValues(femodel.getNbNode());
+                // insert Points coordinates & nid scalardata
+                std::vector< Id> vid = femodel.getListNid();
+                for (auto i = 0; i < femodel.getNbNode(); i++) {
+                    double coord[3];
+                    int feNodeId = isMeshDefIndex ? i : vid[i];
+                    coord[0] = femodel.getNode(feNodeId).getCoordX();
+                    coord[1] = femodel.getNode(feNodeId).getCoordY();
+                    coord[2] = femodel.getNode(feNodeId).getCoordZ();
+                    points->SetPoint(i, coord);
+                    nid->SetValue(i, vid[i]);
+                }
+                // udpate the landmark positions
+                for (int i = 0; i < m_landmarkMap.size(); i++)
+                {
+                    Coord pos = m_landmarkMap[i]->position(femodel);
+                    m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
+                }
 
-            // create the point selection array if it does not exist
-            vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
-            m_2DElementMesh = NULL;
-            m_mesh2Drep = NULL;
+                // create the point selection array if it does not exist
+                vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
+                m_2DElementMesh = NULL;
+                m_mesh2Drep = NULL;
+            }
         }
 
         void FEModelVTK::setMesh(FEModel& femodel)
