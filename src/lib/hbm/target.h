@@ -13,6 +13,7 @@
 
 #include <list>
 #include <array>
+#include <memory>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -68,7 +69,18 @@ public:
     /// parse target unit from \a element
     virtual void parseXml(const tinyxml2::XMLElement* element) {
         if (element->FirstChildElement("units") != nullptr)
-            m_unit = UnitType::strToUnit(element->FirstChildElement("units")->Attribute(UnitType::type().c_str()));
+        {
+            const char *unit = element->FirstChildElement("units")->Attribute(UnitType::type().c_str());
+            if (unit == nullptr)
+            {
+                std::stringstream er;
+                er << "Unit does not match target type: target " << element->FirstChildElement("name")->GetText()
+                    << " of type " << element->Attribute("type") << " must be in " << UnitType::type() << " units, but unit \""
+                    << element->FirstChildElement("units")->FirstAttribute()->Value() << "\" was provided instead.";
+                throw std::runtime_error(er.str());
+            }
+            m_unit = UnitType::strToUnit(unit);
+        }
     }
 
     /// add xml representation of this target unit to \a element
@@ -431,6 +443,20 @@ private:
 
     /// create a new target of the given \a type and add it to the corresponding list
     AbstractTarget *addTarget(std::string type);
+    
+    /// <summary>
+    /// Adds the object pointed to by the provided pointer among the list of targets.
+    /// </summary>
+    /// <param name="t">The pointer to the target. The pointer must be a pointer to a subclass matching the <c>type</c> parameter.</param>
+    /// <param name="type">The type of the target. If it is not supported, the target is not added anywhere.</param>
+    void addTarget(std::shared_ptr<AbstractTarget> t, std::string type);
+    
+    /// <summary>
+    /// Creates a new target.
+    /// </summary>
+    /// <param name="type">The type of the target.</param>
+    /// <returns>Pointer to the newly created target or nullptr if the type is unsupported.</returns>
+    std::shared_ptr<AbstractTarget> createTarget(std::string type);
 
     template<class TargetType>
     void targetSerializeXml(TargetType const& target, tinyxml2::XMLElement* xmlTargetList) const

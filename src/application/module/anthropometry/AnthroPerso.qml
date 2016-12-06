@@ -1307,6 +1307,7 @@ ModuleToolWindow
 
     function updateEnabledCreateTargetsButton() 
     {   
+	
 		if(generateData)
 		{
 			// If this condition is provided, the button is enabled

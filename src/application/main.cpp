@@ -28,6 +28,7 @@
 #include <common/helper.h>
 #include <common/SpinePredictor.h>
 #include <common/KrigingDisplay.h>
+#include <common/GlobalParameter.h>
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
@@ -154,11 +155,11 @@ int main(int argc, char *argv[])
         QQmlApplicationEngine engine;
 	    engine.addImportPath("qrc:/");
         engine.addImportPath("qrc:/qml");
-
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::AnthropometryModule>("piper.AnthropometryModule", 1, 0, "AnthropometryModule");
+        qmlRegisterType<piper::GlobalParameter>("piper.GlobalParameter", 1, 0, "GlobalParameter");
         qmlRegisterType<piper::AnthroChildScaling>("piper.AnthroChildScaling", 1, 0, "AnthroChildScaling");
 
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
