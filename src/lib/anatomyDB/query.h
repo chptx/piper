@@ -94,7 +94,7 @@ ANATOMYDB_EXPORT bool isEntityPartOf(std::string const& entity, std::string cons
 ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name);
 
 /// @return entities which \a name is part of and are of class \a className
-ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
+ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name, std::string const& className, bool recursive=false);
 
 /// @return list of entities sub part of \a name and are of class \a className
 ANATOMYDB_EXPORT std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
