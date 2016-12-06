@@ -63,7 +63,7 @@ Dialog
 					onClicked:
 					{
 						//modelDirTxt.text= _myGlobalParameter.init()
-						_myGlobalParameter.init()
+						//_myGlobalParameter.init()
 					}
 				}
 			}
@@ -76,7 +76,10 @@ Dialog
         title: qsTr("Select model folder")
 		selectFolder: true
 		onAccepted: 
-		    modelDirTxt.text = selectModelFolderDialog.fileUrl
+		{
+			modelDirTxt.text = selectModelFolderDialog.fileUrl
+			//_myGlobalParameter.init()
+		}
     } 
 	/*
 	GlobalParameter
