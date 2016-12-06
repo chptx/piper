@@ -2,7 +2,9 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <vector>
 #include <list>
+
 
 #include <QDebug>
 #include <QFileInfo>
@@ -320,7 +322,8 @@ std::vector<std::string> getPartOfList(std::string const& name)
     return partOfList;
 }
 
-std::vector<std::string> getPartOfList(std::string const& name, const std::string &className)
+// internal non recursive version
+std::vector<std::string> _getPartOfList(std::string const& name, const std::string &className)
 {
     std::vector<std::string> partOfList;
 
@@ -336,6 +339,24 @@ std::vector<std::string> getPartOfList(std::string const& name, const std::strin
         partOfList.push_back(query.value(0).toString().toStdString());
 
     return partOfList;
+}
+
+std::vector<std::string> getPartOfList(std::string const& name, const std::string &className, bool recursive)
+{
+    if (!recursive)
+        return _getPartOfList(name, className);
+    else {
+        std::vector<std::string> partOfList;
+        std::list<std::string> partOfListToBeRecursed;
+        partOfListToBeRecursed.push_back(name);
+        while (!partOfListToBeRecursed.empty()) {
+            std::vector<std::string> l = _getPartOfList(partOfListToBeRecursed.front(), className);
+            partOfListToBeRecursed.pop_front();
+            partOfList.insert(partOfList.end(), l.begin(), l.end());
+            partOfListToBeRecursed.insert(partOfListToBeRecursed.end(), l.begin(), l.end());
+        }
+        return partOfList;
+    }
 }
 
 std::vector<std::string> getSubPartOfList(std::string const& name, const std::string &className)

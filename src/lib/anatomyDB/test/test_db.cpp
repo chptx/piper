@@ -185,6 +185,18 @@ TEST(AnatomyDB_test, getPartOfList) {
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Right_foot")!=partOfList.end() );
 }
 
+TEST(AnatomyDB_test, getPartOfListRecursive) {
+    std::vector<std::string> partOfList;
+    partOfList = anatomydb::getPartOfList("Left_humerus", "Bone", true);
+    EXPECT_EQ(0, partOfList.size());
+    partOfList = anatomydb::getPartOfList("Left_humerus", "Region", true);
+    EXPECT_EQ(4, partOfList.size());
+    EXPECT_EQ("Left_arm", partOfList[0]); // closest region
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_free_upper_limb")!=partOfList.end() );
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_upper_limb")!=partOfList.end() );
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Body")!=partOfList.end() );
+}
+
 TEST(AnatomyDB_test, getSubPartOfList) {
     std::vector<std::string> subPartOfList = anatomydb::getSubPartOfList("Pelvic_skeleton", "Bone");
     EXPECT_EQ(4, subPartOfList.size());
