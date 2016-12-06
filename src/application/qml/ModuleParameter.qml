@@ -206,11 +206,12 @@ Dialog {
                 TextField
                 {
     		        id: param_Kriging_defaultNugget
-                    inputMask : qsTr("-99999.99")
     		        font.pointSize : 9
     		        horizontalAlignment : Text.AlignRight
-                    onEditingFinished: {
-                        moduleParameter.Kriging_defaultNugget = parseFloat(text)
+                    validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
+                    onTextChanged: {
+                        if (acceptableInput)
+                            moduleParameter.Kriging_defaultNugget = parseFloat(text)
                     }
     	        }
             }
