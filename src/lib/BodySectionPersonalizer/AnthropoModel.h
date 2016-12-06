@@ -23,6 +23,8 @@ namespace piper {
     }
     namespace anthropometricmodel {
 
+        typedef std::map<std::string, std::shared_ptr<AbstractAnthropoComponentNode>> AnthropoComponentCont;
+        typedef std::set<std::string> ComponentList;
         typedef std::map<std::string, std::shared_ptr<AnthropoBodySegment>> AnthropoBodySegmentCont;
 
         typedef std::map<std::string, std::shared_ptr<AnthropoBodySection>> AnthropoBodySectionCont;
@@ -53,17 +55,21 @@ namespace piper {
             void check();
             void clearAnthropoModel();
 
-            std::vector<std::string> listAnthropoBodySegment() const;
+            bool hasAnthropoComponent(std::string const& name) const;
+            AbstractAnthropoComponentNode* getAnthropoComponent(std::string const& compname);
+            AbstractAnthropoComponentNode const*const getAnthropoComponent(std::string const& compname) const;
+
+            std::set<std::string> const& listAnthropoBodySegment() const;
             bool hasAnthropoBodySegment(std::string const& name) const;
             AnthropoBodySegment* getAnthropoBodySegment(std::string const& sectionname);
             AnthropoBodySegment const*const getAnthropoBodySegment(std::string const& sectionname) const;
 
-            std::vector<std::string> listAnthropoBodySection() const;
+            std::set<std::string> const& listAnthropoBodySection() const;
             bool hasAnthropoBodySection(std::string const& name) const;
             AnthropoBodySection* getAnthropoBodySection(std::string const& sectionname);
             AnthropoBodySection const*const getAnthropoBodySection(std::string const& sectionname) const;
 
-            std::vector<std::string> listAnthropoBodyDimension() const;
+            std::set<std::string> listAnthropoBodyDimension() const;
             bool hasAnthropoBodyDimension(std::string const& name) const;
             AnthropoBodyDimension * getAnthropoBodyDimension(std::string const& sectionname);
             AnthropoBodyDimension const*const getAnthropoBodyDimension(std::string const& sectionname) const;
@@ -151,10 +157,10 @@ namespace piper {
             void initDeformation() {};
         private:
             piper::hbm::HumanBodyModel* m_hbm;
-            AnthropoBodySegmentCont m_bodysegment;
-            AnthropoBodySectionCont m_bodysection;
+            ComponentList m_bodysegment, m_bodysection;
+            AnthropoComponentCont m_components;
             AnthropoBodyDimensionCont m_bodydimension;
-            std::vector<AbstractAnthropoComponentNode*> root;
+            std::set<std::string> m_roots;
             //height scaling
             OptionScaleSkeleton m_optionscaling;
             double m_targetHeight;
@@ -168,7 +174,7 @@ namespace piper {
             void AnthropoComponentSerializeXml(AnthropoComponentType const& AnthropoComponent, tinyxml2::XMLElement* xmlAnthropoModel) const
             {
                 tinyxml2::XMLElement* xmlComponent = xmlAnthropoModel->GetDocument()->NewElement("anthropoComponent");
-                xmlComponent->SetAttribute("type", AnthropoComponent->type().c_str());
+                xmlComponent->SetAttribute("type", AnthropoComponentType_str[(unsigned int)AnthropoComponent->type()].c_str());
                 AnthropoComponent->serializeXml(xmlComponent);
                 xmlAnthropoModel->InsertEndChild(xmlComponent);
             }

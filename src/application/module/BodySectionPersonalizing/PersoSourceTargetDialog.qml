@@ -30,12 +30,12 @@ ModuleToolWindow
     function initSegment() {
         dimensionSegmentTabItem.currentRow=-1
         dimensionSegmentTabItem.selection.clear()
-        dimensionSegmentTabItem._myBodySectionPersonalizing.currentBodyDim=""
+        //dimensionSegmentTabItem._myBodySectionPersonalizing.currentBodyDim=""
     }
     function initSection() {
         dimensionSectionTabItem.currentRow=-1
         dimensionSectionTabItem.selection.clear()
-        dimensionSectionTabItem._myBodySectionPersonalizing.currentBodyDim=""
+        //dimensionSectionTabItem._myBodySectionPersonalizing.currentBodyDim=""
     }
 
     onVisibleChanged: {

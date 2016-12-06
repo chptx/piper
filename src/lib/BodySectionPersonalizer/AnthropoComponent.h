@@ -56,6 +56,12 @@ namespace piper {
             SECTION,     ///< 
             DIMENSION,     ///< 
         };
+        /*!
+        *  \brief Defined string equivalent to AnthropoDimensionType
+        *
+        */
+        static const std::array<std::string, 3> AnthropoComponentType_str = { { "SEGMENT", "SECTION", "DIMENSION" } };
+        
         /** Base class for classes which anthropometric component (body section & body segment &  body dimension).
         *
         * A anthropometric component classe should define
@@ -71,6 +77,8 @@ namespace piper {
 
             void setName(std::string const& name) { m_name = name; }
             std::string const& name() const { return m_name; }
+
+            virtual AnthropoComponentType type() = 0;
 
             /// parse this target from \a element
             virtual void parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel);
@@ -90,6 +98,9 @@ namespace piper {
             * \return: true is component is defined
             */
             virtual bool isDefined() const = 0;
+
+            static AnthropoComponentType AnthropoComponentTypefromString(std::string const& typestr);
+
         protected:
             /// a component has a name
             std::string m_name;
@@ -107,6 +118,17 @@ namespace piper {
         class ANTHROPOMODEL_EXPORT AbstractAnthropoComponentNode: public AbstractAnthropoComponent {
         public:
             AbstractAnthropoComponentNode();
+            /// parse this target from \a element
+            virtual void parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel);
+
+            /// add xml representation of this target to \a element
+            virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+            /// parse this target from \a element
+            virtual void parseXmlNode(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel, std::string const& parentstr = "none");
+
+            /// add xml representation of this target to \a element
+            virtual void serializeXmlNode(tinyxml2::XMLElement* element) const;
             /*!
             *  \brief get vector of segment extremity (proximal to distal)
             *
@@ -149,18 +171,54 @@ namespace piper {
             * \return value: value of the dimension
             */
             virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) = 0;
+            /*!
+            *  \brief define a frame on the segment extremity at normalized position
+            *
+            * \param model: a human body model
+            * \param position: normalized position between 0.0 and 1.0
+            * \return: local frame at the requested position on target segment
+            */
+            virtual AnthropoFrame getPointatPositionTarget(piper::hbm::HumanBodyModel *const model, double const& position)=0;
+            /*!
+            *  \brief define a frame on the segment at normalized position
+            *
+            * \param model: a human body model
+            * \param position: normalized position between 0.0 and 1.0
+            * \return: local frame at the requested position
+            */
+            virtual AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position)=0;
+            /*!
+            *  \brief get the normalized position of the bodysection along the body segment
+            *
+            * \return: the normalized position
+            */
+            double getPosition() const;
+            /*!
+            *  \brief set the normalized position of the origin of the reference frame
+            *
+            * \param value: the normalized position between 0.0 and 1.0
+            */
+            void setPosition(double const& value);
 
             virtual void setComputed(bool const& truefalse);
             virtual void setTargetComputed(bool const& truefalse);
 
             virtual void setAthropoBodyDimension(AnthropoBodyDimension* dim);
             virtual void removeAnthropoBodyDimension(std::string const& dimname);
+
+            void setParent(AbstractAnthropoComponentNode * component);
+            AbstractAnthropoComponentNode* getParent();
+            void removeParent();
+            void addChild(AbstractAnthropoComponentNode * component);
+            void removeChild(AbstractAnthropoComponentNode * component);
+            std::set<AbstractAnthropoComponentNode*>&  getChildren();
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
 
             Eigen::Matrix3Xd m_controlpoints, m_component;
             Eigen::Matrix3Xd m_controlpointsTarget, m_componentTarget;
             AnthropoFrame m_sectionentity, m_sectionentityTarget;
+            double m_position;
 
             bool m_isComputed, m_isTargetComputed;
 
@@ -176,7 +234,8 @@ namespace piper {
             bool doComputeScaleTransformation(piper::hbm::HumanBodyModel *const model, AnthropoFrame& scaling);
 
             AbstractAnthropoComponentNode* parent;
-            std::vector<AbstractAnthropoComponentNode*> children;
+            std::set<AbstractAnthropoComponentNode*> children;
+
         };
         /**
         * @brief The AnthropoBodySegment class stores the description of a body segment to define an anthropometric length.
@@ -187,7 +246,7 @@ namespace piper {
 
         public:
             /// @return a string representation of the target type
-            static std::string type() { return "AnthropoBodySegment"; }
+            AnthropoComponentType type() { return AnthropoComponentType::SEGMENT; }
 
             AnthropoBodySegment();
 
@@ -216,7 +275,7 @@ namespace piper {
             */
             AnthropoFrame getPointatPositionTarget(piper::hbm::HumanBodyModel *const model, double const& position);
             /*!
-            *  \brief define a frame on the segment extremity at normalized position
+            *  \brief define a frame on the segment at normalized position
             *
             * \param model: a human body model
             * \param position: normalized position between 0.0 and 1.0
@@ -228,13 +287,13 @@ namespace piper {
             *
             * \return: vector of landmark names
             */
-            std::vector<std::string> const& getProxLandmarks() const;
+            std::set<std::string> const& getProxLandmarks() const;
             /*!
             *  \brief get list of distal landmark names
             *
             * \return: vector of landmark names
             */
-            std::vector<std::string> const& getDistLandmarks() const;
+            std::set<std::string> const& getDistLandmarks() const;
             /*!
             *  \brief add a proximal landmark
             *
@@ -274,7 +333,7 @@ namespace piper {
             */
             virtual bool isDefined() const;
         private:
-            typedef std::vector<std::string> listlandmark;
+            typedef std::set<std::string> listlandmark;
             listlandmark m_proxlandmark;
             listlandmark m_distlandmark;
             std::vector<listlandmark> m_interlandmark;
@@ -298,7 +357,7 @@ namespace piper {
 
         public:
             /// @return a string representation of the target type
-            static std::string type() { return "AnthropoBodySection"; }
+            AnthropoComponentType type() { return AnthropoComponentType::SECTION; }
 
             AnthropoBodySection();
 
@@ -384,7 +443,7 @@ namespace piper {
             *
             * \return: vector of skin entity names
             */
-            std::vector<std::string> const& getSkinEntity() const;
+            std::set<std::string> const& getSkinEntity() const;
             /*!
             *  \brief set name of the skin entities used to define the skin region
             *
@@ -428,18 +487,6 @@ namespace piper {
             */
             void setTiltangle(double const& value);
             /*!
-            *  \brief get the normalized position of the bodysection along the body segment
-            *
-            * \return: the normalized position
-            */
-            double getPosition() const;
-            /*!
-            *  \brief set the normalized position of the origin of the reference frame
-            *
-            * \param value: the normalized position between 0.0 and 1.0
-            */
-            void setPosition(double const& value);
-            /*!
             *  \brief get the value of the body section for a AnthropoDimensionType
             *
             * \param hbm: pointer to an hbm
@@ -453,10 +500,24 @@ namespace piper {
             * \return: true is a body section contour can be computed
             */
             bool isDefined() const;
+            /*!
+            *  \brief define a frame on the segment extremity at normalized position
+            *
+            * \param model: a human body model
+            * \param position: normalized position between 0.0 and 1.0
+            * \return: local frame at the requested position on target segment
+            */
+            virtual AnthropoFrame getPointatPositionTarget(piper::hbm::HumanBodyModel *const model, double const& position) { return AnthropoFrame(); };
+            /*!
+            *  \brief define a frame on the segment at normalized position
+            *
+            * \param model: a human body model
+            * \param position: normalized position between 0.0 and 1.0
+            * \return: local frame at the requested position
+            */
+            virtual AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) { return AnthropoFrame(); };
         private:
-             AnthropoBodySegment* m_segment;
-            double m_position;
-            std::vector<std::string> m_skinregion;
+            std::set<std::string> m_skinregion;
             //control point
             bool m_minmaxWidth, m_minmaxDepth, m_center;
             std::vector<double> m_pos_controlpoints;
@@ -489,7 +550,7 @@ namespace piper {
 
         public:
             /// @return a string representation of the target type
-            static std::string type() { return "AnthropoBodyDimension"; }
+            AnthropoComponentType type() { return AnthropoComponentType::DIMENSION; }
 
             AnthropoBodyDimension();
 

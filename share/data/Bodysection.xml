@@ -1,34 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <piper-anthropometricModel version="0.6">
     <anthropometricModel>
-        <anthropoComponent type="AnthropoBodySegment">
+        <anthropoComponent type="SEGMENT">
             <name>shoulder_elbow</name>
             <proximalLandmark>Tip_Left_acromion</proximalLandmark>
             <distalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus</distalLandmark>
         </anthropoComponent>
-        <anthropoComponent type="AnthropoBodySegment">
+        <anthropoComponent type="SEGMENT">
             <name>forearm_hand</name>
             <proximalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus </proximalLandmark>
             <interLandmark>Styloid_process_of_left_radius Styloid_process_of_left_ulna </interLandmark>
             <distalLandmark>Hand_DM3_L Hand_DL3_L </distalLandmark>
         </anthropoComponent>
-        <anthropoComponent type="AnthropoBodySection">
+        <anthropoComponent type="SECTION">
             <name>section_1</name>
-            <AnthropoBodySegment name="shoulder_elbow">0.69999999999999996</AnthropoBodySegment>
+            <parentPosition name="shoulder_elbow">0.69999999999999996</parentPosition>
             <skinRegion>Skin_of_left_free_upper_limb </skinRegion>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
         </anthropoComponent>
-        <anthropoComponent type="AnthropoBodySection">
+        <anthropoComponent type="SECTION">
             <name>section_2</name>
-            <AnthropoBodySegment name="forearm_hand">0.5</AnthropoBodySegment>
+            <parentPosition name="forearm_hand">0.5</parentPosition>
             <skinRegion>Skin_of_left_free_upper_limb </skinRegion>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
         </anthropoComponent>        
-        <anthropoComponent type="AnthropoBodyDimension">
+        <anthropoComponent type="DIMENSION">
             <name>dim_1</name>
             <type>section_circ</type>
             <componentReference name="section_1"/>
@@ -41,7 +41,7 @@
                 <weight>0.7</weight>
             </component>
         </anthropoComponent>
-        <anthropoComponent type="AnthropoBodyDimension">
+        <anthropoComponent type="DIMENSION">
             <name>dim_2</name>
             <type>section_width</type>
             <componentReference name="section_2"/>
@@ -50,5 +50,19 @@
                 <weight>0.7</weight>
             </component>
         </anthropoComponent>             
+        <anthropoTree>
+            <node>
+                <name>shoulder_elbow</name>
+                <node>
+                    <name>section_1</name>        
+                </node>
+            </node>
+            <node>
+                <name>forearm_hand</name>
+                <node>
+                    <name>section_2</name>        
+                </node>
+            </node>        
+        </anthropoTree>
     </anthropometricModel>
 </piper-anthropometricModel>

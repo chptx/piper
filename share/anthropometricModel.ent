@@ -1,14 +1,15 @@
-<!ELEMENT anthropometricModel (anthropoComponent*)>
+<!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree)>
 
-<!ELEMENT anthropoComponent (name,
+<!ELEMENT anthropoComponent (name,parentPosition?,
        ((proximalLandmark,interLandmark?,distalLandmark) |
         (AnthropoBodySegment,skinRegion,controlPoint,orient,rotaxis) |
         (type,componentReference,component+))
         )>
         
-<!ATTLIST anthropoComponent type (AnthropoBodySegment|AnthropoBodySection|AnthropoBodyDimension) #REQUIRED>
+<!ATTLIST anthropoComponent type (SEGMENT|SECTION|DIMENSION) #REQUIRED>
 
 <!ELEMENT name (#PCDATA)>
+<!ELEMENT parentPosition (#PCDATA)>
 
 <!-- AnthropoBodySegment -->
 <!ELEMENT proximalLandmark (#PCDATA)>
@@ -33,3 +34,8 @@
 <!ATTLIST componentReference name CDATA #REQUIRED>
 <!ELEMENT component (name,weight)>
 <!ELEMENT weight (#PCDATA)>
+
+
+<!-- AnthropoTree -->
+<!ELEMENT anthropoTree (node+)>
+<!ELEMENT node (name,node*)>

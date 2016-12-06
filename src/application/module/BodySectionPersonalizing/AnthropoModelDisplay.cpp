@@ -101,7 +101,7 @@ namespace piper {
             }
             else {
                 displaySourceSection(false, false);
-                std::vector<std::string> listBodysections = m_anthropomodel.listAnthropoBodySection();
+                std::set<std::string> const& listBodysections = m_anthropomodel.listAnthropoBodySection();
                 if (listBodysections.size() > 0) {
                     for (auto const& cur : listBodysections) {
                         displaySourceSection(cur, visible, false);
@@ -150,7 +150,7 @@ namespace piper {
             }
             else {
                 displaySourceSegment(false, false);
-                std::vector<std::string> listBodysegment = m_anthropomodel.listAnthropoBodySegment();
+                std::set<std::string> const& listBodysegment = m_anthropomodel.listAnthropoBodySegment();
                 if (listBodysegment.size() > 0) {
                     for (auto const& cur : listBodysegment) {
                         displaySourceSegment(cur, visible, false);
@@ -172,7 +172,7 @@ namespace piper {
             }
             else {
                 displaySourceControlPointsSection(false, false);
-                std::vector<std::string> listBodysections = m_anthropomodel.listAnthropoBodySection();
+                std::set<std::string> const listBodysections = m_anthropomodel.listAnthropoBodySection();
                 if (listBodysections.size() > 0) {
                     for (auto const& cur : listBodysections) {
                         displaySourceControlPointsSection(cur, visible, false);
@@ -218,7 +218,7 @@ namespace piper {
             }
             else {
                 displaySourceControlPointsSegment(false, false);
-                std::vector<std::string> listBodysegment = m_anthropomodel.listAnthropoBodySegment();
+                std::set<std::string> const& listBodysegment = m_anthropomodel.listAnthropoBodySegment();
                 if (listBodysegment.size() > 0) {
                     for (auto const& cur : listBodysegment) {
                         displaySourceControlPointsSegment(cur, visible, false);
@@ -264,7 +264,7 @@ namespace piper {
             }
             else {
                 displayTargetSegment(false, false);
-                std::vector<std::string> listBodysegment = m_anthropomodel.listAnthropoBodySegment();
+                std::set<std::string> const& listBodysegment = m_anthropomodel.listAnthropoBodySegment();
                 if (listBodysegment.size() > 0) {
                     for (auto const& cur : listBodysegment) {
                         displayTargetSegment(cur, visible, false);
@@ -313,7 +313,7 @@ namespace piper {
             }
             else {
                 displayTargetSection(false, false);
-                std::vector<std::string> listBodysections = m_anthropomodel.listAnthropoBodySection();
+                std::set<std::string> const& listBodysections = m_anthropomodel.listAnthropoBodySection();
                 if (listBodysections.size() > 0) {
                     for (auto const& cur : listBodysections) {
                         displayTargetSection(cur, visible, false);
@@ -410,9 +410,11 @@ namespace piper {
                     // highlight target
                     m_display.SetObjectColor("segmentTarget" + name, ANTHROPO_COLOR_TARGET_SELECTED_1);
                     //draw landmark
-                    std::vector<std::string> listLand = m_anthropomodel.getAnthropoBodySegment(name)->getProxLandmarks();
-                    std::vector<std::string> const& tmp = m_anthropomodel.getAnthropoBodySegment(name)->getDistLandmarks();
-                    listLand.insert(listLand.end(), tmp.begin(), tmp.end());
+                    std::set<std::string> listprox = m_anthropomodel.getAnthropoBodySegment(name)->getProxLandmarks();
+                    std::set<std::string> listdist = m_anthropomodel.getAnthropoBodySegment(name)->getDistLandmarks();
+                    std::vector<std::string> listLand;
+                    listLand.insert(listLand.end(), listprox.begin(), listprox.end());
+                    listLand.insert(listLand.end(), listdist.begin(), listdist.end());
                     if (listLand.size() > 0) {
                         for (auto const& cur : listLand) {
                             hbm::Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());

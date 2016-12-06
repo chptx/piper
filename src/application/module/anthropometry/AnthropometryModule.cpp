@@ -292,25 +292,32 @@ using namespace std;
             m_anthropomodel.clear();
             m_anthropomodel.setModel(&Context::instance().project().model());
             m_anthropomodel.read(filename);
-            std::vector<std::string> listing = m_anthropomodel.listAnthropoBodySection();
+            std::set<std::string> const& listing = m_anthropomodel.listAnthropoBodySection();
+            std::set<std::string> const& listingsegment = m_anthropomodel.listAnthropoBodySegment();
             m_anthropomodel.check();
+
+            std::string msgseg;
+            if (listing.size() > 0) {
+                for (auto const& cur : listingsegment)
+                    msgseg = msgseg + cur + " - ";
+            }
+            else msgseg = " No body section defined.";
+            pInfo() << INFO << "Body Segments : " << msgseg;
 
             std::string msg;
             if (listing.size() > 0) {
-                msg = listing[0];
-                for (size_t n = 1; n < listing.size(); ++n)
-                    msg = msg + " - " + listing[n];
+                for (auto const& cur : listing)
+                    msg = msg + cur + " - ";
             }
             else msg = " No body section defined.";
             pInfo() << INFO << "Body Sections : " << msg;
 
             //determine value of ANSUR dim
-            std::vector<std::string> listingdim = Context::instance().project().anthropoModel().listAnthropoBodyDimension();
+            std::set<std::string> const listingdim = m_anthropomodel.listAnthropoBodyDimension();
             std::string msgdim;
-            if (listingdim.size() > 0) {
-                msgdim = listingdim[0];
-                for (size_t n = 1; n < listingdim.size(); ++n)
-                    msgdim = msgdim + " - " + listingdim[n];
+            if (listing.size() > 0) {
+                for (auto const& cur : listing)
+                    msgdim = msgdim + cur + " - ";
             }
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
@@ -380,7 +387,7 @@ using namespace std;
         {
             if (!m_targetsLoaded)
             {
-                std::vector<std::string> const listdim = m_anthropomodel.listAnthropoBodyDimension();
+                std::set<std::string> const listdim = m_anthropomodel.listAnthropoBodyDimension();
                 std::set<std::string> listbodydim, listtarget;
                 for (auto const& cur : listdim) {
                     listbodydim.insert(cur);

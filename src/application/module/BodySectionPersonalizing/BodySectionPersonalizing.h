@@ -27,7 +27,7 @@ namespace piper {
 			Q_OBJECT
 		public:
 			ModelTable(QObject *parent = 0) : QAbstractListModel(parent) {}
-			ModelTable(std::vector<std::string>& listnames, QObject *parent = 0);
+			ModelTable(std::set<std::string>& listnames, QObject *parent = 0);
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
             Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
@@ -47,7 +47,7 @@ namespace piper {
 			Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-			void construct(const std::vector<std::string>& listnames);
+			void construct(const std::set<std::string>& listnames);
 			void clear();
 			//private:
 			QList<ModeItem*> items;

@@ -47,7 +47,7 @@ namespace piper {
 
     namespace anthropoPersonalizing {
 
-		ModelTable::ModelTable(std::vector<std::string>& listnames, QObject *parent) : QAbstractListModel(parent) {
+		ModelTable::ModelTable(std::set<std::string>& listnames, QObject *parent) : QAbstractListModel(parent) {
 			construct(listnames);
 		}
 
@@ -94,7 +94,7 @@ namespace piper {
 			return true;
 		}
 
-		void ModelTable::construct(const std::vector<std::string>& listnames) {
+		void ModelTable::construct(const std::set<std::string>& listnames) {
 			items.clear();
             this->beginResetModel();
 			for (auto it = listnames.begin(); it != listnames.end(); ++it)
@@ -400,7 +400,7 @@ namespace piper {
         void BodyDimensionSourceTargetTable::construct(anthropometricmodel::AnthropoModel& personalizer, std::string const& type) {
             items.clear();
             this->beginResetModel();
-            std::vector<std::string> listdim = personalizer.listAnthropoBodyDimension();
+            std::set<std::string> const listdim = personalizer.listAnthropoBodyDimension();
             for (auto const& dim : listdim) {
                 if ((BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim)->getType()) && (type == "segment")) ||
                     (!BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim)->getType()) && (type == "section")))  {
@@ -793,38 +793,37 @@ namespace piper {
             validateXml(filename);
 
             m_anthropoModel.read(filename);
-            std::vector<std::string> listbodysect = m_anthropoModel.listAnthropoBodySection();
-            std::vector<std::string> listbodyseg = m_anthropoModel.listAnthropoBodySegment();
+            std::set<std::string> const& listing = m_anthropoModel.listAnthropoBodySection();
+            std::set<std::string> const& listingsegment = m_anthropoModel.listAnthropoBodySegment();
             m_anthropoModel.check();
 
-            std::string msg;
-            if (listbodyseg.size() > 0) {
-                msg = listbodyseg[0];
-                for (size_t n = 1; n < listbodyseg.size(); ++n)
-                    msg = msg + " - " + listbodyseg[n];
+            std::string msgseg;
+            if (listing.size() > 0) {
+                for (auto const& cur : listingsegment)
+                    msgseg = msgseg + cur + " - ";
             }
-            else msg = " No body segment defined.";
-            pInfo() << INFO << "Body Segments : " << msg;
+            else msgseg = " No body section defined.";
+            pInfo() << INFO << "Body Segments : " << msgseg;
 
-            msg.clear();
-            if (listbodysect.size() > 0) {
-                msg = listbodysect[0];
-                for (size_t n = 1; n < listbodysect.size(); ++n)
-                    msg = msg + " - " + listbodysect[n];
+            std::string msg;
+            if (listing.size() > 0) {
+                for (auto const& cur : listing)
+                    msg = msg + cur + " - ";
             }
             else msg = " No body section defined.";
-            pInfo() << INFO << "Body Section : " << msg;
+            pInfo() << INFO << "Body Sections : " << msg;
 
             //determine value of ANSUR dim
-            std::vector<std::string> listingdim = m_anthropoModel.listAnthropoBodyDimension();
+            std::set<std::string> const listingdim = m_anthropoModel.listAnthropoBodyDimension();
             std::string msgdim;
-            if (listingdim.size() > 0) {
-                msgdim = listingdim[0];
-                for (size_t n = 1; n < listingdim.size(); ++n)
-                    msgdim = msgdim + " - " + listingdim[n];
+            if (listing.size() > 0) {
+                for (auto const& cur : listing)
+                    msgdim = msgdim + cur + " - ";
             }
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
+            m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+            m_anthropoModel.initTargets();
             pInfo() << DONE;
 
             doInitpersonalizer();
@@ -866,7 +865,7 @@ namespace piper {
 
         ModelTableCombo* BodySectionPersonalizing::modelBodydim() {
             m_modelBodydim->clear();
-            std::vector< std::string> list = m_anthropoModel.listAnthropoBodyDimension();
+            std::set< std::string> list = m_anthropoModel.listAnthropoBodyDimension();
             std::vector<std::string> dimname, dimref;
             std::vector<AnthropoDimensionType> dim;
             for (auto const& cur : list) {
@@ -880,7 +879,7 @@ namespace piper {
 
         ModelTableCombo* BodySectionPersonalizing::modelDimensionSegment() {
             m_modelDimensionSegment->clear();
-            std::vector< std::string> list = m_anthropoModel.listAnthropoBodyDimension();
+            std::set< std::string> const& list = m_anthropoModel.listAnthropoBodyDimension();
             std::vector<std::string> dimname, dimref;
             std::vector<AnthropoDimensionType> dim;
             for (auto const& cur : list) {
@@ -896,7 +895,7 @@ namespace piper {
         
         ModelTableCombo* BodySectionPersonalizing::modelDimensionSection() {
             m_modelDimensionSection->clear();
-            std::vector< std::string> list = m_anthropoModel.listAnthropoBodyDimension();
+            std::set< std::string> const& list = m_anthropoModel.listAnthropoBodyDimension();
             std::vector<std::string> dimname, dimref;
             std::vector<AnthropoDimensionType> dim;
             for (auto const& cur : list) {
@@ -922,7 +921,7 @@ namespace piper {
             m_listBodysection->clear();
             std::vector<std::string> vlist;
             vlist.push_back("Select");
-            std::vector<std::string> vbodysection = m_anthropoModel.listAnthropoBodySection();
+            std::set<std::string> const& vbodysection = m_anthropoModel.listAnthropoBodySection();
             vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
             m_listBodysection->init(vlist);
             return m_listBodysection->data();
@@ -932,7 +931,7 @@ namespace piper {
             m_listBodySegment->clear();
             std::vector<std::string> vlist;
             vlist.push_back("Select");
-            std::vector<std::string> vbodysection = m_anthropoModel.listAnthropoBodySegment();
+            std::set<std::string> const& vbodysection = m_anthropoModel.listAnthropoBodySegment();
             vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
             m_listBodySegment->init(vlist);
             return m_listBodySegment->data();
@@ -961,7 +960,7 @@ namespace piper {
         }
         
         bool BodySectionPersonalizing::renameBodySegment(QString const& oldname, QString const& newname) {
-            if (oldname != newname && m_anthropoModel.hasAnthropoBodySegment(oldname.toStdString()) && !m_anthropoModel.hasAnthropoBodySegment(newname.toStdString())) {
+            if (oldname != newname && m_anthropoModel.hasAnthropoComponent(oldname.toStdString()) && !m_anthropoModel.hasAnthropoComponent(newname.toStdString())) {
                 m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::SEGMENT, oldname.toStdString(), newname.toStdString());
                 //m_currentBodySegment = newname.toStdString();
                 emit this->modelBodySegmentChanged();
@@ -971,7 +970,7 @@ namespace piper {
         }
 
         bool BodySectionPersonalizing::renameBodysection(QString const& oldname, QString const& newname) {
-            if (oldname != newname && m_anthropoModel.hasAnthropoBodySection(oldname.toStdString()) && !m_anthropoModel.hasAnthropoBodySection(newname.toStdString())) {
+            if (oldname != newname && m_anthropoModel.hasAnthropoComponent(oldname.toStdString()) && !m_anthropoModel.hasAnthropoComponent(newname.toStdString())) {
                 m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::SECTION, oldname.toStdString(), newname.toStdString());
                 //m_currentBodysection = newname.toStdString();
                 emit this->modelBodysectionChanged();
@@ -1023,7 +1022,7 @@ namespace piper {
         }
 
         bool BodySectionPersonalizing::newBodySegment(QString const& segmentname) {
-            if (!m_anthropoModel.hasAnthropoBodySegment(segmentname.toStdString())) {
+            if (!m_anthropoModel.hasAnthropoComponent(segmentname.toStdString())) {
                 m_anthropoModel.newAnthropoComponent(AnthropoComponentType::SEGMENT, segmentname.toStdString());
                 emit this->modelBodySegmentChanged();
                 return true;
@@ -1033,7 +1032,7 @@ namespace piper {
         }
         
         bool BodySectionPersonalizing::newBodysection(QString const& sectionname) {
-            if (!m_anthropoModel.hasAnthropoBodySection(sectionname.toStdString())) {
+            if (!m_anthropoModel.hasAnthropoComponent(sectionname.toStdString())) {
                 m_anthropoModel.newAnthropoComponent(AnthropoComponentType::SECTION, sectionname.toStdString());
                 //m_currentBodysection = sectionname.toStdString();
                 emit this->modelBodysectionChanged();
@@ -1345,7 +1344,7 @@ namespace piper {
 
 		void BodySectionPersonalizing::setProxLandmark(QString const& nameBodysegment, QString const& nameLand) {
             m_anthropoModel.getAnthropoBodySegment(nameBodysegment.toStdString())->addProxLandmarks(nameLand.toStdString());
-            std::vector<std::string> const& sections = m_anthropoModel.listAnthropoBodySection();
+            std::set<std::string> const& sections = m_anthropoModel.listAnthropoBodySection();
             for (auto const& cur : sections) {
                 if (m_anthropoModel.getAnthropoBodySection(cur)->bodySegment() == nameBodysegment.toStdString())
                     m_anthropoModel.getAnthropoBodySection(cur)->setComputed(false);
@@ -1356,7 +1355,7 @@ namespace piper {
 
         void BodySectionPersonalizing::removeProxLandBodySegment(QString const& nameBodysegment, QString const& nameLand) {
             m_anthropoModel.getAnthropoBodySegment(nameBodysegment.toStdString())->removeProxLandmarks(nameLand.toStdString());
-            std::vector<std::string> const& sections = m_anthropoModel.listAnthropoBodySection();
+            std::set<std::string> const& sections = m_anthropoModel.listAnthropoBodySection();
             for (auto const& cur : sections) {
                 if (m_anthropoModel.getAnthropoBodySection(cur)->bodySegment() == nameBodysegment.toStdString())
                     m_anthropoModel.getAnthropoBodySection(cur)->setComputed(false);
@@ -1367,7 +1366,7 @@ namespace piper {
 
         void BodySectionPersonalizing::setDistLandmark(QString const& nameBodysegment, QString const& nameLand) {
             m_anthropoModel.getAnthropoBodySegment(nameBodysegment.toStdString())->addDistLandmarks(nameLand.toStdString());
-            std::vector<std::string> const& sections = m_anthropoModel.listAnthropoBodySection();
+            std::set<std::string> const& sections = m_anthropoModel.listAnthropoBodySection();
             for (auto const& cur : sections) {
                 if (m_anthropoModel.getAnthropoBodySection(cur)->bodySegment() == nameBodysegment.toStdString())
                     m_anthropoModel.getAnthropoBodySection(cur)->setComputed(false);
@@ -1378,7 +1377,7 @@ namespace piper {
 
         void BodySectionPersonalizing::removeDistLandBodySegment(QString const& nameBodysegment, QString const& nameLand) {
             m_anthropoModel.getAnthropoBodySegment(nameBodysegment.toStdString())->removeDistLandmarks(nameLand.toStdString());
-            std::vector<std::string> const& sections = m_anthropoModel.listAnthropoBodySection();
+            std::set<std::string> const& sections = m_anthropoModel.listAnthropoBodySection();
             for (auto const& cur : sections) {
                 if (m_anthropoModel.getAnthropoBodySection(cur)->bodySegment() == nameBodysegment.toStdString())
                     m_anthropoModel.getAnthropoBodySection(cur)->setComputed(false);
@@ -1413,7 +1412,7 @@ namespace piper {
         		
         void BodySectionPersonalizing::loadTargets() {
             pInfo() << START << "Load anthropometricBodySection targets";
-			std::vector<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
+			std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
 			std::set<std::string> listbodydim, listtarget;
             for (auto const& cur : listdim)
             {
@@ -1455,7 +1454,7 @@ namespace piper {
             //shortcut
             pInfo() << START << "Save anthropometricBodySection targets";
             hbm::TargetList& target = Context::instance().project().target();
-            std::vector<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
+            std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
             target.anthropometricBodySection.clear(); //workaround until we can manage several targetlists
             int count = 0;
             for (auto const& cur : listdim) {

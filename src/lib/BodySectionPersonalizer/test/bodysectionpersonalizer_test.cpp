@@ -11,7 +11,7 @@ using namespace piper::hbm;
 using namespace piper::anthropometricmodel;
 
 class BodySectionPersonalizer_test : public ::testing::Test {
-
+    
 protected:
 
     virtual void SetUp() {
@@ -20,14 +20,17 @@ protected:
 
     void checkAnthropoModel() {
         EXPECT_EQ(2, mypersonalizer.listAnthropoBodySegment().size());
-        EXPECT_EQ("forearm_hand", mypersonalizer.listAnthropoBodySegment()[0]);
-        EXPECT_EQ("shoulder_elbow", mypersonalizer.listAnthropoBodySegment()[1]);
+        EXPECT_TRUE(mypersonalizer.hasAnthropoBodySegment("forearm_hand"));
+        EXPECT_TRUE(mypersonalizer.hasAnthropoBodySegment("shoulder_elbow"));
         EXPECT_EQ(2, mypersonalizer.listAnthropoBodySection().size());
-        EXPECT_EQ("section_1", mypersonalizer.listAnthropoBodySection()[0]);
-        EXPECT_EQ("section_2", mypersonalizer.listAnthropoBodySection()[1]);
+        EXPECT_TRUE(mypersonalizer.hasAnthropoBodySection("section_1"));
+        EXPECT_TRUE(mypersonalizer.hasAnthropoBodySection("section_2"));
         EXPECT_EQ(2, mypersonalizer.listAnthropoBodyDimension().size());
-        EXPECT_EQ("dim_1", mypersonalizer.listAnthropoBodyDimension()[0]);
-        EXPECT_EQ("dim_2", mypersonalizer.listAnthropoBodyDimension()[1]);
+        EXPECT_TRUE(mypersonalizer.hasAnthropoBodyDimension("dim_1"));
+        EXPECT_TRUE(mypersonalizer.hasAnthropoBodyDimension("dim_2"));
+        EXPECT_TRUE(mypersonalizer.getAnthropoComponent("section_1")->getParent()->name() == "shoulder_elbow");
+        EXPECT_TRUE(mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().size() == 1);
+        EXPECT_FALSE(mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().find(mypersonalizer.getAnthropoBodySection("section_1")) == mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().end());
     }
 
     AnthropoModel mypersonalizer;
