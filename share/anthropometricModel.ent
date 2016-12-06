@@ -2,7 +2,7 @@
 
 <!ELEMENT anthropoComponent (name,parentPosition?,
        ((proximalLandmark,interLandmark?,distalLandmark) |
-        (AnthropoBodySegment,skinRegion,controlPoint,orient,rotaxis) |
+        (skinRegion,controlPoint,orient,rotaxis) |
         (type,componentReference,component+))
         )>
         
@@ -18,8 +18,6 @@
 
 
 <!-- AnthropoBodySection -->
-<!ELEMENT AnthropoBodySegment (#PCDATA)>
-<!ATTLIST AnthropoBodySegment name CDATA #REQUIRED>
 <!ELEMENT skinRegion (#PCDATA)>
 <!ELEMENT controlPoint (#PCDATA)>
 <!ATTLIST controlPoint center CDATA #REQUIRED>
