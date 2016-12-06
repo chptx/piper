@@ -201,6 +201,9 @@ TEST(AnatomyDB_test, getPartOfSubClassListRecursive) {
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_free_upper_limb")!=partOfList.end() );
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_upper_limb")!=partOfList.end() );
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Body")!=partOfList.end() );
+    std::vector<std::string> refPartOfList = anatomydb::getPartOfSubClassList("Pelvic_skeleton", "Region", true);
+    partOfList = anatomydb::getPartOfSubClassList("Left_hip_bone", "Region", true);
+    EXPECT_TRUE(refPartOfList == partOfList);
 }
 
 TEST(AnatomyDB_test, getSubPartOfList) {

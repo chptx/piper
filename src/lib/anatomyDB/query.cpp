@@ -350,10 +350,12 @@ std::vector<std::string> getPartOfSubClassList(std::string const& name, const st
         std::list<std::string> partOfListToBeRecursed;
         partOfListToBeRecursed.push_back(name);
         while (!partOfListToBeRecursed.empty()) {
-            std::vector<std::string> l = _getPartOfSubClassList(partOfListToBeRecursed.front(), className);
+            std::vector<std::string> l = getPartOfList(partOfListToBeRecursed.front());
             partOfListToBeRecursed.pop_front();
-            partOfList.insert(partOfList.end(), l.begin(), l.end());
             partOfListToBeRecursed.insert(partOfListToBeRecursed.end(), l.begin(), l.end());
+            for (std::string entity : l)
+                if (isEntitySubClassOf(entity, className))
+                    partOfList.push_back(entity);
         }
         return partOfList;
     }
