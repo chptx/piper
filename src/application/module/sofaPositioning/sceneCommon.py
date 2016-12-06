@@ -150,7 +150,7 @@ def addAnatomicalFrames():
             continue
         else:
             # to which bone belongs this frame ?
-            partOfList = piper.anatomyDB.getPartOfList(frameName, "Bone");
+            partOfList = piper.anatomyDB.getPartOfSubClassList(frameName, "Bone");
             if not len(partOfList):
                 piper.app.logWarning("Unknown frame {0} - ignored".format(frameName))
                 continue
