@@ -165,6 +165,10 @@ TEST(AnatomyDB_test, getPartOfList) {
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Vertebral_column")!=partOfList.end() ); // bone
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Atlanto-axial_joint")!=partOfList.end() ); // joint
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Atlanto-occipital_joint")!=partOfList.end() ); // joint
+}
+
+TEST(AnatomyDB_test, getPartOfSubClassList) {
+    std::vector<std::string> partOfList;
     // test with bone
     partOfList = anatomydb::getPartOfSubClassList("Right_hip_bone", "Bone");
     EXPECT_EQ(1, partOfList.size());
@@ -185,7 +189,9 @@ TEST(AnatomyDB_test, getPartOfList) {
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Right_foot")!=partOfList.end() );
 }
 
-TEST(AnatomyDB_test, getPartOfListRecursive) {
+
+
+TEST(AnatomyDB_test, getPartOfSubClassListRecursive) {
     std::vector<std::string> partOfList;
     partOfList = anatomydb::getPartOfSubClassList("Left_humerus", "Bone", true);
     EXPECT_EQ(0, partOfList.size());
