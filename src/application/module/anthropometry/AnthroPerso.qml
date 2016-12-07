@@ -8,6 +8,7 @@ import QtQml.Models 2.2
 
 import VtkQuick 1.0
 import Piper 1.0
+import Qt.labs.settings 1.0
 
 import piper.AnthropometryModule 1.0
 
@@ -977,14 +978,20 @@ ModuleToolWindow
             }
         }
     }
-
     FileDialog 
     {
         id: selectSampleDir
         title: qsTr("Set sample directory...")
         selectFolder: true
-        onAccepted: 
-            sampleDirText.text = selectSampleDir.fileUrl
+        onAccepted: {
+			settings.recentTargetFolder = folder
+            //sampleDirText.text = selectSampleDir.fileUrl
+		}
+		onVisibleChanged:
+		{
+			 folder = settings.recentTargetFolder
+		}
+	
     }
     FileDialog 
     {
@@ -1329,7 +1336,7 @@ ModuleToolWindow
 	{
 		//Hide directory lines, and set default value
 		showDirectories.checked = false
-		sampleDirText.text = "file:/"+_myAnthropometryModule.getAbsoluteSamplePath()
+		sampleDirText.text = settings.recentTargetFolder
 		regressDirText.text = "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
 
 		//Reset radio buttons both to uncheck
@@ -1383,4 +1390,11 @@ ModuleToolWindow
 				context.logInfo("The sampledOutput target/sample file has been generated in : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/"+sampledOutputFileText.text+".ptt")
 		}
 	}
+
+	Settings 
+	{
+        id: settings
+        category: "application"
+		property url recentTargetFolder
+    }
 }

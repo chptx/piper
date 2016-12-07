@@ -1043,7 +1043,7 @@ ApplicationWindow {
     ImportFEModelDialog {
         id: importFEModelDialog
         onAccepted: {
-            context.importModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
+            context.loadModel(importModelDialog.fileUrl)
         }
     }
 
@@ -1078,7 +1078,7 @@ ApplicationWindow {
 		onVisibleChanged:
 		{
 			if(visible)
-				folder= settings.recentModelFolder;
+				folder = settings.recentModelFolder;
 		}
         onAccepted: {
 			settings.recentModelFolder = folder;
@@ -1090,13 +1090,7 @@ ApplicationWindow {
         id: importModelDialog
         title: qsTr("Open Piper model...")
         nameFilters: ["Piper model files (*.pmd)"]
-		onVisibleChanged:
-		{
-			if(visible)
-				folder= settings.recentModelFolder;
-		}
         onAccepted: {
-			settings.recentModelFolder = folder;
             context.loadModel(importModelDialog.fileUrl)
         }
     }
@@ -1121,13 +1115,7 @@ ApplicationWindow {
         title: qsTr("Export Target...")
         selectExisting: false
         nameFilters: ["Target files (*.ptt)"]
-				onVisibleChanged:
-		{
-			if(visible)
-				folder= settings.recentTargetFolder;
-		}
         onAccepted: {
-			settings.recentTargetFolder = folder;
             context.saveTarget(exportTargetDialog.fileUrl)
         }
     }
