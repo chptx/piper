@@ -43,6 +43,11 @@ namespace piper {
 
 			void setExportAllMetadata(bool state);
 
+			void writeGroupElementsXML(FEModel& m_fem, std::string name, tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, std::vector < std::map<hbm::Id, IdKey> >& IDKeys, VId ge1D, VId ge2D, VId ge3D);
+			void writeEntityXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, Entity entity, FEModel& m_fem, std::vector < std::map<hbm::Id, IdKey> >& keyIDs);
+			void writeGenericMetadataXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, GenericMetadata genericMetadata, FEModel& m_fem, std::vector < std::map<hbm::Id, IdKey> >& IDKeys);
+			void writeLandmarkXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, Landmark landmark, FEModel& m_fem, std::map<hbm::Id, IdKey> nIDKey);
+
 		private:
 			std::vector<std::string> new_entities;
 			std::vector<std::string> new_landmarks;

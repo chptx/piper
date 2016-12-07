@@ -429,155 +429,134 @@ namespace piper {
 			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::saveMetadata, this, modelFile.toLocalFile().toStdString()), false, false, false, false, false);
 		}
 
+		void MetaEditor::writeGroupElementsXML(FEModel& m_fem, std::string name, tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, std::vector < std::map<hbm::Id, IdKey> >& IDKeys, VId ge1D, VId ge2D, VId ge3D){
+			SId sId1D, sId2D, sId3D;
+			for (auto it = ge1D.begin(); it != ge1D.end(); ++it)
+				sId1D.insert(m_fem.getGroupElements1D(*it).get().begin(), m_fem.getGroupElements1D(*it).get().end());
+			for (auto it = ge2D.begin(); it != ge2D.end(); ++it)
+				sId2D.insert(m_fem.getGroupElements2D(*it).get().begin(), m_fem.getGroupElements2D(*it).get().end());
+			for (auto it = ge3D.begin(); it != ge3D.end(); ++it)
+				sId3D.insert(m_fem.getGroupElements3D(*it).get().begin(), m_fem.getGroupElements3D(*it).get().end());
+			
+			element = model.NewElement("entity");
+			element->SetAttribute("name", name.c_str());
+
+			tinyxml2::XMLElement* gElement = model.NewElement("g1D");
+			for (auto it = sId1D.begin(); it != sId1D.end(); ++it){
+				tinyxml2::XMLElement* ele = model.NewElement("e");
+				ele->SetAttribute("id", IDKeys.at(1).at(*it).infoId().c_str());
+				gElement->InsertEndChild(ele);
+			}
+			element->InsertEndChild(gElement);
+
+			gElement = model.NewElement("g2D");
+			for (auto it = sId2D.begin(); it != sId2D.end(); ++it){
+				tinyxml2::XMLElement* ele = model.NewElement("e");
+				ele->SetAttribute("id", IDKeys.at(2).at(*it).infoId().c_str());
+				gElement->InsertEndChild(ele);
+			}
+			element->InsertEndChild(gElement);
+
+			gElement = model.NewElement("g3D");
+			for (auto it = sId3D.begin(); it != sId3D.end(); ++it){
+				tinyxml2::XMLElement* ele = model.NewElement("e");
+				ele->SetAttribute("id", IDKeys.at(3).at(*it).infoId().c_str());
+				gElement->InsertEndChild(ele);
+			}
+			element->InsertEndChild(gElement);
+			xmlPiper->InsertEndChild(element);
+		}
+
+		void MetaEditor::writeEntityXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, Entity entity, FEModel& m_fem, std::vector < std::map<hbm::Id, IdKey> >& IDKeys){
+			VId ge1D = entity.get_groupElement1D();
+			VId ge2D = entity.get_groupElement2D();
+			VId ge3D = entity.get_groupElement3D();
+
+			writeGroupElementsXML(m_fem, entity.name(), model, element, xmlPiper, IDKeys, ge1D, ge2D, ge3D);
+		}
+
+		void MetaEditor::writeGenericMetadataXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, GenericMetadata genericMetadata, FEModel& m_fem, std::vector < std::map<hbm::Id, IdKey> >& IDKeys){
+			VId ge1D = genericMetadata.get_groupElement1D();
+			VId ge2D = genericMetadata.get_groupElement2D();
+			VId ge3D = genericMetadata.get_groupElement3D();
+			
+			writeGroupElementsXML(m_fem, genericMetadata.name(), model, element, xmlPiper, IDKeys, ge1D, ge2D, ge3D);
+		}
+
+		void MetaEditor::writeLandmarkXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, Landmark landmark, FEModel& m_fem, std::map<hbm::Id, IdKey> nIDKey){
+			element = model.NewElement("landmark");
+			element->SetAttribute("name", landmark.name().c_str());
+			switch (landmark.type()){
+			case Landmark::Type::POINT:
+				element->SetAttribute("type", "POINT");
+				break;
+			case Landmark::Type::SPHERE:
+				element->SetAttribute("type", "SPHERE");
+				break;
+			case Landmark::Type::BARYCENTER:
+				element->SetAttribute("type", "BARYCENTER");
+				break;
+			case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
+				element->SetAttribute("type", "IITD_WORKAROUND_GOUPNODE");
+				break;
+			}
+
+			VId group = landmark.get_groupNode();
+			SId sId;
+			for (auto it = group.begin(); it != group.end(); ++it)
+				sId.insert(m_fem.getGroupNode(*it).get().begin(), m_fem.getGroupNode(*it).get().end());
+
+			tinyxml2::XMLElement* gElement = model.NewElement("group");
+			for (auto it = sId.begin(); it != sId.end(); ++it){
+				tinyxml2::XMLElement* node = model.NewElement("n");
+				node->SetAttribute("id", nIDKey.at(*it).infoId().c_str());
+				gElement->InsertEndChild(node);
+			}
+			element->InsertEndChild(gElement);
+			xmlPiper->InsertEndChild(element);
+		}
+
 		void MetaEditor::saveMetadata(std::string const& filePath){
 			if (!Context::instance().project().model().empty()) {
 				pInfo() << START << QStringLiteral("Saving Metadata...");
 				FEModel& m_fem = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
 
+				std::map<hbm::Id, IdKey> nIDKey = m_fem.computePiperIdToIdKeyMap<Node>();
+				std::map<hbm::Id, IdKey> e1IDKey = m_fem.computePiperIdToIdKeyMap<Element1D>();
+				std::map<hbm::Id, IdKey> e2IDKey = m_fem.computePiperIdToIdKeyMap<Element2D>();
+				std::map<hbm::Id, IdKey> e3IDKey = m_fem.computePiperIdToIdKeyMap<Element3D>();
+
+				std::vector < std::map<hbm::Id, IdKey> > IDKeys;
+				IDKeys.push_back(m_fem.computePiperIdToIdKeyMap<Node>());
+				IDKeys.push_back(m_fem.computePiperIdToIdKeyMap<Element1D>());
+				IDKeys.push_back(m_fem.computePiperIdToIdKeyMap<Element2D>());
+				IDKeys.push_back(m_fem.computePiperIdToIdKeyMap<Element3D>());
+
 				// build tinyxml document
 				tinyxml2::XMLDocument model;
 				tinyxml2::XMLElement* element;
-
 				model.InsertEndChild(model.NewDeclaration());
 				tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
 				std::ostringstream version;
                 version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
 				xmlPiper->SetAttribute("version", version.str().c_str());
 				model.InsertEndChild(xmlPiper);
-
+				
 				// ------------------------------------------------------------------------------
 				//ENTITIES
 				// ------------------------------------------------------------------------------
 				if (new_entities.size() > 0 || exportAllMetadata){
 					if (!exportAllMetadata){
 						for (auto it = new_entities.begin(); it != new_entities.end(); ++it){
-							element = model.NewElement("entity");
-							Entity entity = m_meta.entity(*it);
-
-							element->SetAttribute("name", entity.name().c_str());
-
-							VId ge1D = entity.get_groupElement1D();
-							VId ge2D = entity.get_groupElement2D();
-							VId ge3D = entity.get_groupElement3D();
-							SId sId1D, sId2D, sId3D;
-							for (auto it = ge1D.begin(); it != ge1D.end(); ++it)
-								sId1D.insert(m_fem.getGroupElements1D(*it).get().begin(), m_fem.getGroupElements1D(*it).get().end());
-							for (auto it = ge2D.begin(); it != ge2D.end(); ++it)
-								sId2D.insert(m_fem.getGroupElements2D(*it).get().begin(), m_fem.getGroupElements2D(*it).get().end());
-							for (auto it = ge3D.begin(); it != ge3D.end(); ++it)
-								sId3D.insert(m_fem.getGroupElements3D(*it).get().begin(), m_fem.getGroupElements3D(*it).get().end());
-
-							tinyxml2::XMLElement* gElement = model.NewElement("g1D");
-							for (auto it = sId1D.begin(); it != sId1D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element1D const& elem = m_fem.getElement1D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element1D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-
-							gElement = model.NewElement("g2D");
-							for (auto it = sId2D.begin(); it != sId2D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element2D const& elem = m_fem.getElement2D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element2D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-
-							gElement = model.NewElement("g3D");
-							for (auto it = sId3D.begin(); it != sId3D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element3D const& elem = m_fem.getElement3D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element3D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-							xmlPiper->InsertEndChild(element);
+							writeEntityXML(model, element, xmlPiper, m_meta.entity(*it), m_fem, IDKeys);
 						}
 					}
 					else{
 						FEModel& m_fem = Context::instance().project().model().fem();
 						Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 						for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-							element = model.NewElement("entity");
-							element->SetAttribute("name", it->second.name().c_str());
-
-							VId ge1D = it->second.get_groupElement1D();
-							VId ge2D = it->second.get_groupElement2D();
-							VId ge3D = it->second.get_groupElement3D();
-							SId sId1D, sId2D, sId3D;
-							for (auto it = ge1D.begin(); it != ge1D.end(); ++it)
-								sId1D.insert(m_fem.getGroupElements1D(*it).get().begin(), m_fem.getGroupElements1D(*it).get().end());
-							for (auto it = ge2D.begin(); it != ge2D.end(); ++it)
-								sId2D.insert(m_fem.getGroupElements2D(*it).get().begin(), m_fem.getGroupElements2D(*it).get().end());
-							for (auto it = ge3D.begin(); it != ge3D.end(); ++it)
-								sId3D.insert(m_fem.getGroupElements3D(*it).get().begin(), m_fem.getGroupElements3D(*it).get().end());
-
-							tinyxml2::XMLElement* gElement = model.NewElement("g1D");
-							for (auto it = sId1D.begin(); it != sId1D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element1D const& elem = m_fem.getElement1D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element1D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-
-							gElement = model.NewElement("g2D");
-							for (auto it = sId2D.begin(); it != sId2D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element2D const& elem = m_fem.getElement2D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element2D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-
-							gElement = model.NewElement("g3D");
-							for (auto it = sId3D.begin(); it != sId3D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element3D const& elem = m_fem.getElement3D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element3D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-							xmlPiper->InsertEndChild(element);
+							writeEntityXML(model, element, xmlPiper, it->second, m_fem, IDKeys);
 						}
 					}
 				}
@@ -588,84 +567,14 @@ namespace piper {
 				if (new_landmarks.size() > 0 || exportAllMetadata){		
 					if (!exportAllMetadata){
 						for (auto it = new_landmarks.begin(); it != new_landmarks.end(); ++it){
-														element = model.NewElement("landmark");
-							Landmark landmark = m_meta.landmark(*it);
-
-							element->SetAttribute("name", landmark.name().c_str());
-							switch (landmark.type()){
-							case Landmark::Type::POINT:
-								element->SetAttribute("type", "POINT");
-								break;
-							case Landmark::Type::SPHERE:
-								element->SetAttribute("type", "SPHERE");
-								break;
-							case Landmark::Type::BARYCENTER:
-								element->SetAttribute("type", "BARYCENTER");
-								break;
-							case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
-								element->SetAttribute("type", "IITD_WORKAROUND_GOUPNODE");
-								break;
-							}
-
-							VId group = landmark.get_groupNode();
-							SId sId;
-							for (auto it = group.begin(); it != group.end(); ++it)
-								sId.insert(m_fem.getGroupNode(*it).get().begin(), m_fem.getGroupNode(*it).get().end());
-
-							tinyxml2::XMLElement* gElement = model.NewElement("group");
-							for (auto it = sId.begin(); it != sId.end(); ++it){
-								tinyxml2::XMLElement* node = model.NewElement("n");
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Node>(*it, key, idfe);
-
-								node->SetAttribute("id", idfe.infoId().c_str());
-								node->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(node);
-							}
-							element->InsertEndChild(gElement);
-							xmlPiper->InsertEndChild(element);
+							writeLandmarkXML(model, element, xmlPiper, m_meta.landmark(*it), m_fem, nIDKey);
 						}
 					}
 					else{
 						FEModel& m_fem = Context::instance().project().model().fem();
 						Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 						for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-							element = model.NewElement("landmark");
-							element->SetAttribute("name", it->second.name().c_str());
-							switch (it->second.type()){
-							case Landmark::Type::POINT:
-								element->SetAttribute("type", "POINT");
-								break;
-							case Landmark::Type::SPHERE:
-								element->SetAttribute("type", "SPHERE");
-								break;
-							case Landmark::Type::BARYCENTER:
-								element->SetAttribute("type", "BARYCENTER");
-								break;
-							case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
-								element->SetAttribute("type", "IITD_WORKAROUND_GOUPNODE");
-								break;
-							}
-
-							VId group = it->second.get_groupNode();
-							SId sId;
-							for (auto it = group.begin(); it != group.end(); ++it)
-								sId.insert(m_fem.getGroupNode(*it).get().begin(), m_fem.getGroupNode(*it).get().end());
-
-							tinyxml2::XMLElement* gElement = model.NewElement("group");
-							for (auto it = sId.begin(); it != sId.end(); ++it){
-								tinyxml2::XMLElement* node = model.NewElement("n");
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Node>(*it, key, idfe);
-
-								node->SetAttribute("id", idfe.infoId().c_str());
-								node->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(node);
-							}
-							element->InsertEndChild(gElement);
-							xmlPiper->InsertEndChild(element);
+							writeLandmarkXML(model, element, xmlPiper, it->second, m_fem, nIDKey);
 						}
 					}					
 				}				
@@ -676,133 +585,15 @@ namespace piper {
 				if (new_genericmetadatas.size() > 0 || exportAllMetadata){	
 					if (!exportAllMetadata){
 						for (auto it = new_genericmetadatas.begin(); it != new_genericmetadatas.end(); ++it){
-							element = model.NewElement("genericMetadata");
 							GenericMetadata genericMetadata = m_meta.genericmetadata(*it);
-
-							element->SetAttribute("name", genericMetadata.name().c_str());
-
-							VId ge1D = genericMetadata.get_groupElement1D();
-							VId ge2D = genericMetadata.get_groupElement2D();
-							VId ge3D = genericMetadata.get_groupElement3D();
-							SId sId1D, sId2D, sId3D;
-							for (auto it = ge1D.begin(); it != ge1D.end(); ++it)
-								sId1D.insert(m_fem.getGroupElements1D(*it).get().begin(), m_fem.getGroupElements1D(*it).get().end());
-							for (auto it = ge2D.begin(); it != ge2D.end(); ++it)
-								sId2D.insert(m_fem.getGroupElements2D(*it).get().begin(), m_fem.getGroupElements2D(*it).get().end());
-							for (auto it = ge3D.begin(); it != ge3D.end(); ++it)
-								sId3D.insert(m_fem.getGroupElements3D(*it).get().begin(), m_fem.getGroupElements3D(*it).get().end());
-
-							tinyxml2::XMLElement* gElement = model.NewElement("g1D");
-							for (auto it = sId1D.begin(); it != sId1D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element1D const& elem = m_fem.getElement1D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element1D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-
-							gElement = model.NewElement("g2D");
-							for (auto it = sId2D.begin(); it != sId2D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element2D const& elem = m_fem.getElement2D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element2D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-
-							gElement = model.NewElement("g3D");
-							for (auto it = sId3D.begin(); it != sId3D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element3D const& elem = m_fem.getElement3D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element3D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-							xmlPiper->InsertEndChild(element);
+							writeGenericMetadataXML(model, element, xmlPiper, genericMetadata, m_fem, IDKeys);
 						}
 					}
 					else{
 						FEModel& m_fem = Context::instance().project().model().fem();
 						Metadata::GenericMetadataCont const& genericMetadatas = Context::instance().project().model().metadata().genericmetadatas();
 						for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin(); it != genericMetadatas.end(); ++it) {
-							element = model.NewElement("genericMetadata");
-							element->SetAttribute("name", it->second.name().c_str());
-
-							VId ge1D = it->second.get_groupElement1D();
-							VId ge2D = it->second.get_groupElement2D();
-							VId ge3D = it->second.get_groupElement3D();
-							SId sId1D, sId2D, sId3D;
-							for (auto it = ge1D.begin(); it != ge1D.end(); ++it)
-								sId1D.insert(m_fem.getGroupElements1D(*it).get().begin(), m_fem.getGroupElements1D(*it).get().end());
-							for (auto it = ge2D.begin(); it != ge2D.end(); ++it)
-								sId2D.insert(m_fem.getGroupElements2D(*it).get().begin(), m_fem.getGroupElements2D(*it).get().end());
-							for (auto it = ge3D.begin(); it != ge3D.end(); ++it)
-								sId3D.insert(m_fem.getGroupElements3D(*it).get().begin(), m_fem.getGroupElements3D(*it).get().end());
-
-
-							tinyxml2::XMLElement* gElement = model.NewElement("g1D");
-							for (auto it = sId1D.begin(); it != sId1D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element1D const& elem = m_fem.getElement1D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element1D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-
-							gElement = model.NewElement("g2D");
-							for (auto it = sId2D.begin(); it != sId2D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element2D const& elem = m_fem.getElement2D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element2D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-
-							gElement = model.NewElement("g3D");
-							for (auto it = sId3D.begin(); it != sId3D.end(); ++it){
-								tinyxml2::XMLElement* ele = model.NewElement("e");
-								Element3D const& elem = m_fem.getElement3D(*it);
-
-								hbm::IdKey idfe;
-								std::string key;
-								m_fem.getInfoId<hbm::Element3D>(*it, key, idfe);
-
-								ele->SetAttribute("id", idfe.infoId().c_str());
-								ele->SetAttribute("key", key.c_str());
-								gElement->InsertEndChild(ele);
-							}
-							element->InsertEndChild(gElement);
-							xmlPiper->InsertEndChild(element);
+							writeGenericMetadataXML(model, element, xmlPiper, it->second, m_fem, IDKeys);
 						}
 					}
 				}				
@@ -850,7 +641,30 @@ namespace piper {
 		void MetaEditor::openMetadata(std::string const& filePath){
 			if (!Context::instance().project().model().empty()) {
 				pInfo() << START << QStringLiteral("Loading Metadata...");
+
 				FEModel& m_fem = Context::instance().project().model().fem();
+
+				std::map<hbm::Id, IdKey> nIDKey = m_fem.computePiperIdToIdKeyMap<Node>();
+				std::map<hbm::Id, IdKey> e1IDKey = m_fem.computePiperIdToIdKeyMap<Element1D>();
+				std::map<hbm::Id, IdKey> e2IDKey = m_fem.computePiperIdToIdKeyMap<Element2D>();
+				std::map<hbm::Id, IdKey> e3IDKey = m_fem.computePiperIdToIdKeyMap<Element3D>();
+
+				// Reverse maps
+				std::map<IdKey, hbm::Id> nkeyID;
+				std::map<IdKey, hbm::Id> e1keyID;
+				std::map<IdKey, hbm::Id> e2keyID;
+				std::map<IdKey, hbm::Id> e3keyID;
+
+				// Populating reverse maps
+				for (auto i = nIDKey.begin(); i != nIDKey.end(); ++i)
+					nkeyID[i->second] = i->first;
+				for (auto i = e1IDKey.begin(); i != e1IDKey.end(); ++i)
+					e1keyID[i->second] = i->first;
+				for (auto i = e2IDKey.begin(); i != e2IDKey.end(); ++i)
+					e2keyID[i->second] = i->first;
+				for (auto i = e3IDKey.begin(); i != e3IDKey.end(); ++i)
+					e3keyID[i->second] = i->first;
+				
 				tinyxml2::XMLDocument model;
 				model.LoadFile(filePath.c_str());
 				if (model.Error()) {
@@ -861,7 +675,6 @@ namespace piper {
 					if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
 					throw std::runtime_error(str.str().c_str());
 				}
-
 				tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("piper");
 
 				for (tinyxml2::XMLElement* child = xmlPiper->FirstChildElement(); child != NULL; child = child->NextSiblingElement())
@@ -877,8 +690,7 @@ namespace piper {
 							element = element->FirstChildElement("e");
 							while (element != nullptr) {
 								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								const std::string& key = element->Attribute("key");
-								auto ele = m_fem.get<hbm::Element1D>(key, id);
+								auto ele = m_fem.get<hbm::Element1D>(e1keyID.at(id));
 								vid1D.push_back(ele->getId());
 								element = element->NextSiblingElement("e");
 							}
@@ -887,8 +699,7 @@ namespace piper {
 							element = element->FirstChildElement("e");
 							while (element != nullptr) {
 								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								const std::string& key = element->Attribute("key");
-								auto ele = m_fem.get<hbm::Element2D>(key, id);
+								auto ele = m_fem.get<hbm::Element2D>(e2keyID.at(id));
 								vid2D.push_back(ele->getId());
 								element = element->NextSiblingElement("e");
 							}
@@ -897,8 +708,7 @@ namespace piper {
 							element = element->FirstChildElement("e");
 							while (element != nullptr) {
 								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								const std::string& key = element->Attribute("key");
-								auto ele = m_fem.get<hbm::Element3D>(key, id);
+								auto ele = m_fem.get<hbm::Element3D>(e3keyID.at(id));
 								vid3D.push_back(ele->getId());
 								element = element->NextSiblingElement("e");
 							}
@@ -915,8 +725,7 @@ namespace piper {
 							element = element->FirstChildElement("n");
 							while (element != nullptr) {
 								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								const std::string& key = element->Attribute("key");
-								auto node = m_fem.get<hbm::Node>(key, id);
+								auto node = m_fem.get<hbm::Node>(nkeyID.at(id));
 								vID.push_back(node->getId());
 								element = element->NextSiblingElement("n");
 							}
@@ -933,8 +742,7 @@ namespace piper {
 							element = element->FirstChildElement("e");
 							while (element != nullptr) {
 								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								const std::string& key = element->Attribute("key");
-								auto ele = m_fem.get<hbm::Element1D>(key, id);
+								auto ele = m_fem.get<hbm::Element1D>(e1keyID.at(id));
 								vid1D.push_back(ele->getId());
 								element = element->NextSiblingElement("e");
 							}
@@ -943,8 +751,7 @@ namespace piper {
 							element = element->FirstChildElement("e");
 							while (element != nullptr) {
 								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								const std::string& key = element->Attribute("key");
-								auto ele = m_fem.get<hbm::Element2D>(key, id);
+								auto ele = m_fem.get<hbm::Element2D>(e2keyID.at(id));
 								vid2D.push_back(ele->getId());
 								element = element->NextSiblingElement("e");
 							}
@@ -953,8 +760,7 @@ namespace piper {
 							element = element->FirstChildElement("e");
 							while (element != nullptr) {
 								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								const std::string& key = element->Attribute("key");
-								auto ele = m_fem.get<hbm::Element3D>(key, id);
+								auto ele = m_fem.get<hbm::Element3D>(e3keyID.at(id));
 								vid3D.push_back(ele->getId());
 								element = element->NextSiblingElement("e");
 							}

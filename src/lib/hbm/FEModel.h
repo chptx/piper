@@ -609,6 +609,9 @@ namespace piper {
         template< >	HBM_EXPORT void FEModel::getInfoId<FEModelParameter>(const Id& idpiper, std::string& key, IdKey& id) const;
 
         template< >	HBM_EXPORT std::map<hbm::Id, IdKey> FEModel::computePiperIdToIdKeyMap<Node>() const;
+		template< >	HBM_EXPORT std::map<hbm::Id, IdKey> FEModel::computePiperIdToIdKeyMap<Element1D>() const;
+		template< >	HBM_EXPORT std::map<hbm::Id, IdKey> FEModel::computePiperIdToIdKeyMap<Element2D>() const;
+		template< >	HBM_EXPORT std::map<hbm::Id, IdKey> FEModel::computePiperIdToIdKeyMap<Element3D>() const;
 
         template< >	HBM_EXPORT void FEModel::deleteComponent<Node>(const Id& id);
         template< >	HBM_EXPORT void FEModel::deleteComponent<Element1D>(const Id& id);
