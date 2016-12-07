@@ -128,6 +128,7 @@ ModuleLayout {
         id: dynamicSplitView
         anchors.fill: parent
         uiId: 2000
+        reloadSavedViews: false
         sourceComponent: Component {
             DynamicContent {
                 defaultContentName: "SofaViewer"
