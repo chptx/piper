@@ -14,6 +14,7 @@
 #include <string>
 
 #include <QString>
+#include <QStringList>
 
 namespace piper {
 
@@ -32,7 +33,7 @@ PIPERCOMMON_EXPORT QString qtHelpFilePath();
  * the previous working dir is restored after script execution
  * \return error code
  */
-PIPERCOMMON_EXPORT int runPythonScript(QString scriptPath);
+PIPERCOMMON_EXPORT int runPythonScript(QString scriptPath, QStringList args = QStringList());
 
 }
 

@@ -27,3 +27,9 @@ TEST(PythonScript_test, run_scriptInvalidSyntax) {
     EXPECT_THROW(script.run("PythonScript_03.py"), std::runtime_error);
     EXPECT_FALSE(script.success());
 }
+
+TEST(PythonScript_test, run_scriptArguments) {
+    PythonScript script;
+    script.run("PythonScript_04.py", QStringList() << "1" << "2");
+    EXPECT_TRUE(script.success());
+}
