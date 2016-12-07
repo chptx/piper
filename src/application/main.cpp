@@ -19,7 +19,6 @@
 #include <sofa/gui/BaseGUI.h>
 #pragma warning(pop)
 #include <SofaPiper/tools.h>
-#include "pathHelper.h"
 
 #include <anatomyDB/anatomictreemodel.h>
 
