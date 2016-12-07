@@ -123,7 +123,7 @@ ModuleToolWindow
                     Layout.row: 3
                     Layout.columnSpan : 2
                     id: checkboxNuggetByDistance
-                    text : qsTr("Compute nuggets of internal flesh nodes based on distance to bones")                 
+                    text : qsTr("Compute nuggets of internal flesh control points based on distance to bones")                 
                     onClicked : 
                     {
                         internalNodeNuggetInput.enabled = !checked
@@ -135,7 +135,7 @@ ModuleToolWindow
                     Layout.row: 4
                     Layout.column : 0
     		        id: internalNodeNugget
-    		        text : qsTr("Nugget to assign to internal flesh nodes on the boundary of the box: ")
+    		        text : qsTr("Nugget to assign to internal flesh control points on the boundary of the box: ")
     		        fontSizeMode : Text.Fit;
                     minimumPixelSize: 9;
     		        horizontalAlignment : Text.AlignLeft
@@ -156,13 +156,69 @@ ModuleToolWindow
                 {
                     Layout.row: 5
                     Layout.columnSpan : 2
+                    id: checkboxSkinNuggetByDistance
+                    text : qsTr("Compute nuggets of skin control points based on distance to bones")                 
+                    onClicked : 
+                    {
+                        internalSkinNodeNuggetInput.enabled = !checked
+                        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeSkinNuggetByDistanceToBone"), checked)
+                    }
+                }
+                Text
+                {
+                    Layout.row: 6
+                    Layout.column : 0
+    		        id: internalSkinNodeNugget
+    		        text : qsTr("Nugget to assign to skin control points: ")
+    		        fontSizeMode : Text.Fit;
+                    minimumPixelSize: 9;
+    		        horizontalAlignment : Text.AlignLeft
+    	        }
+                TextField
+                {
+                    Layout.row: 6
+                    Layout.column : 1
+    		        id: internalSkinNodeNuggetInput
+                    inputMask : qsTr("-99999.99")
+    		        font.pointSize : 9
+    		        horizontalAlignment : Text.AlignRight
+                    onEditingFinished: {
+                        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForSkin"), parseFloat(text))
+                    }
+    	        }
+                Text
+                {
+                    Layout.row: 7
+                    Layout.column : 0
+    		        id: internalBoneNodeNugget
+    		        text : qsTr("Nugget to assign to bone control points: ")
+    		        fontSizeMode : Text.Fit;
+                    minimumPixelSize: 9;
+    		        horizontalAlignment : Text.AlignLeft
+    	        }
+                TextField
+                {
+                    Layout.row: 7
+                    Layout.column : 1
+    		        id: internalBoneNodeNuggetInput
+                    inputMask : qsTr("-99999.99")
+    		        font.pointSize : 9
+    		        horizontalAlignment : Text.AlignRight
+                    onEditingFinished: {
+                        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForBones"), parseFloat(text))
+                    }
+    	        }
+                CheckBox
+                {
+                    Layout.row: 8
+                    Layout.columnSpan : 2
                     id: decimateControlPoints
                     text : qsTr("Decimate control points (no neighbouring node of a control point will be a control point)")                 
                     onClicked :  myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), checked)
                 }
                 CheckBox
                 {
-                    Layout.row: 6
+                    Layout.row: 9
                     Layout.columnSpan : 2
                     id: useProgressiveKriging
                     text : qsTr("Use progressive kriging\n(If a node is affected by more than one box, its final position after kriging by one box will be used as input for the next kriging.\nIf not checked, the initial position will be the same for all boxes and final position will be set as an average of the computed positions)")                 
@@ -171,7 +227,7 @@ ModuleToolWindow
                 CheckBox
                 {
                     id: checkboxVisualizeBoxes       
-                    Layout.row: 7
+                    Layout.row: 10
                     Layout.columnSpan : 2  
                     checked : true
                     text: "See selection boxes"         
@@ -204,6 +260,13 @@ ModuleToolWindow
         internalNodeNuggetInput.enabled = false
         internalNodeNuggetInput.text = qsTr("-100")
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), -100)
+        checkboxSkinNuggetByDistance.checked = true
+        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeSkinNuggetByDistanceToBone"), true)
+        internalSkinNodeNuggetInput.enabled = false
+        internalSkinNodeNuggetInput.text = qsTr("-100")
+        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForSkin"), -100)
+        internalBoneNodeNuggetInput.text = qsTr("0")
+        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForBones"), 0)
         decimateControlPoints.checked = false
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), false)
         useProgressiveKriging.checked = true

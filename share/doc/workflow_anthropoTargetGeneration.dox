@@ -1,78 +1,53 @@
-/*! \page workflowAnthropoPersonalizationRegression Personalizing GHBMC model using anthropometry and Kriging modules
+/*! \page workflowAnthropoPersonalizationRegression Personalizing GHBMC model by body section scaling
 
 \tableofcontents
 
-\section anthropoPersoWorkflow WORKFLOW
+This workflow will show you how to generate target files of coherent anthropometric dimensions by using the \ref moduleAnthropometricPersonalization and use them to scale a Human Body Model.\n
+Warning: the following workflow is currently specific to the GHBM model. In order to apply it to another model, that model has to have a set of control points for height scaling defined in its metadata and also the "Anthropometric model" file has to be created for it. To define the "Anthropometric model", follow the example set by the file used by the GHBMC model. To define the heigh scaling control points, add \ref controlpoints named to the rules file. The name of this set then has to be referenced in the "Anthropometric model" file by the <i>controlpoint</i> tag.
 
-This workflow will show you how to generate target files of coherent anthropometric dimensions by using the anthropometry module. You can then use these files in the body section module and the Kriging module to personalize a 3D human body model inside Piper. Warning: this workflow is currently specific to the GHBM model.
+\section wrkfl_anthroPersoCreateTargets Create target file
+\subsection wrkfl_anthroPersoSetUpAnthroModule Set up the anthropometry module
 
-\section setUpAnthroModule Set up the anthropometry module
-
-- Open anthropometry module. 
+- Open the \ref moduleAnthropometricPersonalization.
 - Click on "Create anthropometry" in the right menu.
-- In the window that appeared, click on the checkbox "Show directories". This will show you the module parameters. It allows you to set directories to save the regression and sample/target files. Two default directories are automatically set within the Piper subfolders; you can let it as it is right now. (For more info, see: \subpage moduleAnthropometricPersonalization documentation).\n
+- In the window that appeared, click on the checkbox "Show directories". This will show you two text input areas with paths to files: one is the directory to save the regression file and the other is a directory to save the sample/target files. Two default directories are automatically set within the Piper subfolders; you can let it as it is right now or set them to what is convenient for you. (For more info, see: \subpage moduleAnthropometricPersonalization).\n
 
-\section generateNewRegressionFile Generate a new regression file
+\subsection wrkfl_anthroPersoGenerateNewRegressionFile Generate a new regression file
 
-To generate some target files, you will first need to generate a regression file (if you already have a regression file you can skip to the \subpage reuseRegFile section).
+To generate some target files, you will first need to generate a regression file (if you already have a regression file you can load it and go directly to the \ref wrkfl_anthroPersoDefineSampleInfo section).
 
-- Click on "Generate a new regression file". A textbox will appear where you can set a regression filename.
-- In the "regression information" section, select ANSUR in the "Anthropometric DataSet" combobox.
-- Now select the predictors you want your regression file to be based upon. Select for example "BMI" and "ANKLE_CIRC". 
-- Determine what part of the population you want to work with. Select a "Number of bins" in the population descriptor. For example you can set two bins, representing 50% of the population each, with both males and females as criterias.
+- Click on "Generate a new regression file". A textbox will appear where you have to set a name for the file. Enter some name.
+- In the "Regression Information" section, select ANSUR in the "Anthropometric DataSet" combobox.
+- Now we select the predictors we want our regression file to be based upon. For this example, select "STATURE" and "CALF_CIRC".
+- In the "Population descriptor" controls on the right, select two bins, representing 50% of the population each, one for males and the other for females as criterias.
 
-To generate a regression file for later uses, click on the "generate regression" button. The regression file will be created in the regression folder (from the directories section).\n
+\subsection wrkfl_anthroPersoDefineSampleInfo Define samples information
 
-\section reuseRegFile Reuse a regression file
-
-As an alternative, you can reuse an old regression file, if you already have generated one.
-
-- Click on the "Load existing regression file" radio button. 
-- Now select your regression file by clicking on the folder button that just showed up.\n
-\n
-\section defineSampleInfo Define samples information
-
-If you clicked on "define samples information", the following parameters have to be defined to generate some sample target files.
-
-- Select a "sample type" :
-	If you desire mean values for the anthropometric values for specific values of the predictors, choose 'meanOnly' and set the filename for the meanOnly sample file in the textbox that appeared. Otherwise, samples will be drawn among the subjects that share the same predictor values and you will sSelect "Normal" for "sample output type", to indicate that the samples are normally distributed. 
-	For this example choose "MeanOnly" and give the file a name.
-	
-- Select a "sample input type" :
-	If you want to prescribe specific values of the predictors, choose 'Fixed predictor', and set the values for all the predictors that has have been selected in the regression file you use currently (list below). For example, let's set "BMI" to 20 and "ANKLE_CIRC" to 200.  Please note that the unit for any length or circumference is mm.      
-
+Now it is time to define the target values for the anthropometric measurements that we have chosen.
+- Click on "Define samples information".
+- Select a "sample type" - choose "MeanOnly" and give the file a name. This is the name of the target file we are about to create.
+- Select a "sample input type" - choose "Fixed predictor". Text input areas will appear on the bottom of the window. Set the values for "STATURE" to 1890 and "CALF_CIRC" to 380 (the unit for any length or circumference on the GHBM model are milimeters. The original values of the GHBM is 1790mm for stature and 354mm for calf cirumference).
 - Select "Normal" for "sample output type".
 
-\section geneFiles Generate files
+\subsection wrkfl_anthroPersoGeneFiles Generate files
 
-Once your regression and sample information is defined, you can click on the green arrow button. It will create the sample files in the sample directory, and the regression file in the regression directory. Once you have generated some samples/target files with the anthropometry module, you are now able to use them across piper modules to personalize your model. 
+Once your regression and sample information is defined, you can click on the green arrow button. It will create the regression file in the regression directory and then use it to create the sample files in the sample directory. Once you have generated some samples/target files with the anthropometry module, you are able to use them across piper modules to personalize your model. 
 
-\image html workflow_Personalizing_GHBMC_model_using_anthropometry_and_Kriging_modules01.png "Input data in the GUI"
-\image latex workflow_Personalizing_GHBMC_model_using_anthropometry_and_Kriging_modules01.png "Input data in the GUI" width=0.8\textwidth
+\image html workflow_GHBMC_anthropoPersonalizing_anthroGUI.png "Input data in the GUI"
+\image latex workflow_GHBMC_anthropoPersonalizing_anthroGUI.png "Input data in the GUI" width=0.8\textwidth
 
-\section openBodySectionModule Open body section module
+\section wrkfl_anthroPersoPersonalize Personalize the model
+You can use the \ref modulebodysection to further refine the targets - manually modify individual anthropometric measurements or even define new ones using the body sections defined in metadata. However, there are also simplified tools for personalizing by anthropometric targets directly in the \ref moduleAnthropometricPersonalization. They internally use the \ref modulebodysection and \ref modulekriging, but the process is more streamlined and simplified, so in case you are happy with the targets generated by the Anthropometry module, you can quickly apply them by just a few mouse clicks directly in the Anthropometry module. The following example will use one of those tools. 
+\subsection wrkfl_anthroPersoLoadFiles Load files
 
-- Once you are in the bodysection module, load an existing project containing the GHBM, or import it to start a new project.
+- Open the GHBMC model, either through an existing PIPER project or by importing it from vendor files (see \ref secGuiMenuProject).
+- Click on the "Import Anthropometric Model" button and select the "GHBM_Body_section.xml" file (you should find it in the "GHBM\lsdyna\GHBM_FixedFormat\GHBMC_M50-O" folder).
+- Import the target file you generated in the \ref wrkfl_anthroPersoDefineSampleInfo step using the \ref secGuiMenuTarget.
 
-Open \subpage secBodySectionTargetTools  documentation.
-
-\section importBodySection Import body section
-
-- Click on the "import body section" button on top of the right menu. Now you can browse to the GHBM subfolders.
-- And select the "GHBM_Body_section.xml" file.
-
-\section loadTargetFile Load target file
-
-- Load the target file you just generated in the sample folder.
-
-Open \subpage modulekriging documentation.
-
-\section applyDeformation Apply deformation
-
-To apply a deformation on the model using the target file you selected, 
-
-- Click on the "Kriging deformation" button on the right menu, or load the "Kriging" module. 
+\subsection wrkfl_anthroPersoApplyTargets Apply targets
+- You can use the "Display source" and "Display target" controls to check that both the "Anthropometric model" file and targets file was loaded correctly. You should see something similar to Figure \ref wrkfl_anthroPersoI "Source and target visualization" - the source body section and their associated control points are visualized in white color, the target in blue. The set of control points that is used to scale the height of the model is visualized in orange for the source and yellow for the target.
 - You can now click on "Preview" to see what changes will be applied, in red, to the current model. Alternatively you can skip the preview phase by clicking on "Apply" below that will directly apply the deformation on the model. 
 
-Open \subpage modulekriging documentation.
+\anchor wrkfl_anthroPersoI \image html workflow_GHBMC_anthropoPersonalizing_targetVis.png "Source and target visualization"
+\image latex workflow_GHBMC_anthropoPersonalizing_targetVis.png "Source and target visualization" width=0.8\textwidth
 */

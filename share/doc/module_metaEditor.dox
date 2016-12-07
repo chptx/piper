@@ -1,7 +1,107 @@
 /*! \page moduleMetaEditor Metadata editor Module
 
-<b>OVERVIEW</b>
+\section moduleMetaEditorOverview Overview
 
-This module serves for interactive creation and editing of metada, such as entities, joints, frames or landmarks. Many features are a work in progress, documentation coming soon.
+This module serves for interactive creation and editing of metada, such as entities, joints, frames or landmarks. Most of the editing options rely on selection of parts of the model using mouse - please refer to \ref secDisplay3DVtkPicking to get familiar with the tools for that.\n
+Many features are a work in progress.
+
+\subsection moduleMetaEditorFeatures Features in Metadata Editor Module
+<b>1. Display Features</b>
+  -	Selective Display of Entities
+  - Selective Display of Landmarks
+  - Selective Display of Generic Metadata
+  - Selective Display of Frames
+  - Selective Display of Joints
+  - Selective Display of Contours
+  .
+<b>2. Entity Editor</b>
+  - Creation of Entity via 1D, 2D or 3D Elements
+  .
+<b>3. Landmark Editor</b>
+  - Creation of Point Landmark
+  - Creation of Sphere Landmark
+  - Creation of Barycentric Landmark 
+  - Creation of Landmark through centroid of selected points
+  .
+<b>4. Joint Editor</b>
+  - Creation of Joint
+  .
+<b>5. Frame Editor</b>
+  - Creation of Frame through selection of 3 points
+  .
+<b>6. Generic Metadata Editor</b>
+  - Creation of Generic Metadata through selection of points
+  - Creation of Generic Metadata via 1D, 2D or 3D Elements
+\image html module_MetaEditor_genericmetadata_editor.png "GenericMetadata Editor Window" 
+\image latex module_MetaEditor_genericmetadata_editor.png "GenericMetadata Editor Window" width=0.5\textwidth
+
+\section moduleMetaEditorEditing Editing tools
+\subsection moduleMetaEditorEntityEdit Entity editor
+-# Creation of Entity via 1D, 2D or 3D Elements:
+	-# Input for the desired Entity name in the Text box provided. 
+	-# Select the radio button labelled as “Select Elements Interactively”. This will open the options from creating new entity via element selection. 
+	-# Select the type of picker from the options provided.
+	-# After selecting the picker pick the elements which have to be added into the new entity which needs to be created.
+	-# Click on the “Create entity using selected elements” button in order to create a new entity.
+	-# The newly created entity will now be added to the table of newly created entities.
+  \image html module_MetaEditor_entity_editor.png "Entity Editor Window" width=0.5\textwidth
+  
+\subsection moduleMetaEditorLandmarkEdit Landmark editor
+-# Creation of Point Landmarks.
+	-# Open the Landmark Editor Window by clicking on the Landmark Editor Button. 
+	-# Input for the desired Entity name in the text box provided.     
+	-# Select “Point” landmark Type from the Drop-Down Menu of Landmark Types.
+	-# Click on the “Select Points” button in order to open the picker selection window and select a desired node picker.
+	-# Select the nodes which needs to be included in the new landmark.
+	-# Click on “Add” button. This will create a new landmark and also push the landmark into the “New Landmarks” table.
+
+-# Creation of Sphere Landmarks
+	-# Open the Landmark Editor Window by clicking on the Landmark Editor Button. 
+	-# Input for the desired Landmark name in the text box provided. 
+	-# Select “Sphere” landmark Type from the Drop-Down Menu of Landmark Types.
+	-# Click on the “Select Points” button in order to open the picker selection window and select a desired node picker.
+	-# Select the nodes which needs to be included in the new landmark.
+	-# Click on “Add” button. This will create a new landmark and also push the landmark into the “New Landmarks” table.
+
+-# Creation of Barycenter Landmarks
+	-# Open the Landmark Editor Window by clicking on the Landmark Editor Button.
+	-# Input for the desired Landmark name in the text box provided. 
+	-# Select “Barycenter” landmark Type from the Drop-Down Menu of Landmark Types.
+	-# Click on the “Select Points” button in order to open the picker selection window and select a desired node picker.
+	-# Select the nodes which needs to be included in the new landmark.
+	-# Click on “Preview” button in order to view the compute landmark position.
+	-# Click on “Add” button. This will create a new landmark and also push the landmark into the “New Landmarks” table.
+
+-# Creation of Landmark through Centroid of Points
+	-# Open the Landmark Editor Window by clicking on the Landmark Editor Button.
+	-# Input for the desired Landmark name in the text box provided. 
+	-# Select “Centroid of Points” landmark Type from the Drop-Down Menu of Landmark Types.
+	-# Click on the “Select Points” button in order to open the picker selection window and select a desired node picker.
+	-# Select the nodes which needs to be included in the new landmark.
+	-# Click on “Preview Centroid” button in order to view the compute landmark position.
+	-# Click on “Add” button. This will create a new landmark and also push the landmark into the “New Landmarks” table.
+
+
+\image html module_MetaEditor_landmark_editor.png "Landmark Editor Window"
+\image latex module_MetaEditor_landmark_editor.png "Landmark Editor Window" width=0.5\textwidth
+
+
+\subsection moduleMetaEditorJointEdit Joint editor
+-# Creation of Joint
+	-# Open the Joint Editor Window by clicking on the Joint Editor Button.
+	-# Input a name in the “Joint Name” input box.
+	-# Select “Entity 1” from the given drop down menu.
+	-# Select “Entity 1 Frame” from the given drop down menu.
+	-# Select “Entity 2” from the given drop down menu.
+	-# Select “Entity 2 Frame” from the given drop down menu.
+	-# Click on “Add” button in order to add the Joint.
+	-# A newly created Joint will be added to the “New Joints” table
+
+  \image html module_MetaEditor_joint_editor.png "Landmark Joint Window"
+  \image latex module_MetaEditor_joint_editor.png "Landmark Joint Window" width=0.5\textwidth
+    
+\image html module_MetaEditor_contourCL_missingmetadata.png "Complete ContourCL Window"
+\image latex module_MetaEditor_contourCL_missingmetadata.png "Complete ContourCL Window" width=0.5\textwidth
+  
 
 */

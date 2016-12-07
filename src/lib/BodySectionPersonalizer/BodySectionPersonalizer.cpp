@@ -155,7 +155,7 @@ void BodySectionPersonalizer::check() {
     if (!m_hbm->metadata().hasInteractionControlPoint(m_controlpointsid)) {
         std::stringstream str;
         str << "[FAILED] Definition of Body section: " << std::endl;
-        str << "Unkow contrl point set " << m_controlpointsid << "in hbm metadata." << endl;
+        str << "Unknown control point set " << m_controlpointsid << " in hbm metadata." << endl;
         throw std::runtime_error(str.str().c_str());
         return;
     }
@@ -559,8 +559,6 @@ void BodySectionPersonalizer::initTargets() {
     }
     computeBodySection();
     computeControlPoints();
-    updateTargets();
-
 }
 
 void BodySectionPersonalizer::setBodySectionRef(std::string const& nameBodydim, std::string const& nameBodysection) {
@@ -608,7 +606,7 @@ void BodySectionPersonalizer::BodyDimension_setTargetValue(std::string const& na
 }
 
 
-void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
+void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes, double nugget) {
     KrigingPiperInterface kriging;
     std::vector<Coord> controlPointsSource, controlPointsTarget;
     for (auto const& cur : m_bodysection) {
@@ -637,10 +635,8 @@ void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
                 }
             }
         }
-
-
     }
-    kriging.setControlPoints(controlPointsSource, controlPointsTarget);
+    kriging.setControlPoints(controlPointsSource, controlPointsTarget, nugget);
     kriging.compute(true, 0.001);
     kriging.applyDeformation(m_hbm->fem().getNodes(), &outputnodes);
 }
@@ -769,13 +765,13 @@ void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource,
     }
 }
 
-void BodySectionPersonalizer::initDeformation() {
+void BodySectionPersonalizer::initDeformation(double nugget) {
     computeControlPoints();
     VCoord coord_source, coord_target;
     getControlPoints(coord_source, coord_target);
 
     m_kriging.clearSystemMatrix();
-    m_kriging.setControlPoints(coord_source, coord_target);
+    m_kriging.setControlPoints(coord_source, coord_target, nugget);
     m_kriging.compute();
 }
 

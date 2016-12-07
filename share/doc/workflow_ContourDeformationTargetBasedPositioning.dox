@@ -20,5 +20,6 @@ B) TARGET BASED POSITIONING (IMPORTING TARGET FROM INTERACTIVE MODULE)
 	-# If the computed angle is zero, stop.
 
 \image html moduleContourDeformationReposUsingTargetsSteps.png "Workflow For Contour Deformation Positioning Using Landmark Targets"
+\image latex moduleContourDeformationReposUsingTargetsSteps.png "Workflow For Contour Deformation Positioning Using Landmark Targets" width=0.8\textwidth
 
 */

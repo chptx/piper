@@ -58,8 +58,11 @@ ApplicationWindow {
         property string moduleName: ""
 
         function reset() {
+            if (moduleName !== currentModuleName)
+                sofaScene.source = "";
+            else
+                context.logInfo("You need to reload the module for the parameter change to take effect");
             moduleName = "";
-            sofaScene.source = "";
         }
     }
     Connections {
@@ -611,17 +614,6 @@ ApplicationWindow {
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
         }
-        Menu {
-            id: menuKriging
-            enabled: !context.isBusy
-            title: qsTr("Personalization")
-            MenuItem { action: bodyDimTargetGenAction}
-//            MenuItem { action: loadCtrlPtSrcAction }
-//            MenuItem { action: loadCtrlPtDestAction }
-//            MenuItem { action: loadCtrlPtWeightAction }
-            MenuItem { action: loadDBAction }
-        }
-
         Menu {
             id: menuHistory
             enabled: !context.isBusy && context.hasModel

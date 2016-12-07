@@ -5,9 +5,6 @@
 \section secLimitationsApp Application
 - There is a single list of targets in the application
 
-\section secLimitationsDisplay Visualization
-- There is currently no tool to cut the model or "blank" specific elements
-
 \section secLimitationsModules Modules
 
 \subsection secLimitationsPhysPosiInter Physics based Interactive Positioning
@@ -18,12 +15,17 @@
 \subsection secLimitationsPhysPosiDeform Physics based Positioning Deformation
 - This is a temporary module, it may produce bad quality elements
 
-\subsection secLimitationsAnthropo Anthropometry personalization
-- Most of the measurments accessible in the GUI actually cannot be processed right now. For example, BMI, STATURE, CHEST_DEPTH, NECK_CIRC-OVER_LARYNX are tested and working, but many others will likely lead to octave script error.
-
 \subsection secLimitationsMetaEditor Metadata editor
-- Missing documentation
 - Created joints are not appended to the existing ones
+- Currently cannot edit existing entities, only create new ones
 
+\subsection secLimitationsContourDeformationPositioning Contour Defromation Positioning
+- Sometimes an infinite yellow line appears or the model disappears when we load contourCL xml from the positioning window. To bypass this issue load the contourCL xml file again.
+- There are limits of the angles by which each joint in the full ghbmc model is positioned. The restriction is because of the current classification of Skin Entities in the model. 
+- Currently positioning at Shoulder Joint and Thorax region is not included in this release.
+
+\subsection secLimitationsContourDeformationPersonalization Contour Defromation GEBOD Personalization 
+- Please select the parameter values such that they lie above the 5th percentile values of the human body model.\n Please generate the the GEBOD target values again from the Anthropometry module.
+- Only those ANSUR target parameters which correspond to 35 GEBOD parametersare used to personalize the full GHBMC Model. 
 
 */

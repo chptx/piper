@@ -2,6 +2,7 @@ import QtQuick 2.0
 import QtQml 2.2
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
+import Qt.labs.settings 1.0
 
 import SofaScene 1.0
 
@@ -11,11 +12,25 @@ ModuleToolWindow {
     id: root
     title: "Display"
 
+    function init() {
+        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkinOpacity", skinOpacity.value);
+    }
+
     function setLandmarkVisible(visible) {
         landmarkItem.checked = visible;
     }
 
     Component.onCompleted: setCurrentWindowSizeFixed()
+
+    Settings {
+        id: settings
+        category: "sofaViewer"
+        property double skinOpacity: 0.7
+    }
+
+    Component.onDestruction: {
+        settings.skinOpacity = skinOpacity.value;
+    }
 
     ColumnLayout {
         GroupBox {
@@ -32,6 +47,11 @@ ModuleToolWindow {
                     }
                 }
                 CheckBox {
+                    text: "Environment"
+                    checked: true
+                    onClicked: sofaScene.setDataValue("@/environment.activated", checked);
+                }
+                CheckBox {
                     text: "Skin"
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
@@ -39,11 +59,22 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checkedState);
                     }
                 }
-                CheckBox {
-                    text: "Environment"
-                    checked: true
-                    onClicked: sofaScene.setDataValue("@/environment.activated", checked);
+                RowLayout {
+                    Label { text: "opacity:" }
+                    SpinBox {
+                        id: skinOpacity
+                        minimumValue: 0
+                        maximumValue: 1
+                        decimals: 1
+                        stepSize: 0.1
+                        value: settings.skinOpacity
+                        onValueChanged: {
+                            if (sofaScene.ready)
+                                sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkinOpacity", value);
+                        }
+                    }
                 }
+
             }
         }
         GroupBox {
@@ -95,6 +126,12 @@ ModuleToolWindow {
                     checked: false
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
                 }
+                CheckBox {
+                    text: "Normals"
+                    checked: false
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowNormals", checked)
+                }
+
 //                CheckBox {
 //                    text: "Integration points"
 //                    checked: false

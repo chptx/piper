@@ -31,8 +31,23 @@ endif()
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
-set(Piper_VERSION_MINOR 7)
+set(Piper_VERSION_MINOR 8)
 set(Piper_VERSION_PATCH 0)
+
+string(TIMESTAMP Piper_VERSION_DATE "%Y-%m-%d")
+
+find_package(Git)
+if(GIT_FOUND)
+    execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
+                    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                    OUTPUT_VARIABLE Piper_VERSION_GIT_HASH
+                    OUTPUT_STRIP_TRAILING_WHITESPACE )
+else()
+    set(Piper_VERSION_GIT_HASH "none")
+endif()
+
+message(STATUS "Configuring PIPER version ${Piper_VERSION_MAJOR}.${Piper_VERSION_MINOR}.${Piper_VERSION_PATCH} - git #${Piper_VERSION_GIT_HASH}")
+
 configure_file (
     ${PROJECT_SOURCE_DIR}/version.h.in
     ${PROJECT_BINARY_DIR}/version.h
@@ -144,7 +159,7 @@ if(DOXYGEN_FOUND)
         message(WARNING "Dot not found, Doxygen will not use it to generate graph")
     endif()
 
-# full documentation, user manual and API
+# full documentation, user guide and API
     file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc_api)
     set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_FILE_PATTERNS "*.h test.py *.dox *.md")
@@ -160,13 +175,13 @@ if(DOXYGEN_FOUND)
     COMMENT "Generating API documentation with Doxygen"
     VERBATIM)
 
-# user manual only
+# user guide only
     file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc)
     set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/application/common/batch.h ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
     set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "${PIPER_BUILD_SHARE_DIR}/doc/")
     set(DOXYGEN_GENERATE_TODOLIST "NO")
-    set(DOXYGEN_SHOW_NAMESPACES "NO")
+    set(DOXYGEN_SHOW_NAMESPACES "YES")
     set(DOXYGEN_SHOW_FILES "NO")
     set(DOXYGEN_SEARCHENGINE "YES")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_user_guide @ONLY)
@@ -182,9 +197,20 @@ if(DOXYGEN_FOUND)
         add_custom_target(user-guide-pdf
             COMMAND make pdf
             WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc/latex
-            COMMENT "Generating user manual pdf with LaTeX")
+            COMMENT "Generating user guide pdf with LaTeX")
         add_dependencies(user-guide-pdf user-guide)
 #        install(FILES ${CMAKE_BINARY_DIR}/doc/latex/refman.pdf DESTINATION share/doc)
+        find_program(PDFTK_EXECUTABLE NAMES pdftk DOC "path to pdftk, an open source pdf manipulation tool, www.pdftk.com")
+        find_program(LIBREOFFICE_EXECUTABLE NAMES libreoffice DOC "path to libreoffice, www.libreoffice.org")
+        if (PDFTK_EXECUTABLE AND LIBREOFFICE_EXECUTABLE)
+            set(PIPER_FINAL_USER_GUIDE_PATH ${PIPER_BUILD_SHARE_DIR}/doc/user-guide_v${Piper_VERSION_MAJOR}${Piper_VERSION_MINOR}${Piper_VERSION_PATCH}.pdf)
+            add_custom_target(user-guide-pdf-final
+                COMMAND ${LIBREOFFICE_EXECUTABLE} --convert-to pdf ${PIPER_SHARE_DIR}/doc/user-guide_cover_page.docx --outdir ${PIPER_BUILD_SHARE_DIR}/doc
+                COMMAND ${PDFTK_EXECUTABLE} COVER=${PIPER_BUILD_SHARE_DIR}/doc/user-guide_cover_page.pdf DOC=${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf cat COVER1 DOC2-end output ${PIPER_FINAL_USER_GUIDE_PATH}
+                COMMENT "Adding user guide cover page")
+            install(FILES ${PIPER_FINAL_USER_GUIDE_PATH} DESTINATION share/doc)
+            add_dependencies(user-guide-pdf-final user-guide-pdf)
+        endif()
     endif()
 
     set(Python_ADDITIONAL_VERSIONS "2.7")
@@ -235,7 +261,7 @@ if(DOXYGEN_FOUND)
     )
     add_custom_target(user-guide-upload-gforge
         COMMAND rsync -rl --delete ${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
-        COMMENT "copy pdf user manual to gforge web server"
+        COMMENT "copy pdf user guide to gforge web server"
     )
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")

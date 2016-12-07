@@ -24,7 +24,7 @@ namespace piper {
 		/*!
 		ModCoord : backup of points
 		Use to store the backup coordinates so that user can switch to earlier state
-		User can discard teh modified state and can go back to the original state
+		User can discard the modified state and can go back to the original state
 		depending upon the boolean modified the member variables of this class can store the coordinates of the modified state or original state
 		*/
 

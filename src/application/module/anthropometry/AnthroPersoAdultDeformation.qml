@@ -29,6 +29,7 @@ ModuleToolWindow
     }
 
     function refresh() {
+        _myAnthropoModelDisplay.displayPreview(previewButton.checked, false)
         _myAnthropoModelDisplay.displaySource(displaySourceSection.checked, false)
         _myAnthropoModelDisplay.displayControlPointsSource(displaySourceControlPoints.checked, false)
         _myAnthropoModelDisplay.displayControlPointsHeightSource(displaySourceControlPointsHeight.checked, false)
@@ -41,6 +42,7 @@ ModuleToolWindow
         if (visible)
             refresh()
         else {
+            _myAnthropoModelDisplay.displayPreview(false, false)
             _myAnthropoModelDisplay.displaySource(false, false)
             _myAnthropoModelDisplay.displayControlPointsSource(false, false)
             _myAnthropoModelDisplay.displayControlPointsHeightSource(false, false)
@@ -53,17 +55,26 @@ ModuleToolWindow
     Connections {
         target: _myAnthropometryModule
         onAnthropoModelChanged: {
+            _myAnthropoModelDisplay.setPreviewValid(false);
             if (visible)
                 refresh()
-
         }
-    }
-    Connections {
-        target: _myAnthropometryModule
-        onPreviewModelChanged: {
+        onDeformed: {
+            _myAnthropoModelDisplay.setPreviewValid(false);
+            myModelValidator.text = context.getValidHistoryName("Model_Scaling")
+            myModelValidator.open()
             if (visible)
+                refresh()
+        }
+        onPreviewModelChanged: {
+            _myAnthropoModelDisplay.setPreviewValid(false);
+            if (visible && previewButton.checked)
                 _myAnthropoModelDisplay.updatePreview()
-
+        }
+        onTargetsUpdated: {
+            _myAnthropoModelDisplay.setPreviewValid(false);
+            if (visible)
+                refresh()
         }
     }
 
@@ -84,7 +95,7 @@ ModuleToolWindow
             Text {
                 id: loadmodel
                 text: {if (_myAnthropometryModule.isAnthropoModelDefined() === false)
-                        qsTr("No Model is loaded.")
+                        qsTr("Anthropmetric Model is NOT loaded.")
                     else
                         qsTr("Anthropmetric Model is loaded.")
                 }
@@ -131,12 +142,19 @@ ModuleToolWindow
 //                }
 //            }
 
-            Button {
+            CheckBox {
                 id:previewButton
+                text: qsTr("Display Preview")
+                enabled: _myAnthropometryModule.isAnthropoModelLoaded
                 anchors.margins : itemMargin
                 Layout.fillWidth : true
-                tooltip: qsTr("Generate target dimension. Skin only is deformed for preview.")
-                action: previewAction
+                checked: false
+                onCheckedChanged: {
+                   if (_myAnthropometryModule.isPreviewDone())
+                       _myAnthropoModelDisplay.displayPreview(checked, true)
+                   else
+                        _myAnthropometryModule.generatePreview() // this will fire a signal that will call displayPreview in the end
+                }
             }
             Button
             {
@@ -156,6 +174,7 @@ ModuleToolWindow
         }
         GroupBox {
             title: "Display Source"
+            enabled: _myAnthropometryModule.isAnthropoModelLoaded
             ColumnLayout {
                 //anchors.fill: parent
                 anchors.margins : itemMargin
@@ -164,7 +183,7 @@ ModuleToolWindow
                     text: qsTr("Body sections")
                     Layout.fillWidth: true
                     checked: true
-                    onClicked: {
+                    onCheckedChanged: {
                         _myAnthropoModelDisplay.displaySource(checked, true)
                     }
                 }
@@ -173,7 +192,7 @@ ModuleToolWindow
                     text: qsTr("Control Points")
                     Layout.fillWidth: true
                     checked: true
-                    onClicked: {
+                    onCheckedChanged: {
                         _myAnthropoModelDisplay.displayControlPointsSource(checked, true)
                     }
                 }
@@ -182,7 +201,7 @@ ModuleToolWindow
                     text: qsTr("Control Points for Height")
                     Layout.fillWidth: true
                     checked: true
-                    onClicked: {
+                    onCheckedChanged: {
                         _myAnthropoModelDisplay.displayControlPointsHeightSource(checked, true)
                     }
                 }
@@ -190,6 +209,7 @@ ModuleToolWindow
         }
         GroupBox {
             title: "Display Target"
+            enabled: _myAnthropometryModule.isAnthropoModelLoaded
             ColumnLayout {
                 //anchors.fill: parent
                 anchors.margins : itemMargin
@@ -198,7 +218,9 @@ ModuleToolWindow
                     text: qsTr("Body sections")
                     Layout.fillWidth: true
                     checked: false
-                    onClicked: {
+                    onCheckedChanged: {
+                        if (checked)
+                            _myAnthropometryModule.loadTargets() // loads the targets if they have not been loaded yet
                         _myAnthropoModelDisplay.displayTarget(checked, true)
                     }
                 }
@@ -207,7 +229,9 @@ ModuleToolWindow
                     text: qsTr("Control Points")
                     Layout.fillWidth: true
                     checked: false
-                    onClicked: {
+                    onCheckedChanged: {
+                        if (checked)
+                            _myAnthropometryModule.loadTargets() // loads the targets if they have not been loaded yet
                         _myAnthropoModelDisplay.displayControlPointsTarget(checked, true)
                     }
                 }
@@ -216,7 +240,9 @@ ModuleToolWindow
                     text: qsTr("Control Points for Height")
                     Layout.fillWidth: true
                     checked: false
-                    onClicked: {
+                    onCheckedChanged: {
+                        if (checked)
+                            _myAnthropometryModule.loadTargets() // loads the targets if they have not been loaded yet
                         _myAnthropoModelDisplay.displayControlPointsHeightTarget(checked, true)
                     }
                 }
@@ -237,29 +263,16 @@ ModuleToolWindow
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted: _myAnthropometryModule.loadAnthropoModel(loadAnthropoModelDialog.fileUrl)
     }
-    Action{
-        id: previewAction
-        text: qsTr("Preview")
-        onTriggered : _myAnthropometryModule.generatePreview( )
-    }
 
     Action {
         id: applyKrigingAction
+        enabled : _myAnthropometryModule.isAnthropoModelLoaded
         text: "Apply"
         shortcut: StandardKey.Refresh
         onTriggered: {
             _myAnthropometryModule.krige()
         }
     }
-    Connections {
-        target: _myAnthropometryModule
-        onDeformed:
-        {
-            myModelValidator.text = context.getValidHistoryName("Model_Scaling")
-            myModelValidator.open()
-        }
-    }
-
     ModelHistoryNameDialog {
         id: myModelValidator
         onAccepted: _myAnthropometryModule.setResultinHistory(text)

@@ -152,7 +152,7 @@ set(SOFA_SCENES
 #    module/sofaPositioning/scenePositioningFEM.py
     module/sofaPositioning/interactors.py
     module/sofaPositioning/sceneCommon.py
-    module/sofaDisplay/DisplayTools.py
+#    module/sofaDisplay/DisplayTools.py
     module/empty.scn
 )
 

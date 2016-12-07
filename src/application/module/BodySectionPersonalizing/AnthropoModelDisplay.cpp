@@ -50,22 +50,17 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::displaySource(bool const& visible, bool refreshDisplay) {
-            if (!visible) {
-                for (auto const& cur : drawnSection)
-                    m_display.RemoveActor(cur);
-                drawnSection.clear();
-            }
-            else {
-                displaySource(false, false);
+            for (auto const& cur : drawnSection)
+                m_display.RemoveActor(cur);
+            drawnSection.clear();
+            if (visible) {
                 std::vector<std::string> listBodysections = m_anthropomodel.getListBodySection();
-                if (listBodysections.size() > 0) {
-                    for (auto const& cur : listBodysections) {
+                for (auto const& cur : listBodysections) {
+                    if (m_anthropomodel.getBodySection(cur).getContourCoord().cols() > 0) {
                         vtkSmartPointer<vtkCutter>const & cutter = m_anthropomodel.getBodySection(cur).getBodySectionCutters();
-                        if (m_anthropomodel.getBodySection(cur).getContourCoord().cols() > 0) {
-                            std::string nameactor = "section" + cur;
-                            m_display.AddVtkPointSet(cutter->GetOutput(), nameactor, false, DISPLAY_MODE::ALL, false, false);
-                            drawnSection.push_back(nameactor);
-                        }
+                        std::string nameactor = "section" + cur;
+                        m_display.AddVtkPointSet(cutter->GetOutput(), nameactor, false, DISPLAY_MODE::ALL, false, false);
+                        drawnSection.push_back(nameactor);
                     }
                 }
             }
@@ -74,42 +69,27 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::displayTarget(bool const& visible, bool refreshDisplay) {
-            if (!visible) {
-                for (auto const& cur : drawnSectionTarget)
-                    m_display.RemoveActor(cur);
-                drawnSectionTarget.clear();
-            }
-            else {
-                displayTarget(false, false);
+            // first remove the previous visualization
+            for (auto const& cur : drawnSectionTarget)
+                m_display.RemoveActor(cur);
+            drawnSectionTarget.clear();
+            if (visible) {
                 VtkDisplayHighlighters drawer;
                 std::vector<std::string> listtarget = m_anthropomodel.getListTargets();
-                if (listtarget.size() > 0) {
-                    for (auto const& cur : listtarget) {
-                        if (m_anthropomodel.getBodySectionTarget(cur).isDefined()) {
-                            Eigen::Matrix3Xd const& curcontour = m_anthropomodel.getBodySectionTarget(cur).getContour();
-                            vtkSmartPointer<vtkPolyData> vtkcontour = vtkSmartPointer<vtkPolyData>::New();
-                            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-                            vtkcontour->Allocate();
-                            vtkcontour->SetPoints(points);
-                            vtkcontour->GetPoints()->SetNumberOfPoints(curcontour.cols());
-                            vtkIdType list[2];
-                            for (int n = 0; n < curcontour.cols(); ++n) {
-                                vtkcontour->GetPoints()->SetPoint(n, curcontour.col(n)[0], curcontour.col(n)[1], curcontour.col(n)[2]);
-                            }
-                            // insert elements 1D
-                            for (auto n = 0; n < curcontour.cols() - 1; ++n) {
-                                list[0] = n; list[1] = n + 1;
-                                vtkcontour->InsertNextCell(VTK_LINE, 2, list);
-                            }
-                            list[0] = curcontour.cols() - 1; list[1] = 0;
-                            vtkcontour->InsertNextCell(VTK_LINE, 2, list);
-
-                            //drawnContourTarget[cur]->GetProperty()->SetDiffuseColor(0, 204, 255);
-                            std::string nameactor = "sectiontarget" + cur;
-                            m_display.AddActor(drawer.polyLine(vtkcontour->GetPoints()), nameactor, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
-                            drawnSectionTarget.push_back(nameactor);
-                            m_display.SetObjectColor(nameactor, BODYSEC_COLOR_TARGET);
+                for (auto const& cur : listtarget) {
+                    if (m_anthropomodel.getBodySectionTarget(cur).isDefined()) {
+                        Eigen::Matrix3Xd const& curcontour = m_anthropomodel.getBodySectionTarget(cur).getContour();
+                        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+                        points->SetNumberOfPoints(curcontour.cols());
+                        for (int n = 0; n < curcontour.cols(); ++n) {
+                            auto col = curcontour.col(n);
+                            points->SetPoint(n, col[0], col[1], col[2]);
                         }
+
+                        std::string nameactor = "sectiontarget" + cur;
+                        m_display.AddActor(drawer.polyLine(points), nameactor, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
+                        drawnSectionTarget.push_back(nameactor);
+                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_TARGET);
                     }
                 }
             }
@@ -118,32 +98,27 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::displayControlPointsSource(bool const& visible, bool refreshDisplay) {
-            if (!visible) {
-                for (auto const& cur : drawnControlPointsSource) {
-                    m_display.RemoveActor(cur);
-                }
-                drawnControlPointsSource.clear();
-            }
-            else {
-                displayControlPointsSource(false, false);
+            // first remove the previous visualization
+            for (auto const& cur : drawnControlPointsSource)
+                m_display.RemoveActor(cur);
+            drawnControlPointsSource.clear();
+            if (visible) {
                 VtkDisplayHighlighters drawer;
                 std::vector<std::string> listBodysections = m_anthropomodel.getListBodySection();
-                if (listBodysections.size() > 0) {
-                    for (auto const& cur : listBodysections) {
-                        piper::hbm::VCoord vcoord = m_anthropomodel.getBodySection(cur).getControlPoints();
-                        if (vcoord.size() > 0) {
-                            // create a vtk polydata for cotrol points
-                            vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
-                            vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
-                            controlPointPoints->Allocate(vcoord.size());
-                            controlPointMesh->SetPoints(controlPointPoints);
-                            for (auto const& cur : vcoord)
-                                controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-                            std::string nameactor = "controlpoints_" + cur;
-                            drawnControlPointsSource.push_back(nameactor);
-                            m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
-                                SPHERE_SIZE, false, false);
-                        }
+                for (auto const& cur : listBodysections) {
+                    piper::hbm::VCoord vcoord = m_anthropomodel.getBodySection(cur).getControlPoints();
+                    if (vcoord.size() > 0) {
+                        // create a vtk polydata for cotrol points
+                        vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
+                        vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
+                        controlPointPoints->Allocate(vcoord.size());
+                        controlPointMesh->SetPoints(controlPointPoints);
+                        for (auto const& cur : vcoord)
+                            controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
+                        std::string nameactor = "controlpoints_" + cur;
+                        drawnControlPointsSource.push_back(nameactor);
+                        m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
+                            SPHERE_SIZE, false, false);
                     }
                 }
             }
@@ -152,14 +127,10 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::displayControlPointsTarget(bool const& visible, bool refreshDisplay) {
-            if (!visible) {
-                for (auto const& cur : drawnControlPointsTarget) {
-                    m_display.RemoveActor(cur);
-                }
-                drawnControlPointsTarget.clear();
-            }
-            else {
-                displayControlPointsTarget(false, false);
+            for (auto const& cur : drawnControlPointsTarget)
+                m_display.RemoveActor(cur);
+            drawnControlPointsTarget.clear();
+            if (visible) {
                 VtkDisplayHighlighters drawer;
                 std::vector<std::string> listtarget = m_anthropomodel.getListTargets();
                 for (auto const& cur : listtarget) {
@@ -186,31 +157,25 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::displayControlPointsHeightSource(bool const& visible, bool refreshDisplay) {
-            if (!visible) {
-                for (auto const& cur : drawnControlPointsHeightSource) {
-                    m_display.RemoveActor(cur);
-                }
-                drawnControlPointsHeightSource.clear();
-            }
-            else {
-                displayControlPointsHeightSource(false, false);
-                if (m_anthropomodel.optionScaleSkeleton()) {
+            for (auto const& cur : drawnControlPointsHeightSource)
+                m_display.RemoveActor(cur);
+            drawnControlPointsHeightSource.clear();
+            if (visible && m_anthropomodel.optionScaleSkeleton()) {
+                std::vector<hbm::Coord> const& points_source = m_anthropomodel.controlpointsHeight_source();
+                if (points_source.size() > 0) {
                     VtkDisplayHighlighters drawer;
-                    std::vector<hbm::Coord> const& points_source = m_anthropomodel.controlpointsHeight_source();
-                    if (points_source.size() > 0) {
-                        // create a vtk polydata for cotrol points
-                        vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
-                        vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
-                        controlPointPoints->Allocate(points_source.size());
-                        controlPointMesh->SetPoints(controlPointPoints);
-                        for (auto const& cur : points_source)
-                            controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-                        std::string nameactor = "ControlPointsHeightSource";
-                        drawnControlPointsHeightSource.push_back(nameactor);
-                        m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
-                            SPHERE_SIZE, false, false);
-                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTSRC);
-                    }
+                    // create a vtk polydata for cotrol points
+                    vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
+                    vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
+                    controlPointPoints->Allocate(points_source.size());
+                    controlPointMesh->SetPoints(controlPointPoints);
+                    for (auto const& cur : points_source)
+                        controlPointPoints->InsertNextPoint(cur[0], cur[1], cur[2]);
+                    std::string nameactor = "ControlPointsHeightSource";
+                    drawnControlPointsHeightSource.push_back(nameactor);
+                    m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
+                        SPHERE_SIZE, false, false);
+                    m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTSRC);
                 }
             }
             if (refreshDisplay)
@@ -218,32 +183,43 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::displayControlPointsHeightTarget(bool const& visible, bool refreshDisplay) {
-            if (!visible) {
-                for (auto const& cur : drawnControlPointsHeightTarget) {
-                    m_display.RemoveActor(cur);
-                }
-                drawnControlPointsHeightTarget.clear();
-            }
-            else {
-                displayControlPointsHeightTarget(false, false);
-                if (m_anthropomodel.optionScaleSkeleton()) {
+            for (auto const& cur : drawnControlPointsHeightTarget)
+                m_display.RemoveActor(cur);
+            drawnControlPointsHeightTarget.clear();
+            if (visible && m_anthropomodel.optionScaleSkeleton()) {
+                std::vector<hbm::Coord> const& points_target = m_anthropomodel.controlpointsHeight_target();
+                if (points_target.size() > 0) {
                     VtkDisplayHighlighters drawer;
-                    std::vector<hbm::Coord> const& points_target = m_anthropomodel.controlpointsHeight_target();
-                    if (points_target.size() > 0) {
-                        // create a vtk polydata for cotrol points
-                        vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
-                        vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
-                        controlPointPoints->Allocate(points_target.size());
-                        controlPointMesh->SetPoints(controlPointPoints);
-                        for (auto const& cur : points_target)
-                            controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-                        std::string nameactor = "ControlPointsHeightTarget";
-                        drawnControlPointsHeightTarget.push_back(nameactor);
-                        m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
-                            SPHERE_SIZE, false, false);
-                        m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTTRG);
-                    }
+                    // create a vtk polydata for cotrol points
+                    vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
+                    vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
+                    controlPointPoints->Allocate(points_target.size());
+                    controlPointMesh->SetPoints(controlPointPoints);
+                    for (auto const& cur : points_target)
+                        controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
+                    std::string nameactor = "ControlPointsHeightTarget";
+                    drawnControlPointsHeightTarget.push_back(nameactor);
+                    m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
+                        SPHERE_SIZE, false, false);
+                    m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTTRG);
                 }
+            }
+            if (refreshDisplay)
+                m_display.Refresh();
+        }
+
+        void AnthropoModelDisplay::setPreviewValid(bool valid)
+        {
+            m_previewValid = valid;
+        }
+
+        void AnthropoModelDisplay::displayPreview(bool const& visible, bool refreshDisplay) {
+            if (visible && !m_previewValid)
+                updatePreview();
+            else
+            {
+                for (auto & cur : m_preview)
+                    m_display.SetActorVisible(cur.first, visible);
             }
             if (refreshDisplay)
                 m_display.Refresh();
@@ -294,7 +270,6 @@ namespace piper {
                 m_display.SetActorVisible(name, false);
                 // change color and opacity
                 m_display.SetObjectColor(name, 1, 0, 0, 0.5);
-
             }
         }
 
@@ -318,27 +293,25 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::updatePreview() {
-            if (Context::instance().hasModel() && m_anthropomodel.isDefined()) {
-                if (m_preview.size() == 0) {
-                    initPreview();
-                }
-                preview_target = hbm::Nodes(preview_source);
-                m_anthropomodel.applyDeformation(preview_source, &preview_target);
-                for (auto & cur : m_preview) {
-                    vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-                    bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == hbm::MeshDefType::INDEX;
-                    for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-                    {
-                        int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                        if (preview_target.getEntity(feNodeId) != nullptr) {
-                            cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
-                        }
-                    }
-                    // add preview models as non persistent actors
-                    m_display.SetActorVisible(cur.first, true);
-                }
-                m_display.Refresh();
+            if (m_preview.size() == 0) {
+                initPreview();
             }
+            preview_target = hbm::Nodes(preview_source);
+            m_anthropomodel.applyDeformation(preview_source, &preview_target);
+            for (auto & cur : m_preview) {
+                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
+                bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == hbm::MeshDefType::INDEX;
+                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+                {
+                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
+                    if (preview_target.getEntity(feNodeId) != nullptr) {
+                        cur.second->GetPoints()->SetPoint(i, preview_target.getEntity(feNodeId)->getCoordX(), preview_target.getEntity(feNodeId)->getCoordY(), preview_target.getEntity(feNodeId)->getCoordZ());
+                    }
+                }
+                m_display.SetActorVisible(cur.first, true);
+            }
+            m_display.Refresh();
+            m_previewValid = true;
         }
 
     }
