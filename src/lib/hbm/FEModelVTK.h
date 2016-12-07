@@ -190,14 +190,14 @@ namespace piper
             /// <summary>
             /// Appends the element IDs of all selected elements to the provided vector.
             /// </summary>
-            /// <param name="selEle">IDs of selected elements will be appended to this vector. The data that is already in the vector is kept untouched.</param>
-            void getSelectedElements(hbm::VId &selEle) const;
+            /// <return>IDs of selected elements </return>
+            hbm::VId getSelectedElements() const;
 
             /// <summary>
             /// Appends the node IDs of all selected nodes to the provided vector.
             /// </summary>
-            /// <param name="selNodes">IDs of selected nodes will be appended to this vector. The data that is already in the vector is kept untouched.</param>
-            void getSelectedNodes(hbm::VId &selNodes) const;
+            /// <return>IDs of selected nodes</param>
+            hbm::VId getSelectedNodes() const;
 			
 			/// <summary>
 			/// Copies node positions from this FEModelVTK to the specified FEModel.
