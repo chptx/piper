@@ -189,6 +189,7 @@ namespace piper
             
             /// <summary>
             /// Appends the element IDs of all selected elements to the provided vector.
+            /// This will combine selected cells of both the entity meshes and the full model mesh.
             /// </summary>
             /// <return>IDs of selected elements </return>
             hbm::VId getSelectedElements() const;

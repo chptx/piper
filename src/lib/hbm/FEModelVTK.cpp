@@ -283,6 +283,17 @@ namespace piper {
                 if (sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
                     selEle.push_back(eid->GetValue(i));
             }
+            for (auto entity : m_entitymesh)
+            {
+                vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
+                for (int i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
+                {
+                    if (sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        selEle.push_back(eid->GetValue(i));
+                }
+            }
+            VId::iterator it = std::unique(selEle.begin(), selEle.end());
+            selEle.resize(std::distance(selEle.begin(), it));
             return selEle;
         }
 
