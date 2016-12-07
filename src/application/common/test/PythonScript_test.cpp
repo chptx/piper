@@ -21,3 +21,9 @@ TEST(PythonScript_test, run_scriptFileNotFound) {
     EXPECT_THROW(script.run("file_not_found.py"), std::runtime_error);
     EXPECT_FALSE(script.success());
 }
+
+TEST(PythonScript_test, run_scriptInvalidSyntax) {
+    PythonScript script;
+    EXPECT_THROW(script.run("PythonScript_03.py"), std::runtime_error);
+    EXPECT_FALSE(script.success());
+}
