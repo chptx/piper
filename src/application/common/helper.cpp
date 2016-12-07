@@ -1,9 +1,13 @@
+#include <Python.h>
+
 #include "helper.h"
 
 #include <boost/filesystem.hpp>
 
 #include <QCoreApplication>
 #include <QString>
+#include <QDir>
+#include <QFileInfo>
 
 #include "logging.h"
 
@@ -29,6 +33,19 @@ QString octaveScriptDirectoryPath()
 QString qtHelpFilePath()
 {
     return QCoreApplication::applicationDirPath()+"/../share/doc/piper.qhc";
+}
+
+int runPythonScript(QString scriptPath)
+{
+    QString currentPath = QDir::currentPath();
+    QString scriptWorkingDir = QFileInfo(scriptPath).absoluteDir().absolutePath();
+    if (!QDir::setCurrent(scriptWorkingDir))
+        pWarning() << "Working directory could not be changed to :" << scriptWorkingDir;
+
+    PyObject* pyFileObject = PyFile_FromString(scriptPath.toUtf8().data(), "r");
+    int errorCode = PyRun_SimpleFileExFlags(PyFile_AsFile(pyFileObject), scriptPath.toUtf8().constData(), true, nullptr);
+    QDir::setCurrent(currentPath);
+    return errorCode;
 }
 
 }

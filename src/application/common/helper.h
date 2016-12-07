@@ -26,6 +26,14 @@ PIPERCOMMON_EXPORT QString octaveScriptDirectoryPath();
 /// @return the path to Qt Help piper file
 PIPERCOMMON_EXPORT QString qtHelpFilePath();
 
+/** wrapper around the PyRun_SimpleFile CPython function.
+ * set current application directory to the path containing the script
+ * this is what the user expects, in the script path to external files are given relative to the script location
+ * the previous working dir is restored after script execution
+ * \return error code
+ */
+PIPERCOMMON_EXPORT int runPythonScript(QString scriptPath);
+
 }
 
 #endif // PIPER_HELPER_H

@@ -1,15 +1,11 @@
-#include <Python.h>
-
-#include <iostream>
-
 #include "PythonScript.h"
 
 #include <exception>
 
-#include <QDir>
 #include <QFileInfo>
 
 #include "logging.h"
+#include "helper.h"
 
 namespace piper {
 
@@ -25,14 +21,9 @@ void PythonScript::run(QString scriptPath)
     }
     
     pInfo() << START << "running script at " << scriptPath;
-    QString currentPath = QDir::currentPath();
-	QString scriptWorkingDir = QFileInfo(scriptPath).absoluteDir().absolutePath();
-	if (!QDir::setCurrent(scriptWorkingDir))
-		pWarning() << "Working directory could not be changed to :" << scriptWorkingDir;
-	
-	PyObject* pyFileObject = PyFile_FromString(scriptPath.toUtf8().data(), "r");
-	m_success = (0 == PyRun_SimpleFileExFlags(PyFile_AsFile(pyFileObject), scriptPath.toUtf8().constData(), true, nullptr));
-    QDir::setCurrent(currentPath);
+
+    m_success = (0 == piper::runPythonScript(scriptPath));
+
     if (!m_success)
         throw std::runtime_error("PythonScript: error in script: "+scriptPath.toStdString());
     pInfo() << DONE;
