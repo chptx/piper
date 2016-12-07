@@ -273,7 +273,7 @@ namespace piper {
             return m_mesh2Drep;
         }
 
-        void FEModelVTK::getSelectedElements(hbm::VId &selEle)
+        void FEModelVTK::getSelectedElements(hbm::VId &selEle) const
         {
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);
             vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
@@ -284,7 +284,7 @@ namespace piper {
             }
         }
 
-        void FEModelVTK::getSelectedNodes(hbm::VId &selNodes)
+        void FEModelVTK::getSelectedNodes(hbm::VId &selNodes) const
         {
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
             vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
