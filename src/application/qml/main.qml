@@ -1211,7 +1211,8 @@ ApplicationWindow {
         title: qsTr("Select a python script...")
         nameFilters: ["Python files (*.py)"]
         onVisibleChanged: {
-            folder = settings.recentScriptFolder
+            if (visible)
+                folder = settings.recentScriptFolder
 		}
         onAccepted: {
             settings.recentScriptFolder =folder;
