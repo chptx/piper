@@ -22,6 +22,7 @@
 #include "HumanBodyModel.h"
 #include "Metadata.h"
 #include "FEModel.h"
+#include "FEModelVTK.h"
 #include "BaseMetadata.h"
 #include "Entity.h"
 #include "EntityJoint.h"
@@ -212,6 +213,7 @@ public:
     piper::hbm::Node const& getNode(const Id& id) const;
     piper::hbm::Element2D const& getElement2D(const Id& id) const;
     piper::hbm::Element3D const& getElement3D(const Id& id) const;
+    piper::hbm::FEModelVTK *getFEModelVTK();
 
 };
 
@@ -230,6 +232,12 @@ public:
         return vec;
     }
 }
+
+class FEModelVTK {
+public:
+    piper::hbm::VId getSelectedElements() const;
+    piper::hbm::VId getSelectedNodes() const;
+};
 
 class InteractionControlPoint {
 public: 

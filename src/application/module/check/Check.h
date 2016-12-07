@@ -33,6 +33,8 @@ signals:
 private:
 
     void doCheck(bool anatomicalFrameOption, bool verbose);
+    /// publish info string in small chuck to work around a display bug
+    void publishInfo(QString info);
 
     QString m_info;
     QString m_searchedWord;

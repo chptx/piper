@@ -185,9 +185,9 @@ ApplicationWindow {
     Settings {
         id: settings
         category: "application"
-		property url recentModelFolder
-		property url recentTargetFolder
-		property url recentScriptFolder
+        property url recentModelFolder
+        property url recentTargetFolder
+        property url recentScriptFolder
         property alias recentProjects: recentProjects.projects
         property alias recentScripts: scripting.recentScripts
     }
@@ -1075,13 +1075,12 @@ ApplicationWindow {
         id: openDialog
         title: qsTr("Open Project...")
         nameFilters: ["Project files (*.ppj)"]
-		onVisibleChanged:
-		{
-			if(visible)
-				folder = settings.recentModelFolder;
+        onVisibleChanged: {
+            if(visible)
+                folder= settings.recentModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentModelFolder = folder;
             context.openProject(openDialog.fileUrl)
         }
     }
@@ -1090,7 +1089,11 @@ ApplicationWindow {
         id: importModelDialog
         title: qsTr("Open Piper model...")
         nameFilters: ["Piper model files (*.pmd)"]
+        onVisibleChanged: {
+            if(visible)
+                folder= settings.recentModelFolder;
         onAccepted: {
+            settings.recentModelFolder = folder;
             context.loadModel(importModelDialog.fileUrl)
         }
     }
@@ -1099,13 +1102,12 @@ ApplicationWindow {
         id: importTargetDialog
         title: qsTr("Import Target...")
         nameFilters: ["Target files (*.ptt)"]
-		onVisibleChanged:
-		{
-			if(visible)
-				folder= settings.recentTargetFolder;
+        onVisibleChanged: {
+            if(visible)
+                folder= settings.recentTargetFolder;
 		}
         onAccepted: {
-			settings.recentTargetFolder = folder;
+            settings.recentTargetFolder = folder;
             context.loadTarget(importTargetDialog.fileUrl)
         }
     }
@@ -1115,7 +1117,11 @@ ApplicationWindow {
         title: qsTr("Export Target...")
         selectExisting: false
         nameFilters: ["Target files (*.ptt)"]
+        onVisibleChanged: {
+            if(visible)
+                folder= settings.recentTargetFolder;
         onAccepted: {
+            settings.recentTargetFolder = folder;
             context.saveTarget(exportTargetDialog.fileUrl)
         }
     }
@@ -1137,13 +1143,12 @@ ApplicationWindow {
         title: qsTr("Save project as...")
         selectExisting: false
         nameFilters: ["Project files (*.ppj)"]
-        onVisibleChanged:
-		{
-			if(visible)
-				folder= settings.recentModelFolder;
+        onVisibleChanged: {
+            if(visible)
+                folder= settings.recentModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentModelFolder = folder;
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
@@ -1153,13 +1158,12 @@ ApplicationWindow {
         title: qsTr("save model as...")
         selectExisting: false
         nameFilters: ["Project files (*.pmd)"]
-        onVisibleChanged:
-		{
-			if(visible)
-				folder= settings.recentModelFolder;
+        onVisibleChanged: {
+            if(visible)
+                folder= settings.recentModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentModelFolder = folder;
             context.saveModel(exportModelDialog.fileUrl)
         }
     }
@@ -1170,13 +1174,12 @@ ApplicationWindow {
         selectMultiple: true
         selectExisting: true
         selectFolder: true
-        onVisibleChanged:
-		{
-			if(visible)
-				folder= settings.recentModelFolder;
+        onVisibleChanged: {
+            if(visible)
+                folder= settings.recentModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentModelFolder = folder;
             context.exportModel(exportDialog.fileUrl)
         }
     }
@@ -1205,12 +1208,12 @@ ApplicationWindow {
         id: runScriptDialog
         title: qsTr("Select a python script...")
         nameFilters: ["Python files (*.py)"]
-		onVisibleChanged:
-		{
-			folder = settings.recentScriptFolder
+        onVisibleChanged: {
+            if (visible)
+                folder = settings.recentScriptFolder
 		}
         onAccepted: {
-			settings.recentScriptFolder =folder;
+            settings.recentScriptFolder =folder;
             scripting.runScript(runScriptDialog.fileUrl);
         }        
     }

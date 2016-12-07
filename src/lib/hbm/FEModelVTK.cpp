@@ -273,8 +273,9 @@ namespace piper {
             return m_mesh2Drep;
         }
 
-        void FEModelVTK::getSelectedElements(hbm::VId &selEle)
+        hbm::VId FEModelVTK::getSelectedElements() const
         {
+            hbm::VId selEle;
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);
             vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
             for (int i = 0; i < sel_ele->GetNumberOfTuples(); i++)
@@ -282,10 +283,23 @@ namespace piper {
                 if (sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
                     selEle.push_back(eid->GetValue(i));
             }
+            for (auto entity : m_entitymesh)
+            {
+                vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
+                for (int i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
+                {
+                    if (sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        selEle.push_back(eid->GetValue(i));
+                }
+            }
+            VId::iterator it = std::unique(selEle.begin(), selEle.end());
+            selEle.resize(std::distance(selEle.begin(), it));
+            return selEle;
         }
 
-        void FEModelVTK::getSelectedNodes(hbm::VId &selNodes)
+        hbm::VId FEModelVTK::getSelectedNodes() const
         {
+            hbm::VId selNodes;
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
             vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
             for (int i = 0; i < sel_ele->GetNumberOfTuples(); i++)
@@ -293,6 +307,7 @@ namespace piper {
                 if (sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
                     selNodes.push_back(nid->GetValue(i));
             }
+            return selNodes;
         }
 
         void FEModelVTK::updateFEmodelNodes(FEModel* femodel) {
