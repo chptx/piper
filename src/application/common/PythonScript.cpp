@@ -34,7 +34,7 @@ void PythonScript::run(QString scriptPath, QStringList args)
         throw std::runtime_error("PythonScript: file not found: "+scriptPath.toStdString());
     }
     
-    pInfo() << START << "running script at " << scriptPath;
+    pInfo() << START << "running script at " << scriptPath << " - arguments: " << args;
     m_success = (0 == piper::runPythonScript(scriptPath, args));
 
     if (!m_success)
