@@ -79,11 +79,11 @@
         <file>icon/editor-joint.png</file>
         <file>icon/display-config.png</file>
         <file>icon/configure.png</file>
-		<file>icon/element-edges.png</file>
-		<file>icon/parallel-projection.png</file>
-		<file>icon/reset-camera.png</file>
-		<file>icon/element-normal.png</file>
-		<file>icon/rotation-center.png</file>
+        <file>icon/element-edges.png</file>
+        <file>icon/parallel-projection.png</file>
+        <file>icon/reset-camera.png</file>
+        <file>icon/element-normal.png</file>
+        <file>icon/rotation-center.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
         <file>icon/module_personalizing_kriging_clicked.png</file>
         <file>icon/arrow-right.png</file>
@@ -175,5 +175,6 @@
         <file>module/anthropometry/AnthroPersoWindow.qml</file>
         <file>icon/module_bodySection.png</file>
         <file>qml/Piper/DefaultVtkViewer.qml</file>
+        <file>qml/RunScriptDialog.qml</file>
     </qresource>
 </RCC>

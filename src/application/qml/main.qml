@@ -185,9 +185,9 @@ ApplicationWindow {
     Settings {
         id: settings
         category: "application"
+
 		property url recentModelFolder
 		property url recentTargetFolder
-		property url recentScriptFolder
         property alias recentProjects: recentProjects.projects
         property alias recentScripts: scripting.recentScripts
     }
@@ -464,8 +464,8 @@ ApplicationWindow {
             return scriptsList;
         }
 
-        function runScript(scriptPath) {
-            context.runScript(scriptPath);
+        function runScript(scriptPath, scriptArgs) {
+            context.runScript(scriptPath, scriptArgs);
 
             var scriptsList = recentScriptsList();
 
@@ -1205,18 +1205,11 @@ ApplicationWindow {
         }
     }
 
-    FileDialog {
+    RunScriptDialog {
         id: runScriptDialog
-        title: qsTr("Select a python script...")
-        nameFilters: ["Python files (*.py)"]
-		onVisibleChanged:
-		{
-			folder = settings.recentScriptFolder
-		}
         onAccepted: {
-			settings.recentScriptFolder =folder;
-            scripting.runScript(runScriptDialog.fileUrl);
-        }        
+            scripting.runScript(runScriptDialog.scriptFilePath, runScriptDialog.scriptArguments.split(" "));
+        }
     }
     
     MessageDialog {
