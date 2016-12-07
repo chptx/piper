@@ -186,6 +186,7 @@ ApplicationWindow {
         id: settings
         category: "application"
         property alias recentProjects: recentProjects.projects
+        property alias recentScripts: scripting.recentScripts
     }
 
     Action {
@@ -437,6 +438,110 @@ ApplicationWindow {
         onTriggered: myBodyDimTargetGenDialog.open()
     }
 
+    /*
+     * Scripting
+     */
+    QtObject {
+        id: scripting
+        property int maxRecentScripts: 5
+        property string recentScripts: ""
+
+        function recentScriptsList() {
+            var scriptsList = recentScripts.split(";")
+            if (scriptsList.length===1 && scriptsList[0].length===0)
+                scriptsList=[]
+            return scriptsList;
+        }
+
+        function runScript(scriptPath) {
+            context.runScript(scriptPath);
+
+            var scriptsList = recentScriptsList();
+
+            var scriptPathStr = Qt.resolvedUrl(scriptPath);
+            var i=scriptsList.indexOf(scriptPathStr);
+            if (i!==-1) {
+                scriptsList.splice(i,1);
+            }
+            scriptsList.unshift(scriptPathStr);
+            scriptsList = scriptsList.slice(0,maxRecentScripts);
+
+            recentScripts = scriptsList.join(";");
+            updateRecentScriptMenu();
+        }
+
+        function clear() {
+            recentScripts = ""
+            updateRecentScriptMenu();
+        }
+
+        function updateRecentScriptMenu() {
+            menuScripting.clear();
+            runMostRecentScriptAction.path = "";
+
+            var scriptsList = recentScriptsList();
+
+            var item = menuScripting.addItem(runScriptAction.text);
+            item.action = runScriptAction;
+            item = menuScripting.addItem(runMostRecentScriptAction.text);
+            item.action = runMostRecentScriptAction;
+
+            menuScripting.addSeparator();
+
+            for (var i=0; i<scriptsList.length; i++) {
+                if (scriptsList[i].length === 0)
+                    continue;
+                item = menuScripting.addItem(scriptsList[i]);
+                item.action = runRecentScriptAction;
+            }
+            if (0 < scriptsList.length) {
+                runMostRecentScriptAction.path = scriptsList[0];
+                menuScripting.addSeparator();
+                item = menuScripting.addItem(clearRecentScriptAction.text);
+                item.action = clearRecentScriptAction;
+            }
+        }
+
+        Component.onCompleted:  {
+            updateRecentScriptMenu();
+        }
+
+        Component.onDestruction: {
+            settings.recentScripts = recentScripts;
+        }
+
+
+
+    }
+
+    Action {
+        id: runScriptAction
+        text: "Run script..."
+        tooltip: "Run a python script"
+        onTriggered: runScriptDialog.open()
+    }
+
+    Action {
+        id: runMostRecentScriptAction
+        text: "Re-run script"
+        tooltip: "Re-run the last script"
+        shortcut: "Ctrl+R"
+        enabled: path != Qt.resolvedUrl("")
+        property url path: ""
+        onTriggered: scripting.runScript(path);
+    }
+
+    Action {
+        id: runRecentScriptAction
+        onTriggered: scripting.runScript(source.text);
+    }
+
+    Action {
+        id: clearRecentScriptAction
+        text: "Clear"
+        onTriggered: scripting.clear();
+    }
+
     ExclusiveGroup {
         id: moduleGroup
         Action {
@@ -666,6 +771,13 @@ ApplicationWindow {
             MenuItem { action: meshoptimizingAction }
             MenuItem { action: scalingParameterAction }
         }
+        Menu {
+            id: menuScripting
+            enabled: !context.isBusy
+            title: qsTr("&Scripting")
+            // menu updated by updateRecentScriptMenu()
+        }
+
         Menu {
             enabled: !context.isBusy
             title: qsTr("&Help")
@@ -1040,6 +1152,15 @@ ApplicationWindow {
         onAccepted: {
             context.exportEntityNodes(exportNodes.folder);
         }
+    }
+
+    FileDialog {
+        id: runScriptDialog
+        title: qsTr("Select a python script...")
+        nameFilters: ["Python files (*.py)"]
+        onAccepted: {
+            scripting.runScript(runScriptDialog.fileUrl);
+        }        
     }
     
     MessageDialog {

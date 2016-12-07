@@ -5,12 +5,13 @@
 \page pageGui PIPER Graphical User Interface
 \page pageModules PIPER Modules
 \page pageWorkflow Workflow Examples
-\page pageBatchMode Batch Mode
+\page pageScripting Scripting and Batch mode
 \page pageLimitations Known Limitations
 \page pageSupport Support and Contact
 \page pageInstall Installation
 \page pageChangelog ChangeLog
 \page pageLicense License
+\page pageAcknowledgements Acknowledgements
 \page pageAppendixEntity Appendix: List of entities
 \page pageAppendixLandmark Appendix: List of landmarks
 \page pageAppendixFrame Appendix: List of frames

@@ -1582,7 +1582,8 @@ namespace piper {
             myBodySectionpersonalizer.getControlPoints(coord_source, coord_target);
             KrigingPiperInterface m_kriging;
             m_kriging.clearSystemMatrix();
-            m_kriging.setControlPoints(coord_source, coord_target);
+            m_kriging.setControlPoints(coord_source, coord_target,
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
             m_kriging.compute();
             nodes_after = nodes_before;
             m_kriging.applyDeformation(nodes_before, &nodes_after);
@@ -1631,7 +1632,8 @@ namespace piper {
             myBodySectionpersonalizer.getControlPoints(coord_source, coord_target);
             KrigingPiperInterface m_kriging;
             m_kriging.clearSystemMatrix();
-            m_kriging.setControlPoints(coord_source, coord_target);
+            m_kriging.setControlPoints(coord_source, coord_target,
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
             m_kriging.compute();
 
             // copy fem nodes

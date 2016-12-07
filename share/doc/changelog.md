@@ -1,6 +1,11 @@
 Change Log     {#pageChangelog}
 ==========
 
+v0.8.0 - xx/201x
+----------------
+
+- [framework] python scripts can be run at an time in the workflow
+
 v0.7.0 - 11/2016
 ----------------
 - [application] add landmarks and nodes exporter to simple ascii files

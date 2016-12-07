@@ -1,3 +1,5 @@
+#include <Python.h>
+
 #include <QCoreApplication>
 #include <QTextDocument>
 
@@ -21,6 +23,19 @@ int main(int argc, char *argv[])
     QCoreApplication app(argc, argv);
     piper::LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
     piper::LoggingParameter::instance().addMessageHandler(gtestMessageHandler);
+
+    // Python initialization
+    Py_SetProgramName(argv[0]);
+    // python initialization
+    Py_Initialize();
+    // add piper package path
+    QString pythonInit =
+            "import sys\n"
+            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
+            "import locale\n"
+            "locale.setlocale(locale.LC_ALL, 'C')\n";
+    PyRun_SimpleString(pythonInit.toUtf8());
+
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }

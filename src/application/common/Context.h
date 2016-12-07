@@ -21,6 +21,7 @@
 #include "VtkDisplay.h"
 #include "MetaViewManager.h"
 #include "OctaveProcess.h"
+#include "PythonScript.h"
 
 #include <QObject>
 #include <QList>
@@ -147,6 +148,10 @@ public:
     /// Both are added in the LANDMARK display mode.</param>
     /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
     Q_INVOKABLE void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
+
+    /** Run script at \a scriptPath. The script is run asynchroneously.
+     */
+    Q_INVOKABLE void runScript(QUrl scriptPath);
 
     
 public slots:
@@ -276,6 +281,8 @@ private:
     unsigned int m_memoryUsage; ///< current memory usage (in byte)
 
     OctaveProcess m_octaveProcess;
+
+    PythonScript m_pythonScript;
 
     void setProjectFile(QUrl const& projectFile);
 
