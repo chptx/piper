@@ -1,4 +1,4 @@
-<!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree)>
+<!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree?)>
 
 <!ELEMENT anthropoComponent (name,parentPosition?,
        ((proximalLandmark,interLandmark?,distalLandmark) |

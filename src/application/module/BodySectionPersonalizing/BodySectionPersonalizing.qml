@@ -1,8 +1,7 @@
-import QtQuick 2.3
+import QtQuick 2.5
+import QtQuick.Layouts 1.0
+import Qt.labs.settings 1.0
 import QtQuick.Controls 1.4
-import QtQuick.Layouts 1.2
-import QtQuick.Controls.Styles 1.2
-//import QtQuick.Controls.Private 1.0
 import QtQuick.Dialogs 1.2
 
 import Piper 1.0
@@ -10,7 +9,6 @@ import piper.BodySectionPersonalizing 1.0
 import piper.AnthropoModelDisplay 1.0
 import VtkQuick 1.0
 import "../anthropometry"
-
 
 
 
@@ -127,7 +125,6 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelChanged: {
-                    console.log("onAnthropoModelChanged " + myBodySectionPersonalizing.currentBodySegment)
                     if (visible)
                         myAnthropoModelDisplayGUI.refresh()
                 }
@@ -142,7 +139,6 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentBodySegmentChanged: {
-                    console.log("onCurrentBodySegmentChanged " + myBodySectionPersonalizing.currentBodySegment)
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,false)
                 }
@@ -157,7 +153,6 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentBodyDimChanged: {
-                    console.log("onCurrentBodyDimChanged " + myBodySectionPersonalizing.currentBodyDim)
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,false)
                 }

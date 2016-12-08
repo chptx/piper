@@ -10,18 +10,13 @@ if(MSVC)
     endif()
 endif()
 
-SET(HEADER_FILES BodySectionPersonalizer.h
-    AnthropoModel.h
+SET(HEADER_FILES AnthropoModel.h
     AnthropoComponent.h
-	BodySectionDimension.h
-    BodySegmentDimension.h
 	)
 
-SET(SOURCE_FILES BodySectionPersonalizer.cpp 
-    AnthropoModel.cpp
+SET(SOURCE_FILES AnthropoModel.cpp
     AnthropoComponent.cpp
-	BodySectionDimension.cpp
-    BodySegmentDimension.cpp)
+    )
 
 find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})

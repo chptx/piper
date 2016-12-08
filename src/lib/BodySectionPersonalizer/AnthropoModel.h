@@ -25,10 +25,6 @@ namespace piper {
 
         typedef std::map<std::string, std::shared_ptr<AbstractAnthropoComponentNode>> AnthropoComponentCont;
         typedef std::set<std::string> ComponentList;
-        typedef std::map<std::string, std::shared_ptr<AnthropoBodySegment>> AnthropoBodySegmentCont;
-
-        typedef std::map<std::string, std::shared_ptr<AnthropoBodySection>> AnthropoBodySectionCont;
-
         typedef std::map<std::string, std::shared_ptr<AnthropoBodyDimension>> AnthropoBodyDimensionCont;
 
         enum class OptionScaleSkeleton {
@@ -38,9 +34,6 @@ namespace piper {
         };
 
         static const std::array<std::string, 3> OptionScaleSkeleton_str = { { "controlpoint_set", "controlpoint_segment", "none" } };
- 
-
-
 
         class ANTHROPOMODEL_EXPORT AnthropoModel {
         public:
@@ -144,7 +137,6 @@ namespace piper {
             void initTargets() {};
             void updateTargets() {};
             void addTarget(std::string const& targetname, double const& value) {};
-            void computeTargetsComponent() {};
             void computeControlPoints() {};           
             std::vector<piper::hbm::Coord> const& controlpointsHeight_source() const { 
                 return m_controlpointsHeight_source;

@@ -26,29 +26,10 @@ Dialog {
             Layout.alignment: Qt.AlignLeft
             text: "Name :"
         }
-
-
-        //        Button {
-        //            id: validButton
-        //            Layout.rowSpan: 2
-        //            height:  parent.height
-        //            anchors.bottom: parent.bottom
-        //            action: validAction
-        //        }
-
         TextField {
             id: name
             Layout.fillWidth: true
             focus: true
         }
-
-
-
-        //        Action {
-        //            id: validAction
-        //            text: qsTr("Check")
-        //            onTriggered: {
-        //                root.text = context.getValidHistoryName(root.text)
-        //            }
     }
 }

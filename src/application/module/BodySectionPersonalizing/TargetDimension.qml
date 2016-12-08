@@ -48,14 +48,12 @@ ModuleToolWindow
             columns: 2
             Label {
                 id: currentHeightLabel
-                //enabled: heightscalingCheckBox.checked
                 Layout.fillWidth : true
                 text: "Current (" + context.modelLengthUnit + ")"
                 horizontalAlignment: TextInput.AlignLeft
             }
             Text {
                 id: currentHeightText
-                //enabled: heightscalingCheckBox.checked
                 Layout.fillWidth : true
                 text: _myBodySectionPersonalizing.getHbmHeight()
                 horizontalAlignment: TextInput.AlignLeft
@@ -76,14 +74,12 @@ ModuleToolWindow
             Label {
                 id: targetHeightLabel
                 Layout.fillWidth : true
-                //enabled: heightscalingCheckBox.checked
                 text: "Target height (" + context.modelLengthUnit + ")"
                 horizontalAlignment: TextInput.AlignLeft
             }
             TextField {
                 id: targetHeightText
                 Layout.fillWidth : true
-                //enabled: heightscalingCheckBox.checked
                 placeholderText:qsTr("Target height")
                 text: _myBodySectionPersonalizing.targetHeight
                 onEditingFinished: {
@@ -100,7 +96,6 @@ ModuleToolWindow
                 enabled: heightscalingCheckBox.checked
                 text: "Constraint on skeleton"
                 horizontalAlignment: TextInput.AlignLeft
-//                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
             }
             ComboBox {
                 id: heightControlPointCombo
@@ -119,7 +114,6 @@ ModuleToolWindow
                     else
                         heightControlPointCombo.currentIndex == 0
                 }
-//                Component.onCompleted: enabled = _myBodySectionPersonalizing.optionScaleSkeleton
             }
 
         }
@@ -127,7 +121,6 @@ ModuleToolWindow
             id: heightscalingCheckBox
             Layout.fillWidth : true
             text: qsTr("do not scale skeleton to the target height\n(this may lead to deformation artefact, Use it only for small change in body shape.)")
-//            tooltip: qsTr("this may lead to deformation artefact, Use it only for small change in body shape.")
             onClicked: _myBodySectionPersonalizing.optionScaleSkeleton=(checked !== true)
             Component.onCompleted: {
                 checked = (_myBodySectionPersonalizing.optionScaleSkeleton !== true)

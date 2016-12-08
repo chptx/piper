@@ -19,12 +19,9 @@ ModuleToolWindow
     property MessageDialog _warningDialog
     property string currentSegment:""
     onVisibleChanged: {
-        //        console.log("bodysegment onVisibleChanged " + _myBodySectionPersonalizing.currentBodySegment)
         _myBodySectionPersonalizing.currentBodySegment=""
-        //        console.log("bodysegment onVisibleChanged ok" + _myBodySectionPersonalizing.currentBodySegment)
     }
     onCurrentSegmentChanged: {
-        //        console.debug("bodysegment onCurrentSegmentChanged start :" + _myBodySectionPersonalizing.currentBodySegment + " - " + window.currentSegment + " - " + bodySegmentTableView.currentRow)
         _myBodySectionPersonalizing.currentBodySegment=window.currentSegment
         bodySegmentTableView.selection.clear()
         bodysegment1.clear()
@@ -38,14 +35,11 @@ ModuleToolWindow
             bodySegmentTableView.currentRow = -1
             currentSegmentGroup.enabled = false
         }
-        //        console.debug("bodysegment onCurrentSegmentChanged ok " + _myBodySectionPersonalizing.currentBodySegment + " - " + window.currentSegment + " - " + bodySegmentTableView.currentRow)
     }
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentBodySegmentChanged: {
-            //            console.log("bodysegment onCurrentBodySegmentChanged " + _myBodySectionPersonalizing.currentBodySegment + " - " + window.currentSegment)
             window.currentSegment = _myBodySectionPersonalizing.currentBodySegment
-            //            console.log("bodysegment onCurrentBodySegmentChanged ok " + _myBodySectionPersonalizing.currentBodySegment + " - " + window.currentSegment)
         }
     }
     GridLayout
@@ -81,13 +75,10 @@ ModuleToolWindow
                         resizable: false
                     }
                     onModelChanged: {
-//                        console.log("bodysegment onModelChanged " + _myBodySectionPersonalizing.currentBodySegment + " " + currentRow)
                         currentRow=-1
-                        console.log("bodysegment onModelChanged cur/rentRow " +currentRow)
                     }
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
-//                            console.log("bodysegment onCurrentRowChanged " +  model.get(currentRow) + " " + currentRow)
                             window.currentSegment = model.get(currentRow)
                         }
                         else {
@@ -223,6 +214,7 @@ ModuleToolWindow
         title: qsTr("Name of the new Body Segment")
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
+        width: 500
         onAccepted: {
             if (modelname.length > 0) {
                 spy = _myBodySectionPersonalizing.newBodySegment(modelname.text)
@@ -248,7 +240,6 @@ ModuleToolWindow
             text: ""
         }
         Component.onCompleted: {
-            width=500;
             modelname.text=""
         }
 
@@ -258,6 +249,7 @@ ModuleToolWindow
         title: qsTr("New name of the Body Segment")
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
+        width: 500
         onAccepted: {
             renameBodySegmentDialog.spy = _myBodySectionPersonalizing.renameBodySegment(_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow), modelrename.text)
             if (!(spy))
@@ -282,7 +274,6 @@ ModuleToolWindow
             focus: true
         }
         Component.onCompleted: {
-            width=500;
             if (bodySegmentTableView.currentRow > -1)
                 modelrename.text=_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow)
             else

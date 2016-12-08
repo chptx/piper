@@ -313,7 +313,6 @@ void AnthropoModel::setOptionScaleSkeleton(OptionScaleSkeleton const& option) {
     if (m_optionscaling != OptionScaleSkeleton::NONE)
         if (m_hbm->metadata().anthropometry().height.value() == 0.0)
             m_optionscaling = OptionScaleSkeleton::NONE;
-    computeTargetsComponent();
 }
 
 OptionScaleSkeleton const& AnthropoModel::getOptionScaleSkeleton() const {

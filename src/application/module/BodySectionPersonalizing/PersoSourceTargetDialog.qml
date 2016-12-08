@@ -30,12 +30,10 @@ ModuleToolWindow
     function initSegment() {
         dimensionSegmentTabItem.currentRow=-1
         dimensionSegmentTabItem.selection.clear()
-        //dimensionSegmentTabItem._myBodySectionPersonalizing.currentBodyDim=""
     }
     function initSection() {
         dimensionSectionTabItem.currentRow=-1
         dimensionSectionTabItem.selection.clear()
-        //dimensionSectionTabItem._myBodySectionPersonalizing.currentBodyDim=""
     }
 
     onVisibleChanged: {
@@ -70,10 +68,8 @@ ModuleToolWindow
                     target: loaderEditorTargetSection.item
                     onEditingFinished: {
                         if (styleData.role === "ValueTargetRole") {
-                            console.log("onEditingFinished " + styleData.row + " - " + styleData.column + " - " + loaderEditorTargetSection.item.text + " - " + window.showtarget )
                             dimensionSectionTabItem.model.setData(styleData.row, styleData.column, loaderEditorTargetSection.item.text)
                             _myBodySectionPersonalizing.setNewTargetValue(dimensionSectionTabItem.model.getDimName(styleData.row), loaderEditorTargetSection.item.text)
-                            //dimensionSectionTabItem.selection.clear()
                         }
                     }
                 }
@@ -117,10 +113,8 @@ ModuleToolWindow
                     target: loaderEditor.item
                     onEditingFinished: {
                         if (styleData.role === "ValueTargetRole") {
-                            console.log("onEditingFinished " + styleData.row + " - " + styleData.column + " - " + loaderEditor.item.text + " - " + window.showtarget )
                             dimensionSegmentTabItem.model.setData(styleData.row, styleData.column, loaderEditor.item.text)
                             _myBodySectionPersonalizing.setNewTargetValue(dimensionSegmentTabItem.model.getDimName(styleData.row), loaderEditor.item.text)
-                            //dimensionSegmentTabItem.selection.clear()
                         }
                     }
                 }
@@ -185,16 +179,11 @@ ModuleToolWindow
                 movable: false
             }
             onCurrentRowChanged: {
-                console.log("onCurrentRowChanged bodytarget")
                 if (currentRow>-1) {
-                    console.log("onCurrentRowChanged bodytarget " + currentRow + " " + model.getDimName(currentRow))
                     _myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
                 }
             }
-//            onModelChanged:{
-//                console.log("onModelChanged bodytarget")
-//                currentRow = model.find(_myBodySectionPersonalizing.currentBodyDim)
-//            }
+
         }
     }
     Component {
@@ -242,9 +231,6 @@ ModuleToolWindow
                 if (currentRow>-1)
                     _myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
             }
-//            onModelChanged:{
-//                currentRow = model.get(_myBodySectionPersonalizing.currentBodyDim)
-//            }
         }
     }
     ColumnLayout {

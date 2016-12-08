@@ -22,11 +22,6 @@ Rectangle {
     property int currentDimension:-1;
 
 
-//    onVisibleChanged: {
-//        tab.currentDimension=-1;
-//        bodydimsectionass.enabled=false
-//    }
-
     onCurrentDimensionChanged: {
         bodydimTableView.currentRow=currentDimension
         if (tab.currentDimension>-1) {
@@ -161,7 +156,7 @@ Rectangle {
                         left: parent.left
                         right: parent.right
                         verticalCenter: parent.verticalCenter
-                    }//anchors
+                    }
                     height: parent.height
                     color: styleData.selected ? 'lightblue' : 'white'
                     MouseArea {
@@ -219,7 +214,6 @@ Rectangle {
                     }
                     onRemoveCurrentItem: {
                         if (bodydimTableView.currentRow > -1) {
-                            console.log("onRemoveCurrentItem " + bodydimTableView.model.getName(bodydimTableView.currentRow) + " " + tableItem)
                             _myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
                         }
                     }

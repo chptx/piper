@@ -15,16 +15,12 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
     property BodySectionPersonalizing _myBodySectionPersonalizing
-    //property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
     property string currentSection:""
     onVisibleChanged: {
-        //        console.log("bodysection onVisibleChanged " + _myBodySectionPersonalizing.currentBodySection)
         _myBodySectionPersonalizing.currentBodySection=""
-        //        console.log("bodysection onVisibleChanged ok" + _myBodySectionPersonalizing.currentBodySection)
     }
     onCurrentSectionChanged: {
-        //        console.debug("bodysection onCurrentSectionChanged start :" + _myBodySectionPersonalizing.currentBodySection + " - " + window.currentSection + " - " + bodysectionTableView.currentRow)
         _myBodySectionPersonalizing.currentBodySection=window.currentSection
         bodysectionTableView.selection.clear()
         if (window.currentSection!=="") {
@@ -38,14 +34,11 @@ ModuleToolWindow
             currentSectionGroup.enabled=false
             controlPointGroup.enabled=false
         }
-        //        console.debug("bodysection onCurrentSectionChanged ok " + _myBodySectionPersonalizing.currentBodySection + " - " + window.currentSection + " - " + bodysectionTableView.currentRow)
     }
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentBodySectionChanged: {
-            //            console.log("bodysection onCurrentBodySegmentChanged " + _myBodySectionPersonalizing.currentBodySection + " - " + window.currentSection)
             window.currentSection = _myBodySectionPersonalizing.currentBodySection
-            //            console.log("bodysection onCurrentBodySegmentChanged ok " + _myBodySectionPersonalizing.currentBodySection + " - " + window.currentSection)
         }
     }
     GridLayout
@@ -81,13 +74,10 @@ ModuleToolWindow
                         resizable: false
                     }
                     onModelChanged: {
-//                        console.log("bodysection onModelChanged " + _myBodySectionPersonalizing.currentBodySection + " " + currentRow)
                         currentRow=-1
-                        console.log("bodysection onModelChanged cur/rentRow " +currentRow)
                     }
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
-//                            console.log("bodysegment onCurrentRowChanged " +  model.get(currentRow) + " " + currentRow)
                             window.currentSection = model.get(currentRow)
                         }
                         else {
@@ -108,7 +98,7 @@ ModuleToolWindow
                                 left: parent.left
                                 right: parent.right
                                 verticalCenter: parent.verticalCenter
-                            }//anchors
+                            }
                             height: parent.height
                             color: styleData.selected ? 'lightblue' : 'white'
                             MouseArea {
@@ -162,10 +152,6 @@ ModuleToolWindow
                         onAddInTable: {
                             if (bodysectionTableView.currentRow > -1)
                                 _myBodySectionPersonalizing.setSkinRegion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                        }
-                        onSetCurrentItem: {
-                            //                                                if (bodysectionTableView.currentRow > -1)
-                            //                                                    _myBodySectionPersonalizing.updateSkinregion( tableItem)
                         }
                         onRemoveCurrentItem: {
                             if (bodysectionTableView.currentRow > -1)
