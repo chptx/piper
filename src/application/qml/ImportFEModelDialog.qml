@@ -11,9 +11,9 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
-    //property url modelFilePath
+    property url modelFilePath
     property alias formatRulesFilePath : formatRulesChooser.filePath
-    //property url modelRulesFilePath
+    property url modelRulesFilePath
     property alias modelLengthUnit : lengthUnitChooser.currentText
 	
 
@@ -84,6 +84,7 @@ Dialog {
 		}
         onAccepted: {		
             settings.recentModelFolder = folder;
+            modelRulesFilePath = selectModelRulesDialog.fileUrl
             modelRulesFileText.text = selectModelRulesDialog.fileUrl
         }
     }
@@ -99,6 +100,7 @@ Dialog {
 		}
         onAccepted: {
 			settings.recentModelFolder = folder;
+            modelFilePath = selectModelDialog.fileUrl
             modelFileText.text = selectModelDialog.fileUrl
         }
     }
