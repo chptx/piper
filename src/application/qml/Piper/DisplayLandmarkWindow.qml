@@ -132,6 +132,12 @@ ModuleToolWindow
                     tableView.getList();
                 }
             }
+            Connections {
+                target: context
+                onMetadataUpdated:  {
+                    tableView.getList()
+                }
+            }
         }
     }
 

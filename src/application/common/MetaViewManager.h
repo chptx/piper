@@ -158,7 +158,8 @@ namespace piper {
 
 			bool getIsModelChanged();
 			void setIsModelChanged(bool val);
-			
+
+			std::vector<std::string> explode(const std::string& str, const char& ch);		
 
 		protected:
 			void openContour(std::string const& modelFile);
@@ -182,11 +183,13 @@ namespace piper {
 			std::vector<piper::hbm::Contour*> vec_spline_cont;
 			std::vector<piper::hbm::Contour*> vec_poly_cont;
 
+			void toggleLandmarkDisplay(std::string name, bool visisble);
+
 			//HEX to RGB colorConverter
 			float HexadecimalToDecimal(std::string hex);
 			std::vector<float> HexadecimalToRGB(std::string hex);
 
-			bool is_model_changed = false;
+			bool is_model_changed = false;		
 
 	};
 

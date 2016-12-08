@@ -700,6 +700,20 @@ ModuleToolWindow
                         listModel.append({role: landmarkName.text});
                 }
             }
+            Button
+            {
+                id: updateLandmark
+                text: "Update"
+                tooltip: "Update Landmark"
+                onClicked:{
+                     for(var i=0; i<listModel.count; i++){
+                        if(tableView.selection.contains(i))
+                        {
+                            myMetaEditor.getSelectedNodeIDsBusyIndicator(listModel.get(i).role, mainWindow.lmrkType, 0, 1);
+                        }
+                     }
+                }
+            }
             Button{
                 id: remove
                 text: "Remove"

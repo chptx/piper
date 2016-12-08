@@ -392,10 +392,12 @@ namespace piper {
         Context::instance().display().SetActorVisible(name.toStdString(), visible);
         if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::ENTITIES))
             Context::instance().display().Render();
-	}
+	}	
 
 	void MetaViewManager::landmarkDisplay(bool visible, QString name, bool visualizeAsPoints){
 		if (!Context::instance().project().model().empty()) {
+			toggleLandmarkDisplay(name.toStdString(), visible);
+
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
@@ -444,6 +446,7 @@ namespace piper {
             {
                 if (m_meta.hasLandmark(itName->toString().toStdString()))
                 {
+					toggleLandmarkDisplay(itName->toString().toStdString(), itVisible->toBool());
                     if (visualizeAsPoints)
                     {
                         if (itVisible->toBool())
@@ -463,6 +466,19 @@ namespace piper {
             Context::instance().display().Render();
         }
     }
+
+	void MetaViewManager::toggleLandmarkDisplay(std::string name, bool visisble){
+		auto m_actors = Context::instance().display().GetDisplayActors();
+		for (auto it = m_actors->begin(); it != m_actors->end(); ++it)
+		{
+			if (it->first.find("L#") != string::npos) {
+				auto vstr = explode(it->first, '#');
+				if (vstr.at(1) == name){
+					Context::instance().display().SetActorVisible(it->first, visisble);
+				}
+			}
+		}
+	}
     
     void MetaViewManager::frameDisplay(bool visible, int frameNo){
         std::stringstream name;
@@ -885,7 +901,30 @@ namespace piper {
 		is_model_changed = val;
 	}
 
+	std::vector<std::string> MetaViewManager::explode(const std::string& str, const char& ch) {
+		string next;
+		vector<string> result;
 
+		// For each character in the string
+		for (string::const_iterator it = str.begin(); it != str.end(); it++) {
+			// If we've hit the terminal character
+			if (*it == ch) {
+				// If we have some characters accumulated
+				if (!next.empty()) {
+					// Add them to the result vector
+					result.push_back(next);
+					next.clear();
+				}
+			}
+			else {
+				// Accumulate the next character into the sequence
+				next += *it;
+			}
+		}
+		if (!next.empty())
+			result.push_back(next);
+		return result;
+	}
 
 }
 
