@@ -886,6 +886,56 @@ namespace piper {
 		is_model_changed = val;
 	}
 
+	QVariantMap MetaViewManager::ui_getContourCLTree(){
+		Metadata& m_meta = Context::instance().project().model().metadata();
+		//m_meta.ctrl_line.printSkele();
+		QVariantMap map;
+		QList<QString> list, childBr;
+		ContourCLbr* br;
+		if (m_meta.ctrl_line.root)
+			br = m_meta.ctrl_line.root;
+		else
+			return map;
+		stack<ContourCLbr*> bodyRegions;
+		map.insert("Root", QString::fromStdString(br->name));
+		bodyRegions.push(br);
+		br = bodyRegions.top();
+		bodyRegions.pop();
+		list.clear();
+		for (unsigned int i = 0; i < br->childrenjts.size(); i++){
+			list.append(QString::fromStdString(br->childrenjts.at(i)->name));
+			childBr.clear();
+			childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
+			bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+			map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
+		}
+		map.insert(QString::fromStdString(br->name), QVariant(list));
+
+		//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
+		while (!bodyRegions.empty()){
+			br = bodyRegions.top();
+			bodyRegions.pop();
+			//std::cout << "\nBody reigion : \""+br->name+"\" ";
+			list.clear();
+			for (unsigned int i = 0; i < br->childrenjts.size(); i++){
+				list.append(QString::fromStdString(br->childrenjts.at(i)->name));
+				//std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
+				childBr.clear();
+				if (br->childrenjts.at(i)->childbodyregion){
+					childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
+					bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+					map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
+				}
+			}
+			map.insert(QString::fromStdString(br->name), QVariant(list));
+		}
+
+		//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
+		return map;
+
+
+	}
+
 
 
 }

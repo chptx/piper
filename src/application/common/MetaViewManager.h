@@ -55,7 +55,7 @@ namespace piper {
 			QList<QString> getTargetList();
 			QList<QString> getTargetTypeList();
 
-			
+			QVariantMap ui_getContourCLTree();
 
 			//DISPLAY ---
             /// <summary>
