@@ -186,7 +186,19 @@ namespace piper
 			/// the builiding process will happen only once (unless you specify rebuild = true).
 			/// </returns>
 			vtkPolyData *getPolyDataRep(bool rebuild);
+            
+            /// <summary>
+            /// Appends the element IDs of all selected elements to the provided vector.
+            /// This will combine selected cells of both the entity meshes and the full model mesh.
+            /// </summary>
+            /// <return>IDs of selected elements </return>
+            hbm::VId getSelectedElements() const;
 
+            /// <summary>
+            /// Appends the node IDs of all selected nodes to the provided vector.
+            /// </summary>
+            /// <return>IDs of selected nodes</param>
+            hbm::VId getSelectedNodes() const;
 			
 			/// <summary>
 			/// Copies node positions from this FEModelVTK to the specified FEModel.

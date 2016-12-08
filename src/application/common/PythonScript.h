@@ -12,6 +12,7 @@
 #endif
 
 #include <QString>
+#include <QStringList>
 
 namespace piper {
 
@@ -20,13 +21,16 @@ namespace piper {
  * \author Thomas Lemaire \date 2016
  * \todo get python error message, currently it goes to application standard error stream
  * \todo option to get standard output to the log
+ * \todo add input parameters to the script
  */
 class PIPERCOMMON_EXPORT PythonScript {
 public:
     PythonScript();
 
+    /// Set the python interpretter sys.argv using \a args
+//    void setArgs(QStringList args);
     /// run the script file at \a scriptPath
-    void run(QString scriptPath);
+    void run(QString scriptPath, QStringList args = QStringList());
     bool success() const {return m_success;}
 
 private:

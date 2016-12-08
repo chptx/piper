@@ -19,7 +19,6 @@
 #include <sofa/gui/BaseGUI.h>
 #pragma warning(pop)
 #include <SofaPiper/tools.h>
-#include "pathHelper.h"
 
 #include <anatomyDB/anatomictreemodel.h>
 
@@ -28,6 +27,7 @@
 #include <common/helper.h>
 #include <common/SpinePredictor.h>
 #include <common/KrigingDisplay.h>
+#include <common/GlobalParameter.h>
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
@@ -116,12 +116,7 @@ int main(int argc, char *argv[])
 
         pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " compiled on: " << PIPER_VERSION_DATE << " git hash: " << PIPER_VERSION_GIT_HASH;
 
-        QString scriptFile = argumentParser.positionalArguments().first();
-        // set current application directory to the path containing the script
-        // this is what the user expects, in the script path to external files are given relative to the script location
-        QDir::setCurrent(QFileInfo(scriptFile).absoluteDir().absolutePath());
-        FILE *fp = fopen(scriptFile.toUtf8(), "r");
-        int errorCode = PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr);
+        int errorCode = piper::runPythonScript(argumentParser.positionalArguments().first());
 
         piper::cleanup();
 
@@ -154,11 +149,11 @@ int main(int argc, char *argv[])
         QQmlApplicationEngine engine;
 	    engine.addImportPath("qrc:/");
         engine.addImportPath("qrc:/qml");
-
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::AnthropometryModule>("piper.AnthropometryModule", 1, 0, "AnthropometryModule");
+        qmlRegisterType<piper::GlobalParameter>("piper.GlobalParameter", 1, 0, "GlobalParameter");
         qmlRegisterType<piper::AnthroChildScaling>("piper.AnthroChildScaling", 1, 0, "AnthroChildScaling");
 
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");

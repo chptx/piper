@@ -36,7 +36,7 @@ namespace piper {
 		}
 
 		void HbmSkeleton::insertFirstNode(std::string nodename){
-			BodyRegion* temp;
+			BodyRegion* temp =	NULL;
 			temp->b_name = nodename;
 			root = temp;
 		}
