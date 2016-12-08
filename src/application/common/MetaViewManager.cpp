@@ -228,7 +228,6 @@ namespace piper {
 	}
 
 	QVariantMap  MetaViewManager::ui_getUndefinedContourCLElements(){
-		std::cout << "ui_getUndefinedContourCLElements called , map : \n";
 		QVariantMap map;
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		std::map<std::string, std::vector<std::string>> undefined = m_meta.ctrl_line.undefinedCLElements;

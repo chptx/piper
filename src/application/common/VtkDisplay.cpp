@@ -1369,6 +1369,58 @@ namespace piper {
         rw->Render();
     }
 
+	void VtkDisplay::SelectElementsByEntities()
+	{
+		std::vector <std::string> selectedActorNames = GetSelectedActorNames();
+		if (selectedActorNames.size() > 0){
+			for (auto it = selectedActorNames.begin(); it != selectedActorNames.end(); ++it){
+				actors[*it];
+
+				// find the actor to which the cell belongs and turn on coloring by selection for it
+				vtkSmartPointer<VtkDisplayActor> pickedActor = actors[*it];
+				vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+
+				// if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
+				// in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
+				vtkIdTypeArray *originalCellsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
+
+				vtkSmartPointer<vtkBitArray> sel_primitives;
+				// if it does not have the selection array yet, we need to make sure we update the mapper after creating it
+				if (!pickedActor->GetOriginalDataSet()->GetCellData()->HasArray(SELECTED_PRIMITIVES))
+				{
+					sel_primitives = st->ObtainSelectionArrayCells(pickedActor->GetOriginalDataSet(), false); // do the reset later if needed so that we have the original value
+					// update the mapper - without the update, it somehow happens that the first select does not get registered in the SELECTED_PRIM array of the rendered mesh
+					// not sure why and how, it should not be happening...but this fixes it until I figure out what to do
+					pickedActor->GetOriginalDataSet()->Modified();
+					pickedActor->GetMapper()->Update();
+					originalCellsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetCellData()->GetArray(OriginalCellIdsArrayName.data())); // re-read the originalCellsMap
+				}
+				else // no update needed
+					sel_primitives = st->ObtainSelectionArrayCells(pickedActor->GetOriginalDataSet(), false);  // do the reset later if needed
+
+				int newValue = IS_PRIMITIVE_SELECTED;
+				
+				// if the rendered dataset is mapped from some other orignial data, mark the selected cells also in the rendered dataset
+				// NOTE that we could simply mark the original data as modified and call update, but this SHOULD be faster, as only the scalar data is updated,
+				// instead of re-creating the whole geometry and other things
+				if (originalCellsMap != NULL)
+				{
+					auto sel_primitivesRendered = st->ObtainSelectionArrayCells(renderedData, DESELECT_ACTOR);
+					// each cell in the original dataset might have broken into several cells in the rendered one (e.g. tetrahedra -> 4 triangles)
+					// we need to go through the entire map array and find each such cell
+					for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
+					{
+						sel_primitivesRendered->SetValue(i, newValue);
+					}
+					sel_primitivesRendered->Modified();
+				}
+
+				highlightElementsByScalars(pickedActor, SELECTED_PRIMITIVES);
+			}
+		}
+		rw->Render();
+	}
+
     void VtkDisplay::InvertMeshNodesSelection()
     {
         boost::container::vector<vtkSmartPointer<vtkBitArray>> processedPointScalarArrays;

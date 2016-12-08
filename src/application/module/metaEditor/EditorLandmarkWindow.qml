@@ -693,7 +693,7 @@ ModuleToolWindow
                 text: "Add"
                 tooltip: "Add"
                 onClicked:
-                {                    
+                {
 //                    myMetaEditor.addLandmark(landmarkBrowser.searchText, mainWindow.lmrkType);
 //                    listModel.append({role: landmarkBrowser.searchText});
                         myMetaEditor.getSelectedNodeIDsBusyIndicator(landmarkName.text, mainWindow.lmrkType, 0);

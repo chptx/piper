@@ -321,21 +321,25 @@ ModuleToolWindow
                     newGMDModel.append({role: addElementSetName.text});
                 }
             }
-
-            Button{
-                id: remove
-                text: "Remove"
-                tooltip: "Remove landmark"
-                visible: false
+            Button
+            {
+                id: updateGenericMetadata
+                text: "Update"
+                tooltip: "Update GenericMetadata"
                 onClicked:{
-
-                    for(var i=0; i<newGMDModel.count; i++){
-                        if(newGMDModel.get(i).role == newGMBView.currentRow.elementSets){
-                             newGMDModel.remove(i)
-
-                              //myMetaEditor.removeEntity(newGMBView.currentRow.elementSets);
+                     for(var i=0; i<newGMDModel.count; i++){
+                        if(newGMBView.selection.contains(i))
+                        {
+                            myMetaEditor.getSelectedElementIDsBusyIndicator( newGMBView.get(i).role, 1, 1);
                         }
-                    }
+                     }
+                }
+            }
+            Button{
+                id: removeGenericMetadata
+                text: "Remove"
+                tooltip: "Remove GenericMetadata"
+                onClicked:{
                 }
             }
 

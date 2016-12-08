@@ -509,13 +509,25 @@ ModuleToolWindow
                    }
                }
            }
+           Button
+           {
+               id: updateEntity
+               text: "Update"
+               tooltip: "Update Entity"
+               onClicked:{
+                    for(var i=0; i<newEntityList.count; i++){
+                       if(editorListView.selection.contains(i))
+                       {
+                           myMetaEditor.getSelectedElementIDsBusyIndicator( newEntityList.get(i).role, 0, 1);
+                       }
+                    }
+               }
+           }
            Button{
                id: removeElementSet
                text: "Remove"
                tooltip: "Remove Entity"
-               visible: false
                onClicked:{
-
                    for(var i=0; i<newEntityList.count; i++){
                        if(newEntityList.get(i).role == editorListView.currentRow.role){
                             newEntityList.remove(i)
@@ -542,7 +554,7 @@ ModuleToolWindow
                 clip: true
                 focus: false
                 headerVisible:true
-                selectionMode:SelectionMode.MultiSelection
+                selectionMode:SelectionMode.SingleSelection
                 model: newEntityList
                 property variant vals;
 
@@ -550,11 +562,11 @@ ModuleToolWindow
                 {
                     if(editorListView.selection.contains(index))
                     {
-                        contextMetaManager.entityDisplay(1, newEntityList.get(index).role);
+                        myMetaEditor.selectActor(1, newEntityList.get(index).role);
                     }
                     else
                     {
-                        contextMetaManager.entityDisplay(0, newEntityList.get(index).role);
+                        myMetaEditor.selectActor(0, newEntityList.get(index).role);
                     }
                 }
 

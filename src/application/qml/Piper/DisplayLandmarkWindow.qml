@@ -127,7 +127,7 @@ ModuleToolWindow
             Connections
             {
                 target: context
-                onVisDataLoaded: 
+                onVisDataLoaded:
                 {
                     tableView.getList();
                 }

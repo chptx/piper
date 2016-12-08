@@ -430,6 +430,11 @@ namespace piper {
         /// For each active actor in the scene, selects all nodes that belong to at least one selected element.
         /// </summary>
         Q_INVOKABLE void SelectElementsByNodes();
+
+		/// <summary>
+		/// For each active actor in the scene, selects all entities that belong to at least one selected element.
+		/// </summary>
+		Q_INVOKABLE void SelectElementsByEntities();
         
         /// <summary>
         /// For each active actor in the scene, selects all nodes that are not selected and deselect all that are.

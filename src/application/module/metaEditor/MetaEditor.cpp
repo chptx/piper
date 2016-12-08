@@ -118,10 +118,11 @@ namespace piper {
 			}
 			Context::instance().display().Refresh(false);
 		}
+
 #pragma endregion
 
-		void MetaEditor::getSelectedElementIDsBusyIndicator(QString name, int create){
-			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::getSelectedElementIDs, this, name, create), false, false, false, false, false);
+		void MetaEditor::getSelectedElementIDsBusyIndicator(QString name, int create, int update){
+			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::getSelectedElementIDs, this, name, create, update), false, false, false, false, false);
 		}
 
 		void MetaEditor::getSelectedNodeIDsBusyIndicator(QString name, QString type, int create){
@@ -132,7 +133,7 @@ namespace piper {
 		/// <summary>
 		/// Get the Piper IDs of selected elements/entities
 		/// </summary>
-		void MetaEditor::getSelectedElementIDs(QString name, int create){
+		void MetaEditor::getSelectedElementIDs(QString name, int create, int update){
 			if (!Context::instance().project().model().empty()) {				
 				FEModel& m_fem = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
@@ -203,19 +204,18 @@ namespace piper {
 				}
 
 				if (create == 0){
-					addEntity(name.toStdString(), vid1D, vid2D, vid3D);
+					addEntity(name.toStdString(), vid1D, vid2D, vid3D, update);
 				}
 				else{
-					addGenericMetadata(name.toStdString(), vid1D, vid2D, vid3D);
+					addGenericMetadata(name.toStdString(), vid1D, vid2D, vid3D, update);
 				}
-				
 			}
 		}
 
 		/// <summary>
 		/// Add newly created Entity to FEM
 		/// </summary>
-		void MetaEditor::addEntity(std::string name, VId vid1D, VId vid2D, VId vid3D){
+		void MetaEditor::addEntity(std::string name, VId vid1D, VId vid2D, VId vid3D, int update){
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
@@ -225,29 +225,47 @@ namespace piper {
 			GroupElements3DPtr new_ge3D = m_fem.get_GroupElements3DPtr();
 
 			if (vid1D.size() > 0 || vid2D.size() > 0 || vid3D.size() > 0){
-				//Create new Entity
-				Entity newEntity(name);
+				Entity object;
+				if (m_meta.hasEntity(name)){
+					object = m_meta.entity(name);
+				}
+				else{
+					object.setName(name);
+				}
 
 				if (vid1D.size() > 0){
 					new_ge1D->set(vid1D);
 					m_fem.set(new_ge1D);
-					newEntity.get_groupElement1D().push_back(new_ge1D->getId());
+					VId vid;
+					vid.push_back(new_ge1D->getId());
+					object.get_groupElement1D() = vid;
 				}
 				if (vid2D.size() > 0){
 					new_ge2D->set(vid2D);
 					m_fem.set(new_ge2D);
-					newEntity.get_groupElement2D().push_back(new_ge2D->getId());
+					VId vid;
+					vid.push_back(new_ge2D->getId());
+					object.get_groupElement2D() = vid;
 				}
 				if (vid3D.size() > 0){
 					new_ge3D->set(vid3D);
 					m_fem.set(new_ge3D);
-					newEntity.get_groupElement3D().push_back(new_ge3D->getId());
+					VId vid;
+					vid.push_back(new_ge3D->getId());
+					object.get_groupElement3D() = vid;
 				}
 
-				m_meta.addEntity(newEntity);
+				if (update == 0){
+					m_meta.addEntity(object);
+					new_entities.push_back(name);
+				}
+				else{
+					Context::instance().display().RemoveActor(name, true); // Removing previous entity actor					
+				}
 
-				vtkSmartPointer<vtkUnstructuredGrid> entityMesh = m_fvtk->addEntityMesh(newEntity, m_fem, false);
-				Context::instance().display().AddVtkPointSet(entityMesh, name, true, DISPLAY_MODE::ENTITIES, true, true);
+				// Creating new entity actor
+				vtkSmartPointer<vtkUnstructuredGrid> mesh = m_fvtk->addEntityMesh(object, m_fem, false);
+				Context::instance().display().AddVtkPointSet(mesh, name, true, DISPLAY_MODE::ENTITIES, true, true);
 				Context::instance().display().SetObjectColor(name, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
 				if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::ENTITIES))
 				{
@@ -256,9 +274,7 @@ namespace piper {
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
-				emit Context::instance().metadataUpdated();
-
-				new_entities.push_back(name);
+				emit Context::instance().metadataUpdated();				
 			}
 			else{
 				pInfo() << INFO << QStringLiteral("Empty Entity");
@@ -374,7 +390,7 @@ namespace piper {
 		/// <summary>
 		/// Add newly created GenericMetadata to FEM
 		/// </summary>
-		void MetaEditor::addGenericMetadata(std::string name, VId vid1D, VId vid2D, VId vid3D){
+		void MetaEditor::addGenericMetadata(std::string name, VId vid1D, VId vid2D, VId vid3D, int update){
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
@@ -384,29 +400,47 @@ namespace piper {
 			GroupElements3DPtr new_ge3D = m_fem.get_GroupElements3DPtr();
 
 			if (vid1D.size() > 0 || vid2D.size() > 0 || vid3D.size() > 0){
-				//Create new GenericMetadata
-				GenericMetadata newGenericMetadata(name);
+				GenericMetadata object;
+				if (m_meta.hasGenericmetadata(name)){
+					object = m_meta.genericmetadata(name);
+				}
+				else{
+					object.setName(name);
+				}
 
 				if (vid1D.size() > 0){
 					new_ge1D->set(vid1D);
 					m_fem.set(new_ge1D);
-					newGenericMetadata.get_groupElement1D().push_back(new_ge1D->getId());
+					VId vid;
+					vid.push_back(new_ge1D->getId());
+					object.get_groupElement1D() = vid;
 				}
 				if (vid2D.size() > 0){
 					new_ge2D->set(vid2D);
 					m_fem.set(new_ge2D);
-					newGenericMetadata.get_groupElement2D().push_back(new_ge2D->getId());
+					VId vid;
+					vid.push_back(new_ge2D->getId());
+					object.get_groupElement2D() = vid;
 				}
 				if (vid3D.size() > 0){
 					new_ge3D->set(vid3D);
 					m_fem.set(new_ge3D);
-					newGenericMetadata.get_groupElement3D().push_back(new_ge3D->getId());
+					VId vid;
+					vid.push_back(new_ge3D->getId());
+					object.get_groupElement3D() = vid;
 				}
 
-				m_meta.addGenericmetadata(newGenericMetadata);
+				if (update == 0){
+					m_meta.addGenericmetadata(object);
+					new_genericmetadatas.push_back(name);
+				}
+				else{
+					Context::instance().display().RemoveActor(name, true); // Removing previous genericMetdata actor					
+				}
 
-				vtkSmartPointer<vtkUnstructuredGrid> genericMetadataMesh = m_fvtk->addGenericMetadataMesh(newGenericMetadata, m_fem, false);
-				Context::instance().display().AddVtkPointSet(genericMetadataMesh, name, true, DISPLAY_MODE::GENERICMETADATA, true, true);
+				// Creating new genericMetdata actor
+				vtkSmartPointer<vtkUnstructuredGrid> mesh = m_fvtk->addGenericMetadataMesh(object, m_fem, false);
+				Context::instance().display().AddVtkPointSet(mesh, name, true, DISPLAY_MODE::GENERICMETADATA, true, true);
 				Context::instance().display().SetObjectColor(name, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
 				if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::GENERICMETADATA))
 				{
@@ -416,8 +450,6 @@ namespace piper {
 				Context::instance().display().RemoveNonpersistentActors();
 
 				emit Context::instance().metadataUpdated();
-
-				new_genericmetadatas.push_back(name);
 			}
 			else{
 				pInfo() << INFO << QStringLiteral("Empty GenericMetadata");
@@ -425,6 +457,7 @@ namespace piper {
 		}
 #pragma endregion
 
+#pragma region ExportMetadata
 		void MetaEditor::saveMetadataBusyIndicator(const QUrl& modelFile){
 			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::saveMetadata, this, modelFile.toLocalFile().toStdString()), false, false, false, false, false);
 		}
@@ -637,7 +670,9 @@ namespace piper {
 				pInfo() << DONE;
 			}
 		}
+#pragma endregion
 
+#pragma region ImportMetadata
 		void MetaEditor::openMetadata(std::string const& filePath){
 			if (!Context::instance().project().model().empty()) {
 				pInfo() << START << QStringLiteral("Loading Metadata...");
@@ -779,6 +814,23 @@ namespace piper {
 
 		void MetaEditor::setExportAllMetadata(bool state){
 			exportAllMetadata = state;
+		}
+
+#pragma endregion
+
+		void MetaEditor::selectActor(bool visible, QString name){
+			std::string strName = name.toStdString();
+
+			m_actors = Context::instance().display().GetDisplayActors();
+
+			auto it = (*m_actors).find(strName);
+			if (it != (*m_actors).end())
+			{
+				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*m_actors)[strName])->GetOriginalDataSet());
+				Context::instance().display().SelectActor(((*m_actors)[strName]), APPEND_ACTOR, false);
+			}
+			Context::instance().display().SelectElementsByEntities();
+			Context::instance().display().DeselectAllActors();
 		}
 	}	
 }
