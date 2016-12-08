@@ -507,6 +507,16 @@ void Metadata::removeEntity(std::string entityName)
     m_entities.erase(entityName);
 }
 
+void Metadata::removeLandmark(std::string name)
+{
+	m_landmarks.erase(name);
+}
+
+void Metadata::removeGenericMetadata(std::string name)
+{
+	m_genmetadatas.erase(name);
+}
+
 void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){
 
 	std::string file = "LandmarksTest.xml";

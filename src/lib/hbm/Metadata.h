@@ -181,6 +181,8 @@ public:
     std::string absolutePath(std::string const& path) const;
 
     void removeEntity(std::string);
+	void removeLandmark(std::string);
+	void removeGenericMetadata(std::string);
 
 private:
 

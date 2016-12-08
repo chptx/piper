@@ -367,7 +367,7 @@ ModuleToolWindow
 //                               onClicked:{
 //                                   if(entityBrowser.searchTree.searchText != ""){
 //                                          myMetaEditor.addEntity(entityBrowser.searchTree.searchText);
-//                                          newEntityList.append({role: entityBrowser.searchTree.searchText});
+//                                          listModel.append({role: entityBrowser.searchTree.searchText});
 //                                   }
 //                               }
 //                           }
@@ -504,7 +504,7 @@ ModuleToolWindow
                onClicked:{
                    if(entityName.text != ""){
                        myMetaEditor.getSelectedElementIDsBusyIndicator(entityName.text, 0);
-                       newEntityList.append({role: entityName.text});
+                       listModel.append({role: entityName.text});
 
                    }
                }
@@ -515,10 +515,10 @@ ModuleToolWindow
                text: "Update"
                tooltip: "Update Entity"
                onClicked:{
-                    for(var i=0; i<newEntityList.count; i++){
-                       if(editorListView.selection.contains(i))
+                    for(var i=0; i<listModel.count; i++){
+                       if(tableView.selection.contains(i))
                        {
-                           myMetaEditor.getSelectedElementIDsBusyIndicator( newEntityList.get(i).role, 0, 1);
+                           myMetaEditor.getSelectedElementIDsBusyIndicator( listModel.get(i).role, 0, 1);
                        }
                     }
                }
@@ -528,12 +528,12 @@ ModuleToolWindow
                text: "Remove"
                tooltip: "Remove Entity"
                onClicked:{
-                   for(var i=0; i<newEntityList.count; i++){
-                       if(newEntityList.get(i).role == editorListView.currentRow.role){
-                            newEntityList.remove(i)
-                             //myMetaEditor.removeEntity(editorListView.currentRow.role);
+                    for(var i=0; i<listModel.count; i++){
+                       if(tableView.selection.contains(i))
+                       {
+                           myMetaEditor.removeEntity(listModel.get(i).role);
                        }
-                   }
+                    }
                }
            }
        }
@@ -542,12 +542,12 @@ ModuleToolWindow
         {
             ListModel
             {
-                id:newEntityList
+                id:listModel
             }
 
             TableView
             {
-                id: editorListView
+                id: tableView
                 Layout.minimumHeight: 100
                 Layout.fillHeight: true
                 Layout.fillWidth: true
@@ -555,20 +555,42 @@ ModuleToolWindow
                 focus: false
                 headerVisible:true
                 selectionMode:SelectionMode.SingleSelection
-                model: newEntityList
+                model: listModel
                 property variant vals;
 
                 function processClickedItem(index)
                 {
-                    if(editorListView.selection.contains(index))
+                    if(tableView.selection.contains(index))
                     {
-                        myMetaEditor.selectActor(1, newEntityList.get(index).role);
+                        myMetaEditor.selectActor(1, listModel.get(index).role);
                     }
                     else
                     {
-                        myMetaEditor.selectActor(0, newEntityList.get(index).role);
+                        myMetaEditor.selectActor(0, listModel.get(index).role);
                     }
                 }
+                function getList()
+                {
+                    listModel.clear();
+                    nb = 0;
+                    vals = contextMetaManager.getEntityList();
+                    for(var i =0; i<vals.length; i++)
+                    {
+                        listModel.append({role: vals[i]});
+                        nb++;
+                    }
+                }
+                Connections {
+                    target: context
+                    onMetadataUpdated:  {
+                        tableView.getList()
+                    }
+                }
+                Component.onCompleted:
+                {
+                    getList();
+                }
+
 
                 TableViewColumn
                 {

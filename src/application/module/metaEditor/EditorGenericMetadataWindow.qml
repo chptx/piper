@@ -185,129 +185,6 @@ ModuleToolWindow
             }
         }
 
-
-
-
-
-        GroupBox{
-            visible: false
-            title: "Select entities "
-
-            ColumnLayout{
-
-
-                RowLayout{
-                    visible: true
-                    ExclusiveGroup { id: radio }
-                       RadioButton {
-                           text: "Select entities interactively "
-                           checked: false
-                           exclusiveGroup: radio
-                           onCheckedChanged:{
-                                pickers.visible = true
-                                tableView.visible = false
-                           }
-                       }
-                       RadioButton {
-                           text: "Select entities from a list"
-                           exclusiveGroup: radio
-                           onClicked: {
-                                pickers.visible = false
-                                tableView.visible = true
-                          }
-                       }
-                }
-
-                ListModel
-                {
-                    id:listModel
-                }
-                TableView
-                {
-                    id: tableView
-                    visible: false
-                    Layout.minimumHeight: 100
-                    Layout.fillHeight: true
-                    Layout.fillWidth: true
-                    clip: true
-                    focus: false
-                    headerVisible:true
-                    selectionMode:SelectionMode.MultiSelection
-                    model: listModel
-                    property variant vals;
-
-                    function getList()
-                    {
-                        listModel.clear();
-                        nb = 0;
-                        vals = contextMetaManager.getEntityList();
-                        for(var i =0; i<vals.length; i++)
-                        {
-                            listModel.append({role: vals[i]});
-                            nb++;
-                        }
-                    }
-                    function toggleDisplay(index)
-                    {
-
-                    }
-                    TableViewColumn
-                    {
-                        role: "role"
-                        title: "Entities"
-                    }
-                    onClicked: {}
-
-                    Component.onCompleted:
-                    {
-                        getList();
-                    }
-                    Connections
-                    {
-                        target: context
-                        onVisDataLoaded:
-                        {
-                            tableView.getList();
-                        }
-                    }
-                }
-
-
-
-
-
-
-            RowLayout{
-                id : pickers
-                visible: false
-                Label{
-                    text: "Single entity picker : "
-                }
-                Button
-                {
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                    Layout.row: 1
-                    Layout.column: 1
-                    iconSource: "qrc:///icon/picker-entity.png"
-                    tooltip: "Entity Picker"
-                    checkable: true
-                    exclusiveGroup: group
-                    onClicked:
-                    {
-                        if (checked)
-                        {
-                            //pickerButtons.uncheckPickerButtons();
-                            checked = true;
-                            hintLabel.text = contextVtkDisplay.SetPickingType(3)
-                        }
-                        else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                    }
-                }
-            }
-
-            }
-        }
-
         RowLayout{
 
             Button
@@ -318,7 +195,7 @@ ModuleToolWindow
                 onClicked:
                 {
                     myMetaEditor.getSelectedElementIDs(addElementSetName.text, 1);
-                    newGMDModel.append({role: addElementSetName.text});
+                    listModel.append({role: addElementSetName.text});
                 }
             }
             Button
@@ -327,19 +204,25 @@ ModuleToolWindow
                 text: "Update"
                 tooltip: "Update GenericMetadata"
                 onClicked:{
-                     for(var i=0; i<newGMDModel.count; i++){
-                        if(newGMBView.selection.contains(i))
+                     for(var i=0; i<listModel.count; i++){
+                        if(tableView.selection.contains(i))
                         {
-                            myMetaEditor.getSelectedElementIDsBusyIndicator( newGMBView.get(i).role, 1, 1);
+                            myMetaEditor.getSelectedElementIDsBusyIndicator( tableView.get(i).role, 1, 1);
                         }
                      }
                 }
             }
             Button{
-                id: removeGenericMetadata
+                id: removeElementSet
                 text: "Remove"
                 tooltip: "Remove GenericMetadata"
                 onClicked:{
+                     for(var i=0; i<listModel.count; i++){
+                        if(tableView.selection.contains(i))
+                        {
+                            myMetaEditor.removeGenericMetadata(listModel.get(i).role);
+                        }
+                     }
                 }
             }
 
@@ -351,12 +234,12 @@ ModuleToolWindow
         {
             ListModel
             {
-                id:newGMDModel
+                id:listModel
             }
 
             TableView
             {
-                id: newGMBView
+                id: tableView
                 Layout.minimumHeight: 100
                 Layout.fillHeight: true
                 Layout.fillWidth: true
@@ -364,18 +247,18 @@ ModuleToolWindow
                 focus: false
                 headerVisible:true
                 selectionMode:SelectionMode.MultiSelection
-                model: newGMDModel
+                model: listModel
                 property variant vals;
 
                 function toggleDisplay(index)
                 {
-                    if(newGMBView.selection.contains(index))
+                    if(tableView.selection.contains(index))
                     {
-                        contextMetaManager.genericMetadataDisplay(1, newGMDModel.get(index).role);
+                        contextMetaManager.genericMetadataDisplay(1, listModel.get(index).role);
                     }
                     else
                     {
-                        contextMetaManager.genericMetadataDisplay(0, newGMDModel.get(index).role);
+                        contextMetaManager.genericMetadataDisplay(0, listModel.get(index).role);
                     }
                 }
 
@@ -385,6 +268,27 @@ ModuleToolWindow
                     title: "GenericMetadatas"
                 }
                 onClicked: toggleDisplay(row)
+                function getList()
+                {
+                    listModel.clear();
+                    nb = 0;
+                    vals = contextMetaManager.getGenericMetadataList();
+                    for(var i =0; i<vals.length; i++)
+                    {
+                        listModel.append({role: vals[i]});
+                        nb++;
+                    }
+                }
+                Connections {
+                    target: context
+                    onMetadataUpdated:  {
+                        tableView.getList()
+                    }
+                }
+                Component.onCompleted:
+                {
+                    getList();
+                }
             }
         }
         ColumnLayout

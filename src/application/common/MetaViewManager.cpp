@@ -412,14 +412,14 @@ namespace piper {
 					if (visualizeAsPoints)
 					{
 						if (visible)
-							m_fem.getFEModelVTK()->activateLandmarkPoints(it->second.name());
+							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
 						else
 							m_fem.getFEModelVTK()->deactivateLandmarkPoints(it->second.name());
 					}
 					else
 					{
 						if (visible)
-							m_fem.getFEModelVTK()->activateLandmarkPositions(it->second.name());
+							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
 						else
 							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
 					}
@@ -450,14 +450,14 @@ namespace piper {
                     if (visualizeAsPoints)
                     {
                         if (itVisible->toBool())
-                            m_fem.getFEModelVTK()->activateLandmarkPoints(itName->toString().toStdString());
+							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(itName->toString().toStdString());
                         else
                             m_fem.getFEModelVTK()->deactivateLandmarkPoints(itName->toString().toStdString());
                     }
                     else
                     {
                         if (itVisible->toBool())
-                            m_fem.getFEModelVTK()->activateLandmarkPositions(itName->toString().toStdString());
+							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(itName->toString().toStdString());
                         else
                             m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(itName->toString().toStdString());
                     }

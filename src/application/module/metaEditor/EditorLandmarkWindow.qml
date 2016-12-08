@@ -715,19 +715,16 @@ ModuleToolWindow
                 }
             }
             Button{
-                id: remove
+                id: removeElementSet
                 text: "Remove"
-                tooltip: "Remove landmark"
-                visible: false
+                tooltip: "Remove Landmark"
                 onClicked:{
-
-                    for(var i=0; i<listModel.count; i++){
-                        if(listModel.get(i).role == tableView.currentRow.landmark){
-                             listModel.remove(i)
-
-                              //myMetaEditor.removeEntity(tableView.currentRow.landmark);
+                     for(var i=0; i<listModel.count; i++){
+                        if(tableView.selection.contains(i))
+                        {
+                            myMetaEditor.removeLandmark(listModel.get(i).role);
                         }
-                    }
+                     }
                 }
             }
         }
@@ -773,6 +770,28 @@ ModuleToolWindow
                     title: "New Landmarks"
                 }
                 onClicked:processClickedItem(row)
+
+                function getList()
+                {
+                    listModel.clear();
+                    nb = 0;
+                    vals = contextMetaManager.getLandmarkList();
+                    for(var i =0; i<vals.length; i++)
+                    {
+                        listModel.append({role: vals[i]});
+                        nb++;
+                    }
+                }
+                Connections {
+                    target: context
+                    onMetadataUpdated:  {
+                        tableView.getList()
+                    }
+                }
+                Component.onCompleted:
+                {
+                    getList();
+                }
             }
         }
 

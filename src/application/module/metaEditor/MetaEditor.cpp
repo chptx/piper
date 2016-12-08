@@ -873,6 +873,46 @@ namespace piper {
 				Context::instance().display().RemoveActor(value, true);
 			}
 		}
+
+		void MetaEditor::removeEntity(QString name){
+			if (!Context::instance().project().model().empty()) {
+				Metadata& m_meta = Context::instance().project().model().metadata();
+				m_meta.removeEntity(name.toStdString());
+
+				Context::instance().display().RemoveActor(name.toStdString(), true);
+				Context::instance().display().Refresh(false);
+				Context::instance().display().RemoveNonpersistentActors();
+
+				emit Context::instance().metadataUpdated();
+			}
+		}
+
+		void MetaEditor::removeLandmark(QString name){
+			if (!Context::instance().project().model().empty()) {
+				Metadata& m_meta = Context::instance().project().model().metadata();
+				m_meta.removeLandmark(name.toStdString());
+
+				removeLandmarkActors(name.toStdString());		
+				Context::instance().display().Refresh(false);
+				Context::instance().display().RemoveNonpersistentActors();
+
+				emit Context::instance().metadataUpdated();
+			}
+		}
+
+		void MetaEditor::removeGenericMetadata(QString name){
+			if (!Context::instance().project().model().empty()) {
+				Metadata& m_meta = Context::instance().project().model().metadata();
+				m_meta.removeGenericMetadata(name.toStdString());
+
+				Context::instance().display().RemoveActor(name.toStdString(), true);
+				Context::instance().display().Refresh(false);
+				Context::instance().display().RemoveNonpersistentActors();
+
+				emit Context::instance().metadataUpdated();
+			}
+		}
+
 	}	
 }
 
