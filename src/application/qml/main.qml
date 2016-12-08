@@ -222,7 +222,7 @@ ApplicationWindow {
     QtObject {
         id: recentProjects
         property int maxRecentProjects: 5
-        property string projects: ""
+        property string projects: "" // TODO: build that string with JSON
 
         function onProjectOpened() {
             if (context.projectFile.toString()==="")
