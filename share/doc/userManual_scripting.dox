@@ -18,7 +18,7 @@ From the \e Scripting menu any python script can be run at any time. If the scri
 
 Using the provided \c piper python packages, the user can access and modify the current application \e model, \e metadata and \e targets. The following example are available in the \c share/example/scripting folder.
 
-\subsection secScriptingScriptBasic Basic functionnalities
+\subsection secScriptingScriptBasic Basic functionalities
 
 The traditional <em>Hello world !</em> example (in \c helloWorld.py):
 \include scripting/helloWorld.py
