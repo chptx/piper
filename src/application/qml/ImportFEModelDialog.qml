@@ -76,10 +76,9 @@ Dialog {
         id: selectModelRulesDialog
         title: qsTr("Select model description...")
         nameFilters: ["pmr (*.pmr)"]
-		onVisibleChanged:
-		{
-			if(visible)
-				folder = settings.recentModelFolder;
+        onVisibleChanged: {
+            if(visible)
+                folder = settings.recentModelFolder;
 		}
         onAccepted: {		
             settings.recentModelFolder = folder;
@@ -91,21 +90,19 @@ Dialog {
         id: selectModelDialog
         title: qsTr("Select model...")
         nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
-		onVisibleChanged:
-		{
+        onVisibleChanged: {
 			if(visible)
 				folder = settings.recentModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentModelFolder = folder;
             modelFileText.text = selectModelDialog.fileUrl
         }
     }
 
-	Settings 
-	{
+    Settings {
         id: settings
         category: "application"
-		property url recentModelFolder
+        property url recentModelFolder
     }
 }
