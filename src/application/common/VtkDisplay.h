@@ -239,6 +239,13 @@ namespace piper {
 			SetObjectColor(name, r, g, b, a);
 		}
 
+		/// <summary>
+		/// Sets the radius of th object.
+		/// </summary>
+		/// <param name="name">The name of the object.</param>
+		/// <param name="radius">The radius of the object.</param>
+		void SetObjectRadius(std::string name, unsigned int radius);
+
         /// <summary>
         /// Sets the diffuse color of the point highlighters (spheres rendered around points of the dataset)and opacity for the specified actor.
         /// Note - this changes color only for the "pointHighlighters", not the "selectedPointsHighlighters".

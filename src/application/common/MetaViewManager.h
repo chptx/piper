@@ -159,7 +159,8 @@ namespace piper {
 			bool getIsModelChanged();
 			void setIsModelChanged(bool val);
 
-			std::vector<std::string> explode(const std::string& str, const char& ch);		
+			std::vector<std::string> explode(const std::string& str, const char& ch);
+			std::vector<std::string> MetaViewManager::getLandmarkActorNames(std::string name);
 
 		protected:
 			void openContour(std::string const& modelFile);

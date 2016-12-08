@@ -46,9 +46,7 @@ namespace piper {
 
 			void setExportAllMetadata(bool state);		
 
-			void selectActor(bool visible, QString name);
-
-			void removeLandmark(std::string name);
+			void selectActor(bool visible, QString name);		
 
 		private:
 			std::vector<std::string> new_entities;
@@ -70,6 +68,8 @@ namespace piper {
 			VtkDisplayHighlighters draw;
 
 			MetaViewManager metaViewManager;
+
+			void removeLandmarkActors(std::string name);
 		};
 
 	}

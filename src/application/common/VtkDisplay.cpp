@@ -26,6 +26,8 @@
 
 #include <vtkDataSetSurfaceFilter.h>
 
+#include <vtkAlgorithmOutput.h>
+
 /*
 VtkDisplay requires calling an initialization method. They create a vtkRenderWindow if the rw variable is null, create a default renderer and interactor 
 and interconnects them properly with the rw. The isInitialized variable is then set to true - it can be monitored so that the "user" does not need to explicitly 
@@ -737,6 +739,16 @@ namespace piper {
             actors[name]->GetBaseColor()->Set(r, g, b, alpha); // store the original color - for selection purposes
             actors[name]->GetProperty()->SetOpacity(alpha);
             actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
+		}
+	}
+
+	void VtkDisplay::SetObjectRadius(std::string name, unsigned int radius)
+	{
+		if (actors.find(name) != actors.end()) // if there is such object
+		{
+			vtkSmartPointer<vtkAlgorithm> algorithm = actors[name]->GetMapper()->GetInputConnection(0, 0)->GetProducer();
+			vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
+			srcReference->SetRadius(radius);
 		}
 	}
 

@@ -467,16 +467,49 @@ namespace piper {
         }
     }
 
-	void MetaViewManager::toggleLandmarkDisplay(std::string name, bool visisble){
+	void MetaViewManager::toggleLandmarkDisplay(std::string name, bool visible){
+		bool flag = false;
 		auto m_actors = Context::instance().display().GetDisplayActors();
 		for (auto it = m_actors->begin(); it != m_actors->end(); ++it)
 		{
 			if (it->first.find("L#") != string::npos) {
 				auto vstr = explode(it->first, '#');
 				if (vstr.at(1) == name){
-					Context::instance().display().SetActorVisible(it->first, visisble);
+					flag = true;
+					Context::instance().display().SetActorVisible(it->first, visible);
 				}
 			}
+		}
+
+		if (!flag){
+			FEModel& m_fem = Context::instance().project().model().fem();
+			Metadata& m_meta = Context::instance().project().model().metadata();
+			Landmark landmark = m_meta.landmark(name);			
+			VId group = landmark.get_groupNode();
+			SId sId;
+			for (auto it = group.begin(); it != group.end(); ++it)
+				sId.insert(m_fem.getGroupNode(*it).get().begin(), m_fem.getGroupNode(*it).get().end());
+
+			for (auto it = sId.begin(); it != sId.end(); ++it){
+				std::string setname = "L#" + name + "#" + std::to_string(*it);
+				auto node = m_fem.get<hbm::Node>(*it);
+				vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 2);
+				Context::instance().display().AddActor(pointActor, setname, true, DISPLAY_MODE::LANDMARKS, true, false);
+				Context::instance().display().Render();
+				Context::instance().display().SetActorVisible(setname, visible);
+			}
+			/*
+			Coord coord = landmark.position(m_fem);
+			vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(coord[0], coord[1], coord[2], 2, 1.0, 0.0, 0.0);
+			Context::instance().display().AddActor(pointActor, "L#" + name + "#position", true, DISPLAY_MODE::LANDMARKS, true, false);
+			Context::instance().display().Render();
+			Context::instance().display().SetActorVisible("L#" + name + "#position", visible);
+			*/
+			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
+			{
+				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
+			}
+			Context::instance().display().Refresh(false);
 		}
 	}
     
@@ -853,12 +886,25 @@ namespace piper {
 	{
 		Context::instance().display().SetObjectColor(name.toStdString(), HexadecimalToRGB(color.toStdString()).at(0), HexadecimalToRGB(color.toStdString()).at(1), HexadecimalToRGB(color.toStdString()).at(2), alpha);
 		Context::instance().display().GetRenderWindow()->Render();
+
+		std::vector<std::string> landmarks = getLandmarkActorNames(name.toStdString());
+		if (landmarks.size() > 0){
+			for (auto const& value : landmarks) {
+				Context::instance().display().SetObjectColor(value, HexadecimalToRGB(color.toStdString()).at(0), HexadecimalToRGB(color.toStdString()).at(1), HexadecimalToRGB(color.toStdString()).at(2), alpha);
+				Context::instance().display().GetRenderWindow()->Render();
+			}
+		}
 	}
 
 	void MetaViewManager::changeRadius(QString name, float radius)
 	{
-		//Context::instance().display().SetObjectRadius(name.toStdString(), radius);
-		Context::instance().display().GetRenderWindow()->Render();
+		std::vector<std::string> landmarks = getLandmarkActorNames(name.toStdString());
+		if (landmarks.size() > 0){
+			for (auto const& value : landmarks) {
+				Context::instance().display().SetObjectRadius(value, radius);
+				Context::instance().display().GetRenderWindow()->Render();
+			}
+		}
 	}
 
 	float MetaViewManager::HexadecimalToDecimal(string hex) {
@@ -924,6 +970,21 @@ namespace piper {
 		if (!next.empty())
 			result.push_back(next);
 		return result;
+	}
+
+	std::vector<std::string> MetaViewManager::getLandmarkActorNames(std::string name){
+		std::vector<std::string> landmarks;
+		auto m_actors = Context::instance().display().GetDisplayActors();
+		for (auto it = m_actors->begin(); it != m_actors->end(); ++it)
+		{
+			if (it->first.find("L#") != std::string::npos) {
+				auto vstr = explode(it->first, '#');
+				if (vstr.at(1) == name){
+					landmarks.push_back(it->first);
+				}
+			}
+		}
+		return landmarks;
 	}
 
 }

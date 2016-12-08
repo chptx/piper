@@ -347,7 +347,7 @@ namespace piper {
 				}
 				else if (m_meta.hasLandmark(name)){
 					object = m_meta.landmark(name);
-					removeLandmark(name);
+					removeLandmarkActors(name);
 				}
 				object.setType(m_type);
 
@@ -368,7 +368,13 @@ namespace piper {
 					Context::instance().display().Render();
 					Context::instance().display().SetActorVisible(setname, true);
 				}
-
+				/*
+				Coord coord = object.position(m_fem);
+				vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(coord[0], coord[1], coord[2], 2, 1.0, 0.0, 0.0);
+				Context::instance().display().AddActor(pointActor, "L#" + name + "#position", true, DISPLAY_MODE::LANDMARKS, true, false);
+				Context::instance().display().Render();
+				Context::instance().display().SetActorVisible("L#" + name + "#position", true);
+				*/
 				if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
 				{
 					Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
@@ -859,18 +865,12 @@ namespace piper {
 			}
 			Context::instance().display().SelectElementsByEntities();
 			Context::instance().display().DeselectAllActors();
-		}
+		}		
 
-		void MetaEditor::removeLandmark(std::string name){
-			auto m_actors = Context::instance().display().GetDisplayActors();
-			for (auto it = m_actors->begin(); it != m_actors->end(); ++it)
-			{
-				if (it->first.find("L#") != std::string::npos) {
-					auto vstr = metaViewManager.explode(it->first, '#');
-					if (vstr.at(1) == name){
-						Context::instance().display().RemoveActor(it->first, true);
-					}
-				}
+		void MetaEditor::removeLandmarkActors(std::string name){
+			std::vector<std::string> landmarks = metaViewManager.getLandmarkActorNames(name);
+			for (auto const& value : landmarks) {
+				Context::instance().display().RemoveActor(value, true);
 			}
 		}
 	}	
