@@ -32,10 +32,12 @@ void AnthropoModel::serialize(tinyxml2::XMLElement* element) const {
     for (auto const& component : m_bodydimension)
         AnthropoComponentSerializeXml(component.second, xmlAnthropoModel);
 
-    tinyxml2::XMLElement* xmlTree = element->GetDocument()->NewElement("anthropoTree");
-    xmlAnthropoModel->InsertEndChild(xmlTree);
-    for (auto const& root : m_roots) {
-        m_components.at(root)->serializeXmlNode(xmlTree);
+    if (m_roots.size() > 0) {
+        tinyxml2::XMLElement* xmlTree = element->GetDocument()->NewElement("anthropoTree");
+        xmlAnthropoModel->InsertEndChild(xmlTree);
+        for (auto const& root : m_roots) {
+            m_components.at(root)->serializeXmlNode(xmlTree);
+        }
     }
 }
 
