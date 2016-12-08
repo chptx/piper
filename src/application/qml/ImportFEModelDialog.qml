@@ -11,11 +11,10 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
-    //property url modelFilePath
     property alias formatRulesFilePath : formatRulesChooser.filePath
-    //property url modelRulesFilePath
+    property alias modelRulesFilePath : selectModelRulesDialog.fileUrl
+    property alias modelFilePath : selectModelDialog.fileUrl
     property alias modelLengthUnit : lengthUnitChooser.currentText
-	
 
     Component.onCompleted: {width=500;}
 			
