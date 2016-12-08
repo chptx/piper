@@ -1,5 +1,6 @@
 import sys
 
+# access PIPER application functions
 import piper.app
 
 def printUsage():
