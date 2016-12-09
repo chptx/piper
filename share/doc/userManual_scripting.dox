@@ -31,6 +31,9 @@ A script which manipulates its arguments (in \c sum.py) :
 The following example shows how to access the current model and metadata, and also query the anatomy database. The script computes the vertebrae centroids and print the result in the application log (in \c vertebraeCentroid.py) :
 \include scripting/vertebraeCentroid.py
 
+The following example shows how to export the current selected nodes and elements to an external \c .obj file.
+\include scripting/exportSelectedGeometryToObj.py
+
 TODO: examples with target creation, 
 TODO: example with data preparation saved to (octave) file, running an octave, reading output and preparing targets
 TODO: doc for piper.app, piper.hbm and piper.anatomydb python packages
