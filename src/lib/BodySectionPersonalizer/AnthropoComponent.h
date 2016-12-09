@@ -206,6 +206,7 @@ namespace piper {
             //TODO_EJ: add doc
             void setAnthropoBodyDimension(AnthropoBodyDimension* dim);
             void removeAnthropoBodyDimension(std::string const& dimname);
+            bool hasParent() { return parent != nullptr; };
             void setParent(AbstractAnthropoComponentNode * component);
             AbstractAnthropoComponentNode* getParent();
             void removeParent();

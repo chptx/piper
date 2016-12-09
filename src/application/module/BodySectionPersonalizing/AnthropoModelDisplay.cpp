@@ -366,9 +366,11 @@ namespace piper {
                 m_display.SetObjectColor(COMPONENT_CP_TARGET + name, ANTHROPO_COLOR_TARGET_SELECTED_1);
                 if (subcompo) {
                     //highlight ref segment
-                    std::string segname = m_anthropomodel.getAnthropoComponent(name)->getParent()->name();
-                    if (segname.size() > 0) {
-                        highlightSourceSegment(segname, false, false);
+                    if (m_anthropomodel.getAnthropoComponent(name)->hasParent()) {
+                        std::string segname = m_anthropomodel.getAnthropoComponent(name)->getParent()->name();
+                        if (segname.size() > 0) {
+                            highlightSourceSegment(segname, false, false);
+                        }
                     }
                     // display section frame
                     double const* tmp = m_anthropomodel.getAnthropoComponent(name)->getLocalFrameMatrix(phbm);

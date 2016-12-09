@@ -356,11 +356,13 @@ void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptyp
     case AnthropoComponentType::SEGMENT: {
         if (m_bodysegment.find(compname) != m_bodysegment.end()) {
             // 
-            m_components[compname]->getParent()->removeChild(m_components[compname].get());
+            if (m_components[compname]->hasParent()) {
+                m_components[compname]->getParent()->removeChild(m_components[compname].get());
+            }
             m_components[compname]->removeParent();
             std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
             for (auto & child : children) {
-                child->getParent();
+                child->setParent(nullptr);
                 m_roots.insert(child->name());
             }
             if (m_roots.find(compname) != m_roots.end())
@@ -375,11 +377,12 @@ void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptyp
     case AnthropoComponentType::SECTION: {
         if (m_bodysection.find(compname) != m_bodysection.end()) {
             // 
-            m_components[compname]->getParent()->removeChild(m_components[compname].get());
+            if (m_components[compname]->getParent())
+                m_components[compname]->getParent()->removeChild(m_components[compname].get());
             m_components[compname]->removeParent();
             std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
             for (auto & child : children) {
-                child->getParent();
+                child->setParent(nullptr);
                 m_roots.insert(child->name());
             }
             if (m_roots.find(compname) != m_roots.end())

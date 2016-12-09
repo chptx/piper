@@ -1230,17 +1230,17 @@ namespace piper {
 		}
 
 		QString BodySectionPersonalizing::bodySegment() const  {
-            if (m_currentBodysection.size() > 0) {
+            if (m_currentBodysection.size() > 0 && m_anthropoModel.getAnthropoComponent(m_currentBodysection)->getParent() != nullptr) {
                 return QString::fromStdString(m_anthropoModel.getAnthropoComponent(m_currentBodysection)->getParent()->name());
 			}
-            else return "";
+            return "";
 		}
 
         void BodySectionPersonalizing::setBodySegment(const QString &segmentname) {
             if (segmentname == bodySegment())
 				return;
             if (m_currentBodysection.size() > 0) {
-                if (m_anthropoModel.hasAnthropoBodySegment(segmentname.toStdString()))
+                if (m_anthropoModel.hasAnthropoBodySegment(segmentname.toStdString()) && m_anthropoModel.getAnthropoComponent(m_currentBodysection)->hasParent())
                     m_anthropoModel.getAnthropoComponent(m_currentBodysection)->setParent(m_anthropoModel.getAnthropoComponent(segmentname.toStdString()));
                 emit this->anthropoModelChanged();
             }
