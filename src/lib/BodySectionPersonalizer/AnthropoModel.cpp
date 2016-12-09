@@ -335,17 +335,20 @@ void AnthropoModel::newAnthropoComponent(AnthropoComponentType const& comptype, 
         m_components[compname] = std::shared_ptr<AnthropoBodySegment>(new AnthropoBodySegment());
         m_components[compname]->setName(compname);
         m_bodysegment.insert(compname);
+        m_roots.insert(compname);
         break;
     }
     case AnthropoComponentType::SECTION: {
         m_components[compname] = std::shared_ptr<AnthropoBodySection>(new AnthropoBodySection());
         m_components[compname]->setName(compname);
         m_bodysection.insert(compname);
+        m_roots.insert(compname);
         break;
     }
     default: { //AnthropoComponentType::DIMENSION
         m_bodydimension[compname] = std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension());
         m_bodydimension[compname]->setName(compname);
+        m_roots.insert(compname);
         break;
     }
     }
