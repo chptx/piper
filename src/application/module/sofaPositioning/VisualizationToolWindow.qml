@@ -4,6 +4,7 @@ import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
 
+import SofaBasics 1.0
 import SofaScene 1.0
 
 import Piper 1.0
@@ -138,6 +139,13 @@ ModuleToolWindow {
 //                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
 //                }
             }
+        }
+        ClipPlane {
+            property var unitValue: {"m":1., "dm":0.1, "cm":0.01, "mm": 0.001} // TODO make s.t. reusable and derived from c++
+            clipPlaneComponentPath: "/clipPlane"
+            distanceMin: -2./unitValue[context.modelLengthUnit]
+            distanceMax: 2./unitValue[context.modelLengthUnit]
+            distanceStepSize: 0.01/unitValue[context.modelLengthUnit]
         }
     }
 }

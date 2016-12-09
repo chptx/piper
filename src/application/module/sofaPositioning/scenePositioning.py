@@ -37,6 +37,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject("RequiredPlugin", name="ContactMapping")
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
+    rootNode.createObject('ClipPlane', name="clipPlane", normal="1 0 0", position="0 0 0", active=False)
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
     param = sceneCommon.scene.param # shortcut
