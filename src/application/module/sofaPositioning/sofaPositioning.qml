@@ -78,9 +78,7 @@ ModuleLayout {
         loadSimulation();
         visible = true;
     }
-    Component.onDestruction: {
-
-    }
+    Component.onDestruction: { }
 
     Connections {
         target: sofaScene
@@ -231,31 +229,40 @@ ModuleLayout {
 
     ControlToolWindow {
         id: controlToolWindow
+        Component.onCompleted: allToolWindows.push(controlToolWindow);
     }
     VisualizationToolWindow {
         id: visualizationToolWindow
+        Component.onCompleted: allToolWindows.push(visualizationToolWindow);
     }
     FixedBoneToolWindow {
         id: fixedBoneToolWindow
+        Component.onCompleted: allToolWindows.push(fixedBoneToolWindow);
     }
     LandmarkToolWindow {
         id: landmarkToolWindow
+        Component.onCompleted: allToolWindows.push(landmarkToolWindow);
     }
     JointToolWindow {
         id: jointToolWindow
+        Component.onCompleted: allToolWindows.push(jointToolWindow);
     }
     FrameToolWindow {
         id: frameToolWindow
+        Component.onCompleted: allToolWindows.push(frameToolWindow);
     }
     SpineToolWindow {
         id: spineToolWindow
+        Component.onCompleted: allToolWindows.push(spineToolWindow);
     }
     PredictorToolWindow {
         id:predictorToolWindow
         frameToolWindow: frameToolWindow
+        Component.onCompleted: allToolWindows.push(predictorToolWindow);
     }
     TargetToolWindow {
         id: targetToolWindow
+        Component.onCompleted: allToolWindows.push(targetToolWindow);
     }
 
 }
