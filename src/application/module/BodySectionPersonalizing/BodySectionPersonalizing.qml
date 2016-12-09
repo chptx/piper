@@ -203,7 +203,7 @@ ModuleLayout
             title: qsTr("export Body Section file")
             selectExisting: false
             nameFilters: [ "xml files (*.xml)" ]
-            onAccepted: myBodySectionPersonalizing.exportBodySection(exportBodySectionDialog.fileUrl)
+            onAccepted: myBodySectionPersonalizing.exportAnthropoModel(exportBodySectionDialog.fileUrl)
         }
         PersoSourceTargetDialog {
             id: persoSourceTargetDialog
