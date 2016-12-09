@@ -22,6 +22,7 @@
 #include "HumanBodyModel.h"
 #include "Metadata.h"
 #include "FEModel.h"
+#include "Element.h"
 #include "FEModelVTK.h"
 #include "BaseMetadata.h"
 #include "Entity.h"
@@ -58,6 +59,8 @@ typedef unsigned int Id;
 typedef std::set<Id> SId;
 typedef std::vector<Id> VId;
 typedef Eigen::Vector3d Coord;
+
+enum  ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
 
 template<typename T>
 class TargetUnit {
@@ -202,6 +205,8 @@ public:
     piper::hbm::Coord const& get() const;
 };
 
+%nodefaultctor FEModel;
+%nodefaultdtor FEModel;
 class FEModel {
 public:
 
@@ -233,11 +238,29 @@ public:
     }
 }
 
+
+%nodefaultctor FEModelVTK;
+%nodefaultdtor FEModelVTK;
 class FEModelVTK {
 public:
     piper::hbm::VId getSelectedElements() const;
     piper::hbm::VId getSelectedNodes() const;
 };
+
+%nodefaultctor Element;
+%nodefaultdtor Element;
+template <typename T>
+class Element {
+public:
+    const ElementType& getType() const;
+    const piper::hbm::VId& get() const;
+};
+
+%template(ElementElement2D) piper::hbm::Element<piper::hbm::Element2D>;
+
+%nodefaultctor Element2D;
+%nodefaultdtor Element2D;
+class Element2D : public piper::hbm::Element<piper::hbm::Element2D> { };
 
 class InteractionControlPoint {
 public: 

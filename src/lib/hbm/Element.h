@@ -32,7 +32,7 @@ namespace piper {
 			virtual void convId( std::map<Id,Id>& map_id);
 
 			// ------------- utilities --------------
-			const ElementType& getType() const {return m_type;};
+            const ElementType& getType() const {return m_type;}
 			static void setOrderForType( ElementType type, const VId& vorder) ;
 			void orderElement();
 

@@ -19,17 +19,13 @@ namespace piper {
 /** This class offers an simple interface to run an external python script.
  *
  * \author Thomas Lemaire \date 2016
- * \todo get python error message, currently it goes to application standard error stream
- * \todo option to get standard output to the log
- * \todo add input parameters to the script
+ * \todo option to get standard output/error to the log, see http://stackoverflow.com/questions/24386818/how-can-i-get-output-of-pyerr-print-in-windows-or-save-it-as-a-string
  */
 class PIPERCOMMON_EXPORT PythonScript {
 public:
     PythonScript();
 
-    /// Set the python interpretter sys.argv using \a args
-//    void setArgs(QStringList args);
-    /// run the script file at \a scriptPath
+    /// run the script file at \a scriptPath with arguments in \a args
     void run(QString scriptPath, QStringList args = QStringList());
     bool success() const {return m_success;}
 

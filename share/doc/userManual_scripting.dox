@@ -12,8 +12,6 @@ From the \e Scripting menu any python script can be run at any time. If the scri
 \image html scripting_01.png "Running a python script with arguments"
 \image latex  scripting_01.png "Running a python script with arguments" width=0.3\textwidth
 
-
-
 \section secScriptingScript Writing a script
 
 Using the provided \c piper python packages, the user can access and modify the current application \e model, \e metadata and \e targets. The following example are available in the \c share/example/scripting folder.
@@ -31,8 +29,11 @@ A script which manipulates its arguments (in \c sum.py) :
 The following example shows how to access the current model and metadata, and also query the anatomy database. The script computes the vertebrae centroids and print the result in the application log (in \c vertebraeCentroid.py) :
 \include scripting/vertebraeCentroid.py
 
+The following example shows how to export the current selected nodes and elements to an external \c .obj file (in \c exportSelectedGeometryToObj.py).
+\include scripting/exportSelectedGeometryToObj.py
+
 TODO: examples with target creation, 
-TODO: example with data preparation saved to (octave) file, running an octave, reading output and preparing targets
+TODO: example with data preparation saved to (octave) file, running octave, reading output and preparing targets
 TODO: doc for piper.app, piper.hbm and piper.anatomydb python packages
 
 \section secScriptingBatch Batch mode

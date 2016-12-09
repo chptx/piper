@@ -17,7 +17,6 @@ Dialog {
     property alias modelLengthUnit : lengthUnitChooser.currentText
 
     Component.onCompleted: {width=500;}
-			
 
     GridLayout {
         anchors.left: parent.left
@@ -67,11 +66,11 @@ Dialog {
             Layout.alignment: Qt.AlignRight
             text: "Model units:"
         }
-		LengthUnitChooser {
-			id: lengthUnitChooser
-		}
+        LengthUnitChooser {
+            id: lengthUnitChooser
+        }
     }
-	
+
     FileDialog {
         id: selectModelRulesDialog
         title: qsTr("Select model description...")
@@ -79,8 +78,8 @@ Dialog {
         onVisibleChanged: {
             if(visible)
                 folder = settings.recentModelFolder;
-		}
-        onAccepted: {		
+        }
+        onAccepted: {
             settings.recentModelFolder = folder;
             modelRulesFileText.text = selectModelRulesDialog.fileUrl
         }
@@ -91,9 +90,9 @@ Dialog {
         title: qsTr("Select model...")
         nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
         onVisibleChanged: {
-			if(visible)
-				folder = settings.recentModelFolder;
-		}
+            if(visible)
+                folder = settings.recentModelFolder;
+        }
         onAccepted: {
             settings.recentModelFolder = folder;
             modelFileText.text = selectModelDialog.fileUrl
