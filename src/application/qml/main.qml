@@ -555,11 +555,33 @@ ApplicationWindow {
         onTriggered: scripting.clear();
     }
 
+    function setVisibleModuleLoader(name) {
+        if ("sofa" === name) {
+            defaultModuleLoader.visible = false;
+            sofaModuleLoader.visible = true;
+        }
+        else {
+            defaultModuleLoader.visible = true;
+            sofaModuleLoader.visible = false;
+        }
+    }
+
     // default function to load a module GUI
     function defaultLoadModule(moduleAction) {
         contextVtkDisplay.RemoveNonpersistentActors();
+        setVisibleModuleLoader("default");
         applicationWindow.currentModuleName = moduleAction.text;
         defaultModuleLoader.setSource(moduleAction.moduleSource);
+    }
+
+    function sofaLoadModule(moduleAction) {
+        contextVtkDisplay.RemoveNonpersistentActors();
+        setVisibleModuleLoader("sofa");
+        applicationWindow.currentModuleName = moduleAction.text;
+        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName)
+            sofaModuleLoader.setSource(moduleAction.moduleSource);
+        else
+            context.logInfo("Simulation already loaded")
     }
 
     ExclusiveGroup {
@@ -609,7 +631,7 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
             moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
-            onTriggered: defaultLoadModule(physPositioningInteractiveAction)
+            onTriggered: sofaLoadModule(physPositioningInteractiveAction)
         }
         ModuleAction {
             id: physPositioningDeformationAction
@@ -618,7 +640,7 @@ ApplicationWindow {
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             moduleSource: "qrc:///module/sofaPositioning/sofaDeforming.qml"
-            onTriggered: defaultLoadModule(physPositioningDeformationAction)
+            onTriggered: sofaLoadModule(physPositioningDeformationAction)
         }
         ModuleAction {
             id: scalingParameterAction
@@ -899,14 +921,20 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             orientation: Qt.Vertical
-            Loader {
-                id: defaultModuleLoader
+            Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 400
                 enabled: !context.isBusy
+                Loader {
+                    id: defaultModuleLoader
+                    anchors.fill: parent
+                }
+                Loader {
+                    id: sofaModuleLoader
+                    anchors.fill: parent
+                }
             }
-
             TextArea {
                 id: logMessage
                 anchors.left: parent.left
