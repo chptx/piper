@@ -17,12 +17,11 @@ def writeObj(fem, nodeIds, elemIds, objFilePath):
     for elemId in elemIds:
         elem = fem.getElement2D(elemId)
         if elem.getType() != piper.hbm.ELT_TRI:
-            print "not a triangle", elemId
+            piper.app.logWarning("Unsupported: elem: {0} type: {1}".format(elemId, elem.getType()))
             continue
         ids = elem.get()
         for id in ids:
             allNodeIds.add(id)
-    print allNodeIds
     nodeIdToObjIndex = dict()
     with open(objFilePath, 'w') as objFile:
         piper.app.logInfo("Writting obj file {0} ...".format(objFilePath))
