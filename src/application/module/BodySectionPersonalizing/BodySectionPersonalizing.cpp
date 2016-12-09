@@ -445,7 +445,6 @@ namespace piper {
             , m_modelBodydim(new ModelTableCombo())
             , m_modelDimensionSegment(new ModelTableCombo())
             , m_modelDimensionSection(new ModelTableCombo())
-            //, m_modelAnthropoComp(new ModelAssBodySection())
             , m_BodySectionSourceTarget(new BodyDimensionSourceTargetTable())
             , m_BodyLengthSourceTarget(new BodyDimensionSourceTargetTable())
             , m_currentBodySegment("")
@@ -475,8 +474,8 @@ namespace piper {
 
 
             connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::listBodysectionChanged);
-            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::currentBodySectionChanged);
-            //connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::modelBodydimChanged);
+            //connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::currentBodySectionChanged);
+            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::modelBodydimChanged);
             connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::modelDimensionSectionChanged);
             connect(this, &BodySectionPersonalizing::currentBodySectionChanged, this, &BodySectionPersonalizing::anthropoModelChanged);
             connect(this, &BodySectionPersonalizing::currentBodySectionChanged, this, &BodySectionPersonalizing::optionMinMaxWidthChanged);

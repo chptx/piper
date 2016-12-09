@@ -219,7 +219,7 @@ namespace piper {
 
             Eigen::Matrix3Xd m_controlpoints, m_component;
             Eigen::Matrix3Xd m_controlpointsTarget, m_componentTarget;
-            AnthropoFrame m_sectionentity, m_sectionentityTarget;
+            AnthropoFrame m_sectionentity, m_TargetTransf;
             double m_position;
 
             bool m_isComputed, m_isTargetComputed;
@@ -246,6 +246,7 @@ namespace piper {
             */
             virtual AnthropoFrame getPointatPositionTarget(piper::hbm::HumanBodyModel *const model, double const& position) = 0;
 
+            virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
             void setComputed(bool const& truefalse);
 

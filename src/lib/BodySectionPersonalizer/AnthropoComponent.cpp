@@ -213,35 +213,31 @@ bool AbstractAnthropoComponentNode::compute(piper::hbm::HumanBodyModel *const mo
     return true;
 }
 
+AnthropoFrame AbstractAnthropoComponentNode::getTransformationTarget(piper::hbm::HumanBodyModel *const model) {
+    computeTarget(model);
+    return m_TargetTransf;
+}
+
 void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *const model) {
     if (compute(model) && !m_isTargetComputed) {
         m_isTargetComputed = false;
         // re init target
-        m_sectionentityTarget = m_sectionentity;
+        m_TargetTransf.setIdentity();
         m_componentTarget = m_component;
         m_controlpointsTarget = m_controlpoints;
-        //apply parent offset
-        AnthropoFrame offset;
-        offset.setIdentity();
+        //apply parent transformation
         if (parent != nullptr)
-            offset.translation() = parent->getPointatPositionTarget(model, m_position).translation() - parent->getPointatPosition(model, m_position).translation();
-        m_sectionentityTarget = offset * m_sectionentity;
-        m_componentTarget = offset * m_component;
-        m_controlpointsTarget = offset * m_controlpoints;
+            m_TargetTransf = parent->getTransformationTarget(model);
+            //m_TargetTransf.translation() = parent->getPointatPositionTarget(model, m_position).translation() - parent->getPointatPosition(model, m_position).translation();
         //coppute component target using scaling
         AnthropoFrame scaling;
         scaling.setIdentity();
-        if (doComputeScaleTransformation(model, scaling)) {
-            // go to local source component fame;
-            m_componentTarget = m_sectionentityTarget.inverse() * m_componentTarget;
-            m_controlpointsTarget = m_sectionentityTarget.inverse() * m_controlpointsTarget;
-            // apply scaling
-            m_componentTarget = scaling * m_componentTarget;
-            m_controlpointsTarget = scaling * m_controlpointsTarget;
-            // go to target position
-            m_componentTarget = m_sectionentityTarget * m_componentTarget;
-            m_controlpointsTarget = m_sectionentityTarget * m_controlpointsTarget;
-        }
+        doComputeScaleTransformation(model, scaling);
+        //determine transformation
+        m_TargetTransf = m_TargetTransf * m_sectionentity * scaling * (m_TargetTransf * m_sectionentity).inverse() * m_TargetTransf;
+        //apply transformaion
+        m_componentTarget = m_TargetTransf * m_componentTarget;
+        m_controlpointsTarget = m_TargetTransf * m_controlpointsTarget;
         m_isTargetComputed = true;
     }
 }
@@ -785,7 +781,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     bodycutter->SetInputData(skinregionVTK);
     bodycutter->Update();
     // define contour
-    AnthropoFrame sectionentityInv = m_sectionentity.inverse();
+    //AnthropoFrame sectionentityInv = m_sectionentity.inverse();
     // get points from cutter
     if (bodycutter->GetOutput()->GetPoints()->GetNumberOfPoints() > 0) {
         vtkSmartPointer<vtkPoints> points = bodycutter->GetOutput()->GetPoints();
@@ -797,9 +793,11 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             m_component.col(i)[0] = coord[0];
             m_component.col(i)[1] = coord[1];
             m_component.col(i)[2] = coord[2];
-            m_component.col(i) = sectionentityInv * m_component.col(i);
+            //m_component.col(i) = sectionentityInv * m_component.col(i);
         }
-        //m_component.col(nb + 1) = m_component.col(0); //colse tu section contour
+        m_sectionentity.translation() = m_component.rowwise().mean();
+        AnthropoFrame sectionentityInv = m_sectionentity.inverse();
+        m_component = sectionentityInv * m_component;
         // order Pt_inter
         std::vector<std::pair<size_t, double>> orderpair;
         for (int n = 0; n < m_component.cols(); ++n) {
