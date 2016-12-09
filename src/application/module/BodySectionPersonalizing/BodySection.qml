@@ -194,7 +194,7 @@ ModuleToolWindow
                     id: positionComp
                     title: "position"
                     Layout.fillWidth : true
-                    incValue: 0.1
+                    incValue: 0.01
                     maxValue: 1
                     minValue: 0
                     decimals: 2
