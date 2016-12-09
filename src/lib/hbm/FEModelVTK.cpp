@@ -273,12 +273,12 @@ namespace piper {
             return m_mesh2Drep;
         }
 
-        hbm::VId FEModelVTK::getSelectedElements() const
+        hbm::VId FEModelVTK::getSelectedElements(int chosenEleDimension) const
         {
             hbm::VId selEle;
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);
             vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
-            for (int i = 0; i < sel_ele->GetNumberOfTuples(); i++)
+            for (vtkIdType i = 0; i < sel_ele->GetNumberOfTuples(); i++)
             {
                 if (sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
                     selEle.push_back(eid->GetValue(i));
@@ -287,9 +287,9 @@ namespace piper {
             {
                 vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
                 vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
-                for (int i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
+                for (vtkIdType i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
                 {
-                    if (sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                    if (entity.second->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)
                         selEle.push_back(eid->GetValue(origCells->GetValue(i)));
                 }
             }
@@ -303,7 +303,7 @@ namespace piper {
             hbm::VId selNodes;
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
             vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
-            for (int i = 0; i < sel_ele->GetNumberOfTuples(); i++)
+            for (vtkIdType i = 0; i < sel_ele->GetNumberOfTuples(); i++)
             {
                 if (sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
                     selNodes.push_back(nid->GetValue(i));

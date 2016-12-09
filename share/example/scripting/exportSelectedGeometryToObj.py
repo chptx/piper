@@ -1,4 +1,4 @@
-import sys
+﻿import sys
 
 import piper.hbm
 import piper.app
@@ -6,12 +6,12 @@ import piper.app
 def printUsage():
     piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.obj")
 
-def writeObj(fem, nodeIds, elemIds, objFilePath):
+def writeObj(fem, nodeIds, elem2DIds, objFilePath):
     # gather node ids from nodes and elements
     allNodeIds = set()
     for id in nodeIds:
         allNodeIds.add(id)
-    for elemId in elemIds:
+    for elemId in elem2DIds:
         elem = fem.getElement2D(elemId)
         if elem.getType() != piper.hbm.ELT_TRI:
             piper.app.logWarning("Unsupported: elem: {0} type: {1}".format(elemId, elem.getType()))
@@ -30,7 +30,7 @@ def writeObj(fem, nodeIds, elemIds, objFilePath):
             nodeIdToObjIndex[nodeId] = currentIndex
             coord = fem.getNode(nodeId).get().flatten()
             objFile.write("v {0} {1} {2}\n".format(coord[0], coord[1], coord[2]))
-        for elemId in elemIds:
+        for elemId in elem2DIds:
             elem = fem.getElement2D(elemId)
             if elem.getType() != piper.hbm.ELT_TRI:
                 continue
@@ -47,9 +47,9 @@ elif 2 != len(sys.argv) :
 else :
     modelVTK = model.fem().getFEModelVTK()
     nodeIds = modelVTK.getSelectedNodes()
-    elemIds = modelVTK.getSelectedElements()
+    elem2DIds = modelVTK.getSelectedElements(2)
     piper.app.logInfo("nb selected nodes: {0}".format(len(nodeIds)))
-    piper.app.logInfo("nb selected elements: {0}".format(len(elemIds)))
-    writeObj(model.fem(), nodeIds, elemIds, sys.argv[1])
+    piper.app.logInfo("nb selected elements: {0}".format(len(elem2DIds)))
+    writeObj(model.fem(), nodeIds, elem2DIds, sys.argv[1])
     
     
