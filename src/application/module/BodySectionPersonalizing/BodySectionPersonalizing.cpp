@@ -428,92 +428,6 @@ namespace piper {
 			this->endResetModel();
 		}
 
-        //int BodyLengthSourceTargetTable::columnCount(const QModelIndex &parent) const {
-        //    Q_UNUSED(parent);
-        //    return noOfColumns;
-        //}
-
-        //int BodyLengthSourceTargetTable::rowCount(const QModelIndex &parent) const {
-        //    Q_UNUSED(parent);
-        //    return items.count();
-        //}
-
-        //QVariant BodyLengthSourceTargetTable::data(const QModelIndex &index, int role) const {
-        //    switch (role) {
-        //    case NameDimRole: return items[index.row()]->m_nameDimension;
-        //    case ValueSourceLengthRole: return items[index.row()]->m_valueSource;
-        //    case ValueTargetLengthRole:
-        //    default:
-        //        return items[index.row()]->m_valueTarget;
-        //    }
-        //}
-
-        //QHash<int, QByteArray> BodyLengthSourceTargetTable::roleNames() const {
-        //    QHash<int, QByteArray> roles;
-        //    roles[NameDimRole] = "NameDimRole";
-        //    roles[ValueSourceLengthRole] = "ValueSourceLengthRole";
-        //    roles[ValueTargetLengthRole] = "ValueTargetLengthRole";
-        //    return roles;
-        //}
-
-        //bool BodyLengthSourceTargetTable::setData(const QModelIndex &index, const QVariant &value, int role) {
-        //    switch (role) {
-        //    case NameDimRole: items[index.row()]->m_nameDimension = value.toString(); break;
-        //    case ValueSourceLengthRole: items[index.row()]->m_valueSource = value.toDouble(); break;
-        //    case ValueTargetLengthRole: items[index.row()]->m_valueTarget = value.toDouble(); break;
-        //    }
-        //    emit dataChanged(index, index);
-        //    return true;
-        //}
-
-        //bool BodyLengthSourceTargetTable::setData(int row, int column, const QVariant value)
-        //{
-        //    bool spy = false;
-        //    int role = Qt::UserRole + 1 + column;
-        //    if (setData(index(row, 0), value, role)) {
-        //        spy = true;
-        //        QString curDimension = items.at(row)->m_nameDimension;
-        //        for (int n = 0; n < items.size(); n++) {
-        //            if (items.at(n)->m_nameDimension == curDimension && n != row)
-        //                spy = setData(index(n, 0), value, role);
-        //            if (!spy) return spy;
-        //        }
-        //    }
-        //    return spy;
-        //}
-
-
-        //void BodyLengthSourceTargetTable::construct(anthropometricmodel::AnthropoModel& personalizer) {
-        //    items.clear();
-        //    this->beginResetModel();
-        //    std::vector<std::string> listdim = personalizer.listAnthropoBodyDimension();
-        //    for (auto const& dim : listdim) {
-        //        if (BodySectionPersonalizing::isSegmentDimensionType(personalizer.getAnthropoBodyDimension(dim)->getType())) {
-        //            std::string const& refsection = personalizer.getAnthropoBodyDimension(dim).getReferenceAnthropoComponent();
-        //            AnthropoDimensionType const& type = personalizer.getAnthropoBodyDimension(dim)->getType();
-        //            double value = personalizer.getDimensionValue( dim);
-        //            double const& targetvalue = personalizer.getAnthropoBodyDimension(dim).getTargetValue();
-        //            ModelBodyLengthSourceTargetItem* tmp = new ModelBodyLengthSourceTargetItem(dim, refsection, value, targetvalue);
-        //            items.append(tmp);
-        //        }
-        //    }
-        //    this->endResetModel();
-        //}
-
-        //Qt::ItemFlags BodyLengthSourceTargetTable::flags(const QModelIndex &index) const {
-        //    Qt::ItemFlags flags = QAbstractItemModel::flags(index);
-        //    if (index.column() > 0)
-        //        flags |= Qt::ItemIsEditable;
-        //    return flags;
-        //}
-
-        //void BodyLengthSourceTargetTable::clear() {
-        //    items.clear();
-        //    this->beginResetModel();
-        //    this->endResetModel();
-        //}
-
-
         BodySectionPersonalizing::BodySectionPersonalizing()
             : m_anthropoModel(Context::instance().project().anthropoModel())
             , m_hbmlandmarks(new ListModel())
@@ -798,11 +712,11 @@ namespace piper {
             m_anthropoModel.check();
 
             std::string msgseg;
-            if (listing.size() > 0) {
+            if (listingsegment.size() > 0) {
                 for (auto const& cur : listingsegment)
                     msgseg = msgseg + cur + " - ";
             }
-            else msgseg = " No body section defined.";
+            else msgseg = " No body segment defined.";
             pInfo() << INFO << "Body Segments : " << msgseg;
 
             std::string msg;
@@ -827,7 +741,7 @@ namespace piper {
             pInfo() << DONE;
 
             doInitpersonalizer();
-
+            updateModuleGUI();
         }
 
         ModelTable* BodySectionPersonalizing::modelBodySegment() const {
@@ -1230,10 +1144,11 @@ namespace piper {
 		}
 
 		QString BodySectionPersonalizing::bodySegment() const  {
+            QString name = "";
             if (m_currentBodysection.size() > 0 && m_anthropoModel.getAnthropoComponent(m_currentBodysection)->getParent() != nullptr) {
-                return QString::fromStdString(m_anthropoModel.getAnthropoComponent(m_currentBodysection)->getParent()->name());
+                name = QString::fromStdString(m_anthropoModel.getAnthropoComponent(m_currentBodysection)->getParent()->name());
 			}
-            return "";
+            return name;
 		}
 
         void BodySectionPersonalizing::setBodySegment(const QString &segmentname) {
@@ -1599,23 +1514,12 @@ namespace piper {
             emit this->modelBodysectionChanged();
             emit this->modelDimensionSegmentChanged();
             emit this->modelDimensionSectionChanged();
-            //emit this->modelBodydimChanged();
-
-            //emit this->currentBodySegmentChanged();
-            //emit this->currentBodySectionChanged();
-            //emit this->heightcontrolPointsChanged();
-
+ 
             emit m_hbmcontrolpoints->dataChanged();
             emit this->optionScaleSkeletonChanged();
             emit this->targetHeightChanged();
 
-            //emit this->listBodySegmentChanged();
-            //emit this->listBodysectionChanged();
         }
-
-        //QString BodySectionPersonalizing::getCurrentAnthropoComp() const {
-        //    return QString::fromStdString(m_currentAnthropoComp);
-        //}
 
         QString BodySectionPersonalizing::currentBodyDim() const {
             return QString::fromStdString(m_currentBodydim);
