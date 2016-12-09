@@ -108,6 +108,7 @@ ApplicationWindow {
     Component.onCompleted: {
         SofaApplication.defaultInteractorName= "MoveCamera";
         context.projectFileChanged.connect(recentProjects.onProjectOpened);
+        scripting.init();
         checkAction.trigger();
     }
 
@@ -185,11 +186,11 @@ ApplicationWindow {
     Settings {
         id: settings
         category: "application"
+
 		property url recentModelFolder
 		property url recentTargetFolder
-		property url recentScriptFolder
         property alias recentProjects: recentProjects.projects
-        property alias recentScripts: scripting.recentScripts
+        property alias recentScriptsArgs: scripting.recentScriptsArgsJson
     }
 
     Action {
@@ -221,7 +222,7 @@ ApplicationWindow {
     QtObject {
         id: recentProjects
         property int maxRecentProjects: 5
-        property string projects: ""
+        property string projects: "" // TODO: build that string with JSON
 
         function onProjectOpened() {
             if (context.projectFile.toString()==="")
@@ -455,42 +456,52 @@ ApplicationWindow {
     QtObject {
         id: scripting
         property int maxRecentScripts: 5
-        property string recentScripts: ""
+        property int maxRecentScriptStringSize: 20
+        property string recentScriptsArgsJson: ""
+        property var recentScriptsArgs: []
 
-        function recentScriptsList() {
-            var scriptsList = recentScripts.split(";")
-            if (scriptsList.length===1 && scriptsList[0].length===0)
-                scriptsList=[]
-            return scriptsList;
+        function init() {
+            try {
+                recentScriptsArgs = JSON.parse(recentScriptsArgsJson);
+            }
+            catch(err) {
+                recentScriptsArgs = [];
+            }
+            updateRecentScriptMenu();
         }
 
-        function runScript(scriptPath) {
-            context.runScript(scriptPath);
-
-            var scriptsList = recentScriptsList();
-
-            var scriptPathStr = Qt.resolvedUrl(scriptPath);
-            var i=scriptsList.indexOf(scriptPathStr);
-            if (i!==-1) {
-                scriptsList.splice(i,1);
+        function runRecentScript(index) {
+            if (!(index < recentScriptsArgs.length)) {
+                console.warn("scripting.runRecentScript: invalid index:",index,"with recent scripts list:",recentScriptsArgs);
+                return;
             }
-            scriptsList.unshift(scriptPathStr);
-            scriptsList = scriptsList.slice(0,maxRecentScripts);
+            var scriptArgs = recentScriptsArgs[index];
+            runScript(scriptArgs[0],scriptArgs.slice(1,scriptArgs.length));
+        }
 
-            recentScripts = scriptsList.join(";");
+        function runScript(scriptPath, scriptArgs) {
+            context.runScript(scriptPath, scriptArgs);
+
+            var thisScriptArg = [Qt.resolvedUrl(scriptPath)].concat(scriptArgs);
+            var i = recentScriptsArgs.map(function(sa) {return sa[0]}).indexOf(thisScriptArg[0]);
+            if (i!==-1) {
+                recentScriptsArgs.splice(i,1);
+            }
+            recentScriptsArgs.unshift(thisScriptArg)
+            recentScriptsArgs = recentScriptsArgs.slice(0, maxRecentScripts);
+            recentScriptsArgsJson = JSON.stringify(recentScriptsArgs);
+
             updateRecentScriptMenu();
         }
 
         function clear() {
-            recentScripts = ""
+            recentScriptsArgs = [];
+            recentScriptsArgsJson = JSON.stringify(recentScriptsArgs);
             updateRecentScriptMenu();
         }
 
         function updateRecentScriptMenu() {
             menuScripting.clear();
-            runMostRecentScriptAction.path = "";
-
-            var scriptsList = recentScriptsList();
 
             var item = menuScripting.addItem(runScriptAction.text);
             item.action = runScriptAction;
@@ -499,30 +510,21 @@ ApplicationWindow {
 
             menuScripting.addSeparator();
 
-            for (var i=0; i<scriptsList.length; i++) {
-                if (scriptsList[i].length === 0)
+            for (var i=0; i<recentScriptsArgs.length; i++) {
+                if (recentScriptsArgs[i].length === 0)
                     continue;
-                item = menuScripting.addItem(scriptsList[i]);
+                var scriptPath = recentScriptsArgs[i][0];
+                if (scriptPath.length > maxRecentScriptStringSize)
+                    scriptPath = scriptPath.substring(scriptPath.length-maxRecentScriptStringSize, scriptPath.length);
+                item = menuScripting.addItem(i+": "+scriptPath);
                 item.action = runRecentScriptAction;
             }
-            if (0 < scriptsList.length) {
-                runMostRecentScriptAction.path = scriptsList[0];
+            if (0 < recentScriptsArgs.length) {
                 menuScripting.addSeparator();
                 item = menuScripting.addItem(clearRecentScriptAction.text);
                 item.action = clearRecentScriptAction;
             }
         }
-
-        Component.onCompleted:  {
-            updateRecentScriptMenu();
-        }
-
-        Component.onDestruction: {
-            settings.recentScripts = recentScripts;
-        }
-
-
-
     }
 
     Action {
@@ -537,14 +539,14 @@ ApplicationWindow {
         text: "Re-run script"
         tooltip: "Re-run the last script"
         shortcut: "Ctrl+R"
-        enabled: path != Qt.resolvedUrl("")
-        property url path: ""
-        onTriggered: scripting.runScript(path);
+        enabled: scripting.recentScriptsArgs.length > 0
+
+        onTriggered: scripting.runRecentScript(0);
     }
 
     Action {
         id: runRecentScriptAction
-        onTriggered: scripting.runScript(source.text);
+        onTriggered: scripting.runRecentScript(parseInt(source.text.split(":")[0]));
     }
 
     Action {
@@ -1043,7 +1045,7 @@ ApplicationWindow {
     ImportFEModelDialog {
         id: importFEModelDialog
         onAccepted: {
-            context.loadModel(importModelDialog.fileUrl)
+            context.importModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
         }
     }
 
@@ -1205,18 +1207,12 @@ ApplicationWindow {
         }
     }
 
-    FileDialog {
+    RunScriptDialog {
         id: runScriptDialog
-        title: qsTr("Select a python script...")
-        nameFilters: ["Python files (*.py)"]
-		onVisibleChanged:
-		{
-			folder = settings.recentScriptFolder
-		}
         onAccepted: {
-			settings.recentScriptFolder =folder;
-            scripting.runScript(runScriptDialog.fileUrl);
-        }        
+            var args = runScriptDialog.scriptArguments.split(" ");
+            scripting.runScript(runScriptDialog.scriptFilePath, args);
+        }
     }
     
     MessageDialog {

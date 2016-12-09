@@ -4,7 +4,10 @@ Change Log     {#pageChangelog}
 v0.8.0 - xx/201x
 ----------------
 
-- [framework] python scripts can be run at an time in the workflow
+- [phys-posi] add a clipping plane to inspect the 3D model
+- [phys-posi] fix flesh attachment bug
+- [framework] the application remembers your last used folders
+- [framework] python scripts can be run at any time in the workflow
 
 v0.7.0 - 11/2016
 ----------------

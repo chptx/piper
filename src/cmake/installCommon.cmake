@@ -18,3 +18,5 @@ set(PIPER_MESQUITE_LIBS libmesquite libmsqutil)
 
 install(FILES ${PIPER_SHARE_DIR}/README.md DESTINATION .)
 install(FILES ${PIPER_SHARE_DIR}/doc/INSTALL.md DESTINATION .)
+install(DIRECTORY ${PIPER_SHARE_DIR}/example/scripting DESTINATION share/example)
+

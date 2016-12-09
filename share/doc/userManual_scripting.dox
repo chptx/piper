@@ -5,18 +5,35 @@
 
 The \e scripting capabilities of the PIPER application let the user insert custom operation in his workflow by \ref secScriptingScript. It is also possible to run complete workflows from scripts, this is the so called \ref secScriptingBatch.
 
-\section secScriptingScript Running a script
+\section secScriptingRun Running a script
 
-From the \e Scripting menu any python script can be run at any time. Using the provided piper python packages, the user can access and modify the current application \e model, \e metadata and \e targets.
+From the \e Scripting menu any python script can be run at any time. If the script expects parameters, they can be specified in a space separated list.
 
-The traditional <em>Hello world !</em> example :
+\image html scripting_01.png "Running a python script with arguments"
+\image latex  scripting_01.png "Running a python script with arguments" width=0.3\textwidth
+
+\section secScriptingScript Writing a script
+
+Using the provided \c piper python packages, the user can access and modify the current application \e model, \e metadata and \e targets. The following example are available in the \c share/example/scripting folder.
+
+\subsection secScriptingScriptBasic Basic functionalities
+
+The traditional <em>Hello world !</em> example (in \c helloWorld.py):
 \include scripting/helloWorld.py
 
-The following example shows how to access the current model and metadata, and also query the anatomy database. The script computes the vertebrae centroids and print the result in the application log.
+A script which manipulates its arguments (in \c sum.py) :
+\include scripting/sum.py
+
+\subsection secScriptingScriptModel Accessing model metadata and geometry
+
+The following example shows how to access the current model and metadata, and also query the anatomy database. The script computes the vertebrae centroids and print the result in the application log (in \c vertebraeCentroid.py) :
 \include scripting/vertebraeCentroid.py
 
+The following example shows how to export the current selected nodes and elements to an external \c .obj file (in \c exportSelectedGeometryToObj.py).
+\include scripting/exportSelectedGeometryToObj.py
+
 TODO: examples with target creation, 
-TODO: example with data preparation saved to (octave) file, running an octave, reading output and preparing targets
+TODO: example with data preparation saved to (octave) file, running octave, reading output and preparing targets
 TODO: doc for piper.app, piper.hbm and piper.anatomydb python packages
 
 \section secScriptingBatch Batch mode

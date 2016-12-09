@@ -11,14 +11,12 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
-    //property url modelFilePath
     property alias formatRulesFilePath : formatRulesChooser.filePath
-    //property url modelRulesFilePath
+    property alias modelRulesFilePath : selectModelRulesDialog.fileUrl
+    property alias modelFilePath : selectModelDialog.fileUrl
     property alias modelLengthUnit : lengthUnitChooser.currentText
-	
 
     Component.onCompleted: {width=500;}
-			
 
     GridLayout {
         anchors.left: parent.left
@@ -68,21 +66,20 @@ Dialog {
             Layout.alignment: Qt.AlignRight
             text: "Model units:"
         }
-		LengthUnitChooser {
-			id: lengthUnitChooser
-		}
+        LengthUnitChooser {
+            id: lengthUnitChooser
+        }
     }
-	
+
     FileDialog {
         id: selectModelRulesDialog
         title: qsTr("Select model description...")
         nameFilters: ["pmr (*.pmr)"]
-		onVisibleChanged:
-		{
-			if(visible)
-				folder = settings.recentModelFolder;
-		}
-        onAccepted: {		
+        onVisibleChanged: {
+            if(visible)
+                folder = settings.recentModelFolder;
+        }
+        onAccepted: {
             settings.recentModelFolder = folder;
             modelRulesFileText.text = selectModelRulesDialog.fileUrl
         }
@@ -92,21 +89,19 @@ Dialog {
         id: selectModelDialog
         title: qsTr("Select model...")
         nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
-		onVisibleChanged:
-		{
-			if(visible)
-				folder = settings.recentModelFolder;
-		}
+        onVisibleChanged: {
+            if(visible)
+                folder = settings.recentModelFolder;
+        }
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentModelFolder = folder;
             modelFileText.text = selectModelDialog.fileUrl
         }
     }
 
-	Settings 
-	{
+    Settings {
         id: settings
         category: "application"
-		property url recentModelFolder
+        property url recentModelFolder
     }
 }

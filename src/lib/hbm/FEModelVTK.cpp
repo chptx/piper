@@ -286,10 +286,11 @@ namespace piper {
             for (auto entity : m_entitymesh)
             {
                 vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
+                vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                 for (int i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
                 {
                     if (sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                        selEle.push_back(eid->GetValue(i));
+                        selEle.push_back(eid->GetValue(origCells->GetValue(i)));
                 }
             }
             VId::iterator it = std::unique(selEle.begin(), selEle.end());

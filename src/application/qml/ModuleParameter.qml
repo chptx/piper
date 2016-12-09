@@ -198,7 +198,7 @@ Dialog {
     	        Text
                 {
     		        id: defaultNugget
-    		        text : qsTr("Default nugget (will be ignored if a tool specifies nugget on it's own): ")
+    		        text : qsTr("Default nugget (negative number; will be ignored if a tool specifies nugget on it's own): ")
     		        fontSizeMode : Text.Fit;
                     minimumPixelSize: 9;
     		        horizontalAlignment : Text.AlignLeft
@@ -208,10 +208,13 @@ Dialog {
     		        id: param_Kriging_defaultNugget
     		        font.pointSize : 9
     		        horizontalAlignment : Text.AlignRight
-                    validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
+                    validator : DoubleValidator{ top: 0; notation:DoubleValidator.ScientificNotation }
+                    text: "-"
                     onTextChanged: {
                         if (acceptableInput)
                             moduleParameter.Kriging_defaultNugget = parseFloat(text)
+                        else
+                            text = "-"
                     }
     	        }
             }
