@@ -21,7 +21,6 @@ namespace piper {
  * \author Thomas Lemaire \date 2016
  * \todo get python error message, currently it goes to application standard error stream
  * \todo option to get standard output to the log
- * \todo add input parameters to the script
  */
 class PIPERCOMMON_EXPORT PythonScript {
 public:
