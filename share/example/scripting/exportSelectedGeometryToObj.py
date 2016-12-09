@@ -3,9 +3,6 @@ import sys
 import piper.hbm
 import piper.app
 
-model = piper.app.Context.instance().project().model()
-print piper.hbm.ELT_TRI
-
 def printUsage():
     piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.obj")
 
@@ -22,6 +19,7 @@ def writeObj(fem, nodeIds, elemIds, objFilePath):
         ids = elem.get()
         for id in ids:
             allNodeIds.add(id)
+    # in an obj file, vertices are referenced by their index, starting at 1, to describe faces
     nodeIdToObjIndex = dict()
     with open(objFilePath, 'w') as objFile:
         piper.app.logInfo("Writting obj file {0} ...".format(objFilePath))
@@ -38,6 +36,8 @@ def writeObj(fem, nodeIds, elemIds, objFilePath):
                 continue
             ids = elem.get()
             objFile.write("f {0} {1} {2}\n".format(nodeIdToObjIndex[ids[0]], nodeIdToObjIndex[ids[1]], nodeIdToObjIndex[ids[2]]))
+
+model = piper.app.Context.instance().project().model()
 
 # if the model is empty, we can do nothing
 if model.empty():
