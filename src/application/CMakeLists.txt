@@ -59,6 +59,7 @@ set(QML_FILES
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
     qml/RunScriptDialog.qml
+    qml/ModuleAction.qml
     qml/Piper/ModelHistoryNameDialog.qml
     qml/Piper/ModuleLayout.qml
     qml/Piper/ModuleToolWindow.qml

@@ -555,132 +555,106 @@ ApplicationWindow {
         onTriggered: scripting.clear();
     }
 
+    // default function to load a module GUI
+    function defaultLoadModule(moduleAction) {
+        contextVtkDisplay.RemoveNonpersistentActors();
+        applicationWindow.currentModuleName = moduleAction.text;
+        defaultModuleLoader.setSource(moduleAction.moduleSource);
+    }
+
     ExclusiveGroup {
         id: moduleGroup
-        Action {
+        ModuleAction {
             id: checkAction
             checkable: true
             text: qsTr("Check")
             iconSource: "qrc:///icon/module_check.png"
             shortcut: "Ctrl+Alt+C"
             tooltip: qsTr("Check the current model")
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/check/Check.qml");
-            }
+            moduleSource: "qrc:///module/check/Check.qml"
+            onTriggered: defaultLoadModule(checkAction);
         }
-        Action {
+        ModuleAction {
             id: anthroPersoAction
             checkable: true
             text: qsTr("Anthropometry")
             iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
             tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/anthropometry/AnthroPersoTool.qml");
-            }
+            moduleSource: "qrc:///module/anthropometry/AnthroPersoTool.qml"
+            onTriggered: defaultLoadModule(anthroPersoAction);
         }
-
-
-         Action {
+        ModuleAction {
             id: krigingAction
             checkable: true
             text: qsTr("Kriging")
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/kriging/Kriging.qml");
-            }
+            moduleSource: "qrc:///module/kriging/Kriging.qml"
+            onTriggered: defaultLoadModule(krigingAction);
         }
-        Action {
+        ModuleAction {
             id: metaEditorAction
             checkable: true
             text: qsTr("MetaEditor")
             tooltip: qsTr("MetaEditor")
             iconSource : "qrc:///icon/module_metadata_editor.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml");
-            }
+            moduleSource: "qrc:///module/metaEditor/metaEditor.qml"
+            onTriggered: defaultLoadModule(metaEditorAction)
         }
-        Action {
+        ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
             text: "Positioning"
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
-            }
+            moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
+            onTriggered: defaultLoadModule(physPositioningInteractiveAction)
         }
-        Action {
+        ModuleAction {
             id: physPositioningDeformationAction
             checkable: true
             text: "Deformation"
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
-            }
+            moduleSource: "qrc:///module/sofaPositioning/sofaDeforming.qml"
+            onTriggered: defaultLoadModule(physPositioningDeformationAction)
         }
-         Action {
+        ModuleAction {
             id: scalingParameterAction
             checkable: true
             text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
-            onTriggered : {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml");
-            }
+            moduleSource: "qrc:///module/scalingParameter/scalingParameter.qml"
+            onTriggered : defaultLoadModule(scalingParameterAction)
         }
-         Action {
+        ModuleAction {
             id: meshoptimizingAction
             checkable: true
             text: qsTr("Smoothing")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml");
-            }
+            moduleSource: "qrc:///module/meshOptimizing/meshOptimizing.qml"
+            onTriggered: defaultLoadModule(meshoptimizingAction)
         }
-         Action {
+        ModuleAction {
             id: bodysectionModuleAction
             checkable: true
             text: qsTr("Body Section")
             tooltip: qsTr("Body Section")
             iconSource: "qrc:///icon/module_bodySection.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+bodysectionModuleAction.text+" Module"
-            }
+            moduleSource: "qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml"
+            onTriggered: defaultLoadModule(bodysectionModuleAction);
         }
-        
-        Action {
+        ModuleAction {
             id: contourDeformationAction
             checkable: true
             text: qsTr("Contour")
             tooltip: qsTr("Contour")
             iconSource: "qrc:///icon/module_contour_deformation.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml");
-            }
+            moduleSource: "qrc:///module/contourDeformation/contourDeformation.qml"
+            onTriggered: defaultLoadModule(contourDeformationAction)
         }
     }
 
@@ -926,7 +900,7 @@ ApplicationWindow {
             Layout.fillWidth: true
             orientation: Qt.Vertical
             Loader {
-                id: moduleLoader
+                id: defaultModuleLoader
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 400
