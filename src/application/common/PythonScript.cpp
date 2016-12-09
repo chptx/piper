@@ -15,18 +15,6 @@ PythonScript::PythonScript()
     : m_success(false)
 { }
 
-//void PythonScript::setArgs(QStringList args)
-//{
-//    std::vector<char*> argv;
-
-//    for (std::size_t i = 0; i< args.size(); ++i)
-//        argv[i]=args[i].toStdString().c_str();
-
-//    PySys_SetArgvEx(args.size(), argv.data(), 0);
-
-//    delete[] argv;
-//}
-
 void PythonScript::run(QString scriptPath, QStringList args)
 {
     if (!QFileInfo::exists(scriptPath)) {
