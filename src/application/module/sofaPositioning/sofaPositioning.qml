@@ -75,12 +75,7 @@ ModuleLayout {
     }
 
     Component.onCompleted: {
-        if (currentModuleName !== sofaSceneUpToDate.moduleName)
-            loadSimulation();
-        else {
-            context.logInfo("Simulation already loaded")
-            initGui();
-        }
+        loadSimulation();
         visible = true;
     }
     Component.onDestruction: {
@@ -111,7 +106,10 @@ ModuleLayout {
 
     Connections {
         target: context
-        onModelChanged: loadSimulation();
+        onModelChanged: {
+            if ("Positioning" === currentModuleName)
+                loadSimulation();
+        }
     }
 
     // [TL] TODO optimal solution, just send one event, but QML does not find the updatePosition() function !?
