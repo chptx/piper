@@ -936,6 +936,179 @@ namespace piper {
 
 	}
 
+	QList<QString> MetaViewManager::ui_getAnatomyDBLandmarks(){
+		QList<QString> list;
+		std::vector<std::string> landmarkList;
+		anatomydb::getLandmarkList(landmarkList);
+		for (unsigned int i = 0; i < landmarkList.size(); i++)
+			list.append(QString::fromStdString(landmarkList.at(i)));
+		return list;
+	}
+
+	QString MetaViewManager::ui_getLandmarkDescriptionFromAnatomyDB(QString name){
+		return QString::fromStdString(anatomydb::getEntityDescription(name.toStdString()));
+	}
+
+	QString MetaViewManager::ui_getBRDescription(QString name){
+		ContourCLbr* br = getBodyRegionObject(name.toStdString());
+		return QString::fromStdString(br->description);
+	}
+
+	QString MetaViewManager::ui_getJointDescription(QString jt){
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		return QString::fromStdString(joint->joint_description);
+	}
+
+	ContourCLbr* MetaViewManager::getBodyRegionObject(std::string name){
+		//std::cout << "\n getBodyRegion called for " + name;
+		Metadata& m_meta = Context::instance().project().model().metadata();
+		ContourCLbr* br = m_meta.ctrl_line.root;
+		stack<ContourCLbr*> bodyRegions;
+		bodyRegions.push(br);
+		while (!bodyRegions.empty()){
+			br = bodyRegions.top();
+			bodyRegions.pop();
+			if (br->name == name)
+				return br;
+			for (unsigned int i = 0; i < br->childrenjts.size(); i++)
+				if (br->childrenjts.at(i)->childbodyregion)
+					bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+
+		}
+		//std::cout << "\t ****Returning NULL";
+		return NULL;
+	}
+
+	ContourCLj* MetaViewManager::getJointObject(std::string name){
+		//std::cout << "\n getJoint called for " + name;
+		Metadata& m_meta = Context::instance().project().model().metadata();
+		ContourCLbr* br = m_meta.ctrl_line.root;
+		stack<ContourCLbr*> bodyRegions;
+		bodyRegions.push(br);
+		while (!bodyRegions.empty()){
+			br = bodyRegions.top();
+			bodyRegions.pop();
+			for (unsigned int i = 0; i < br->childrenjts.size(); i++){
+				if (br->childrenjts.at(i)->name == name)
+					return br->childrenjts.at(i);
+				if (br->childrenjts.at(i)->childbodyregion)
+					bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+			}
+		}
+		//std::cout << "\t ****Returning NULL";
+		return NULL;
+	}
+
+	QList<QString> MetaViewManager::ui_getCtrlPtLandmarks(QString name){
+		//std::cout << "\n ui_getCtrlPtLandmarks called for "+name.toStdString();
+		QList<QString> list;
+		ContourCLbr* br = getBodyRegionObject(name.toStdString());
+		//std:cout << "\n" << br->name <<" body region selected";
+		for (unsigned int i = 0; i < br->cplandmarks.size(); i++)
+			list.append(QString::fromStdString(br->cplandmarks.at(i)));
+		return list;
+	}
+
+	QList<QString> MetaViewManager::ui_getCplLandmarksDesc(QString name){
+		std::cout << "\nDescriptions for Cpl Landmark of " << name.toStdString();
+		QList<QString> list;
+		ContourCLbr* br = getBodyRegionObject(name.toStdString());
+		for (unsigned int i = 0; i < br->cplandmarks_info.size(); i++){
+			if (br->cplandmarks_info.at(i).size() != 0)
+				list.append(QString::fromStdString(br->cplandmarks_info.at(i)));
+			else
+				list.append(QString::fromStdString(""));
+		}
+		return list;
+	}
+
+	QList<QString> MetaViewManager::ui_getSplineInfo(QString name){
+		//std::cout << "\n\n ui_getSplineInfo called for " + name.toStdString();
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(name.toStdString());
+		if (joint->joint_splinep0.size() != 0)
+			list.append(QString::fromStdString(joint->joint_splinep0));
+		if (joint->joint_splinep1.size() != 0)
+			list.append(QString::fromStdString(joint->joint_splinep1));
+		if (joint->joint_splinet1.size() != 0)
+			list.append(QString::fromStdString(joint->joint_splinet1));
+		if (joint->joint_splinet2.size() != 0)
+			list.append(QString::fromStdString(joint->joint_splinet2));
+		return list;
+	}
+
+	QList<QString> MetaViewManager::ui_getSplineDesc(QString jt){
+
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		//std::cout << "\n ui_getSplineDesc called for " << jt.toStdString() << "\t size : " << joint->spline_vec_info.size() << "\t";
+		for (unsigned int i = 0; i < joint->spline_vec_info.size(); i++)
+			if (joint->spline_vec_info.at(i).size() != 0)
+				list.append(QString::fromStdString(joint->spline_vec_info.at(i)));
+			else
+				list.append(QString::fromStdString(""));
+		return list;
+	}
+
+	QList<QString> MetaViewManager::ui_getFlexionAxesLandmarks(QString name){
+		std::cout << "\n\n ui_getFlexionAxesLandmarks called for " + name.toStdString() << "\n Flex  axes landmarks : ";
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(name.toStdString());
+		for (unsigned int i = 0; i < joint->flexionaxeslandmarks.size(); i++){
+			list.append(QString::fromStdString(joint->flexionaxeslandmarks.at(i)));
+			std::cout << "\t" << joint->flexionaxeslandmarks.at(i);
+		}
+		return list;
+	}
+
+	QList<QString> MetaViewManager::ui_getFlexionAxesLandmarksDesc(QString jt){
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		for (unsigned int i = 0; i < joint->flexionaxeslandmarks_info.size(); i++)
+			if (joint->flexionaxeslandmarks_info.at(i).size() != 0)
+				list.append(QString::fromStdString(joint->flexionaxeslandmarks_info.at(i)));
+			else
+				list.append(QString::fromStdString(""));
+		return list;
+	}
+
+	QList<QString> MetaViewManager::ui_getJointCircumference(QString name){
+		//std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(name.toStdString());
+		for (unsigned int i = 0; i < joint->joint_circum_vec.size(); i++)
+			list.append(QString::fromStdString(joint->joint_circum_vec.at(i)));
+		return list;
+	}
+
+	QList<QString> MetaViewManager::ui_getBRCircumference(QString name){
+		//std::cout << "\n ui_getBRCircumference called for " + name.toStdString();
+		ContourCLbr* br = getBodyRegionObject(name.toStdString());
+		QList<QString> list;
+		//std:cout << "\n" << br->name << " body region selected";
+		for (unsigned int i = 0; i < br->circumfvec.size(); i++)
+			list.append(QString::fromStdString(br->circumfvec.at(i)));
+		return list;
+
+	}
+
+	QList<QString> MetaViewManager::ui_getBRCircumDesc(QString name){
+		QList<QString> list;
+		ContourCLbr* br = getBodyRegionObject(name.toStdString());
+		for (unsigned int i = 0; i < br->circumfvec_info.size(); i++)
+			list.append(QString::fromStdString(br->circumfvec_info.at(i)));
+		return list;
+	}
+
+	QList<QString> MetaViewManager::ui_getJointCircumDesc(QString jt){
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		//for (unsigned int i = 0; i<joint->cir)
+		return list;
+	}
+
+
+	
 
 
 }
