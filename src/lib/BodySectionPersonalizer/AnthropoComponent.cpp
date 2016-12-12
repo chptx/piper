@@ -581,7 +581,6 @@ AnthropoBodySection::AnthropoBodySection()
 
 void AnthropoBodySection::serializeXml(tinyxml2::XMLElement* element) const {
 
-    AbstractAnthropoComponent::serializeXml(element);
     AbstractAnthropoComponentNode::serializeXml(element);
 
     // skin region
