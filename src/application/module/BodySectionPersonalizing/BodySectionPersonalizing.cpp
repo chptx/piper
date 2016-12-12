@@ -1154,8 +1154,11 @@ namespace piper {
             if (segmentname == bodySegment())
 				return;
             if (m_currentBodysection.size() > 0) {
-                if (m_anthropoModel.hasAnthropoBodySegment(segmentname.toStdString()) && m_anthropoModel.getAnthropoComponent(m_currentBodysection)->hasParent())
+                if (m_anthropoModel.hasAnthropoBodySegment(segmentname.toStdString())) {
+                    if (m_anthropoModel.getAnthropoComponent(m_currentBodysection)->hasParent())
+                        m_anthropoModel.getAnthropoComponent(m_currentBodysection)->getParent()->removeChild(m_anthropoModel.getAnthropoComponent(m_currentBodysection));
                     m_anthropoModel.getAnthropoComponent(m_currentBodysection)->setParent(m_anthropoModel.getAnthropoComponent(segmentname.toStdString()));
+                }
                 emit this->anthropoModelChanged();
             }
 		}
