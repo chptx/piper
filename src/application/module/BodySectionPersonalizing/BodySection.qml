@@ -21,6 +21,7 @@ ModuleToolWindow
         _myBodySectionPersonalizing.currentBodySection=""
     }
     onCurrentSectionChanged: {
+//        console.log("onCurrentSectionChanged " + window.currentSection)
         _myBodySectionPersonalizing.currentBodySection=window.currentSection
         bodysectionTableView.selection.clear()
         if (window.currentSection!=="") {
@@ -38,6 +39,7 @@ ModuleToolWindow
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentBodySectionChanged: {
+//            console.log("onCurrentBodySectionChanged " + _myBodySectionPersonalizing.currentBodySection)
             window.currentSection = _myBodySectionPersonalizing.currentBodySection
         }
     }
@@ -73,9 +75,9 @@ ModuleToolWindow
                         title: "Name"
                         resizable: false
                     }
-                    onModelChanged: {
-                        currentRow=-1
-                    }
+//                    onModelChanged: {
+//                        currentRow=-1
+//                    }
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
                             window.currentSection = model.get(currentRow)
@@ -356,7 +358,8 @@ ModuleToolWindow
                 else {
                     window.currentSection = modelname.text
                     modelname.text=""
-                }            }
+                }
+            }
         }
         onVisibleChanged: {
             if (visible == true) {

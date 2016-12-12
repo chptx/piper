@@ -87,7 +87,7 @@ ColumnLayout {
                 }//MouseArea
             }//Rectangle
         }//rowDelegate
-        onModelChanged: resizeColumnsToContents()
+        //onModelChanged: resizeColumnsToContents()
     }
     Action {
         id: removeAction
