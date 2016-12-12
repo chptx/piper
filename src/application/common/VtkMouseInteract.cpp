@@ -21,13 +21,6 @@
 #include <QtConcurrent/QtConcurrent>
 
 #include <vtkSphereSource.h>
-#include <vtkPolyDataMapper.h>
-#include <vtkRenderWindow.h>
-#include <vtkCamera.h>
-#include <vtkActor.h>
-#include <vtkRenderer.h>
-#include <vtkSmartPointer.h>
-#include <vtkMath.h>
 #include <vtkAlgorithmOutput.h>
 
 using namespace piper::hbm;
@@ -455,6 +448,8 @@ namespace piper {
 
 	void vtkMousePickStylePIPER::endActorDragging()
 	{
+		actorSelected->SetIsUpdated(true);
+		actorSelected = vtkSmartPointer<VtkDisplayActor>::New();
 		RBP_active = false;
 		parent->RemoveCellPixelHitArrays();
 		parent->Render();
@@ -462,45 +457,38 @@ namespace piper {
 
 	void vtkMousePickStylePIPER::initActorDragging(int startPosition[2])
 	{
-		double intersection[3];
-		if (this->parent->GetPickedPointOnMesh(startPosition, intersection))
-		{
-			parent->RemoveActor(AD_Actor->GetName() ,true);
-			//Create a sphere
-			AD_Actor = draw.point(intersection[0], intersection[1], intersection[2]);
-			AD_Actor->GetProperty()->SetColor(0, 1.0, 1.0);
-			this->parent->AddActor(AD_Actor, AD_Actor->GetName(), false, DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
+		actorSelected = VtkDisplayActor::SafeDownCast(parent->GetRenderWindow()->scenePicker->GetPixelInformation((unsigned int *)startPosition).Prop);
+		std::string actorName = actorSelected->GetName();
+		if (actorName.find("L#") != std::string::npos) {
+			vtkSmartPointer<vtkAlgorithm> algorithm = actorSelected->GetMapper()->GetInputConnection(0, 0)->GetProducer();
+			vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
 
-			if (!parent->IsDisplayModeActive(DISPLAY_MODE::POINTS))
+			double intersection[3];
+			
+			if (this->parent->GetPickedPointOnMesh(startPosition, intersection))
 			{
-				parent->ActivateDisplayMode(DISPLAY_MODE::POINTS);
+				srcReference->SetCenter(intersection[0], intersection[1], intersection[2]);
+				actorSelected->GetProperty()->SetColor(1.0, 0.647, 0.0);
+				RBP_active = true;
+				parent->Refresh();
 			}
-
-			RBP_active = true;
-			parent->Render();
-			parent->Refresh();
 		}
 	}
 
 	void vtkMousePickStylePIPER::updateActorDrag(int startPosition[2])
 	{
-		double intersection[3];
-		if (this->parent->GetPickedPointOnMesh(startPosition, intersection))
-		{
-			parent->RemoveActor(AD_Actor->GetName(), true);
-			//Create a sphere
-			AD_Actor = draw.point(intersection[0], intersection[1], intersection[2]);
-			AD_Actor->GetProperty()->SetColor(0, 1.0, 1.0);
-			this->parent->AddActor(AD_Actor, AD_Actor->GetName(), false, DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
+		std::string actorName = actorSelected->GetName();
+		if (actorName.find("#") != std::string::npos) {
+			vtkSmartPointer<vtkAlgorithm> algorithm = actorSelected->GetMapper()->GetInputConnection(0, 0)->GetProducer();
+			vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
 
-			if (!parent->IsDisplayModeActive(DISPLAY_MODE::POINTS))
+			double intersection[3];
+			if (this->parent->GetPickedPointOnMesh(startPosition, intersection))
 			{
-				parent->ActivateDisplayMode(DISPLAY_MODE::POINTS);
+				srcReference->SetCenter(intersection[0], intersection[1], intersection[2]);
+				RBP_active = true;
+				parent->Refresh();
 			}
-
-			RBP_active = true;
-			parent->Render();
-			parent->Refresh();
 		}
 	}
 

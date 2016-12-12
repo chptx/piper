@@ -238,6 +238,8 @@ namespace piper {
 		};
 
 		std::vector<element> activeElements;
+
+		vtkSmartPointer<VtkDisplayActor> actorSelected;
 	};
 
 	class vtkBoxCallback : public vtkCommand

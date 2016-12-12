@@ -70,6 +70,8 @@
 
 #include <boost/container/map.hpp>
 
+#include <vtkAlgorithmOutput.h>
+
 using namespace piper::hbm;
 using namespace piper::metaeditor;
 namespace piper {
@@ -356,10 +358,6 @@ namespace piper {
 				vid.push_back(new_grp->getId());
 				object.get_groupNode() = vid;
 
-				if (update == 0){
-					m_meta.addLandmark(object);
-				}	
-
 				for (auto i : vId){
 					std::string setname = "L#" + name + "#" + std::to_string(i);
 					auto node = m_fem.get<hbm::Node>(i);
@@ -384,10 +382,33 @@ namespace piper {
 
 				emit Context::instance().metadataUpdated();
 
-				new_landmarks.push_back(name);
+				if (update == 0){
+					new_landmarks.push_back(name);
+				}
 			}
-			else{
-				pInfo() << INFO << QStringLiteral("Empty Landmark");
+			if (update == 0){
+				updateLandmarkPoints();
+			}
+		}
+
+		void MetaEditor::updateLandmarkPoints(){
+			m_actors = Context::instance().display().GetDisplayActors();
+			for (auto it = m_actors->begin(); it != m_actors->end(); ++it) {
+				if (it->second->GetIsUpdated()){
+					std::string actorName = it->second->GetName();
+					if (actorName.find("#") != std::string::npos) {
+						vtkSmartPointer<vtkAlgorithm> algorithm = it->second->GetMapper()->GetInputConnection(0, 0)->GetProducer();
+						vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
+						auto vstr = metaViewManager.explode(actorName, '#');
+						Id nodeId = std::stoi(vstr.at(2));
+						FEModel& m_fem = Context::instance().project().model().fem();
+						auto node = m_fem.get<Node>(nodeId);
+						auto center = srcReference->GetCenter();
+						node->setCoord(center[0], center[1], center[2]);
+						it->second->GetProperty()->SetColor(1.0, 1.0, 1.0);
+						Context::instance().display().Render();
+					}
+				}
 			}
 		}
 
@@ -869,7 +890,7 @@ namespace piper {
 		void MetaEditor::selectLandmarkActors(bool visible, QString name){
 			std::vector<std::string> landmarks = metaViewManager.getLandmarkActorNames(name.toStdString());
 			m_actors = Context::instance().display().GetDisplayActors();
-			Context::instance().display().SelectActor(((*m_actors)[landmarks.at(0)]), APPEND_ACTOR, false);
+			Context::instance().display().DeselectAllActors();
 			for (auto const& value : landmarks) {				
 				auto it = (*m_actors).find(value);
 				if (it != (*m_actors).end())
