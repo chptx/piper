@@ -189,6 +189,7 @@ ApplicationWindow {
 
 		property url recentModelFolder
         property url recentFEModelFolder
+        property url recentEnvModelFolder
 		property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
         property alias recentScriptsArgs: scripting.recentScriptsArgsJson
