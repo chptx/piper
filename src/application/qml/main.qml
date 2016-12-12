@@ -188,6 +188,7 @@ ApplicationWindow {
         category: "application"
 
 		property url recentModelFolder
+        property url recentFEModelFolder
 		property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
         property alias recentScriptsArgs: scripting.recentScriptsArgsJson
@@ -1167,10 +1168,10 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-				folder= settings.recentModelFolder;
+                folder= settings.recentModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentModelFolder = folder;
             context.saveModel(exportModelDialog.fileUrl)
         }
     }
@@ -1184,10 +1185,10 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-				folder= settings.recentModelFolder;
+                folder= settings.recentFEModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentFEModelFolder = folder;
             context.exportModel(exportDialog.fileUrl)
         }
     }

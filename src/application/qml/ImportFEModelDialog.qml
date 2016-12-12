@@ -77,10 +77,10 @@ Dialog {
         nameFilters: ["pmr (*.pmr)"]
         onVisibleChanged: {
             if(visible)
-                folder = settings.recentModelFolder;
+                folder = settings.recentFEModelFolder;
         }
         onAccepted: {
-            settings.recentModelFolder = folder;
+            settings.recentFEModelFolder = folder;
             modelRulesFileText.text = selectModelRulesDialog.fileUrl
         }
     }
@@ -91,10 +91,10 @@ Dialog {
         nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
         onVisibleChanged: {
             if(visible)
-                folder = settings.recentModelFolder;
+                folder = settings.recentFEModelFolder;
         }
         onAccepted: {
-            settings.recentModelFolder = folder;
+            settings.recentFEModelFolder = folder;
             modelFileText.text = selectModelDialog.fileUrl
         }
     }
