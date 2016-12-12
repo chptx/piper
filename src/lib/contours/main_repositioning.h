@@ -44,6 +44,7 @@ namespace piper {
 			std::vector<tet_element> vtk_tet_list;
 			std::map<int, std::vector<double>> gebodValues;
 			VtkDelaunay vtkdelaunay;
+			hbm::ContourCL cont_cl;
 			void ProcessDelaunay(bool IsModified, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
 
 
@@ -241,15 +242,14 @@ namespace piper {
 			bool is_file_exist(const char *fileName);
 
 
-
+			void repositionContours(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath, std::string joint_name);
 
 
 
 
 			/****************Main Repos*****************************/
 
-			void Left_Knee_Spline_RepositioningcontourCL(double flexion_angle, hbm::FEModel& fem,
-				hbm::Metadata& meta_ent, string tmpPath);
+			void Left_Knee_Spline_RepositioningcontourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath);
 
 			void Right_Knee_Spline_RepositioningcontourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath);
 

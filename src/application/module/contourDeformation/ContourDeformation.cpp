@@ -1246,8 +1246,12 @@ namespace piper {
 
 							
 							reposAngle = flexion_angle;
-                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
-                                                                             m_meta,tmpPath);
+//                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
+//                                                                             m_meta,tmpPath);
+
+							std::string joint_name = "kneel";
+							main_repo.repositionContours(flexion_angle, fem1, m_meta, tmpPath, joint_name);
+
 							enableReposButton = true;
 							hip_process = true;
 						}

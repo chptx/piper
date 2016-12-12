@@ -120,6 +120,9 @@ namespace piper {
 
 			Eigen::MatrixXd Control_pts_bezier1(std::vector<hbm::NodePtr> bezier_vector_pts);
 
+			/// returns a matrix of bezier control points
+			Eigen::MatrixXd getBezierControlPoints(std::vector<hbm::Coord> spilne_info);
+
 			std::vector<double> getAbcdOfContourPlane(hbm::Contour);
 
 			bool pointOnSameSideOfPlane(std::vector<double> abcd, Eigen::MatrixXd refrence_point, Eigen::MatrixXd test_point);

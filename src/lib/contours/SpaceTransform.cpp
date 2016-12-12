@@ -100,6 +100,26 @@ namespace piper {
 			return zk;
 		}
 
+		std::vector<double> SpaceTransform::getPlaneFromPointNormal(std::vector<double> plane_point, std::vector<double> plane_normal){
+
+			double a, b, c, d;
+
+			a = plane_normal.at(0);
+			b = plane_normal.at(1);
+			c = plane_normal.at(2);
+
+			d = -(a*plane_point.at(0), b*plane_point.at(1), c*plane_point.at(2));
+
+			std::vector<double> zk;
+			zk.push_back(a);
+			zk.push_back(b);
+			zk.push_back(c);
+			zk.push_back(d);
+			return zk;
+
+		}
+
+
 		double SpaceTransform::uValueOfPlane(Eigen::MatrixXd bezier_points, std::vector<double> abcd) {
 
 			double aod, bod, cod;
@@ -274,6 +294,22 @@ namespace piper {
 
 			return result;
 
+		}
+
+		bool SpaceTransform::pointOnsameSideOfPlane(std::vector<double> point1, std::vector<double> point2, std::vector<double> plane_point, std::vector<double> plane_normal){
+
+			std::vector<double> planeeq;
+			planeeq = getPlaneFromPointNormal(plane_point, plane_normal);
+			
+			double signpoint1 = planeeq.at(0)*point1.at(0) + planeeq.at(1)*point1.at(1) + planeeq.at(2)*point1.at(2) + planeeq.at(3);
+			double signpoint2 = planeeq.at(0)*point2.at(0) + planeeq.at(1)*point2.at(1) + planeeq.at(2)*point2.at(2) + planeeq.at(3);
+
+			if ((signpoint1 >= 0 && signpoint2 >= 0) || (signpoint1 < 0 && signpoint2 < 0)){
+				return true;
+			}
+			else{
+				return false;
+			}
 		}
 
 	}
