@@ -5,6 +5,7 @@
 
 #include "common/helper.h"
 #include "common/OctaveProcess.h"
+#include "common/AnthropoOctave.h"
 #include "application/module/anthropometry/AnthropometryModule.h"
 #include <common/Context.h>
 
@@ -12,6 +13,7 @@ using namespace piper;
 
 TEST(AnthropoOctave_test, compute) {
     OctaveProcess op;
+    AnthropoOctave ao;
 
     //Stream declaration to write in a csv file
     ofstream inputFile_ofStream;

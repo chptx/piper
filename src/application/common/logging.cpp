@@ -1,6 +1,7 @@
 #include "logging.h"
 
 #include <cstdlib>
+#include <mutex>
 
 #include <QTextStream>
 #include <QTextDocument>
@@ -25,11 +26,16 @@ QDebug operator<<(QDebug debug, std::string const& str)
  * class LoggingParameter
  */
 
-// mesage handler to dispatch messages to registered message handlers
+// message handler to dispatch messages to registered message handlers
 void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
+    static std::mutex loggingMutex;
+
+    loggingMutex.lock();
     for(QtMessageHandler handler: LoggingParameter::instance().m_messageHandlers)
         handler(type, context, msg);
+    loggingMutex.unlock();
+
     if (type==QtFatalMsg) {
         // A fatal message aborts the application
         QCoreApplication::exit(-1);
