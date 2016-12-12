@@ -58,8 +58,10 @@ ApplicationWindow {
         property string moduleName: ""
 
         function reset() {
-            if (moduleName !== currentModuleName)
+            if (moduleName !== currentModuleName) {
                 sofaScene.source = "";
+                sofaModuleLoader.source = "";
+            }
             else
                 context.logInfo("You need to reload the module for the parameter change to take effect");
             moduleName = "";
@@ -561,6 +563,7 @@ ApplicationWindow {
         if ("sofa" === name) {
             defaultModuleLoader.visible = false;
             sofaModuleLoader.visible = true;
+            defaultModuleLoader.source = ""; // unload the previous module GUI
         }
         else {
             defaultModuleLoader.visible = true;
