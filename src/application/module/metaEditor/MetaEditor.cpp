@@ -860,12 +860,24 @@ namespace piper {
 			auto it = (*m_actors).find(strName);
 			if (it != (*m_actors).end())
 			{
-				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*m_actors)[strName])->GetOriginalDataSet());
 				Context::instance().display().SelectActor(((*m_actors)[strName]), APPEND_ACTOR, false);
 			}
 			Context::instance().display().SelectElementsByEntities();
 			Context::instance().display().DeselectAllActors();
-		}		
+		}
+
+		void MetaEditor::selectLandmarkActors(bool visible, QString name){
+			std::vector<std::string> landmarks = metaViewManager.getLandmarkActorNames(name.toStdString());
+			m_actors = Context::instance().display().GetDisplayActors();
+			Context::instance().display().SelectActor(((*m_actors)[landmarks.at(0)]), APPEND_ACTOR, false);
+			for (auto const& value : landmarks) {				
+				auto it = (*m_actors).find(value);
+				if (it != (*m_actors).end())
+				{
+					Context::instance().display().SelectActor(((*m_actors)[value]), APPEND_ALL, false);
+				}
+			}
+		}
 
 		void MetaEditor::removeLandmarkActors(std::string name){
 			std::vector<std::string> landmarks = metaViewManager.getLandmarkActorNames(name);

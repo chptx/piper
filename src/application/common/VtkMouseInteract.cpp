@@ -20,6 +20,16 @@
 
 #include <QtConcurrent/QtConcurrent>
 
+#include <vtkSphereSource.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkRenderWindow.h>
+#include <vtkCamera.h>
+#include <vtkActor.h>
+#include <vtkRenderer.h>
+#include <vtkSmartPointer.h>
+#include <vtkMath.h>
+#include <vtkAlgorithmOutput.h>
+
 using namespace piper::hbm;
 
 #define ACTION_LMB_CLICK "LMB"
@@ -115,6 +125,8 @@ namespace piper {
                 updateRubberBandPick(Interactor->GetEventPosition());
             else if (useBox)
                 updateBoxPick(Interactor->GetEventPosition());
+			else if (useDrag)
+				updateActorDrag(Interactor->GetEventPosition());
         }
     }
 
@@ -157,12 +169,16 @@ namespace piper {
                     initRubberBandPicking(Interactor->GetEventPosition());
                 else if (useBox)
                     initBoxPicking(Interactor->GetEventPosition());
+				else if (useDrag)
+					initActorDragging(Interactor->GetEventPosition());
                 else Picking();
             }
             else if (useRBP) // on mouse button up and when using RBP, end RBP
                 endRubberBandPicking();
             else if (useBox)
                 endBoxPicking();
+			else if (useDrag)
+				endActorDragging();
 		}
         else if (actionBinding[buttonName] == ZOOM)
         {
@@ -437,13 +453,64 @@ namespace piper {
         initDrawRubberBand();
     }
 
+	void vtkMousePickStylePIPER::endActorDragging()
+	{
+		RBP_active = false;
+		parent->RemoveCellPixelHitArrays();
+		parent->Render();
+	}
+
+	void vtkMousePickStylePIPER::initActorDragging(int startPosition[2])
+	{
+		double intersection[3];
+		if (this->parent->GetPickedPointOnMesh(startPosition, intersection))
+		{
+			parent->RemoveActor(AD_Actor->GetName() ,true);
+			//Create a sphere
+			AD_Actor = draw.point(intersection[0], intersection[1], intersection[2]);
+			AD_Actor->GetProperty()->SetColor(0, 1.0, 1.0);
+			this->parent->AddActor(AD_Actor, AD_Actor->GetName(), false, DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
+
+			if (!parent->IsDisplayModeActive(DISPLAY_MODE::POINTS))
+			{
+				parent->ActivateDisplayMode(DISPLAY_MODE::POINTS);
+			}
+
+			RBP_active = true;
+			parent->Render();
+			parent->Refresh();
+		}
+	}
+
+	void vtkMousePickStylePIPER::updateActorDrag(int startPosition[2])
+	{
+		double intersection[3];
+		if (this->parent->GetPickedPointOnMesh(startPosition, intersection))
+		{
+			parent->RemoveActor(AD_Actor->GetName(), true);
+			//Create a sphere
+			AD_Actor = draw.point(intersection[0], intersection[1], intersection[2]);
+			AD_Actor->GetProperty()->SetColor(0, 1.0, 1.0);
+			this->parent->AddActor(AD_Actor, AD_Actor->GetName(), false, DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
+
+			if (!parent->IsDisplayModeActive(DISPLAY_MODE::POINTS))
+			{
+				parent->ActivateDisplayMode(DISPLAY_MODE::POINTS);
+			}
+
+			RBP_active = true;
+			parent->Render();
+			parent->Refresh();
+		}
+	}
+
     void vtkMousePickStylePIPER::updateBoxPick(int pickPos[2])
     {   
         RBP_currPosition[0] = pickPos[0];
         RBP_currPosition[1] = pickPos[1];
 
         redrawRubberBandRectangle();
-    }
+    }	
 
     void vtkMousePickStylePIPER::endBoxPicking()
     {
@@ -672,11 +739,12 @@ namespace piper {
             this->parent->SelectionTargetChanged(SELECTION_TARGET::CREATE_POINTS);
     }
 
-    std::string vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand, bool activateBox)
+	std::string vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand, bool activateBox, bool activeDrag)
 	{
 		targetType = target;
         this->useRBP = activateRubberBand;
         this->useBox = activateBox;
+		this->useDrag = activeDrag;
         if (this->parent)
             this->parent->SelectionTargetChanged(target);
         std::stringstream hint;

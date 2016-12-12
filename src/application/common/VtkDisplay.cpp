@@ -2196,6 +2196,8 @@ namespace piper {
             if (!useParallelProjection)
                 SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));
+		case 9:
+			return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, false, true));
         case -1:
         default:
             // disconnect the signal for setting camera focus

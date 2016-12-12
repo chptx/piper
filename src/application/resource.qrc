@@ -62,6 +62,7 @@
         <file>icon/box-genericmetadata.png</file>
         <file>icon/box-landmark.png</file>
         <file>icon/box-node.png</file>
+		<file>icon/drag-landmark.png</file>
         <file>icon/display-entity.png</file>
         <file>icon/display-landmark.png</file>
         <file>icon/display-frame.png</file>

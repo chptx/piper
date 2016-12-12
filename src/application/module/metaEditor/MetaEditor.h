@@ -50,7 +50,8 @@ namespace piper {
 
 			void setExportAllMetadata(bool state);		
 
-			void selectActor(bool visible, QString name);		
+			void selectActor(bool visible, QString name);	
+			void selectLandmarkActors(bool visible, QString name);
 
 		private:
 			std::vector<std::string> new_entities;
