@@ -136,6 +136,10 @@ EntityJoint const& Metadata::joint( const std::string& jointname) const {
 	return m_joints.at(jointname);
 }
 
+EntityJoint& Metadata::joint(const std::string& jointname){
+	return m_joints.at(jointname);
+}
+
 bool Metadata::hasJoint( const std::string& jointname) const {
 	return (m_joints.find( jointname) != m_joints.end());
 }

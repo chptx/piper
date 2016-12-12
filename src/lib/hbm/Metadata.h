@@ -140,6 +140,7 @@ public:
 
     JointCont const& joints() const {return m_joints;}
     EntityJoint const& joint( const std::string& jointname) const;
+	EntityJoint& joint(const std::string& jointname);
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);
 

@@ -363,24 +363,37 @@ namespace piper {
 		/// <summary>
 		/// Add newly created Joint to FEM
 		/// </summary>
-		void MetaEditor::addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame){
+		void MetaEditor::addJoint(QString qName, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame, int update){
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
 
-			EntityJoint joint = EntityJoint(name.toStdString());
+			std::string name = qName.toStdString();
+
+			if (update == 0){
+				EntityJoint newObject(name);
+				if (!m_meta.hasJoint(name)){
+					m_meta.addJoint(newObject);
+				}
+				else{
+					pInfo() << WARNING << QStringLiteral("Joint with this name already exists, enter an new name");
+					return;
+				}
+			}
+			EntityJoint& object = m_meta.joint(name);
+
 			if (contrainedType.toStdString() == "HARD"){
-				joint.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::HARD);
+				object.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::HARD);
 			}
 			else{
-				joint.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::SOFT);
+				object.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::SOFT);
 			}			
-			joint.setEntity1(entity1.toStdString());
-			joint.setEntity2(entity2.toStdString());
-			joint.setEntity1FrameId(entity1Frame);
-			joint.setEntity2FrameId(entity2Frame);
+			object.setEntity1(entity1.toStdString());
+			object.setEntity2(entity2.toStdString());
+			object.setEntity1FrameId(entity1Frame);
+			object.setEntity2FrameId(entity2Frame);
 
-			m_meta.addJoint(joint);
-			new_joints.push_back(name.toStdString());
+			m_meta.addJoint(object);
+			new_joints.push_back(name);
 
 			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::AXES))
 			{
