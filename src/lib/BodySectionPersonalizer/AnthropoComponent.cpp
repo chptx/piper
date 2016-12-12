@@ -742,17 +742,6 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     setComputed(false);
     m_sectionentity = parent->getPointatPosition(model, m_position);
     // position of center and axis of the section
-    if (m_rotY != 0.0) {
-        double m_rotY_rad = m_rotY * M_PI / 180;
-        Eigen::AngleAxisd rotation(m_rotY_rad, m_sectionentity.linear().col(1));
-        Eigen::Isometry3d transformation;
-        transformation.setIdentity();
-        transformation = rotation * transformation;
-        hbm::Coord origin = m_sectionentity.translation();
-        m_sectionentity.translation() = hbm::Coord(0, 0, 0);
-        m_sectionentity = transformation * m_sectionentity;
-        m_sectionentity.translation() = origin;
-    }
     if (m_rotaxis != 0.0) {
         double m_rotaxis_rad = m_rotaxis * M_PI / 180;
         Eigen::AngleAxisd rotation(m_rotaxis_rad, m_sectionentity.linear().col(2));
@@ -762,6 +751,17 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
         hbm::Coord origin = m_sectionentity.translation();
         m_sectionentity.translation() = hbm::Coord(0, 0, 0);
         m_sectionentity = rotation * m_sectionentity;
+        m_sectionentity.translation() = origin;
+    }
+    if (m_rotY != 0.0) {
+        double m_rotY_rad = m_rotY * M_PI / 180;
+        Eigen::AngleAxisd rotation(m_rotY_rad, m_sectionentity.linear().col(1));
+        Eigen::Isometry3d transformation;
+        transformation.setIdentity();
+        transformation = rotation * transformation;
+        hbm::Coord origin = m_sectionentity.translation();
+        m_sectionentity.translation() = hbm::Coord(0, 0, 0);
+        m_sectionentity = transformation * m_sectionentity;
         m_sectionentity.translation() = origin;
     }
     //define vtk object that gather all skin entities
