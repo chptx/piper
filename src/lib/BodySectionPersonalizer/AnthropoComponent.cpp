@@ -117,6 +117,7 @@ void AbstractAnthropoComponentNode::setPosition(double const& value) {
 
 void AbstractAnthropoComponentNode::setParent(AbstractAnthropoComponentNode * component) {
     parent = component;
+    component->addChild(this);
     setComputed(false);
 }
 
@@ -125,6 +126,7 @@ AbstractAnthropoComponentNode* AbstractAnthropoComponentNode::getParent() {
 }
 
 void AbstractAnthropoComponentNode::removeParent() {
+    parent->removeChild(this);
     parent = nullptr;
     setComputed(false);
 }
