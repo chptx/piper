@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
         // Sofa initialization
         piper::sofaInit();
 
-        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " compiled on: " << PIPER_VERSION_DATE << " git hash: " << PIPER_VERSION_GIT_HASH;
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " - compiled on: " << PIPER_VERSION_DATE << " - git hash: " << PIPER_VERSION_GIT_HASH;
 
         int errorCode = piper::runPythonScript(argumentParser.positionalArguments().first());
 
@@ -202,7 +202,7 @@ int main(int argc, char *argv[])
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
-        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " compiled on: " << PIPER_VERSION_DATE << " git hash: " << PIPER_VERSION_GIT_HASH;
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " - compiled on: " << PIPER_VERSION_DATE << " - git hash: " << PIPER_VERSION_GIT_HASH;
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
 
