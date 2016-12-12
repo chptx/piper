@@ -179,31 +179,42 @@ ModuleToolWindow
                 {
                     id: addJointButton
                     text: "Add"
-                    tooltip: "Add"
+                    tooltip: "Add Joint"
                     enabled: false
                     onClicked:
                     {
                         if(jointName.text != ""){
                             myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2FrameCombo.currentIndex).text)
-                            newJointList.append({role: jointName.text})
+                            listModel.append({role: jointName.text})
+                        }
+                    }
+                }
+
+                Button
+                {
+                    id: updateJoint
+                    text: "Update"
+                    tooltip: "Update Joint"
+                    enabled: false
+                    onClicked:
+                    {
+                        if(jointName.text != ""){
+                            myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2FrameCombo.currentIndex).text, 1)
                         }
                     }
                 }
 
                 Button{
-                    id: remove
-                    visible: false
+                    id: removeJoint
                     text: "Remove"
                     tooltip: "Remove Joint"
                     onClicked:{
-
-                        for(var i=0; i<newJointList.count; i++){
-                            if(newJointList.get(i).role == newJointView.currentRow.role){
-                                 newJointList.remove(i)
-
-                                  //myMetaEditor.removeJoint(newJointView.currentRow.role);
+                         for(var i=0; i<listModel.count; i++){
+                            if(tableView.selection.contains(i))
+                            {
+                                myMetaEditor.removeJoint(listModel.get(i).role);
                             }
-                        }
+                         }
                     }
                 }
 
@@ -216,38 +227,100 @@ ModuleToolWindow
                 Layout.column : 0
                 ListModel
                 {
-                    id: newJointList
+                    id: listModel
                 }
 
                 TableView
                 {
-                    id: newJointView
+                    id: tableView
                     Layout.minimumHeight: 100
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     clip: true
                     focus: false
                     headerVisible:true
-                    selectionMode:SelectionMode.MultiSelection
-                    model: newJointList
+                    selectionMode:SelectionMode.SingleSelection
+                    model: listModel
 
+                    function getList()
+                    {
+                        listModel.clear();
+                        nb = 0;
+                        var vals = contextMetaManager.getJointList();
+                        var e1 = contextMetaManager.getJointEntity1List();
+                        var e2 = contextMetaManager.getJointEntity2List();
+                        var e1f = contextMetaManager.getJointEntity1FrameList();
+                        var e2f = contextMetaManager.getJointEntity2FrameList();
+                        for(var i =0; i<vals.length; i++)
+                        {
+                            listModel.append({role: vals[i], entity1: e1[i], frame1: e1f[i], entity2: e2[i], frame2: e2f[i]});
+                            nb++;
+                        }
+                    }
                     TableViewColumn
                     {
+                        width: 100
                         role: "role"
-                        title: "New Joints"
+                        title: "Joints"
                     }
-                    function processClickedItem(index)
+                    TableViewColumn
                     {
-                        if(newJointView.selection.contains(index))
+                        width: 70
+                        role: "entity1"
+                        title: "Entity 1"
+                    }
+                    TableViewColumn
+                    {
+                        width: 20
+                        role: "frame1"
+                        title: "F1"
+                    }
+                    TableViewColumn
+                    {
+                        width: 70
+                        role: "entity2"
+                        title: "Entity 2"
+                    }
+                    TableViewColumn
+                    {
+                        width: 20
+                        role: "frame2"
+                        title: "F2"
+                    }
+                    Connections
+                    {
+                        target: tableView.selection
+                        onSelectionChanged :
                         {
-                            contextMetaManager.jointDisplay(1, newJointList.get(index).role);
-                        }
-                        else
-                        {
-                            contextMetaManager.jointDisplay(0, newJointList.get(index).role);
+                            var listNames = [];
+                            var listVisible = [];
+                            for (var i = 0; i < tableView.model.count; i++)
+                            {
+                                listNames.push(tableView.model.get(i).role);
+                                listVisible.push(tableView.selection.contains(i));
+                            }
+                            contextMetaManager.jointDisplayList(listNames, listVisible);
                         }
                     }
-                    onClicked:processClickedItem(row)
+
+                    Component.onCompleted:
+                    {
+                        getList();
+                    }
+                    Connections {
+                        target: context
+                        onMetadataUpdated:  {
+                            tableView.getList()
+                        }
+                    }
+                    onClicked:{
+                        updateJoint.enabled = true;
+                        jointName.text = listModel.get(row).role;
+                        entity1Combo.currentIndex = entity1Combo.find(listModel.get(row).entity1)
+                        entity1FrameCombo.currentIndex = entity1FrameCombo.find(listModel.get(row).frame1)
+                        entity2Combo.currentIndex = entity2Combo.find(listModel.get(row).entity2)
+                        entity2FrameCombo.currentIndex = entity2FrameCombo.find(listModel.get(row).frame2)
+                    }
                 }
             }
         }

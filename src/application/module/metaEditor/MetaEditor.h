@@ -39,12 +39,13 @@ namespace piper {
 			void getSelectedNodeIDs(QString name, QString type, int create = 0, int update = 0);
 			void addLandmark(std::string name, std::string type, piper::hbm::VId vId, int update = 0);
 			void updateLandmarkPoints();
-			void addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame);
+			void addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame, int update = 0);
 			void addGenericMetadata(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D, int update = 0);
 
 			void removeEntity(QString name);
 			void removeLandmark(QString name);
 			void removeGenericMetadata(QString name);
+			void removeJoint(QString name);
 
 			void openMetadata(const QUrl& modelFile) { openMetadata(modelFile.toLocalFile().toStdString()); }
 			void saveMetadataBusyIndicator(const QUrl& modelFile);

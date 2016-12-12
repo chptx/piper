@@ -129,6 +129,7 @@ public:
 
     EntityCont const& entities() const {return m_entities;}
     Entity const& entity( const std::string& entityname) const;
+	Entity& entity(const std::string& entityname);
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
 
@@ -139,6 +140,7 @@ public:
 
     JointCont const& joints() const {return m_joints;}
     EntityJoint const& joint( const std::string& jointname) const;
+	EntityJoint& joint(const std::string& jointname);
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);
 
@@ -183,6 +185,7 @@ public:
     void removeEntity(std::string);
 	void removeLandmark(std::string);
 	void removeGenericMetadata(std::string);
+	void removeJoint(std::string);
 
 private:
 

@@ -76,11 +76,11 @@ ModuleLayout
                         onClicked: {
                             if(checked)
                             {
-                                contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                                contextMetaManager.setDisplayModeActive(64, true); // turn on axes display
                             }
                             else
                             {
-                                contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                                contextMetaManager.setDisplayModeActive(64, false); // turn off axes display
                             }
                         }
                     }

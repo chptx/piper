@@ -222,43 +222,46 @@ namespace piper {
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
 
-			GroupElements1DPtr new_ge1D = m_fem.get_GroupElements1DPtr();
-			GroupElements2DPtr new_ge2D = m_fem.get_GroupElements2DPtr();
-			GroupElements3DPtr new_ge3D = m_fem.get_GroupElements3DPtr();
-
 			if (vid1D.size() > 0 || vid2D.size() > 0 || vid3D.size() > 0){
-				Entity object;
-				if (m_meta.hasEntity(name)){
-					object = m_meta.entity(name);
+
+				if (update == 0){
+					Entity newObject(name);
+					if (!m_meta.hasEntity(name)){
+						m_meta.addEntity(newObject);
+					}
+					else{
+						pInfo() << WARNING << QStringLiteral("Entity with this name already exists, enter an new name");
+						return;
+					}
 				}
-				else{
-					object.setName(name);
-				}
+				Entity& object = m_meta.entity(name);
 
 				if (vid1D.size() > 0){
+					GroupElements1DPtr new_ge1D = m_fem.get_GroupElements1DPtr();
 					new_ge1D->set(vid1D);
 					m_fem.set(new_ge1D);
 					VId vid;
-					vid.push_back(new_ge1D->getId());
+					vid.push_back(new_ge1D->getId());					
 					object.get_groupElement1D() = vid;
 				}
 				if (vid2D.size() > 0){
+					GroupElements2DPtr new_ge2D = m_fem.get_GroupElements2DPtr();
 					new_ge2D->set(vid2D);
 					m_fem.set(new_ge2D);
 					VId vid;
-					vid.push_back(new_ge2D->getId());
+					vid.push_back(new_ge2D->getId());					
 					object.get_groupElement2D() = vid;
 				}
 				if (vid3D.size() > 0){
+					GroupElements3DPtr new_ge3D = m_fem.get_GroupElements3DPtr();
 					new_ge3D->set(vid3D);
 					m_fem.set(new_ge3D);
 					VId vid;
-					vid.push_back(new_ge3D->getId());
+					vid.push_back(new_ge3D->getId());					
 					object.get_groupElement3D() = vid;
 				}
 
 				if (update == 0){
-					m_meta.addEntity(object);
 					new_entities.push_back(name);
 				}
 				else{
@@ -415,24 +418,37 @@ namespace piper {
 		/// <summary>
 		/// Add newly created Joint to FEM
 		/// </summary>
-		void MetaEditor::addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame){
+		void MetaEditor::addJoint(QString qName, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame, int update){
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
 
-			EntityJoint joint = EntityJoint(name.toStdString());
+			std::string name = qName.toStdString();
+
+			if (update == 0){
+				EntityJoint newObject(name);
+				if (!m_meta.hasJoint(name)){
+					m_meta.addJoint(newObject);
+				}
+				else{
+					pInfo() << WARNING << QStringLiteral("Joint with this name already exists, enter an new name");
+					return;
+				}
+			}
+			EntityJoint& object = m_meta.joint(name);
+
 			if (contrainedType.toStdString() == "HARD"){
-				joint.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::HARD);
+				object.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::HARD);
 			}
 			else{
-				joint.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::SOFT);
+				object.setConstrainedDofType(piper::hbm::BaseJointMetadata::ConstrainedDofType::SOFT);
 			}			
-			joint.setEntity1(entity1.toStdString());
-			joint.setEntity2(entity2.toStdString());
-			joint.setEntity1FrameId(entity1Frame);
-			joint.setEntity2FrameId(entity2Frame);
+			object.setEntity1(entity1.toStdString());
+			object.setEntity2(entity2.toStdString());
+			object.setEntity1FrameId(entity1Frame);
+			object.setEntity2FrameId(entity2Frame);
 
-			m_meta.addJoint(joint);
-			new_joints.push_back(name.toStdString());
+			m_meta.addJoint(object);
+			new_joints.push_back(name);
 
 			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::AXES))
 			{
@@ -448,22 +464,23 @@ namespace piper {
 		void MetaEditor::addGenericMetadata(std::string name, VId vid1D, VId vid2D, VId vid3D, int update){
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
-			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
-
-			GroupElements1DPtr new_ge1D = m_fem.get_GroupElements1DPtr();
-			GroupElements2DPtr new_ge2D = m_fem.get_GroupElements2DPtr();
-			GroupElements3DPtr new_ge3D = m_fem.get_GroupElements3DPtr();
+			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();				
 
 			if (vid1D.size() > 0 || vid2D.size() > 0 || vid3D.size() > 0){
-				GenericMetadata object;
-				if (m_meta.hasGenericmetadata(name)){
-					object = m_meta.genericmetadata(name);
+				if (update == 0){
+					GenericMetadata newObject(name);
+					if (!m_meta.hasGenericmetadata(name)){
+						m_meta.addGenericmetadata(newObject);
+					}
+					else{
+						pInfo() << WARNING << QStringLiteral("GenericMetadata with this name already exists, enter an new name");
+						return;
+					}
 				}
-				else{
-					object.setName(name);
-				}
+				GenericMetadata& object = m_meta.genericmetadata(name);
 
 				if (vid1D.size() > 0){
+					GroupElements1DPtr new_ge1D = m_fem.get_GroupElements1DPtr();
 					new_ge1D->set(vid1D);
 					m_fem.set(new_ge1D);
 					VId vid;
@@ -471,6 +488,7 @@ namespace piper {
 					object.get_groupElement1D() = vid;
 				}
 				if (vid2D.size() > 0){
+					GroupElements2DPtr new_ge2D = m_fem.get_GroupElements2DPtr();
 					new_ge2D->set(vid2D);
 					m_fem.set(new_ge2D);
 					VId vid;
@@ -478,6 +496,7 @@ namespace piper {
 					object.get_groupElement2D() = vid;
 				}
 				if (vid3D.size() > 0){
+					GroupElements3DPtr new_ge3D = m_fem.get_GroupElements3DPtr();
 					new_ge3D->set(vid3D);
 					m_fem.set(new_ge3D);
 					VId vid;
@@ -486,7 +505,6 @@ namespace piper {
 				}
 
 				if (update == 0){
-					m_meta.addGenericmetadata(object);
 					new_genericmetadatas.push_back(name);
 				}
 				else{
@@ -939,6 +957,18 @@ namespace piper {
 				m_meta.removeGenericMetadata(name.toStdString());
 
 				Context::instance().display().RemoveActor(name.toStdString(), true);
+				Context::instance().display().Refresh(false);
+				Context::instance().display().RemoveNonpersistentActors();
+
+				emit Context::instance().metadataUpdated();
+			}
+		}
+
+		void MetaEditor::removeJoint(QString name){
+			if (!Context::instance().project().model().empty()) {
+				Metadata& m_meta = Context::instance().project().model().metadata();
+				m_meta.removeJoint(name.toStdString());
+
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
