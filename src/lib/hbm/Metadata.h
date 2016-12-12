@@ -129,6 +129,7 @@ public:
 
     EntityCont const& entities() const {return m_entities;}
     Entity const& entity( const std::string& entityname) const;
+	Entity& entity(const std::string& entityname);
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
 

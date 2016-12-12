@@ -114,6 +114,10 @@ Entity const& Metadata::entity( const std::string& entityname) const {
 		return m_entities.at(entityname);
 }
 
+Entity& Metadata::entity(const std::string& entityname){
+	return m_entities.at(entityname);
+}
+
 
 EntityContact const& Metadata::contact( const std::string& contactname) const {
 	return m_contacts.at(contactname);
