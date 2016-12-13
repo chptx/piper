@@ -457,6 +457,8 @@ namespace piper {
 
 	void vtkMousePickStylePIPER::initActorDragging(int startPosition[2])
 	{
+		parent->DeselectAllActors();
+		parent->deselectAllPoints();
 		actorSelected = VtkDisplayActor::SafeDownCast(parent->GetRenderWindow()->scenePicker->GetPixelInformation((unsigned int *)startPosition).Prop);
 		std::string actorName = actorSelected->GetName();
 		if (actorName.find("L#") != std::string::npos) {

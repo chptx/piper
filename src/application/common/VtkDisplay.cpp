@@ -1799,6 +1799,19 @@ namespace piper {
         actor->AllPointsDeselected();
     }
 
+	void VtkDisplay::deselectAllPoints()
+	{		
+		for (auto it = actors.begin(); it != actors.end(); it++)
+		{
+			vtkPointSet *data = vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput());
+
+			st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), true);
+			st->ObtainSelectionArrayPoints(data, true)->Modified(); // call modified so that mapper knows he has to re-read the scalars during rendering
+
+			it->second->AllPointsDeselected();
+		}
+	}
+
     void VtkDisplay::selectedActorHighlighting(bool on, vtkSmartPointer<VtkDisplayActor> actor)
     {
         auto actorsIterator = actors.begin();

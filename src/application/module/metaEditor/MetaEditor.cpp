@@ -310,7 +310,7 @@ namespace piper {
 					}
 				}
 				if (create == 0){
-					addLandmark(name.toStdString(), type.toStdString(), vId);
+					addLandmark(name.toStdString(), type.toStdString(), vId, update);
 				}
 			}
 		}
@@ -346,21 +346,27 @@ namespace piper {
 				else{
 					m_type = Landmark::Type::SPHERE;
 				}
-				Landmark object;
-				if (!m_meta.hasLandmark(name) && update == 0){
-					object.setName(name);
+
+				if (update == 0){
+					Landmark newObject(name, m_type);
+					if (!m_meta.hasLandmark(name)){
+						m_meta.addLandmark(newObject);
+					}
+					else{
+						pInfo() << WARNING << QStringLiteral("Landmark with this name already exists, enter an new name");
+						return;
+					}
 				}
-				else if (m_meta.hasLandmark(name)){
-					object = m_meta.landmark(name);
-					removeLandmarkActors(name);
-				}
+				Landmark& object = m_meta.landmark(name);
 				object.setType(m_type);
 
 				GroupNodePtr new_grp = m_fem.get_GroupNodePtr();
 				VId vid;
 				vid.push_back(new_grp->getId());
 				object.get_groupNode() = vid;
-
+				if (update != 0){
+					removeLandmarkActors(name);
+				}
 				for (auto i : vId){
 					std::string setname = "L#" + name + "#" + std::to_string(i);
 					auto node = m_fem.get<hbm::Node>(i);
@@ -369,13 +375,7 @@ namespace piper {
 					Context::instance().display().Render();
 					Context::instance().display().SetActorVisible(setname, true);
 				}
-				/*
-				Coord coord = object.position(m_fem);
-				vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(coord[0], coord[1], coord[2], 2, 1.0, 0.0, 0.0);
-				Context::instance().display().AddActor(pointActor, "L#" + name + "#position", true, DISPLAY_MODE::LANDMARKS, true, false);
-				Context::instance().display().Render();
-				Context::instance().display().SetActorVisible("L#" + name + "#position", true);
-				*/
+				
 				if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
 				{
 					Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
@@ -399,7 +399,7 @@ namespace piper {
 			for (auto it = m_actors->begin(); it != m_actors->end(); ++it) {
 				if (it->second->GetIsUpdated()){
 					std::string actorName = it->second->GetName();
-					if (actorName.find("#") != std::string::npos) {
+					if (actorName.find("L#") != std::string::npos) {
 						vtkSmartPointer<vtkAlgorithm> algorithm = it->second->GetMapper()->GetInputConnection(0, 0)->GetProducer();
 						vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
 						auto vstr = metaViewManager.explode(actorName, '#');

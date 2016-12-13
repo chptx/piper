@@ -284,6 +284,7 @@ ModuleToolWindow
                                 {
                                     if (checked)
                                     {
+                                        pickerButtons.uncheckPickerButtons();
                                         hintLabel.text = contextVtkDisplay.SetPickingType(9)
                                         checked = true;
                                     }
@@ -330,6 +331,7 @@ ModuleToolWindow
                         if(tableView.selection.contains(i))
                         {
                             myMetaEditor.getSelectedNodeIDsBusyIndicator(listModel.get(i).role, mainWindow.lmrkType, 0, 1);
+                            tableView.selection.clear();
                         }
                      }
                 }

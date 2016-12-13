@@ -789,6 +789,13 @@ namespace piper {
 		/// </summary>
         boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *GetDisplayActors();
 
+		/// <summary>
+		/// Clears the selection array for the mesh represented by the all actors.
+		/// In case the mesh is mapped using vtkDataSurfaceFilter, which is done if the original input mesh is vtkUnstructuredGrid, it resets the selection for both
+		/// the original unstructured grid and for the rendered surface mesh.
+		/// </summary>
+		void deselectAllPoints();
+
         // a generator of highlighting primitives for this display
         VtkDisplayHighlighters highlights;
         // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
