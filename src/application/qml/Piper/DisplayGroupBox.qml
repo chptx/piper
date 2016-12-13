@@ -100,7 +100,7 @@ GroupBox
         {
             Layout.row: 2
             Layout.column : 0
-            iconSource: "qrc:///icon/display-contour.png"
+            iconSource: "qrc:///icon/display-control-point.png"
             tooltip: "Control Point Display"
             toolWindow: displayControlPointWindow
             onClicked: {

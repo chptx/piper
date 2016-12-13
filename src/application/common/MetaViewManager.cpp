@@ -669,7 +669,6 @@ namespace piper {
 	void MetaViewManager::controlPointDisplayList(QVariantList names, QVariantList visibility)
 	{
 		if (!Context::instance().project().model().empty()) {
-			cout << __LINE__ << std::endl;
 			auto objs = Context::instance().project().model().metadata().interactionControlPoints();
 			auto itVisible = visibility.begin();
 			for (auto itNames = names.begin(); itNames != names.end(); itNames++, itVisible++)
@@ -686,7 +685,6 @@ namespace piper {
 									Context::instance().display().SetActorVisible(actorName, true);
 								}
 								else{
-									cout << actorName << std::endl;
 									FEModel& m_fem = Context::instance().project().model().fem();
 									auto node = m_fem.get<Node>(id);
 									vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 3, 1.0, 0.0, 0.0);
