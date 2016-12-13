@@ -120,7 +120,7 @@ namespace piper {
 
 				Coord getCentroidCoord();
 
-				std::vector<double> Contour::ABCDforPlane(NodePtr p1, NodePtr p2, NodePtr p3);
+				std::vector<double> ABCDforPlane(NodePtr p1, NodePtr p2, NodePtr p3);
 
 
 				void setABCDcontPlane();
