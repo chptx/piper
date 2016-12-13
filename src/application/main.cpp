@@ -27,7 +27,7 @@
 #include <common/helper.h>
 #include <common/SpinePredictor.h>
 #include <common/KrigingDisplay.h>
-#include <common/GlobalParameter.h>
+//#include <common/GlobalParameter.h>
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
         // Sofa initialization
         piper::sofaInit();
 
-        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " compiled on: " << PIPER_VERSION_DATE << " git hash: " << PIPER_VERSION_GIT_HASH;
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " - compiled on: " << PIPER_VERSION_DATE << " - git hash: " << PIPER_VERSION_GIT_HASH;
 
         int errorCode = piper::runPythonScript(argumentParser.positionalArguments().first());
 
@@ -153,7 +153,7 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::AnthropometryModule>("piper.AnthropometryModule", 1, 0, "AnthropometryModule");
-        qmlRegisterType<piper::GlobalParameter>("piper.GlobalParameter", 1, 0, "GlobalParameter");
+//        qmlRegisterType<piper::GlobalParameter>("piper.GlobalParameter", 1, 0, "GlobalParameter");
         qmlRegisterType<piper::AnthroChildScaling>("piper.AnthroChildScaling", 1, 0, "AnthroChildScaling");
 
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
@@ -202,7 +202,7 @@ int main(int argc, char *argv[])
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
-        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " compiled on: " << PIPER_VERSION_DATE << " git hash: " << PIPER_VERSION_GIT_HASH;
+        pInfo() << INFO << "Piper " << QCoreApplication::applicationVersion() << " - compiled on: " << PIPER_VERSION_DATE << " - git hash: " << PIPER_VERSION_GIT_HASH;
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
 

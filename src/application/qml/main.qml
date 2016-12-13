@@ -58,8 +58,10 @@ ApplicationWindow {
         property string moduleName: ""
 
         function reset() {
-            if (moduleName !== currentModuleName)
+            if (moduleName !== currentModuleName) {
                 sofaScene.source = "";
+                sofaModuleLoader.source = "";
+            }
             else
                 context.logInfo("You need to reload the module for the parameter change to take effect");
             moduleName = "";
@@ -188,6 +190,8 @@ ApplicationWindow {
         category: "application"
 
 		property url recentModelFolder
+        property url recentFEModelFolder
+        property url recentEnvModelFolder
 		property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
         property alias recentScriptsArgs: scripting.recentScriptsArgsJson
@@ -559,6 +563,7 @@ ApplicationWindow {
         if ("sofa" === name) {
             defaultModuleLoader.visible = false;
             sofaModuleLoader.visible = true;
+            defaultModuleLoader.source = ""; // unload the previous module GUI
         }
         else {
             defaultModuleLoader.visible = true;
@@ -718,7 +723,7 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: importenvAction }
             MenuItem { action: moduleParameterAction }
-			MenuItem { action: globalParameterAction }
+//			MenuItem { action: globalParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
@@ -909,8 +914,8 @@ ApplicationWindow {
         Button {
             id: logPanelButton
             anchors.bottom: leftPanel.bottom
-            anchors.right: leftPanel.right
-            anchors.rightMargin: itemMargin
+            anchors.left: leftPanel.left
+			anchors.right: leftPanel.right
             action: showLogPanelAction	
         }
     }
@@ -973,7 +978,8 @@ ApplicationWindow {
                 ColumnLayout {
                     anchors.top: parent.top
                     anchors.right: parent.right
-                    anchors.margins: itemMargin
+                    anchors.topMargin: 10
+					anchors.rightMargin: 20
                     width: 100
                     ComboBox {
                         Layout.fillWidth: true
@@ -987,6 +993,8 @@ ApplicationWindow {
                     }
                     Button {
                         Layout.fillWidth: true
+						anchors.rightMargin: 20
+						anchors.topMargin: 10
                         text: "clear"
                         onClicked: logMessage.clear()
                     }
@@ -1071,9 +1079,9 @@ ApplicationWindow {
         id: moduleParameterDialog
     }
 
-	GlobalParameter {
-        id: globalParameterDialog
-    }
+//	GlobalParameter {
+//        id: globalParameterDialog
+//    }
 
     FileDialog {
         id: openDialog
@@ -1164,10 +1172,10 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-				folder= settings.recentModelFolder;
+                folder= settings.recentModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentModelFolder = folder;
             context.saveModel(exportModelDialog.fileUrl)
         }
     }
@@ -1181,10 +1189,10 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-				folder= settings.recentModelFolder;
+                folder= settings.recentFEModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentFEModelFolder = folder;
             context.exportModel(exportDialog.fileUrl)
         }
     }

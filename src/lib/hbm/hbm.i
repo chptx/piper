@@ -243,7 +243,7 @@ public:
 %nodefaultdtor FEModelVTK;
 class FEModelVTK {
 public:
-    piper::hbm::VId getSelectedElements() const;
+    piper::hbm::VId getSelectedElements(int chosenDimension) const;
     piper::hbm::VId getSelectedNodes() const;
 };
 

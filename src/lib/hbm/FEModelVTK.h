@@ -192,7 +192,7 @@ namespace piper
             /// This will combine selected cells of both the entity meshes and the full model mesh.
             /// </summary>
             /// <return>IDs of selected elements </return>
-            hbm::VId getSelectedElements() const;
+            hbm::VId getSelectedElements(int chosenDimension) const;
 
             /// <summary>
             /// Appends the node IDs of all selected nodes to the provided vector.
@@ -375,9 +375,9 @@ namespace piper
 
             // maps the original FE id of elements to cell ids of the m_mesh cells
             // we have to use actual maps instead of CellData scalar arrays because the FE IDs can be various, maxID can be much higher than number of IDs etc.
-            boost::container::map<Id, int> m_mapFEIdToVtkId1D;
-            boost::container::map<Id, int> m_mapFEIdToVtkId2D;
-            boost::container::map<Id, int> m_mapFEIdToVtkId3D;
+            boost::container::map<Id, vtkIdType> m_mapFEIdToVtkId1D;
+            boost::container::map<Id, vtkIdType> m_mapFEIdToVtkId2D;
+            boost::container::map<Id, vtkIdType> m_mapFEIdToVtkId3D;
 
 			/// <summary>
 			/// Converts a single selected entity of one FEModel to a vtk representation. 

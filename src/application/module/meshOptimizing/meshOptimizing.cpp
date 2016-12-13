@@ -1030,14 +1030,17 @@ namespace piper {
         void MeshOptimizing::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
         {
             int nbRanges = 0;
+
             double range1 [2];
             double range2 [2];
             double range3 [2];
+            
             int nbCellsInRange1 = 0;
             int nbCellsInRange2 = 0;
             int nbCellsInRange3 = 0;
             int nbCellsUnderMinimalRange = 0;
             int nbCellsAboveMaximalRange = 0;
+            
             pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
             //Check if a model has been loaded in the application
             if (Context::instance().hasModel())
@@ -1065,14 +1068,7 @@ namespace piper {
                 {
                     //Get the number of ranges seted in GUI by the user
                     nbRanges = userInputArray.size();
-                    //for (int i = 0; i < userInputArray.size(); i++)
-                    //{
-                      //  if (!userInputArray.at(i).isNull())
-                        //    nbRanges++;
-                    //}
-                        //pInfo() << userInputArray.at(0);
-
-                        pInfo() << "Last line : " << userInputArray.at(userInputArray.size()-1);
+                   
                     double rangesBias = 0.00000001;
 
                     //Go trough the user input array given by QML
@@ -1106,24 +1102,21 @@ namespace piper {
                         {
                             ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
                             ctf->AddRGBPoint(rangeMax - rangesBias, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
-                            range1[0] = rangeMin;
-                            range1[1] = rangeMax;
+                            range1[0] = rangeMin; range1[1] = rangeMax;
                         }
                         //[]  range 2
                         else if (y == 1)
                         {
                             ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
                             ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
-                            range2[0] = rangeMin;
-                            range2[1] = rangeMax;
+                            range2[0] = rangeMin; range2[1] = rangeMax;
                         }
                         //]]  range 3
                         else if (y == 2)
                         {
                             ctf->AddRGBPoint(rangeMin + rangesBias, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
                             ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
-                            range3[0] = rangeMin;
-                            range3[1] = rangeMax;
+                            range3[0] = rangeMin; range3[1] = rangeMax;
                         }
                     }
                     ctf->SetAlpha(alphaValue);
@@ -1176,7 +1169,7 @@ namespace piper {
                                 double qual = quality->GetValue(i) - refQuality->GetValue(i);
                                 quality->SetValue(i, qual);
                             }                               
-                        }
+                       }
                     
                         for (int i = 0; i < quality->GetNumberOfTuples(); i++)
                         {
@@ -1284,18 +1277,12 @@ namespace piper {
                 pInfo() << INFO << QStringLiteral("No mesh loaded yet");
             }
             pInfo() << DONE;
-            
             pInfo() << INFO << "There is : " << nbCellsUnderMinimalRange << " cells under the minimal quality range";
-
-            //if (nbRanges >= 1)
             pInfo() << INFO << "There is : " << nbCellsInRange1 << " cells in the first quality range";
-
             if (nbRanges >= 2)
                 pInfo() << INFO << "There is : " << nbCellsInRange2 << " cells in the second quality range";
-
             if (nbRanges >= 3)
                 pInfo() << INFO << "There is : " << nbCellsInRange3 << " cells in the third quality range";
-
             pInfo() << INFO << "There is : " << nbCellsAboveMaximalRange << " cells above the maximal quality range";
             
         }
