@@ -244,7 +244,7 @@ namespace piper {
 		/// </summary>
 		/// <param name="name">The name of the object.</param>
 		/// <param name="radius">The radius of the object.</param>
-		void SetObjectRadius(std::string name, unsigned int radius);
+		void SetObjectRadius(std::string name, float radius);
 
         /// <summary>
         /// Sets the diffuse color of the point highlighters (spheres rendered around points of the dataset)and opacity for the specified actor.

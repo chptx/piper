@@ -125,6 +125,12 @@ ModuleToolWindow
                                     entityTableView.getList();
                                 }
                             }
+                            Connections {
+                                target: context
+                                onMetadataUpdated:  {
+                                    entityTableView.getList()
+                                }
+                            }
                         }
                         RowLayout{
                             ColorPicker{
@@ -262,6 +268,12 @@ ModuleToolWindow
                                 onVisDataLoaded:
                                 {
                                     ladnmarkTableView.getList();
+                                }
+                            }
+                            Connections {
+                                target: context
+                                onMetadataUpdated:  {
+                                    ladnmarkTableView.getList()
                                 }
                             }
                         }
@@ -430,6 +442,12 @@ ModuleToolWindow
                                 onVisDataLoaded:
                                 {
                                     genericMetadataTableView.getList();
+                                }
+                            }
+                            Connections {
+                                target: context
+                                onMetadataUpdated:  {
+                                    genericMetadataTableView.getList()
                                 }
                             }
                         }

@@ -742,7 +742,7 @@ namespace piper {
 		}
 	}
 
-	void VtkDisplay::SetObjectRadius(std::string name, unsigned int radius)
+	void VtkDisplay::SetObjectRadius(std::string name, float radius)
 	{
 		if (actors.find(name) != actors.end()) // if there is such object
 		{

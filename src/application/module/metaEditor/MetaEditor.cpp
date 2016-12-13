@@ -382,6 +382,8 @@ namespace piper {
 				}
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
+				Context::instance().display().DeselectAllActors();
+				Context::instance().display().deselectAllPoints();
 
 				emit Context::instance().metadataUpdated();
 
