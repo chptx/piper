@@ -1079,9 +1079,9 @@ ApplicationWindow {
         id: moduleParameterDialog
     }
 
-	GlobalParameter {
-        id: globalParameterDialog
-    }
+//	GlobalParameter {
+//        id: globalParameterDialog
+//    }
 
     FileDialog {
         id: openDialog
