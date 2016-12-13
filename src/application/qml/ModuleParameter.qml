@@ -13,6 +13,8 @@ Dialog {
         param_PhysPosi_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
         param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
         param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
+        param_PhysPosi_boneCollisionOffset.value = moduleParameter.PhysPosi_boneCollisionOffset;
+
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
@@ -76,6 +78,21 @@ Dialog {
                     stepSize: 1
                     value: 10
                     onValueChanged: { moduleParameter.PhysPosi_boneCollisionNbVertex = parseInt(value); }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Collision offset (m):"
+                }
+                SpinBox {
+                    id: param_PhysPosi_boneCollisionOffset
+                    minimumValue: 0
+                    maximumValue: 1
+                    decimals: 4
+                    stepSize: 1e-4 // 0.1 mm
+                    suffix: "m"
+                    onValueChanged: {
+                        moduleParameter.PhysPosi_boneCollisionOffset = value;
+                    }
                 }
             }
         }

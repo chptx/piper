@@ -70,7 +70,7 @@ def createSceneAndController(rootNode):
 
     param.collisionCompliance = 1e-10
     param.collisionIsSymmetric = True
-    param.collisionOffset = 0 # m
+    param.collisionOffset = piper.sofa.project().moduleParameter().getDouble("PhysPosi", "boneCollisionOffset")
     param.collisionNbClosestVertex = piper.sofa.project().moduleParameter().getUInt("PhysPosi", "boneCollisionNbVertex")
 
     sceneCommon.scene.createScene()
