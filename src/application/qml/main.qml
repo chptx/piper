@@ -190,8 +190,7 @@ ApplicationWindow {
         category: "application"
 
 		property url recentModelFolder
-        property url recentFEModelFolder
-        property url recentEnvModelFolder
+        property url recentFEModelExportFolder
 		property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
         property alias recentScriptsArgs: scripting.recentScriptsArgsJson
@@ -1189,10 +1188,10 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-                folder= settings.recentFEModelFolder;
+                folder= settings.recentFEModelExportFolder;
 		}
         onAccepted: {
-            settings.recentFEModelFolder = folder;
+            settings.recentFEModelExportFolder = folder;
             context.exportModel(exportDialog.fileUrl)
         }
     }
