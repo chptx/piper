@@ -4808,7 +4808,7 @@ namespace piper {
 					nz = spline_contours.at(contour_count)->centroid.getCoordZ() - spline_contours.at(contour_count + 1)->centroid.getCoordZ();
 				}
 				else{
-					nx = spline_coord
+//					nx = spline_coord
 				}
 
 				std::cout << "4";
