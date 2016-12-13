@@ -10,15 +10,12 @@ Dialog {
     standardButtons: StandardButton.Close
     visible: false
 
-    property url envFilePath
+    property alias envFilePath: selectEnvModelDialog.fileUrl
 	property alias formatRulesFilePath : formatRulesChooser.filePath
     property alias modelEnvLengthUnit : lengthUnitChooser.currentText
 
 
     Component.onCompleted: {width=500;}
-	
-
-		
 		
     GridLayout {
         anchors.left: parent.left
@@ -120,8 +117,12 @@ Dialog {
     		id: selectEnvModelDialog
     		title: qsTr("Select environment model file...")
             nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
+            onVisibleChanged: {
+                if(visible)
+                    folder = settings.recentEnvModelFolder;
+            }
     		onAccepted: {
-    			envFilePath = selectEnvModelDialog.fileUrl
+                settings.recentEnvModelFolder = folder;
     			envFileText.text = selectEnvModelDialog.fileUrl
     		}
     	}

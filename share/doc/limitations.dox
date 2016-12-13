@@ -15,6 +15,9 @@
 \subsection secLimitationsPhysPosiDeform Physics based Positioning Deformation
 - This is a temporary module, it may produce bad quality elements
 
+\subsection secLimitationsAnthropo Anthropometry personalization
+- For the population definition, make sure that if you defined a criteria for a bin, to define the same criteria for the rest of the bins. 
+- While defining information for the population definition, make sure the informations concerning the different bins are differentiable. For exemple if you define two bins, with the same informations: 50% population of males both, it will generate a script execution error.
 \subsection secLimitationsMetaEditor Metadata editor
 - Created joints are not appended to the existing ones
 - Currently cannot edit existing entities, only create new ones

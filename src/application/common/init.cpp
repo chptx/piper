@@ -78,6 +78,9 @@ void cleanup()
     // Sofa cleanup
     sofa::simulation::graph::cleanup();
 
+    // Python
+    Py_Finalize();
+
     // remove tmp directory
     QDir(QString::fromStdString(piper::tempDirectoryPath())).removeRecursively();
 }

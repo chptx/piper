@@ -207,7 +207,9 @@ if(DOXYGEN_FOUND)
             set(PIPER_FINAL_USER_GUIDE_PATH ${PIPER_BUILD_SHARE_DIR}/doc/user-guide_v${Piper_VERSION_MAJOR}${Piper_VERSION_MINOR}${Piper_VERSION_PATCH}.pdf)
             add_custom_target(user-guide-pdf-final
                 COMMAND ${LIBREOFFICE_EXECUTABLE} --convert-to pdf ${PIPER_SHARE_DIR}/doc/user-guide_cover_page.docx --outdir ${PIPER_BUILD_SHARE_DIR}/doc
-                COMMAND ${PDFTK_EXECUTABLE} COVER=${PIPER_BUILD_SHARE_DIR}/doc/user-guide_cover_page.pdf DOC=${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf cat COVER1 DOC2-end output ${PIPER_FINAL_USER_GUIDE_PATH}
+                COMMAND ${PDFTK_EXECUTABLE} COVER=${PIPER_BUILD_SHARE_DIR}/doc/user-guide_cover_page.pdf DOC=${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf cat COVER1 DOC2-end output ${PIPER_BUILD_SHARE_DIR}/doc/user-guide_temp.pdf
+                COMMAND ${PDFTK_EXECUTABLE} ${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf dump_data_utf8 output ${PIPER_BUILD_SHARE_DIR}/doc/user-guide.dat
+                COMMAND ${PDFTK_EXECUTABLE} ${PIPER_BUILD_SHARE_DIR}/doc/user-guide_temp.pdf update_info_utf8 ${PIPER_BUILD_SHARE_DIR}/doc/user-guide.dat output ${PIPER_FINAL_USER_GUIDE_PATH}
                 COMMENT "Adding user guide cover page")
             install(FILES ${PIPER_FINAL_USER_GUIDE_PATH} DESTINATION share/doc)
             add_dependencies(user-guide-pdf-final user-guide-pdf)
