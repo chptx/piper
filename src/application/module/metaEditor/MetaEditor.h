@@ -55,8 +55,6 @@ namespace piper {
 			void setGenericMetadataExportList(QVariantList names);
 			void setJointExportList(QVariantList names);
 
-			void setExportAllMetadata(bool state);		
-
 			void selectActor(bool visible, QString name);	
 			void selectLandmarkActors(bool visible, QString name);
 
@@ -68,7 +66,6 @@ namespace piper {
 
 			void openMetadata(std::string const& modelFile);
 			void saveMetadata(std::string const& modelFile);
-			bool exportAllMetadata = false;
 
 			void writeGroupElementsXML(FEModel& m_fem, std::string name, tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, std::vector < std::map<hbm::Id, IdKey> >& IDKeys, VId ge1D, VId ge2D, VId ge3D);
 			void writeEntityXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, Entity entity, FEModel& m_fem, std::vector < std::map<hbm::Id, IdKey> >& keyIDs);

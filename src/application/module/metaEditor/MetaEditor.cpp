@@ -917,10 +917,6 @@ namespace piper {
 			}
 		}
 
-		void MetaEditor::setExportAllMetadata(bool state){
-			exportAllMetadata = state;
-		}
-
 #pragma endregion
 
 		void MetaEditor::selectActor(bool visible, QString name){

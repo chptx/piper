@@ -52,6 +52,8 @@ namespace piper {
 			QList<QString> getJointEntity2FrameList();
             QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
 			QList<QString> getGenericMetadataList();
+			QList<QString> getControlPointList();
+			QList<QString> getControlPointRoleList();
 			QList<QString> getTargetList();
 			QList<QString> getTargetTypeList();
 
@@ -119,6 +121,14 @@ namespace piper {
             /// <param name="jointVisibility">For each joint in <c>jointNames</c>, a bool indicating whether it should be visible or not.
             /// The order (and size) must match <c>jointNames</c>.</param>
             void jointDisplayList(QVariantList jointNames, QVariantList jointVisibility);
+
+			/// <summary>
+			/// Updates visibility of all Control Points in the provided lists
+			/// </summary>
+			/// <param name="names">Names of Control Points to be updated.</param>
+			/// <param name="visibility">For each Control Point in <c>names</c>, a bool indicating whether it should be visible or not.
+			/// The order (and size) must match <c>names</c>.</param>
+			void controlPointDisplayList(QVariantList names, QVariantList visibility);
 
 			void contourBodyRegionDisplay(bool visible, int bodyRegion);
             void contourDisplay(bool visible, int bodyRegion, int contourNo);

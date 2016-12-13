@@ -108,23 +108,6 @@ ModuleLayout
 
                 ColumnLayout{
                     anchors.fill: parent
-                    RowLayout{
-                        CheckBox
-                        {
-                            id: checkboxExportAllMetadata
-                            checked: false
-                            text: "Export All Metadata"
-                            onCheckedChanged:
-                            {
-                                if (checked)
-                                {
-                                    myMetaEditor.setExportAllMetadata(true);
-                                }else{
-                                    myMetaEditor.setExportAllMetadata(false);
-                                }
-                            }
-                        }
-                    }
 
                     RowLayout {
                         id: buttonsColumn

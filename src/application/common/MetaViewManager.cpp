@@ -327,10 +327,41 @@ namespace piper {
 	QList<QString> MetaViewManager::getGenericMetadataList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
-			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata::GenericMetadataCont const& genericMetadatas = Context::instance().project().model().metadata().genericmetadatas();
 			for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin(); it != genericMetadatas.end(); ++it) {
 				dataList.append(QString::fromStdString(it->second.name()));
+			}
+		}
+		return dataList;
+	}
+
+	/// <summary>
+	/// Fill Control Points QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Control Point Names</returns>
+	QList<QString> MetaViewManager::getControlPointList(){
+		QList<QString> dataList;
+		if (!Context::instance().project().model().empty()) {
+			auto const& objs = Context::instance().project().model().metadata().interactionControlPoints();
+			for (auto it = objs.begin(); it != objs.end(); ++it)
+			{				
+				dataList.append(QString::fromStdString(it->second.name()));
+			}
+		}
+		return dataList;		
+	}
+
+	/// <summary>
+	/// Fill Control Points Role QML List
+	/// </summary>
+	/// <returns>QList of QStings containing Control Point Roles</returns>
+	QList<QString> MetaViewManager::getControlPointRoleList(){
+		QList<QString> dataList;
+		if (!Context::instance().project().model().empty()) {
+			auto const& objs = Context::instance().project().model().metadata().interactionControlPoints();
+			for (auto it = objs.begin(); it != objs.end(); ++it)
+			{
+				dataList.append(QString::fromStdString(it->second.getControlPointRoleStr()));
 			}
 		}
 		return dataList;
@@ -632,6 +663,49 @@ namespace piper {
 		{
 			Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::GENERICMETADATA);
 			Context::instance().display().Refresh();
+		}
+	}
+
+	void MetaViewManager::controlPointDisplayList(QVariantList names, QVariantList visibility)
+	{
+		if (!Context::instance().project().model().empty()) {
+			cout << __LINE__ << std::endl;
+			auto objs = Context::instance().project().model().metadata().interactionControlPoints();
+			auto itVisible = visibility.begin();
+			for (auto itNames = names.begin(); itNames != names.end(); itNames++, itVisible++)
+			{
+				for (auto obj : objs){
+					if (obj.second.name() == itNames->toString().toStdString()){
+						for (Id id : obj.second.getGroupNodeId()){
+							std::string actorName = "CP#" + itNames->toString().toStdString() + to_string(id);
+							if (itVisible->toBool()){
+								Context::instance().display().SetActorVisible(actorName, false);
+							}
+							else{
+								if (Context::instance().display().HasActor(actorName)){
+									Context::instance().display().SetActorVisible(actorName, true);
+								}
+								else{
+									cout << actorName << std::endl;
+									FEModel& m_fem = Context::instance().project().model().fem();
+									auto node = m_fem.get<Node>(id);
+									vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 3, 1.0, 0.0, 0.0);
+									Context::instance().display().AddActor(pointActor, actorName, false, DISPLAY_MODE::POINTS, true, false);
+
+									if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::POINTS))
+										Context::instance().display().Refresh();
+									else
+									{
+										Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::POINTS);
+										Context::instance().display().Refresh();
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			Context::instance().display().Render();
 		}
 	}
 
