@@ -138,27 +138,17 @@ ModuleLayout
                             }
                         }
                         Action {
-                            id: saveMetadataAction
-                            text: qsTr("Save Metadata as")
-                            iconSource: "qrc:///icon/document-save.png"
-                            onTriggered: saveAsDialog.open()
-                        }
-                        ToolButton { action: saveMetadataAction }
-                        FileDialog {
-                            id: saveAsDialog
-                            title: qsTr("Save Metadata as...")
-                            selectExisting: false
-                            nameFilters: ["Metadata files (*.xml)"]
-                            onAccepted: {
-                                 myMetaEditor.saveMetadataBusyIndicator(saveAsDialog.fileUrl)
-                            }
-                        }
-                        Action {
                             id: openMetadataAction
                             text: qsTr("Open Metadata file")
                             tooltip: qsTr("Open Metadata file")
                             iconSource: "qrc:///icon/document-open.png"
                             onTriggered: openMetadataDialog.open()
+                        }
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///icon/document-save.png"
+                            tooltip: "Save Metadata as"
+                            toolWindow: exportMetadataWindow
                         }
                     }
                 }
@@ -199,5 +189,9 @@ ModuleLayout
     EditorContourWindow
     {
         id: editorContourWindow
+    }
+    ExportMetadataWindow
+    {
+        id: exportMetadataWindow
     }
 }

@@ -50,6 +50,11 @@ namespace piper {
 			void openMetadata(const QUrl& modelFile) { openMetadata(modelFile.toLocalFile().toStdString()); }
 			void saveMetadataBusyIndicator(const QUrl& modelFile);
 
+			void setEntityExportList(QVariantList names);
+			void setLandmarkExportList(QVariantList names);
+			void setGenericMetadataExportList(QVariantList names);
+			void setJointExportList(QVariantList names);
+
 			void setExportAllMetadata(bool state);		
 
 			void selectActor(bool visible, QString name);	
@@ -77,6 +82,11 @@ namespace piper {
 			MetaViewManager metaViewManager;
 
 			void removeLandmarkActors(std::string name);
+
+			std::vector<std::string> entityExportList;
+			std::vector<std::string> landmarkExportList;
+			std::vector<std::string> genericMetadataExportList;
+			std::vector<std::string> jointExportList;
 		};
 
 	}

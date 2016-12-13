@@ -533,6 +533,67 @@ namespace piper {
 #pragma endregion
 
 #pragma region ExportMetadata
+
+		void MetaEditor::setEntityExportList(QVariantList names)
+		{
+			if (!Context::instance().project().model().empty()) {
+				entityExportList.clear();
+				FEModel& m_fem = Context::instance().project().model().fem();
+				Metadata::EntityCont const& objs = Context::instance().project().model().metadata().entities();
+				for (auto it = names.begin(); it != names.end(); ++it) {
+					auto obj = objs.find(it->toString().toStdString());
+					if (obj != objs.end()){
+						entityExportList.push_back(obj->first);
+					}
+				}
+			}
+		}
+
+		void MetaEditor::setLandmarkExportList(QVariantList names)
+		{
+			if (!Context::instance().project().model().empty()) {
+				landmarkExportList.clear();
+				FEModel& m_fem = Context::instance().project().model().fem();
+				Metadata::LandmarkCont const& objs = Context::instance().project().model().metadata().landmarks();
+				for (auto it = names.begin(); it != names.end(); ++it) {
+					auto obj = objs.find(it->toString().toStdString());
+					if (obj != objs.end()){
+						landmarkExportList.push_back(obj->first);
+					}
+				}
+			}
+		}
+
+		void MetaEditor::setGenericMetadataExportList(QVariantList names)
+		{
+			if (!Context::instance().project().model().empty()) {
+				genericMetadataExportList.clear();
+				FEModel& m_fem = Context::instance().project().model().fem();
+				Metadata::GenericMetadataCont const& objs = Context::instance().project().model().metadata().genericmetadatas();
+				for (auto it = names.begin(); it != names.end(); ++it) {
+					auto obj = objs.find(it->toString().toStdString());
+					if (obj != objs.end()){
+						genericMetadataExportList.push_back(obj->first);
+					}
+				}
+			}
+		}
+
+		void MetaEditor::setJointExportList(QVariantList names)
+		{
+			if (!Context::instance().project().model().empty()) {
+				jointExportList.clear();
+				FEModel& m_fem = Context::instance().project().model().fem();
+				Metadata::JointCont const& objs = Context::instance().project().model().metadata().joints();
+				for (auto it = names.begin(); it != names.end(); ++it) {
+					auto obj = objs.find(it->toString().toStdString());
+					if (obj != objs.end()){
+						jointExportList.push_back(obj->first);
+					}
+				}
+			}
+		}
+
 		void MetaEditor::saveMetadataBusyIndicator(const QUrl& modelFile){
 			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::saveMetadata, this, modelFile.toLocalFile().toStdString()), false, false, false, false, false);
 		}
@@ -654,85 +715,54 @@ namespace piper {
 				// ------------------------------------------------------------------------------
 				//ENTITIES
 				// ------------------------------------------------------------------------------
-				if (new_entities.size() > 0 || exportAllMetadata){
-					if (!exportAllMetadata){
-						for (auto it = new_entities.begin(); it != new_entities.end(); ++it){
-							writeEntityXML(model, element, xmlPiper, m_meta.entity(*it), m_fem, IDKeys);
-						}
+				if (entityExportList.size() > 0){
+					for (auto it = entityExportList.begin(); it != entityExportList.end(); ++it){
+						writeEntityXML(model, element, xmlPiper, m_meta.entity(*it), m_fem, IDKeys);
 					}
-					else{
-						FEModel& m_fem = Context::instance().project().model().fem();
-						Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-						for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-							writeEntityXML(model, element, xmlPiper, it->second, m_fem, IDKeys);
-						}
+				}
+
+
+				// ------------------------------------------------------------------------------
+				//LANDMARKS
+				// ------------------------------------------------------------------------------
+				if (landmarkExportList.size() > 0){
+					for (auto it = landmarkExportList.begin(); it != landmarkExportList.end(); ++it){
+						writeLandmarkXML(model, element, xmlPiper, m_meta.landmark(*it), m_fem, nIDKey);
 					}
 				}
 
 				// ------------------------------------------------------------------------------
-				//LANDMARKS
-				// ------------------------------------------------------------------------------				
-				if (new_landmarks.size() > 0 || exportAllMetadata){		
-					if (!exportAllMetadata){
-						for (auto it = new_landmarks.begin(); it != new_landmarks.end(); ++it){
-							writeLandmarkXML(model, element, xmlPiper, m_meta.landmark(*it), m_fem, nIDKey);
-						}
-					}
-					else{
-						FEModel& m_fem = Context::instance().project().model().fem();
-						Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
-						for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-							writeLandmarkXML(model, element, xmlPiper, it->second, m_fem, nIDKey);
-						}
-					}					
-				}				
-
-				// ------------------------------------------------------------------------------
 				//GENERICMETADATAS
 				// ------------------------------------------------------------------------------				
-				if (new_genericmetadatas.size() > 0 || exportAllMetadata){	
-					if (!exportAllMetadata){
-						for (auto it = new_genericmetadatas.begin(); it != new_genericmetadatas.end(); ++it){
-							GenericMetadata genericMetadata = m_meta.genericmetadata(*it);
-							writeGenericMetadataXML(model, element, xmlPiper, genericMetadata, m_fem, IDKeys);
-						}
+				if (genericMetadataExportList.size() > 0){	
+					for (auto it = genericMetadataExportList.begin(); it != genericMetadataExportList.end(); ++it){
+						writeGenericMetadataXML(model, element, xmlPiper, m_meta.genericmetadata(*it), m_fem, IDKeys);
 					}
-					else{
-						FEModel& m_fem = Context::instance().project().model().fem();
-						Metadata::GenericMetadataCont const& genericMetadatas = Context::instance().project().model().metadata().genericmetadatas();
-						for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin(); it != genericMetadatas.end(); ++it) {
-							writeGenericMetadataXML(model, element, xmlPiper, it->second, m_fem, IDKeys);
-						}
-					}
-				}				
+				}
 
 				// ------------------------------------------------------------------------------
 				//JOINTS
-				// ------------------------------------------------------------------------------	
-				if (new_joints.size() > 0 || exportAllMetadata){
-					Metadata::JointCont const& joints = Context::instance().project().model().metadata().joints();
-					for (Metadata::JointCont::const_iterator it = joints.begin(); it != joints.end(); ++it) {
-
-						if ((std::find(new_joints.begin(), new_joints.end(), it->second.name()) != new_joints.end()) || exportAllMetadata){
-							element = model.NewElement("joint");
-							if (it->second.getConstrainedDofType() == piper::hbm::BaseJointMetadata::ConstrainedDofType::HARD){
-								element->SetAttribute("type", "HARD");
-							}
-							else{
-								element->SetAttribute("type", "SOFT");
-							}
-
-							element->SetAttribute("name", it->second.name().c_str());
-
-							element->SetAttribute("entity1", it->second.getEntity1().c_str());
-							element->SetAttribute("entity2", it->second.getEntity1().c_str());
-							element->SetAttribute("entity1frameid", it->second.getEntity1FrameId());
-							element->SetAttribute("entity2frameid", it->second.getEntity2FrameId());
-							xmlPiper->InsertEndChild(element);
+				// ------------------------------------------------------------------------------
+				if (jointExportList.size() > 0){
+					for (auto it = jointExportList.begin(); it != jointExportList.end(); ++it){
+						auto joint = m_meta.joint(*it);
+						element = model.NewElement("joint");
+						if (joint.getConstrainedDofType() == piper::hbm::BaseJointMetadata::ConstrainedDofType::HARD){
+							element->SetAttribute("type", "HARD");
+						}
+						else{
+							element->SetAttribute("type", "SOFT");
 						}
 
+						element->SetAttribute("name", joint.name().c_str());
+
+						element->SetAttribute("entity1", joint.getEntity1().c_str());
+						element->SetAttribute("entity2", joint.getEntity1().c_str());
+						element->SetAttribute("entity1frameid", joint.getEntity1FrameId());
+						element->SetAttribute("entity2frameid", joint.getEntity2FrameId());
+						xmlPiper->InsertEndChild(element);
 					}
-				}			
+				}		
 				
 				// write tinyxml document
 				model.SaveFile(filePath.c_str());
