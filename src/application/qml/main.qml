@@ -190,8 +190,7 @@ ApplicationWindow {
         category: "application"
 
 		property url recentModelFolder
-        property url recentFEModelFolder
-        property url recentEnvModelFolder
+        property url recentFEModelExportFolder
 		property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
         property alias recentScriptsArgs: scripting.recentScriptsArgsJson
@@ -723,7 +722,7 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: importenvAction }
             MenuItem { action: moduleParameterAction }
-			MenuItem { action: globalParameterAction }
+//			MenuItem { action: globalParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
@@ -1079,9 +1078,9 @@ ApplicationWindow {
         id: moduleParameterDialog
     }
 
-	GlobalParameter {
-        id: globalParameterDialog
-    }
+//	GlobalParameter {
+//        id: globalParameterDialog
+//    }
 
     FileDialog {
         id: openDialog
@@ -1189,10 +1188,10 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-                folder= settings.recentFEModelFolder;
+                folder= settings.recentFEModelExportFolder;
 		}
         onAccepted: {
-            settings.recentFEModelFolder = folder;
+            settings.recentFEModelExportFolder = folder;
             context.exportModel(exportDialog.fileUrl)
         }
     }
