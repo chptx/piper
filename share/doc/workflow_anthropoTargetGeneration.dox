@@ -46,7 +46,7 @@ You can use the \ref modulebodysection to further refine the targets - manually 
 
 \subsection wrkfl_anthroPersoApplyTargets Apply targets
 - You can use the "Display source" and "Display target" controls to check that both the "Anthropometric model" file and targets file was loaded correctly. You should see something similar to Figure \ref wrkfl_anthroPersoI "Source and target visualization" - the source body section and their associated control points are visualized in white color, the target in blue. The set of control points that is used to scale the height of the model is visualized in orange for the source and yellow for the target.
-- You can now click on "Preview" to see what changes will be applied, in red, to the current model. Alternatively you can skip the preview phase by clicking on "Apply" below that will directly apply the deformation on the model. 
+- You can now click on "Preview" to see what changes will be applied, in red, to the current model. Alternatively you can skip the preview phase by clicking on "Apply" below that will directly apply the deformation on the model. <i>Note: \ref secKrigingNugget settings affect this deformation as well</i>
 
 \anchor wrkfl_anthroPersoI \image html workflow_GHBMC_anthropoPersonalizing_targetVis.png "Source and target visualization"
 \image latex workflow_GHBMC_anthropoPersonalizing_targetVis.png "Source and target visualization" width=0.8\textwidth

@@ -22,7 +22,7 @@ set(SOURCE_FILES
     
 if(WIN32)
     ADD_DEFINITIONS(-DGTEST_LINKED_AS_SHARED_LIBRARY=1)
-ENDIF(WIN32)
+endif()
 if (MSVC AND MSVC_VERSION EQUAL 1700)
 	add_definitions(/D _VARIADIC_MAX=10)
 	option(gtest_force_shared_crt "Use shared (DLL) run-time lib even when Google Test is built as static lib." ON)
@@ -39,6 +39,9 @@ if(MSVC_IDE)
 else()
     add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
     file(COPY ${PIPER_DATA_PATH} DESTINATION .)
+    if(WIN32)
+        set_tests_properties(${PROJECT_NAME} PROPERTIES ENVIRONMENT "PATH=${Mesquite_BINARY_DIR}\;${VTK_INSTALL_PREFIX}/bin\;${Boost_LIBRARY_DIRS}\;${PIPER_QT_INSTALL_PREFIX}/bin\;$ENV{PATH}")
+    endif()
 endif()
     
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)

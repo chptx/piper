@@ -58,8 +58,10 @@ ApplicationWindow {
         property string moduleName: ""
 
         function reset() {
-            if (moduleName !== currentModuleName)
+            if (moduleName !== currentModuleName) {
                 sofaScene.source = "";
+                sofaModuleLoader.source = "";
+            }
             else
                 context.logInfo("You need to reload the module for the parameter change to take effect");
             moduleName = "";
@@ -108,6 +110,7 @@ ApplicationWindow {
     Component.onCompleted: {
         SofaApplication.defaultInteractorName= "MoveCamera";
         context.projectFileChanged.connect(recentProjects.onProjectOpened);
+        scripting.init();
         checkAction.trigger();
     }
 
@@ -185,7 +188,13 @@ ApplicationWindow {
     Settings {
         id: settings
         category: "application"
+
+		property url recentModelFolder
+        property url recentFEModelFolder
+        property url recentEnvModelFolder
+		property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
+        property alias recentScriptsArgs: scripting.recentScriptsArgsJson
     }
 
     Action {
@@ -217,7 +226,7 @@ ApplicationWindow {
     QtObject {
         id: recentProjects
         property int maxRecentProjects: 5
-        property string projects: ""
+        property string projects: "" // TODO: build that string with JSON
 
         function onProjectOpened() {
             if (context.projectFile.toString()==="")
@@ -387,6 +396,14 @@ ApplicationWindow {
         onTriggered: moduleParameterDialog.open()
     }
 
+	Action {
+        id: globalParameterAction
+        text: "Global parameters"
+        tooltip: "Edit global parameters"
+        iconSource: "qrc:///icon/configure.png"
+        onTriggered: globalParameterDialog.open()
+    }
+
     Action {
         id: aboutAction
         text: qsTr("About")
@@ -437,132 +454,234 @@ ApplicationWindow {
         onTriggered: myBodyDimTargetGenDialog.open()
     }
 
+    /*
+     * Scripting
+     */
+    QtObject {
+        id: scripting
+        property int maxRecentScripts: 5
+        property int maxRecentScriptStringSize: 20
+        property string recentScriptsArgsJson: ""
+        property var recentScriptsArgs: []
+
+        function init() {
+            try {
+                recentScriptsArgs = JSON.parse(recentScriptsArgsJson);
+            }
+            catch(err) {
+                recentScriptsArgs = [];
+            }
+            updateRecentScriptMenu();
+        }
+
+        function runRecentScript(index) {
+            if (!(index < recentScriptsArgs.length)) {
+                console.warn("scripting.runRecentScript: invalid index:",index,"with recent scripts list:",recentScriptsArgs);
+                return;
+            }
+            var scriptArgs = recentScriptsArgs[index];
+            runScript(scriptArgs[0],scriptArgs.slice(1,scriptArgs.length));
+        }
+
+        function runScript(scriptPath, scriptArgs) {
+            context.runScript(scriptPath, scriptArgs);
+
+            var thisScriptArg = [Qt.resolvedUrl(scriptPath)].concat(scriptArgs);
+            var i = recentScriptsArgs.map(function(sa) {return sa[0]}).indexOf(thisScriptArg[0]);
+            if (i!==-1) {
+                recentScriptsArgs.splice(i,1);
+            }
+            recentScriptsArgs.unshift(thisScriptArg)
+            recentScriptsArgs = recentScriptsArgs.slice(0, maxRecentScripts);
+            recentScriptsArgsJson = JSON.stringify(recentScriptsArgs);
+
+            updateRecentScriptMenu();
+        }
+
+        function clear() {
+            recentScriptsArgs = [];
+            recentScriptsArgsJson = JSON.stringify(recentScriptsArgs);
+            updateRecentScriptMenu();
+        }
+
+        function updateRecentScriptMenu() {
+            menuScripting.clear();
+
+            var item = menuScripting.addItem(runScriptAction.text);
+            item.action = runScriptAction;
+            item = menuScripting.addItem(runMostRecentScriptAction.text);
+            item.action = runMostRecentScriptAction;
+
+            menuScripting.addSeparator();
+
+            for (var i=0; i<recentScriptsArgs.length; i++) {
+                if (recentScriptsArgs[i].length === 0)
+                    continue;
+                var scriptPath = recentScriptsArgs[i][0];
+                if (scriptPath.length > maxRecentScriptStringSize)
+                    scriptPath = scriptPath.substring(scriptPath.length-maxRecentScriptStringSize, scriptPath.length);
+                item = menuScripting.addItem(i+": "+scriptPath);
+                item.action = runRecentScriptAction;
+            }
+            if (0 < recentScriptsArgs.length) {
+                menuScripting.addSeparator();
+                item = menuScripting.addItem(clearRecentScriptAction.text);
+                item.action = clearRecentScriptAction;
+            }
+        }
+    }
+
+    Action {
+        id: runScriptAction
+        text: "Run script..."
+        tooltip: "Run a python script"
+        onTriggered: runScriptDialog.open()
+    }
+
+    Action {
+        id: runMostRecentScriptAction
+        text: "Re-run script"
+        tooltip: "Re-run the last script"
+        shortcut: "Ctrl+R"
+        enabled: scripting.recentScriptsArgs.length > 0
+
+        onTriggered: scripting.runRecentScript(0);
+    }
+
+    Action {
+        id: runRecentScriptAction
+        onTriggered: scripting.runRecentScript(parseInt(source.text.split(":")[0]));
+    }
+
+    Action {
+        id: clearRecentScriptAction
+        text: "Clear"
+        onTriggered: scripting.clear();
+    }
+
+    function setVisibleModuleLoader(name) {
+        if ("sofa" === name) {
+            defaultModuleLoader.visible = false;
+            sofaModuleLoader.visible = true;
+            defaultModuleLoader.source = ""; // unload the previous module GUI
+        }
+        else {
+            defaultModuleLoader.visible = true;
+            sofaModuleLoader.visible = false;
+        }
+    }
+
+    // default function to load a module GUI
+    function defaultLoadModule(moduleAction) {
+        contextVtkDisplay.RemoveNonpersistentActors();
+        setVisibleModuleLoader("default");
+        applicationWindow.currentModuleName = moduleAction.text;
+        defaultModuleLoader.setSource(moduleAction.moduleSource);
+    }
+
+    function sofaLoadModule(moduleAction) {
+        contextVtkDisplay.RemoveNonpersistentActors();
+        setVisibleModuleLoader("sofa");
+        applicationWindow.currentModuleName = moduleAction.text;
+        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName)
+            sofaModuleLoader.setSource(moduleAction.moduleSource);
+        else
+            context.logInfo("Simulation already loaded")
+    }
+
     ExclusiveGroup {
         id: moduleGroup
-        Action {
+        ModuleAction {
             id: checkAction
             checkable: true
             text: qsTr("Check")
             iconSource: "qrc:///icon/module_check.png"
             shortcut: "Ctrl+Alt+C"
             tooltip: qsTr("Check the current model")
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/check/Check.qml");
-            }
+            moduleSource: "qrc:///module/check/Check.qml"
+            onTriggered: defaultLoadModule(checkAction);
         }
-        Action {
+        ModuleAction {
             id: anthroPersoAction
             checkable: true
             text: qsTr("Anthropometry")
             iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
             tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/anthropometry/AnthroPersoTool.qml");
-            }
+            moduleSource: "qrc:///module/anthropometry/AnthroPersoTool.qml"
+            onTriggered: defaultLoadModule(anthroPersoAction);
         }
-
-
-         Action {
+        ModuleAction {
             id: krigingAction
             checkable: true
             text: qsTr("Kriging")
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/kriging/Kriging.qml");
-            }
+            moduleSource: "qrc:///module/kriging/Kriging.qml"
+            onTriggered: defaultLoadModule(krigingAction);
         }
-        Action {
+        ModuleAction {
             id: metaEditorAction
             checkable: true
             text: qsTr("MetaEditor")
             tooltip: qsTr("MetaEditor")
             iconSource : "qrc:///icon/module_metadata_editor.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml");
-            }
+            moduleSource: "qrc:///module/metaEditor/metaEditor.qml"
+            onTriggered: defaultLoadModule(metaEditorAction)
         }
-        Action {
+        ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
             text: "Positioning"
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
-            }
+            moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
+            onTriggered: sofaLoadModule(physPositioningInteractiveAction)
         }
-        Action {
+        ModuleAction {
             id: physPositioningDeformationAction
             checkable: true
             text: "Deformation"
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
-            }
+            moduleSource: "qrc:///module/sofaPositioning/sofaDeforming.qml"
+            onTriggered: sofaLoadModule(physPositioningDeformationAction)
         }
-         Action {
+        ModuleAction {
             id: scalingParameterAction
             checkable: true
             text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
-            onTriggered : {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml");
-            }
+            moduleSource: "qrc:///module/scalingParameter/scalingParameter.qml"
+            onTriggered : defaultLoadModule(scalingParameterAction)
         }
-         Action {
+        ModuleAction {
             id: meshoptimizingAction
             checkable: true
             text: qsTr("Smoothing")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml");
-            }
+            moduleSource: "qrc:///module/meshOptimizing/meshOptimizing.qml"
+            onTriggered: defaultLoadModule(meshoptimizingAction)
         }
-         Action {
+        ModuleAction {
             id: bodysectionModuleAction
             checkable: true
             text: qsTr("Body Section")
             tooltip: qsTr("Body Section")
             iconSource: "qrc:///icon/module_bodySection.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+bodysectionModuleAction.text+" Module"
-            }
+            moduleSource: "qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml"
+            onTriggered: defaultLoadModule(bodysectionModuleAction);
         }
-        
-        Action {
+        ModuleAction {
             id: contourDeformationAction
             checkable: true
             text: qsTr("Contour")
             tooltip: qsTr("Contour")
             iconSource: "qrc:///icon/module_contour_deformation.png"
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml");
-            }
+            moduleSource: "qrc:///module/contourDeformation/contourDeformation.qml"
+            onTriggered: defaultLoadModule(contourDeformationAction)
         }
     }
 
@@ -604,6 +723,7 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: importenvAction }
             MenuItem { action: moduleParameterAction }
+			MenuItem { action: globalParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
@@ -667,6 +787,13 @@ ApplicationWindow {
             MenuItem { action: scalingParameterAction }
         }
         Menu {
+            id: menuScripting
+            enabled: !context.isBusy
+            title: qsTr("&Scripting")
+            // menu updated by updateRecentScriptMenu()
+        }
+
+        Menu {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
@@ -719,6 +846,7 @@ ApplicationWindow {
                 ToolButton { action: openAction }
                 ToolButton { action: saveAction }
                 ToolButton { action: moduleParameterAction }
+
             }
 
            ScrollView {
@@ -786,8 +914,8 @@ ApplicationWindow {
         Button {
             id: logPanelButton
             anchors.bottom: leftPanel.bottom
-            anchors.right: leftPanel.right
-            anchors.rightMargin: itemMargin
+            anchors.left: leftPanel.left
+			anchors.right: leftPanel.right
             action: showLogPanelAction	
         }
     }
@@ -798,14 +926,20 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             orientation: Qt.Vertical
-            Loader {
-                id: moduleLoader
+            Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 400
                 enabled: !context.isBusy
+                Loader {
+                    id: defaultModuleLoader
+                    anchors.fill: parent
+                }
+                Loader {
+                    id: sofaModuleLoader
+                    anchors.fill: parent
+                }
             }
-
             TextArea {
                 id: logMessage
                 anchors.left: parent.left
@@ -844,7 +978,8 @@ ApplicationWindow {
                 ColumnLayout {
                     anchors.top: parent.top
                     anchors.right: parent.right
-                    anchors.margins: itemMargin
+                    anchors.topMargin: 10
+					anchors.rightMargin: 20
                     width: 100
                     ComboBox {
                         Layout.fillWidth: true
@@ -858,6 +993,8 @@ ApplicationWindow {
                     }
                     Button {
                         Layout.fillWidth: true
+						anchors.rightMargin: 20
+						anchors.topMargin: 10
                         text: "clear"
                         onClicked: logMessage.clear()
                     }
@@ -942,11 +1079,21 @@ ApplicationWindow {
         id: moduleParameterDialog
     }
 
+	GlobalParameter {
+        id: globalParameterDialog
+    }
+
     FileDialog {
         id: openDialog
         title: qsTr("Open Project...")
         nameFilters: ["Project files (*.ppj)"]
+		onVisibleChanged:
+		{
+			if(visible)
+				folder = settings.recentModelFolder;
+		}
         onAccepted: {
+			settings.recentModelFolder = folder;
             context.openProject(openDialog.fileUrl)
         }
     }
@@ -964,7 +1111,13 @@ ApplicationWindow {
         id: importTargetDialog
         title: qsTr("Import Target...")
         nameFilters: ["Target files (*.ptt)"]
+		onVisibleChanged:
+		{
+			if(visible)
+				folder= settings.recentTargetFolder;
+		}
         onAccepted: {
+			settings.recentTargetFolder = folder;
             context.loadTarget(importTargetDialog.fileUrl)
         }
     }
@@ -974,6 +1127,10 @@ ApplicationWindow {
         title: qsTr("Export Target...")
         selectExisting: false
         nameFilters: ["Target files (*.ptt)"]
+		onVisibleChanged: {
+            if(visible)
+                folder= settings.recentTargetFolder;
+		}
         onAccepted: {
             context.saveTarget(exportTargetDialog.fileUrl)
         }
@@ -996,7 +1153,13 @@ ApplicationWindow {
         title: qsTr("Save project as...")
         selectExisting: false
         nameFilters: ["Project files (*.ppj)"]
+        onVisibleChanged:
+		{
+			if(visible)
+				folder= settings.recentModelFolder;
+		}
         onAccepted: {
+			settings.recentModelFolder = folder;
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
@@ -1006,7 +1169,13 @@ ApplicationWindow {
         title: qsTr("save model as...")
         selectExisting: false
         nameFilters: ["Project files (*.pmd)"]
+        onVisibleChanged:
+		{
+			if(visible)
+                folder= settings.recentModelFolder;
+		}
         onAccepted: {
+            settings.recentModelFolder = folder;
             context.saveModel(exportModelDialog.fileUrl)
         }
     }
@@ -1017,7 +1186,13 @@ ApplicationWindow {
         selectMultiple: true
         selectExisting: true
         selectFolder: true
+        onVisibleChanged:
+		{
+			if(visible)
+                folder= settings.recentFEModelFolder;
+		}
         onAccepted: {
+            settings.recentFEModelFolder = folder;
             context.exportModel(exportDialog.fileUrl)
         }
     }
@@ -1039,6 +1214,14 @@ ApplicationWindow {
         selectFolder : true
         onAccepted: {
             context.exportEntityNodes(exportNodes.folder);
+        }
+    }
+
+    RunScriptDialog {
+        id: runScriptDialog
+        onAccepted: {
+            var args = runScriptDialog.scriptArguments.split(" ");
+            scripting.runScript(runScriptDialog.scriptFilePath, args);
         }
     }
     

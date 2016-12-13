@@ -18,3 +18,5 @@ The PIPER application makes use of the following external libraries and tools :
 - [SQLite](http://sqlite.org/)
 - [xmllint](http://xmlsoft.org/)
 - [Google Test](https://github.com/google/googletest)
+- [Doxygen](http://www.doxygen.org)
+- [LaTeX](http://www.latex-project.org/)

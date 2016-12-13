@@ -1029,6 +1029,18 @@ namespace piper {
         //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
         void MeshOptimizing::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
         {
+            int nbRanges = 0;
+
+            double range1 [2];
+            double range2 [2];
+            double range3 [2];
+            
+            int nbCellsInRange1 = 0;
+            int nbCellsInRange2 = 0;
+            int nbCellsInRange3 = 0;
+            int nbCellsUnderMinimalRange = 0;
+            int nbCellsAboveMaximalRange = 0;
+            
             pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
             //Check if a model has been loaded in the application
             if (Context::instance().hasModel())
@@ -1055,7 +1067,8 @@ namespace piper {
                 if (userInputArray.size())
                 {
                     //Get the number of ranges seted in GUI by the user
-                    int nbRanges = userInputArray.size();
+                    nbRanges = userInputArray.size();
+                   
                     double rangesBias = 0.00000001;
 
                     //Go trough the user input array given by QML
@@ -1066,7 +1079,7 @@ namespace piper {
 
                         //Get the min and max of this range
                         rangeMin = currentLine[3].toDouble();
-                        rangeMax = currentLine[4].toDouble();
+                        rangeMax = currentLine[4].toDouble();                            
 
                         //If just the first color of the line is defined
                         if (currentLine[1].toString() != " " && currentLine[2].toString() == " ")
@@ -1089,18 +1102,21 @@ namespace piper {
                         {
                             ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
                             ctf->AddRGBPoint(rangeMax - rangesBias, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
+                            range1[0] = rangeMin; range1[1] = rangeMax;
                         }
                         //[]  range 2
                         else if (y == 1)
                         {
                             ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
                             ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
+                            range2[0] = rangeMin; range2[1] = rangeMax;
                         }
                         //]]  range 3
                         else if (y == 2)
                         {
                             ctf->AddRGBPoint(rangeMin + rangesBias, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
                             ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
+                            range3[0] = rangeMin; range3[1] = rangeMax;
                         }
                     }
                     ctf->SetAlpha(alphaValue);
@@ -1149,7 +1165,25 @@ namespace piper {
                         if (qualityUseBaseline)
                         {
                             for (int i = 0; i < quality->GetNumberOfTuples(); i++)
-                                quality->SetValue(i, quality->GetValue(i) - refQuality->GetValue(i));
+                            {
+                                double qual = quality->GetValue(i) - refQuality->GetValue(i);
+                                quality->SetValue(i, qual);
+                            }                               
+                       }
+                    
+                        for (int i = 0; i < quality->GetNumberOfTuples(); i++)
+                        {
+                            double qual = quality->GetValue(i);
+                            if (qual < range1[0])
+                                nbCellsUnderMinimalRange++;
+                            else if (qual > range1[0] && qual < range1[1])
+                                nbCellsInRange1++;
+                            else if (qual > range2[0] && qual < range2[1])
+                                nbCellsInRange2++;
+                            else if (qual > range3[0] && qual < range3[1])
+                                nbCellsInRange3++;
+                            else if (qual > range3[1])
+                                nbCellsAboveMaximalRange++;
                         }
                         Context::instance().display().UpdateActor(name);
                         Context::instance().display().HighlightElementsByScalars(name, QUALITY_SCALAR_ARRAY, ctf);
@@ -1218,7 +1252,21 @@ namespace piper {
                             }
                             Context::instance().display().UpdateActor(it->first);
                             Context::instance().display().HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
+                            for (int k = 0; k< quality->GetNumberOfTuples(); k++)
+                            {
+                                if (quality->GetValue(k) < range1[0])
+                                    nbCellsUnderMinimalRange++;
+                                else if (quality->GetValue(k) > range1[0] && quality->GetValue(k) < range1[1])
+                                    nbCellsInRange1++;
+                                else if (quality->GetValue(k) > range2[0] && quality->GetValue(k) < range2[1])
+                                    nbCellsInRange2++;
+                                else if (quality->GetValue(k) > range3[0] && quality->GetValue(k) < range3[1])
+                                    nbCellsInRange3++;
+                                else if (quality->GetValue(k) > range3[1])
+                                    nbCellsAboveMaximalRange++;
+                            }
                         }
+
                     }
                     //Update the scene
                     Context::instance().display().Render();
@@ -1229,6 +1277,14 @@ namespace piper {
                 pInfo() << INFO << QStringLiteral("No mesh loaded yet");
             }
             pInfo() << DONE;
+            pInfo() << INFO << "There is : " << nbCellsUnderMinimalRange << " cells under the minimal quality range";
+            pInfo() << INFO << "There is : " << nbCellsInRange1 << " cells in the first quality range";
+            if (nbRanges >= 2)
+                pInfo() << INFO << "There is : " << nbCellsInRange2 << " cells in the second quality range";
+            if (nbRanges >= 3)
+                pInfo() << INFO << "There is : " << nbCellsInRange3 << " cells in the third quality range";
+            pInfo() << INFO << "There is : " << nbCellsAboveMaximalRange << " cells above the maximal quality range";
+            
         }
 
 
