@@ -723,7 +723,7 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: importenvAction }
             MenuItem { action: moduleParameterAction }
-			MenuItem { action: globalParameterAction }
+//			MenuItem { action: globalParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
