@@ -1009,6 +1009,15 @@ namespace piper {
 		return list;
 	}
 
+	QString MetaViewManager::ui_getSkingm(QString name){
+		ContourCLbr* br = getBodyRegionObject(name.toStdString());
+		if (br->skingenericmetadata != "")
+			return QString::fromStdString(br->skingenericmetadata);
+		else
+			return QString::fromStdString("");
+	}
+
+
 	QList<QString> MetaViewManager::ui_getCplLandmarksDesc(QString name){
 		std::cout << "\nDescriptions for Cpl Landmark of " << name.toStdString();
 		QList<QString> list;
@@ -1072,6 +1081,28 @@ namespace piper {
 		return list;
 	}
 
+	QList<QString> MetaViewManager::ui_getTwistAxesLandmarks(QString name){
+		std::cout << "\n\n ui_getFlexionAxesLandmarks called for " + name.toStdString() << "\n Flex  axes landmarks : ";
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(name.toStdString());
+		for (unsigned int i = 0; i < joint->twistaxeslandmarks.size(); i++){
+			list.append(QString::fromStdString(joint->twistaxeslandmarks.at(i)));
+			std::cout << "\t" << joint->twistaxeslandmarks.at(i);
+		}
+		return list;
+	}
+
+	QList<QString> MetaViewManager::ui_getTwistAxesLandmarksDesc(QString jt){
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		for (unsigned int i = 0; i < joint->twistaxeslandmarks_info.size(); i++)
+			if (joint->twistaxeslandmarks_info.at(i).size() != 0)
+				list.append(QString::fromStdString(joint->twistaxeslandmarks_info.at(i)));
+			else
+				list.append(QString::fromStdString(""));
+		return list;
+	}
+
 	QList<QString> MetaViewManager::ui_getJointCircumference(QString name){
 		//std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
 		QList<QString> list;
@@ -1105,6 +1136,16 @@ namespace piper {
 		ContourCLj* joint = getJointObject(jt.toStdString());
 		//for (unsigned int i = 0; i<joint->cir)
 		return list;
+	}
+
+	void MetaViewManager::ui_highlightCLElement(QString name, QString type){
+		if (type.toStdString() == "landmark"){
+
+		}
+		if (type.toStdString() == "entity"){
+
+		}
+
 	}
 
 

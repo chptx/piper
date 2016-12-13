@@ -67,6 +67,8 @@ namespace piper {
 
 			QList<QString> ui_getCtrlPtLandmarks(QString);
 			QList<QString> ui_getCplLandmarksDesc(QString);
+
+			QString ui_getSkingm(QString);
 			
 			QList<QString> ui_getSplineInfo(QString);
 			QList<QString> ui_getSplineDesc(QString);
@@ -77,10 +79,16 @@ namespace piper {
 			QList<QString> ui_getFlexionAxesLandmarks(QString);
 			QList<QString> ui_getFlexionAxesLandmarksDesc(QString);
 
+			QList<QString> ui_getTwistAxesLandmarks(QString);
+			QList<QString> ui_getTwistAxesLandmarksDesc(QString);
+
 			QList<QString> ui_getBRCircumference(QString);
 			QList<QString> ui_getJointCircumference(QString);
 			QList<QString> ui_getBRCircumDesc(QString);
 			QList<QString> ui_getJointCircumDesc(QString);
+
+			
+			void ui_highlightCLElement(QString name, QString type);
 
 			
 			

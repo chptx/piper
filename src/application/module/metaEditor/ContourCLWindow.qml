@@ -16,7 +16,7 @@ import Piper 1.0
 ModuleToolWindow 
 {
     id:main
-    title: "Contour CL Window"
+    title: "Contour CL Editor"
     minimumHeight : 500
     minimumWidth : 900
     property string selectedNode
@@ -193,8 +193,11 @@ ModuleToolWindow
                                circumference.type = "bodyRegion"
                                circumInfoView.getList()
                                ctrlPtLandmarks.visible = true
+                               skin.visible = true
+                               skinTableView.getList()
                                splineInfo.visible = false
                                splLandmark.visible= false
+                               //console.log("Skingm : "+contextMetaManager.ui_getSkingm(main.selectedNode))
                                pointSetView.getList()
                            }
 
@@ -204,6 +207,7 @@ ModuleToolWindow
                                circumference.type = "joint"
                                circumInfoView.getList()
                                ctrlPtLandmarks.visible = false
+                               skin.visible = false
                                splineInfo.visible = true
                                splLandmark.visible= true
                                splineInfoView.getList()
@@ -292,8 +296,9 @@ ModuleToolWindow
                 GroupBox{
                     ColumnLayout{
                         RowLayout{
-                            Label{text:"Model Opacity"}
+                            Label{visible : false ; text:"Model Opacity"}
                             SpinBox {
+                                visible: false
                                 id: fullModelOpacity;
                                 decimals: 2
                                 minimumValue: 0.00
@@ -305,7 +310,12 @@ ModuleToolWindow
                                 }
                             }
                         }
+                        Button{
+                            text : "Generate contours for selected body region"
+                            onClicked: {
 
+                            }
+                        }
                     }
                 }
             }
@@ -436,6 +446,115 @@ ModuleToolWindow
                     }
                 }
 
+
+                CollapsibleGroupBox{
+                    Layout.fillWidth: true
+                    id:skin
+                    title: "Skin Entities"
+                    visible:false
+                    ColumnLayout{
+                        Layout.fillWidth: true
+                        GroupBox{
+                            id:skinDesc
+                            visible: false
+                            title: "Description"
+                            Text{
+                                id:skinDescriptionText
+                                text: ""
+                            }
+                        }
+
+                        Button{
+                            property ModuleToolWindow toolWindow
+                            text: "Change the selected skin entity"
+                            onClicked: {
+                                toolWindow = editorEntityWindow
+                                toolWindow.create = skinList.get(skinTableView.currentRow).skinEntity
+                                toolWindow.show()
+                            }
+                        }
+
+
+                        RowLayout
+                        {
+                            Layout.fillWidth: true
+                            ListModel
+                            {
+                                id:skinList
+                            }
+
+                            TableView
+                            {
+                                id: skinTableView
+                                Layout.minimumHeight: 50
+                                clip: true
+                                focus: false
+                                headerVisible:true
+                                selectionMode:SelectionMode.SingleSelection
+                                model: skinList
+                                property variant vals;
+                                property variant descList;
+                                property  int  index : -1
+
+
+
+                                function getList()
+                                {
+                                    skinList.clear();
+                                    var skinEntityName = contextMetaManager.ui_getSkingm(main.selectedNode)
+                                    if(skinEntityName !== "")
+                                        skinList.append({skinEntity: skinEntityName ,  description : "No description available" })
+//                                    var val = []
+//                                    val.append(contextMetaManager.ui_getSkingm(main.selectedNode))
+//                                    vals = val
+//                                    var descList = []
+//                                    for(var i =0; i<descList.length; i++)
+//                                        console.log(descList[i])
+//                                    var desc= ""
+//                                    for(var i =0; i<vals.length; i++)
+//                                    {
+//                                       if(desc == "")
+//                                             desc = "No description available"
+//                                        skinList.append({skinEntity: vals[i] ,  description : desc })
+//                                    }
+                                }
+
+                                function processClickedItem(row)
+                                {
+                                     index = row
+                                     console.log(skinList.get(index).skinEntity)
+                                }
+
+                                TableViewColumn
+                                {
+                                    role: "skinEntity"
+                                    title: "Skin Entity"
+                                     width: 100
+                                }
+                                TableViewColumn
+                                {
+                                    id:skinDescription
+                                    visible: true
+                                    role: "description"
+                                    title: "Description"
+                                    width:200
+
+                                }
+
+                                onClicked:processClickedItem(row)
+
+                                Component.onCompleted:
+                                {
+
+                                }
+                            }
+                        }
+
+                    }
+                }
+
+
+
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
                     id:splineInfo
@@ -544,7 +663,7 @@ ModuleToolWindow
                     id:splLandmark
                     visible:false
                     //title: "Special Landmarks"
-                    title: "Flexion axes landmarks "
+                    title: "Axes landmarks "
                     ColumnLayout{
 
                          Layout.fillWidth: true
@@ -586,17 +705,24 @@ ModuleToolWindow
                                 function getList()
                                 {
                                     splLandmarkList.clear();
-                                    //vals = contextMetaManager.ui_getSplLandmarks(main.selectedNode);
                                     vals = contextMetaManager.ui_getFlexionAxesLandmarks(main.selectedNode);
-                                    console.log("Flex axes landmarks : "+vals)
-                                    //descList = contextMetaManager.ui_getSplLandmarksDesc(main.selectedNode)
                                     descList = contextMetaManager.ui_getFlexionAxesLandmarksDesc(main.selectedNode)
                                     for(var i =0; i<vals.length; i++)
                                     {
                                         var desc = descList[i]
                                         if(desc == "")
                                             desc = "No description available "
-                                        splLandmarkList.append({spl_landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  desc  })
+                                        splLandmarkList.append({spl_landmark: vals[i] ,type: "Flexion", defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  desc  })
+                                    }
+                                    vals = []
+                                    vals = contextMetaManager.ui_getTwistAxesLandmarks(main.selectedNode);
+                                    descList = contextMetaManager.ui_getTwistAxesLandmarksDesc(main.selectedNode)
+                                    for(var i =0; i<vals.length; i++)
+                                    {
+                                        var desc = descList[i]
+                                        if(desc == "")
+                                            desc = "No description available "
+                                        splLandmarkList.append({spl_landmark: vals[i] ,type: "Twisting", defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  desc  })
                                     }
                                 }
 
@@ -610,6 +736,12 @@ ModuleToolWindow
                                     role: "spl_landmark"
                                     //title: "SpecialLandmarks"
                                     title:"Flexion axes landmarks"
+                                    width: 100
+                                }
+                                TableViewColumn
+                                {
+                                    role: "type"
+                                    title: "Type"
                                     width: 100
                                 }
                                 TableViewColumn

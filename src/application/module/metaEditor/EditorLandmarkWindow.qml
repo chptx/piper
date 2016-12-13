@@ -16,13 +16,16 @@ ModuleToolWindow
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
 
+    property var landmarkList: []
     property string lmrkType : ""
 
     property string create : ""
 
     onCreateChanged: {
-        landmarkName.text = create
+        if(create!="")
+            landmarkName.text = create
     }
+
 
     MessageDialog {
         id: messageDialog
@@ -35,7 +38,7 @@ ModuleToolWindow
     }
 
     GroupBox{
-        title: "Create A New Landmark"
+        title: ""
     GridLayout
     {
         width: parent.width
@@ -46,9 +49,31 @@ ModuleToolWindow
                     TextField
                     {
                         id:landmarkName;
-                        placeholderText: qsTr("Landmark Name")
+                        placeholderText: qsTr("Enter Landmark Name")
                         Layout.row: 0
                         Layout.column : 0
+
+                        onTextChanged: {
+                            if(landmarkList.length === 0)
+                                landmarkList = contextMetaManager.getLandmarkList()
+                            else{
+                                var found = false
+                                for(var landmark in landmarkList)
+                                    if(text === landmark){
+                                        found = true
+                                        break
+                                    }
+                                if(found){
+                                    addPointSet.enabled = false
+                                    updateLandmark.enabled = true
+                                }
+                                else{
+                                    updateLandmark.enabled = false
+                                    addPointSet.enabled = true
+                                 }
+                            }
+                        }
+
                     }
 
 //                    ColumnLayout {
@@ -699,6 +724,15 @@ ModuleToolWindow
                         myMetaEditor.getSelectedNodeIDsBusyIndicator(landmarkName.text, mainWindow.lmrkType, 0);
                         listModel.append({role: landmarkName.text});
                 }
+            }
+
+           Button{
+                 id: updateLandmark
+                 text: "Update"
+                 tooltip: "Update"
+                 onClicked:{
+                    create = ""
+                 }
             }
             Button{
                 id: remove
