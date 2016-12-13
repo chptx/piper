@@ -98,10 +98,4 @@ Dialog {
             modelFileText.text = selectModelDialog.fileUrl
         }
     }
-
-    Settings {
-        id: settings
-        category: "application"
-        property url recentModelFolder
-    }
 }
