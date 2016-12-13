@@ -19,7 +19,9 @@ ModuleToolWindow
     title: "Contour CL Editor"
     minimumHeight : 500
     minimumWidth : 900
-    property string selectedNode
+
+    property string selectedNode : ""
+    property string selectedNodeType
 
     onSelectedNodeChanged: {
         nodeDescriptionText.text = "Description for "+selectedNode
@@ -43,8 +45,35 @@ ModuleToolWindow
         ColumnLayout{
 
             Button {
+                id:loadContourCLButton
+                text :"Load ContourCL file"
+                onClicked: {
+                    openContourCLXMLDialog.open()
+                }
+            }
+
+            FileDialog {
+                id: openContourCLXMLDialog
+                title: qsTr("Open ContourCL xml File...")
+                nameFilters: ["Contour files (*.xml)"]
+                onAccepted: {
+                    console.log(openContourCLXMLDialog.fileUrl.toString());
+                    if(myMetaEditor.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
+
+                           myMetaEditor.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
+                           getMap.enabled = true
+
+                    }else{
+                           messageDialog.text = "Invalid contourCL xml file!"
+                           messageDialog.visible = true
+                    }
+                }
+            }
+
+            Button {
                id: getMap
                text: "Display ContourCL Hierarchy"
+               enabled: false
                property  variant map
                property variant vals
                property variant anatomyDBlandmarks
@@ -54,7 +83,7 @@ ModuleToolWindow
 
                    map = contextMetaManager.ui_getContourCLTree();
                    var node =  map["Root"]
-                   if (map[node] != null) {
+                   if (map[node] !== null) {
 
                            objModel.append({role: qsTr(node), "level": 0, "subNode": [], "childCount": map[node].length, "selected":false})
                            var parentNode = objModel.get(0)
@@ -77,14 +106,13 @@ ModuleToolWindow
                            anatomyDBLandmarksList.clear()
 
                            for(var i =0; i<vals.length; i++){
-                             if(anatomyDBlandmarks[i] == "")
+                             if(anatomyDBlandmarks[i] === "")
                                  continue
                              anatomyDBLandmarksList.append({role: anatomyDBlandmarks[i]});
 
                            }
-                   }else{
-                        messageDialog.text = "Please load the ContourCL in the Reposition window "
-                        messageDialog.visible = true
+                           generateContoursButton.enabled = true
+                           generateFullContoursButton.enabled = true
                    }
 
                }
@@ -188,6 +216,7 @@ ModuleToolWindow
                            var name = model.role
                            main.selectedNode = name
                            if(model.level%2==0){
+                               main.selectedNodeType = "body_region"
                                nodeDescriptionText.text = contextMetaManager.ui_getBRDescription(main.selectedNode)
                                circumference.visible = true
                                circumference.type = "bodyRegion"
@@ -202,6 +231,7 @@ ModuleToolWindow
                            }
 
                            else{
+                               main.selectedNodeType = "joint"
                                nodeDescriptionText.text = contextMetaManager.ui_getJointDescription(main.selectedNode)
                                circumference.visible = true
                                circumference.type = "joint"
@@ -311,13 +341,63 @@ ModuleToolWindow
                             }
                         }
                         Button{
-                            text : "Generate contours for selected body region"
+                            id : generateContoursButton
+                            text : "Generate contours for selected body region/joint"
+                            enabled: false
                             onClicked: {
-
+                                if(main.selectedNode !== "")
+                                    myMetaEditor.ui_showContoursForCLElement(main.selectedNode,main.selectedNodeType)
+                                .generateContBusyIndicator(1);
+                            }
+                        }
+                        Button{
+                            id : generateFullContoursButton
+                            text : "Generate contours for the whole body"
+                            enabled: false
+                            onClicked: {
+                                if(main.selectedNode !== "")
+                                    myMetaEditor.generateContBusyIndicator(1);
                             }
                         }
                     }
                 }
+//                Rectangle{
+//                    height:groupBox.height; width:175
+//                    color: "transparent"
+//                    GroupBox{
+//                            height:parent.height;
+//                        ColumnLayout{
+//                                RowLayout{
+//                                Label{text:"Model Opacity : "}
+//                                SpinBox {
+//                                    id: fullModelOpacity;
+//                                    decimals: 2
+//                                    minimumValue: 0.00
+//                                    maximumValue: 1.00
+//                                    stepSize: 0.10
+//                                    value: 1.00
+//                                    onValueChanged: {
+//                                        myContourDeformation.setOpacity(fullModelOpacity.value);
+//                                    }
+//                                }
+//                            }
+//                            RowLayout{
+//                                Label{text:"Contour CL Opacity : "}
+//                                SpinBox {
+//                                    id: contourCLOpacity;
+//                                    decimals: 2
+//                                    minimumValue: 0.00
+//                                    maximumValue: 1.00
+//                                    stepSize: 0.10
+//                                    value: 1.00
+//                                    onValueChanged: {
+//                                        myContourDeformation.setCLOpacity(contourCLOpacity.value);
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    }
+//                }
             }
 
             ColumnLayout{
