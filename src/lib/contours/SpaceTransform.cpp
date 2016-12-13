@@ -312,5 +312,18 @@ namespace piper {
 			}
 		}
 
+		bool SpaceTransform::pointOnsameSideOfPlane(std::vector<double> point1, std::vector<double> point2, std::vector<double> planeeq){
+
+			double signpoint1 = planeeq.at(0)*point1.at(0) + planeeq.at(1)*point1.at(1) + planeeq.at(2)*point1.at(2) + planeeq.at(3);
+			double signpoint2 = planeeq.at(0)*point2.at(0) + planeeq.at(1)*point2.at(1) + planeeq.at(2)*point2.at(2) + planeeq.at(3);
+
+			if ((signpoint1 >= 0 && signpoint2 >= 0) || (signpoint1 < 0 && signpoint2 < 0)){
+				return true;
+			}
+			else{
+				return false;
+			}
+		}
+
 	}
 }

@@ -4741,44 +4741,64 @@ namespace piper {
 		void MainRepositioning::repositionContours(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath, std::string joint_name){
 
 			ContourCLj* cur_joint;
-			cur_joint = meta_ent.ctrl_line.getJoint(joint_name);
-			std::vector<Contour*> spline_contours;
-			spline_contours = cur_joint->getJointContours();
+			cur_joint = meta_ent.ctrl_line.getJoint(joint_name);  /// get pointer to current joint name
+
+			std::vector<Contour*> spline_contours = cur_joint->getJointContours();   /// contours at the given joint
+
 			std::cout << "size spline contours: " << spline_contours.size() << std::endl;
-			vector<string> flexion_axes = cur_joint->getFlexionAxisLanadmarks();
+
+			vector<string> flexion_axes = cur_joint->getFlexionAxisLanadmarks();     /// flexion axis at the specific joint
+
 			std::cout << "size of flexion axis landmarks " << cur_joint->flexionaxeslandmarks.size() << std::endl;
-			Coord coorda, coordb;
+
+			Coord coorda, coordb;  /// flexion axis landmarks
 			coorda = meta_ent.landmark(flexion_axes.at(0)).position(fem);
 			coordb = meta_ent.landmark(flexion_axes.at(1)).position(fem);
 			std::cout << "flexion axis medial " << coorda[0] << ": " << coorda[1] << ": " << coorda[2] << std::endl;
-			vectors flexion_axis_medialpt();
-			vectors flexion_axis_distalpt();
-			std::vector<double> flexionaxis;
-			std::vector<double> referenceplanept;
+
+			vectors flexion_axis_medialpt(coorda[0], coorda[1], coorda[2]);
+			vectors flexion_axis_lateralpt(coordb[0], coordb[1], coordb[2]);
+
+			std::vector<double> flexionaxis;  ///flexion axis
+			std::vector<double> changept;   /// midpoint of the flexion axis
+
 			for (size_t cordcount = 0; cordcount < 3; cordcount++){
 				flexionaxis.push_back(coorda[cordcount] - coordb[cordcount]);
-				referenceplanept.push_back((coorda[cordcount] + coordb[cordcount]) / 2);
+				changept.push_back((coorda[cordcount] + coordb[cordcount]) / 2);
 			}
 			for (size_t cordcount = 0; cordcount < 3; cordcount++){
 				std::cout << "flexion axis vector: " <<  flexionaxis.at(0) << ": " << flexionaxis.at(1) << ": " << flexionaxis.at(2) << std::endl;
-				std::cout << "reference planept" << referenceplanept.at(0) << ": " << referenceplanept.at(1) << ": " << referenceplanept.at(2) << std::endl;
+				std::cout << "reference planept" << changept.at(0) << ": " << changept.at(1) << ": " << changept.at(2) << std::endl;
 			}
 
-			spline_contours.at(spline_contours.size() - 1)->setContourCentroid();
+
+
+			spline_contours.at(0)->setContourCentroid();   ///caclulate centroid of the first contour at the joint for reference
 			std::cout << "cont - centoid: " << spline_contours.at(spline_contours.size() - 1)->centroid.getCoordX() << ": " << spline_contours.at(spline_contours.size() - 1)->centroid.getCoordY() << ": " << spline_contours.at(spline_contours.size() - 1)->centroid.getCoordZ() << std::endl;
-			std::vector<double> reference_sidept;
+			std::vector<double> reference_sidept;  /// vector which store the centroid coordinates
 			reference_sidept.push_back(spline_contours.at(spline_contours.size() - 1)->centroid.getCoordX());
 			reference_sidept.push_back(spline_contours.at(spline_contours.size() - 1)->centroid.getCoordY());
 			reference_sidept.push_back(spline_contours.at(spline_contours.size() - 1)->centroid.getCoordZ());
 			std::cout << "reference sidept: " << reference_sidept.at(0) << ": " << reference_sidept.at(1) << ": " << reference_sidept.at(2) << std::endl;
 
 
-			vector<string> spline_info = cur_joint->getJointSplineVector();
+//			spline_contours.at(spline_contours.size() - 1)->setABCDcontPlane();   /// set the A,B,C,D coefficients of the first contour
+
+//			bool referencebool = trans.pointOnsameSideOfPlane(reference_sidept, changept, spline_contours.at(spline_contours.size() - 1)->abcd_contplane);  /// determines 
+
+			vector<string> spline_info = cur_joint->getJointSplineVector();   /// information about p0,p1,t1 and t2 of spline at the current joint
 			std::cout << "spline info size: " << spline_info.size() << std::endl;
 			std::cout << "spline info 0: " << spline_info.at(0) << std::endl;
 			std::cout << "spline info 1: " << spline_info.at(1) << std::endl;
 			std::cout << "spline info 2: " << spline_info.at(2) << std::endl;
 			std::cout << "spline info 3: " << spline_info.at(3) << std::endl;
+
+			Coord coorde, coordf;  /// flexion axis landmarks
+			coorde = meta_ent.landmark(spline_info.at(0)).position(fem);
+			coordf = meta_ent.landmark(spline_info.at(1)).position(fem);
+			std::cout << "P0 " << coorde[0] << ": " << coorde[1] << ": " << coorde[2] << std::endl;
+			std::cout << "P1 " << coordf[0] << ": " << coordf[1] << ": " << coordf[2] << std::endl;
+
 
 			std::vector<Coord> spline_coord;
 			for (size_t i = 0; i < spline_info.size(); i++){
@@ -4787,8 +4807,9 @@ namespace piper {
 			}
 
 			Eigen::MatrixXd bezier_pts_mat(4, 3);
-			bezier_pts_mat = repo.getBezierControlPoints(spline_coord);
-			std::cout << bezier_pts_mat(0, 0) << ": " << bezier_pts_mat(0, 1) << ": " << bezier_pts_mat(0, 2);
+			bezier_pts_mat = repo.getBezierControlPoints(spline_coord);  /// bezier control points for given hermite spline (spline in form of two pints and two tangents)
+			std::cout << "bezier P0: " << bezier_pts_mat(0, 0) << ": " << bezier_pts_mat(0, 1) << ": " << bezier_pts_mat(0, 2);
+			std::cout << "bezier P1: " << bezier_pts_mat(3, 0) << ": " << bezier_pts_mat(3, 1) << ": " << bezier_pts_mat(3, 2);
 
 			std::cout << "3";
 
@@ -4798,20 +4819,10 @@ namespace piper {
 			std::ofstream final_contourfile("final_contourfile.k");
 			final_contourfile << "*NODE";
 			int knum = 0;
+
 			for (size_t contour_count = 0; contour_count < spline_contours.size(); contour_count++){
 
-				std::vector<double> plane_normal;
-				double nx, ny, nz;
-				if (contour_count != spline_contours.size() - 1){
-					nx = spline_contours.at(contour_count)->centroid.getCoordX() - spline_contours.at(contour_count + 1)->centroid.getCoordX();
-					ny = spline_contours.at(contour_count)->centroid.getCoordY() - spline_contours.at(contour_count + 1)->centroid.getCoordY();
-					nz = spline_contours.at(contour_count)->centroid.getCoordZ() - spline_contours.at(contour_count + 1)->centroid.getCoordZ();
-				}
-				else{
-//					nx = spline_coord
-				}
 
-				std::cout << "4";
 				std::cout << "5";
 				vector<NodePtr> cur_contour, rotated_contour;
 
@@ -4824,7 +4835,7 @@ namespace piper {
 				cur_cent.push_back(spline_contours.at(contour_count)->centroid.getCoordZ());
 
 				spline_contours.at(contour_count)->setABCDcontPlane();
-				spline_contours.at(contour_count)->setUvalue(repo.tparam_forrepos(bezier_pts_mat, spline_contours.at(contour_count)->abcd_contplane));
+				spline_contours.at(contour_count)->setUvalue(repo.uOfContour(bezier_pts_mat, spline_contours.at(contour_count)->abcd_contplane));
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it){
 					spline_contours.at(contour_count)->initial_contour_points.push_back(**it);
@@ -4838,30 +4849,48 @@ namespace piper {
 
 				if (spline_contours.at(contour_count)->uvalue >= 0 && spline_contours.at(contour_count)->uvalue < 1){
 
-					vectors distal_point(spline_coord.at(0)[0], spline_coord.at(0)[1], spline_coord.at(0)[2]);
-					vectors proximal_point(spline_coord.at(2)[0], spline_coord.at(2)[1], spline_coord.at(2)[2]);
+//					vectors distal_point(spline_coord.at(0)[0], spline_coord.at(0)[1], spline_coord.at(0)[2]);
+//					vectors proximal_point(spline_coord.at(2)[0], spline_coord.at(2)[1], spline_coord.at(2)[2]);
 					 
-					vectors contours_parallel_axis_a(spline_contours.at(contour_count)->getCentroidCoord()[0], spline_contours.at(contour_count)->getCentroidCoord()[1], spline_contours.at(contour_count)->getCentroidCoord()[2]);
-					vectors contours_parallel_axis_b = contours_parallel_axis_a + distal_point - proximal_point;
+					vectors contours_parallel_axis_a(cur_cent.at(0), cur_cent.at(1), cur_cent.at(2));
+					vectors contours_parallel_axis_b = contours_parallel_axis_a + flexion_axis_lateralpt - flexion_axis_medialpt;
 
 					std::cout << contour_count << " u value: " << spline_contours.at(contour_count)->uvalue << std::endl;
 
-					if (trans.pointOnsameSideOfPlane(reference_sidept, cur_cent, referenceplanept, flexionaxis)){
+					if (contour_count == 0){
 						std::cout << contour_count << " u value: SAME SIDE " << spline_contours.at(contour_count)->uvalue << std::endl;
+						std::cout << "flexion angle: " << spline_contours.at(contour_count)->uvalue*flexion_angle << std::endl;
 						rotated_contour = repo.rotate_this_contour(&cur_contour, spline_contours.at(contour_count)->uvalue*flexion_angle, contours_parallel_axis_a, contours_parallel_axis_b);
 					}
-					else{
+					else if (contour_count == spline_contours.size() - 1){
 						std::cout << contour_count << " u value: OPPOSITE SIDE " << spline_contours.at(contour_count)->uvalue << std::endl;
-						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, proximal_point, distal_point);
+						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, flexion_axis_medialpt, flexion_axis_lateralpt);
 						double angle_corr = flexion_angle - spline_contours.at(contour_count)->uvalue*flexion_angle;
 						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a, contours_parallel_axis_b);
+						std::cout << "flexion angle: " << spline_contours.at(contour_count)->uvalue*flexion_angle << std::endl;
+						std::cout << "-angle_corr: " << -angle_corr;
 					}
-
-
+					else{
+/*						if (trans.pointOnsameSideOfPlane(reference_sidept, changept, spline_contours.at(contour_count)->abcd_contplane)){
+							std::cout << contour_count << " u value: SAME SIDE " << spline_contours.at(contour_count)->uvalue << std::endl;
+							rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, flexion_axis_medialpt, flexion_axis_lateralpt);
+							double angle_corr = flexion_angle - spline_contours.at(contour_count)->uvalue*flexion_angle;
+							rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a, contours_parallel_axis_b);
+							std::cout << "flexion angle: " << spline_contours.at(contour_count)->uvalue*flexion_angle << std::endl;
+							std::cout << "-angle_corr: " << -angle_corr;
+						}
+						else{
+							std::cout << contour_count << " u value: OPPOSITE SIDE " << spline_contours.at(contour_count)->uvalue << std::endl;
+							rotated_contour = repo.rotate_this_contour(&cur_contour, spline_contours.at(contour_count)->uvalue*flexion_angle, contours_parallel_axis_a, contours_parallel_axis_b);
+							std::cout << "flexion angle: " << spline_contours.at(contour_count)->uvalue*flexion_angle << std::endl;
+						}
+						*/
+					}
+					
 
 				}
 				else{
-
+					std::cout << "contour no: " << contour_count << "  u value out of range" << std::endl;
 				}
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it){
