@@ -8,6 +8,8 @@
 
 #include "common/Context.h"
 
+
+
 namespace piper {
 	namespace metaeditor {
 		/** @brief 	A class for Metadata Editing Module.
@@ -57,6 +59,14 @@ namespace piper {
 
 			void selectActor(bool visible, QString name);	
 			void selectLandmarkActors(bool visible, QString name);
+
+			bool ui_validateContourCLXml(const QUrl& modelFile);
+			void ui_loadContourCLXml(const QUrl& modelFile);
+
+			 
+			void ui_showContoursForCLElement(QString name, QString type);
+			void generateContBusyIndicator(int visible);
+			void ui_contourDisplay(int visible);
 
 		private:
 			std::vector<std::string> new_entities;

@@ -18,6 +18,7 @@ set(HEADER_FILES
     Project.h
     XMLValidationProcess.h
     ModuleParameter.h
+	GlobalParameter.h
     batch.h
     VtkMouseInteract.h
     VtkDisplayHighlighters.h
@@ -31,6 +32,7 @@ set(HEADER_FILES
     KrigingTargetGenerator.h
     ChildScaling.h
     KrigingDisplay.h
+	GlobalParameter.h
 )
 
 set(SOURCE_FILES
@@ -42,6 +44,7 @@ set(SOURCE_FILES
     Project.cpp
     XMLValidationProcess.cpp
     ModuleParameter.cpp
+	GlobalParameter.cpp
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
     batch_contourPositioning.cpp
@@ -57,6 +60,7 @@ set(SOURCE_FILES
     KrigingTargetGenerator.cpp
     ChildScaling.cpp
     KrigingDisplay.cpp
+	GlobalParameter.cpp
 )
 
 if(WIN32) # TODO: move it to application/

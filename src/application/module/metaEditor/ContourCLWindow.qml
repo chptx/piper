@@ -1,0 +1,1033 @@
+import QtQuick 2.0
+import QtQuick.Layouts 1.0
+import Qt.labs.settings 1.0
+import QtQuick.Controls 1.2
+import QtQuick.Dialogs 1.2
+
+import SofaBasics 1.0
+import SofaWidgets 1.0
+
+import piper.MetaEditor 1.0
+import VtkQuick 1.0
+import piper.MetaViewManager 1.0
+import "../check"
+import Piper 1.0
+
+ModuleToolWindow 
+{
+    id:main
+    title: "Contour CL Editor"
+    minimumHeight : 500
+    minimumWidth : 900
+
+    property string selectedNode : ""
+    property string selectedNodeType
+
+    onSelectedNodeChanged: {
+        nodeDescriptionText.text = "Description for "+selectedNode
+    }
+
+    ListModel{
+        id: predefinedLandmarksList
+    }
+    ListModel{
+        id: anatomyDBLandmarksList
+    }
+
+
+
+    SplitView {
+        anchors.fill: parent
+        orientation: Qt.Horizontal
+
+
+
+        ColumnLayout{
+
+            Button {
+                id:loadContourCLButton
+                text :"Load ContourCL file"
+                onClicked: {
+                    openContourCLXMLDialog.open()
+                }
+            }
+
+            FileDialog {
+                id: openContourCLXMLDialog
+                title: qsTr("Open ContourCL xml File...")
+                nameFilters: ["Contour files (*.xml)"]
+                onAccepted: {
+                    console.log(openContourCLXMLDialog.fileUrl.toString());
+                    if(myMetaEditor.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
+
+                           myMetaEditor.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
+                           getMap.enabled = true
+
+                    }else{
+                           messageDialog.text = "Invalid contourCL xml file!"
+                           messageDialog.visible = true
+                    }
+                }
+            }
+
+            Button {
+               id: getMap
+               text: "Display ContourCL Hierarchy"
+               enabled: false
+               property  variant map
+               property variant vals
+               property variant anatomyDBlandmarks
+
+               onClicked: {
+                   objModel.clear()
+
+                   map = contextMetaManager.ui_getContourCLTree();
+                   var node =  map["Root"]
+                   if (map[node] !== null) {
+
+                           objModel.append({role: qsTr(node), "level": 0, "subNode": [], "childCount": map[node].length, "selected":false})
+                           var parentNode = objModel.get(0)
+
+                           var i=0
+                           for(i; i<map[node].length ; i++) {
+                               console.log(map[node][i])
+                               addNode( parentNode , qsTr(map[node][i]) , 1, i )
+                           }
+
+                           vals = contextMetaManager.getLandmarkList();
+
+                           predefinedLandmarksList.clear()
+
+                           for(var i =0; i<vals.length; i++){
+                             predefinedLandmarksList.append({role: vals[i]});
+                           }
+
+                           anatomyDBlandmarks = contextMetaManager.ui_getAnatomyDBLandmarks()
+                           anatomyDBLandmarksList.clear()
+
+                           for(var i =0; i<vals.length; i++){
+                             if(anatomyDBlandmarks[i] === "")
+                                 continue
+                             anatomyDBLandmarksList.append({role: anatomyDBlandmarks[i]});
+
+                           }
+                           generateContoursButton.enabled = true
+                           generateFullContoursButton.enabled = true
+                   }
+
+               }
+               MessageDialog {
+                   id: messageDialog
+                   title: "Alert"
+                   text: ""
+                   onAccepted: {
+
+                   }
+                   Component.onCompleted: visible = false
+               }
+
+               function addNode( parentNode , node , level , position ){
+                   //console.log(node)
+                   var childCount
+                   //console.log("Leaf Node")
+                   if(map[node]==null){
+                       console.log("Leaf Node")
+                       childCount = 0
+                   }
+                   else
+                       childCount = map[node].length
+                   parentNode.subNode.append({role: qsTr(node), "level": level, "subNode": [], "childCount":childCount , "selected":false})
+                   var current = parentNode.subNode.get(position)
+                   //console.log(current.role+"\t Level = "+current.level+"\t child count = "+current.childCount)
+                   var i=0
+                   for(i; i<childCount ; i++) {
+                       //console.log(map[node][i])
+                       addNode( current , qsTr(map[node][i]) , level+1 ,i )
+                   }
+
+               }
+
+
+            }
+
+            Rectangle {
+               width: 300
+               height: 500
+               color: "white"
+
+
+
+               ListModel {
+                  id: objModel
+               }
+
+               Component {
+                  id: objRecursiveDelegate
+                  Column {
+                     id: objRecursiveColumn
+                     clip: true
+                     MouseArea {
+                        width: objRow.implicitWidth
+                        height: objRow.implicitHeight
+
+                        function selectNode(name,current){
+                            if (current.role==name){
+                                current.selected = !current.selected
+                                return current
+                            }
+                            else if (current.childCount == 0)
+                                    return null
+                            else  {
+                                var i=1
+                                var child
+                                var node
+                                for (i; i <= current.childCount; i++) {
+                                     child = current.subNode.get(i-1)
+                                     node = selectNode(name,child)
+                                     if (node == null){
+                                         continue
+                                     }
+                                     if (node.role == name ){
+                                         return node
+                                     }
+                                }
+                            }
+                            return null
+                        }
+
+                        function deselectAllNodes(current){
+                            current.selected = false
+
+                                var i=1
+                                var child
+                                var node
+                                for (i; i <= current.childCount; i++) {
+                                     child = current.subNode.get(i-1)
+                                     node = deselectAllNodes(child)
+                                }
+
+                            return null
+                        }
+
+                        onClicked: {
+                           for(var i = 1; i < parent.children.length - 1; ++i) {
+                              parent.children[i].visible = !parent.children[i].visible
+                           }
+                           var name = model.role
+                           main.selectedNode = name
+                           if(model.level%2==0){
+                               main.selectedNodeType = "body_region"
+                               nodeDescriptionText.text = contextMetaManager.ui_getBRDescription(main.selectedNode)
+                               circumference.visible = true
+                               circumference.type = "bodyRegion"
+                               circumInfoView.getList()
+                               ctrlPtLandmarks.visible = true
+                               skin.visible = true
+                               skinTableView.getList()
+                               splineInfo.visible = false
+                               splLandmark.visible= false
+                               //console.log("Skingm : "+contextMetaManager.ui_getSkingm(main.selectedNode))
+                               pointSetView.getList()
+                           }
+
+                           else{
+                               main.selectedNodeType = "joint"
+                               nodeDescriptionText.text = contextMetaManager.ui_getJointDescription(main.selectedNode)
+                               circumference.visible = true
+                               circumference.type = "joint"
+                               circumInfoView.getList()
+                               ctrlPtLandmarks.visible = false
+                               skin.visible = false
+                               splineInfo.visible = true
+                               splLandmark.visible= true
+                               splineInfoView.getList()
+                               splLandmarkListView.getList()
+
+                           }
+
+                           var current = objModel.get(0)
+                           var root = objModel.get(0)
+                           deselectAllNodes(root)
+                           console.log(selectNode(name,current).role)
+                        }
+                        onDoubleClicked:{
+//                            console.log(model.role)
+//                            console.log(model.level )
+//                            console.log(model.subNode )
+//                            row.color = "steelblue"
+                        }
+                        Component.onCompleted: {
+                            for(var i = 1; i < parent.children.length - 1; ++i) {
+                               parent.children[i].visible = !parent.children[i].visible
+                            }
+                        }
+                        Rectangle{
+                            id:row
+                            color: model.selected == true ? "#b3ccff"  : "transparent"
+                            height: 14
+                            width:300
+                            Row {
+                               id: objRow
+                               Item {
+                                  height: 1
+                                  width: model.level * 20
+                               }
+                               Text {
+                                  text:{
+                                      (objRecursiveColumn.children.length > 2 ?
+                                           objRecursiveColumn.children[1].visible ?
+                                           qsTr("-  ") : qsTr("+ ") : qsTr("   ")) + model.role}
+                                  color: model.level % 2  == 0 ? "black" : "blue"
+                                  //font { bold: true; pixelSize: 14 }
+                               }
+                            }
+                        }
+                     }
+                     Repeater {
+                        model: subNode
+                        delegate: objRecursiveDelegate
+                     }
+                  }
+
+
+
+               }
+
+               ColumnLayout {
+                  anchors.fill: parent
+                  ListView {
+                     Layout.fillHeight: true
+                     Layout.fillWidth: true
+                     model: objModel
+                     delegate: objRecursiveDelegate
+                  }
+
+
+
+                    }
+
+                }
+
+                GroupBox{
+                    title: " Description : "
+                    Text{
+                        id: nodeDescriptionText
+                        width: 300
+                        text : "Please select an element in the tree"
+                        wrapMode: Text.WordWrap
+                        onTextChanged: {
+                            if(text==""){
+                                text = "No description available"
+                            }
+                        }
+                    }
+                }
+
+                GroupBox{
+                    ColumnLayout{
+                        RowLayout{
+                            Label{visible : false ; text:"Model Opacity"}
+                            SpinBox {
+                                visible: false
+                                id: fullModelOpacity;
+                                decimals: 2
+                                minimumValue: 0.00
+                                maximumValue: 1.00
+                                stepSize: 0.10
+                                value: 1.00
+                                onValueChanged: {
+                                  //  contextMetaManager.setOpacity(fullModelOpacity.value);
+                                }
+                            }
+                        }
+                        Button{
+                            id : generateContoursButton
+                            text : "Generate contours for selected body region/joint"
+                            enabled: false
+                            onClicked: {
+                                if(main.selectedNode !== "")
+                                    myMetaEditor.ui_showContoursForCLElement(main.selectedNode,main.selectedNodeType)
+                                }
+                        }
+                        Button{
+                            id : generateFullContoursButton
+                            text : "Generate contours for the whole body"
+                            enabled: false
+                            onClicked: {
+                                if(main.selectedNode !== "")
+                                    myMetaEditor.generateContBusyIndicator(1);
+                            }
+                        }
+                    }
+                }
+//                Rectangle{
+//                    height:groupBox.height; width:175
+//                    color: "transparent"
+//                    GroupBox{
+//                            height:parent.height;
+//                        ColumnLayout{
+//                                RowLayout{
+//                                Label{text:"Model Opacity : "}
+//                                SpinBox {
+//                                    id: fullModelOpacity;
+//                                    decimals: 2
+//                                    minimumValue: 0.00
+//                                    maximumValue: 1.00
+//                                    stepSize: 0.10
+//                                    value: 1.00
+//                                    onValueChanged: {
+//                                        myContourDeformation.setOpacity(fullModelOpacity.value);
+//                                    }
+//                                }
+//                            }
+//                            RowLayout{
+//                                Label{text:"Contour CL Opacity : "}
+//                                SpinBox {
+//                                    id: contourCLOpacity;
+//                                    decimals: 2
+//                                    minimumValue: 0.00
+//                                    maximumValue: 1.00
+//                                    stepSize: 0.10
+//                                    value: 1.00
+//                                    onValueChanged: {
+//                                        myContourDeformation.setCLOpacity(contourCLOpacity.value);
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    }
+//                }
+            }
+
+            ColumnLayout{
+
+                anchors.top: main.top
+
+
+                CollapsibleGroupBox{
+                    Layout.fillWidth: true
+                    id:ctrlPtLandmarks
+                    title: "Control Point Landmarks"
+                    visible:false
+                    ColumnLayout{
+                        Layout.fillWidth: true
+                        GroupBox{
+                            id:ctrlPtLandmarksDescription
+                            visible: false
+                            title: "Description"
+                            Text{
+                                id:ctrlPtLandmarksDescriptionText
+                                text: "Description for control point landmarks "
+                            }
+                        }
+
+                        Button{
+                            property ModuleToolWindow toolWindow
+                            text: "Change location of selected landmark"
+                            onClicked: {
+                                toolWindow = editorLandmarkWindow
+                                toolWindow.create = pointSetList.get(pointSetView.currentRow).landmark
+                                toolWindow.show()
+                            }
+                        }
+
+
+                        RowLayout
+                        {
+                            Layout.fillWidth: true
+                            ListModel
+                            {
+                                id:pointSetList
+                            }
+
+                            Rectangle{
+                                height:120
+                                width:600
+                                TableView{
+                                    id: pointSetView
+                                    height: parent.height
+                                    width : parent.width
+                                    //clip: true
+                                    focus: false
+                                    headerVisible:true
+                                    selectionMode:SelectionMode.SingleSelection
+                                    model: pointSetList
+                                    property variant vals;
+                                    property variant descList;
+                                    property  int  index : -1
+
+
+
+                                    function getList()
+                                    {
+                                        pointSetList.clear();
+                                        vals = contextMetaManager.ui_getCtrlPtLandmarks(main.selectedNode)
+                                        descList =  contextMetaManager.ui_getCplLandmarksDesc(main.selectedNode)
+                                        console.log(" Description list for Cpl landmarks of "+main.selectedNode+" ; Length = "+descList.length)
+                                        for(var i =0; i<descList.length; i++)
+                                            console.log(descList[i])
+                                        var desc
+                                        if(vals.length<2){
+                                            ctrlPtLandmarksDescriptionText.text = "Please add new control point landmarks"
+                                        }else if(vals.length==2){
+                                            ctrlPtLandmarksDescriptionText.text = "This is a linear body region "
+                                        }else{
+                                            ctrlPtLandmarksDescriptionText.text = "The "+vals.length+" control point landmarks are used to create a spline for the body region"
+                                        }
+
+                                        for(var i =0; i<vals.length; i++)
+                                        {
+
+                                            if (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1)
+                                                desc = contextMetaManager.ui_getLandmarkDescriptionFromAnatomyDB(vals[i])
+                                            else if(i< descList.length)
+                                                desc = descList[i]
+                                            if(desc == "")
+                                                 desc = "No description available"
+                                            pointSetList.append({landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined"  , description : desc })
+                                        }
+                                    }
+
+                                    function processClickedItem(row)
+                                    {
+                                         index = row
+                                         console.log(pointSetList.get(index).landmark)
+                                    }
+
+                                    TableViewColumn
+                                    {
+                                        role: "landmark"
+                                        title: "Landmarks"
+                                         width: 150
+                                    }
+                                    TableViewColumn
+                                    {
+                                        role: "defined"
+                                        title: "Defined"
+                                        width: 60
+                                    }
+                                    TableViewColumn
+                                    {
+                                        id:pointSetViewDescription
+                                        visible: true
+                                        role: "description"
+                                        title: "Description"
+                                        width: 390
+
+                                    }
+
+                                    onClicked:processClickedItem(row)
+
+                                    Component.onCompleted:
+                                    {
+
+                                    }
+                                }
+                            }
+
+
+                        }
+
+                    }
+                }
+
+
+                CollapsibleGroupBox{
+                    Layout.fillWidth: true
+                    id:skin
+                    title: "Skin Entities"
+                    visible:false
+                    ColumnLayout{
+                        Layout.fillWidth: true
+                        GroupBox{
+                            id:skinDesc
+                            visible: false
+                            title: "Description"
+                            Text{
+                                id:skinDescriptionText
+                                text: ""
+                            }
+                        }
+
+                        Button{
+                            property ModuleToolWindow toolWindow
+                            text: "Change the selected skin entity"
+                            onClicked: {
+                                toolWindow = editorEntityWindow
+                                toolWindow.create = skinList.get(skinTableView.currentRow).skinEntity
+                                toolWindow.show()
+                            }
+                        }
+
+
+                        RowLayout
+                        {
+                            Layout.fillWidth: true
+                            ListModel
+                            {
+                                id:skinList
+                            }
+
+                            Rectangle{
+                                height : 60
+                                width:600
+
+                                TableView{
+                                    id: skinTableView
+                                    height : parent.height
+                                    width : parent.width
+                                    focus: false
+                                    headerVisible:true
+                                    selectionMode:SelectionMode.SingleSelection
+                                    model: skinList
+                                    property variant vals;
+                                    property variant descList;
+                                    property  int  index : -1
+
+
+
+                                    function getList()
+                                    {
+                                        skinList.clear();
+                                        var skinEntityName = contextMetaManager.ui_getSkingm(main.selectedNode)
+                                        if(skinEntityName !== "")
+                                            skinList.append({skinEntity: skinEntityName ,  description : "No description available" })
+    //                                    var val = []
+    //                                    val.append(contextMetaManager.ui_getSkingm(main.selectedNode))
+    //                                    vals = val
+    //                                    var descList = []
+    //                                    for(var i =0; i<descList.length; i++)
+    //                                        console.log(descList[i])
+    //                                    var desc= ""
+    //                                    for(var i =0; i<vals.length; i++)
+    //                                    {
+    //                                       if(desc == "")
+    //                                             desc = "No description available"
+    //                                        skinList.append({skinEntity: vals[i] ,  description : desc })
+    //                                    }
+                                    }
+
+                                    function processClickedItem(row)
+                                    {
+                                         index = row
+                                         console.log(skinList.get(index).skinEntity)
+                                    }
+
+                                    TableViewColumn
+                                    {
+                                        role: "skinEntity"
+                                        title: "Skin Entity"
+                                        width: 120
+                                    }
+                                    TableViewColumn
+                                    {
+                                        id:skinDescription
+                                        visible: true
+                                        role: "description"
+                                        title: "Description"
+                                        width:480
+
+                                    }
+
+                                    onClicked:processClickedItem(row)
+
+                                    Component.onCompleted:
+                                    {
+
+                                    }
+                                }
+
+                            }
+
+
+                        }
+
+                    }
+                }
+
+
+
+                CollapsibleGroupBox{
+                    Layout.fillWidth: true
+                    id:splineInfo
+                    title: "Spline information"
+                    visible:false
+                    ColumnLayout{
+                        Layout.fillWidth: true
+
+                        Button{
+                            property ModuleToolWindow toolWindow
+                            text: "Change location of selected landmark"
+                            onClicked: {
+                                toolWindow = editorLandmarkWindow
+                                toolWindow.create = splineInfoList.get(splineInfoView.currentRow).spline
+                                toolWindow.show()
+                            }
+                        }
+
+
+
+                        RowLayout
+                        {
+                            Layout.fillWidth: true
+                            ListModel
+                            {
+                                id:splineInfoList
+                            }
+
+                            Rectangle{
+                                height : 120
+                                width : 600
+                            TableView
+                            {
+                                id: splineInfoView
+                                height: parent .height
+                                width : parent.width
+                                focus: false
+                                headerVisible:true
+                                selectionMode:SelectionMode.SingleSelection
+                                model: splineInfoList
+                                property variant vals;
+                                property  int  index
+
+
+
+                                function getList()
+                                {
+                                    splineInfoList.clear();
+                                    vals = contextMetaManager.ui_getSplineInfo(main.selectedNode);
+                                    var type = ["p0","p1","t1","t2"]
+                                    var desc = contextMetaManager.ui_getSplineDesc(main.selectedNode)
+                                    for(var i =0; i<vals.length; i++)
+                                    {
+                                        if(desc[i] == "")
+                                             desc = "No description available"
+                                        splineInfoList.append({type:type[i], spline: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  desc[i]  })
+                                    }
+                                }
+
+                                function processClickedItem(row)
+                                {
+                                     index = row
+                                }
+
+                                TableViewColumn
+                                {
+                                    id:type
+                                    role: "type"
+                                    title: " "
+                                    resizable: false
+                                    width: 30
+                                }
+
+                                TableViewColumn
+                                {
+                                    role: "spline"
+                                    title: "Spline Info"
+                                     width: 110
+                                }
+                                TableViewColumn
+                                {
+                                    role: "defined"
+                                    title: "Defined"
+                                    width: 60
+                                }
+                                TableViewColumn
+                                {
+                                    id:splineInfoViewDescription
+                                    visible: true
+                                    role: "description"
+                                    title: "Description"
+                                    width:400
+
+                                }
+
+                                onClicked:processClickedItem(row)
+
+                                Component.onCompleted:
+                                {
+
+                                }
+                            }
+                          }
+                        }
+
+                    }
+                }
+                CollapsibleGroupBox{
+                    Layout.fillWidth: true
+                    id:splLandmark
+                    visible:false
+                    //title: "Special Landmarks"
+                    title: "Axes landmarks "
+                    ColumnLayout{
+
+                         Layout.fillWidth: true
+
+                        Button{
+                            property ModuleToolWindow toolWindow
+                            text: "Change location of selected landmark"
+                            onClicked: {
+                                toolWindow = editorLandmarkWindow
+                                toolWindow.create = splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark
+                                toolWindow.show()
+                            }
+                        }
+
+
+
+
+                        RowLayout
+                        {
+                            Layout.fillWidth: true
+                            ListModel
+                            {
+                                id:splLandmarkList
+                            }
+
+                            Rectangle{
+                                height : 120
+                                width : 600
+
+                            TableView
+                            {
+                                id: splLandmarkListView
+                                width : parent.width
+                                height: parent.height
+                                focus: false
+                                headerVisible:true
+                                selectionMode:SelectionMode.SingleSelection
+                                model: splLandmarkList
+                                property variant vals;
+                                property variant descList
+                                property  int  index
+
+                                function getList()
+                                {
+                                    splLandmarkList.clear();
+                                    vals = contextMetaManager.ui_getFlexionAxesLandmarks(main.selectedNode);
+                                    descList = contextMetaManager.ui_getFlexionAxesLandmarksDesc(main.selectedNode)
+                                    for(var i =0; i<vals.length; i++)
+                                    {
+                                        var desc = descList[i]
+                                        if(desc == "")
+                                            desc = "No description available "
+                                        splLandmarkList.append({spl_landmark: vals[i] ,type: "Flexion", defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  desc  })
+                                    }
+                                    vals = []
+                                    vals = contextMetaManager.ui_getTwistAxesLandmarks(main.selectedNode);
+                                    descList = contextMetaManager.ui_getTwistAxesLandmarksDesc(main.selectedNode)
+                                    for(var i =0; i<vals.length; i++)
+                                    {
+                                        var desc = descList[i]
+                                        if(desc == "")
+                                            desc = "No description available "
+                                        splLandmarkList.append({spl_landmark: vals[i] ,type: "Twisting", defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  desc  })
+                                    }
+                                }
+
+                                function processClickedItem(row)
+                                {
+                                     index = row
+                                }
+
+                                TableViewColumn
+                                {
+                                    role: "spl_landmark"
+                                    //title: "SpecialLandmarks"
+                                    title:"Flexion axes landmarks"
+                                    width: 120
+                                }
+                                TableViewColumn
+                                {
+                                    role: "type"
+                                    title: "Type"
+                                    width: 70
+                                }
+                                TableViewColumn
+                                {
+                                    role: "defined"
+                                    title: "Defined"
+                                     width: 60
+                                }
+                                TableViewColumn
+                                {
+                                    id:splLandmarkViewDescription
+                                    visible: true
+                                    role: "description"
+                                    title: "Description"
+                                    width: 350
+
+                                }
+
+                                onClicked:processClickedItem(row)
+
+
+                            }
+                           }
+                        }
+
+                    }
+                }
+
+                CollapsibleGroupBox{
+                    Layout.fillWidth: true
+                    width: parent.width
+                    id:circumference
+                    title: "Circumference Location Landmark"
+                    visible:false
+
+                    property string type : "bodyRegion"
+
+
+
+                    function getJointCircumference(){
+                        circumValue.text = contextMetaManager.ui_getJointCircumference(main.selectedNode)
+                        circumValue.color = "black"
+                        if(circumValue.text==""){
+                            circumValue.text = " NO VALUE DEFINED "
+                            circumValue.color = "red"
+                        }
+                        circumference.type= "joint"
+
+                    }
+
+                    ColumnLayout{
+
+                        Layout.fillWidth: true
+
+                        Button{
+                            property ModuleToolWindow toolWindow
+                            text: "Change location of selected landmark"
+                            onClicked: {
+                                toolWindow = editorLandmarkWindow
+                                toolWindow.create = circumInfoList.get(circumInfoView.currentRow).circumference
+                                toolWindow.show()
+                            }
+                        }
+
+
+
+
+
+
+                        RowLayout{
+                            Layout.fillWidth: true
+                            ListModel{
+                                id:circumInfoList
+                            }
+
+                            Rectangle{
+                                height : 60
+                                width:600
+
+                                    TableView{
+                                        id: circumInfoView
+                                        height: parent.height
+                                        width: parent.width
+                                        focus: false
+                                        headerVisible:true
+                                        selectionMode:SelectionMode.SingleSelection
+                                        model: circumInfoList
+                                        property variant vals
+                                        property variant descList
+                                        property  int  index
+
+
+
+                                        function getList()
+                                        {
+                                            circumInfoList.clear();
+                                            if(circumference.type=="bodyRegion"){
+                                                vals =  contextMetaManager.ui_getBRCircumference(main.selectedNode)
+                                                descList = contextMetaManager.ui_getBRCircumDesc(main.selectedNode)
+                                            }
+                                            else{
+                                                vals =  contextMetaManager.ui_getJointCircumference(main.selectedNode)
+                                                descList = contextMetaManager.ui_getJointCircumDesc(main.selectedNode)
+                                            }
+
+                                            for(var i =0; i<vals.length; i++)
+                                            {
+                                                var desc
+                                                if (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1)
+                                                    desc = contextMetaManager.ui_getLandmarkDescriptionFromAnatomyDB(vals[i])
+                                                else if(i< descList.length)
+                                                    desc = descList[i]
+                                                if(desc == "")
+                                                     desc = "No description available"
+                                                circumInfoList.append({circumference: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description : desc  })
+                                            }
+                                        }
+
+                                        function processClickedItem(row)
+                                        {
+                                             index = row
+                                        }
+
+                                        TableViewColumn
+                                        {
+                                            role: "circumference"
+                                            title: "Circumference Location Landmarks"
+                                            width: 120
+                                        }
+                                        TableViewColumn
+                                        {
+                                            role: "defined"
+                                            title: "Defined"
+                                            width: 60
+                                        }
+                                        TableViewColumn
+                                        {
+                                            id:circumInfoViewDescription
+                                            visible: true
+                                            role: "description"
+                                            title: "Description"
+                                            width: 420
+                                        }
+
+                                        onClicked:processClickedItem(row)
+
+                                        Component.onCompleted:
+                                        {
+
+                                        }
+                                    }
+                            }
+                        }
+
+
+
+
+
+                    }
+
+
+
+
+                }
+
+
+           }
+
+
+
+     }
+        EditorEntityWindow
+        {
+            id: editorEntityWindow
+        }
+        EditorLandmarkWindow
+        {
+            id: editorLandmarkWindow
+        }
+        EditorGenericMetadataWindow
+        {
+            id: editorGenericMetadataWindow
+        }
+
+}
+
+
+
+

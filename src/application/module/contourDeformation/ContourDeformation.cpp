@@ -1188,13 +1188,13 @@ namespace piper {
 						{
 							pCritical() << "Missing proximal_diaphysis_of_left_femur landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 						}
 						else if (!m_meta.hasGenericmetadata("Left_full_leg"))
 						{
@@ -1248,6 +1248,10 @@ namespace piper {
 							reposAngle = flexion_angle;
                            main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
                                                                              m_meta,tmpPath);
+
+							std::string joint_name = "kneel";
+//							main_repo.repositionContours(flexion_angle, fem1, m_meta, tmpPath, joint_name);
+
 							enableReposButton = true;
 							hip_process = true;
 						}
@@ -1391,13 +1395,13 @@ namespace piper {
 						{
 							pCritical() << "Missing foot_flexion_axis_b_left landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 						}
 						else if (!m_meta.hasLandmark("footl_proximal")){
 							pCritical() << "Missing footl_proximal landmark";
@@ -1554,13 +1558,13 @@ namespace piper {
 						{
 							pCritical() << "Missing foot_twist_axis_b_left landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 						}
 						else if (!m_meta.hasLandmark("footl_proximal")){
 							pCritical() << "Missing footl_proximal landmark";

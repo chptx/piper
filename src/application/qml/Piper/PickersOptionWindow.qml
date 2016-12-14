@@ -232,7 +232,8 @@ ModuleToolWindow
                             {
                                 hintLabel.text = contextVtkDisplay.SetPickingType(7);
                                 checked = true;
-                                boxesManagement.enabled = true
+                                selInsideBoxButton.enabled = true
+                                deselInsideBoxButton.enabled = true
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
@@ -251,7 +252,8 @@ ModuleToolWindow
                             {
                                 hintLabel.text = contextVtkDisplay.SetPickingType(8);
                                 checked = true;
-                                boxesManagement.enabled = true
+                                selInsideBoxButton.enabled = true
+                                deselInsideBoxButton.enabled = true
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
@@ -282,7 +284,8 @@ ModuleToolWindow
                     // uncheck all the buttons in the pickerButtons panel
                     function uncheckPickerButtons()
                     {
-                        boxesManagement.enabled = false
+                        selInsideBoxButton.enabled = false
+                        deselInsideBoxButton.enabled = false
                         for (var i = 0; i < pickerButtons.children.length; i++)
                         {
                             if (pickerButtons.children[i].checkable)
@@ -349,7 +352,6 @@ ModuleToolWindow
                 ColumnLayout
                 {
                     id: boxesManagement
-                    enabled: false
                     CheckBox
                     {
                         id: checkboxVisualizeBoxes
@@ -433,6 +435,7 @@ ModuleToolWindow
                             Button
                             {
                                 text: "  Select inside of selected box  "
+                                id: selInsideBoxButton
                                 onClicked:
                                 {
                                     exportSelect.visible= true
@@ -448,6 +451,7 @@ ModuleToolWindow
                             Button
                             {
                                 text: "Deselect inside of selected box"
+                                id: deselInsideBoxButton
                                 onClicked:
                                 {
                                     exportSelect.visible= false

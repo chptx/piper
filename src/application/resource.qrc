@@ -39,6 +39,7 @@
         <file>icon/list-add.png</file>
         <file>icon/list-remove.png</file>
         <file>qml/ModuleParameter.qml</file>
+        <file>qml/GlobalParameter.qml</file>
         <file>module/sofaPositioning/sofaPositioningFEM.qml</file>
         <file>icon/module_iitd.png</file>
         <file>icon/module_check_clicked.png</file>
@@ -82,11 +83,11 @@
 		<file>icon/editor-control-point.png</file>
         <file>icon/display-config.png</file>
         <file>icon/configure.png</file>
-		<file>icon/element-edges.png</file>
-		<file>icon/parallel-projection.png</file>
-		<file>icon/reset-camera.png</file>
-		<file>icon/element-normal.png</file>
-		<file>icon/rotation-center.png</file>
+        <file>icon/element-edges.png</file>
+        <file>icon/parallel-projection.png</file>
+        <file>icon/reset-camera.png</file>
+        <file>icon/element-normal.png</file>
+        <file>icon/rotation-center.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
         <file>icon/module_personalizing_kriging_clicked.png</file>
         <file>icon/arrow-right.png</file>
@@ -107,6 +108,7 @@
         <file>module/metaEditor/EditorFrameWindow.qml</file>
         <file>module/metaEditor/EditorJointWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
+		<file>module/metaEditor/ContourCLWindow.qml</file>
         <file>module/metaEditor/CompleteContourCLWindow.qml</file>
 		<file>module/metaEditor/ExportMetadataWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
@@ -180,5 +182,7 @@
         <file>module/anthropometry/AnthroPersoWindow.qml</file>
         <file>icon/module_bodySection.png</file>
         <file>qml/Piper/DefaultVtkViewer.qml</file>
+        <file>qml/RunScriptDialog.qml</file>
+        <file>qml/ModuleAction.qml</file>
     </qresource>
 </RCC>

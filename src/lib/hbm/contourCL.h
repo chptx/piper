@@ -57,6 +57,8 @@ namespace piper {
  //               piper::contours::ContoursHbmInterface conthbm;
 				ContourCLj* findparentJoint(std::string);
 
+				ContourCLj* getJoint(std::string);
+
 				std::map<std::string, std::vector<std::string>> undefinedCLElements;
 
 				

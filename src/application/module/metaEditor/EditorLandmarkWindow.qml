@@ -15,13 +15,25 @@ ModuleToolWindow
     minimumWidth : 260
     property int nb: 0;
 
+    property var landmarkList: []
     property string lmrkType : ""
 
     property string create : ""
 
     onCreateChanged: {
-        landmarkName.text = create
+        if(create!=""){
+            landmarkName.text = create
+            var type = contextMetaManager.getTypeOfLandmark(create)
+            if(type == "POINT"){
+                landmarkType.model = [ "point","sphere", "barycentre" ]
+            }else if(type == "BARYCENTER" ){
+                landmarkType.model = [ "barycentre","point","sphere"  ]
+            }else if(type == "SPHERE"){
+                landmarkType.model = [ "sphere","point", "barycentre" ]
+            }
+        }
     }
+
 
     MessageDialog {
         id: messageDialog
@@ -34,20 +46,161 @@ ModuleToolWindow
     }
 
     GroupBox{
-        title: "Create A New Landmark"
+        title: ""
     GridLayout
     {
         width: parent.width
         Layout.fillHeight: true
         anchors.leftMargin: 5
 
-        TextField
-        {
-            id:landmarkName;
-            placeholderText: qsTr("Landmark Name")
-            Layout.row: 0
-            Layout.column : 0
-        }
+                    TextField
+                    {
+                        id:landmarkName;
+                        placeholderText: qsTr("Enter Landmark Name")
+                        Layout.row: 0
+                        Layout.column : 0
+
+                        onTextChanged: {
+                            if(landmarkList.length === 0)
+                                landmarkList = contextMetaManager.getLandmarkList()
+                            else{
+                                var found = false
+                                for(var landmark in landmarkList)
+                                    if(text === landmark){
+                                        found = true
+                                        break
+                                    }
+                                if(found){
+                                    addPointSet.enabled = false
+                                    updateLandmark.enabled = true
+                                }
+                                else{
+                                    updateLandmark.enabled = false
+                                    addPointSet.enabled = true
+                                 }
+                            }
+                        }
+
+                    }
+
+//                    ColumnLayout {
+//                        Layout.row: 0
+//                        Layout.column : 0
+//                        RowLayout{
+//                            Label
+//                            {
+//                                text: "Select Database : "
+
+//                            }
+//                            ComboBox {
+//                                width: parent.width
+//                                model: [  "None","Anatomy DB", "Ansur"]
+//                                onCurrentTextChanged:  {
+//                                    switch(currentText){
+//                                        case "Anatomy DB":
+//                                            dbDescription.message = "Use Anatomy DB for seraching a name for a new landmark";
+//                                            landmarkBrowser.database = "AnatomyDB"
+//                                            landmarkBrowser.treeViewTitle = "Anatomy DB Landmarks"
+//                                            landmarkDescription.visible = true
+//                                            landmarkBrowser.treeView.visible = false
+//                                            break;
+
+//                                        case "Ansur":
+//                                            dbDescription.message = "Use Ansur DB for seraching a name for a new landmark";
+//                                            landmarkBrowser.database = "Ansur"
+//                                            landmarkDescription.visible = true
+//                                            landmarkBrowser.treeViewTitle = "Ansur DB Landmarks"
+//                                             landmarkBrowser.treeView.visible = false
+//                                            break;
+
+//                                       case "None":
+//                                            dbDescription.message = "Disable searching";
+//                                            landmarkBrowser.database = "none"
+//                                            landmarkDescription.visible = false
+//                                            landmarkBrowser.treeView.visible = false
+//                                            break;
+
+//                                    }
+//                                }
+//                            }
+
+//                            Button{
+//                                id:dbDescription
+//                                property string message: ""
+//                                iconSource:  "qrc:///icon/information-icon.png"
+//                                onClicked: {
+//                                     messageDialog.text =  dbDescription.message
+//                                     messageDialog.visible = true
+//                                }
+//                            }
+
+//                        }
+//                    }
+
+
+//        ColumnLayout{
+//            Layout.row: 1
+//            Layout.column : 0
+//            RowLayout{
+
+//                visible:true
+//                property bool isInited: false
+
+//                LandmarkTreeBrowser
+//                {
+
+
+//                    id: landmarkBrowser
+//                    visualizeSelected : true
+
+
+//                    function checkIfPresentInHBM(landmark)
+//                    {
+//                        var vals = contextMetaManager.getLandmarkList();
+//                        for(var i =0; i<vals.length; i++)
+//                            if(landmark === vals[i])
+//                                return true;
+//                        return false;
+//                    }
+
+//                 }
+
+//                function initialize() {
+//                    if (!isInited)
+//                    {
+//                        landmarkBrowser.treeModel.updateEntityList();
+//                        //landmarkBrowser.treeView.selection.selectAll();
+//                        isInited = true
+//                    }
+//                }
+
+//                Connections {
+//                    target: context
+//                    onVisDataLoaded: {
+//                        landmarkBrowser.treeModel.updateEntityList();
+//                        //landmarkBrowser.treeView.selection.selectAll();
+//                    }
+//                }
+
+//                Button{
+//                    id:landmarkDescription
+//                    iconSource:  "qrc:///icon/information-icon.png"
+//                    onClicked: {
+//                        if(landmarkBrowser.searchText === "")
+//                            messageDialog.text = "Please select a landmark"
+//                        if( landmarkBrowser.searchText !== ""){
+//                                var found = false
+//                                for(var i=0; i<landmarkBrowser.anatomyDBLandmarks.length; i++)
+//                                    if(landmarkBrowser.searchText === landmarkBrowser.anatomyDBLandmarks[i])
+//                                        found = true
+//                                if(found==true)
+//                                    messageDialog.text = contextMetaManager.getAnatomyDBDescription(landmarkBrowser.searchText)
+//                         }
+//                         messageDialog.visible = true
+//                    }
+//                }
+//            }
+//        }
 
         ColumnLayout{
             Layout.row: 1
@@ -62,35 +215,35 @@ ModuleToolWindow
                 ComboBox {
                     id: landmarkType
                     width: parent.width
-                    model: [ "Sphere", "Barycentre", "Point"]
+                    model: [ "sphere", "barycentre", "point"]
                     currentIndex: -1
                     onCurrentIndexChanged: {
                         switch(currentIndex){
                             case 0:
-                                mainWindow.lmrkType = "sphere"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A sphere type landmark ";
                                 landmarkTypeHint.text = "Select atleast 5 nodes."
                                 break;
 
                             case 1:
-                                mainWindow.lmrkType = "barycentre"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A bary centre type landmark ";
                                 landmarkTypeHint.text = "Select atleast 1 node."
                                 break;
 
                             case 2:
-                                mainWindow.lmrkType = "point"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A point type landmark ";
                                 landmarkTypeHint.text = "Select only 1 node."
                                 break;
 
                             case 3:
-                                mainWindow.lmrkType = "centroid_points"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A centroid of points type landmark ";
                                 break;
 
                             case 4:
-                                mainWindow.lmrkType = "centroid_section"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A Centroid of section";
                                 break;
 

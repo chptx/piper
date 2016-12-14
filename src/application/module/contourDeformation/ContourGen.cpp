@@ -10,7 +10,7 @@ using namespace std;
 
 
 namespace piper {
-    namespace contourdeformation {
+    //namespace contourdeformation {
 
     //Intialize the instance
     bool ContourGen::IsCreated = false;
@@ -661,12 +661,12 @@ std::cout << __LINE__ << std::endl;
 
 
 				//seconddir
-				flexa = process_func.getLandmarks(m_fem, m_meta, "lowerleg_distal");
+				flexa = process_func.getLandmarks(m_fem, m_meta, "distal_diaphysis_of_left_tibia");
 				coord = m_fem.get<Node>(*flexa.begin())->get();
 				NodePtr thighlp2b = new Node();
 
 				thighlp2b->setCoord(coord[0], coord[1], coord[2]);
-				flexa = process_func.getLandmarks(m_fem, m_meta, "lowerleg_proximal");
+				flexa = process_func.getLandmarks(m_fem, m_meta, "proximal_diaphysis_of_left_tibia");
 				coord = m_fem.get<Node>(*flexa.begin())->get();
 				NodePtr thighld2b = new Node();
 				thighld2b->setCoord(coord[0], coord[1], coord[2]);
@@ -2171,5 +2171,5 @@ std::cout << __LINE__ << std::endl;
 
 }
 
-}
+//}
  

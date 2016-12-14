@@ -66,6 +66,9 @@ namespace piper {
 			std::vector<double> getPlaneFromPoints(Eigen::MatrixXd three_points);
 
 
+			std::vector<double> getPlaneFromPointNormal(std::vector<double> plane_point, std::vector<double> plane_normal);
+
+
 			/// <summary>
 			/// Determine the u value of a plane if it lies between the first and last control points of bezier curve.
 			/// </summary>
@@ -86,6 +89,9 @@ namespace piper {
 			///	Substitute this into(x + ta, y + tb, z + tc)(x + ta, y + tb, z + tc) and you have your result.
 
 			hbm::Coord pointProjectionOnPlane(std::vector<double> normal, std::vector<double> point, std::vector<double> pointonplane);
+
+
+			bool pointOnsameSideOfPlane(std::vector<double> point1, std::vector<double> point2, std::vector<double> plane_point, std::vector<double> plane_normal);
 				
 		};
 	}
