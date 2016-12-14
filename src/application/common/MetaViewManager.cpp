@@ -677,7 +677,7 @@ namespace piper {
 					if (obj.second.name() == itNames->toString().toStdString()){
 						for (Id id : obj.second.getGroupNodeId()){
 							std::string actorName = "CP#" + itNames->toString().toStdString() + to_string(id);
-							if (itVisible->toBool()){
+							if (!itVisible->toBool()){
 								Context::instance().display().SetActorVisible(actorName, false);
 							}
 							else{
