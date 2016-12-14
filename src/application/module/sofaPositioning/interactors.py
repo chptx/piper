@@ -550,7 +550,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                         " ".join(map(str, rotMat[:,2])) ))
                     nbFrames+=1
         if 25 != nbFrames:
-            piper.app.logError("Spine predictor: missing {0} vertebra or pelvic frame".format(25-nbFrames))
+            piper.app.logError("Spine predictor: missing {0} vertebra and/or pelvic frame".format(25-nbFrames))
             return False
         return True
 
