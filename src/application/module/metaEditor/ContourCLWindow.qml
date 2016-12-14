@@ -441,86 +441,92 @@ ModuleToolWindow
                                 id:pointSetList
                             }
 
-                            TableView
-                            {
-                                id: pointSetView
-                                Layout.minimumHeight: 50
-                                clip: true
-                                focus: false
-                                headerVisible:true
-                                selectionMode:SelectionMode.SingleSelection
-                                model: pointSetList
-                                property variant vals;
-                                property variant descList;
-                                property  int  index : -1
+                            Rectangle{
+                                height:120
+                                width:600
+                                TableView{
+                                    id: pointSetView
+                                    height: parent.height
+                                    width : parent.width
+                                    //clip: true
+                                    focus: false
+                                    headerVisible:true
+                                    selectionMode:SelectionMode.SingleSelection
+                                    model: pointSetList
+                                    property variant vals;
+                                    property variant descList;
+                                    property  int  index : -1
 
 
 
-                                function getList()
-                                {
-                                    pointSetList.clear();
-                                    vals = contextMetaManager.ui_getCtrlPtLandmarks(main.selectedNode)
-                                    descList =  contextMetaManager.ui_getCplLandmarksDesc(main.selectedNode)
-                                    console.log(" Description list for Cpl landmarks of "+main.selectedNode+" ; Length = "+descList.length)
-                                    for(var i =0; i<descList.length; i++)
-                                        console.log(descList[i])
-                                    var desc
-                                    if(vals.length<2){
-                                        ctrlPtLandmarksDescriptionText.text = "Please add new control point landmarks"
-                                    }else if(vals.length==2){
-                                        ctrlPtLandmarksDescriptionText.text = "This is a linear body region "
-                                    }else{
-                                        ctrlPtLandmarksDescriptionText.text = "The "+vals.length+" control point landmarks are used to create a spline for the body region"
+                                    function getList()
+                                    {
+                                        pointSetList.clear();
+                                        vals = contextMetaManager.ui_getCtrlPtLandmarks(main.selectedNode)
+                                        descList =  contextMetaManager.ui_getCplLandmarksDesc(main.selectedNode)
+                                        console.log(" Description list for Cpl landmarks of "+main.selectedNode+" ; Length = "+descList.length)
+                                        for(var i =0; i<descList.length; i++)
+                                            console.log(descList[i])
+                                        var desc
+                                        if(vals.length<2){
+                                            ctrlPtLandmarksDescriptionText.text = "Please add new control point landmarks"
+                                        }else if(vals.length==2){
+                                            ctrlPtLandmarksDescriptionText.text = "This is a linear body region "
+                                        }else{
+                                            ctrlPtLandmarksDescriptionText.text = "The "+vals.length+" control point landmarks are used to create a spline for the body region"
+                                        }
+
+                                        for(var i =0; i<vals.length; i++)
+                                        {
+
+                                            if (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1)
+                                                desc = contextMetaManager.ui_getLandmarkDescriptionFromAnatomyDB(vals[i])
+                                            else if(i< descList.length)
+                                                desc = descList[i]
+                                            if(desc == "")
+                                                 desc = "No description available"
+                                            pointSetList.append({landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined"  , description : desc })
+                                        }
                                     }
 
-                                    for(var i =0; i<vals.length; i++)
+                                    function processClickedItem(row)
+                                    {
+                                         index = row
+                                         console.log(pointSetList.get(index).landmark)
+                                    }
+
+                                    TableViewColumn
+                                    {
+                                        role: "landmark"
+                                        title: "Landmarks"
+                                         width: 150
+                                    }
+                                    TableViewColumn
+                                    {
+                                        role: "defined"
+                                        title: "Defined"
+                                        width: 60
+                                    }
+                                    TableViewColumn
+                                    {
+                                        id:pointSetViewDescription
+                                        visible: true
+                                        role: "description"
+                                        title: "Description"
+                                        width: 390
+
+                                    }
+
+                                    onClicked:processClickedItem(row)
+
+                                    Component.onCompleted:
                                     {
 
-                                        if (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1)
-                                            desc = contextMetaManager.ui_getLandmarkDescriptionFromAnatomyDB(vals[i])
-                                        else if(i< descList.length)
-                                            desc = descList[i]
-                                        if(desc == "")
-                                             desc = "No description available"
-                                        pointSetList.append({landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined"  , description : desc })
                                     }
                                 }
-
-                                function processClickedItem(row)
-                                {
-                                     index = row
-                                     console.log(pointSetList.get(index).landmark)
-                                }
-
-                                TableViewColumn
-                                {
-                                    role: "landmark"
-                                    title: "Landmarks"
-                                     width: 100
-                                }
-                                TableViewColumn
-                                {
-                                    role: "defined"
-                                    title: "Defined"
-                                    width: 100
-                                }
-                                TableViewColumn
-                                {
-                                    id:pointSetViewDescription
-                                    visible: true
-                                    role: "description"
-                                    title: "Description"
-                                    width:200
-
-                                }
-
-                                onClicked:processClickedItem(row)
-
-                                Component.onCompleted:
-                                {
-
-                                }
                             }
+
+
                         }
 
                     }
@@ -563,71 +569,78 @@ ModuleToolWindow
                                 id:skinList
                             }
 
-                            TableView
-                            {
-                                id: skinTableView
-                                Layout.minimumHeight: 50
-                                clip: true
-                                focus: false
-                                headerVisible:true
-                                selectionMode:SelectionMode.SingleSelection
-                                model: skinList
-                                property variant vals;
-                                property variant descList;
-                                property  int  index : -1
+                            Rectangle{
+                                height : 60
+                                width:600
+
+                                TableView{
+                                    id: skinTableView
+                                    height : parent.height
+                                    width : parent.width
+                                    focus: false
+                                    headerVisible:true
+                                    selectionMode:SelectionMode.SingleSelection
+                                    model: skinList
+                                    property variant vals;
+                                    property variant descList;
+                                    property  int  index : -1
 
 
 
-                                function getList()
-                                {
-                                    skinList.clear();
-                                    var skinEntityName = contextMetaManager.ui_getSkingm(main.selectedNode)
-                                    if(skinEntityName !== "")
-                                        skinList.append({skinEntity: skinEntityName ,  description : "No description available" })
-//                                    var val = []
-//                                    val.append(contextMetaManager.ui_getSkingm(main.selectedNode))
-//                                    vals = val
-//                                    var descList = []
-//                                    for(var i =0; i<descList.length; i++)
-//                                        console.log(descList[i])
-//                                    var desc= ""
-//                                    for(var i =0; i<vals.length; i++)
-//                                    {
-//                                       if(desc == "")
-//                                             desc = "No description available"
-//                                        skinList.append({skinEntity: vals[i] ,  description : desc })
-//                                    }
+                                    function getList()
+                                    {
+                                        skinList.clear();
+                                        var skinEntityName = contextMetaManager.ui_getSkingm(main.selectedNode)
+                                        if(skinEntityName !== "")
+                                            skinList.append({skinEntity: skinEntityName ,  description : "No description available" })
+    //                                    var val = []
+    //                                    val.append(contextMetaManager.ui_getSkingm(main.selectedNode))
+    //                                    vals = val
+    //                                    var descList = []
+    //                                    for(var i =0; i<descList.length; i++)
+    //                                        console.log(descList[i])
+    //                                    var desc= ""
+    //                                    for(var i =0; i<vals.length; i++)
+    //                                    {
+    //                                       if(desc == "")
+    //                                             desc = "No description available"
+    //                                        skinList.append({skinEntity: vals[i] ,  description : desc })
+    //                                    }
+                                    }
+
+                                    function processClickedItem(row)
+                                    {
+                                         index = row
+                                         console.log(skinList.get(index).skinEntity)
+                                    }
+
+                                    TableViewColumn
+                                    {
+                                        role: "skinEntity"
+                                        title: "Skin Entity"
+                                        width: 120
+                                    }
+                                    TableViewColumn
+                                    {
+                                        id:skinDescription
+                                        visible: true
+                                        role: "description"
+                                        title: "Description"
+                                        width:480
+
+                                    }
+
+                                    onClicked:processClickedItem(row)
+
+                                    Component.onCompleted:
+                                    {
+
+                                    }
                                 }
 
-                                function processClickedItem(row)
-                                {
-                                     index = row
-                                     console.log(skinList.get(index).skinEntity)
-                                }
-
-                                TableViewColumn
-                                {
-                                    role: "skinEntity"
-                                    title: "Skin Entity"
-                                     width: 100
-                                }
-                                TableViewColumn
-                                {
-                                    id:skinDescription
-                                    visible: true
-                                    role: "description"
-                                    title: "Description"
-                                    width:200
-
-                                }
-
-                                onClicked:processClickedItem(row)
-
-                                Component.onCompleted:
-                                {
-
-                                }
                             }
+
+
                         }
 
                     }
@@ -663,11 +676,14 @@ ModuleToolWindow
                                 id:splineInfoList
                             }
 
+                            Rectangle{
+                                height : 120
+                                width : 600
                             TableView
                             {
                                 id: splineInfoView
-                                Layout.minimumHeight: 50
-                                clip: true
+                                height: parent .height
+                                width : parent.width
                                 focus: false
                                 headerVisible:true
                                 selectionMode:SelectionMode.SingleSelection
@@ -709,13 +725,13 @@ ModuleToolWindow
                                 {
                                     role: "spline"
                                     title: "Spline Info"
-                                     width: 100
+                                     width: 110
                                 }
                                 TableViewColumn
                                 {
                                     role: "defined"
                                     title: "Defined"
-                                    width: 100
+                                    width: 60
                                 }
                                 TableViewColumn
                                 {
@@ -723,7 +739,7 @@ ModuleToolWindow
                                     visible: true
                                     role: "description"
                                     title: "Description"
-                                    width:200
+                                    width:400
 
                                 }
 
@@ -734,6 +750,7 @@ ModuleToolWindow
 
                                 }
                             }
+                          }
                         }
 
                     }
@@ -769,11 +786,15 @@ ModuleToolWindow
                                 id:splLandmarkList
                             }
 
+                            Rectangle{
+                                height : 120
+                                width : 600
+
                             TableView
                             {
                                 id: splLandmarkListView
-                                Layout.minimumHeight: 50
-                                clip: true
+                                width : parent.width
+                                height: parent.height
                                 focus: false
                                 headerVisible:true
                                 selectionMode:SelectionMode.SingleSelection
@@ -816,19 +837,19 @@ ModuleToolWindow
                                     role: "spl_landmark"
                                     //title: "SpecialLandmarks"
                                     title:"Flexion axes landmarks"
-                                    width: 100
+                                    width: 120
                                 }
                                 TableViewColumn
                                 {
                                     role: "type"
                                     title: "Type"
-                                    width: 100
+                                    width: 70
                                 }
                                 TableViewColumn
                                 {
                                     role: "defined"
                                     title: "Defined"
-                                     width: 100
+                                     width: 60
                                 }
                                 TableViewColumn
                                 {
@@ -836,7 +857,7 @@ ModuleToolWindow
                                     visible: true
                                     role: "description"
                                     title: "Description"
-                                    width:200
+                                    width: 350
 
                                 }
 
@@ -844,6 +865,7 @@ ModuleToolWindow
 
 
                             }
+                           }
                         }
 
                     }
@@ -896,77 +918,82 @@ ModuleToolWindow
                                 id:circumInfoList
                             }
 
-                            TableView{
-                                id: circumInfoView
-                                Layout.minimumHeight: 50
-                                clip: true
-                                focus: false
-                                headerVisible:true
-                                selectionMode:SelectionMode.SingleSelection
-                                model: circumInfoList
-                                property variant vals
-                                property variant descList
-                                property  int  index
+                            Rectangle{
+                                height : 60
+                                width:600
+
+                                    TableView{
+                                        id: circumInfoView
+                                        height: parent.height
+                                        width: parent.width
+                                        focus: false
+                                        headerVisible:true
+                                        selectionMode:SelectionMode.SingleSelection
+                                        model: circumInfoList
+                                        property variant vals
+                                        property variant descList
+                                        property  int  index
 
 
 
-                                function getList()
-                                {
-                                    circumInfoList.clear();
-                                    if(circumference.type=="bodyRegion"){
-                                        vals =  contextMetaManager.ui_getBRCircumference(main.selectedNode)
-                                        descList = contextMetaManager.ui_getBRCircumDesc(main.selectedNode)
+                                        function getList()
+                                        {
+                                            circumInfoList.clear();
+                                            if(circumference.type=="bodyRegion"){
+                                                vals =  contextMetaManager.ui_getBRCircumference(main.selectedNode)
+                                                descList = contextMetaManager.ui_getBRCircumDesc(main.selectedNode)
+                                            }
+                                            else{
+                                                vals =  contextMetaManager.ui_getJointCircumference(main.selectedNode)
+                                                descList = contextMetaManager.ui_getJointCircumDesc(main.selectedNode)
+                                            }
+
+                                            for(var i =0; i<vals.length; i++)
+                                            {
+                                                var desc
+                                                if (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1)
+                                                    desc = contextMetaManager.ui_getLandmarkDescriptionFromAnatomyDB(vals[i])
+                                                else if(i< descList.length)
+                                                    desc = descList[i]
+                                                if(desc == "")
+                                                     desc = "No description available"
+                                                circumInfoList.append({circumference: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description : desc  })
+                                            }
+                                        }
+
+                                        function processClickedItem(row)
+                                        {
+                                             index = row
+                                        }
+
+                                        TableViewColumn
+                                        {
+                                            role: "circumference"
+                                            title: "Circumference Location Landmarks"
+                                            width: 120
+                                        }
+                                        TableViewColumn
+                                        {
+                                            role: "defined"
+                                            title: "Defined"
+                                            width: 60
+                                        }
+                                        TableViewColumn
+                                        {
+                                            id:circumInfoViewDescription
+                                            visible: true
+                                            role: "description"
+                                            title: "Description"
+                                            width: 420
+                                        }
+
+                                        onClicked:processClickedItem(row)
+
+                                        Component.onCompleted:
+                                        {
+
+                                        }
                                     }
-                                    else{
-                                        vals =  contextMetaManager.ui_getJointCircumference(main.selectedNode)
-                                        descList = contextMetaManager.ui_getJointCircumDesc(main.selectedNode)
-                                    }
-
-                                    for(var i =0; i<vals.length; i++)
-                                    {
-                                        var desc
-                                        if (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1)
-                                            desc = contextMetaManager.ui_getLandmarkDescriptionFromAnatomyDB(vals[i])
-                                        else if(i< descList.length)
-                                            desc = descList[i]
-                                        if(desc == "")
-                                             desc = "No description available"
-                                        circumInfoList.append({circumference: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description : desc  })
-                                    }
-                                }
-
-                                function processClickedItem(row)
-                                {
-                                     index = row
-                                }
-
-                                TableViewColumn
-                                {
-                                    role: "circumference"
-                                    title: "Circumference Location Landmarks"
-                                    width: 100
-                                }
-                                TableViewColumn
-                                {
-                                    role: "defined"
-                                    title: "Defined"
-                                    width: 100
-                                }
-                                TableViewColumn
-                                {
-                                    id:circumInfoViewDescription
-                                    visible: true
-                                    role: "description"
-                                    title: "Description"
-                                    width:200
-                                }
-
-                                onClicked:processClickedItem(row)
-
-                                Component.onCompleted:
-                                {
-
-                                }
                             }
                         }
 
