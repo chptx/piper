@@ -434,7 +434,7 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         self.contact.node.removeObject(self.contact.compliance)
         self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=2e-4, errorMin=SofaPython.units.length_from_SI(0.002))
-        self.contact.node.init()
+        self.spline.node.init()
         return True
 
     def removeController(self):
