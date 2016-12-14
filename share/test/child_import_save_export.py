@@ -10,8 +10,8 @@ project = piper.app.Project()
 
 # import Child
 project.importModel("Formatrules_LSDyna_Fixed.pfr", 
-                    os.path.join(modelPath, "LBMC_6YO_Ref_Model_v1.1/LBMC6YO_description_LSDyna.pmr"),
-                    os.path.join(modelPath, "LBMC_6YO_Ref_Model_v1.1/LBMC.dyn"),
+                    os.path.join(modelPath, "PIPER_ChildModel_6YO/Child_model.pmr"),
+                    os.path.join(modelPath, "PIPER_ChildModel_6YO/Child_model.dyn"),
                     piper.hbm.Length_mm);
 
 # save Child
@@ -22,4 +22,4 @@ piper.test.expect_true(os.path.exists(chilpProjectFile), "Child project was not 
 # export Child
 chilpExportDir = os.path.join(piper.app.tempDirectoryPath(), "childExport")
 project.exportModel(chilpExportDir)
-piper.test.expect_true(os.path.exists(chilpExportDir+"/LBMC.dyn"), "Child model was not exported in {0}".format(chilpExportDir))
+piper.test.expect_true(os.path.exists(chilpExportDir+"/Child_model.dyn"), "Child model was not exported in {0}".format(chilpExportDir))
