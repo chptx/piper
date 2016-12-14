@@ -425,7 +425,7 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
 
         # MechanicalObject to pick the spline control points
         self.ctrlpNode = self.spline.node.createChild("spineSplineCtrlp")
-        self.ctrlpNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale), showColor="0 1 0 1")
+        self.ctrlpNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", reset_position="@../spline.controlPoints", drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale), showColor="0 1 0 1")
         self.ctrlpNode.createObject("MeshTopology", name="topology", position="@ctrlp.position", edges=SofaPython.Tools.listToStr(ctrlpDisplayEdges)) # just to display bezier curve controls
 
         # create the constraint between the vertebra centers and the spline
