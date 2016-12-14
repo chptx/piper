@@ -419,11 +419,12 @@ ModuleToolWindow
         }
     }
     property variant indexOfMetricUsedForComputeQuality: 100
-    property variant ctfParamsArray: [[]]
+	property variant ctfParamsArray: [[]]
 
     //Return an array to c++ with all the quality parameters setled in the GUI by the user
     function getLUTParametersForQuality()
     {
+
         var nbRanges = 0;
 
         //Count how many ranges determined by the user and send the data to c++
@@ -444,6 +445,8 @@ ModuleToolWindow
         }
         if (nbRanges > 0)
             myMeshOptimizing.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
+
+		ctfParamsArray= [[]]
     }
     MeshOptimizing
     {

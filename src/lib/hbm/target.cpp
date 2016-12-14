@@ -574,7 +574,44 @@ size_t TargetList::size() const
             weight.size() +
             height.size() +
             controlPoint.size();
+}
 
+
+void TargetList::addTarget(std::shared_ptr<AbstractTarget> t, std::string type)
+{
+    if (0 == type.compare(AnthropometricLengthTarget::type())) {
+        anthropometricLength.push_back(*static_cast<AnthropometricLengthTarget *>(t.get()));
+    }
+    else if (0 == type.compare(FixedBoneTarget::type())) {
+        fixedBone.push_back(*static_cast<FixedBoneTarget *>(t.get()));
+    }
+    else if (0 == type.compare(LandmarkTarget::type())) {
+        landmark.push_back(*static_cast<LandmarkTarget *>(t.get()));
+    }
+    else if (0 == type.compare(JointTarget::type())) {
+        joint.push_back(*static_cast<JointTarget *>(t.get()));
+    }
+    else if (0 == type.compare(FrameToFrameTarget::type())) {
+        frameToFrame.push_back(*static_cast<FrameToFrameTarget *>(t.get()));
+    }
+    else if (0 == type.compare(ScalingParameterTarget::type())) {
+        scalingparameter.push_back(*static_cast<ScalingParameterTarget *>(t.get()));
+    }
+    else if (0 == type.compare(AnthropometricBodySectiontarget::type())) {
+        anthropometricBodySection.push_back(*static_cast<AnthropometricBodySectiontarget *>(t.get()));
+    }
+    else if (0 == type.compare(AgeTarget::type())) {
+        age.push_back(*static_cast<AgeTarget *>(t.get()));
+    }
+    else if (0 == type.compare(HeightTarget::type())) {
+        height.push_back(*static_cast<HeightTarget *>(t.get()));
+    }
+    else if (0 == type.compare(WeightTarget::type())) {
+        weight.push_back(*static_cast<WeightTarget *>(t.get()));
+    }
+    else if (0 == type.compare(ControlPoint::type())) {
+        controlPoint.push_back(*static_cast<ControlPoint *>(t.get()));
+    }
 }
 
 AbstractTarget *TargetList::addTarget(std::string type)
@@ -628,6 +665,47 @@ AbstractTarget *TargetList::addTarget(std::string type)
 }
 
 
+std::shared_ptr<AbstractTarget> TargetList::createTarget(std::string type)
+{
+    if (0 == type.compare(AnthropometricLengthTarget::type())) {
+        return std::make_shared<AnthropometricLengthTarget>();
+    }
+    else if (0 == type.compare(FixedBoneTarget::type())) {
+        return std::make_shared<FixedBoneTarget>();
+    }
+    else if (0 == type.compare(LandmarkTarget::type())) {
+        return std::make_shared<LandmarkTarget>();
+    }
+    else if (0 == type.compare(JointTarget::type())) {
+        return std::make_shared<JointTarget>();
+    }
+    else if (0 == type.compare(FrameToFrameTarget::type())) {
+        return std::make_shared<FrameToFrameTarget>();
+    }
+    else if (0 == type.compare(ScalingParameterTarget::type())) {
+        return std::make_shared<ScalingParameterTarget>();
+    }
+    else if (0 == type.compare(AnthropometricBodySectiontarget::type())) {
+        return std::make_shared<AnthropometricBodySectiontarget>();
+    }
+    else if (0 == type.compare(AgeTarget::type())) {
+        return std::make_shared<AgeTarget>();
+    }
+    else if (0 == type.compare(HeightTarget::type())) {
+        return std::make_shared<HeightTarget>();
+    }
+    else if (0 == type.compare(WeightTarget::type())) {
+        return std::make_shared<WeightTarget>();
+    }
+    else if (0 == type.compare(ControlPoint::type())) {
+        return std::make_shared<ControlPoint>();
+    }
+    else
+        return nullptr;
+}
+
+
+
 std::string TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
 {
     if (parentElement->FirstChildElement("targetList")==nullptr)
@@ -637,11 +715,22 @@ std::string TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
     const tinyxml2::XMLElement* xmlTarget = parentElement->FirstChildElement("targetList")->FirstChildElement("target");
     while(xmlTarget!=nullptr) {
         std::string type = xmlTarget->Attribute("type");
-        AbstractTarget *target = addTarget(type);
+        std::shared_ptr<AbstractTarget> target = createTarget(type);
         if (target == nullptr)
-            errors << "TargetList::addTarget: unknown target type: " + type << "; ";
+            errors << std::endl << "TargetList::addTarget: unknown target type: " + type;
         else
-            target->parseXml(xmlTarget);
+        {
+            try
+            {
+                target->parseXml(xmlTarget);
+                addTarget(target, type); // add only if it was succesfully parsed
+            }
+            catch (std::exception ex)
+            {
+                errors << std::endl << "Error reading target: " << ex.what() << "; this target will be ignored.";
+            }
+
+        }
         xmlTarget = xmlTarget->NextSiblingElement("target");
     }
     return errors.str();

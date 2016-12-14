@@ -43,6 +43,7 @@
 
 #include "anatomyDB/query.h"
 
+
 #include <fstream>
 
 // for visualization
@@ -69,6 +70,8 @@
 #include <QtConcurrent/QtConcurrent>
 
 #include <boost/container/map.hpp>
+
+#include "../application/module/contourDeformation/ContourGen.h"
 
 using namespace piper::hbm;
 using namespace piper::metaeditor;
@@ -849,6 +852,82 @@ namespace piper {
 			}
 			Context::instance().display().SelectElementsByEntities();
 			Context::instance().display().DeselectAllActors();
+		}
+
+		bool MetaEditor::ui_validateContourCLXml(const QUrl& modelFile){
+			std::string filename = modelFile.toLocalFile().toStdString();
+			ifstream infile(filename);
+
+			if (infile.good())
+			{
+				string sLine;
+				getline(infile, sLine);
+				infile.close();
+				if (sLine == "<hbmSkeleton>"){
+					pInfo() << "The file selected is a contourCl xml file." << endl;
+					return true;
+				}
+				else{
+					pInfo() << "The file selected is not a contourCL xml file." << endl;
+					return false;
+				}
+			}
+			else
+				return false;
+
+
+		}
+
+		void  MetaEditor::ui_loadContourCLXml(const QUrl& modelFile){
+			std::string file = modelFile.toLocalFile().toStdString();
+			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			pskeleton->Init();
+			std::ifstream infile(file.c_str());
+			if (infile.good()){
+				if (pskeleton->ReadContourCL(file) == true)
+				{
+					pskeleton->ComputeSkeleton();
+				}
+				else
+					pCritical() << "file parsing error";
+
+			}
+			else{
+				pCritical() << "file does not exist";
+			}
+
+		}
+
+		void MetaEditor::ui_showContoursForCLElement(QString name,QString type){
+			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			if (type.toStdString() == "joint")
+				pskeleton->GetContourforJoint(name.toStdString());
+			else 
+				pskeleton->GetContourforBR(name.toStdString());
+		}
+
+		void MetaEditor::generateContBusyIndicator(int visible)
+		{
+			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::ui_contourDisplay, this, visible), false, false, false, false, false);
+		}
+
+		void MetaEditor::ui_contourDisplay(int visible){
+			FEModel& fem1 = Context::instance().project().model().fem();
+			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			pskeleton->ForceContourGen();
+			/*if (visible == 1){
+				pInfo() << "before contour display: " << fem1.getNbNode() << endl;
+				pInfo() << INFO << QStringLiteral("Show Contours") << endl;
+				piper::ContourGen* pskeleton = ContourGen::getInstance();
+				pskeleton->ComputeContours();
+				pInfo() << "after contour display: " << fem1.getNbNode() << endl;
+			}
+			else{
+				pInfo() << INFO << QStringLiteral("Hide Contours") << endl;
+				piper::ContourGen* pskeleton = ContourGen::getInstance();
+				pskeleton->HideContoursListForBR();
+			}*/
+			 
 		}
 	}	
 }

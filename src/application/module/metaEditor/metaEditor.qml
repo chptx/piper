@@ -102,6 +102,13 @@ ModuleLayout
                 tooltip: "Define the required ContourCl elements"
                 toolWindow: completeContourCLWindow
             }
+            ModuleToolWindowButton
+            {
+                text:"\& Edit ContourCL "
+                //enabled : false
+                toolWindow: contourCLWindow
+                shortcutChar: "C"
+            }
             GroupBox{
                 Layout.fillWidth: true
                 title: "Load/Save Metadata"
@@ -199,5 +206,8 @@ ModuleLayout
     EditorContourWindow
     {
         id: editorContourWindow
+    }
+    ContourCLWindow{
+        id:contourCLWindow
     }
 }

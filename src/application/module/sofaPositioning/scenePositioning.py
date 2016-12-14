@@ -88,7 +88,7 @@ def createSceneAndController(rootNode):
     # predictors
     rootNode.createObject('PythonScriptController', name="spinePredictorQmlInteractor", filename="interactors.py", classname="SpinePredictorQmlInteractor")
 
-    rootNode.createObject("OrderIndependentTransparencyManager")
+#    rootNode.createObject("OrderIndependentTransparencyManager") # TODO add this component only above some openGL version
 
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 

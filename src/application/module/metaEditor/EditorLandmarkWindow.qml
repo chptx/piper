@@ -16,13 +16,25 @@ ModuleToolWindow
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
 
+    property var landmarkList: []
     property string lmrkType : ""
 
     property string create : ""
 
     onCreateChanged: {
-        landmarkName.text = create
+        if(create!=""){
+            landmarkName.text = create
+            var type = contextMetaManager.getTypeOfLandmark(create)
+            if(type == "POINT"){
+                landmarkType.model = [ "point","sphere", "barycentre" ]
+            }else if(type == "BARYCENTER" ){
+                landmarkType.model = [ "barycentre","point","sphere"  ]
+            }else if(type == "SPHERE"){
+                landmarkType.model = [ "sphere","point", "barycentre" ]
+            }
+        }
     }
+
 
     MessageDialog {
         id: messageDialog
@@ -35,7 +47,7 @@ ModuleToolWindow
     }
 
     GroupBox{
-        title: "Create A New Landmark"
+        title: ""
     GridLayout
     {
         width: parent.width
@@ -46,9 +58,31 @@ ModuleToolWindow
                     TextField
                     {
                         id:landmarkName;
-                        placeholderText: qsTr("Landmark Name")
+                        placeholderText: qsTr("Enter Landmark Name")
                         Layout.row: 0
                         Layout.column : 0
+
+                        onTextChanged: {
+                            if(landmarkList.length === 0)
+                                landmarkList = contextMetaManager.getLandmarkList()
+                            else{
+                                var found = false
+                                for(var landmark in landmarkList)
+                                    if(text === landmark){
+                                        found = true
+                                        break
+                                    }
+                                if(found){
+                                    addPointSet.enabled = false
+                                    updateLandmark.enabled = true
+                                }
+                                else{
+                                    updateLandmark.enabled = false
+                                    addPointSet.enabled = true
+                                 }
+                            }
+                        }
+
                     }
 
 //                    ColumnLayout {
@@ -187,12 +221,12 @@ ModuleToolWindow
                 ComboBox {
                     id: landmarkType
                     width: parent.width
-                    model: [ "Sphere", "Barycentre", "Point"]
+                    model: [ "sphere", "barycentre", "point"]
                     currentIndex: -1
                     onCurrentIndexChanged: {
                         switch(currentIndex){
                             case 0:
-                                mainWindow.lmrkType = "sphere"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A sphere type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
@@ -200,7 +234,7 @@ ModuleToolWindow
                                 break;
 
                             case 1:
-                                mainWindow.lmrkType = "barycentre"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A bary centre type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
@@ -208,7 +242,7 @@ ModuleToolWindow
                                 break;
 
                             case 2:
-                                mainWindow.lmrkType = "point"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A point type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
@@ -216,14 +250,14 @@ ModuleToolWindow
                                 break;
 
                             case 3:
-                                mainWindow.lmrkType = "centroid_points"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A centroid of points type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
                                 break;
 
                             case 4:
-                                mainWindow.lmrkType = "centroid_section"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A Centroid of section";
                                 //pickers.visible = false
                                 centroidOfSectionParameters.visible = true
@@ -699,6 +733,15 @@ ModuleToolWindow
                         myMetaEditor.getSelectedNodeIDsBusyIndicator(landmarkName.text, mainWindow.lmrkType, 0);
                         listModel.append({role: landmarkName.text});
                 }
+            }
+
+           Button{
+                 id: updateLandmark
+                 text: "Update"
+                 tooltip: "Update"
+                 onClicked:{
+                    create = ""
+                 }
             }
             Button{
                 id: remove

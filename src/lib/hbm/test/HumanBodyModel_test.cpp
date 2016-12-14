@@ -165,8 +165,8 @@ TEST(HumanBodyModel_test, write) {
     hbm02.history().addNewHistory("hist_04");
     check_history = hbm02.history().getHistoryList();
     EXPECT_TRUE(check_history[0] == "hist_01");
-    EXPECT_TRUE(check_history[1] == "hist_04");
-    EXPECT_TRUE(check_history.size() == 2);
+    EXPECT_TRUE(check_history[3] == "hist_04");
+    EXPECT_TRUE(check_history.size() == 4);
 
     // modify a node in current history
     hbm02.history().setCurrentModel("hist_01");

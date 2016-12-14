@@ -1227,6 +1227,49 @@ namespace piper {
 
 		}
 
+		Eigen::MatrixXd ProcessingFunc::getBezierControlPoints(std::vector<hbm::Coord> spline_info){
+
+			Eigen::Matrix4d cubic_tangent_mat; //M
+			Eigen::Matrix4d bezier_mat;  // N 
+			Eigen::MatrixXd ip_pts(4, 3);  // P
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+
+			bezier_mat << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			cubic_tangent_mat << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+
+			///
+			/// Cubic tangent input Points
+			///
+			ip_pts << spline_info.at(0)[0], spline_info.at(0)[1], spline_info.at(0)[2]  // p0  Femur(knee) 1st control
+				, spline_info.at(1)[0], spline_info.at(1)[1], spline_info.at(1)[2]  // p0 Tibia(Knee) Last Control
+				, spline_info.at(2)[0], spline_info.at(2)[1], spline_info.at(2)[2]  // p0 tangent at first
+				, spline_info.at(3)[0], spline_info.at(3)[1], spline_info.at(3)[2];  // p0 tangent at last
+
+			//			A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
+
+			///
+			/// Returns a matrix of Bezier Control Points
+			///
+			Eigen::MatrixXd Bezier_points;
+			std::cout << "in";
+			Bezier_points = bezier_mat.inverse()*cubic_tangent_mat*ip_pts;
+			std::cout << "out";
+
+			return Bezier_points;
+
+
+
+		}
+
 
 		std::vector<double> ProcessingFunc::getAbcdOfContourPlane(Contour cont){
 			std::vector<double> abcd;
@@ -1325,30 +1368,37 @@ namespace piper {
 		*/
 
 			if (result == 1){
-					std::cout << std::endl;
+					std::cout << "RESULT = 1" <<  std::endl;
 			}
 			else if (result == 3){
 				if (q[0] <= 1 && q[0] >= 0){
+					std::cout << "RESULT = 3" << std::endl;
 					return q[0];
 				}
 				else if (q[1] <= 1 && q[1] >= 0){
+					std::cout << "RESULT = 3" << std::endl;
 					return q[1];
 				}
 				else if (q[2] <= 1 && q[2] >= 0){
+					std::cout << "RESULT = 3" << std::endl;
 					return q[2];
 				}
 				else{
+					std::cout << "RESULT = 3" << std::endl;
 					return q[0];
 				}
 			}
 			else{
 				if (q[0] <= 1 && q[0] >= 0){
+					std::cout << "RESULT = 2" << std::endl;
 					return q[0];
 				}
 				else if (q[1] <= 1 && q[1] >= 0){
+					std::cout << "RESULT = 2" << std::endl;
 					return q[1];
 				}
 				else{
+					std::cout << "RESULT = 2" << std::endl;
 					return q[0];
 				}
 			}

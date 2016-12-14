@@ -151,7 +151,7 @@ public:
 
     /** Run script at \a scriptPath. The script is run asynchroneously.
      */
-    Q_INVOKABLE void runScript(QUrl scriptPath);
+    Q_INVOKABLE void runScript(QUrl scriptPath, QStringList args);
 
     
 public slots:
