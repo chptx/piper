@@ -347,8 +347,7 @@ ModuleToolWindow
                             onClicked: {
                                 if(main.selectedNode !== "")
                                     myMetaEditor.ui_showContoursForCLElement(main.selectedNode,main.selectedNodeType)
-                                .generateContBusyIndicator(1);
-                            }
+                                }
                         }
                         Button{
                             id : generateFullContoursButton
