@@ -1037,7 +1037,9 @@ namespace piper {
 
 		void MetaEditor::ui_contourDisplay(int visible){
 			FEModel& fem1 = Context::instance().project().model().fem();
-			if (visible == 1){
+			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			pskeleton->ForceContourGen();
+			/*if (visible == 1){
 				pInfo() << "before contour display: " << fem1.getNbNode() << endl;
 				pInfo() << INFO << QStringLiteral("Show Contours") << endl;
 				piper::ContourGen* pskeleton = ContourGen::getInstance();
@@ -1048,7 +1050,7 @@ namespace piper {
 				pInfo() << INFO << QStringLiteral("Hide Contours") << endl;
 				piper::ContourGen* pskeleton = ContourGen::getInstance();
 				pskeleton->HideContoursListForBR();
-			}
+			}*/
 			 
 		}
 

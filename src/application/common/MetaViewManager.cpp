@@ -1145,8 +1145,44 @@ namespace piper {
 		if (type.toStdString() == "entity"){
 
 		}
-
 	}
+
+		/// <summary>
+		/// Get the type of the landmark 
+		/// </summary>
+		/// <returns>QSting of the Landmark Type</returns>
+		QString MetaViewManager::getTypeOfLandmark(QString name){
+			std::string landmark = name.toStdString();
+			if (!Context::instance().project().model().empty()) {
+				FEModel& m_fem = Context::instance().project().model().fem();
+				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+					if (it->second.name() == landmark)
+						switch (it->second.type()){
+							case Landmark::Type::POINT:{
+								return(QString::fromStdString("POINT"));
+								break;
+							}
+							case Landmark::Type::BARYCENTER:{
+								return(QString::fromStdString("BARYCENTER"));
+								break;
+							}
+							case Landmark::Type::SPHERE:{
+								return(QString::fromStdString("SPHERE"));
+								break;
+							}
+							case Landmark::Type::IITD_WORKAROUND_GOUPNODE:{
+								return(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
+								break;
+							}
+						}
+				}
+			}
+			 
+		}
+
+
+	
 
 	
 

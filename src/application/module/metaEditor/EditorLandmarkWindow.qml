@@ -22,8 +22,17 @@ ModuleToolWindow
     property string create : ""
 
     onCreateChanged: {
-        if(create!="")
+        if(create!=""){
             landmarkName.text = create
+            var type = contextMetaManager.getTypeOfLandmark(create)
+            if(type == "POINT"){
+                landmarkType.model = [ "point","sphere", "barycentre" ]
+            }else if(type == "BARYCENTER" ){
+                landmarkType.model = [ "barycentre","point","sphere"  ]
+            }else if(type == "SPHERE"){
+                landmarkType.model = [ "sphere","point", "barycentre" ]
+            }
+        }
     }
 
 
@@ -212,12 +221,12 @@ ModuleToolWindow
                 ComboBox {
                     id: landmarkType
                     width: parent.width
-                    model: [ "Sphere", "Barycentre", "Point"]
+                    model: [ "sphere", "barycentre", "point"]
                     currentIndex: -1
                     onCurrentIndexChanged: {
                         switch(currentIndex){
                             case 0:
-                                mainWindow.lmrkType = "sphere"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A sphere type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
@@ -225,7 +234,7 @@ ModuleToolWindow
                                 break;
 
                             case 1:
-                                mainWindow.lmrkType = "barycentre"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A bary centre type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
@@ -233,7 +242,7 @@ ModuleToolWindow
                                 break;
 
                             case 2:
-                                mainWindow.lmrkType = "point"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A point type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
@@ -241,14 +250,14 @@ ModuleToolWindow
                                 break;
 
                             case 3:
-                                mainWindow.lmrkType = "centroid_points"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A centroid of points type landmark ";
                                 //pickers.visible = true
                                 centroidOfSectionParameters.visible = false
                                 break;
 
                             case 4:
-                                mainWindow.lmrkType = "centroid_section"
+                                mainWindow.lmrkType = currentText
                                 typeDescription.message = "A Centroid of section";
                                 //pickers.visible = false
                                 centroidOfSectionParameters.visible = true
