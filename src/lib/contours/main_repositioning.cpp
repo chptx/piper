@@ -4743,9 +4743,19 @@ namespace piper {
 			ContourCLj* cur_joint;
 			cur_joint = meta_ent.ctrl_line.getJoint(joint_name);  /// get pointer to current joint name
 
-			std::vector<Contour*> spline_contours = cur_joint->getJointContours();   /// contours at the given joint
+			std::vector<hbm::Contour*> upperhand;
+			std::string name;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
+			std::cout << name << std::endl;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
+			std::cout << "size upperhand contours: " << upperhand.size() << std::endl;
 
+			std::vector<Contour*> spline_contours = cur_joint->getJointContours();   /// contours at the given joint
 			std::cout << "size spline contours: " << spline_contours.size() << std::endl;
+
+			spline_contours.insert(spline_contours.end(), upperhand.begin(), upperhand.end());
+			std::cout << "size spline contours final: " << spline_contours.size() << std::endl;
+
 
 			vector<string> flexion_axes = cur_joint->getFlexionAxisLanadmarks();     /// flexion axis at the specific joint
 
@@ -4871,7 +4881,7 @@ namespace piper {
 						std::cout << "-angle_corr: " << -angle_corr;
 					}
 					else{
-/*						if (trans.pointOnsameSideOfPlane(reference_sidept, changept, spline_contours.at(contour_count)->abcd_contplane)){
+						if (trans.pointOnsameSideOfPlane(reference_sidept, changept, spline_contours.at(contour_count)->abcd_contplane)){
 							std::cout << contour_count << " u value: SAME SIDE " << spline_contours.at(contour_count)->uvalue << std::endl;
 							rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, flexion_axis_medialpt, flexion_axis_lateralpt);
 							double angle_corr = flexion_angle - spline_contours.at(contour_count)->uvalue*flexion_angle;
@@ -4884,7 +4894,6 @@ namespace piper {
 							rotated_contour = repo.rotate_this_contour(&cur_contour, spline_contours.at(contour_count)->uvalue*flexion_angle, contours_parallel_axis_a, contours_parallel_axis_b);
 							std::cout << "flexion angle: " << spline_contours.at(contour_count)->uvalue*flexion_angle << std::endl;
 						}
-						*/
 					}
 					
 
