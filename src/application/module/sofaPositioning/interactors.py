@@ -403,7 +403,7 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
             if not refName in sceneCommon.spineReferencePoints:
                 piper.app.logWarning("Missing vertebra {0}".format(pt))
                 continue
-            ctrlp.append(sceneCommon.spineReferencePoints[refName].dofs.position[0])
+            ctrlp.append(sceneCommon.spineReferencePoints[refName].dofs.position[0][0:3])
 
         self.splineEngine = self.spline.node.createObject("SplineEngine", template="Vec3", name="spline", useBezier=True, initSpline=SofaPython.Tools.listListToStr(ctrlp), ds=0.01)
         self.spline.dofs = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position", reset_position="@spline.position")
