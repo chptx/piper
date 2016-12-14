@@ -448,7 +448,6 @@ namespace piper {
 
 	void vtkMousePickStylePIPER::endActorDragging()
 	{
-		actorSelected->SetIsUpdated(true);
 		actorSelected = vtkSmartPointer<VtkDisplayActor>::New();
 		RBP_active = false;
 		parent->RemoveCellPixelHitArrays();
@@ -462,11 +461,11 @@ namespace piper {
 		actorSelected = VtkDisplayActor::SafeDownCast(parent->GetRenderWindow()->scenePicker->GetPixelInformation((unsigned int *)startPosition).Prop);
 		std::string actorName = actorSelected->GetName();
 		if (actorName.find("L#") != std::string::npos) {
+			parent->updatedActors[actorSelected->GetName()] = actorSelected;
 			vtkSmartPointer<vtkAlgorithm> algorithm = actorSelected->GetMapper()->GetInputConnection(0, 0)->GetProducer();
 			vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
 
-			double intersection[3];
-			
+			double intersection[3];			
 			if (this->parent->GetPickedPointOnMesh(startPosition, intersection))
 			{
 				srcReference->SetCenter(intersection[0], intersection[1], intersection[2]);

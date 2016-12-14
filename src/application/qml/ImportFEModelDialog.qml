@@ -80,7 +80,7 @@ Dialog {
                 folder = settings.recentFEModelFolder;
         }
         onAccepted: {
-            settings.recentFEModelFolder = folder;
+            //settings.recentFEModelFolder = folder;
             modelRulesFileText.text = selectModelRulesDialog.fileUrl
         }
     }
@@ -94,7 +94,7 @@ Dialog {
                 folder = settings.recentFEModelFolder;
         }
         onAccepted: {
-            settings.recentFEModelFolder = folder;
+            //settings.recentFEModelFolder = folder;
             modelFileText.text = selectModelDialog.fileUrl
         }
     }

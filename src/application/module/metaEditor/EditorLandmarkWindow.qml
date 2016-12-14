@@ -485,6 +485,8 @@ ModuleToolWindow
                         {
                             myMetaEditor.getSelectedNodeIDsBusyIndicator(listModel.get(i).role, mainWindow.lmrkType, 0, 1);
                             tableView.selection.clear();
+                            updateLandmark.enabled = false;
+                            removeLandmark.enabled = false;
                         }
                      }
                 }
@@ -499,6 +501,9 @@ ModuleToolWindow
                         if(tableView.selection.contains(i))
                         {
                             myMetaEditor.removeLandmark(listModel.get(i).role);
+                            tableView.selection.clear();
+                            updateLandmark.enabled = false;
+                            removeLandmark.enabled = false;
                         }
                      }
                 }

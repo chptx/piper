@@ -67,6 +67,7 @@ namespace piper {
 			void ui_showContoursForCLElement(QString name, QString type);
 			void generateContBusyIndicator(int visible);
 			void ui_contourDisplay(int visible);
+			void ui_computeSkeleton();
 
 		private:
 			std::vector<std::string> new_entities;

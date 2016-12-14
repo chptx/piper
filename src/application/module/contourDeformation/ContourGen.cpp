@@ -1848,7 +1848,7 @@ std::cout << __LINE__ << std::endl;
 
         std::stringstream endname;
         endname << current_br->name;
-        AddEndPointSphere(landmark,endname.str());
+        //AddEndPointSphere(landmark,endname.str());
         CLActors.push_back(endname.str());
 
         endname.str( std::string() );
@@ -1882,12 +1882,12 @@ std::cout << __LINE__ << std::endl;
 
            std::stringstream endname;
            endname << current_br->name << "_proximal";
-           AddEndPointSphere(proximal,endname.str());
+           //AddEndPointSphere(proximal,endname.str());
            CLActors.push_back(endname.str());
            endname.str( std::string() );
            endname.clear();
            endname << current_br->name << "_distal";
-           AddEndPointSphere(distal,endname.str());
+           //AddEndPointSphere(distal,endname.str());
            CLActors.push_back(endname.str());
            AddLinearSkeletonElement(proximal,distal,current_br->name);
 

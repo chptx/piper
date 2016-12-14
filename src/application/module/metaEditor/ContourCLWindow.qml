@@ -52,6 +52,13 @@ ModuleToolWindow
                 }
             }
 
+            Button {
+                text :"Refresh ContourCL Display"
+                onClicked: {
+                    myMetaEditor.ui_computeSkeleton();
+                }
+            }
+
             FileDialog {
                 id: openContourCLXMLDialog
                 title: qsTr("Open ContourCL xml File...")

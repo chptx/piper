@@ -483,23 +483,23 @@ namespace piper {
                 if (m_meta.hasLandmark(itName->toString().toStdString()))
                 {
 					toggleLandmarkDisplay(itName->toString().toStdString(), itVisible->toBool());
-                    if (visualizeAsPoints)
+					/*
+					if (visualizeAsPoints)
                     {
                         if (itVisible->toBool())
-							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(itName->toString().toStdString());
+							m_fem.getFEModelVTK()->activateLandmarkPoints(itName->toString().toStdString());
                         else
                             m_fem.getFEModelVTK()->deactivateLandmarkPoints(itName->toString().toStdString());
                     }
                     else
                     {
                         if (itVisible->toBool())
-							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(itName->toString().toStdString());
+							m_fem.getFEModelVTK()->activateLandmarkPositions(itName->toString().toStdString());
                         else
                             m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(itName->toString().toStdString());
-                    }
+                    }*/
                 }
             }
-            Context::instance().display().Render();
 			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
 			{
 				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
@@ -523,9 +523,10 @@ namespace piper {
 		}
 
 		if (!flag){
-			FEModel& m_fem = Context::instance().project().model().fem();
+			FEModel& m_fem = Context::instance().project().model().fem();			
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			Landmark landmark = m_meta.landmark(name);			
+			/*
 			VId group = landmark.get_groupNode();
 			SId sId;
 			for (auto it = group.begin(); it != group.end(); ++it)
@@ -538,14 +539,23 @@ namespace piper {
 				Context::instance().display().AddActor(pointActor, setname, true, DISPLAY_MODE::LANDMARKS, true, false);
 				Context::instance().display().Render();
 				Context::instance().display().SetActorVisible(setname, visible);
-			}
-			/*
+			}*/
 			Coord coord = landmark.position(m_fem);
-			vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(coord[0], coord[1], coord[2], 2, 1.0, 0.0, 0.0);
-			Context::instance().display().AddActor(pointActor, "L#" + name + "#position", true, DISPLAY_MODE::LANDMARKS, true, false);
+			vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(coord[0], coord[1], coord[2], 2);
+			std::string idString = "#position";
+			if (landmark.type() == Landmark::Type::POINT){
+				VId group = landmark.get_groupNode();
+				SId sId;
+				for (auto it = group.begin(); it != group.end(); ++it)
+					sId.insert(m_fem.getGroupNode(*it).get().begin(), m_fem.getGroupNode(*it).get().end());
+
+				for (auto it = sId.begin(); it != sId.end(); ++it){
+					idString = "#" + std::to_string(*it);
+				}
+			}
+			Context::instance().display().AddActor(pointActor, "L#" + name + idString, true, DISPLAY_MODE::LANDMARKS, true, false);
 			Context::instance().display().Render();
-			Context::instance().display().SetActorVisible("L#" + name + "#position", visible);
-			*/			
+			Context::instance().display().SetActorVisible("L#" + name + idString, visible);
 		}
 	}
     

@@ -393,28 +393,27 @@ namespace piper {
 					new_landmarks.push_back(name);
 				}
 			}
-			if (update == 0){
+			if (update == 1){
 				updateLandmarkPoints();
 			}
 		}
 
 		void MetaEditor::updateLandmarkPoints(){
-			m_actors = Context::instance().display().GetDisplayActors();
-			for (auto it = m_actors->begin(); it != m_actors->end(); ++it) {
-				if (it->second->GetIsUpdated()){
-					std::string actorName = it->second->GetName();
-					if (actorName.find("L#") != std::string::npos) {
-						vtkSmartPointer<vtkAlgorithm> algorithm = it->second->GetMapper()->GetInputConnection(0, 0)->GetProducer();
-						vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
-						auto vstr = metaViewManager.explode(actorName, '#');
-						Id nodeId = std::stoi(vstr.at(2));
-						FEModel& m_fem = Context::instance().project().model().fem();
-						auto node = m_fem.get<Node>(nodeId);
-						auto center = srcReference->GetCenter();
-						node->setCoord(center[0], center[1], center[2]);
-						it->second->GetProperty()->SetColor(1.0, 1.0, 1.0);
-						Context::instance().display().Render();
-					}
+			auto updatedActors = Context::instance().display().updatedActors;
+			for (auto it = updatedActors.begin(); it != updatedActors.end(); ++it) {
+				std::string actorName = it->second->GetName();
+				if (actorName.find("L#") != std::string::npos){
+					vtkSmartPointer<vtkAlgorithm> algorithm = it->second->GetMapper()->GetInputConnection(0, 0)->GetProducer();
+					vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
+					auto vstr = metaViewManager.explode(actorName, '#');
+					Id nodeId = std::stoi(vstr.at(2));
+					FEModel& m_fem = Context::instance().project().model().fem();
+					auto node = m_fem.get<Node>(nodeId);
+					auto center = srcReference->GetCenter();
+					node->setCoord(center[0], center[1], center[2]);
+					it->second->GetProperty()->SetColor(1.0, 1.0, 1.0);
+					Context::instance().display().Render();
+					auto nd = m_fem.get<Node>(nodeId);
 				}
 			}
 		}
@@ -1080,6 +1079,11 @@ namespace piper {
 				pskeleton->HideContoursListForBR();
 			}*/
 			 
+		}
+
+		void  MetaEditor::ui_computeSkeleton(){
+			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			pskeleton->ComputeSkeleton();
 		}
 	}	
 }
