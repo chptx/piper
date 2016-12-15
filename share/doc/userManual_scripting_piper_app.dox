@@ -6,13 +6,6 @@
 
 namespace piper {
 
-namespace units {
-/** Length units definition
- * \ingroup piper_app
- */
-enum class Length {m, dm, cm, mm};
-}
-
 /** Application context. In particular it stores the current application project.
  * \warning In batch mode, the context cannot be accessed, the piper::Project class should be used directly.
  * \ingroup piper_app
@@ -24,7 +17,7 @@ public:
     piper::Project& project();
 };
 
-/**
+/** Piper project. 
  * \ingroup piper_app
  */
 class Project {

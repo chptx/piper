@@ -5,7 +5,9 @@
  
 namespace piper {
 namespace units {
-
+/** Length units definition
+ * \ingroup piper_hbm
+ */
 enum class Length {m, dm, cm, mm};
 }
 
