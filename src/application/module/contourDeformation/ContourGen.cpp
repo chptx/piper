@@ -629,6 +629,7 @@ namespace piper {
     {
         double Normal[3];
         double Proximal[3], Distal[3];
+        Coord proximal,distal,normal;
         double number_of_contours = DEFAULT_CONTOUR_COUNT;
 
        pDebug() << current_br->name << " " << current_br->cplandmarks.size() ;
@@ -639,204 +640,189 @@ namespace piper {
 		if (current_br->cplandmarks.size() > 0)
 		{
             //Contours for linear BR
-            if (current_br->cplandmarks.size() == 2){
-				//Get Proximal Landmark
-				hbm::SId newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(0));
-				if (newnode.size() > 0)
-				{
-					std::set<Id>::iterator it;
-					for (it = newnode.begin(); it != newnode.end(); ++it)
-					{
-						int x = *it;
-						NodePtr iter = m_fem.get<Node>(*it);
-						Proximal[0] = iter->getCoordX();
-						Proximal[1] = iter->getCoordY();
-						Proximal[2] = iter->getCoordZ();
-					}
+            if (current_br->cplandmarks.size() == 2 &&
+                    !current_br->cplandmarks.at(0).empty() &&
+                    !current_br->cplandmarks.at(1).empty())
+            {
+                proximal = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+                distal = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+                normal = proximal - distal;
+                double distance = normal.norm();
+                normal.normalize();
 
-					//Get Distal Landmark
-					std::set<Id>::iterator it2;
-					newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
-					for (it = newnode.begin(); it != newnode.end(); ++it)
-					{
-						int x = *it;
-						NodePtr iter = m_fem.get<Node>(*it);
+                Normal[0] = normal(0);
+                Normal[1] = normal(1);
+                Normal[2] = normal(2);
 
-						Distal[0] = iter->getCoordX();
-						Distal[1] = iter->getCoordY();
-						Distal[2] = iter->getCoordZ();
-					}
+                Proximal[0] = proximal(0);
+                Proximal[1] = proximal(1);
+                Proximal[2] = proximal(2);
+
+                Distal[0] = distal(0);
+                Distal[1] = distal(1);
+                Distal[2] = distal(2);
 
 
-					Normal[0] = Proximal[0] - Distal[0];
-					Normal[1] = Proximal[1] - Distal[1];
-					Normal[2] = Proximal[2] - Distal[2];
+                //Get the Model Actor
+                std::string BodyRegion;
+                BodyRegion = current_br->skingenericmetadata;
+                pDebug() << BodyRegion ;
+
+                if (current_br->name == "Left_thigh" || current_br->name == "Right_thigh")
+                    number_of_contours = THIGH_CONTOUR_COUNT;
+                else if (current_br->name == "Right_leg" || current_br->name == "Left_leg")
+                    number_of_contours = CALF_CONTOUR_COUNT;
+                else if (current_br->name == "Right_foot" || current_br->name == "Left_foot")
+                    number_of_contours = FOOT_CONTOUR_COUNT;
+                else
+                    number_of_contours = DEFAULT_CONTOUR_COUNT;
+
+                if (!BodyRegion.empty())
+                {
+
+                    m_actors = Context::instance().display().GetDisplayActors();
+
+                    auto it = (*m_actors).find(BodyRegion);
+                    if (it != (*m_actors).end())
+                    {
 
 
-					//Get the Model Actor
-					std::string BodyRegion;
-                    BodyRegion = current_br->skingenericmetadata;
-                   pDebug() << BodyRegion ;
+                        vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
+                        //Extend contours for foot beyond the given landmark
+                        if (current_br->name == "Right_foot" || current_br->name == "Left_foot")
+                        {
+                           Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
+                           Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
+                           Distal[2] = Distal[2] + (Distal[2] - Proximal[2]);
+                        }
 
-					if (current_br->name == "Left_thigh" || current_br->name == "Right_thigh")
-						number_of_contours = THIGH_CONTOUR_COUNT;
-					else if (current_br->name == "Right_leg" || current_br->name == "Left_leg")
-						number_of_contours = CALF_CONTOUR_COUNT;
-					else if (current_br->name == "Right_foot" || current_br->name == "Left_foot")
-						number_of_contours = FOOT_CONTOUR_COUNT;
-                    else
-                        number_of_contours = DEFAULT_CONTOUR_COUNT;
+                        double range[2];
+                        range[0] = -distance / 2;
+                        range[1] = distance / 2;
 
-                    if (!BodyRegion.empty())
-					{
+                        double Location[3];
+                        double translate[3];
+                        vtkSmartPointer<vtkPolyData> polydataCopy = vtkSmartPointer<vtkPolyData>::New();
 
-                        m_actors = Context::instance().display().GetDisplayActors();
-
-                        auto it = (*m_actors).find(BodyRegion);
-                        if (it != (*m_actors).end())
+                        for (double contour_no = 0; contour_no <= number_of_contours; contour_no++)
                         {
 
+                            //Linear interpolation of contour location between proximal and distal landmark
+                            Location[0] = Proximal[0] * (contour_no / number_of_contours) + Distal[0] * ((number_of_contours - contour_no) / number_of_contours);
+                            Location[1] = Proximal[1] * (contour_no / number_of_contours) + Distal[1] * ((number_of_contours - contour_no) / number_of_contours);
+                            Location[2] = Proximal[2] * (contour_no / number_of_contours) + Distal[2] * ((number_of_contours - contour_no) / number_of_contours);
 
-                            vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
-
-                            //Extend contours for foot beyond the given landmark
-                            if (current_br->name == "Right_foot" || current_br->name == "Left_foot")
-                            {
-                                Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
-                                Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
-                                Distal[2] = Distal[2] + (Distal[2] - Proximal[2]);
-                            }
-
-                            double distance = sqrt(vtkMath::Distance2BetweenPoints(Proximal, Distal));
-
-
-                            double range[2];
-                            range[0] = -distance / 2;
-                            range[1] = distance / 2;
-
-                            double Location[3];
-                            double translate[3];
-                            vtkSmartPointer<vtkPolyData> polydataCopy = vtkSmartPointer<vtkPolyData>::New();
-
-                            for (double contour_no = 0; contour_no <= number_of_contours; contour_no++)
+                            //for hand extend the forarm contours
+                            if(contour_no == number_of_contours)
                             {
 
-                                //Linear interpolation of contour location between proximal and distal landmark
-                                Location[0] = Proximal[0] * (contour_no / number_of_contours) + Distal[0] * ((number_of_contours - contour_no) / number_of_contours);
-                                Location[1] = Proximal[1] * (contour_no / number_of_contours) + Distal[1] * ((number_of_contours - contour_no) / number_of_contours);
-                                Location[2] = Proximal[2] * (contour_no / number_of_contours) + Distal[2] * ((number_of_contours - contour_no) / number_of_contours);
-
-                                //for hand extend the forarm contours
-                                if(contour_no == number_of_contours)
+                                if(current_br->name == "Right_foot" || current_br->name == "Left_foot")
                                 {
-
-                                    if(current_br->name == "Right_foot" || current_br->name == "Left_foot")
+                                    for(int i = 0 ; i < 1; i++)
                                     {
-                                        for(int i = 0 ; i < 1; i++)
-                                        {
-                                            //Cut location
-                                            translate[0] =  0.6*(Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
-                                            translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
-                                            translate[2] =  0.6*(Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
+                                        //Cut location
+                                        translate[0] =  0.6*(Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
+                                        translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
+                                        translate[2] =  0.6*(Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
 
-                                            contour_no = contour_no + i;
-                                            ExtendContour(polydataCopy,contour_no,translate,current_br);
-                                        }
-
+                                        contour_no = contour_no + i;
+                                        ExtendContour(polydataCopy,contour_no,translate,current_br);
                                     }
-
-                                    if(current_br->name == "Right_hand" || current_br->name == "Left_hand")
-                                    {
-                                        for(int i = 0 ; i < 5; i++)
-                                        {
-                                            //Cut location
-                                            translate[0] = 0.6*(Distal[0] - Proximal[0]) +  i*((Distal[0] - Proximal[0])/10);
-                                            translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i*((Distal[1] - Proximal[1])/10);
-                                            translate[2] = 0.6*(Distal[2] - Proximal[2]) +  i*  ((Distal[2] - Proximal[2])/10);
-
-                                            contour_no = contour_no + i;
-                                            ExtendContour(polydataCopy,contour_no,translate,current_br,2.0);
-                                        }
-
-                                    }
-
-
-              /*                      if(current_br->name == "Left_forearm" || current_br->name == "forearmr")
-                                    {
-                                        for(int i = 0 ; i < 11; i++)
-                                        {
-                                            //Cut location
-                                            translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
-                                            translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
-                                            translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
-
-                                            contour_no = contour_no + i;
-                                            ExtendContour(polydataCopy,contour_no,translate,current_br);
-                                        }
-
-                                    }
-                                    */
-                                    break;
 
                                 }
-
 
                                 if(current_br->name == "Right_hand" || current_br->name == "Left_hand")
                                 {
-                                      if(contour_no < SKIP_CONTOUR)
-                                          continue;
+                                    for(int i = 0 ; i < 5; i++)
+                                    {
+                                        //Cut location
+                                        translate[0] = 0.6*(Distal[0] - Proximal[0]) +  i*((Distal[0] - Proximal[0])/10);
+                                        translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i*((Distal[1] - Proximal[1])/10);
+                                        translate[2] = 0.6*(Distal[2] - Proximal[2]) +  i*  ((Distal[2] - Proximal[2])/10);
+
+                                        contour_no = contour_no + i;
+                                        ExtendContour(polydataCopy,contour_no,translate,current_br,2.0);
+                                    }
+
                                 }
 
 
+          /*                      if(current_br->name == "Left_forearm" || current_br->name == "forearmr")
+                                {
+                                    for(int i = 0 ; i < 11; i++)
+                                    {
+                                        //Cut location
+                                        translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
+                                        translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
+                                        translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
 
+                                        contour_no = contour_no + i;
+                                        ExtendContour(polydataCopy,contour_no,translate,current_br);
+                                    }
 
-                                vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
+                                }
+                                */
+                                break;
 
-                                // Lets get the cutter points
-                                vtkSmartPointer<vtkPoints> cutter_points =
-                                    vtkSmartPointer<vtkPoints>::New();
-                                cutter_points = cutteroutput->GetPoints();
-
-
-                                double scaling_factor = 1.05;
-                                double center[3];
-                                center[0] = cutteroutput->GetCenter()[0];
-                                center[1] = cutteroutput->GetCenter()[1];
-                                center[2] = cutteroutput->GetCenter()[2];
-                                vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
-                                scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, center);
-
-                                //Update the cutter points
-                                cutteroutput->SetPoints(scaled_cutter_points);
-
-                                //Take the copy of data
-                                polydataCopy->DeepCopy(cutteroutput);
-
-                                //concatenate _circumelem to the bodyregion
-                                std::stringstream name;
-                                name << current_br->name << "_contourelem" << contour_no;
-
-
-                                //Push the contour to skeleton Data structure
-                                cutter_points = cutteroutput->GetPoints();
-
-
-
-                                Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
-                                Context::instance().display().SetObjectColor(name.str(), 1.0, 0.2, 0, 0.8);
-                                Context::instance().display().SetObjectWidth(name.str(), 3);
-                                PushGeneratedContours(cutter_points, current_br, contour_no,name.str());
-                                ContourActors.push_back(name.str());
-                                name.str(std::string());
-                                name.clear();
                             }
+
+
+                            if(current_br->name == "Right_hand" || current_br->name == "Left_hand")
+                            {
+                                  if(contour_no < SKIP_CONTOUR)
+                                      continue;
+                            }
+
+
+
+
+                            vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
+
+                            // Lets get the cutter points
+                            vtkSmartPointer<vtkPoints> cutter_points =
+                                vtkSmartPointer<vtkPoints>::New();
+                            cutter_points = cutteroutput->GetPoints();
+
+
+                            double scaling_factor = 1.05;
+                            double center[3];
+                            center[0] = cutteroutput->GetCenter()[0];
+                            center[1] = cutteroutput->GetCenter()[1];
+                            center[2] = cutteroutput->GetCenter()[2];
+                            vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+                            scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, center);
+
+                            //Update the cutter points
+                            cutteroutput->SetPoints(scaled_cutter_points);
+
+                            //Take the copy of data
+                            polydataCopy->DeepCopy(cutteroutput);
+
+                            //concatenate _circumelem to the bodyregion
+                            std::stringstream name;
+                            name << current_br->name << "_contourelem" << contour_no;
+
+
+                            //Push the contour to skeleton Data structure
+                            cutter_points = cutteroutput->GetPoints();
+
+
+
+                            Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
+                            Context::instance().display().SetObjectColor(name.str(), 1.0, 0.2, 0, 0.8);
+                            Context::instance().display().SetObjectWidth(name.str(), 3);
+                            PushGeneratedContours(cutter_points, current_br, contour_no,name.str());
+                            ContourActors.push_back(name.str());
+                            name.str(std::string());
+                            name.clear();
                         }
-                        else
-                        {
-                            pWarning() << "Actor " << BodyRegion << "not present";
-                        }
-					}
+                    }
+                    else
+                    {
+                        pWarning() << "Actor " << BodyRegion << "not present";
+                    }
+                }
 				}
             } // Contours for spline type BR
             if (current_br->cplandmarks.size() >= 4)
@@ -844,8 +830,6 @@ namespace piper {
                 CreateContourForSplineBR(m_fem, m_meta,current_br);
 
             }
-
-		}
 
     }
 
