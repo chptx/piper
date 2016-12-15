@@ -28,7 +28,7 @@ namespace piper {
 			MetaViewManager();
             ~MetaViewManager();
 			
-			piper::hbm::ContourCLbr* MetaViewManager::getBodyRegionObject(std::string name);
+			piper::hbm::ContourCLbr* getBodyRegionObject(std::string name);
 			piper::hbm::ContourCLj* getJointObject(std::string name);
 			
 
@@ -208,7 +208,7 @@ namespace piper {
 			void setIsModelChanged(bool val);
 
 			std::vector<std::string> explode(const std::string& str, const char& ch);
-			std::vector<std::string> MetaViewManager::getLandmarkActorNames(std::string name);
+			std::vector<std::string> getLandmarkActorNames(std::string name);
 
 		protected:
 			void openContour(std::string const& modelFile);
