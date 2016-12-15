@@ -58,7 +58,7 @@ More options are available, refer to <tt>"piper --help"</tt> output.
 
 \include child_positioning_physics.py
 
-\section secScriptingReference Reference
+\section secScriptingReference Python API Reference
 
 The PIPER specific functions available in batch mode are split in several Python packages :
 - \ref piper_app
