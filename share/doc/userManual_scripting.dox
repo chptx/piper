@@ -5,7 +5,7 @@
 
 \section secScriptingOverview Overview
 
-The \e scripting capabilities of the PIPER application let the user insert custom operation in his workflow by \ref secScriptingScript. It is also possible to run complete workflows from scripts, this is the so called \ref secScriptingBatch.
+The \e scripting capabilities of the PIPER application let the user insert custom operation in his workflow by \ref secScriptingScript. It is also possible to run complete workflows from scripts, this is the so called \ref secScriptingBatch. The scripts are written in <a href="https://docs.python.org/2/">Python 2.7</a>, see \ref secScriptingReference for a reference of the PIPER specific python API.
 
 \section secScriptingRun Running a script
 
@@ -58,9 +58,9 @@ More options are available, refer to <tt>"piper --help"</tt> output.
 
 \include child_positioning_physics.py
 
-\section secScriptingReference Python API Reference
+\section secScriptingReference PIPER Python packages
 
-The PIPER specific functions available in batch mode are split in several Python packages :
+The PIPER specific functions are made available in batch thanks to several Python packages :
 - \ref piper_app
 - \ref piper_hbm
 - \ref piper_anatomydb
