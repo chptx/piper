@@ -1,6 +1,8 @@
 /**
 \page pageScripting
 
+\tableofcontents
+
 \section secScriptingOverview Overview
 
 The \e scripting capabilities of the PIPER application let the user insert custom operation in his workflow by \ref secScriptingScript. It is also possible to run complete workflows from scripts, this is the so called \ref secScriptingBatch.
@@ -46,9 +48,7 @@ $ piper --batch my_script.py
 \endverbatim
 More options are available, refer to <tt>"piper --help"</tt> output.
 
-\section secBatchQuick Quick start
-
-The functions available in batch mode are documented in \ref batch. Some example scripts follow.
+\section secScriptingBatchExample Examples
 
 \subsection secBatchExample01 Target creation
 
@@ -58,7 +58,12 @@ The functions available in batch mode are documented in \ref batch. Some example
 
 \include child_positioning_physics.py
 
+\section secScriptingReference Reference
 
-
+The PIPER specific functions available in batch mode are split in several Python packages :
+- \ref piper_app
+- \ref piper_hbm
+- \ref piper_anatomydb
 
 */
+
