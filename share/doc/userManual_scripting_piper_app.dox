@@ -70,7 +70,7 @@ std::string tempDirectoryPath(std::string const& module="");
 /** \name Logging  
  * These functions send a message to the application log, using the corresponding level.
  */
-/// @{
+/// \{
 
 /// \ingroup piper_app
 void logDebug(std::string const& message);
@@ -93,6 +93,6 @@ void logStart(std::string const& message);
 /// \ingroup piper_app
 void logDone(std::string const& message="");
 
-/// @}
+/// \}
 
 }

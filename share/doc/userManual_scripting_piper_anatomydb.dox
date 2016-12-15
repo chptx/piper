@@ -15,7 +15,7 @@ void init(std::string const& databaseFile="");
 /** \name Queries
  * These functions are the available queries to the anatomical database.
  */
-/// @{
+/// \{
 
 /// \ingroup piper_anatomydb
 unsigned int getEntityId(std::string const& name);
@@ -89,7 +89,7 @@ std::vector<std::string> getLandmarkList();
 /// \ingroup piper_anatomydb
 std::vector<std::string> getJointList();
 
-///@}
+///\}
 
 
 /** An interface class to store the landmark positions to anatomydb::FrameFactory.
@@ -135,8 +135,6 @@ public:
     
     anatomydb::Frame computeFrame(std::string const& name);
 };
-
-///@}
 
 
 } // anatomydb
