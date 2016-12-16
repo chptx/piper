@@ -1045,6 +1045,8 @@ namespace piper {
         double Origin[3], Normal[3];
         int number_of_contours = 1;
 
+
+
         hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->circumf);
         std::set<Id>::iterator it;
         cout << std::endl << "size " << gnode.size() << std::endl;
@@ -1059,27 +1061,24 @@ namespace piper {
             }
 
 
-            //Get Proximal Landmark
-            hbm::SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta, current_br->cplandmarks.at(0));
-            std::set<Id>::iterator it;
-            for (it = newnode.begin(); it != newnode.end(); ++it)
+            if ( !current_br->cplandmarks.at(0).empty() &&
+                 !current_br->cplandmarks.at(1).empty())
             {
-                NodePtr iter = m_fem.get<Node>(*it);
-                Normal[0] = iter->getCoordX();
-                Normal[1] = iter->getCoordY();
-                Normal[2] = iter->getCoordZ();
-			}
+                //Get Proximal Landmark
+                Coord prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
 
-            //Get Distal Landmark
-            newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
-            for (it = newnode.begin(); it != newnode.end(); ++it)
-            {
-                NodePtr iter = m_fem.get<Node>(*it);
+                //Get Distal Landmark
+                Coord dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
 
-                Normal[0] = Normal[0] - iter->getCoordX();
-                Normal[1] = Normal[1] - iter->getCoordY();
-                Normal[2] = Normal[2] - iter->getCoordZ();
-			}
+                //get normal
+                Coord norm = prox - dist;
+
+                Normal[0] = norm(0);
+                Normal[1] = norm(1);
+                Normal[2] = norm(2);
+            }
+
+
 
             //Get the Model Actor
             std::string BodyRegion;
@@ -1445,25 +1444,26 @@ namespace piper {
     void ContourGen::CreateSphereForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         double landmark[3];
-
         //Get Proximal Landmark
-        SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta,current_br->cplandmarks.at(0));
-        std::set<Id>::iterator it;
-        for (it = newnode.begin(); it != newnode.end(); ++it)
+
+        if ( !current_br->cplandmarks.at(0).empty())
         {
-            NodePtr iter = m_fem.get<Node>(*it);
-            landmark[0] = iter->getCoordX();
-            landmark[1] = iter->getCoordY();
-            landmark[2] = iter->getCoordZ();
+            Coord prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+
+            landmark[0] = prox(0);
+            landmark[1] = prox(1);
+            landmark[2] = prox(2);
+
+            std::stringstream endname;
+            endname << current_br->name;
+            AddEndPointSphere(landmark,endname.str());
+            CLActors.push_back(endname.str());
+
+            endname.str( std::string() );
+            endname.clear();
         }
 
-        std::stringstream endname;
-        endname << current_br->name;
-        AddEndPointSphere(landmark,endname.str());
-        CLActors.push_back(endname.str());
 
-        endname.str( std::string() );
-        endname.clear();
     }
 
     void ContourGen::ComputeLinearElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
@@ -1471,36 +1471,30 @@ namespace piper {
         double proximal[3],distal[3];
 
         if(current_br->cplandmarks.size() > 0){
+            //Contours for linear BR
+            if ( !current_br->cplandmarks.at(0).empty() && !current_br->cplandmarks.at(1).empty())
+            {
+                Coord prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+                Coord dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+                proximal[0] = prox(0);
+                proximal[1] = prox(1);
+                proximal[2] = prox(2);
+                distal[0] = dist(0);
+                distal[1] = dist(1);
+                distal[2] = dist(2);
 
-           //Get Proximal Landmark
-           SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta,current_br->cplandmarks.at(0));
-           std::set<Id>::iterator it;
-           for (it = newnode.begin(); it != newnode.end(); ++it)
-           {
-               NodePtr iter = m_fem.get<Node>(*it);
-               proximal[0] = iter->getCoordX();
-               proximal[1] = iter->getCoordY();
-               proximal[2] = iter->getCoordZ();
-           }
-           newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
-           for (it = newnode.begin(); it != newnode.end(); ++it)
-           {
-               NodePtr iter = m_fem.get<Node>(*it);
-               distal[0] = iter->getCoordX();
-               distal[1] = iter->getCoordY();
-               distal[2] = iter->getCoordZ();
-           }
+                std::stringstream endname;
+                endname << current_br->name << "_proximal";
+                AddEndPointSphere(proximal,endname.str());
+                CLActors.push_back(endname.str());
+                endname.str( std::string() );
+                endname.clear();
+                endname << current_br->name << "_distal";
+                AddEndPointSphere(distal,endname.str());
+                CLActors.push_back(endname.str());
+                AddLinearSkeletonElement(proximal,distal,current_br->name);
 
-           std::stringstream endname;
-           endname << current_br->name << "_proximal";
-           AddEndPointSphere(proximal,endname.str());
-           CLActors.push_back(endname.str());
-           endname.str( std::string() );
-           endname.clear();
-           endname << current_br->name << "_distal";
-           AddEndPointSphere(distal,endname.str());
-           CLActors.push_back(endname.str());
-           AddLinearSkeletonElement(proximal,distal,current_br->name);
+            }
 
         }
     }
