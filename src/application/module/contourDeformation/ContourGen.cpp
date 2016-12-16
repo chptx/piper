@@ -1552,6 +1552,8 @@ namespace piper {
                     std::string name(current_br->childrenjts.at(i)->name);
                     ComputeJointSkeleton(name);
 
+                    DisplayAxes(m_fem, m_meta, current_br->childrenjts.at(i));
+
 
   //                  GebodFrames(m_fem, m_meta, current_br, i);
 
@@ -1561,6 +1563,70 @@ namespace piper {
                     local.push(current_br->childrenjts.at(i)->childbodyregion);
                 }
             }
+
+    }
+
+    void ContourGen::DisplayAxes(FEModel& m_fem, Metadata& m_meta,ContourCLj* p_joint)
+    {
+        double fL1[3],fL2[3];
+        double tL1[3],tL2[3];
+
+         if(!(p_joint->flexionaxeslandmarks.empty()))
+         {
+             //Two landmarks define a flexion axes
+             if ( !p_joint->flexionaxeslandmarks.at(0).empty() &&
+                 !p_joint->flexionaxeslandmarks.at(1).empty())
+             {
+                 Coord l1 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(0)).position(m_fem);
+                 Coord l2 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(1)).position(m_fem);
+
+                 fL1[0] = l1(0);
+                 fL1[1] = l1(1);
+                 fL1[2] = l1(2);
+
+                 fL2[0] = l2(0);
+                 fL2[1] = l2(1);
+                 fL2[2] = l2(2);
+
+                 std::stringstream endname;
+                 endname << p_joint->name << "_fl1";
+                 AddEndPointSphere(fL1,endname.str());
+                 CLActors.push_back(endname.str());
+                 endname.str( std::string() );
+                 endname.clear();
+                 endname << p_joint->name << "_fl2";
+                 AddEndPointSphere(fL2,endname.str());
+                 CLActors.push_back(endname.str());
+                 AddLinearSkeletonElement(fL1,fL2,p_joint->name);
+             }
+
+         }
+
+         if(!(p_joint->twistaxeslandmarks.empty()))
+         {
+             Coord l1 = m_meta.landmark(p_joint->twistaxeslandmarks.at(0)).position(m_fem);
+             Coord l2 = m_meta.landmark(p_joint->twistaxeslandmarks.at(1)).position(m_fem);
+
+             tL1[0] = l1(0);
+             tL1[1] = l1(1);
+             tL1[2] = l1(2);
+
+             tL2[0] = l2(0);
+             tL2[1] = l2(1);
+             tL2[2] = l2(2);
+
+             std::stringstream endname;
+             endname << p_joint->name << "_tl1";
+             AddEndPointSphere(tL1,endname.str());
+             CLActors.push_back(endname.str());
+             endname.str( std::string() );
+             endname.clear();
+             endname << p_joint->name << "_tl2";
+             AddEndPointSphere(tL2,endname.str());
+             CLActors.push_back(endname.str());
+             AddLinearSkeletonElement(tL1,tL2,p_joint->name);
+
+         }
 
     }
 
