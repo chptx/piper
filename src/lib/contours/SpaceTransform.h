@@ -92,7 +92,9 @@ namespace piper {
 
 
 			bool pointOnsameSideOfPlane(std::vector<double> point1, std::vector<double> point2, std::vector<double> plane_point, std::vector<double> plane_normal);
-				
+
+			bool pointOnsameSideOfPlane(std::vector<double> point1, std::vector<double> point2, std::vector<double> planeeq);
+
 		};
 	}
 }

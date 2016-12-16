@@ -18,6 +18,13 @@ Dialog {
 
     Component.onCompleted: {width=500;}
 
+    Settings {
+        id: settings
+        category: "application"
+
+        property url recentFEModelImportFolder
+    }
+
     GridLayout {
         anchors.left: parent.left
         anchors.right: parent.right
@@ -77,11 +84,10 @@ Dialog {
         nameFilters: ["pmr (*.pmr)"]
         onVisibleChanged: {
             if(visible)
-                folder = settings.recentFEModelFolder;
+                folder = settings.recentFEModelImportFolder;
         }
         onAccepted: {
-            //settings.recentFEModelFolder = folder;
-            modelRulesFileText.text = selectModelRulesDialog.fileUrl
+            settings.recentFEModelImportFolder = folder;
         }
     }
 
@@ -91,17 +97,11 @@ Dialog {
         nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
         onVisibleChanged: {
             if(visible)
-                folder = settings.recentFEModelFolder;
+                folder = settings.recentFEModelImportFolder;
         }
         onAccepted: {
-            //settings.recentFEModelFolder = folder;
+            settings.recentFEModelImportFolder = folder;
             modelFileText.text = selectModelDialog.fileUrl
         }
-    }
-
-    Settings {
-        id: settings
-        category: "application"
-        property url recentModelFolder
     }
 }

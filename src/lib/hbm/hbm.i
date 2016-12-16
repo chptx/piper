@@ -252,7 +252,7 @@ public:
 template <typename T>
 class Element {
 public:
-    const ElementType& getType() const;
+    const piper::hbm::ElementType& getType() const;
     const piper::hbm::VId& get() const;
 };
 

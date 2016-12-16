@@ -39,7 +39,6 @@
         <file>icon/list-add.png</file>
         <file>icon/list-remove.png</file>
         <file>qml/ModuleParameter.qml</file>
-        <file>qml/GlobalParameter.qml</file>
         <file>module/sofaPositioning/sofaPositioningFEM.qml</file>
         <file>icon/module_iitd.png</file>
         <file>icon/module_check_clicked.png</file>
