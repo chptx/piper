@@ -330,20 +330,14 @@ namespace piper {
 				std::string typeStr = type;
 				Landmark::Type m_type;
 				std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
-				if (!typeStr.compare("point")){
+				if (!typeStr.compare("POINT")){
 					m_type = Landmark::Type::POINT;
 				}
-				else if (!typeStr.compare("sphere")){
+				else if (!typeStr.compare("SPHERE")){
 					m_type = Landmark::Type::SPHERE;
 				}
-				else if (!typeStr.compare("barycenter")){
+				else if (!typeStr.compare("BARYCENTER")){
 					m_type = Landmark::Type::BARYCENTER;
-				}
-				else if (!typeStr.compare("centroid_points")){
-					m_type = Landmark::Type::POINT;
-				}
-				else if (!typeStr.compare("centroid_section")){
-					m_type = Landmark::Type::POINT;
 				}
 				else{
 					m_type = Landmark::Type::SPHERE;
@@ -947,6 +941,8 @@ namespace piper {
 			}
 		}
 
+#pragma region RemoveMetadata
+
 		void MetaEditor::removeLandmarkActors(std::string name){
 			std::vector<std::string> landmarks = metaViewManager.getLandmarkActorNames(name);
 			for (auto const& value : landmarks) {
@@ -1004,6 +1000,8 @@ namespace piper {
 				emit Context::instance().metadataUpdated();
 			}
 		}
+
+#pragma endregion
 
 		bool MetaEditor::ui_validateContourCLXml(const QUrl& modelFile){
 			std::string filename = modelFile.toLocalFile().toStdString();
