@@ -648,7 +648,6 @@ namespace piper {
                 distal = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
                 normal = proximal - distal;
                 double distance = normal.norm();
-                normal.normalize();
 
                 Normal[0] = normal(0);
                 Normal[1] = normal(1);
