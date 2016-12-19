@@ -34,6 +34,7 @@ def createSceneAndController(rootNode):
         print "[sofaPositionning] ERROR: run prepare first"
         return
 
+    rootNode.createObject("RequiredPlugin", name="Anatomy")
     rootNode.createObject("RequiredPlugin", name="ContactMapping")
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
@@ -90,8 +91,6 @@ def createSceneAndController(rootNode):
     rootNode.createObject('PythonScriptController', name="spinePredictorQmlInteractor", filename="interactors.py", classname="SpinePredictorQmlInteractor")
 
 #    rootNode.createObject("OrderIndependentTransparencyManager") # TODO add this component only above some openGL version
-
-    rootNode.createObject('RequiredPlugin', name='Anatomy')
 
 #    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization="pre-stabilization", neglecting_compliance_forces_in_geometric_stiffness=False)
     rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, stabilization="pre-stabilization", neglecting_compliance_forces_in_geometric_stiffness=False)
