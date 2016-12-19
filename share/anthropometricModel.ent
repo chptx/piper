@@ -1,7 +1,7 @@
 <!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree?)>
 
 <!ELEMENT anthropoComponent (name,parentPosition?,
-       ((proximalLandmark,interLandmark*,distalLandmark) |
+       ((proximalLandmark?,interLandmark*,distalLandmark) |
         (skinRegion,controlPoint,orient,rotaxis) |
         (type,componentReference,component+))
         )>

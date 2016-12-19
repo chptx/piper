@@ -201,6 +201,7 @@ Eigen::Matrix3Xd const& AbstractAnthropoComponentNode::getComponentCoordTarget(p
 }
 
 bool AbstractAnthropoComponentNode::compute(piper::hbm::HumanBodyModel *const model) {
+    std::cout << "comppute call " << m_name << std::endl;
     if (isDefined() && !isComputed()) {
         std::cout << "comppute 0 " << m_name << std::endl;
         doCompute(model);
@@ -230,7 +231,6 @@ void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *co
         //apply parent transformation
         if (parent != nullptr)
             m_TargetTransf = parent->getTransformationTarget(model);
-            //m_TargetTransf.translation() = parent->getPointatPositionTarget(model, m_position).translation() - parent->getPointatPosition(model, m_position).translation();
         //coppute component target using scaling
         AnthropoFrame scaling;
         scaling.setIdentity();
@@ -311,9 +311,11 @@ void AnthropoBodySegment::serializeXml(tinyxml2::XMLElement* element) const {
 
     AbstractAnthropoComponentNode::serializeXml(element);
 
-    tinyxml2::XMLElement* xmlsegprox = element->GetDocument()->NewElement("proximalLandmark");
-    hbm::serializeValueCont(xmlsegprox, m_proxlandmark);
-    element->InsertEndChild(xmlsegprox);
+    if (m_proxlandmark.size() > 0) {
+        tinyxml2::XMLElement* xmlsegprox = element->GetDocument()->NewElement("proximalLandmark");
+        hbm::serializeValueCont(xmlsegprox, m_proxlandmark);
+        element->InsertEndChild(xmlsegprox);
+    }
     if (m_interlandmark.size() > 0) {
         for (auto const& cur : m_interlandmark) {
             tinyxml2::XMLElement* xmlseginter = element->GetDocument()->NewElement("interLandmark");
@@ -330,7 +332,8 @@ void AnthropoBodySegment::parseXml(const tinyxml2::XMLElement* element, Anthropo
 {
     AbstractAnthropoComponentNode::parseXml(element, anthropomodel);
 
-    hbm::parseValueCont(m_proxlandmark, element->FirstChildElement("proximalLandmark"));
+    if (element->FirstChildElement("proximalLandmark")!=nullptr)
+        hbm::parseValueCont(m_proxlandmark, element->FirstChildElement("proximalLandmark"));
     const tinyxml2::XMLElement* xmlInterLand = element->FirstChildElement("interLandmark");
     while (xmlInterLand != nullptr) {
         listlandmark newinter;
@@ -340,14 +343,6 @@ void AnthropoBodySegment::parseXml(const tinyxml2::XMLElement* element, Anthropo
     }
     hbm::parseValueCont(m_distlandmark, element->FirstChildElement("distalLandmark"));
     setComputed(false);
-}
-
-AnthropoFrame AnthropoBodySegment::getPointatPositionTarget(piper::hbm::HumanBodyModel *const model, double const& position) {
-    AnthropoFrame frame;
-    frame.setIdentity();
-    computeTarget(model);
-    getPointatPosition(m_componentTarget, position, frame);
-    return frame;
 }
 
 AnthropoFrame AnthropoBodySegment::getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) {
@@ -465,7 +460,7 @@ void AnthropoBodySegment::removeDistLandmarks(std::string const& name) {
 }
 
 bool AnthropoBodySegment::isDefined() const {
-    return (m_proxlandmark.size() > 0 && m_distlandmark.size() > 0);
+    return (m_distlandmark.size() > 0 && (m_proxlandmark.size() > 0 || (m_position != -1.0 && parent != nullptr)));
 }
 
 double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
@@ -493,7 +488,7 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     m_sectionentity.setIdentity();
 
     int n = 0;
-    if (m_proxlandmark.size() > 0)
+    if (m_proxlandmark.size() > 0 || m_position != -1.0)
         n++;
     if (m_distlandmark.size() > 0)
         n++;
@@ -510,6 +505,14 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
         }
         m_component.col(count) = mat.rowwise().sum().array() / m_proxlandmark.size();
         count++;
+    }
+    else if (m_position != -1.0) {
+        std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
+
+        AnthropoFrame local = parent->getPointatPosition(model, m_position);
+        m_component.col(count) = local.translation();
+        count++;
+
     }
     std::cout << "doCompute segment 1 " << m_name << std::endl;
     // intermediate coord
@@ -706,6 +709,42 @@ void AnthropoBodySection::setTiltangle(double const& value) {
 }
 
 
+AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) {
+    AnthropoFrame local;
+    local.setIdentity();
+    if (position >= 0 && position<=360) {
+        m_component = m_sectionentity.inverse() * m_component;
+        Eigen::VectorXd angle, radius;
+        radius.resize(m_component.cols());
+        angle.resize(m_component.cols());
+        for (int n = 0; n < m_component.cols(); ++n) {
+            angle(n) = std::atan2(m_component.col(n)(1), m_component.col(n)(0)) * 180 / M_PI;
+            if (angle(n) < 0)
+                angle(n) += 360;
+            radius(n) = std::sqrt((std::pow(m_component.col(n)(1), 2) + std::pow(m_component.col(n)(0), 2)));
+        }
+        double weight, weight2;
+        int index, index2, index_first, index_second;
+        (angle.array() - position).abs().matrix().minCoeff(&index);
+        if (index == 0) {
+            index_first = angle.size() - 1;
+            index_second = 1;
+        }
+        else if (index == angle.size() - 1) {
+            index_first = angle.size() - 2;;
+            index_second = 0;
+        }
+        else {
+            index_first = index - 1;
+            index_second = index + 1;
+        }
+        index2 = (angulardistance(angle(index_first), position) >= 0 && angulardistance(angle(index), position) <= 0) ? index_first : index_second;
+        weight = fabs(angulardistance(angle(index2), position) / angulardistance(angle(index), angle(index2)));
+        weight2 = fabs(angulardistance(angle(index), position) / angulardistance(angle(index), angle(index2)));
+        local.translation() = m_component.col(index) * weight + m_component.col(index2) * weight2;
+        m_component = m_sectionentity * m_component;
+    }
+}
 
 double AnthropoBodySection::getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
     double value = -1.0;

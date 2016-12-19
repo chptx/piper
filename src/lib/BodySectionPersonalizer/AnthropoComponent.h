@@ -237,15 +237,6 @@ namespace piper {
             AbstractAnthropoComponentNode* parent;
             std::set<AbstractAnthropoComponentNode*> children;
 
-           /*!
-            *  \brief define a frame on the segment extremity at normalized position
-            *
-            * \param model: a human body model
-            * \param position: normalized position between 0.0 and 1.0
-            * \return: local frame at the requested position on target segment
-            */
-            virtual AnthropoFrame getPointatPositionTarget(piper::hbm::HumanBodyModel *const model, double const& position) = 0;
-
             virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
             void setComputed(bool const& truefalse);
@@ -349,15 +340,6 @@ namespace piper {
             virtual void doCompute(piper::hbm::HumanBodyModel *const model);
 
             static void getPointatPosition(Eigen::Matrix3Xd& segmentcoord, double const& position, AnthropoFrame& frame);
-            /*!
-            *  \brief define a frame on the segment extremity at normalized position
-            *
-            * \param model: a human body model
-            * \param position: normalized position between 0.0 and 1.0
-            * \return: local frame at the requested position on target segment
-            */
-            AnthropoFrame getPointatPositionTarget(piper::hbm::HumanBodyModel *const model, double const& position);
-
         };
 
         /**
@@ -507,7 +489,7 @@ namespace piper {
             * \param position: normalized position between 0.0 and 1.0
             * \return: local frame at the requested position
             */
-            virtual AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) { return AnthropoFrame(); };
+            virtual AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position);
 
         private:
             std::set<std::string> m_skinregion;
@@ -527,15 +509,6 @@ namespace piper {
             };
 
             static double angulardistance(double const& v1, double const& v2);
-            /*!
-            *  \brief define a frame on the segment extremity at normalized position
-            *
-            * \param model: a human body model
-            * \param position: normalized position between 0.0 and 1.0
-            * \return: local frame at the requested position on target segment
-            */
-            virtual AnthropoFrame getPointatPositionTarget(piper::hbm::HumanBodyModel *const model, double const& position) { return AnthropoFrame(); };
-
         };
 
         /**
