@@ -20,7 +20,7 @@ Dialog {
     Component.onCompleted: {width=500;}
 
     Settings {
-        id: settings
+        id: settings // TODO: the settings from main.qml should be used here, this is a workaround for windows
         category: "application"
         property url recentEnvModelFolder
     }
