@@ -630,7 +630,7 @@ namespace piper {
         double Normal[3];
         double Proximal[3], Distal[3];
         Coord proximal,distal,normal;
-        double number_of_contours = DEFAULT_CONTOUR_COUNT;
+        int number_of_contours = DEFAULT_CONTOUR_COUNT;
 
        pDebug() << current_br->name << " " << current_br->cplandmarks.size() ;
         if(current_br->childrenjts.size() == 0)
@@ -644,8 +644,8 @@ namespace piper {
                     !current_br->cplandmarks.at(0).empty() &&
                     !current_br->cplandmarks.at(1).empty())
             {
-                proximal = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
-                distal = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+                distal = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+                proximal = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
                 normal = proximal - distal;
                 double distance = normal.norm();
 
@@ -688,14 +688,6 @@ namespace piper {
 
                         vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
-                        //Extend contours for foot beyond the given landmark
-                        if (current_br->name == "Right_foot" || current_br->name == "Left_foot")
-                        {
-                           Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
-                           Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
-                           Distal[2] = Distal[2] + (Distal[2] - Proximal[2]);
-                        }
-
                         double range[2];
                         range[0] = -distance / 2;
                         range[1] = distance / 2;
@@ -704,15 +696,34 @@ namespace piper {
                         double translate[3];
                         vtkSmartPointer<vtkPolyData> polydataCopy = vtkSmartPointer<vtkPolyData>::New();
 
-                        for (double contour_no = 0; contour_no <= number_of_contours; contour_no++)
+                        for (int contour_no = 0; contour_no <= number_of_contours; contour_no++)
                         {
 
                             //Linear interpolation of contour location between proximal and distal landmark
-                            Location[0] = Proximal[0] * (contour_no / number_of_contours) + Distal[0] * ((number_of_contours - contour_no) / number_of_contours);
-                            Location[1] = Proximal[1] * (contour_no / number_of_contours) + Distal[1] * ((number_of_contours - contour_no) / number_of_contours);
-                            Location[2] = Proximal[2] * (contour_no / number_of_contours) + Distal[2] * ((number_of_contours - contour_no) / number_of_contours);
+                            Location[0] = Proximal[0] * (static_cast< double > (contour_no) / static_cast< double > (number_of_contours)) +
+                                    Distal[0] * (static_cast< double >(number_of_contours - contour_no) / static_cast< double > (number_of_contours));
+                            Location[1] = Proximal[1] * (static_cast< double >(contour_no) / static_cast< double >(number_of_contours)) +
+                                    Distal[1] * (static_cast< double >(number_of_contours - contour_no) / static_cast< double >(number_of_contours));
+                            Location[2] = Proximal[2] * (static_cast< double >(contour_no) / static_cast< double > (number_of_contours)) +
+                                    Distal[2] * (static_cast< double > (number_of_contours - contour_no) / static_cast< double > (number_of_contours));
 
-                            //for hand extend the forarm contours
+
+                            if((current_br->name == "Right_hand" || current_br->name == "Left_hand") && contour_no > SKIP_CONTOUR) //Skip intersection, just copy contour
+                            {
+                                for(int i = 0 ; i < 7; i++)
+                                {
+                                    //Cut location
+                                    translate[0] = 0.6*(Proximal[0] - Distal[0]) +  i*((Proximal[0] - Distal[0])/10);
+                                    translate[1] = 0.6*(Proximal[1] - Distal[1]) +  i*((Proximal[1] - Distal[1])/10);
+                                    translate[2] = 0.6*(Proximal[2] - Distal[2]) +  i*((Proximal[2] - Distal[2])/10);
+
+                                    contour_no = contour_no + i;
+                                    ExtendContour(polydataCopy,contour_no,translate,current_br,2.0);
+                                }
+
+                            }
+
+
                             if(contour_no == number_of_contours)
                             {
 
@@ -721,9 +732,9 @@ namespace piper {
                                     for(int i = 0 ; i < 1; i++)
                                     {
                                         //Cut location
-                                        translate[0] =  0.6*(Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
-                                        translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
-                                        translate[2] =  0.6*(Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
+                                        translate[0] = 1.2*(Proximal[0] - Distal[0]) +  i*((Proximal[0] - Distal[0])/10);
+                                        translate[1] = 1.2*(Proximal[1] - Distal[1]) +  i*((Proximal[1] - Distal[1])/10);
+                                        translate[2] = 1.2*(Proximal[2] - Distal[2]) +  i*((Proximal[2] - Distal[2])/10);
 
                                         contour_no = contour_no + i;
                                         ExtendContour(polydataCopy,contour_no,translate,current_br);
@@ -731,48 +742,7 @@ namespace piper {
 
                                 }
 
-                                if(current_br->name == "Right_hand" || current_br->name == "Left_hand")
-                                {
-                                    for(int i = 0 ; i < 5; i++)
-                                    {
-                                        //Cut location
-                                        translate[0] = 0.6*(Distal[0] - Proximal[0]) +  i*((Distal[0] - Proximal[0])/10);
-                                        translate[1] = 0.6*(Distal[1] - Proximal[1]) +  i*((Distal[1] - Proximal[1])/10);
-                                        translate[2] = 0.6*(Distal[2] - Proximal[2]) +  i*  ((Distal[2] - Proximal[2])/10);
-
-                                        contour_no = contour_no + i;
-                                        ExtendContour(polydataCopy,contour_no,translate,current_br,2.0);
-                                    }
-
-                                }
-
-
-          /*                      if(current_br->name == "Left_forearm" || current_br->name == "forearmr")
-                                {
-                                    for(int i = 0 ; i < 11; i++)
-                                    {
-                                        //Cut location
-                                        translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
-                                        translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
-                                        translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
-
-                                        contour_no = contour_no + i;
-                                        ExtendContour(polydataCopy,contour_no,translate,current_br);
-                                    }
-
-                                }
-                                */
-                                break;
-
                             }
-
-
-                            if(current_br->name == "Right_hand" || current_br->name == "Left_hand")
-                            {
-                                  if(contour_no < SKIP_CONTOUR)
-                                      continue;
-                            }
-
 
 
 
@@ -795,7 +765,9 @@ namespace piper {
                             //Update the cutter points
                             cutteroutput->SetPoints(scaled_cutter_points);
 
-                            //Take the copy of data
+                            //Take the copy of contour, which needs to be extended
+                            // It first contour of a body region as of now
+                            if(contour_no == 0)
                             polydataCopy->DeepCopy(cutteroutput);
 
                             //concatenate _circumelem to the bodyregion
