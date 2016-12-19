@@ -121,6 +121,9 @@ class Model(SofaPython.sml.Model):
                 if len(solidboundaryRegionToSkinSolids) > 0:
                     for region in solidboundaryRegionToSkinSolids:
                         for skinSolidName in self.boundaryRegionToSkinSolids[region] :
+                            if not skinSolidName in self.solids:
+                                piper.app.logWarning("Missing skin entity {0} - {1} cannot be attached to it".format(skinSolidName, solid.name))
+                                continue
                             skinSolid = self.solids[skinSolidName]
                             contact = SofaPython.sml.Model.SurfaceLink()
                             contact.id = solid.id+"_to_"+skinSolid.id
