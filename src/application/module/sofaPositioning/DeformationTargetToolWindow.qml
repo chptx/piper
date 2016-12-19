@@ -22,9 +22,12 @@ ModuleToolWindow {
         {
             var controllerCreated = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "addController", targetName, landmarkName, mask);
             if (controllerCreated) {
+                var it=0;
                 for (var i=0; i< mask.length; ++i)
-                    if (mask[i]===1)
-                        sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setTarget", targetName, i, value[i]);
+                    if (mask[i]===1) {
+                        sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setTarget", targetName, i, value[it]);
+                        it+=1;
+                    }
                 ++nbTargets;
             }
         }
@@ -32,10 +35,13 @@ ModuleToolWindow {
         {
             var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
             if (controllerCreated) {
+                var it=0;
                 var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
                 for (var i=0; i< mask.length; ++i)
-                    if (mask[i]===1)
-                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[i]);
+                    if (mask[i]===1) {
+                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[it]);
+                        it+=1;
+                    }
                 ++nbTargets;
             }
         }
@@ -43,9 +49,12 @@ ModuleToolWindow {
         {
             var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
             if (controllerCreated) {
+                var it=0;
                 for (var i=0; i< mask.length; ++i)
-                    if (mask[i]===1)
-                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[i]);
+                    if (mask[i]===1) {
+                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[it]);
+                        it+=1;
+                    }
                 ++nbTargets;
             }
         }
