@@ -9,7 +9,6 @@ import SofaScene 1.0
 import SofaApplication 1.0
 
 import Piper 1.0
-import piper.QTargetLoader 1.0
 
 ModuleLayout {
 
