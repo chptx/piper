@@ -37,6 +37,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject("RequiredPlugin", name="ContactMapping")
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
+    rootNode.createObject('ClipPlane', name="clipPlane", normal="1 0 0", position="0 0 0", active=False)
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
     param = sceneCommon.scene.param # shortcut
@@ -69,8 +70,8 @@ def createSceneAndController(rootNode):
 
     param.collisionCompliance = 1e-10
     param.collisionIsSymmetric = True
-    param.collisionOffset = 0 # m
-    param.collisionNbClosestVertex = piper.sofa.project().moduleParameter().getUInt(sceneCommon.currentModule, "boneCollisionNbVertex")
+    param.collisionOffset = piper.sofa.project().moduleParameter().getDouble("PhysPosi", "boneCollisionOffset")
+    param.collisionNbClosestVertex = piper.sofa.project().moduleParameter().getUInt("PhysPosi", "boneCollisionNbVertex")
 
     sceneCommon.scene.createScene()
 
@@ -88,7 +89,7 @@ def createSceneAndController(rootNode):
     # predictors
     rootNode.createObject('PythonScriptController', name="spinePredictorQmlInteractor", filename="interactors.py", classname="SpinePredictorQmlInteractor")
 
-    rootNode.createObject("OrderIndependentTransparencyManager")
+#    rootNode.createObject("OrderIndependentTransparencyManager") # TODO add this component only above some openGL version
 
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 

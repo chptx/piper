@@ -75,6 +75,7 @@ ModuleLayout {
             Layout.minimumWidth: 400
             Layout.fillWidth: true
             uiId: 2000
+            reloadSavedViews: false
             sourceComponent: Component {
                 DynamicContent {
                     defaultContentName: "SofaViewer"
@@ -116,12 +117,15 @@ ModuleLayout {
     }
     ControlToolWindow {
         id: controlToolWindow
+        Component.onCompleted: allToolWindows.push(controlToolWindow);
     }
     VisualizationToolWindow {
         id: visualizationToolWindow
+        Component.onCompleted: allToolWindows.push(visualizationToolWindow);
     }
     DeformationTargetToolWindow {
         id: targetToolWindow
+        Component.onCompleted: allToolWindows.push(targetToolWindow);
     }
 
 }

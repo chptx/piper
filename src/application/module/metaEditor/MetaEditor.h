@@ -39,7 +39,9 @@ namespace piper {
 			void addGenericMetadata(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D);
 
 			void openMetadata(const QUrl& modelFile) { openMetadata(modelFile.toLocalFile().toStdString()); }
-			void saveMetadata(const QUrl& modelFile) { saveMetadata(modelFile.toLocalFile().toStdString()); }		
+			void saveMetadataBusyIndicator(const QUrl& modelFile);
+
+			void setExportAllMetadata(bool state);
 
 		private:
 			std::vector<std::string> new_entities;
@@ -49,7 +51,7 @@ namespace piper {
 
 			void openMetadata(std::string const& modelFile);
 			void saveMetadata(std::string const& modelFile);
-
+			bool exportAllMetadata = false;
 		};
 
 	}

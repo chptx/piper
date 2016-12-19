@@ -76,3 +76,10 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     file(COPY ${PIPER_SOURCE_DIR}/__init__.py DESTINATION ${CMAKE_SWIG_OUTDIR})
     install(FILES ${PIPER_SOURCE_DIR}/__init__.py DESTINATION lib/python2.7/site-packages/piper)
 endif()
+
+# trick to find Qt5 install prefix ## is it fine on windows ?
+find_package(Qt5 COMPONENTS Core)
+get_target_property(PIPER_QT_INSTALL_PREFIX Qt5::Core LOCATION)
+get_filename_component(PIPER_QT_INSTALL_PREFIX ${PIPER_QT_INSTALL_PREFIX} DIRECTORY)
+get_filename_component(PIPER_QT_INSTALL_PREFIX "${PIPER_QT_INSTALL_PREFIX}/.." ABSOLUTE)
+message(STATUS "Found Qt5 install prefix: ${PIPER_QT_INSTALL_PREFIX}")

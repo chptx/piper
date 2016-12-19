@@ -483,10 +483,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         out << INFO << "No target" << endl;
 
     // print out the info by smaller parts because the TextArea seems to be unable to handle long lines
-    QStringList splitted = m_info.split("<br/>");
-    infoChanged("");
-    for (QString s : splitted)
-        emit infoAppend((s + "<br/>"));
+    publishInfo(m_info);
     m_isDirty = false;
 
     pInfo() << DONE;
@@ -494,19 +491,28 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
 
 void Check::highlight(QString word)
 {
-    if (0 == word.length()) {
-        return;
-    }
+    bool doHighlight = true;
+    if (0 == word.length())
+        doHighlight = false;
     static QString nbsp("nbsp"); // workaround for html non breaking space entity
-    if (-1 != nbsp.indexOf(word)) {
+    if (-1 != nbsp.indexOf(word))
+        doHighlight = false;
+    if (!doHighlight) {
+        publishInfo(m_info); // necessary to reset the display
         return;
     }
+
     QString highlightedInfo = m_info;
     highlightedInfo.replace(QRegularExpression(word + "(?!([^<]+)?>)"), "<font style=\"background-color: yellow\">" + word + "</font>");
-    QStringList splitted = highlightedInfo.split("<br/>");
+    publishInfo(highlightedInfo);
+}
+
+void Check::publishInfo(QString info)
+{
+    QStringList splitted = info.split("<br/>");
     infoChanged("");
     for (QString s : splitted)
-        emit infoAppend((s + "<br/>"));
+        infoAppend((s + "<br/>"));
 }
 
 }

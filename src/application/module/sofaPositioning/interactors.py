@@ -249,8 +249,10 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         if not jointName in sceneCommon.scene.joints:
             piper.app.logWarning("Joint {0} does not exist - ignored".format(jointName))
             return False
-        sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=userTargetCompliance, isCompliance=False)
-        sceneCommon.jointControllers[jointName].progressiveTarget.step = progressiveTargetStepRotation # TODO these are value for controlled angles
+        controller = sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=userTargetCompliance, isCompliance=False)
+        controller.progressiveTarget.step = progressiveTargetStepRotation # TODO these are value for controlled angles
+        controller.node.init()
+        sceneCommon.jointControllers[jointName] = controller
         return True
 
     def removeController(self, jointName):
@@ -285,12 +287,12 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def addController(self, name, landmarkName, mask):
         # TODO check if the requested controller already exists !
-        sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=userTargetCompliance, isCompliance=False, progressive=True)
-        sceneCommon.landmarkControllers[name].landmarkName = landmarkName
-        sceneCommon.landmarkControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(progressiveTargetStepTranslation)
+        controller = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=userTargetCompliance, isCompliance=False, progressive=True)
+        controller.landmarkName = landmarkName
+        controller.progressiveTarget.step = SofaPython.units.length_from_SI(progressiveTargetStepTranslation)
 
         # landmark target control point
-        landmarkTargetCtrlpNode = sceneCommon.landmarkControllers[name].node.createChild("landmarkTargetCtrlp")
+        landmarkTargetCtrlpNode = controller.node.createChild("landmarkTargetCtrlp")
         engine = landmarkTargetCtrlpNode.createObject("ComputeMaskedPosition", template="Vec3,Vec1", name="computeTargetFullPosition",
                                              position="@../../dofs.position",
                                              mask="@../mask/mapping.dofs", maskPosition="@../mask/target/target.target")
@@ -299,6 +301,10 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
             position="@computeTargetFullPosition.output",
             drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale), showColor="0 1 0 1", showObject=self.showCtrlp
         )
+        controller.node.init()
+        landmarkTargetCtrlpNode.init()
+
+        sceneCommon.landmarkControllers[name] = controller
         self.landmarkCtrlp[name] = (engine, dofs)
         return True
 
@@ -348,7 +354,9 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         controller.frame1Name = frame1
         controller.frame2Name = frame2
         controller.progressiveTarget.step = SofaPython.Tools.listToStr([SofaPython.units.length_from_SI(progressiveTargetStepTranslation), progressiveTargetStepRotation])
+        controller.node.init()
         sceneCommon.frameControllers[name] = controller
+
         return True
 
     def setCompliance(self, name, compliance) :
@@ -395,10 +403,10 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
             if not refName in sceneCommon.spineReferencePoints:
                 piper.app.logWarning("Missing vertebra {0}".format(pt))
                 continue
-            ctrlp.append(sceneCommon.spineReferencePoints[refName].dofs.position[0])
+            ctrlp.append(sceneCommon.spineReferencePoints[refName].dofs.position[0][0:3])
 
         self.splineEngine = self.spline.node.createObject("SplineEngine", template="Vec3", name="spline", useBezier=True, initSpline=SofaPython.Tools.listListToStr(ctrlp), ds=0.01)
-        self.spline.dofs = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position")
+        self.spline.dofs = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position", reset_position="@spline.position")
         self.spline.topology = self.spline.node.createObject("MeshTopology", name="topology", position="@dofs.position", edges="@spline.edges", drawEdges=True)
         self.spline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         self.spline.node.createObject("FixedConstraint", fixAll=True)
@@ -417,7 +425,7 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
 
         # MechanicalObject to pick the spline control points
         self.ctrlpNode = self.spline.node.createChild("spineSplineCtrlp")
-        self.ctrlpNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale), showColor="0 1 0 1")
+        self.ctrlpNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", reset_position="@../spline.controlPoints", drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale), showColor="0 1 0 1")
         self.ctrlpNode.createObject("MeshTopology", name="topology", position="@ctrlp.position", edges=SofaPython.Tools.listToStr(ctrlpDisplayEdges)) # just to display bezier curve controls
 
         # create the constraint between the vertebra centers and the spline
@@ -426,6 +434,7 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         self.contact.node.removeObject(self.contact.compliance)
         self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=2e-4, errorMin=SofaPython.units.length_from_SI(0.002))
+        self.spline.node.init()
         return True
 
     def removeController(self):
@@ -509,6 +518,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         self.contact.node.removeObject(self.contact.compliance)
         self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=2e-4, errorMin=SofaPython.units.length_from_SI(0.002))
+        self.contact.node.init()
         return True
 
     def removeController(self):
@@ -540,7 +550,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                         " ".join(map(str, rotMat[:,2])) ))
                     nbFrames+=1
         if 25 != nbFrames:
-            piper.app.logError("Spine predictor: missing {0} vertebra or pelvic frame".format(25-nbFrames))
+            piper.app.logError("Spine predictor: missing {0} vertebra and/or pelvic frame".format(25-nbFrames))
             return False
         return True
 

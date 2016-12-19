@@ -79,7 +79,7 @@ ModuleToolWindow {
             implicitWidth: 80
             Layout.fillWidth: true
             model: timeStepValues
-            currentIndex: 1
+            currentIndex: 2
             onCurrentIndexChanged: {
                 dtSpinBox.value = timeStepValues[currentIndex];
                 dtSpinBox.stepSize = Math.min(model[currentIndex], 0.1);
@@ -157,13 +157,12 @@ ModuleToolWindow {
         }
 
         Component.onCompleted: {
+            boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
             if ("Positioning" === currentModuleName) {
-                boneCollisionNbVertex.value = moduleParameter.PhysPosiInter_boneCollisionNbVertex;
                 boneCollisionNbVertex.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
                 boneCollisionCheck.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
             }
             else {
-                boneCollisionNbVertex.value = moduleParameter.PhysPosiDefo_boneCollisionNbVertex;
                 boneCollisionNbVertex.enabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
                 boneCollisionCheck.enabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
             }

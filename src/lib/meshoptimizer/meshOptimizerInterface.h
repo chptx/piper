@@ -113,6 +113,8 @@ namespace piper {
             /// <param name="controlNodesCandidates">The control nodes candidates. This vector should contain IDs of only those nodes,
             /// which should be considered for control points - for example only nodes of bone surfaces if only those should be used as control points.
             /// Only the subset of these nodes that is also inside the given box will be used as the actual control points.</param>
+            /// <param name="fixedNodes">Nodes that will not be krieged. Must have the size equal to the number of nodes in the mesh, have false for nodes
+            /// that are to be krieged and true for nodes that should be fixed.</param>
             /// <param name="ctrlPtWeight">The nuggets for ALL the points in the mesh. Of course, only those that are used as control points will be used,
             /// but it is not know beforehand exactly what points will end up being used (it can change based on the chosen "spliting policy" of the boxes),
             /// so define them for all the points.</param>
@@ -129,7 +131,7 @@ namespace piper {
             /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
             /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
             void doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
-                hbm::VId &controlNodesCandidates, boost::container::vector<double> &ctrlPtWeight,
+                hbm::VId &controlNodesCandidates, std::vector<bool> fixedNodes, boost::container::vector<double> &ctrlPtWeight,
                 boost::container::vector<vtkOBBNodePtr> &OBBNodes, 
                 bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap);
 

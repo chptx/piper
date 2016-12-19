@@ -2,15 +2,18 @@ import QtQuick 2.0
 import QtQuick.Controls 1.3
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
+import Qt.labs.settings 1.0
+
+
 
 Dialog {
     title: "Import FE model"
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
-    property url modelFilePath
     property alias formatRulesFilePath : formatRulesChooser.filePath
-    property url modelRulesFilePath
+    property alias modelRulesFilePath : selectModelRulesDialog.fileUrl
+    property alias modelFilePath : selectModelDialog.fileUrl
     property alias modelLengthUnit : lengthUnitChooser.currentText
 
     Component.onCompleted: {width=500;}
@@ -63,17 +66,21 @@ Dialog {
             Layout.alignment: Qt.AlignRight
             text: "Model units:"
         }
-		LengthUnitChooser {
-			id: lengthUnitChooser
-		}
+        LengthUnitChooser {
+            id: lengthUnitChooser
+        }
     }
 
     FileDialog {
         id: selectModelRulesDialog
         title: qsTr("Select model description...")
         nameFilters: ["pmr (*.pmr)"]
+        onVisibleChanged: {
+            if(visible)
+                folder = settings.recentFEModelFolder;
+        }
         onAccepted: {
-            modelRulesFilePath = selectModelRulesDialog.fileUrl
+            settings.recentFEModelFolder = folder;
             modelRulesFileText.text = selectModelRulesDialog.fileUrl
         }
     }
@@ -82,10 +89,13 @@ Dialog {
         id: selectModelDialog
         title: qsTr("Select model...")
         nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
+        onVisibleChanged: {
+            if(visible)
+                folder = settings.recentFEModelFolder;
+        }
         onAccepted: {
-            modelFilePath = selectModelDialog.fileUrl
+            settings.recentFEModelFolder = folder;
             modelFileText.text = selectModelDialog.fileUrl
         }
     }
-
 }

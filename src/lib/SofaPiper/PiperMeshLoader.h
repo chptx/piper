@@ -56,9 +56,10 @@ namespace loader
  * - nodes
  * - triangles
  * - quads
- * @warning filename data is ignored
- * @warning this component is designed to be used in the Piper application
- * @author Thomas Lemaire @date 2015
+ * \warning filename data is ignored
+ * \warning this component is designed to be used in the Piper application
+ * \todo remove _extPiperMeshLoaderPtr and related
+ * \author Thomas Lemaire \date 2015
  */
 class SOFA_SofaPiper_API PiperMeshLoader : public virtual sofa::core::loader::MeshLoader
 {

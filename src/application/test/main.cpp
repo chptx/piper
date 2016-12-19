@@ -16,6 +16,7 @@
 
 #include <common/init.h>
 #include <common/logging.h>
+#include <common/helper.h>
 
 void gtestMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
@@ -36,9 +37,8 @@ static std::string piperTestDir = std::string(PIPER_SHARE_DIR)+"/test";
 void runBatchTest(std::string const& batchFile) {
     pInfo() << piper::INFO << "Start batch test: " << batchFile;
     QString scriptFile = QString::fromStdString(piperTestDir+"/"+batchFile);
-    ASSERT_TRUE(QFileInfo::exists(scriptFile)) << "scriptFile: " << scriptFile.toStdString();
-    FILE *fp = fopen(scriptFile.toUtf8(), "r");
-    EXPECT_EQ(0, PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr));
+    ASSERT_TRUE(QFileInfo::exists(scriptFile)) << "scriptFile: " << scriptFile.toStdString();        
+    EXPECT_EQ(0, piper::runPythonScript(scriptFile));
 }
 
 TEST(selfTest, selfTest_01) {

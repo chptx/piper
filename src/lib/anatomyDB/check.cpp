@@ -85,7 +85,7 @@ bool checkTreePartOf()
         for(std::size_t j = 0; j < entityList.size(); j++){
             //Get the current id parents of class currentClass
             std::string currentEntity = entityList.at(j);
-            std::vector<std::string> parentList = getPartOfList(currentEntity,currentClass);
+            std::vector<std::string> parentList = getPartOfSubClassList(currentEntity,currentClass);
 
             //If the results are more than 1, error
             if (parentList.size() > 1){

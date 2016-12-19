@@ -65,6 +65,7 @@ ModuleToolWindow {
                 ComboBox {
                     id: sourcePosture
                     model: spinePredictor.postureNames()
+                    currentIndex: 5
 
                 }
                 Label {
@@ -74,6 +75,7 @@ ModuleToolWindow {
                 ComboBox {
                     id: targetPosture
                     model: spinePredictor.postureNames()
+                    currentIndex: 4
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight

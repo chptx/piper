@@ -26,7 +26,7 @@ namespace piper {
     typedef Eigen::Vector3d Coord;
     typedef std::vector<Coord> VCoord;
 
-    typedef std::vector< Id > ElemDef;
+    typedef VId ElemDef;
 
     /// @}
 

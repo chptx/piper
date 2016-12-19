@@ -1,8 +1,11 @@
 # numpy is a standard package for matrix manipulation
 import numpy
 
+# access PIPER human body model functionnalities
 import piper.hbm
+# access anatomy database functionnalities
 import piper.anatomyDB
+# access PIPER application functions
 import piper.app
 
 model = piper.app.Context.instance().project().model()

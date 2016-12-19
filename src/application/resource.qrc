@@ -174,5 +174,7 @@
         <file>module/anthropometry/AnthroPersoWindow.qml</file>
         <file>icon/module_bodySection.png</file>
         <file>qml/Piper/DefaultVtkViewer.qml</file>
+        <file>qml/RunScriptDialog.qml</file>
+        <file>qml/ModuleAction.qml</file>
     </qresource>
 </RCC>

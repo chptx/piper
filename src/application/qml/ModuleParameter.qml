@@ -10,17 +10,20 @@ Dialog {
     visible: false
 
     function initParameterValue() {
-        param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
-        param_PhysPosiInter_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
+        param_PhysPosi_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
+        param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
+        param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
+        param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
+
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
-        param_PhysPosiInter_boneCollisionNbVertex.value = moduleParameter.PhysPosiInter_boneCollisionNbVertex;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
+
         param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
-        param_PhysPosiDefo_boneCollisionNbVertex.value = moduleParameter.PhysPosiDefo_boneCollisionNbVertex;
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
+
         param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
     }
 
@@ -43,7 +46,7 @@ Dialog {
                     text: "max iterations:"
                 }
                 SpinBox {
-                    id: param_PhysPosiInter_autoStopNbIterationMax
+                    id: param_PhysPosi_autoStopNbIterationMax
                     minimumValue: 0
                     maximumValue: 10000
                     decimals: 0
@@ -55,12 +58,38 @@ Dialog {
                     text: "velocity (m/s):"
                 }
                 TextField {
-                    id: param_PhysPosiInter_autoStopVelocity
+                    id: param_PhysPosi_autoStopVelocity
                     readOnly: false
                     validator: DoubleValidator {bottom: 0; top:1; notation:DoubleValidator.ScientificNotation}
                     onTextChanged: {
                         if (acceptableInput)
-                            moduleParameter.PhysPosi_autoStopVelocity=parseFloat(text);
+                            moduleParameter.PhysPosi_autoStopVelocity = parseFloat(text);
+                    }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Number of collision vertices:"
+                }
+                SpinBox {
+                    id: param_PhysPosi_boneCollisionNbVertex
+                    minimumValue: 1
+                    maximumValue: 10000
+                    decimals: 0
+                    stepSize: 1
+                    value: moduleParameter.PhysPosi_boneCollisionNbVertex
+                    onValueChanged: { moduleParameter.PhysPosi_boneCollisionNbVertex = parseInt(value); }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Collision offset (m):"
+                }
+                TextField {
+                    id: param_PhysPosi_boneCollisionOffset
+                    readOnly: false
+                    validator: DoubleValidator {bottom: 0; top: 1; notation: DoubleValidator.ScientificNotation}
+                    onTextChanged: {
+                        if (acceptableInput)
+                            moduleParameter.PhysPosi_boneCollisionOffset = parseFloat(text);
                     }
                 }
             }
@@ -78,19 +107,6 @@ Dialog {
                 Switch {
                     id: param_PhysPosiInter_boneCollisionEnabled
                     onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollisionEnabled = checked; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    text: "Number of collision vertices:"
-                }
-                SpinBox {
-                    id: param_PhysPosiInter_boneCollisionNbVertex
-                    minimumValue: 1
-                    maximumValue: 10000
-                    decimals: 0
-                    stepSize: 1
-                    value: 10
-                    onValueChanged: { moduleParameter.PhysPosiInter_boneCollisionNbVertex = parseInt(value); }
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
@@ -149,20 +165,6 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    text: "Number of collision vertices:"
-                }
-                SpinBox {
-                    id: param_PhysPosiDefo_boneCollisionNbVertex
-                    minimumValue: 1
-                    maximumValue: 10000
-                    decimals: 0
-                    stepSize: 1
-                    value: 10
-                    onValueChanged: { moduleParameter.PhysPosiDefo_boneCollisionNbVertex = parseInt(value); }
-                }
-
-                Label {
-                    Layout.alignment: Qt.AlignRight
                     text: "voxel size:"
                 }
                 SpinBox {
@@ -193,24 +195,20 @@ Dialog {
         {            
             Layout.fillWidth: true
             title: "Kriging"
-            ColumnLayout
+            RowLayout
             {
-    	        Text
-                {
-    		        id: defaultNugget
-    		        text : qsTr("Default nugget (will be ignored if a tool specifies nugget on it's own): ")
-    		        fontSizeMode : Text.Fit;
-                    minimumPixelSize: 9;
-    		        horizontalAlignment : Text.AlignLeft
+                Text {
+                    text : qsTr("Default nugget:")
+                    horizontalAlignment : Text.AlignRight
     	        }
-                TextField
-                {
+                TextField {
     		        id: param_Kriging_defaultNugget
-                    inputMask : qsTr("-99999.99")
-    		        font.pointSize : 9
-    		        horizontalAlignment : Text.AlignRight
-                    onEditingFinished: {
-                        moduleParameter.Kriging_defaultNugget = parseFloat(text)
+                    horizontalAlignment : Text.AlignLeft
+                    textColor: acceptableInput ? "black" : "red"
+                    validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
+                    onTextChanged: {
+                        if (acceptableInput)
+                            moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
                     }
     	        }
             }
