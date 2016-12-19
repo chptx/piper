@@ -103,6 +103,7 @@
         <file>module/metaEditor/EditorFrameWindow.qml</file>
         <file>module/metaEditor/EditorJointWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
+		<file>module/metaEditor/ContourCLWindow.qml</file>
         <file>module/metaEditor/CompleteContourCLWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>

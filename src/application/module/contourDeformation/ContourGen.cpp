@@ -10,7 +10,7 @@ using namespace std;
 
 
 namespace piper {
-    namespace contourdeformation {
+    //namespace contourdeformation {
 
     //Intialize the instance
     bool ContourGen::IsCreated = false;
@@ -2122,5 +2122,5 @@ std::cout << __LINE__ << std::endl;
 
 }
 
-}
+//}
  

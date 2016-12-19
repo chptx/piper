@@ -325,7 +325,7 @@ ModuleToolWindow
             Button{
                 id: remove
                 text: "Remove"
-                tooltip: "Remove landmark"
+                tooltip: "Remove generic metadata"
                 visible: false
                 onClicked:{
 
