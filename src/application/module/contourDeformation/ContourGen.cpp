@@ -361,79 +361,29 @@ namespace piper {
 
     MatrixXd ContourGen::GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
     {
-		Eigen::MatrixXd p0(3,1);
-		Eigen::MatrixXd p1(3, 1);
-		Eigen::MatrixXd z1(3, 1);
-		Eigen::MatrixXd z2(3, 1);
-		Eigen::MatrixXd tant1(3, 1);
-		Eigen::MatrixXd tant2(3, 1);
-
-		//Get First Extrimity
-        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep0);
-		std::set<Id>::iterator it;
-		for (it = gnode.begin(); it != gnode.end(); ++it)
-		{
-			int x = *it;
-			NodePtr iter = m_fem.get<Node>(*it);
-			p0 << iter->getCoordX()
-				, iter->getCoordY()
-				, iter->getCoordZ();
-		}
-
-
-		//Get Second Extrimity
-
-        gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep1);
-		for (it = gnode.begin(); it != gnode.end(); ++it)
-		{
-			int x = *it;
-			NodePtr iter = m_fem.get<Node>(*it);
-			p1 << iter->getCoordX()
-				, iter->getCoordY()
-				, iter->getCoordZ();
-		}
-		
-        //Get Tangent 1
-        gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinet1);
-        for (it = gnode.begin(); it != gnode.end(); ++it)
+        Coord p0,p1,z1,z2;
+        Coord tant1,tant2;
+        if(!current_br->childrenjts.at(iter)->joint_splinep0.empty() &&
+                !current_br->childrenjts.at(iter)->joint_splinep1.empty() &&
+                !current_br->childrenjts.at(iter)->joint_splinet1.empty() &&
+                !current_br->childrenjts.at(iter)->joint_splinet2.empty()
+                )
         {
-			int x = *it;
-			NodePtr iter = m_fem.get<Node>(*it);
-			z1 << iter->getCoordX()
-				, iter->getCoordY()
-				, iter->getCoordZ();
-
-		}
-
-		//Get Tangent 2
-        gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinet2);
-		for (it = gnode.begin(); it != gnode.end(); ++it)
-		{
-			int x = *it;
-		    NodePtr iter = m_fem.get<Node>(*it);
-			z2 << iter->getCoordX()
-				, iter->getCoordY()
-				, iter->getCoordZ();
+            p0 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep0).position(m_fem);
+            p1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep1).position(m_fem);
+            z1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet1).position(m_fem);
+            z2 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet2).position(m_fem);
         }
 
 
-		tant1 << (p0(0, 0) - z1(0, 0)) / 1.5
-				, (p0(1, 0) - z1(1, 0)) / 1.5
-				, (p0(2, 0) - z1(2, 0)) / 1.5;
-
-		tant2 << (z2(0, 0) - p1(0, 0)) / 1.2
-				, (z2(1, 0) - p1(1, 0)) / 1.2
-				, (z2(2, 0) - p1(2, 0)) / 1.2; 
-
-
+        tant1 = (p0-z1)/1.5;
+        tant2 = (z2-p1)/1.2;
 
         MatrixXd spline_matrix(4,3);
-        
-        spline_matrix << p0(0,0),p0(1,0),p0(2,0),
-            p1(0,0),p1(1,0),p1(2,0),
-            tant1(0,0),tant1(1,0),tant1(2,0),
-            tant2(0,0),tant2(1,0),tant2(2,0);
-
+        spline_matrix << p0(0),p0(1),p0(2),
+        p1(0),p1(1),p1(2),
+        tant1(0),tant1(1),tant1(2),
+        tant2(0),tant2(1),tant2(2);
 
         return(spline_matrix);
     }
