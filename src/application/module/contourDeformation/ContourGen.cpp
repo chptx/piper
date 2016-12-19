@@ -375,8 +375,8 @@ namespace piper {
             z2 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet2).position(m_fem);
         }
 
-        tant1 = (p0-z1)/1.5;
-        tant2 = (z2-p1)/1.2;
+        tant1 = p0-z1;
+        tant2 = z2-p1;
 
         MatrixXd spline_matrix(4,3);
         spline_matrix << p0(0),p0(1),p0(2),
