@@ -10,8 +10,8 @@ ModuleToolWindow {
     id: mainWindow
     title: "Landmark Editor"
 
-    minimumHeight: 400
-    minimumWidth: 260
+    minimumHeight: 440
+    minimumWidth: 375
 
     property var landmarkList: []
     property string lmrkType: ""
@@ -54,13 +54,105 @@ ModuleToolWindow {
             id: listModel
         }
 
+        GroupBox {
+            title: "Action"
+
+            RowLayout {
+                ExclusiveGroup { id: tabPositionGroup }
+                RadioButton {
+                    text: "Create Landmark"
+                    checked: true
+                    exclusiveGroup: tabPositionGroup
+                    onClicked: {
+                        landmarkName.visible = true
+                        searchTextField.visible = false
+                        tableView.visible = false
+                        typeSelection.visible = true
+                        landmarkTypeHint.visible = true
+                        pickersColumn.visible = true
+                        addLandmark.visible = true
+                        updateLandmark.visible = false
+                        removeLandmark.visible = false
+                        copyLandmark.visible = false
+                    }
+                }
+                RadioButton {
+                    text: "Edit Landmark"
+                    exclusiveGroup: tabPositionGroup
+                    onClicked: {
+                        landmarkName.visible = false
+                        searchTextField.visible = true
+                        tableView.visible = true
+                        typeSelection.visible = true
+                        landmarkTypeHint.visible = true
+                        pickersColumn.visible = true
+                        addLandmark.visible = false
+                        updateLandmark.visible = true
+                        removeLandmark.visible = true
+                        copyLandmark.visible = false
+                    }
+                }
+                RadioButton {
+                    text: "Copy Landmark"
+                    exclusiveGroup: tabPositionGroup
+                    onClicked: {
+                        landmarkName.visible = true
+                        searchTextField.visible = true
+                        tableView.visible = true
+                        typeSelection.visible = false
+                        landmarkTypeHint.visible = false
+                        pickersColumn.visible = false
+                        addLandmark.visible = false
+                        updateLandmark.visible = false
+                        removeLandmark.visible = false
+                        copyLandmark.visible = true
+                    }
+                }
+            }
+        }
+
+        TextField {
+            id: landmarkName
+            placeholderText: qsTr("Enter New Landmark Name")
+            Layout.fillWidth: true
+
+            onTextChanged: {
+                if (landmarkName.text.length <= 0) {
+                    addLandmark.enabled = false
+                    buttonHint.visible = false
+                    pickersColumn.enabled = false
+                    copyLandmark.enabled = false
+                } else {
+                    pickersColumn.enabled = true
+                    for (var i = 0; i < tableView.model.count; i++) {
+                        if (landmarkName.text.toUpperCase(
+                                    ) === tableView.model.get(
+                                    i).role.toUpperCase()) {
+                            addLandmark.enabled = false
+                            copyLandmark.enabled = false
+                            buttonHint.visible = false
+                            tableView.selection.select(i)
+                            break
+                        } else {
+                            addLandmark.enabled = true
+                            buttonHint.visible = false
+                            console.log(tableView.selection.count)
+                            if(tableView.selection.count > 0){
+                                copyLandmark.enabled = true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         TextField {
             id: searchTextField
             placeholderText: qsTr("Search")
             Layout.row: 1
             Layout.column: 0
             Layout.fillWidth: true
-
+            visible: false
             onTextChanged: {
                 tableView.getList(searchTextField.text)
             }
@@ -76,6 +168,8 @@ ModuleToolWindow {
             headerVisible: true
             selectionMode: SelectionMode.SingleSelection
             model: listModel
+            visible: false
+
             property variant vals
             property variant types
 
@@ -105,11 +199,13 @@ ModuleToolWindow {
                 id: ccRole
                 role: "role"
                 title: "Landmarks"
+                width: 230
             }
             TableViewColumn {
                 id: ccType
                 role: "type"
                 title: "Type"
+                width : 80
             }
 
             onClicked: processClickedItem(row)
@@ -147,41 +243,10 @@ ModuleToolWindow {
                 ccType.width = tableView.width - ccRole.width - 5
             }
         }
-        TextField {
-            id: landmarkName
-            placeholderText: qsTr("Enter Landmark Name")
-            Layout.fillWidth: true
 
-            onTextChanged: {
-                if (landmarkName.text.length <= 0) {
-                    addLandmark.enabled = false
-                    buttonHint.visible = false
-                    pickersColumn.enabled = false
-                    copyLandmark.enabled = false
-                } else {
-                    pickersColumn.enabled = true
-                    for (var i = 0; i < tableView.model.count; i++) {
-                        if (landmarkName.text.toUpperCase(
-                                    ) === tableView.model.get(
-                                    i).role.toUpperCase()) {
-                            addLandmark.enabled = false
-                            copyLandmark.enabled = false
-                            buttonHint.visible = true
-                            tableView.selection.select(i)
-                            break
-                        } else {
-                            addLandmark.enabled = true
-                            buttonHint.visible = false
-                            console.log(tableView.selection.count)
-                            if(tableView.selection.count > 0){
-                                copyLandmark.enabled = true
-                            }
-                        }
-                    }
-                }
-            }
-        }
+
         RowLayout {
+            id : typeSelection
             Layout.fillWidth: true
             Label {
                 text: "Select Type : "
@@ -342,8 +407,8 @@ ModuleToolWindow {
             Button {
                 id: addLandmark
                 enabled: false
-                text: "Add"
-                tooltip: "Add"
+                text: "Create"
+                tooltip: "Create the new landmark"
                 onClicked: {
                     myMetaEditor.getSelectedNodeIDsBusyIndicator(
                                 landmarkName.text, mainWindow.lmrkType, 0)
@@ -355,6 +420,7 @@ ModuleToolWindow {
             Button {
                 id: updateLandmark
                 enabled: false
+                visible: false
                 text: "Update"
                 tooltip: "Update Landmark"
                 onClicked: {
@@ -373,6 +439,7 @@ ModuleToolWindow {
             Button {
                 id: removeLandmark
                 enabled: false
+                visible: false
                 text: "Remove"
                 tooltip: "Remove Landmark"
                 onClicked: {
@@ -398,6 +465,7 @@ ModuleToolWindow {
             Button {
                 id: copyLandmark
                 enabled: false
+                visible: false
                 text: "Copy"
                 tooltip: "Copy"
                 onClicked: {

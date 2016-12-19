@@ -53,7 +53,9 @@ ModuleToolWindow
             }
 
             Button {
+                id: refreshCLDisplayButton
                 text :"Refresh ContourCL Display"
+                enabled: false
                 onClicked: {
                     myMetaEditor.ui_computeSkeleton();
                 }
@@ -69,6 +71,8 @@ ModuleToolWindow
 
                            myMetaEditor.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
                            getMap.enabled = true
+                           refreshCLDisplayButton
+
 
                     }else{
                            messageDialog.text = "Invalid contourCL xml file!"
@@ -363,6 +367,19 @@ ModuleToolWindow
                             onClicked: {
                                 if(main.selectedNode !== "")
                                     myMetaEditor.generateContBusyIndicator(1);
+                            }
+                        }
+                        RowLayout{
+                            Label{
+                                text: "No. of Contours : "
+                            }
+                            SpinBox{
+                                decimals: 0
+                                stepSize: 1
+                                value: 8
+                                onValueChanged: {
+
+                                }
                             }
                         }
                     }
