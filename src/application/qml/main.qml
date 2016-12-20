@@ -650,13 +650,11 @@ ApplicationWindow {
         ModuleAction {
             id: physPositioningDeformationFEMAction
             checkable: true
-            text: qsTr("Deformation FEM")
+            text: qsTr("DeformationFEM")
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
-            onTriggered: {
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeformingFEM.qml");
-            }
+            moduleSource: "qrc:///module/sofaPositioning/sofaDeformingFEM.qml"
+            onTriggered: sofaLoadModule(physPositioningDeformationFEMAction)
         }
         ModuleAction {
             id: scalingParameterAction
@@ -890,6 +888,11 @@ ApplicationWindow {
                     }
                     Button {
                         action: krigingAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        action: physPositioningInteractiveAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
