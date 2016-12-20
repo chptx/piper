@@ -26,10 +26,11 @@ def createSceneAndController(rootNode):
 
     param.voxelSize = moduleParam.getDouble("PhysPosiDefo","voxelSize") # m
     param.coarseningFactor = 1
+    param.autoConnectSkin = False
     param.sampleSkinSurfaceRatherThanVolume = False
 
     # fem
-    param.femCoarseningFactor=4
+    param.femCoarseningFactor=2
     param.mapBoundaryFEM=True
     param.gridType = 'branching'
 

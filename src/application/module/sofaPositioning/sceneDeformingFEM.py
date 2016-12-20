@@ -1,3 +1,5 @@
+import os.path
+
 import Sofa
 import SofaPython.Tools
 
@@ -20,7 +22,12 @@ def createSceneAndController(rootNode):
     piper.app.logDebug("Loading simulation...")
 
     dataDir = piper.app.tempDirectoryPath(sceneCommon.currentModule)
+    if not os.path.exists(dataDir):
+        print "[sofaPositionning] ERROR: run prepare first"
+        return
 
+    rootNode.createObject("RequiredPlugin", name="ContactMapping")
+    rootNode.createObject("RequiredPlugin", name="Anatomy")
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
@@ -35,6 +42,7 @@ def createSceneAndController(rootNode):
     param.behaviorLaw_FEM = 'hooke' # 'projective'
     param.strainMeasure_FEM="Corotational" # 'Green'
     param.useStrainOffset_FEM = False
+    param.unidirectionalCoupling = False
     param.loadShapeFunction = True
 
     # display
@@ -44,17 +52,28 @@ def createSceneAndController(rootNode):
     param.showOffsetScale=0.04
     param.showHexa=True
     param.showGPScale=0
+    param.showLandmarkColor = [0.7,0.7,0.,1.]
+    param.showLandmarkScale = 0.01
 
-    param.unidirectionalCoupling = True
+    param.unidirectionalCoupling = False
 
     sceneCommon.scene.createScene()
 
     # solvers
-    sceneCommon.scene.nodes['Frames'].createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, neglecting_compliance_forces_in_geometric_stiffness=False)
-    sceneCommon.scene.nodes['Frames'].createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
-    sceneCommon.scene.nodes['Frames'].createObject('LDLTResponse', name='response')
-    sceneCommon.scene.nodes['FEM'].createObject('ConstantCompliantPseudoStaticSolver', name='odesolver', iterations=1)
-    sceneCommon.scene.nodes['FEM'].createObject('MinresSolver', name="numsolver", iterations =250, precision=1e-14)
+    if param.unidirectionalCoupling:
+        sceneCommon.scene.nodes['Frames'].createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, neglecting_compliance_forces_in_geometric_stiffness=False)
+        sceneCommon.scene.nodes['Frames'].createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
+        sceneCommon.scene.nodes['Frames'].createObject('LDLTResponse', name='response')
+        sceneCommon.scene.nodes['FEM'].createObject('ConstantCompliantPseudoStaticSolver', name='odesolver', iterations=1)
+        sceneCommon.scene.nodes['FEM'].createObject('MinresSolver', name="numsolver", iterations =250, precision=1e-14)
+    else:
+        rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, stabilization="pre-stabilization", neglecting_compliance_forces_in_geometric_stiffness=False)
+        rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
+        rootNode.createObject('LDLTResponse', name='response')
+        rootNode.createObject('SequentialSolver', name="numsolver", iterations =25, precision=1e-14)
+
+
+
     rootNode.findData('gravity').value='0 0 0'
 
 #    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
@@ -70,6 +89,15 @@ def createSceneAndController(rootNode):
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
 
     rootNode.createObject("OrderIndependentTransparencyManager")
+
+    sceneCommon.addVisualStyle()
+    sceneCommon.setBoneVisualTag()
+    sceneCommon.addAnatomicalFrames()
+    sceneCommon.addLandmarks()
+    sceneCommon.addControllableFrameBones()
+    sceneCommon.addControllableFrameWorld()
+
+    return rootNode
 
     # entities
     skinLabels = sceneCommon.scene.entitiesProp.getSolidLabelsByTag(sceneCommon.model, "skin")
