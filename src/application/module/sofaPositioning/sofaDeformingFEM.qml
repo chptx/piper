@@ -9,7 +9,6 @@ import SofaScene 1.0
 import SofaApplication 1.0
 
 import Piper 1.0
-import piper.QTargetLoader 1.0
 
 ModuleLayout {
 
@@ -17,15 +16,26 @@ ModuleLayout {
 
     property bool scenePreparation: true
 
+    function loadSimulation() {
+        if (!context.hasModel) {
+            sofaScene.source = "";
+        }
+        else {
+            var sceneFile = "file:scenePrepareDeformingFEM.py"
+            scenePreparation=true;
+            if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+                sofaScene.reload()
+            else
+                sofaScene.source = sceneFile;
+        }
+    }
+
     Component.onCompleted: {
-        if (!context.hasModel)
-            return;
-        var sceneFile = "file:scenePrepareDeformingFEM.py"
-        scenePreparation=true;
-        if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
-            sofaScene.reload()
+        if (currentModuleName !== sofaSceneUpToDate.moduleName)
+            loadSimulation();
         else
-            sofaScene.source = sceneFile;
+            context.logInfo("Simulation already loaded")
+        SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
         visible = true;
     }
     Component.onDestruction: {
@@ -38,9 +48,6 @@ ModuleLayout {
             if (!sofaScene.ready)
                 return;
             if (!context.hasModel)
-                return;
-            if (Qt.resolvedUrl(sofaScene.source) !== Qt.resolvedUrl("file:scenePrepareDeformingFEM.py")
-                    && Qt.resolvedUrl(sofaScene.source) !== Qt.resolvedUrl("file:sceneDeformingFEM.py"))
                 return;
             if (scenePreparation) {
                 scenePreparation = false;
@@ -78,80 +85,40 @@ ModuleLayout {
 
         Button {
             Layout.fillWidth: true
-//            action: controlToolWindow.sofaSceneAnimateAction
+            action: controlToolWindow.sofaSceneAnimateAction
         }
 
+        ModuleToolWindowButton {
+            text: "\&Control"
+            shortcutChar: "C"
+            toolWindow: controlToolWindow
+        }
+        ModuleToolWindowButton {
+            text: "\&Display"
+            shortcutChar: "D"
+            toolWindow: visualizationToolWindow
+        }
+        ModuleToolWindowButton {
+            text :"\&Target"
+            shortcutChar: "T"
+            toolWindow: targetToolWindow
+        }
+        Item {
+            Layout.fillHeight: true
+        }
         UpdateModel { }
-
-//        ModuleToolWindowButton {
-//            text: "\&Control"
-//            shortcutChar: "Ctrl+C"
-//            toolWindow: controlToolWindow
-//        }
-//        ModuleToolWindowButton {
-//            text: "\&Display"
-//            shortcutChar: "Ctrl+D"
-//            toolWindow: visualizationToolWindow
-//        }
-        TargetLoad {
-            Layout.fillWidth: true
-            targetLoader: sofaDeformationTargetLoader
-            //TODO: remove all current targets
-        }
     }
-//    ControlToolWindow {
-//        id: controlToolWindow
-//    }
-//    VisualizationToolWindow {
-//        id: visualizationToolWindow
-//    }
-
-    ModelHistoryNameDialog {
-        id: myModelValidator
-        text: "Physics deformation"
-        onAccepted: {
-            context.addNewHistory(myModelValidator.text);
-            sofaScene.sendGUIEvent("","exportFullModel","");
-            sofaScene.sendGUIEvent("","exportEntities","");
-            context.modelChanged();
-            context.logInfo("Model "+context.currentModel+" updated");
-        }
+    ControlToolWindow {
+        id: controlToolWindow
+        Component.onCompleted: allToolWindows.push(controlToolWindow);
     }
-
-    QTargetLoader {
-        id: sofaDeformationTargetLoader
-        property int nbTargets
-        onStarted: { nbTargets=0; }
-        onFixedBone:
-        {
-            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
-            ++nbTargets;
-        }
-        onNewJointTarget :
-        {
-            var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
-            if (controllerCreated) {
-                var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
-                for (var i=0; i< mask.length; ++i)
-                    if (mask[i]===1)
-                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[i]);
-                ++nbTargets;
-            }
-        }
-        onNewFrameToFrameTarget :
-        {
-            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
-            if (controllerCreated) {
-                for (var i=0; i< mask.length; ++i)
-                    if (mask[i]===1)
-                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[i]);
-                ++nbTargets;
-            }
-        }
-        onFinished :
-        {
-            context.logInfo("Loaded "+nbTargets+" targets");
-        }
+    VisualizationToolWindow {
+        id: visualizationToolWindow
+        Component.onCompleted: allToolWindows.push(visualizationToolWindow);
+    }
+    DeformationTargetToolWindow {
+        id: targetToolWindow
+        Component.onCompleted: allToolWindows.push(targetToolWindow);
     }
 }
 
