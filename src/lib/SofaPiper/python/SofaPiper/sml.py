@@ -55,7 +55,7 @@ class Model(SofaPython.sml.Model):
             self.meshes[mesh.id] = mesh
             # sml.Solid
             solid = SofaPython.sml.Model.Solid()
-            solid.id = piper.anatomyDB.getReferenceName(entity.name())
+            solid.id = piper.anatomyDB.getReferenceName(entity.name()) if piper.anatomyDB.exists(entityName) else entity.name()
             solid.name = entity.name()
             solid.position = [0,0,0,0,0,0,1]
             solid.addMesh(mesh)
