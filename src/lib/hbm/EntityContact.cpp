@@ -71,14 +71,18 @@ void EntityContact::serializeXml(tinyxml2::XMLElement* element) const
 	tinyxml2::XMLElement* xmlEntity2 = element->GetDocument()->NewElement("entity2");
 	xmlEntity2->SetText(m_entity2.c_str());
 	element->InsertEndChild(xmlEntity2);
-	tinyxml2::XMLElement* xmlId1;
-	xmlId1 = element->GetDocument()->NewElement("groupId1");
-	xmlId1->SetText( m_group1);
-	element->InsertEndChild(xmlId1);
-	tinyxml2::XMLElement* xmlId2;
-	xmlId2 = element->GetDocument()->NewElement("groupId2");
-	xmlId2->SetText( m_group2);
-	element->InsertEndChild(xmlId2);
+    if (hbm::ID_UNDEFINED != m_group1) {
+        tinyxml2::XMLElement* xmlId1;
+        xmlId1 = element->GetDocument()->NewElement("groupId1");
+        xmlId1->SetText( m_group1);
+        element->InsertEndChild(xmlId1);
+    }
+    if (hbm::ID_UNDEFINED != m_group2) {
+        tinyxml2::XMLElement* xmlId2;
+        xmlId2 = element->GetDocument()->NewElement("groupId2");
+        xmlId2->SetText( m_group2);
+        element->InsertEndChild(xmlId2);
+    }
 	tinyxml2::XMLElement* xmlkt;
 	xmlkt = element->GetDocument()->NewElement("keepThickness");
 	xmlkt->SetText( m_keepThickness);
