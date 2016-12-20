@@ -1133,44 +1133,24 @@ namespace piper {
 
     void ContourGen::CreateContourForSplineBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
-        std::vector<NodePtr> lctrlpts;
         // Create a vtkPoints object and store the points in it
        pDebug() << current_br->name ;
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
-        for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){
-            SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, *it);
-            lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
-        }
 
+            for (int i = 0; i < current_br->cplandmarks.size(); i++)
+            {
+                if(!current_br->cplandmarks.at(i).empty())
+                {
+                    Coord point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
+                    double p[3];
+                    p[0] = point(0);
+                    p[1] = point(1);
+                    p[2] = point(2);
+                    points->InsertNextPoint(p);
+                }
 
-//		for (int i = 0; i < current_br->cplandmarks.size(); i++){
-//			SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(i));
-//			lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
-//		}
-
-
-			for (int i = 0; i < lctrlpts.size(); i++){
-			double p[3];
-			p[0] = lctrlpts.at(i)->getCoordX();
-			p[1] = lctrlpts.at(i)->getCoordY();
-			p[2] = lctrlpts.at(i)->getCoordZ();
-			points->InsertNextPoint(p);
-		}
-
-#ifdef OLLDD
-			for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
-            double p[3];
-			NodePtr newnode = *it;
-            p[0] = newnode->getCoordX();
-            p[1] = newnode->getCoordY();
-            p[2] = newnode->getCoordZ();
-			std::cout << p[0] << "  " << p[1] << "  " << p[2] << std::endl;
-            points->InsertNextPoint(p);
-            delete newnode;
-        }
-#endif
-
+            }
 
         vtkSmartPointer<vtkParametricSpline> spline =
         vtkSmartPointer<vtkParametricSpline>::New();
