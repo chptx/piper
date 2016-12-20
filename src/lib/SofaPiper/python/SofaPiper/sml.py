@@ -42,7 +42,7 @@ class Model(SofaPython.sml.Model):
                     if piper.anatomyDB.isSynonymOf(entityName, skinSolid) or piper.anatomyDB.isEntityPartOf(entityName, skinSolid, True):
                         skinSolidToEntities[skinSolid].append(entityName)
                 continue
-            if not piper.anatomyDB.exists(entityName):
+            if not piper.anatomyDB.exists(entityName) and not "ligament" in entityName:
                 piper.app.logDebug("Unknown entity {0} - ignored".format(entityName))
                 continue
             entity = hbmModel.metadata().entity(entityName)
@@ -69,12 +69,18 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("ligament")
+            elif "ligament" in entityName: # TODO enrich anatomyDB
+                if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
+                    piper.app.logWarning("no 2D or 3D element in ligament "+entity.name()+" - ignored")
+                else:
+                    solid.tags.add("ligament")
             elif piper.anatomyDB.isSynonymOf("Skin", entity.name()):
                 solid.tags.add("skin")
                 # solid.meshAttributes[mesh.id].collision = False # TODO optimization | modify oglmodel create so that it loads mesh using meshLoader...
             else:
                 piper.app.logWarning("Unknownn entity: "+entity.name()+" - ignored")
                 continue
+            piper.app.logDebug("Add simulated "+solid.name)
             self.solids[solid.id] = solid
 
         if self.isSkinMultiEntities:
