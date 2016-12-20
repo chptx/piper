@@ -116,7 +116,9 @@ class Model(SofaPython.sml.Model):
                 if "skin" in solid.tags :
                     continue
                 # find solid region
-                solidRegions = piper.anatomyDB.getPartOfSubClassList(solid.id, "Region", True)
+                solidRegions = []
+                if piper.anatomyDB.exists(solid.id):
+                    solidRegions = piper.anatomyDB.getPartOfSubClassList(solid.id, "Region", True)
                 solidboundaryRegionToSkinSolids = set(solidRegions) & boundaryRegionToSkinSolidsSet
                 if len(solidboundaryRegionToSkinSolids) > 0:
                     for region in solidboundaryRegionToSkinSolids:
@@ -140,7 +142,11 @@ class Model(SofaPython.sml.Model):
                         solidsWithoutRegion.append(solid)
                         continue
                     for region in solidSkinRegion:
-                        skinSolid = self.solids[regionToSkin[region]]
+                        skinSolidName = regionToSkin[region]
+                        if not skinSolidName in self.solids:
+                            piper.app.logWarning("Missing skin entity {0} - {1} cannot be attached to it".format(skinSolidName, solid.name))
+                            continue
+                        skinSolid = self.solids[skinSolidName]
                         contact = SofaPython.sml.Model.SurfaceLink()
                         contact.id = solid.id+"_to_"+skinSolid.id
                         contact.name = contact.id
@@ -189,7 +195,9 @@ class Model(SofaPython.sml.Model):
 
         # create contacts from piper entities contact
         for entityContact in hbmModel.metadata().contacts().values():
-            if not ( piper.anatomyDB.getReferenceName(entityContact.entity1()) in self.solids and piper.anatomyDB.getReferenceName(entityContact.entity2()) in self.solids ):
+            entity1Name = piper.anatomyDB.getReferenceName(entityContact.entity1()) if piper.anatomyDB.exists(entityContact.entity1()) else entityContact.entity1()
+            entity2Name = piper.anatomyDB.getReferenceName(entityContact.entity2()) if piper.anatomyDB.exists(entityContact.entity2()) else entityContact.entity2()
+            if not ( entity1Name in self.solids and entity2Name in self.solids ):
                 piper.app.logWarning("missing entity in contact " + entityContact.name() + " - ignored")
                 continue
             # add a surfaceLink to represent the contact
@@ -205,7 +213,7 @@ class Model(SofaPython.sml.Model):
                 continue
             # contact with entity1
             contact.surfaces[0] = SofaPython.sml.Model.Surface()
-            contact.surfaces[0].solid = self.solids[piper.anatomyDB.getReferenceName(entityContact.entity1())]
+            contact.surfaces[0].solid = self.solids[entity1Name]
             contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
             if entityContact.group1() != piper.hbm.ID_UNDEFINED:
                 groupName = "contact_"+entityContact.name()+"_"+entityContact.entity1()
@@ -220,7 +228,7 @@ class Model(SofaPython.sml.Model):
                 contact.surfaces[0].mesh.group[groupName] = meshGroup
             # contact with entity2
             contact.surfaces[1] = SofaPython.sml.Model.Surface()
-            contact.surfaces[1].solid = self.solids[piper.anatomyDB.getReferenceName(entityContact.entity2())]
+            contact.surfaces[1].solid = self.solids[entity2Name]
             contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
             if entityContact.group2() != piper.hbm.ID_UNDEFINED:
                 groupName = "contact_"+entityContact.name()+"_"+entityContact.entity2()
