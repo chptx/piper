@@ -15,8 +15,13 @@ ModuleToolWindow {
         onStarted: { nbTargets=0; }
         onFixedBone:
         {
-            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
-            ++nbTargets;
+            var success = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
+            if (success) {
+                context.logDebug("Fixed bone target added: "+boneName);
+                ++nbTargets;
+            }
+            else
+                context.logWarning("Fixed bone target failed: "+boneName);
         }
         onNewLandmarkTarget :
         {
@@ -28,8 +33,11 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setTarget", targetName, i, value[it]);
                         it+=1;
                     }
+                context.logDebug("Landmark target added: "+targetName);
                 ++nbTargets;
             }
+            else
+                context.logWarning("Landmark target failed: "+targetName);
         }
         onNewJointTarget :
         {
@@ -42,8 +50,11 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[it]);
                         it+=1;
                     }
+                context.logDebug("Joint target added: "+targetName);
                 ++nbTargets;
             }
+            else
+                context.logWarning("Joint target failed: "+targetName);
         }
         onNewFrameToFrameTarget :
         {
@@ -55,8 +66,11 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[it]);
                         it+=1;
                     }
+                context.logDebug("Frame target added: "+targetName);
                 ++nbTargets;
             }
+            else
+                context.logWarning("Frame target failed: "+targetName);
         }
         onFinished :
         {
