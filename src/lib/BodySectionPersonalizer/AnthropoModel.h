@@ -12,6 +12,7 @@
 #endif
 
 #include "AnthropoComponent.h"
+#include "ComponentSegment.h"
 
 #include <map>
 
