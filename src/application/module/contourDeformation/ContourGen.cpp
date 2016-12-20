@@ -1346,30 +1346,25 @@ namespace piper {
 
 
    void ContourGen::CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
-    {
-        std::vector<NodePtr> lctrlpts;
-        // Create a vtkPoints object and store the points in it
+    {  
+       pDebug() << current_br->name ;
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
-        for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){
-            SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, *it);
-            std::stringstream endname;
-            endname << *it << "_pt";
-            //AddLctrlptSphere(m_fem.get<Node>(*nodeset.begin()), endname.str());
-            endname.str(std::string());
-            endname.clear();
-            lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
+
+        for (int i = 0; i < current_br->cplandmarks.size(); i++)
+        {
+            if(!current_br->cplandmarks.at(i).empty())
+            {
+                Coord point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
+                double p[3];
+                p[0] = point(0);
+                p[1] = point(1);
+                p[2] = point(2);
+                points->InsertNextPoint(p);
+            }
+
         }
 
-        for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
-            double p[3];
-            NodePtr newnode;
-            newnode = *it;
-            p[0] = newnode->getCoordX();
-            p[1] = newnode->getCoordY();
-            p[2] = newnode->getCoordZ();
-            points->InsertNextPoint(p);
-        }
 
         vtkSmartPointer<vtkParametricSpline> spline =
         vtkSmartPointer<vtkParametricSpline>::New();
