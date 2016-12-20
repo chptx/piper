@@ -158,7 +158,20 @@ class Model(SofaPython.sml.Model):
                         self.surfaceLinks[contact.id]=contact
 
             for solid in solidsWithoutRegion :
-                piper.app.logWarning("solid not attached to flesh: {0}".format(solid.name))
+                piper.app.logWarning("Entity {0} attached to all possible flesh".format(solid.name))
+                for skinSolidName in self.skinSolids :
+                    if not skinSolidName in self.solids:
+                        continue
+                    skinSolid = self.solids[skinSolidName]
+                    contact = SofaPython.sml.Model.SurfaceLink()
+                    contact.id = solid.id+"_to_"+skinSolid.id
+                    contact.name = contact.id
+                    contact.tags.add("attached")
+                    contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[0].solid = solid
+                    contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[1].solid = skinSolid
+                    self.surfaceLinks[contact.id]=contact
 
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():
