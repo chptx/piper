@@ -67,6 +67,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     Context& Context::instance() {
         static Context context;
+        if (qEnvironmentVariableIsSet("PIPER_BATCH_MODE"))
+            throw std::runtime_error("Context cannot be accessed in batch mode");
         return context;
     }
 

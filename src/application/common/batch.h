@@ -15,29 +15,28 @@
 
 namespace piper {
 
-/// \addtogroup batch Batch Mode API
-/// \todo integrate also documentation for piper.hbm and other piper.app functionnalities, same for anatomDB
+/// \name Modules specific functions
 /// \{
 
-/**
- * This function applies the physics based positioning deformation to \a model using \a target
+/** This function applies the physics based positioning deformation to \a model using \a target
+ * \ingroup piper_app
  */
 PIPERCOMMON_EXPORT void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target);
 
-/**
-* This function defines scaling parameter value (\a value) for \a parametername in \a target.
-*/
+/** This function defines scaling parameter value (\a value) for \a parametername in \a target.
+ * \ingroup piper_app
+ */
 PIPERCOMMON_EXPORT void definesTargetScalingParameter(piper::hbm::TargetList& target, std::string const&  parameter, double const value);
 
-/**
-* This function defines scaling parameter value defined in \a target to \a model.
-*/
+/** This function defines scaling parameter value defined in \a target to \a model.
+ * \ingroup piper_app
+ */
 PIPERCOMMON_EXPORT void applyTargetScalingParameter(piper::Project & model, piper::hbm::TargetList const& target);
 
 
-/**
-* This function defines reads the contourCL.xml file and populates the contourCL datastructs
-*/
+/** This function defines reads the contourCL.xml file and populates the contourCL datastructs
+ * \ingroup piper_app
+ */
 PIPERCOMMON_EXPORT void readContourCL(piper::hbm::FEModel& c_fem, piper::hbm::Metadata& c_meta);
 
 

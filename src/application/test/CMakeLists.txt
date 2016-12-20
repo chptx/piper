@@ -52,7 +52,6 @@ else()
         set_tests_properties(${PROJECT_NAME} PROPERTIES ENVIRONMENT "PATH=${SOFA_ROOT}/bin\;${PIPER_QT_INSTALL_PREFIX}/bin\;${VTK_INSTALL_PREFIX}/bin\;${Boost_LIBRARY_DIRS}\;$ENV{PATH}")
     endif()
 endif()
-# add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})
 
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
@@ -75,6 +74,3 @@ if(MSVC_IDE)
     
 endif()
 
-
-
-# add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME} --gtest_output=${GTEST_OUTPUT})

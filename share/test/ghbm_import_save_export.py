@@ -4,12 +4,14 @@ import piper.test
 import piper.app
 import piper.hbm
 
+modelPath = os.getenv("PIPER_MODEL_PATH")
+
 project = piper.app.Project()
 
 # import GHBM
 project.importModel("Formatrules_LSDyna_Fixed.pfr", 
-                    "GHBM/lsdyna/GHBM_FixedFormat/GHBMC_M50-O_v4-1-1_2013-09-01/GHBMC_M50_v4-1-1_description_LSDyna.pmr", 
-                    "GHBM/lsdyna/GHBM_FixedFormat/GHBMC_M50-O_v4-1-1_2013-09-01/GHBMC_M50-O_Main.dyn", 
+                    os.path.join(modelPath, "GHBM/lsdyna/GHBM_FixedFormat/GHBMC_M50-O_v4-1-1_2013-09-01/GHBMC_M50_v4-1-1_description_LSDyna.pmr"),
+                    os.path.join(modelPath, "GHBM/lsdyna/GHBM_FixedFormat/GHBMC_M50-O_v4-1-1_2013-09-01/GHBMC_M50-O_Main.dyn"), 
                     piper.hbm.Length_mm);
 
 # save GHBM

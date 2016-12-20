@@ -193,28 +193,20 @@ Dialog {
         {            
             Layout.fillWidth: true
             title: "Kriging"
-            ColumnLayout
+            RowLayout
             {
-    	        Text
-                {
-    		        id: defaultNugget
-    		        text : qsTr("Default nugget (negative number; will be ignored if a tool specifies nugget on it's own): ")
-    		        fontSizeMode : Text.Fit;
-                    minimumPixelSize: 9;
-    		        horizontalAlignment : Text.AlignLeft
+                Text {
+                    text : qsTr("Default nugget:")
+                    horizontalAlignment : Text.AlignRight
     	        }
-                TextField
-                {
+                TextField {
     		        id: param_Kriging_defaultNugget
-    		        font.pointSize : 9
-    		        horizontalAlignment : Text.AlignRight
-                    validator : DoubleValidator{ top: 0; notation:DoubleValidator.ScientificNotation }
-                    text: "-"
+                    horizontalAlignment : Text.AlignLeft
+                    textColor: acceptableInput ? "black" : "red"
+                    validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
                     onTextChanged: {
                         if (acceptableInput)
-                            moduleParameter.Kriging_defaultNugget = parseFloat(text)
-                        else
-                            text = "-"
+                            moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
                     }
     	        }
             }

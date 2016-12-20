@@ -117,7 +117,7 @@ set(QML_FILES
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
-	qml/GlobalParameter.qml
+#	qml/GlobalParameter.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml

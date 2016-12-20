@@ -1,0 +1,91 @@
+/** \defgroup piper_app Python package piper.app
+ * \brief The piper.app python package gives access to application related data structures and functions.
+ * 
+ * 
+ */
+
+namespace piper {
+
+/** Application context. In particular it stores the current application project.
+ * \warning In batch mode, the context cannot be accessed, the piper::Project class should be used directly.
+ * \ingroup piper_app
+ */
+class Context {
+public:
+
+    static piper::Context& instance();
+    piper::Project& project();
+};
+
+/** Piper project. 
+ * \ingroup piper_app
+ */
+class Project {
+public:
+
+    Project();
+    Project(std::string const& projectFile);
+
+    void read(std::string const& projectFile);
+    void write(std::string const& projectFile);
+
+    void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, piper::units::Length lengthUnit);
+    void exportModel(std::string const& directory);
+
+    piper::hbm::HumanBodyModel& model();
+    piper::hbm::EnvironmentModels& environment();
+    piper::hbm::TargetList& target();
+    piper::ModuleParameter& moduleParameter();
+};
+
+/**
+ * \ingroup piper_app
+ */
+class ModuleParameter {
+public:
+
+    bool getBool(std::string const& moduleName, std::string const& parameterName);
+    unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
+    double getDouble(std::string const& moduleName, std::string const& settingName);
+
+    template<typename T>
+    void set(std::string const& moduleName, std::string const& parameterName, T value);
+
+    %template(setBool) set<bool>;
+    %template(setInt) set<int>;
+    %template(setFloat) set<float>;
+
+};
+
+/// \ingroup piper_app
+std::string tempDirectoryPath(std::string const& module="");
+
+/** \name Logging  
+ * These functions send a message to the application log, using the corresponding level.
+ */
+/// \{
+
+/// \ingroup piper_app
+void logDebug(std::string const& message);
+
+/// \ingroup piper_app
+void logInfo(std::string const& message);
+
+/// \ingroup piper_app
+void logWarning(std::string const& message);
+
+/// \ingroup piper_app
+void logError(std::string const& message);
+
+/// \ingroup piper_app
+void logSuccess(std::string const& message);
+
+/// \ingroup piper_app
+void logStart(std::string const& message);
+
+/// \ingroup piper_app
+void logDone(std::string const& message="");
+
+/// \}
+
+}
