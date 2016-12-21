@@ -3,14 +3,14 @@
     <anthropometricModel>
         <anthropoComponent type="SEGMENT">
             <name>shoulder_elbow</name>
-            <proximalLandmark>Tip_Left_acromion</proximalLandmark>
-            <distalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus</distalLandmark>
+            <viapoint>Tip_Left_acromion</viapoint>
+            <viapoint>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus</viapoint>
         </anthropoComponent>
         <anthropoComponent type="SEGMENT">
             <name>forearm_hand</name>
-            <proximalLandmark>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus </proximalLandmark>
-            <interLandmark>Styloid_process_of_left_radius Styloid_process_of_left_ulna </interLandmark>
-            <distalLandmark>Hand_DM3_L Hand_DL3_L </distalLandmark>
+            <viapoint>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus </viapoint>
+            <viapoint>Styloid_process_of_left_radius Styloid_process_of_left_ulna </viapoint>
+            <viapoint>Hand_DM3_L Hand_DL3_L </viapoint>
         </anthropoComponent>
         <anthropoComponent type="SECTION">
             <name>section_1</name>

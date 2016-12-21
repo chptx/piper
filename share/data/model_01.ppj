@@ -20,13 +20,13 @@
     <anthropometricModel>
         <anthropoComponent type="SEGMENT">
             <name>shoulder_elbow</name>
-            <proximalLandmark>landmark1</proximalLandmark>
-            <distalLandmark>landmark2</distalLandmark>
+            <viapoint>landmark1</viapoint>
+            <viapoint>landmark2</viapoint>
         </anthropoComponent>
         <anthropoComponent type="SEGMENT">
             <name>forearm_hand</name>
-            <proximalLandmark>landmark1</proximalLandmark>
-            <distalLandmark>landmark1 landmark2 </distalLandmark>
+            <viapoint>landmark1</viapoint>
+            <viapoint>landmark1 landmark2 </viapoint>
         </anthropoComponent>
         <anthropoComponent type="SECTION">
             <name>section_1</name>

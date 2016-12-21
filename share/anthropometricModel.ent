@@ -1,7 +1,7 @@
 <!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree?)>
 
 <!ELEMENT anthropoComponent (name,parentPosition?,
-       ((proximalLandmark?,interLandmark*,distalLandmark) |
+       ((viapoint*) |
         (skinRegion,controlPoint,orient,rotaxis) |
         (type,componentReference,component+))
         )>
@@ -12,10 +12,7 @@
 <!ELEMENT parentPosition (#PCDATA)>
 
 <!-- AnthropoBodySegment -->
-<!ELEMENT proximalLandmark (#PCDATA)>
-<!ELEMENT interLandmark (#PCDATA)>
-<!ELEMENT distalLandmark (#PCDATA)>
-
+<!ELEMENT viapoint (#PCDATA)>
 
 <!-- AnthropoBodySection -->
 <!ELEMENT skinRegion (#PCDATA)>

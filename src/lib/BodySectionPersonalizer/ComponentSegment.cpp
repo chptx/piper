@@ -17,37 +17,26 @@ void AnthropoBodySegment::serializeXml(tinyxml2::XMLElement* element) const {
 
     AbstractAnthropoComponentNode::serializeXml(element);
 
-    if (m_proxlandmark.size() > 0) {
-        tinyxml2::XMLElement* xmlsegprox = element->GetDocument()->NewElement("proximalLandmark");
-        hbm::serializeValueCont(xmlsegprox, m_proxlandmark);
-        element->InsertEndChild(xmlsegprox);
-    }
-    if (m_interlandmark.size() > 0) {
-        for (auto const& cur : m_interlandmark) {
-            tinyxml2::XMLElement* xmlseginter = element->GetDocument()->NewElement("interLandmark");
+    if (m_viapoint.size() > 0) {
+        for (auto const& cur : m_viapoint) {
+            tinyxml2::XMLElement* xmlseginter = element->GetDocument()->NewElement("viapoint");
             hbm::serializeValueCont(xmlseginter, cur);
             element->InsertEndChild(xmlseginter);
         }
     }
-    tinyxml2::XMLElement* xmlsegdixt = element->GetDocument()->NewElement("distalLandmark");
-    hbm::serializeValueCont(xmlsegdixt, m_distlandmark);
-    element->InsertEndChild(xmlsegdixt);
 }
 
 void AnthropoBodySegment::parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel)
 {
     AbstractAnthropoComponentNode::parseXml(element, anthropomodel);
 
-    if (element->FirstChildElement("proximalLandmark") != nullptr)
-        hbm::parseValueCont(m_proxlandmark, element->FirstChildElement("proximalLandmark"));
-    const tinyxml2::XMLElement* xmlInterLand = element->FirstChildElement("interLandmark");
+    const tinyxml2::XMLElement* xmlInterLand = element->FirstChildElement("viapoint");
     while (xmlInterLand != nullptr) {
         listlandmark newinter;
         hbm::parseValueCont(newinter, xmlInterLand);
-        m_interlandmark.push_back(newinter);
-        xmlInterLand = xmlInterLand->NextSiblingElement("interLandmark");
+        m_viapoint.push_back(newinter);
+        xmlInterLand = xmlInterLand->NextSiblingElement("viapoint");
     }
-    hbm::parseValueCont(m_distlandmark, element->FirstChildElement("distalLandmark"));
     setComputed(false);
 }
 
@@ -95,78 +84,71 @@ void AnthropoBodySegment::getPointatPosition(Eigen::Matrix3Xd& segmentcoord, dou
 
 void AnthropoBodySegment::checkmetadata(piper::hbm::HumanBodyModel const * const model) {
     // landmarks
-    std::set<std::string> m_dist_axis_old = m_distlandmark;
-    m_distlandmark.clear();
-    for (auto const& landmark : m_dist_axis_old) {
-        std::vector<std::string> syn;
-        if (anatomydb::isLandmark(landmark))
-            syn = anatomydb::getSynonymList(landmark);
-        else
-            syn.push_back(landmark);
-        for (auto const& cur : syn) {
-            if (model->metadata().hasLandmark(cur)) {
-                m_distlandmark.insert(cur);
-                break;
+    std::vector<listlandmark> m_viapoint_old = m_viapoint;
+    m_viapoint.clear();
+    for (auto const& viapoint : m_viapoint_old) {
+        listlandmark checked_viapoint;
+        for (auto const& landmark : viapoint) {
+            std::vector<std::string> syn;
+            if (anatomydb::isLandmark(landmark))
+                syn = anatomydb::getSynonymList(landmark);
+            else
+                syn.push_back(landmark);
+            for (auto const& cur : syn) {
+                if (model->metadata().hasLandmark(cur)) {
+                    checked_viapoint.insert(cur);
+                    break;
+                }
+                std::stringstream str;
+                str << "[FAILED] Definition of Anthropometric Body Segment: " << std::endl;
+                str << "For Anthropometric Body Segment " << m_name << ": Landmark " << cur << " (or synonym) is not defined." << endl;
+                throw std::runtime_error(str.str().c_str());
+                return;
             }
-            std::stringstream str;
-            str << "[FAILED] Definition of Anthropometric Body Segment: " << std::endl;
-            str << "For Anthropometric Body Segment " << m_name << ": Landmark " << cur << " or synonym is not defined." << endl;
-            throw std::runtime_error(str.str().c_str());
-            return;
         }
-    }
-    std::set<std::string> m_prox_axis_old = m_proxlandmark;
-    m_proxlandmark.clear();
-    for (auto const& landmark : m_prox_axis_old) {
-        std::vector<std::string> syn;
-        if (anatomydb::isLandmark(landmark))
-            syn = anatomydb::getSynonymList(landmark);
-        else
-            syn.push_back(landmark);
-        for (auto const& cur : syn) {
-            if (model->metadata().hasLandmark(cur)) {
-                m_proxlandmark.insert(cur);
-                break;
-            }
-            std::stringstream str;
-            str << "[FAILED] Definition of Anthropometric Body Segment: " << std::endl;
-            str << "For Anthropometric Body Segment " << m_name << ": Landmark " << cur << " or synonym is not defined." << endl;
-            throw std::runtime_error(str.str().c_str());
-            return;
-        }
+        m_viapoint.push_back(checked_viapoint);
     }
 }
 
-std::set<std::string> const& AnthropoBodySegment::getProxLandmarks() const {
-    return  m_proxlandmark;
+std::set<std::string> AnthropoBodySegment::getProxLandmarks() const {
+    if (m_viapoint.size() > 0)
+        return  *m_viapoint.begin();
+    else
+        return std::set<std::string>();
 }
 
-std::set<std::string> const& AnthropoBodySegment::getDistLandmarks() const {
-    return m_distlandmark;
+std::set<std::string> AnthropoBodySegment::getDistLandmarks() const {
+    if (m_viapoint.size() > 0)
+        return m_viapoint.back();
+    else
+        return std::set<std::string>();
 }
 
 void AnthropoBodySegment::addProxLandmarks(std::string const& name) {
-    m_proxlandmark.insert(name);
+    m_viapoint.begin()->insert(name);
     setComputed(false);
 }
 
 void AnthropoBodySegment::removeProxLandmarks(std::string const& name) {
-    m_proxlandmark.erase(name);
+    m_viapoint.begin()->erase(name);
     setComputed(false);
 }
 
 void AnthropoBodySegment::addDistLandmarks(std::string const& name) {
-    m_distlandmark.insert(name);
+    m_viapoint.back().insert(name);
     setComputed(false);
 }
 
 void AnthropoBodySegment::removeDistLandmarks(std::string const& name) {
-    m_distlandmark.erase(name);
+    m_viapoint.back().erase(name);
     setComputed(false);
 }
 
 bool AnthropoBodySegment::isDefined() const {
-    return (m_distlandmark.size() > 0 && (m_proxlandmark.size() > 0 || (m_position != -1.0 && parent != nullptr)));
+    if (m_position != -1.0)
+        return (m_viapoint.size() > 0 && (parent != nullptr));
+    else
+        return (m_viapoint.size() > 0);
 }
 
 double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
@@ -193,67 +175,34 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     m_controlpoints.resize(0, 0);
     m_sectionentity.setIdentity();
 
-    int n = 0;
-    if (m_proxlandmark.size() > 0 || m_position != -1.0)
-        n++;
-    if (m_distlandmark.size() > 0)
-        n++;
-    m_component.resize(3, n + m_interlandmark.size());
+    if (m_position != -1.0)
+        m_component.resize(3, m_viapoint.size() + 1);
+    else
+        m_component.resize(3, m_viapoint.size());
     int count = 0;
-    // prox extremity
-    Eigen::Matrix3Xd mat;
-    if (m_proxlandmark.size() > 0) {
-        mat.resize(3, m_proxlandmark.size());
-        Eigen::Matrix3Xd::Index n = 0;
-        for (auto const& cur : m_proxlandmark) {
-            mat.col(n) = model->metadata().landmark(cur).position(model->fem());
-            n++;
-        }
-        m_component.col(count) = mat.rowwise().sum().array() / m_proxlandmark.size();
-        count++;
-    }
-    else if (m_position != -1.0) {
+    if (m_position != -1) {
         std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
-
         AnthropoFrame local = parent->getPointatPosition(model, m_position);
         m_component.col(count) = local.translation();
         count++;
-
     }
-    std::cout << "doCompute segment 1 " << m_name << std::endl;
-    // intermediate coord
-    if (m_interlandmark.size()>0) {
-        for (auto const& cur : m_interlandmark) {
-            hbm::Coord center;
-            Eigen::Matrix3Xd mat;
-            mat.resize(3, cur.size());
-            if (cur.size() > 0) {
-                Eigen::Matrix3Xd::Index n = 0;
-                for (auto const& curl : cur) {
-                    mat.col(n) = model->metadata().landmark(curl).position(model->fem());
-                    n++;
-                }
-                center = mat.rowwise().sum().array() / cur.size();
-                m_component.col(count) = center;
+    for (auto const& cur : m_viapoint) {
+        hbm::Coord center;
+        Eigen::Matrix3Xd mat;
+        mat.resize(3, cur.size());
+        if (cur.size() > 0) {
+            Eigen::Matrix3Xd::Index n = 0;
+            for (auto const& curl : cur) {
+                mat.col(n) = model->metadata().landmark(curl).position(model->fem());
+                n++;
             }
-            else
-                m_component.col(count) = hbm::Coord(0.0, 0.0, 0.0);
-            count++;
+            center = mat.rowwise().sum().array() / cur.size();
+            m_component.col(count) = center;
         }
+        else
+            m_component.col(count) = hbm::Coord(0.0, 0.0, 0.0);
+        count++;
     }
-    std::cout << "doCompute segment 2 " << m_name << std::endl;
-    // dist extremity
-    if (m_distlandmark.size() > 0) {
-        mat.resize(3, m_distlandmark.size());
-        Eigen::Matrix3Xd::Index n = 0;
-        for (auto const& cur : m_distlandmark) {
-            mat.col(n) = model->metadata().landmark(cur).position(model->fem());
-            n++;
-        }
-        m_component.col(count) = mat.rowwise().sum().array() / m_distlandmark.size();
-    }
-    m_controlpoints = m_component;
-    std::cout << "doCompute segment 3 " << m_component.size() << std::endl;
     //
     hbm::Coord normalsection = m_component.col(m_component.cols() - 1) - m_component.col(0);
     normalsection.normalize();

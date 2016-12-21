@@ -54,13 +54,13 @@ namespace piper {
             *
             * \return: vector of landmark names
             */
-            std::set<std::string> const& getProxLandmarks() const;
+            std::set<std::string> getProxLandmarks() const;
             /*!
             *  \brief get list of distal landmark names
             *
             * \return: vector of landmark names
             */
-            std::set<std::string> const& getDistLandmarks() const;
+            std::set<std::string> getDistLandmarks() const;
             /*!
             *  \brief add a proximal landmark
             *
@@ -109,9 +109,7 @@ namespace piper {
             AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position);
         private:
             typedef std::set<std::string> listlandmark;
-            listlandmark m_proxlandmark;
-            listlandmark m_distlandmark;
-            std::vector<listlandmark> m_interlandmark;
+            std::vector<listlandmark> m_viapoint;
 
 
 
