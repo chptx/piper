@@ -54,7 +54,7 @@ AbstractAnthropoComponentNode::AbstractAnthropoComponentNode()
     , m_isComputed(false)
     , m_isTargetComputed(false)
     , parent(nullptr)
-    , m_position(0.0) {
+    , m_position(-1.0) {
     m_sectionentity.setIdentity();
 }
 
@@ -108,7 +108,9 @@ void AbstractAnthropoComponentNode::serializeXmlNode(tinyxml2::XMLElement* eleme
 }
 
 
-double AbstractAnthropoComponentNode::getPosition() const { return m_position; }
+double AbstractAnthropoComponentNode::getPosition() const { 
+    return ((m_position == -1.0) ? 0.0 : m_position);
+}
 
 void AbstractAnthropoComponentNode::setPosition(double const& value) {
     m_position = value;
@@ -153,9 +155,10 @@ bool const& AbstractAnthropoComponentNode::isTargetComputed() const {
 
 void AbstractAnthropoComponentNode::setComputed(bool const& truefalse) {
     m_isComputed = truefalse;
-    if (!truefalse) //need to set childre not computed 
-    for (auto & child : children)
-        setComputed(truefalse);
+    if (!truefalse) {//need to set childre not computed 
+        for (auto & child : children)
+            child->setComputed(truefalse);
+    }
     if (!m_isComputed)
         m_isTargetComputed = false;
 }
@@ -445,7 +448,7 @@ void AnthropoBodySection::setTiltangle(double const& value) {
 AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) {
     AnthropoFrame local;
     local.setIdentity();
-    if (position >= 0 && position<=360) {
+    if (position >= 0 && position<=360 && compute(model)) {
         m_component = m_sectionentity.inverse() * m_component;
         Eigen::VectorXd angle, radius;
         radius.resize(m_component.cols());
@@ -474,8 +477,10 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
         index2 = (angulardistance(angle(index_first), position) >= 0 && angulardistance(angle(index), position) <= 0) ? index_first : index_second;
         weight = fabs(angulardistance(angle(index2), position) / angulardistance(angle(index), angle(index2)));
         weight2 = fabs(angulardistance(angle(index), position) / angulardistance(angle(index), angle(index2)));
-        local.translation() = m_component.col(index) * weight + m_component.col(index2) * weight2;
         m_component = m_sectionentity * m_component;
+        local = m_sectionentity;
+        local.translation() = m_component.col(index) * weight + m_component.col(index2) * weight2;
+        std::cout << "getPointatPosition 3 " << m_name << std::endl;
     }
     return local;
 }
@@ -585,91 +590,93 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             m_component.col(countorder) = tmp.col(cur.first);
             countorder++;
         }
-    }
-    //compute control points
-    int n = 0;
-    if (m_center)
-        n++;
-    if (m_minmaxWidth) {
-        n++;
-        n++;
-    }
-    if (m_minmaxDepth) {
-        n++;
-        n++;
-    }
-    n += (int)m_pos_controlpoints.size();
-    if (n > 0) {
-        m_controlpoints.resize(3, n);
-        int count = 0;
-        if (m_center) {
-            m_controlpoints.col(count) = m_sectionentity * hbm::Coord(0.0, 0.0, 0.0);
-            count++;
-        }
+        //compute control points
+        int n = 0;
+        if (m_center)
+            n++;
         if (m_minmaxWidth) {
-            int index;
-            m_component.row(1).maxCoeff(&index); // max 
-            m_controlpoints.col(count) = m_sectionentity*m_component.col(index);
-            count++;
-            m_component.row(1).minCoeff(&index); // min 
-            m_controlpoints.col(count) = m_sectionentity*m_component.col(index);
-            count++;
+            n++;
+            n++;
         }
-
         if (m_minmaxDepth) {
-            int index;
-            m_component.row(0).maxCoeff(&index); // max X
-            m_controlpoints.col(count) = m_sectionentity*m_component.col(index);
-            count++;
-            m_component.row(0).minCoeff(&index); // min X
-            m_controlpoints.col(count) = m_sectionentity*m_component.col(index);
-            count++;
+            n++;
+            n++;
         }
-
-        if (m_pos_controlpoints.size() > 0) {
-            Eigen::VectorXd angle, radius;
-            radius.resize(m_component.cols());
-            angle.resize(m_component.cols());
-            for (int n = 0; n < m_component.cols(); ++n) {
-                angle(n) = std::atan2(m_component.col(n)(1), m_component.col(n)(0)) * 180 / M_PI;
-                radius(n) = std::sqrt((std::pow(m_component.col(n)(1), 2) + std::pow(m_component.col(n)(0), 2)));
-            }
-            for (auto const& cur : m_pos_controlpoints) {
-                double curangle = cur;
-                double weight, weight2;
-                int index, index2, index_first, index_second;
-                (angle.array() - curangle).abs().matrix().minCoeff(&index);
-                if (index == 0) {
-                    index_first = angle.size() - 1;
-                    index_second = 1;
-                }
-                else if (index == angle.size() - 1) {
-                    index_first = angle.size() - 2;;
-                    index_second = 0;
-                }
-                else {
-                    index_first = index - 1;
-                    index_second = index + 1;
-                }
-                index2 = (angulardistance(angle(index_first), curangle) >= 0 && angulardistance(angle(index), curangle) <= 0) ? index_first : index_second;
-                weight = fabs(angulardistance(angle(index2), curangle) / angulardistance(angle(index), angle(index2)));
-                weight2 = fabs(angulardistance(angle(index), curangle) / angulardistance(angle(index), angle(index2)));
-                hbm::Coord new_pos1, new_pos2;
-                new_pos1(0) = radius(index) * std::cos(angle(index) * M_PI / 180.0);
-                new_pos1(1) = radius(index) * std::sin(angle(index) * M_PI / 180.0);
-                new_pos1(2) = 0.0;
-                new_pos2(0) = radius(index2) * std::cos(angle(index2) * M_PI / 180.0);
-                new_pos2(1) = radius(index2) * std::sin(angle(index2) * M_PI / 180.0);
-                new_pos2(2) = 0.0;
-
-                hbm::Coord new_pos = new_pos1 * weight + new_pos2 * weight2;
-                m_controlpoints.col(count) = m_sectionentity * new_pos;
+        n += (int)m_pos_controlpoints.size();
+        if (n > 0) {
+            m_controlpoints.resize(3, n);
+            int count = 0;
+            if (m_center) {
+                m_controlpoints.col(count) = m_sectionentity * hbm::Coord(0.0, 0.0, 0.0);
                 count++;
             }
+            if (m_minmaxWidth) {
+                int index;
+                m_component.row(1).maxCoeff(&index); // max 
+                m_controlpoints.col(count) = m_sectionentity*m_component.col(index);
+                count++;
+                m_component.row(1).minCoeff(&index); // min 
+                m_controlpoints.col(count) = m_sectionentity*m_component.col(index);
+                count++;
+            }
+
+            if (m_minmaxDepth) {
+                int index;
+                m_component.row(0).maxCoeff(&index); // max X
+                m_controlpoints.col(count) = m_sectionentity*m_component.col(index);
+                count++;
+                m_component.row(0).minCoeff(&index); // min X
+                m_controlpoints.col(count) = m_sectionentity*m_component.col(index);
+                count++;
+            }
+
+            if (m_pos_controlpoints.size() > 0) {
+                Eigen::VectorXd angle, radius;
+                radius.resize(m_component.cols());
+                angle.resize(m_component.cols());
+                for (int n = 0; n < m_component.cols(); ++n) {
+                    angle(n) = std::atan2(m_component.col(n)(1), m_component.col(n)(0)) * 180 / M_PI;
+                    radius(n) = std::sqrt((std::pow(m_component.col(n)(1), 2) + std::pow(m_component.col(n)(0), 2)));
+                }
+                for (auto const& cur : m_pos_controlpoints) {
+                    double curangle = cur;
+                    double weight, weight2;
+                    int index, index2, index_first, index_second;
+                    (angle.array() - curangle).abs().matrix().minCoeff(&index);
+                    if (index == 0) {
+                        index_first = angle.size() - 1;
+                        index_second = 1;
+                    }
+                    else if (index == angle.size() - 1) {
+                        index_first = angle.size() - 2;;
+                        index_second = 0;
+                    }
+                    else {
+                        index_first = index - 1;
+                        index_second = index + 1;
+                    }
+                    index2 = (angulardistance(angle(index_first), curangle) >= 0 && angulardistance(angle(index), curangle) <= 0) ? index_first : index_second;
+                    weight = fabs(angulardistance(angle(index2), curangle) / angulardistance(angle(index), angle(index2)));
+                    weight2 = fabs(angulardistance(angle(index), curangle) / angulardistance(angle(index), angle(index2)));
+                    hbm::Coord new_pos1, new_pos2;
+                    new_pos1(0) = radius(index) * std::cos(angle(index) * M_PI / 180.0);
+                    new_pos1(1) = radius(index) * std::sin(angle(index) * M_PI / 180.0);
+                    new_pos1(2) = 0.0;
+                    new_pos2(0) = radius(index2) * std::cos(angle(index2) * M_PI / 180.0);
+                    new_pos2(1) = radius(index2) * std::sin(angle(index2) * M_PI / 180.0);
+                    new_pos2(2) = 0.0;
+
+                    hbm::Coord new_pos = new_pos1 * weight + new_pos2 * weight2;
+                    m_controlpoints.col(count) = m_sectionentity * new_pos;
+                    count++;
+                }
+            }
         }
     }
-    else
+    else {
         m_controlpoints.resize(0, 0);
+        m_component.resize(0, 0);
+    }
     m_component = m_sectionentity * m_component;
     setComputed(true);
 }

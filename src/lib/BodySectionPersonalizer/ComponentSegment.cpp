@@ -43,11 +43,9 @@ void AnthropoBodySegment::parseXml(const tinyxml2::XMLElement* element, Anthropo
 AnthropoFrame AnthropoBodySegment::getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) {
     AnthropoFrame frame;
     frame.setIdentity();
-    if (!compute(model))
-        return frame;
-    std::cout << "getPointatPosition 0 " << m_name << std::endl;
-    getPointatPosition(m_component, position, frame);
-    std::cout << "getPointatPosition 1 " << m_name << std::endl;
+    if (compute(model)) {
+        getPointatPosition(m_component, position, frame);
+    }
     return frame;
 }
 
@@ -145,10 +143,12 @@ void AnthropoBodySegment::removeDistLandmarks(std::string const& name) {
 }
 
 bool AnthropoBodySegment::isDefined() const {
-    if (m_position != -1.0)
-        return (m_viapoint.size() > 0 && (parent != nullptr));
-    else
+    if (m_position != -1.0) {
+        return (m_viapoint.size() > 0 && parent != nullptr);
+    }
+    else {
         return (m_viapoint.size() > 0);
+    }
 }
 
 double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
@@ -180,7 +180,7 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     else
         m_component.resize(3, m_viapoint.size());
     int count = 0;
-    if (m_position != -1) {
+    if (m_position != -1.0) {
         std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
         AnthropoFrame local = parent->getPointatPosition(model, m_position);
         m_component.col(count) = local.translation();
@@ -203,6 +203,7 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
             m_component.col(count) = hbm::Coord(0.0, 0.0, 0.0);
         count++;
     }
+    m_controlpoints = m_component;
     //
     hbm::Coord normalsection = m_component.col(m_component.cols() - 1) - m_component.col(0);
     normalsection.normalize();
