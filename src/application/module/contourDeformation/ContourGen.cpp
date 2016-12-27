@@ -1464,7 +1464,6 @@ namespace piper {
 				   distal[2] = iter->getCoordZ();
 			   }
 
-			   std::stringstream endname;
 			   endname << current_br->name << "_proximal";
 			   //AddEndPointSphere(proximal,endname.str());
 			   CLActors.push_back(endname.str());

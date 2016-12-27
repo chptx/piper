@@ -806,6 +806,7 @@ namespace piper {
         unsigned int _p_defaultColor = 0xFFDDDDDD;
 
 		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> updatedActors;
+		void movePoint(int pickPosition[2], double coord[3]);
 
 	public slots:
 

@@ -180,7 +180,7 @@ ModuleToolWindow {
                     updateLandmark.enabled = true
                     removeLandmark.enabled = true
 
-                    if (listModel.get(index).role === "POINT") {
+                    if (listModel.get(index).type === "POINT") {
                         moveLandmark.enabled = true
                     } else {
                         moveLandmark.enabled = false
