@@ -1369,5 +1369,62 @@ namespace piper {
 		return landmarks;
 	}
 
+	void MetaViewManager::displayOriginAxis(bool visible){
+		if (visible){
+			double nodeorigin[3] = { 1, 0, 0 };
+			double nodefirstdir[3] = { 0, 1, 0 };
+			double nodeseconddir[3] = { 0, 0, 1 };
+
+			double v1[3] = { (nodefirstdir[0] - nodeorigin[0]), (nodefirstdir[1] - nodeorigin[1]), (nodefirstdir[2] - nodeorigin[2]) };
+			double v2[3] = { 1, 0, 0 };
+			double dot = vtkMath::Dot(v1, v2);
+			double lenSq1 = v1[0] * v1[0] + v1[1] * v1[1] + v1[2] * v1[2];
+			double lenSq2 = v2[0] * v2[0] + v2[1] * v2[1] + v2[2] * v2[2];
+			double angleX = vtkMath::DegreesFromRadians(acos(dot / sqrt(lenSq1 * lenSq2)));
+
+			double vy1[3] = { (nodeseconddir[0] - nodeorigin[0]), (nodeseconddir[1] - nodeorigin[1]), (nodeseconddir[2] - nodeorigin[2]) };
+			double vy2[3] = { 0, 1, 0 };
+			double doty = vtkMath::Dot(vy1, vy2);
+			double ylenSq1 = vy1[0] * vy1[0] + vy1[1] * vy1[1] + vy1[2] * vy1[2];
+			double ylenSq2 = vy2[0] * vy2[0] + vy2[1] * vy2[1] + vy2[2] * vy2[2];
+			double angleY = vtkMath::DegreesFromRadians(acos(doty / sqrt(ylenSq1 * ylenSq2)));
+
+			double thirddir[3];
+			vtkMath::Cross(vy1, vy2, thirddir);
+
+			double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
+			double vz2[3] = { 0, 0, 1 };
+			double dotz = vtkMath::Dot(vz1, vz2);
+			double zlenSq1 = vz1[0] * vz1[0] + vz1[1] * vz1[1] + vz1[2] * vz1[2];
+			double zlenSq2 = vz2[0] * vz2[0] + vz2[1] * vz2[1] + vz2[2] * vz2[2];
+			double angleZ = vtkMath::DegreesFromRadians(acos(dotz / sqrt(zlenSq1 * zlenSq2)));
+
+			vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+			transform->Translate(nodeorigin[0], nodeorigin[1], nodeorigin[2]);
+			transform->RotateX(angleX);
+			transform->RotateX(angleY);
+			transform->RotateX(angleZ);
+
+			vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
+
+			// The axes are positioned with a user transform
+			axes->SetUserTransform(transform);
+
+			// axis label		
+			axes->SetXAxisLabelText("");
+			axes->SetYAxisLabelText("");
+			axes->SetZAxisLabelText("");
+
+			double v[3] = { 100.0, 100.0, 100.0 };
+			axes->SetTotalLength(v);
+
+			Context::instance().display().AddAxesActor(axes, "Origin_Axis", false);
+		}
+		else{
+			Context::instance().display().RemoveActor("Origin_Axis");
+		}
+		Context::instance().display().Refresh(false);
+	}
+
 }
 

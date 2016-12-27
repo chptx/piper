@@ -830,6 +830,12 @@ namespace piper {
         /// Resets the camera of the display - whole scene becomes visible, focus point gets reset to (0,0,0).
         /// </summary>
         Q_INVOKABLE void ResetCamera();
+
+		/// <summary>
+		/// Set the camera in the given axis direction
+		/// <param name="axis">Integer representing the aixs. <c>0</c>: x axis, <c>1</c>: y axis, <c>2</c>: z axis.
+		/// </summary>
+		Q_INVOKABLE void SetCamera(int axis);
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor

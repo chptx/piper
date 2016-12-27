@@ -163,8 +163,36 @@ namespace piper {
         {
             rw->GetDefaultRenderer()->ResetCamera();
             rw->Render();
+			rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(0,0,1);
+			rw->Render();
         }
     }
+
+	void VtkDisplay::SetCamera(int axis)
+	{
+		if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+		{
+			switch (axis){
+				case 0:{
+					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(1, 0, 0);
+					break;
+				}
+				case 1:{
+					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(0, 1, 0);
+					break;
+				}
+				case 2:{
+					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(0, 0, 1);
+					break;
+				}
+				default:{
+					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(1, 0, 0);
+					break;
+				}
+			}
+			rw->Render();
+		}
+	}
 
     void VtkDisplay::SetUseParallelProjection(const QVariant &value)
     {
