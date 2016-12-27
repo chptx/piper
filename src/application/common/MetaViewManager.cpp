@@ -1399,16 +1399,7 @@ namespace piper {
 			double zlenSq2 = vz2[0] * vz2[0] + vz2[1] * vz2[1] + vz2[2] * vz2[2];
 			double angleZ = vtkMath::DegreesFromRadians(acos(dotz / sqrt(zlenSq1 * zlenSq2)));
 
-			vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-			transform->Translate(nodeorigin[0], nodeorigin[1], nodeorigin[2]);
-			transform->RotateX(angleX);
-			transform->RotateX(angleY);
-			transform->RotateX(angleZ);
-
 			vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
-
-			// The axes are positioned with a user transform
-			axes->SetUserTransform(transform);
 
 			// axis label		
 			axes->SetXAxisLabelText("");
