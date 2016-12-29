@@ -92,6 +92,57 @@ GroupBox
                 onRenderNormalsChanged : buttonRenderNormals.checked = contextVtkDisplay.renderNormals
             }
         }
+        Button
+        {
+            id: buttonDisplayOriginAxis
+            Layout.row: 1
+            Layout.column : 2
+            iconSource: "qrc:///icon/element-edges.png"
+            tooltip: "Toggle see origin axis"
+            checkable: true
+            onClicked :  {
+                contextMetaManager.displayOriginAxis(buttonDisplayOriginAxis.checked);
+                if(checked)
+                {
+                    contextMetaManager.setDisplayModeActive(64, true); // turn on axes display
+                }
+            }
+
+            Component.onCompleted : checked = contextVtkDisplay.renderEdges
+        }
+        Button
+        {
+            Layout.row: 2
+            Layout.column : 0
+            iconSource: "qrc:///icon/reset-camera.png"
+            tooltip: "Set Camera in X Direction"
+            onClicked:
+            {
+                contextVtkDisplay.SetCamera(0);
+            }
+        }
+        Button
+        {
+            Layout.row: 2
+            Layout.column : 1
+            iconSource: "qrc:///icon/reset-camera.png"
+            tooltip: "Set Camera in Y Direction"
+            onClicked:
+            {
+                contextVtkDisplay.SetCamera(1);
+            }
+        }
+        Button
+        {
+            Layout.row: 2
+            Layout.column : 2
+            iconSource: "qrc:///icon/reset-camera.png"
+            tooltip: "Set Camera in Z Direction"
+            onClicked:
+            {
+                contextVtkDisplay.SetCamera(2);
+            }
+        }
     }
 }
 

@@ -163,8 +163,36 @@ namespace piper {
         {
             rw->GetDefaultRenderer()->ResetCamera();
             rw->Render();
+			rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(0,0,1);
+			rw->Render();
         }
     }
+
+	void VtkDisplay::SetCamera(int axis)
+	{
+		if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+		{
+			switch (axis){
+				case 0:{
+					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(1, 0, 0);
+					break;
+				}
+				case 1:{
+					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(0, 1, 0);
+					break;
+				}
+				case 2:{
+					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(0, 0, 1);
+					break;
+				}
+				default:{
+					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(1, 0, 0);
+					break;
+				}
+			}
+			rw->Render();
+		}
+	}
 
     void VtkDisplay::SetUseParallelProjection(const QVariant &value)
     {
@@ -2237,6 +2265,34 @@ namespace piper {
             Render();
         emit optionVisualizeBoxesChanged();
     }
+
+
+	void VtkDisplay::movePoint(int pickPosition[2], double coord[3])
+	{
+
+		double intersection[3];
+		vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
+		if (GetPickedPointOnMesh(pickPosition, intersection))
+		{
+			vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+			vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+
+			// finally, find the closest point of the cell to the intersection
+			double minDistance = VTK_DOUBLE_MAX;
+			vtkCell *cell = renderedData->GetCell(pickedCellID);
+			int closestpoint = 0;
+			for (vtkIdType i = 0; i < cell->GetNumberOfPoints(); i++)
+			{
+				double distance = vtkMath::Distance2BetweenPoints(intersection, renderedData->GetPoint(cell->GetPointId(i)));
+				if (distance < minDistance)
+				{
+					minDistance = distance;
+					closestpoint = i;
+				}
+			}
+			renderedData->GetPoint(cell->GetPointId(closestpoint), coord);
+		}
+	}
 
 }
 

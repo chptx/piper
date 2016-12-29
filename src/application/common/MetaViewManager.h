@@ -210,6 +210,8 @@ namespace piper {
 			std::vector<std::string> explode(const std::string& str, const char& ch);
 			std::vector<std::string> getLandmarkActorNames(std::string name);
 
+			void displayOriginAxis(bool visible);
+
 		protected:
 			void openContour(std::string const& modelFile);
 			int maxBodyRegions = 34;

@@ -18,17 +18,36 @@ ModuleToolWindow {
 
     property string create: ""
 
+    property int oldIndex: 0
+
     onCreateChanged: {
-        if (create != "") {
+        console.log("Create changed : "+create)
+        var vals = contextMetaManager.getLandmarkList()
+        if (create !== "") {
             landmarkName.text = create
-            var type = contextMetaManager.getTypeOfLandmark(create)
-            if (type === "POINT") {
-                landmarkType.model = ["POINT", "SPHERE", "BARYCENTER"]
-            } else if (type === "BARYCENTER") {
-                landmarkType.model = ["BARYCENTER", "POINT", "SPHERE"]
-            } else if (type === "SPHERE") {
-                landmarkType.model = ["SPHERE", "POINT", "BARYCENTER"]
+            var found = false
+            for(var i=0; i<vals.length; i++)
+                if(vals[i] === create){
+                    found = true
+
+                    break
+                }
+            console.log("Create found : "+found)
+            if(found==true){
+                editLandmarkRadioButton.checked = true
+                searchTextField.text = create
+                var type = contextMetaManager.getTypeOfLandmark(create)
+                if (type === "POINT") {
+                    landmarkType.model = ["POINT", "SPHERE", "BARYCENTER"]
+                } else if (type === "BARYCENTER") {
+                    landmarkType.model = ["BARYCENTER", "POINT", "SPHERE"]
+                } else if (type === "SPHERE") {
+                    landmarkType.model = ["SPHERE", "POINT", "BARYCENTER"]
+                }
+            }else{
+                createLandmarkRadioButton.checked = true
             }
+
         }
     }
 
@@ -39,6 +58,53 @@ ModuleToolWindow {
         text: " text for message dialog "
         onAccepted: {
 
+        }
+    }
+
+    MessageDialog {
+        id: dialogRemove
+        title: "Remove?"
+        icon: StandardIcon.Question
+        text: "Are sure you want to remove the selected Landmark?"
+        standardButtons: StandardButton.Yes | StandardButton.No
+        visible: false
+        onYes: {
+            for (var i = 0; i < listModel.count; i++) {
+                if (tableView.selection.contains(i)) {
+                    myMetaEditor.removeLandmark(listModel.get(i).role)
+                }
+            }
+            tableView.selection.clear()
+            updateLandmark.enabled = false
+            removeLandmark.enabled = false
+        }
+    }
+
+    MessageDialog {
+        id: dialogLandmarkChange
+        title: "Change Landmark type?"
+        icon: StandardIcon.Question
+        text: "Are sure you want to change the landmark type?"
+        detailedText: "Changing landmark type would change the contraints involved."
+        standardButtons: StandardButton.Yes | StandardButton.No
+        visible: false
+        onYes: {
+            switch (landmarkType.currentIndex) {
+            case 0:
+                landmarkTypeHint.text = "Select atleast 5 nodes."
+                break
+            case 1:
+                landmarkTypeHint.text = "Select atleast 1 node."
+                break
+            case 2:
+                landmarkTypeHint.text = "Select only 1 node."
+                breakription.message = "A Centroid of section"
+                break
+            }
+            oldIndex = landmarkType.currentIndex
+        }
+        onNo: {
+            landmarkType.currentIndex = oldIndex
         }
     }
 
@@ -58,57 +124,100 @@ ModuleToolWindow {
             title: "Action"
 
             RowLayout {
-                ExclusiveGroup { id: tabPositionGroup }
+                ExclusiveGroup {
+                    id: tabPositionGroup
+                }
                 RadioButton {
                     text: "Create Landmark"
+                    id: createLandmarkRadioButton
                     checked: true
                     exclusiveGroup: tabPositionGroup
-                    onClicked: {
-                        landmarkName.visible = true
-                        searchTextField.visible = false
-                        tableView.visible = false
-                        typeSelection.visible = true
-                        landmarkTypeHint.visible = true
-                        pickersColumn.visible = true
-                        addLandmark.visible = true
-                        updateLandmark.visible = false
-                        removeLandmark.visible = false
-                        copyLandmark.visible = false
+                    onCheckedChanged:  {
+                        if(checked===true){
+                            landmarkName.visible = true
+                            searchTextField.visible = false
+                            tableView.visible = false
+                            typeSelection.visible = true
+                            landmarkTypeHint.visible = true
+                            pickersColumn.visible = true
+                            addLandmark.visible = true
+                            updateLandmark.visible = false
+                            removeLandmark.visible = false
+                            copyLandmark.visible = false
+                            copyLandmarkLabel.visible = false
+                            copyLandmarkName.visible = false
+                        }
                     }
                 }
                 RadioButton {
                     text: "Edit Landmark"
+                    id: editLandmarkRadioButton
                     exclusiveGroup: tabPositionGroup
-                    onClicked: {
-                        landmarkName.visible = false
-                        searchTextField.visible = true
-                        tableView.visible = true
-                        typeSelection.visible = true
-                        landmarkTypeHint.visible = true
-                        pickersColumn.visible = true
-                        addLandmark.visible = false
-                        updateLandmark.visible = true
-                        removeLandmark.visible = true
-                        copyLandmark.visible = false
+                    onCheckedChanged: {
+                         if(checked===true){
+                             landmarkName.visible = false
+                             searchTextField.visible = true
+                             tableView.visible = true
+                             typeSelection.visible = true
+                             landmarkTypeHint.visible = true
+                             pickersColumn.visible = true
+                             addLandmark.visible = false
+                             updateLandmark.visible = true
+                             removeLandmark.visible = true
+                             copyLandmark.visible = false
+                             copyLandmarkLabel.visible = false
+                             copyLandmarkName.visible = false
+                         }
                     }
                 }
                 RadioButton {
                     text: "Copy Landmark"
+                    id: copyLandmarkRadioButton
                     exclusiveGroup: tabPositionGroup
-                    onClicked: {
-                        landmarkName.visible = true
-                        searchTextField.visible = true
-                        tableView.visible = true
-                        typeSelection.visible = false
-                        landmarkTypeHint.visible = false
-                        pickersColumn.visible = false
-                        addLandmark.visible = false
-                        updateLandmark.visible = false
-                        removeLandmark.visible = false
-                        copyLandmark.visible = true
+                    onCheckedChanged: {
+                         if(checked===true){
+                             landmarkName.visible = true
+                             searchTextField.visible = true
+                             tableView.visible = true
+                             typeSelection.visible = false
+                             landmarkTypeHint.visible = false
+                             pickersColumn.visible = false
+                             addLandmark.visible = false
+                             updateLandmark.visible = false
+                             removeLandmark.visible = false
+                             copyLandmark.visible = true
+                             copyLandmarkLabel.visible = true
+                             copyLandmarkName.visible = true
+                         }
                     }
                 }
             }
+        }
+
+        RowLayout{
+
+            Label{
+                id : copyLandmarkLabel
+                text : "Landmark to be copied : "
+                visible: false
+                onVisibleChanged: {
+                    landmarkLabel.visible = copyLandmarkLabel.visible
+                }
+            }
+            TextField {
+                id: copyLandmarkName
+                placeholderText : "Select a landmark from the table"
+                visible: false
+                Layout.fillWidth: true
+            }
+        }
+
+        RowLayout{
+
+        Label{
+            id : landmarkLabel
+            text : "New Landmark name : "
+            visible: false
         }
 
         TextField {
@@ -136,14 +245,14 @@ ModuleToolWindow {
                         } else {
                             addLandmark.enabled = true
                             buttonHint.visible = false
-                            console.log(tableView.selection.count)
-                            if(tableView.selection.count > 0){
+                            if (tableView.selection.count > 0) {
                                 copyLandmark.enabled = true
                             }
                         }
                     }
                 }
             }
+        }
         }
 
         TextField {
@@ -174,21 +283,31 @@ ModuleToolWindow {
             property variant types
 
             function processClickedItem(index) {
+
+                if (tableView.selection.contains(index)) {
+                    contextMetaManager.landmarkDisplay(true, listModel.get(
+                                                           index).role, false)
+                } else {
+                    contextMetaManager.landmarkDisplay(false, listModel.get(
+                                                           index).role, false)
+                }
+
                 if (tableView.selection.contains(index)) {
                     myMetaEditor.selectLandmarkActors(true,
                                                       listModel.get(index).role)
                     updateLandmark.enabled = true
                     removeLandmark.enabled = true
 
-                    if (listModel.get(index).role === "POINT") {
+                    if (listModel.get(index).type === "POINT") {
                         moveLandmark.enabled = true
                     } else {
                         moveLandmark.enabled = false
                     }
-
+                    oldIndex = landmarkType.find(listModel.get(index).type)
                     landmarkType.currentIndex = landmarkType.find(
                                 listModel.get(index).type)
                     landmarkName.text = listModel.get(index).role
+                    copyLandmarkName.text = listModel.get(index).role
                 } else {
                     myMetaEditor.selectLandmarkActors(false,
                                                       listModel.get(index).role)
@@ -205,7 +324,7 @@ ModuleToolWindow {
                 id: ccType
                 role: "type"
                 title: "Type"
-                width : 80
+                width: 80
             }
 
             onClicked: processClickedItem(row)
@@ -244,9 +363,8 @@ ModuleToolWindow {
             }
         }
 
-
         RowLayout {
-            id : typeSelection
+            id: typeSelection
             Layout.fillWidth: true
             Label {
                 text: "Select Type : "
@@ -254,33 +372,11 @@ ModuleToolWindow {
             ComboBox {
                 id: landmarkType
                 Layout.fillWidth: true
-                model: ["SPHERE", "BARYCENTER", "POINT"]
                 currentIndex: -1
-                onCurrentIndexChanged: {
-                    switch (currentIndex) {
-                    case 0:
-                        mainWindow.lmrkType = currentText
-                        typeDescription.message = "A sphere type landmark "
-                        landmarkTypeHint.text = "Select atleast 5 nodes."
-                        break
-                    case 1:
-                        mainWindow.lmrkType = currentText
-                        typeDescription.message = "A bary centre type landmark "
-                        landmarkTypeHint.text = "Select atleast 1 node."
-                        break
-                    case 2:
-                        mainWindow.lmrkType = currentText
-                        typeDescription.message = "A point type landmark "
-                        landmarkTypeHint.text = "Select only 1 node."
-                        break
-                    case 3:
-                        mainWindow.lmrkType = currentText
-                        typeDescription.message = "A centroid of points type landmark "
-                        break
-                    case 4:
-                        mainWindow.lmrkType = currentText
-                        typeDescription.message = "A Centroid of section"
-                        break
+                model: ["SPHERE", "BARYCENTER", "POINT"]
+                onCurrentTextChanged:  {
+                    if(currentIndex != oldIndex && landmarkType.currentIndex !== landmarkType.find(listModel.get(tableView.currentRow).type)){
+                        dialogLandmarkChange.open()
                     }
                 }
             }
@@ -443,14 +539,7 @@ ModuleToolWindow {
                 text: "Remove"
                 tooltip: "Remove Landmark"
                 onClicked: {
-                    for (var i = 0; i < listModel.count; i++) {
-                        if (tableView.selection.contains(i)) {
-                            myMetaEditor.removeLandmark(listModel.get(i).role)
-                            tableView.selection.clear()
-                            updateLandmark.enabled = false
-                            removeLandmark.enabled = false
-                        }
-                    }
+                    dialogRemove.open()
                 }
             }
         }
@@ -461,7 +550,7 @@ ModuleToolWindow {
             font.pixelSize: 10
             color: "red"
         }
-        RowLayout{
+        RowLayout {
             Button {
                 id: copyLandmark
                 enabled: false
