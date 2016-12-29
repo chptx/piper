@@ -39,10 +39,13 @@ ModuleToolWindow {
                 var type = contextMetaManager.getTypeOfLandmark(create)
                 if (type === "POINT") {
                     landmarkType.model = ["POINT", "SPHERE", "BARYCENTER"]
+                    moveLandmark.enabled = true
                 } else if (type === "BARYCENTER") {
                     landmarkType.model = ["BARYCENTER", "POINT", "SPHERE"]
+                    moveLandmark.enabled = false
                 } else if (type === "SPHERE") {
                     landmarkType.model = ["SPHERE", "POINT", "BARYCENTER"]
+                    moveLandmark.enabled = false
                 }
             }else{
                 createLandmarkRadioButton.checked = true
@@ -281,6 +284,16 @@ ModuleToolWindow {
 
             property variant vals
             property variant types
+
+            onRowCountChanged: {
+                if(tableView.rowCount===1){
+                    updateLandmark.enabled = true
+                    removeLandmark.enabled = true
+                }else{
+                    updateLandmark.enabled = false
+                    removeLandmark.enabled = false
+                }
+            }
 
             function processClickedItem(index) {
 
