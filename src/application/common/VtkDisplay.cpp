@@ -172,24 +172,34 @@ namespace piper {
 	{
 		if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
 		{
+			auto cam = rw->GetDefaultRenderer()->GetActiveCamera();
 			switch (axis){
 				case 0:{
-					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(1, 0, 0);
+					cam->SetPosition(1, 0, 0);
+					cam->SetFocalPoint(0, 0, 0);
+					cam->SetViewUp(0, 0, 1);
 					break;
 				}
 				case 1:{
-					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(0, 1, 0);
+					cam->SetPosition(0, 1, 0);
+					cam->SetFocalPoint(0, 0, 0);
+					cam->SetViewUp(0, 0, -1);
 					break;
 				}
 				case 2:{
-					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(0, 0, 1);
+					cam->SetPosition(0, 0, 1);
+					cam->SetFocalPoint(0, 0, 0);
+					cam->SetViewUp(0, 1, 0);
 					break;
 				}
 				default:{
-					rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(1, 0, 0);
+					cam->SetPosition(1, 0, 0);
+					cam->SetFocalPoint(0, 0, 0);
+					cam->SetViewUp(0, 0, 1);
 					break;
 				}
 			}
+			rw->GetDefaultRenderer()->ResetCamera();
 			rw->Render();
 		}
 	}
