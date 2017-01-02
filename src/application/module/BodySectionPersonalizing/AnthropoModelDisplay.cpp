@@ -176,7 +176,7 @@ namespace piper {
             std::set<std::string> const& listBodysections = m_anthropomodel.listAnthropoBodySection();
             if (!visible) {
                 for (auto const& cur : listBodysections)
-                    m_display.RemoveActor(cur);
+                    m_display.RemoveActor(COMPONENT_TARGET+cur);
             }
             else {
                 displayTargetSection(false, false);
