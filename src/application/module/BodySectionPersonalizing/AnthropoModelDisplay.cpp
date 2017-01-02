@@ -272,9 +272,7 @@ namespace piper {
                 displayTargetControlPointsComponent(name, false, false, trame);
                 hbm::HumanBodyModel *const phbm = &Context::instance().project().model();
                 if (m_anthropomodel.getAnthropoComponent(name)->isDefined()) {
-                    std::cout << "displayTargetControlPointsComponent 0" << name << std::endl;
                     Eigen::Matrix3Xd const& vcoord = m_anthropomodel.getAnthropoComponent(name)->getComponentControlPointsTarget(phbm);
-                    std::cout << "displayTargetControlPointsComponent 1" << name << std::endl;
                     AddGroupOfPoints(vcoord, trame + name);
                     m_display.SetObjectColor(trame + name, ANTHROPO_COLOR_TARGET_UNSELECTED);
                 }
