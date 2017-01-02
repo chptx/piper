@@ -314,7 +314,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity1()) << " does not exist";
                     warningOccured=true;
                 }
-                if (hbm::ID_UNDEFINED != it->second.group1()) {
+                else if (hbm::ID_UNDEFINED != it->second.group1()) {
                     if (!model.fem().getGroupNodes().isValidId(it->second.group1())) {
                         out << endl << WARNING << "Group " << it->second.group1() << " does not exist";
                         warningOccured=true;
@@ -336,7 +336,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity2()) << " does not exist";
                     warningOccured=true;
                 }
-                if (hbm::ID_UNDEFINED != it->second.group2()) {
+                else if (hbm::ID_UNDEFINED != it->second.group2()) {
                     if (!model.fem().getGroupNodes().isValidId(it->second.group2())) {
                         out << endl << WARNING << "Group " << it->second.group2() << " does not exist";
                         warningOccured=true;
