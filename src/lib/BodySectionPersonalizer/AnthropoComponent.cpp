@@ -204,12 +204,13 @@ Eigen::Matrix3Xd const& AbstractAnthropoComponentNode::getComponentCoordTarget(p
 }
 
 bool AbstractAnthropoComponentNode::compute(piper::hbm::HumanBodyModel *const model) {
-    std::cout << "comppute call " << m_name << std::endl;
+    //std::cout << "comppute call " << m_name << std::endl;
     if (isDefined() && !isComputed()) {
-        std::cout << "comppute 0 " << m_name << std::endl;
+        //std::cout << "comppute 0 " << m_name << std::endl;
         doCompute(model);
-        std::cout << "comppute 1 " << m_name << std::endl;
+        //std::cout << "comppute 1 " << m_name << std::endl;
     }
+    //std::cout << "comppute call " << m_name << " end" << std::endl;
     if (!isDefined() || !isComputed()) {
         m_component.resize(0, 0);
         m_controlpoints.resize(0, 0);
@@ -446,6 +447,7 @@ void AnthropoBodySection::setTiltangle(double const& value) {
 
 
 AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) {
+    //std::cout << "getPointatPosition 0 " << m_name << " at " << position << std::endl;
     AnthropoFrame local;
     local.setIdentity();
     if (position >= 0 && position<=360 && compute(model)) {
@@ -459,9 +461,11 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
                 angle(n) += 360;
             radius(n) = std::sqrt((std::pow(m_component.col(n)(1), 2) + std::pow(m_component.col(n)(0), 2)));
         }
+        //std::cout << "getPointatPosition 1 " << m_name << " - " << m_component.cols() << std::endl;
         double weight, weight2;
         int index, index2, index_first, index_second;
         (angle.array() - position).abs().matrix().minCoeff(&index);
+        //std::cout << "getPointatPosition 1a  " << m_name << " - " << index << std::endl;
         if (index == 0) {
             index_first = angle.size() - 1;
             index_second = 1;
@@ -474,13 +478,14 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
             index_first = index - 1;
             index_second = index + 1;
         }
+        //std::cout << "getPointatPosition 2 " << m_name << std::endl;
         index2 = (angulardistance(angle(index_first), position) >= 0 && angulardistance(angle(index), position) <= 0) ? index_first : index_second;
         weight = fabs(angulardistance(angle(index2), position) / angulardistance(angle(index), angle(index2)));
         weight2 = fabs(angulardistance(angle(index), position) / angulardistance(angle(index), angle(index2)));
         m_component = m_sectionentity * m_component;
         local = m_sectionentity;
         local.translation() = m_component.col(index) * weight + m_component.col(index2) * weight2;
-        std::cout << "getPointatPosition 3 " << m_name << std::endl;
+        //std::cout << "getPointatPosition 3 " << m_name << std::endl;
     }
     return local;
 }
@@ -516,8 +521,11 @@ double AnthropoBodySection::getValue(piper::hbm::HumanBodyModel *const model, An
 }
 
 void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
+    //std::cout << "doCompute  0" << m_name << " " << hasParent() <<  "." << std::endl;
     setComputed(false);
+    //std::cout << "doCompute  00" << m_name << std::endl;
     m_sectionentity = parent->getPointatPosition(model, m_position);
+    //std::cout << "doCompute  1" << m_name << std::endl;
     // position of center and axis of the section
     if (m_rotaxis != 0.0) {
         double m_rotaxis_rad = m_rotaxis * M_PI / 180;
@@ -562,6 +570,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     // define contour
     //AnthropoFrame sectionentityInv = m_sectionentity.inverse();
     // get points from cutter
+    //std::cout << "doCompute  2" << m_name << std::endl;
     if (bodycutter->GetOutput()->GetPoints()->GetNumberOfPoints() > 0) {
         vtkSmartPointer<vtkPoints> points = bodycutter->GetOutput()->GetPoints();
         int nb = points->GetNumberOfPoints();
@@ -679,6 +688,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     }
     m_component = m_sectionentity * m_component;
     setComputed(true);
+    //std::cout << "doCompute  1end" << m_name << std::endl;
 }
 
 double AnthropoBodySection::angulardistance(double const& v1, double const& v2) {
@@ -711,10 +721,14 @@ void AnthropoBodyDimension::serializeXml(tinyxml2::XMLElement* element) const {
     std::transform(lowertype.begin(), lowertype.end(), lowertype.begin(), ::tolower);
     xmltype->SetText(lowertype.c_str());
     element->InsertEndChild(xmltype);
+    std::cout << "serializeXml dim 0 " << std::endl;
     //component ref
-    tinyxml2::XMLElement* xmlcompref = element->GetDocument()->NewElement("componentReference");
-    xmlcompref->SetAttribute("name", m_componentReference->name().c_str());
-    element->InsertEndChild(xmlcompref);
+    if (m_componentReference != nullptr) {
+        tinyxml2::XMLElement* xmlcompref = element->GetDocument()->NewElement("componentReference");
+        xmlcompref->SetAttribute("name", m_componentReference->name().c_str());
+        element->InsertEndChild(xmlcompref);
+    }
+    std::cout << "serializeXml dim 1 " << std::endl;
     // component & weight
     if (m_component.size() > 0) {
         for (auto const& comp : m_component) {
@@ -728,34 +742,18 @@ void AnthropoBodyDimension::serializeXml(tinyxml2::XMLElement* element) const {
             element->InsertEndChild(xmlcomp);
         }
     }
+    std::cout << "serializeXml dim 2 " << std::endl;
 }
 
 void AnthropoBodyDimension::parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel) {
     AbstractAnthropoComponent::parseXml(element, anthropomodel);
 
     setType(element->FirstChildElement("type")->GetText());
-    std::string componentname = element->FirstChildElement("componentReference")->Attribute("name");
-    if ((anthropomodel.hasAnthropoBodySegment(componentname) && isSegmentDimensionType(m_type)) || 
-        (anthropomodel.hasAnthropoBodySection(componentname) && !isSegmentDimensionType(m_type)))
-        m_componentReference = anthropomodel.getAnthropoComponent(componentname);
-    else {
-        std::stringstream str;
-        str << "[FAILED] Definition of Body dimension: " << std::endl;
-        str << "For Body dimension " << m_name << ": component " << componentname << " is not defined or is not of the right type (segment vs section)." << endl;
-        throw std::runtime_error(str.str().c_str());
-        return;
-    }
-    const tinyxml2::XMLElement* xmlComp = element->FirstChildElement("component");
-    while (xmlComp != nullptr) {
-        componentname = xmlComp->FirstChildElement("name")->GetText();
-        std::stringstream elemValue(xmlComp->FirstChildElement("weight")->GetText());
-        double weight;
-        elemValue >> weight;
+    if (element->FirstChildElement("componentReference") != nullptr) {
+        std::string componentname = element->FirstChildElement("componentReference")->Attribute("name");
         if ((anthropomodel.hasAnthropoBodySegment(componentname) && isSegmentDimensionType(m_type)) ||
-            (anthropomodel.hasAnthropoBodySection(componentname) && !isSegmentDimensionType(m_type))) {
-            m_component[anthropomodel.getAnthropoComponent(componentname)] = weight;
-            anthropomodel.getAnthropoComponent(componentname)->setAnthropoBodyDimension(this);
-        }
+            (anthropomodel.hasAnthropoBodySection(componentname) && !isSegmentDimensionType(m_type)))
+            m_componentReference = anthropomodel.getAnthropoComponent(componentname);
         else {
             std::stringstream str;
             str << "[FAILED] Definition of Body dimension: " << std::endl;
@@ -763,7 +761,26 @@ void AnthropoBodyDimension::parseXml(const tinyxml2::XMLElement* element, Anthro
             throw std::runtime_error(str.str().c_str());
             return;
         }
-        xmlComp = xmlComp->NextSiblingElement("component");
+        const tinyxml2::XMLElement* xmlComp = element->FirstChildElement("component");
+        while (xmlComp != nullptr) {
+            componentname = xmlComp->FirstChildElement("name")->GetText();
+            std::stringstream elemValue(xmlComp->FirstChildElement("weight")->GetText());
+            double weight;
+            elemValue >> weight;
+            if ((anthropomodel.hasAnthropoBodySegment(componentname) && isSegmentDimensionType(m_type)) ||
+                (anthropomodel.hasAnthropoBodySection(componentname) && !isSegmentDimensionType(m_type))) {
+                m_component[anthropomodel.getAnthropoComponent(componentname)] = weight;
+                anthropomodel.getAnthropoComponent(componentname)->setAnthropoBodyDimension(this);
+            }
+            else {
+                std::stringstream str;
+                str << "[FAILED] Definition of Body dimension: " << std::endl;
+                str << "For Body dimension " << m_name << ": component " << componentname << " is not defined or is not of the right type (segment vs section)." << endl;
+                throw std::runtime_error(str.str().c_str());
+                return;
+            }
+            xmlComp = xmlComp->NextSiblingElement("component");
+        }
     }
 }
 
