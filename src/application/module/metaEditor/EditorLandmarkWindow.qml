@@ -21,36 +21,37 @@ ModuleToolWindow {
     property int oldIndex: 0
 
     onCreateChanged: {
-        console.log("Create changed : "+create)
+        console.log("Create changed : " + create)
         var vals = contextMetaManager.getLandmarkList()
         if (create !== "") {
             landmarkName.text = create
             var found = false
-            for(var i=0; i<vals.length; i++)
-                if(vals[i] === create){
+            for (var i = 0; i < vals.length; i++)
+                if (vals[i] === create) {
                     found = true
-
                     break
                 }
-            console.log("Create found : "+found)
-            if(found==true){
+            console.log("Create found : " + found)
+            if (found == true) {
                 editLandmarkRadioButton.checked = true
                 searchTextField.text = create
                 var type = contextMetaManager.getTypeOfLandmark(create)
                 if (type === "POINT") {
-                    landmarkType.model = ["POINT", "SPHERE", "BARYCENTER"]
+                    landmarkType.currentIndex = 2
+                    //landmarkType.model = ["POINT", "SPHERE", "BARYCENTER"]
                     moveLandmark.enabled = true
                 } else if (type === "BARYCENTER") {
-                    landmarkType.model = ["BARYCENTER", "POINT", "SPHERE"]
+                    landmarkType.currentIndex = 1
+                    //landmarkType.model = ["BARYCENTER", "POINT", "SPHERE"]
                     moveLandmark.enabled = false
                 } else if (type === "SPHERE") {
-                    landmarkType.model = ["SPHERE", "POINT", "BARYCENTER"]
+                    landmarkType.currentIndex = 0
+                    //landmarkType.model = ["SPHERE", "POINT", "BARYCENTER"]
                     moveLandmark.enabled = false
                 }
-            }else{
+            } else {
                 createLandmarkRadioButton.checked = true
             }
-
         }
     }
 
@@ -88,7 +89,7 @@ ModuleToolWindow {
         title: "Change Landmark type?"
         icon: StandardIcon.Question
         text: "Are sure you want to change the landmark type?"
-        detailedText: "Changing landmark type would change the contraints involved."
+        detailedText: "Changing landmark type would change the contraints involved.\n"
         standardButtons: StandardButton.Yes | StandardButton.No
         visible: false
         onYes: {
@@ -135,8 +136,8 @@ ModuleToolWindow {
                     id: createLandmarkRadioButton
                     checked: true
                     exclusiveGroup: tabPositionGroup
-                    onCheckedChanged:  {
-                        if(checked===true){
+                    onCheckedChanged: {
+                        if (checked === true) {
                             landmarkName.visible = true
                             searchTextField.visible = false
                             tableView.visible = false
@@ -157,20 +158,20 @@ ModuleToolWindow {
                     id: editLandmarkRadioButton
                     exclusiveGroup: tabPositionGroup
                     onCheckedChanged: {
-                         if(checked===true){
-                             landmarkName.visible = false
-                             searchTextField.visible = true
-                             tableView.visible = true
-                             typeSelection.visible = true
-                             landmarkTypeHint.visible = true
-                             pickersColumn.visible = true
-                             addLandmark.visible = false
-                             updateLandmark.visible = true
-                             removeLandmark.visible = true
-                             copyLandmark.visible = false
-                             copyLandmarkLabel.visible = false
-                             copyLandmarkName.visible = false
-                         }
+                        if (checked === true) {
+                            landmarkName.visible = false
+                            searchTextField.visible = true
+                            tableView.visible = true
+                            typeSelection.visible = true
+                            landmarkTypeHint.visible = true
+                            pickersColumn.visible = true
+                            addLandmark.visible = false
+                            updateLandmark.visible = true
+                            removeLandmark.visible = true
+                            copyLandmark.visible = false
+                            copyLandmarkLabel.visible = false
+                            copyLandmarkName.visible = false
+                        }
                     }
                 }
                 RadioButton {
@@ -178,30 +179,31 @@ ModuleToolWindow {
                     id: copyLandmarkRadioButton
                     exclusiveGroup: tabPositionGroup
                     onCheckedChanged: {
-                         if(checked===true){
-                             landmarkName.visible = true
-                             searchTextField.visible = true
-                             tableView.visible = true
-                             typeSelection.visible = false
-                             landmarkTypeHint.visible = false
-                             pickersColumn.visible = false
-                             addLandmark.visible = false
-                             updateLandmark.visible = false
-                             removeLandmark.visible = false
-                             copyLandmark.visible = true
-                             copyLandmarkLabel.visible = true
-                             copyLandmarkName.visible = true
-                         }
+                        if (checked === true) {
+                            landmarkName.text = ""
+                            landmarkName.visible = true
+                            searchTextField.visible = true
+                            tableView.visible = true
+                            typeSelection.visible = false
+                            landmarkTypeHint.visible = false
+                            pickersColumn.visible = false
+                            addLandmark.visible = false
+                            updateLandmark.visible = false
+                            removeLandmark.visible = false
+                            copyLandmark.visible = true
+                            copyLandmarkLabel.visible = true
+                            copyLandmarkName.visible = true
+                        }
                     }
                 }
             }
         }
 
-        RowLayout{
+        RowLayout {
 
-            Label{
-                id : copyLandmarkLabel
-                text : "Landmark to be copied : "
+            Label {
+                id: copyLandmarkLabel
+                text: "Landmark to be copied : "
                 visible: false
                 onVisibleChanged: {
                     landmarkLabel.visible = copyLandmarkLabel.visible
@@ -209,53 +211,55 @@ ModuleToolWindow {
             }
             TextField {
                 id: copyLandmarkName
-                placeholderText : "Select a landmark from the table"
+                placeholderText: "Select a landmark from the table"
                 visible: false
+                readOnly: true
                 Layout.fillWidth: true
             }
         }
 
-        RowLayout{
+        RowLayout {
 
-        Label{
-            id : landmarkLabel
-            text : "New Landmark name : "
-            visible: false
-        }
+            Label {
+                id: landmarkLabel
+                text: "New Landmark name : "
+                visible: false
+            }
 
-        TextField {
-            id: landmarkName
-            placeholderText: qsTr("Enter New Landmark Name")
-            Layout.fillWidth: true
+            TextField {
+                id: landmarkName
+                placeholderText: qsTr("Enter New Landmark Name")
+                Layout.fillWidth: true
 
-            onTextChanged: {
-                if (landmarkName.text.length <= 0) {
-                    addLandmark.enabled = false
-                    buttonHint.visible = false
-                    pickersColumn.enabled = false
-                    copyLandmark.enabled = false
-                } else {
-                    pickersColumn.enabled = true
-                    for (var i = 0; i < tableView.model.count; i++) {
-                        if (landmarkName.text.toUpperCase(
-                                    ) === tableView.model.get(
-                                    i).role.toUpperCase()) {
-                            addLandmark.enabled = false
-                            copyLandmark.enabled = false
-                            buttonHint.visible = false
-                            tableView.selection.select(i)
-                            break
-                        } else {
-                            addLandmark.enabled = true
-                            buttonHint.visible = false
-                            if (tableView.selection.count > 0) {
-                                copyLandmark.enabled = true
+                onTextChanged: {
+
+                    if (landmarkName.text.length <= 0) {
+                        addLandmark.enabled = false
+                        buttonHint.visible = false
+                        pickersColumn.enabled = false
+                        copyLandmark.enabled = false
+                    } else {
+                        pickersColumn.enabled = true
+                        for (var i = 0; i < tableView.model.count; i++) {
+                            if (landmarkName.text.toUpperCase(
+                                        ) === tableView.model.get(
+                                        i).role.toUpperCase()) {
+                                addLandmark.enabled = false
+                                copyLandmark.enabled = false
+                                buttonHint.visible = false
+                                tableView.selection.select(i)
+                                break
+                            } else {
+                                addLandmark.enabled = true
+                                buttonHint.visible = false
+                                if (tableView.selection.count > 0) {
+                                    copyLandmark.enabled = true
+                                }
                             }
                         }
                     }
                 }
             }
-        }
         }
 
         TextField {
@@ -272,6 +276,7 @@ ModuleToolWindow {
 
         TableView {
             id: tableView
+            alternatingRowColors: false
             Layout.minimumHeight: 100
             Layout.fillHeight: true
             Layout.fillWidth: true
@@ -286,10 +291,10 @@ ModuleToolWindow {
             property variant types
 
             onRowCountChanged: {
-                if(tableView.rowCount===1){
+                if (tableView.rowCount === 1) {
                     updateLandmark.enabled = true
                     removeLandmark.enabled = true
-                }else{
+                } else {
                     updateLandmark.enabled = false
                     removeLandmark.enabled = false
                 }
@@ -308,6 +313,7 @@ ModuleToolWindow {
                 if (tableView.selection.contains(index)) {
                     myMetaEditor.selectLandmarkActors(true,
                                                       listModel.get(index).role)
+
                     updateLandmark.enabled = true
                     removeLandmark.enabled = true
 
@@ -325,6 +331,8 @@ ModuleToolWindow {
                     myMetaEditor.selectLandmarkActors(false,
                                                       listModel.get(index).role)
                 }
+                if (copyLandmarkRadioButton.checked === true)
+                    landmarkName.text = ""
             }
 
             TableViewColumn {
@@ -387,9 +395,19 @@ ModuleToolWindow {
                 Layout.fillWidth: true
                 currentIndex: -1
                 model: ["SPHERE", "BARYCENTER", "POINT"]
-                onCurrentTextChanged:  {
-                    if(currentIndex != oldIndex && landmarkType.currentIndex !== landmarkType.find(listModel.get(tableView.currentRow).type)){
+                onCurrentTextChanged: {
+                    if (currentIndex != oldIndex
+                            && landmarkType.currentIndex !== landmarkType.find(
+                                listModel.get(tableView.currentRow).type)) {
                         dialogLandmarkChange.open()
+                    }
+                    if (currentText!="POINT"){
+                        moveLandmark.enabled = false
+                        boxNodePickerButton.enabled = true
+                    }
+                    else{
+                        moveLandmark.enabled = true
+                        boxNodePickerButton.enabled = false
                     }
                 }
             }
@@ -467,6 +485,7 @@ ModuleToolWindow {
                     }
                 }
                 Button {
+                    id:boxNodePickerButton
                     Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                     Layout.row: 1
                     Layout.column: 2
