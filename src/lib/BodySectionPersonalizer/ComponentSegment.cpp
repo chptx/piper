@@ -170,7 +170,7 @@ double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, An
 }
 
 void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
-    std::cout << "doCompute segment 0 " << m_name << std::endl;
+    //std::cout << "doCompute segment 0 " << m_name << std::endl;
     m_component.resize(0, 0);
     m_controlpoints.resize(0, 0);
     m_sectionentity.setIdentity();
@@ -181,7 +181,7 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
         m_component.resize(3, m_viapoint.size());
     int count = 0;
     if (m_position != -1.0) {
-        std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
+        //std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
         AnthropoFrame local = parent->getPointatPosition(model, m_position);
         m_component.col(count) = local.translation();
         count++;
@@ -204,24 +204,25 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
         count++;
     }
     m_controlpoints = m_component;
+    //std::cout << "doCompute segment 3 " << m_component.size() << std::endl;
     //
     hbm::Coord normalsection = m_component.col(m_component.cols() - 1) - m_component.col(0);
     normalsection.normalize();
-    std::cout << "doCompute segment 3-0 " << m_name << std::endl;
+    //std::cout << "doCompute segment 3-0 " << m_name << std::endl;
     Eigen::Vector3d axisref = normalsection.cross(m_sectionentity.linear().col(2));
     axisref.normalize();
     double angle = acos(normalsection.dot(m_sectionentity.linear().col(2)));
-    std::cout << "doCompute segment 3-1 " << m_name << std::endl;
+    //std::cout << "doCompute segment 3-1 " << m_name << std::endl;
     Eigen::AngleAxisd realign(-angle, axisref);
     Eigen::Isometry3d transformation;
     transformation.setIdentity();
-    std::cout << "doCompute segment 3-2 " << m_name << std::endl;
+    //std::cout << "doCompute segment 3-2 " << m_name << std::endl;
     transformation = realign * transformation;
     m_sectionentity = transformation * m_sectionentity;
     m_sectionentity.translation() = m_component.col(0);
-    std::cout << "doCompute segment 3-3 " << m_name << std::endl;
+    //std::cout << "doCompute segment 3-3 " << m_name << std::endl;
     setComputed(true);
-    std::cout << "doCompute segment 4 " << m_name << std::endl;
+    //std::cout << "doCompute segment 4 " << m_name << std::endl;
 }
 
 #pragma endregion AnthropoBodySegment
