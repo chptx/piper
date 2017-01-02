@@ -201,6 +201,7 @@ ModuleToolWindow {
 
         RowLayout {
 
+
             Label {
                 id: copyLandmarkLabel
                 text: "Landmark to be copied : "
@@ -255,6 +256,7 @@ ModuleToolWindow {
                                 if (tableView.selection.count > 0) {
                                     copyLandmark.enabled = true
                                 }
+
                             }
                         }
                     }
@@ -394,6 +396,7 @@ ModuleToolWindow {
                 id: landmarkType
                 Layout.fillWidth: true
                 currentIndex: -1
+
                 model: ["SPHERE", "BARYCENTER", "POINT"]
                 onCurrentTextChanged: {
                     if (currentIndex != oldIndex
@@ -408,6 +411,7 @@ ModuleToolWindow {
                     else{
                         moveLandmark.enabled = true
                         boxNodePickerButton.enabled = false
+
                     }
                 }
             }
