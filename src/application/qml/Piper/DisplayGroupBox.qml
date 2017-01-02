@@ -139,6 +139,16 @@ GroupBox
             iconSource: "qrc:///icon/display-config.png"
             tooltip: "Display Configurations"
             toolWindow: displayConfigurationsWindow
+            onClicked: {
+                if(checked)
+                {
+                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+                }
+                else
+                {
+                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+                }
+            }
         }
     } 
 

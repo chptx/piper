@@ -195,7 +195,7 @@ ModuleToolWindow
                                 tooltip: "Clear selection"
                                 onClicked:
                                 {
-                                    ladnmarkTableView.selection.clear();
+                                    landmarkTableView.selection.clear();
                                 }
                             }
                             Button
@@ -204,7 +204,7 @@ ModuleToolWindow
                                 tooltip: "Select all"
                                 onClicked:
                                 {
-                                    ladnmarkTableView.selection.selectAll();
+                                    landmarkTableView.selection.selectAll();
                                 }
                             }
                             Button
@@ -215,13 +215,13 @@ ModuleToolWindow
                                 {
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(ladnmarkTableView.selection.contains(i))
+                                        if(landmarkTableView.selection.contains(i))
                                         {
-                                            ladnmarkTableView.selection.deselect(i)
+                                            landmarkTableView.selection.deselect(i)
                                         }
                                         else
                                         {
-                                            ladnmarkTableView.selection.select(i)
+                                            landmarkTableView.selection.select(i)
                                         }
                                     }
                                 }
@@ -233,7 +233,7 @@ ModuleToolWindow
                         }
                         TableView
                         {
-                            id: ladnmarkTableView
+                            id: landmarkTableView
                             Layout.minimumHeight: 100
                             Layout.fillHeight: true
                             Layout.fillWidth: true
@@ -267,13 +267,28 @@ ModuleToolWindow
                                 target: context
                                 onVisDataLoaded:
                                 {
-                                    ladnmarkTableView.getList();
+                                    landmarkTableView.getList();
                                 }
                             }
                             Connections {
                                 target: context
                                 onMetadataUpdated:  {
-                                    ladnmarkTableView.getList()
+                                    landmarkTableView.getList()
+                                }
+                            }
+                            Connections
+                            {
+                                target: landmarkTableView.selection
+                                onSelectionChanged :
+                                {
+                                    var listNames = [];
+                                    var listVisible = [];
+                                    for (var i = 0; i < landmarkTableView.model.count; i++)
+                                    {
+                                        listNames.push(landmarkTableView.model.get(i).role);
+                                        listVisible.push(landmarkTableView.selection.contains(i));
+                                    }
+                                    contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
                                 }
                             }
                         }
@@ -284,7 +299,7 @@ ModuleToolWindow
                                 onColorSelectedChanged: {
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(ladnmarkTableView.selection.contains(i))
+                                        if(landmarkTableView.selection.contains(i))
                                         {
                                             contextMetaManager.changeColor(colorLandmark.colorSelected, landmarkListModel.get(i).role, alphaLandmark.value)
                                         }
@@ -307,7 +322,7 @@ ModuleToolWindow
                                 onValueChanged:{
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(ladnmarkTableView.selection.contains(i))
+                                        if(landmarkTableView.selection.contains(i))
                                         {
                                             contextMetaManager.changeColor(colorLandmark.colorSelected, landmarkListModel.get(i).role, alphaLandmark.value)
                                         }
@@ -331,7 +346,7 @@ ModuleToolWindow
                                 onValueChanged:{
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(ladnmarkTableView.selection.contains(i))
+                                        if(landmarkTableView.selection.contains(i))
                                         {
                                             contextMetaManager.changeRadius(landmarkListModel.get(i).role, radiusLandmark.value)
                                         }
