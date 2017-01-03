@@ -51,13 +51,13 @@ $ piper --batch my_script.py
 \endverbatim
 More options are available, refer to <tt>"piper --help"</tt> output.
 
-\section secScriptingBatchExample Examples
+\subsection secScriptingBatchExample Examples
 
-\subsection secBatchExample01 Target creation
+\subsubsection secBatchExample01 Target creation
 
 \include target.py
 
-\subsection secBatchExample02 Physics based positioning
+\subsubsection secBatchExample02 Physics based positioning
 
 \include child_positioning_physics.py
 
