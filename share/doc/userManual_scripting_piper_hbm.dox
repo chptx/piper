@@ -40,6 +40,7 @@ public:
 
     piper::hbm::Metadata& metadata();
     piper::hbm::FEModel& fem();
+    piper::hbm::HistoryManager& history();
     bool empty() const;
 
 };
@@ -136,6 +137,19 @@ public:
     std::string idstr;
     /// original FE code id
     int id;
+};
+
+/** This class gives access to the history of a hbm::HumanBodyModel
+ * \warning when changing the currentModel of the application project, do not forget to restore the original model before the script ends.
+ * \ingroup piper_hbm
+ */
+class HistoryManager {
+public:
+    std::vector<std::string> const getHistoryList() const;
+    bool isHistory(std::string const& stringID) const;
+    std::string const& getCurrent() const;
+
+    void setCurrentModel(std::string const& stringID);
 };
 
 /** This class stores a Finite Element Model. 

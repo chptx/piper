@@ -106,6 +106,18 @@ namespace hbm {
 
 const piper::hbm::Id ID_UNDEFINED;
 
+%nodefaultctor HistoryManager;
+%nodefaultdtor HistoryManager;
+
+class HistoryManager {
+public:
+    std::vector<std::string> const getHistoryList() const;
+    bool isHistory(std::string const& stringID) const;
+    std::string const& getCurrent() const;
+
+    void setCurrentModel(std::string const& stringID);
+};
+
 %nodefaultctor HumanBodyModel;
 %nodefaultdtor HumanBodyModel;
 
@@ -114,6 +126,7 @@ public:
 
     piper::hbm::Metadata& metadata();
     piper::hbm::FEModel& fem();
+    HistoryManager& history();
     bool empty() const;
 
 };

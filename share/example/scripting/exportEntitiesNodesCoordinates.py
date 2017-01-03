@@ -6,17 +6,24 @@ import piper.hbm
 import piper.app
 
 def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/export/directory")
+    piper.app.logWarning("wrong script parameters, expected: /path/to/export/directory [history name]")
 
 model = piper.app.Context.instance().project().model()
 
 # if the model is empty, we can do nothing
 if model.empty():
     piper.app.logWarning("Model is empty")
-elif 2 != len(sys.argv) :
+elif not ( len(sys.argv) in {2,3} ) :
     printUsage()
 else :
     exportDirectory = sys.argv[1]
+    
+    # setup model in history
+    originalHistory = None
+    if len(sys.argv) == 3:
+        originalHistory = model.history().getCurrent()
+        model.history().setCurrentModel(sys.argv[2])
+        
     shutil.rmtree(exportDirectory, ignore_errors=True)
     os.makedirs(exportDirectory)
     metadata = piper.app.Context.instance().project().model().metadata()
@@ -32,3 +39,7 @@ else :
             for nodeId in ids:
                 coord = fem.getNode(nodeId).get().flatten()
                 datFile.write("{0} {1} {2} {3}\n".format(piperIdToIdKey[nodeId].id, coord[0], coord[1], coord[2]))
+    
+    # restore model in history
+    if not originalHistory is None:
+        model.history().setCurrentModel(originalHistory)
