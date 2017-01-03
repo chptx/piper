@@ -85,6 +85,10 @@
         <file>icon/element-edges.png</file>
         <file>icon/parallel-projection.png</file>
         <file>icon/reset-camera.png</file>
+		<file>icon/reset-camera-x.png</file>
+		<file>icon/reset-camera-y.png</file>
+		<file>icon/reset-camera-z.png</file>
+		<file>icon/origin-axis.png</file>
         <file>icon/element-normal.png</file>
         <file>icon/rotation-center.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>

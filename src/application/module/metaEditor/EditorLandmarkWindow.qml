@@ -10,7 +10,7 @@ ModuleToolWindow {
     id: mainWindow
     title: "Landmark Editor"
 
-    minimumHeight: 440
+    minimumHeight: 460
     minimumWidth: 375
 
     property var landmarkList: []
@@ -445,95 +445,177 @@ ModuleToolWindow {
             title: "Pickers"
             id: pickersColumn
             enabled: false
-            GridLayout {
-                id: pickerButtons
-                Label {
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                    text: "Single Pick"
-                    Layout.row: 0
-                    Layout.column: 1
-                }
-                Label {
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                    text: "Box"
-                    Layout.row: 0
-                    Layout.column: 2
-                }
-                Label {
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                    text: "Move"
-                    Layout.row: 0
-                    Layout.column: 3
-                }
-                Label {
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                    text: "Node"
-                    Layout.row: 1
-                    Layout.column: 0
-                }
-                Button {
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                    Layout.row: 1
-                    Layout.column: 1
-                    tooltip: "Node Picker"
-                    checkable: true
-                    iconSource: "qrc:///icon/picker-node.png"
-                    onClicked: {
-                        if (checked) {
-                            pickerButtons.uncheckPickerButtons()
-                            checked = true
-                            hintLabel.text = contextVtkDisplay.SetPickingType(0)
-                        } else
-                            hintLabel.text = contextVtkDisplay.SetPickingType(
-                                        -1)
+            ColumnLayout{
+                RowLayout{
+                    Layout.fillWidth: true
+                    GridLayout {
+                        id: pickerButtons
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Single Pick"
+                            Layout.row: 0
+                            Layout.column: 1
+                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Rubber Band"
+                            Layout.row: 0
+                            Layout.column: 2
+                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Box"
+                            Layout.row: 0
+                            Layout.column: 3
+                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Move"
+                            Layout.row: 0
+                            Layout.column: 4
+                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Node"
+                            Layout.row: 1
+                            Layout.column: 0
+                        }
+                        Button {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 1
+                            Layout.column: 1
+                            tooltip: "Node Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/picker-node.png"
+                            onClicked: {
+                                if (checked) {
+                                    pickerButtons.uncheckPickerButtons()
+                                    checked = true
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(0)
+                                } else
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(
+                                                -1)
+                            }
+                        }
+                        Button {
+                            id:boxNodePickerButton
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 1
+                            Layout.column: 3
+                            tooltip: "Box Node Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/box-node.png"
+                            onClicked: {
+                                if (checked) {
+                                    pickerButtons.uncheckPickerButtons()
+                                    checked = true
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(7)
+                                } else
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(
+                                                -1)
+                            }
+                        }
+                        Button {
+                            id: moveLandmark
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 1
+                            Layout.column: 4
+                            iconSource: "qrc:///icon/drag-landmark.png"
+                            tooltip: "Move Landmark"
+                            checkable: true
+                            enabled: false
+                            onClicked: {
+                                if (checked) {
+                                    pickerButtons.uncheckPickerButtons()
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(9)
+                                    checked = true
+                                } else
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(
+                                                -1)
+                            }
+                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Element"
+                            Layout.row: 2
+                            Layout.column: 0
+                        }
+                        Button
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 2
+                            Layout.column : 1
+                            tooltip: "Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/picker-element.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(2);
+                                    checked = true;
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        Button
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 2
+                            Layout.column : 2
+                            tooltip: "Rubberband Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/rubberband-element.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(5);
+                                    checked = true;
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        Button
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 2
+                            Layout.column : 3
+                            tooltip: "Box Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/box-element.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(8);
+                                    checked = true;
+                                    selInsideBoxButton.enabled = true
+                                    deselInsideBoxButton.enabled = true
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        // uncheck all the buttons in the pickerButtons panel
+                        function uncheckPickerButtons() {
+                            for (var i = 0; i < pickerButtons.children.length; i++) {
+                                if (pickerButtons.children[i].checkable)
+                                    pickerButtons.children[i].checked = false
+                            }
+                        }
                     }
                 }
-                Button {
-                    id:boxNodePickerButton
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                    Layout.row: 1
-                    Layout.column: 2
-                    tooltip: "Box Node Picker"
-                    checkable: true
-                    iconSource: "qrc:///icon/box-node.png"
-                    onClicked: {
-                        if (checked) {
-                            pickerButtons.uncheckPickerButtons()
-                            checked = true
-                            hintLabel.text = contextVtkDisplay.SetPickingType(7)
-                        } else
-                            hintLabel.text = contextVtkDisplay.SetPickingType(
-                                        -1)
-                    }
-                }
-                Button {
-                    id: moveLandmark
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                    Layout.row: 1
-                    Layout.column: 3
-                    iconSource: "qrc:///icon/drag-landmark.png"
-                    tooltip: "Move Landmark"
-                    checkable: true
-                    enabled: false
-                    onClicked: {
-                        if (checked) {
-                            pickerButtons.uncheckPickerButtons()
-                            hintLabel.text = contextVtkDisplay.SetPickingType(9)
-                            checked = true
-                        } else
-                            hintLabel.text = contextVtkDisplay.SetPickingType(
-                                        -1)
-                    }
-                }
-                // uncheck all the buttons in the pickerButtons panel
-                function uncheckPickerButtons() {
-                    for (var i = 0; i < pickerButtons.children.length; i++) {
-                        if (pickerButtons.children[i].checkable)
-                            pickerButtons.children[i].checked = false
+                RowLayout{
+                    Layout.fillWidth: true
+                    Button
+                    {
+                        text: "    Select nodes of selected elements    "
+                        onClicked: contextVtkDisplay.SelectNodesByElements(false)
                     }
                 }
             }
         }
+
         RowLayout {
             Layout.fillWidth: true
             Button {

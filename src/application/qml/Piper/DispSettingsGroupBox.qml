@@ -97,7 +97,7 @@ GroupBox
             id: buttonDisplayOriginAxis
             Layout.row: 1
             Layout.column : 2
-            iconSource: "qrc:///icon/element-edges.png"
+            iconSource: "qrc:///icon/origin-axis.png"
             tooltip: "Toggle see origin axis"
             checkable: true
             onClicked :  {
@@ -114,7 +114,7 @@ GroupBox
         {
             Layout.row: 2
             Layout.column : 0
-            iconSource: "qrc:///icon/reset-camera.png"
+            iconSource: "qrc:///icon/reset-camera-x.png"
             tooltip: "Set Camera in X Direction"
             onClicked:
             {
@@ -125,7 +125,7 @@ GroupBox
         {
             Layout.row: 2
             Layout.column : 1
-            iconSource: "qrc:///icon/reset-camera.png"
+            iconSource: "qrc:///icon/reset-camera-y.png"
             tooltip: "Set Camera in Y Direction"
             onClicked:
             {
@@ -136,7 +136,7 @@ GroupBox
         {
             Layout.row: 2
             Layout.column : 2
-            iconSource: "qrc:///icon/reset-camera.png"
+            iconSource: "qrc:///icon/reset-camera-z.png"
             tooltip: "Set Camera in Z Direction"
             onClicked:
             {
