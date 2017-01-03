@@ -2,6 +2,8 @@ import QtQuick 2.0
 import QtQuick.Controls 1.3
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
+import Qt.labs.settings 1.0
+
 import piper.EnvManager 1.0
 
 Dialog {
@@ -16,6 +18,12 @@ Dialog {
 
 
     Component.onCompleted: {width=500;}
+
+    Settings {
+        id: settings // TODO: the settings from main.qml should be used here, this is a workaround for windows
+        category: "application"
+        property url recentEnvModelFolder
+    }
 		
     GridLayout {
         anchors.left: parent.left

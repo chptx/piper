@@ -168,7 +168,12 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
 
 void Entity::getEntityNodesIds(const FEModel& femodel, VId & vecNodeId, bool skip1D, bool skip2D, bool skip3D) const
 {
-    vecNodeId.clear();
+   vecNodeId =  getEntityNodesIds(femodel);
+}
+
+VId Entity::getEntityNodesIds(const FEModel& femodel, bool skip1D, bool skip2D, bool skip3D) const
+{
+    VId vecNodeId;
 	if (!skip1D)
 	{
 		for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
@@ -200,6 +205,7 @@ void Entity::getEntityNodesIds(const FEModel& femodel, VId & vecNodeId, bool ski
     VId::iterator it;
     it = std::unique(vecNodeId.begin(), vecNodeId.end());
     vecNodeId.resize(std::distance(vecNodeId.begin(), it));
+    return vecNodeId;
 }
 
 void Entity::getEntityElemDef(const FEModel& femodel, std::vector<ElemDef> & vecElemDef) const {

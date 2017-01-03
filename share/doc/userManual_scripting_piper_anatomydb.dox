@@ -1,0 +1,140 @@
+/** \defgroup piper_anatomydb Python package piper.anatomyDB
+ * \brief The piper.anatomyDB python package gives access to <em>anatomy database</em> queries.
+ * 
+ */
+ 
+namespace anatomydb {
+
+/** Initialize the database.
+ * When used in the Piper application, the database is already initialized.
+ * \param databaseFile optionnal path to the database file.
+ * \ingroup piper_anatomydb
+ */
+void init(std::string const& databaseFile="");
+
+/** \name Queries
+ * These functions are the available queries to the anatomical database.
+ */
+/// \{
+
+/// \ingroup piper_anatomydb
+unsigned int getEntityId(std::string const& name);
+
+/// \ingroup piper_anatomydb
+std::string getReferenceName(std::string const& name);
+
+/// \ingroup piper_anatomydb
+bool isSynonymOf(std::string const& name1, std::string const& name2);
+
+/// \ingroup piper_anatomydb
+std::string getReferenceNameNoThrow(std::string const& name);
+
+/// \ingroup piper_anatomydb
+std::string getEntityDescription(std::string const& name);
+
+/// \ingroup piper_anatomydb
+bool exists(std::string const& name);
+
+/// \ingroup piper_anatomydb
+bool isBone(std::string const& name);
+
+/// \ingroup piper_anatomydb
+bool isSkin(std::string const& name);
+
+/// \ingroup piper_anatomydb
+bool isLandmark(std::string const& name);
+
+/// \ingroup piper_anatomydb
+bool isEntitySubClassOf(std::string const& name, std::string const& className);
+
+/// \ingroup piper_anatomydb
+bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive=false);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getSubClassOfList(std::string const& className);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getParentClassList(std::string const& name);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getPartOfList(std::string const& name);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getSynonymList(std::string const& name, bool omitReferenceName=false);
+
+/// \ingroup piper_anatomydb
+std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getEntityBibliographyList(std::string const& name);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getLandmarkBoneList(std::string const& name);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getAnatomicalEntityList();
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getLandmarkList();
+
+/// \ingroup piper_anatomydb
+std::vector<std::string> getJointList();
+
+///\}
+
+
+/** An interface class to store the landmark positions to anatomydb::FrameFactory.
+ *
+ * \ingroup piper_anatomydb
+ */
+class LandmarkCont {
+public:
+    void add(std::string const& name, anatomydb::Vector3 const& coord);
+    anatomydb::Vector3 const& get(std::string const& name) const;
+    bool contains(std::string const& name) const;
+    void clear();
+    std::vector<std::string> keys() const;
+
+};
+
+
+/** Store coordinates of a frame.
+ *
+ * \ingroup piper_anatomydb
+ */
+class Frame {
+public:
+    anatomydb::Vector7 toVec() const
+};
+
+
+/** This class computes anatomical frames coordinate from landmark positions.
+ *
+ * It uses the singleton design pattern, use FrameFactory::instance() to retrieve its unique instance.
+ * To use this class you first have to fill the landmarks position.
+ * \ingroup piper_anatomydb
+ */
+class FrameFactory {
+public:
+    static FrameFactory &instance();
+
+    /// \return the landmarks container
+    LandmarkCont & landmark();
+
+    bool isFrameRegistered(std::string const& name);
+    std::vector<std::string> registeredFrameList() const;
+    
+    anatomydb::Frame computeFrame(std::string const& name);
+};
+
+
+} // anatomydb

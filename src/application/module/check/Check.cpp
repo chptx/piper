@@ -319,8 +319,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                         warningOccured=true;
                     }
                     else {
-                        hbm::VId entityNodeId;
-                        model.metadata().entity(it->second.entity1()).getEntityNodesIds(model.fem(), entityNodeId);
+                        hbm::VId entityNodeId = model.metadata().entity(it->second.entity1()).getEntityNodesIds(model.fem());
     //                    pDebug() << it->second.entity1() << " " << it->second.group1() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group1());
                         for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group1()).get()) {
     //                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
@@ -341,8 +340,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                         warningOccured=true;
                     }
                     else {
-                        hbm::VId entityNodeId;
-                        model.metadata().entity(it->second.entity2()).getEntityNodesIds(model.fem(), entityNodeId);
+                        hbm::VId entityNodeId = model.metadata().entity(it->second.entity2()).getEntityNodesIds(model.fem());
     //                    pDebug() << it->second.entity2() << " " << it->second.group2() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group2());
                         for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group2()).get()) {
     //                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);

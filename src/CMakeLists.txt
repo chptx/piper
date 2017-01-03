@@ -177,8 +177,8 @@ if(DOXYGEN_FOUND)
 
 # user guide only
     file(MAKE_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc)
-    set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/application/common/batch.h ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
-    set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md")
+    set(DOXYGEN_INPUT "${PIPER_SHARE_DIR}/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/application/common/batch.h")
+    set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md *.i")
     set(DOXYGEN_OUTPUT_DIRECTORY "${PIPER_BUILD_SHARE_DIR}/doc/")
     set(DOXYGEN_GENERATE_TODOLIST "NO")
     set(DOXYGEN_SHOW_NAMESPACES "YES")
@@ -259,13 +259,13 @@ if(DOXYGEN_FOUND)
 
 # upload targets (usefull en jenkins slaves)
     add_custom_target(doc-upload-gforge
-        COMMAND rsync -rl --delete ${PIPER_BUILD_SHARE_DIR}/doc_api/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
+        COMMAND rsync -rl --delete ${PIPER_BUILD_SHARE_DIR}/doc/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
         COMMENT "copy html doc to gforge web server"
     )
-    add_custom_target(user-guide-upload-gforge
-        COMMAND rsync -rl --delete ${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
-        COMMENT "copy pdf user guide to gforge web server"
-    )
+#    add_custom_target(user-guide-upload-gforge
+#        COMMAND rsync -rl --delete ${PIPER_BUILD_SHARE_DIR}/doc/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
+#        COMMENT "copy pdf user guide to gforge web server"
+#    )
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")
 endif() 

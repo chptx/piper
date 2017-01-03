@@ -82,11 +82,11 @@ int main(int argc, char *argv[])
         std::exit(EXIT_FAILURE);
     }
     // to access model files
-    if (!QDir::setCurrent(env.value("PIPER_MODEL_PATH"))) {
+    if (!QFileInfo::exists(env.value("PIPER_MODEL_PATH"))) {
         std::cerr << "ERROR: PIPER_MODEL_PATH: " << env.value("PIPER_MODEL_PATH").toStdString() << " does not exists" << std::endl;
         std::exit(EXIT_FAILURE);
     }
-    pDebug() << "Current directory: " << QDir::currentPath();
+    pDebug() << "PIPER_MODEL_PATH: " << env.value("PIPER_MODEL_PATH");
 
     return RUN_ALL_TESTS();
 }
