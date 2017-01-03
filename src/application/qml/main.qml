@@ -1221,7 +1221,7 @@ ApplicationWindow {
         onAccepted: {
             var args;
             if (runScriptDialog.scriptArguments.length > 0)
-                runScriptDialog.scriptArguments.split(" ");
+                args = runScriptDialog.scriptArguments.split(" ");
             else
                 args = [];
             scripting.runScript(runScriptDialog.scriptFilePath, args);
