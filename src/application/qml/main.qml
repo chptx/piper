@@ -479,7 +479,7 @@ ApplicationWindow {
                 return;
             }
             var scriptArgs = recentScriptsArgs[index];
-            runScript(scriptArgs[0],scriptArgs.slice(1,scriptArgs.length));
+            runScript(scriptArgs[0], (scriptArgs.length>1 ? scriptArgs.slice(1,scriptArgs.length) : []));
         }
 
         function runScript(scriptPath, scriptArgs) {
@@ -1219,7 +1219,11 @@ ApplicationWindow {
     RunScriptDialog {
         id: runScriptDialog
         onAccepted: {
-            var args = runScriptDialog.scriptArguments.split(" ");
+            var args;
+            if (runScriptDialog.scriptArguments.length > 0)
+                runScriptDialog.scriptArguments.split(" ");
+            else
+                args = [];
             scripting.runScript(runScriptDialog.scriptFilePath, args);
         }
     }
