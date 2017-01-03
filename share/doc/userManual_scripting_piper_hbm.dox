@@ -59,6 +59,7 @@ public:
 
     std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
     piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
+    piper::hbm::VId getEntityNodesIds(const piper::hbm::FEModel& femodel, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
     
     piper::hbm::VId get_groupElement1D();
     piper::hbm::VId get_groupElement2D();
