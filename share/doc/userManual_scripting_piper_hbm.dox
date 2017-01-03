@@ -127,6 +127,17 @@ public:
     piper::hbm::Coord const& get() const;
 };
 
+/** This class stores original FE information
+ * \ingroup piper_hbm
+ */
+class IdKey {
+public:
+    /// original FE code key
+    std::string idstr;
+    /// original FE code id
+    int id;
+};
+
 /** This class stores a Finite Element Model. 
  * It is composed by a set of piper::hbm::Node and Elements.
  * \ingroup piper_hbm
@@ -146,6 +157,9 @@ public:
     
     std::vector<double> getFrameOrientationVec( const Id& id) const;
     std::vector<double> getFrameOriginVec( const Id& id) const;
+    
+    /// \returns map to get nodes piper::hbm::IdKey from a node id
+    std::map<piper::hbm::Id, piper::hbm::IdKey> computePiperIdToIdKeyMapNode() const;
 };
 
 

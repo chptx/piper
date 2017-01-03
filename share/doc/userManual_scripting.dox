@@ -34,6 +34,9 @@ The following example shows how to access the current model and metadata, and al
 The following example shows how to export the currently selected nodes and elements to an external \c .obj file (in \c exportSelectedGeometryToObj.py).
 \include scripting/exportSelectedGeometryToObj.py
 
+The following example shows how to export entities nodes <em>id in FE code</em> and coordinate (in \c exportEntitiesNodesCoordinates.py)
+\include scripting/exportEntitiesNodesCoordinates.py
+
 TODO: examples with target creation, 
 TODO: example with data preparation saved to (octave) file, running octave, reading output and preparing targets
 TODO: doc for piper.app, piper.hbm and piper.anatomydb python packages
