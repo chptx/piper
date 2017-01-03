@@ -319,8 +319,7 @@ namespace piper {
             hbm::VId vidSkin;
             for (auto it = entitiesToProcessNames.begin(); it != entitiesToProcessNames.end(); it++)
             {
-                hbm::VId temp;
-                hbm->metadata().entity(*it).getEntityNodesIds(hbm->fem(), temp);
+                hbm::VId temp = hbm->metadata().entity(*it).getEntityNodesIds(hbm->fem());
                 vidSkin.insert(vidSkin.begin(), temp.begin(), temp.end());
             }
             hbm::IdKey curid;

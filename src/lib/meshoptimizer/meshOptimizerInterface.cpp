@@ -490,7 +490,7 @@ namespace piper {
                     VId temp;
                     if (anatomydb::isBone(*it))
                     {
-                        hbm->metadata().entity(*it).getEntityNodesIds(*m_fem, temp);
+                        temp = hbm->metadata().entity(*it).getEntityNodesIds(*m_fem);
                         if (paramDouble[SMOOTH_OPT_KRIG_NUGGET_BONES] == 0) // if nugget is zero, use only surface nodes as control points
                         {
                             // fix all bone nodes
@@ -503,7 +503,7 @@ namespace piper {
                     }
                     else // treat everything that is not a bone as skin
                     {
-                        hbm->metadata().entity(*it).getEntityNodesIds(*m_fem, temp);
+                        temp = hbm->metadata().entity(*it).getEntityNodesIds(*m_fem);
                         controlNodesCandidatesSkin.insert(controlNodesCandidatesSkin.end(), temp.begin(), temp.end());
                     }
                 }
