@@ -19,6 +19,7 @@
 
 %{
 #include "types.h"
+#include "IdRegistrator.h"
 #include "HumanBodyModel.h"
 #include "Metadata.h"
 #include "FEModel.h"
@@ -80,6 +81,7 @@ public:
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
+%template(MapIdIdKey) std::map<piper::hbm::Id, piper::hbm::IdKey>;
 %template(InteractionControlPointCont) std::map<std::string, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
 
@@ -206,6 +208,14 @@ public:
     piper::hbm::Coord const& get() const;
 };
 
+%nodefaultctor IdKey;
+%nodefaultdtor IdKey;
+class IdKey {
+public:
+    std::string idstr;
+    int id;
+};
+
 %nodefaultctor FEModel;
 %nodefaultdtor FEModel;
 class FEModel {
@@ -221,7 +231,12 @@ public:
     piper::hbm::Element3D const& getElement3D(const Id& id) const;
     piper::hbm::FEModelVTK *getFEModelVTK();
 
+    template< typename T>
+    std::map<piper::hbm::Id, piper::hbm::IdKey> computePiperIdToIdKeyMap() const;
+
 };
+
+%template(computePiperIdToIdKeyMapNode) piper::hbm::FEModel::computePiperIdToIdKeyMap<piper::hbm::Node>;
 
 %extend FEModel {
     std::vector<double> getFrameOrientationVec( const Id& id) const {
