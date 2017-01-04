@@ -57,7 +57,7 @@ ModuleToolWindow
                 text :"Refresh ContourCL Display"
                 enabled: false
                 onClicked: {
-                    myMetaEditor.ui_computeSkeleton();
+                   myMetaEditor.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
                 }
             }
 
@@ -68,12 +68,9 @@ ModuleToolWindow
                 onAccepted: {
                     console.log(openContourCLXMLDialog.fileUrl.toString());
                     if(myMetaEditor.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
-
                            myMetaEditor.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
                            getMap.enabled = true
-                           refreshCLDisplayButton
-
-
+                           refreshCLDisplayButton.enabled = true
                     }else{
                            messageDialog.text = "Invalid contourCL xml file!"
                            messageDialog.visible = true
