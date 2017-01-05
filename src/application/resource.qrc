@@ -176,6 +176,6 @@
         <file>qml/Piper/DefaultVtkViewer.qml</file>
         <file>qml/RunScriptDialog.qml</file>
         <file>qml/ModuleAction.qml</file>
-        <file>module/sofaPositioning/StiffnessInput.qml</file>
+        <file>qml/Piper/StiffnessInput.qml</file>
     </qresource>
 </RCC>

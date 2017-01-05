@@ -86,6 +86,7 @@ set(QML_FILES
     qml/Piper/DispSettingsGroupBox.qml
     qml/Piper/VtkViewerCommonTools.qml
     qml/Piper/SpinSliderComponent.qml
+    qml/Piper/StiffnessInput.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
@@ -96,7 +97,6 @@ set(QML_FILES
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
     module/sofaPositioning/dof.js
-    module/sofaPositioning/StiffnessInput.qml
     module/sofaPositioning/DofController.qml
     module/sofaPositioning/FixedBoneToolWindow.qml
     module/sofaPositioning/JointToolWindow.qml
