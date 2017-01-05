@@ -32,6 +32,7 @@ set(HEADER_FILES
     KrigingTargetGenerator.h
     ChildScaling.h
     KrigingDisplay.h
+    MetadataQmlProxy.h
 )
 
 set(SOURCE_FILES
@@ -59,6 +60,7 @@ set(SOURCE_FILES
     KrigingTargetGenerator.cpp
     ChildScaling.cpp
     KrigingDisplay.cpp
+    MetadataQmlProxy.cpp
 )
 
 if(WIN32) # TODO: move it to application/
