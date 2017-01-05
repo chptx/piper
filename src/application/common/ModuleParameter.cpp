@@ -22,6 +22,7 @@ void ModuleParameter::setDefault()
     init("PhysPosiInter","affineDensity", (unsigned int)0);
     init("PhysPosiInter","voxelSize", (double)8e-3);
     init("PhysPosiInter","voxelCoarsening", (unsigned int)2);
+    init("PhysPosiInter", "spineDefaultStiffness", (double)1e3);
 
     // Physics based positioning module deformation
     init("PhysPosiDefo","boneCollisionEnabled", false);
