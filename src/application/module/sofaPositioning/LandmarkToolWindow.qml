@@ -234,7 +234,8 @@ ModuleToolWindow {
                                                                    "controllerName": controllerName,
                                                                    "sofaPythonInteractorName": "landmarkControllerInteractor",
                                                                    "mask": mask,
-                                                                   "initialValue": _initialValue
+                                                                   "initialValue": _initialValue,
+                                                                   "defaultStiffness": moduleParameter.PhysPosi_targetDefaultStiffness
                                                                } );
         var myManipulator = manipulatorComponent.createObject(root, {objectName:controllerName, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, dofController:myController, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})})
         myController.valueChangedByUser.connect(myManipulator.updatePosition); // to update manipulator position

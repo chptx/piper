@@ -77,11 +77,12 @@ ModuleToolWindow {
             _initialValue = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName);
 
         var controllerGui = dofControllerComponent.createObject(frameControllerParent, {
-                                                                 "controllerName": controllerName,
-                                                                 "sofaPythonInteractorName": "frameControllerInteractor",
-                                                                 "mask": mask,
-                                                                 "initialValue": _initialValue
-                                                         } );
+                                                                    "controllerName": controllerName,
+                                                                    "sofaPythonInteractorName": "frameControllerInteractor",
+                                                                    "mask": mask,
+                                                                    "initialValue": _initialValue,
+                                                                    "defaultStiffness": moduleParameter.PhysPosi_targetDefaultStiffness
+                                                                } );
 //        if ("W_Origin"===frameReference && 1===mask[0] && 1===mask[1] && 1===mask[2] && 1===mask[3] && 1===mask[4] && 1===mask[5]) // TODO limited manipulator
 //            sofaScene.addManipulator(manipulatorComponent.createObject(root, {objectName:controllerName, sofaScene: sofaScene, controllerName:controllerName, controllerGui:controllerGui, controllerMask:mask}));
         return controllerGui;

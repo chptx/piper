@@ -1,6 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
+import Piper 1.0
 
 import "dof.js" as DofConstants
 
@@ -12,6 +13,7 @@ GroupBox {
     property var sofaPythonInteractorName
     property var mask
     property var initialValue
+    property double defaultStiffness
     property var dofComponents: ({})
 
     signal valueChangedByUser()
@@ -32,6 +34,15 @@ GroupBox {
         RowLayout {
             id: dofComponentContainer
             spacing: 10
+        }
+        Item {
+            Layout.fillWidth: true
+        }
+        StiffnessInput {
+            id: stiffness
+            onValueChanged: {
+                sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setCompliance", controllerName, 1./value);
+            }
         }
         Item {
             Layout.fillWidth: true
@@ -66,7 +77,7 @@ GroupBox {
             }
             SpinBox {
                 id: valueSpinBox
-                suffix: isAngularDof() ? "°" : "mm" // TODO: take care of units
+                suffix: isAngularDof() ? "°" : context.modelLengthUnit
                 minimumValue: isAngularDof() ? -180 : -1000
                 maximumValue: isAngularDof() ? 180 : 1000
                 stepSize: 5.
@@ -93,6 +104,7 @@ GroupBox {
                 it+=1;
             }
         }
+        stiffness.setValue(root.defaultStiffness);
     }
 
     function setValue(dofIndex, value) {

@@ -285,6 +285,10 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         sceneCommon.jointControllers[jointName].setTarget(target)
         return True
 
+    def setCompliance(self, jointName, compliance) :
+        sceneCommon.jointControllers[jointName].compliance.compliance = compliance
+        sceneCommon.jointControllers[jointName].compliance.reinit()
+
 class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def onLoaded(self,node):
@@ -337,6 +341,10 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.landmarkControllers[name].mask)]=value # int(dofIndex) workaround for dof beeing a float
         sceneCommon.landmarkControllers[name].setTarget(target)
 
+    def setCompliance(self, name, compliance) :
+        sceneCommon.landmarkControllers[name].compliance.compliance = compliance
+        sceneCommon.landmarkControllers[name].compliance.reinit()
+
     def setShowCtrlp(self, show):
         self.showCtrlp = show
         for ctrlp in self.landmarkCtrlp.itervalues():
@@ -372,9 +380,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         return True
 
     def setCompliance(self, name, compliance) :
-        uc = sceneCommon.frameControllers[name].node.getChild("target_rotation").getObject("compliance") # TODO cleaner way, add a methode in RigidRigidTransformation class
-        uc.compliance = compliance
-        uc.reinit()
+        sceneCommon.frameControllers[name].setCompliance(compliance)
 
     def removeController(self, name):
         if not name in sceneCommon.frameControllers:

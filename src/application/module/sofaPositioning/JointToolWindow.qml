@@ -46,7 +46,8 @@ ModuleToolWindow {
                                                                  "controllerName": jointName,
                                                                  "sofaPythonInteractorName": "jointControllerInteractor",
                                                                  "mask": mask,
-                                                                 "initialValue": _initialValue
+                                                                 "initialValue": _initialValue,
+                                                                 "defaultStiffness": moduleParameter.PhysPosi_targetDefaultStiffness
                                                              } );
         controller.removed.connect(onControllerRemoved);
         controlledJointList.push(jointName);
