@@ -13,6 +13,10 @@ ModuleToolWindow {
     property FrameToolWindow frameToolWindow: null // used to control the pelvis orientation
     property DofController pelvicOrientationController: null // the pelvis DofController
 
+    function init() {
+        stiffness.setValue(moduleParameter.PhysPosiInter_spineDefaultStiffness);
+    }
+
     function addPelvicOrientationController() {
         pelvicOrientationController = frameToolWindow.addController("W_Origin", "Pelvic_frame", [0,0,0,1,1,1]);
         if (null === pelvicOrientationController) {
@@ -111,6 +115,16 @@ ModuleToolWindow {
                             addPelvicOrientationController();
                         else
                             removePelvicOrientationController();
+                    }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text:"Stiffness:"
+                }
+                StiffnessInput {
+                    id: stiffness
+                    onValueChanged: {
+                        sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setCompliance", compliance);
                     }
                 }
                 Button {

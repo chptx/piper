@@ -12,6 +12,7 @@ ColumnLayout {
     property alias cameraInteractorButton: cameraInteractorButton
     property alias selectVertebra: selectVertebra
     property alias selectedVertebraText: selectedVertebraText
+    property alias stiffness: stiffness
     RowLayout {
         Layout.fillWidth: true
         Label {text: "Spline control points:"}
@@ -30,8 +31,6 @@ ColumnLayout {
 
     RowLayout {
         id: rowLayout2
-        width: 100
-        height: 100
 
         TextField {
             id: selectedVertebraText
@@ -51,9 +50,20 @@ ColumnLayout {
     }
 
     RowLayout {
+        id: rowLayout
+
+        Label {
+            id: label
+            text: "Stiffness:"
+            horizontalAlignment: Text.AlignRight
+        }
+        StiffnessInput {
+            id: stiffness
+        }
+    }
+
+    RowLayout {
         id: rowLayout1
-        width: 100
-        height: 100
         Layout.fillWidth: true
         MouseInteractorToolButton {
             id: cameraInteractorButton
@@ -79,6 +89,7 @@ ColumnLayout {
         }
 
     }
+
 
 
 

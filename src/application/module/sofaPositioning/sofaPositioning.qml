@@ -69,6 +69,7 @@ ModuleLayout {
         jointToolWindow.init();
         frameToolWindow.init();
         spineToolWindow.init();
+        predictorToolWindow.init();
         visualizationToolWindow.init();
         cameraInteractor.trigger();
     }
