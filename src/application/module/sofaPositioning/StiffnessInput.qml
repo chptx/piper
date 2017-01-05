@@ -13,24 +13,31 @@ RowLayout {
     function setValue(value) {
         root.value = value;
         valueField.text = value.toExponential();
+        valueField.dirty = false;
     }
 
     TextField {
         id: valueField
+
+        property bool dirty: false
 
         implicitWidth: 50
         readOnly: false
         validator: DoubleValidator {bottom: 1; top:1e10; notation:DoubleValidator.ScientificNotation}
         textColor: acceptableInput ? "black" : "red"
 
+        onTextChanged: dirty=true
+
         Layout.fillWidth: true
     }
     Button {
         implicitWidth: 35
         text: "Set"
-        enabled: valueField.acceptableInput
-        onClicked:
+        enabled: valueField.acceptableInput && valueField.dirty
+        onClicked: {
             root.value = parseFloat(valueField.text);
+            valueField.dirty = false;
+        }
     }
 
 }
