@@ -15,6 +15,12 @@ ModuleToolWindow {
 
     function addPelvicOrientationController() {
         pelvicOrientationController = frameToolWindow.addController("W_Origin", "Pelvic_frame", [0,0,0,1,1,1]);
+        if (null === pelvicOrientationController) {
+            context.logWarning("Pelvic orientation controller could not be added, turning off alignment on gravity. Are Pelvic_frame required landmarks defined ?");
+            alignOnGravity.checked = false;
+            return;
+        }
+
         sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setCompliance", "W_Origin_to_Pelvic_frame_rx_ry_rz", 1e-10);
         context.logInfo("Pelvic orientation controller added");
         if (!project.isGravityDefined())
