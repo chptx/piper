@@ -3,6 +3,8 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
 
+import Piper 1.0
+
 Dialog {
     id: root
     title: "Modules Parameters"
@@ -14,6 +16,8 @@ Dialog {
         param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
         param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
         param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
+        param_PhysPosi_targetDefaultStiffness.setValue(moduleParameter.PhysPosi_targetDefaultStiffness);
+        param_PhysPosi_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosi_spineTargetDefaultStiffness);
 
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
@@ -90,6 +94,28 @@ Dialog {
                     onTextChanged: {
                         if (acceptableInput)
                             moduleParameter.PhysPosi_boneCollisionOffset = parseFloat(text);
+                    }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Target stiffness:"
+                }
+                StiffnessInput {
+                    id: param_PhysPosi_targetDefaultStiffness
+                    setButtonVisible: false
+                    onValueChanged: {
+                        moduleParameter.PhysPosi_targetDefaultStiffness = value;
+                    }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Spine target stiffness:"
+                }
+                StiffnessInput {
+                    id: param_PhysPosi_spineTargetDefaultStiffness
+                    setButtonVisible: false
+                    onValueChanged: {
+                        moduleParameter.PhysPosi_spineTargetDefaultStiffness = value;
                     }
                 }
             }

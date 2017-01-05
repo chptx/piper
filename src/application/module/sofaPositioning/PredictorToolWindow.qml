@@ -15,7 +15,7 @@ ModuleToolWindow {
     property DofController pelvicOrientationController: null // the pelvis DofController
 
     function init() {
-        stiffness.setValue(moduleParameter.PhysPosiInter_spineDefaultStiffness);
+        stiffness.setValue(moduleParameter.PhysPosi_spineTargetDefaultStiffness);
     }
 
     function addPelvicOrientationController() {
@@ -170,7 +170,7 @@ ModuleToolWindow {
                 StiffnessInput {
                     id: stiffness
                     onValueChanged: {
-                        sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setCompliance", compliance);
+                        sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setCompliance", 1./value);
                     }
                 }
                 Button {

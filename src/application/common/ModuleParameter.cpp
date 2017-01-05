@@ -16,13 +16,14 @@ void ModuleParameter::setDefault()
     init("PhysPosi","autoStopVelocity", (double)1e-6);
     init("PhysPosi","boneCollisionOffset", (double)0.);
     init("PhysPosi","boneCollisionNbVertex", (unsigned int)50);
+    init("PhysPosi", "targetDefaultStiffness", (double)1e8);
+    init("PhysPosi", "spineTargetDefaultStiffness", (double)1e3);
 
     // Physics based interactive positioning module
     init("PhysPosiInter","boneCollisionEnabled", true);
     init("PhysPosiInter","affineDensity", (unsigned int)0);
     init("PhysPosiInter","voxelSize", (double)8e-3);
     init("PhysPosiInter","voxelCoarsening", (unsigned int)2);
-    init("PhysPosiInter", "spineDefaultStiffness", (double)1e3);
 
     // Physics based positioning module deformation
     init("PhysPosiDefo","boneCollisionEnabled", false);

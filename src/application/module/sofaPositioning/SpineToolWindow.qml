@@ -121,7 +121,7 @@ ModuleToolWindow {
 
     function init() {
         SofaApplication.addInteractor("Select spline knot", selectSplineCtrlp);
-        form.stiffness.setValue(moduleParameter.PhysPosiInter_spineDefaultStiffness);
+        form.stiffness.setValue(moduleParameter.PhysPosi_spineTargetDefaultStiffness);
     }
 
     function setDefaultVertebraSelection() {
@@ -156,7 +156,7 @@ ModuleToolWindow {
             vertebraTableView.selection.forEach( function(rowIndex) {initPoints.push(vertebraList.get(rowIndex)["vertebra"]);} );
             var controllerCreated = sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "addController", initPoints);
             if (!controllerCreated) return;
-            sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "setCompliance", stiffness.compliance);
+            sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "setCompliance", 1./stiffness.value);
             for(var i = 0; i < sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "getNbCtrlp"); ++i) {
                 sofaScene.addManipulator(manipulatorComponent.createObject(root, {objectName:"spineCtrlp", sofaScene: sofaScene, index: i, visible: Qt.binding(function () {return this.index === root.currentSplineCtrlpIndex;})}));
             }
