@@ -15,7 +15,7 @@ void ModuleParameter::setDefault()
     init("PhysPosi","autoStopNbIterationMax", (unsigned int)50);
     init("PhysPosi","autoStopVelocity", (double)1e-6);
     init("PhysPosi","boneCollisionOffset", (double)0.);
-    init("PhysPosi","boneCollisionNbVertex", (unsigned int)10);
+    init("PhysPosi","boneCollisionNbVertex", (unsigned int)50);
 
     // Physics based interactive positioning module
     init("PhysPosiInter","boneCollisionEnabled", true);
