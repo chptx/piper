@@ -43,6 +43,15 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
             if not contact.closestKeepNSmallestEngine is None:
                 contact.closestKeepNSmallestEngine.keepNSmallest = int(nbVertex)
 
+    def setBoneCollisionCompliance(self, compliance):
+        for contact in sceneCommon.scene.collisionContacts.values():
+            for obj in contact.node.getObjects():
+                if obj.name == "constraint":
+                    contact.node.removeObject(obj)
+                    break
+            contact.compliance.compliance = compliance
+            contact.compliance.reinit()
+
     def checkBoneCollision(self):
         violated = dict()
         maxViolatedName = None
