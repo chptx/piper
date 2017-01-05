@@ -14,6 +14,8 @@ import piper.sofa
 import sceneCommon
 
 userTargetCompliance = 5e-8
+spineTargetCompliance = 5e-3
+spineTargetErrorMin = 0.002 # m
 progressiveTargetStepTranslation = 0.005 # m
 progressiveTargetStepRotation = math.radians(5) # degree
 
@@ -439,12 +441,14 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.ctrlpNode.createObject("MeshTopology", name="topology", position="@ctrlp.position", edges=SofaPython.Tools.listToStr(ctrlpDisplayEdges)) # just to display bezier curve controls
 
         # create the constraint between the vertebra centers and the spline
-        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.spline, compliance=2e-4, isCompliance=False, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.spline, compliance=5e-3, isCompliance=False, restLength=0., useTangentPlaneProjectionMethod=False, rejectBorder=True, isObject2Polyline=True)
         self.contact.closestPoints.drawMode=1
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
-        self.contact.node.removeObject(self.contact.compliance)
-        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=2e-4, errorMin=SofaPython.units.length_from_SI(0.002))
+        differenceNode = self.contact.node.getChild("difference")
+        differenceNode.removeObject(self.contact.compliance)
+        self.contact.compliance = differenceNode.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=spineTargetCompliance, errorMin=SofaPython.units.length_from_SI(spineTargetErrorMin))
         self.spline.node.init()
+        self.contact.node.init()
         return True
 
     def removeController(self):
@@ -459,6 +463,12 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.contact = None
         self.curvatureCtrlp.clear()
         self.referenceCtrlp.clear()
+
+    def setCompliance(self, compliance):
+        if self.contact is None:
+            return
+        self.contact.compliance.complianceMin = compliance
+        self.contact.compliance.reinit()
 
     def getNbCtrlp(self):
         if self.splineEngine is None:
@@ -501,8 +511,6 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
 
 class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
 
-#    polylineSize = -1
-
     def onLoaded(self,node):
         self.polyline = None
         self.contact = None
@@ -523,11 +531,14 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.mapping = self.polyline.node.createObject("RigidMapping", name="mapping", globalToLocalCoords=True)
         self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         # create the constraint between the vertebra centers and the spline
-        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=1e-6, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=5e-3, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=True, isObject2Polyline=True)
         self.contact.closestPoints.drawMode = 1
+
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
-        self.contact.node.removeObject(self.contact.compliance)
-        self.contact.compliance = self.contact.node.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=2e-4, errorMin=SofaPython.units.length_from_SI(0.002))
+        differenceNode = self.contact.node.getChild("difference")
+        differenceNode.removeObject(self.contact.compliance)
+        self.contact.compliance = differenceNode.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=spineTargetCompliance, errorMin=SofaPython.units.length_from_SI(spineTargetErrorMin))
+        self.polyline.node.init()
         self.contact.node.init()
         return True
 
@@ -538,6 +549,12 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         if not self.polyline is None:
             self.polyline.node.detachFromGraph()
             self.polyline = None
+
+    def setCompliance(self, compliance):
+        if self.contact is None:
+            return
+        self.contact.compliance.compliance = compliance
+        self.contact.compliance.reinit()
 
     def generateCSFile(self, CSFilePath):
         nbFrames = 0
@@ -668,7 +685,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         pelvicCurrentR = SofaPython.Quaternion.to_matrix(self.PelvicCurrent[3:])
         pelvicR[:,2] = pelvicCurrentR[:,2]
         # TODO check that AP and ML axis are not colinear
-        # x vector (FMA AP axis), compute it so that the frame is direct oriented
+        # y vector (FMA AP axis), compute it so that the frame is direct oriented
         pelvicR[:,1] = np.cross(pelvicR[:,2], pelvicR[:,0])
         # make sure the frame is orthonormal, keep the original saggital plane
         pelvicR[:,0] = np.cross(pelvicR[:,1], pelvicR[:,2])
