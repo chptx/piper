@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.2
 
 import Piper 1.0
 import piper.predictors 1.0
+import piper.proxy 1.0
 
 ModuleToolWindow {
     id: root
@@ -103,18 +104,63 @@ ModuleToolWindow {
                         text: postureValue.value.toFixed(1)
                     }
                 }
+
                 Label {
                     Layout.alignment: Qt.AlignRight
                     text:"Align on gravity:"
                 }
-                Switch {
-                    id: alignOnGravity
-                    checked: true
-                    onCheckedChanged: {
-                        if (checked)
-                            addPelvicOrientationController();
-                        else
-                            removePelvicOrientationController();
+                RowLayout {
+                    MetadataQmlProxy {
+                        id: metadata
+                    }
+                    Component {
+                        id: gravityVector
+                        TextField {
+                            property var defaultGravity : [0,0,1]
+                            implicitWidth: 30
+                            readOnly: false
+                            validator: DoubleValidator {bottom: -1e6; top: 1e6; notation:DoubleValidator.StandardNotation}
+                            textColor: acceptableInput ? "black" : "red"
+                            text: (3 === metadata.gravity.length) ? metadata.gravity[index] : defaultGravity[index]
+                            onTextChanged: {
+                                if (acceptableInput) {
+                                    var g = (3 === metadata.gravity.length) ? metadata.gravity : defaultGravity;
+                                    g[index] = parseFloat(text);
+                                    metadata.gravity = g;
+                                }
+                            }
+                        }
+                    }
+                    Switch {
+                        id: alignOnGravity
+                        checked: true
+                        onCheckedChanged: {
+                            if (checked)
+                                addPelvicOrientationController();
+                            else
+                                removePelvicOrientationController();
+                        }
+                    }
+                    Item {
+                        Layout.fillWidth: true
+                    }
+                    RowLayout {
+                        spacing : 2
+                        Label {
+                            text: "g="
+                        }
+                        Loader {
+                            property int index: 0
+                            sourceComponent: gravityVector
+                        }
+                        Loader {
+                            property int index: 1
+                            sourceComponent: gravityVector
+                        }
+                        Loader {
+                            property int index: 2
+                            sourceComponent: gravityVector
+                        }
                     }
                 }
                 Label {
