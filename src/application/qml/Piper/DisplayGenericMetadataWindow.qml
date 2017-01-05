@@ -104,7 +104,7 @@ ModuleToolWindow
                 onVisDataLoaded : {
                     tableView.getList();
                 }
-                onMetadataUpdated:  {
+                onMetadataChanged:  {
                     tableView.getList()
                 }
             }

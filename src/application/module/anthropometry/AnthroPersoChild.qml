@@ -78,7 +78,7 @@ ModuleToolWindow
                 updateValueWhileDragging: true
                 Connections {
                     target: context
-                    onMetadataUpdated: {
+                    onMetadataChanged: {
                         ageTarget.valueComponent = myAnthroChildScaling.getModelAge()
                     }
                 }

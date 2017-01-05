@@ -84,7 +84,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             operation();
             if (modelChanged) emit this->modelChanged();
             if (modelUpdated) emit this->modelUpdated();
-            if (metadataUpdated) emit this->metadataUpdated();
+            if (metadataUpdated) emit this->metadataChanged();
             if (target) emit this->targetChanged();
             if (environment) emit this->envChanged();
             qDebug() << WARNING << "Sequential task done.";
@@ -104,7 +104,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
-        connect(this, &Context::modelChanged, this, &Context::metadataUpdated); // whenever model changes, metadata change
+        connect(this, &Context::modelChanged, this, &Context::metadataChanged); // whenever model changes, metadata change
         connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
         connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
         connect(this, &Context::modelUpdated, this, &Context::historyListChanged);

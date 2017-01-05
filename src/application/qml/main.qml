@@ -78,7 +78,7 @@ ApplicationWindow {
         target: context
         onModelChanged: sofaSceneUpToDate.reset()
         onModelUpdated: sofaSceneUpToDate.reset()
-        onMetadataUpdated: sofaSceneUpToDate.reset()
+        onMetadataChanged: sofaSceneUpToDate.reset()
     }
     Connections {
         target: moduleParameter
