@@ -103,6 +103,8 @@ class ContourGen {
 
         void ForceContourGen();
 
+        void DisplayAxes(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLj* p_joint);
+
         void HideContoursListForBR(float opacity = 0);
 		piper::contours::ProcessingFunc process_func;
 		//Init hierarchy

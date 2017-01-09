@@ -4741,19 +4741,29 @@ namespace piper {
 		void MainRepositioning::repositionContours(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath, std::string joint_name){
 
 			ContourCLj* cur_joint;
-			cur_joint = meta_ent.ctrl_line.getJoint(joint_name);  /// get pointer to current joint name
+			cur_joint = meta_ent.ctrl_line.getJoint(joint_name); /// get pointer to current joint name
 
 			std::vector<hbm::Contour*> upperhand;
 			std::string name;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
-			std::cout << name << std::endl;
-			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
-			std::cout << "size upperhand contours: " << upperhand.size() << std::endl;
+			std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot, spline_contours;
+			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->name;
+			thigh = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->brcont;
 
-			std::vector<Contour*> spline_contours = cur_joint->getJointContours();   /// contours at the given joint
-			std::cout << "size spline contours: " << spline_contours.size() << std::endl;
+			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
+			knee = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
 
-			spline_contours.insert(spline_contours.end(), upperhand.begin(), upperhand.end());
+			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			ankle_to_calf = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
+			ankle = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
+
+			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			foot = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			spline_contours.insert(spline_contours.end(), thigh.begin(), thigh.end());
+
+			spline_contours.insert(spline_contours.end(), knee.begin(), knee.end());
 			std::cout << "size spline contours final: " << spline_contours.size() << std::endl;
 
 
@@ -4803,17 +4813,30 @@ namespace piper {
 			std::cout << "spline info 2: " << spline_info.at(2) << std::endl;
 			std::cout << "spline info 3: " << spline_info.at(3) << std::endl;
 
-			Coord coorde, coordf;  /// flexion axis landmarks
+			Coord coorde, coordf, tan1, tan2;  /// flexion axis landmarks
 			coorde = meta_ent.landmark(spline_info.at(0)).position(fem);
 			coordf = meta_ent.landmark(spline_info.at(1)).position(fem);
 			std::cout << "P0 " << coorde[0] << ": " << coorde[1] << ": " << coorde[2] << std::endl;
 			std::cout << "P1 " << coordf[0] << ": " << coordf[1] << ": " << coordf[2] << std::endl;
 
-
+			tan1 = meta_ent.landmark(spline_info.at(0)).position(fem) - meta_ent.landmark(spline_info.at(2)).position(fem);
+			tan1 = tan1 / 1.5;
+			tan2 = meta_ent.landmark(spline_info.at(3)).position(fem) - meta_ent.landmark(spline_info.at(1)).position(fem);
+			tan2 = tan2 / 1.2;
 			std::vector<Coord> spline_coord;
 			for (size_t i = 0; i < spline_info.size(); i++){
 				std::cout << spline_info.at(i) << std::endl;
-				spline_coord.push_back(meta_ent.landmark(spline_info.at(i)).position(fem));
+				if (i==2)
+					spline_coord.push_back(tan1);
+				else if (i==3)
+					spline_coord.push_back(tan2);
+				else
+					spline_coord.push_back(meta_ent.landmark(spline_info.at(i)).position(fem));
+			}
+
+			std::ofstream kneelsplinecpp("kneelsplinecpp.txt");
+			for (int i = 0; i < spline_coord.size(); i++){
+				kneelsplinecpp << spline_coord.at(i);
 			}
 
 			Eigen::MatrixXd bezier_pts_mat(4, 3);
