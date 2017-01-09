@@ -278,7 +278,7 @@ private:
     // boolean: true if current operation are related to open/save project operations
     Project m_project;
     QUrl m_projectFile; ///< current project file
-    unsigned int m_memoryUsage; ///< current memory usage (in byte)
+    unsigned int m_memoryUsage; ///< current memory usage (in MB)
 
     OctaveProcess m_octaveProcess;
 

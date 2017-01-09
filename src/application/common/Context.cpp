@@ -460,7 +460,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::updateMemoryUsage()
     {
-        m_memoryUsage = (unsigned int) getMemoryUsage();
+        m_memoryUsage = (unsigned int)(getMemoryUsage() / 1048576.0); // convert from bytes to MB: 1024 * 1024 = 1048576.0
         emit memoryUsageChanged();
     }
 
