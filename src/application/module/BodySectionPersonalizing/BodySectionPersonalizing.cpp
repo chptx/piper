@@ -1565,8 +1565,7 @@ namespace piper {
             // get nodes ids
             VId skinnodeids;
             for (auto const& cur : listskins) {
-                VId curskinnodeids;
-                Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem(), curskinnodeids);
+                VId curskinnodeids = Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem());
                 skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
             }
             //get unique node ids

@@ -19,6 +19,7 @@
 
 %{
 #include "types.h"
+#include "IdRegistrator.h"
 #include "HumanBodyModel.h"
 #include "Metadata.h"
 #include "FEModel.h"
@@ -80,6 +81,7 @@ public:
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
+%template(MapIdIdKey) std::map<piper::hbm::Id, piper::hbm::IdKey>;
 %template(InteractionControlPointCont) std::map<std::string, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
 
@@ -104,6 +106,18 @@ namespace hbm {
 
 const piper::hbm::Id ID_UNDEFINED;
 
+%nodefaultctor HistoryManager;
+%nodefaultdtor HistoryManager;
+
+class HistoryManager {
+public:
+    std::vector<std::string> const getHistoryList() const;
+    bool isHistory(std::string const& stringID) const;
+    std::string const& getCurrent() const;
+
+    void setCurrentModel(std::string const& stringID);
+};
+
 %nodefaultctor HumanBodyModel;
 %nodefaultdtor HumanBodyModel;
 
@@ -112,6 +126,7 @@ public:
 
     piper::hbm::Metadata& metadata();
     piper::hbm::FEModel& fem();
+    HistoryManager& history();
     bool empty() const;
 
 };
@@ -136,6 +151,7 @@ public:
 
     std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
     piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
+    piper::hbm::VId getEntityNodesIds(const piper::hbm::FEModel& femodel, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
     
     piper::hbm::VId get_groupElement1D();
     piper::hbm::VId get_groupElement2D();
@@ -205,6 +221,14 @@ public:
     piper::hbm::Coord const& get() const;
 };
 
+%nodefaultctor IdKey;
+%nodefaultdtor IdKey;
+class IdKey {
+public:
+    std::string idstr;
+    int id;
+};
+
 %nodefaultctor FEModel;
 %nodefaultdtor FEModel;
 class FEModel {
@@ -220,7 +244,12 @@ public:
     piper::hbm::Element3D const& getElement3D(const Id& id) const;
     piper::hbm::FEModelVTK *getFEModelVTK();
 
+    template< typename T>
+    std::map<piper::hbm::Id, piper::hbm::IdKey> computePiperIdToIdKeyMap() const;
+
 };
+
+%template(computePiperIdToIdKeyMapNode) piper::hbm::FEModel::computePiperIdToIdKeyMap<piper::hbm::Node>;
 
 %extend FEModel {
     std::vector<double> getFrameOrientationVec( const Id& id) const {
