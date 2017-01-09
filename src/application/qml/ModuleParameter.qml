@@ -63,6 +63,7 @@ Dialog {
                 }
                 TextField {
                     id: param_PhysPosi_autoStopVelocity
+                    implicitWidth: 50
                     readOnly: false
                     validator: DoubleValidator {bottom: 0; top:1; notation:DoubleValidator.ScientificNotation}
                     onTextChanged: {
@@ -89,6 +90,7 @@ Dialog {
                 }
                 TextField {
                     id: param_PhysPosi_boneCollisionOffset
+                    implicitWidth: 50
                     readOnly: false
                     validator: DoubleValidator {bottom: 0; top: 1; notation: DoubleValidator.ScientificNotation}
                     onTextChanged: {
