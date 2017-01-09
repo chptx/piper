@@ -83,6 +83,13 @@ ModuleLayout
                 anchors.fill: parent
                 Layout.fillWidth: true
                 ModuleToolWindowButton {
+                    id: modeltreeButton
+                    text:"Anthropo. Model"
+                    shortcutChar: 'M'
+                    toolWindow: anthropoModelTree
+                    exclusiveGroup: moduletoolsGroup
+                }
+                ModuleToolWindowButton {
                     id: segmentButton
                     text:"Body \&Segment"
                     shortcutChar: 'G'
@@ -158,6 +165,9 @@ ModuleLayout
                 }
             }
         }
+        AnthropoModelTree {
+            id: anthropoModelTree
+        }
         BodyDimension {
             id: bodyDimension
         }
@@ -221,6 +231,7 @@ ModuleLayout
                 id: myBodySectionPersonalizing
             }
             Component.onCompleted: {
+                anthropoModelTree._myBodySectionPersonalizing = myBodySectionPersonalizing
                 targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing

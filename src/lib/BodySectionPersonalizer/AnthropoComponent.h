@@ -92,7 +92,7 @@ namespace piper {
             *
             * \return: the AnthropoComponentType
             */
-            virtual AnthropoComponentType type() = 0;
+            virtual AnthropoComponentType type() const = 0;
             /*!
             *  \brief check if metadata that support body segment definition are defined
             *
@@ -213,6 +213,7 @@ namespace piper {
             void addChild(AbstractAnthropoComponentNode * component);
             void removeChild(AbstractAnthropoComponentNode * component);
             std::set<AbstractAnthropoComponentNode*>&  getChildren();
+            std::set<AbstractAnthropoComponentNode*>const&  getChildren() const;
 
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
@@ -252,7 +253,7 @@ namespace piper {
 
         public:
             /// @return a string representation of the target type
-            AnthropoComponentType type() { return AnthropoComponentType::SECTION; }
+            AnthropoComponentType type() const { return AnthropoComponentType::SECTION; }
 
             AnthropoBodySection();
 
@@ -421,7 +422,7 @@ namespace piper {
 
         public:
             /// @return a string representation of the target type
-            AnthropoComponentType type() { return AnthropoComponentType::DIMENSION; }
+            AnthropoComponentType type() const { return AnthropoComponentType::DIMENSION; }
 
             AnthropoBodyDimension();
 

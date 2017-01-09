@@ -29,7 +29,7 @@ namespace piper {
 
         public:
             /// @return a string representation of the target type
-            AnthropoComponentType type() { return AnthropoComponentType::SEGMENT; }
+            AnthropoComponentType type() const { return AnthropoComponentType::SEGMENT; }
 
             AnthropoBodySegment();
 

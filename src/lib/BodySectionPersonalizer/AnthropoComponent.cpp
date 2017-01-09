@@ -145,6 +145,10 @@ std::set<AbstractAnthropoComponentNode*>&  AbstractAnthropoComponentNode::getChi
     return children;
 }
 
+std::set<AbstractAnthropoComponentNode*>const&  AbstractAnthropoComponentNode::getChildren() const {
+    return children;
+}
+
 bool const& AbstractAnthropoComponentNode::isComputed() const {
     return m_isComputed;
 }
@@ -233,14 +237,17 @@ void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *co
         m_componentTarget = m_component;
         m_controlpointsTarget = m_controlpoints;
         //apply parent transformation
-        if (parent != nullptr)
-            m_TargetTransf = parent->getTransformationTarget(model);
+        if (parent != nullptr) {
+            AnthropoFrame parenttransf = parent->getTransformationTarget(model);
+            m_TargetTransf.translation() = parenttransf * m_sectionentity.translation() - m_sectionentity.translation();
+            std::cout << m_TargetTransf.matrix() << std::endl;
+        }
         //coppute component target using scaling
         AnthropoFrame scaling;
         scaling.setIdentity();
         doComputeScaleTransformation(model, scaling);
         //determine transformation
-        m_TargetTransf = m_TargetTransf * m_sectionentity * scaling * (m_TargetTransf * m_sectionentity).inverse() * m_TargetTransf;
+        m_TargetTransf = m_TargetTransf * m_sectionentity * scaling * m_sectionentity.inverse();
         //apply transformaion
         m_componentTarget = m_TargetTransf * m_componentTarget;
         m_controlpointsTarget = m_TargetTransf * m_controlpointsTarget;

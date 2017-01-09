@@ -433,6 +433,7 @@ namespace piper {
             , m_hbmlandmarks(new ListModel())
             , m_hbmskinentities(new ListModel())
             , m_hbmcontrolpoints(new ListModel())
+            , m_antrhopoTree(new AnthropoTree())
             , m_modelBodySegment(new ModelTable())
             , m_listBodySegment(new ListModel())
             , m_lislandmarkprox(new ModelTable())
@@ -741,6 +742,12 @@ namespace piper {
 
             doInitpersonalizer();
             updateModuleGUI();
+        }
+
+        AnthropoTree* BodySectionPersonalizing::anthropoTree() const {
+            //m_antrhopoTree->clear();
+            //m_antrhopoTree->construct(m_anthropoModel.listAnthropoBodySegment());
+            return m_antrhopoTree;
         }
 
         ModelTable* BodySectionPersonalizing::modelBodySegment() const {

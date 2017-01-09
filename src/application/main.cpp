@@ -35,6 +35,7 @@
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/BodySectionPersonalizing/AnthropoModelDisplay.h>
+#include <module/BodySectionPersonalizing/AnthropoTree.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
@@ -165,6 +166,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableSimple*");
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableTarget*");
 
+        qRegisterMetaType<piper::anthropoPersonalizing::AnthropoTree*>("AnthropoTree*");
         qmlRegisterType<piper::anthropoPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelTable*>("ModelTable*");
         qmlRegisterType<piper::anthropometricmodel::AnthropoModelDisplay>("piper.AnthropoModelDisplay", 1, 0, "AnthropoModelDisplay");

@@ -133,6 +133,9 @@ namespace piper {
             */
             void setHeightcontrolPoints(std::string const& name);
 
+            std::set<std::string> const& getRootComponentName() const {
+                return m_roots;
+            }
 
             void clear() {};
             void initTargets() {};

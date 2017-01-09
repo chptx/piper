@@ -29,6 +29,8 @@ set(HEADER_FILES
     QTargetLoader.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
     module/BodySectionPersonalizing/AnthropoModelDisplay.h
+    module/BodySectionPersonalizing/AnthropoTree.h
+    module/BodySectionPersonalizing/AnthropoTreeItem.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
@@ -47,6 +49,8 @@ set(SOURCE_FILES
     QTargetLoader.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/BodySectionPersonalizing/AnthropoModelDisplay.cpp
+    module/BodySectionPersonalizing/AnthropoTree.cpp
+    module/BodySectionPersonalizing/AnthropoTreeItem.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
     module/contourDeformation/TargetSynth.cpp
@@ -118,6 +122,7 @@ set(QML_FILES
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
 #	qml/GlobalParameter.qml
+    module/BodySectionPersonalizing/AnthropoModelTree.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml

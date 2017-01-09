@@ -1,6 +1,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "BodySectionPersonalizer/AnthropoModel.h"
 #include "common/VtkDisplay.h"
+#include "AnthropoTree.h"
 
 #include <vtkAxesActor.h>
 
@@ -194,39 +195,6 @@ namespace piper {
             double m_valueTarget;
         };
 
-        //class BodyLengthSourceTargetTable : public QAbstractListModel
-        //{
-        //    Q_OBJECT
-        //public:
-        //    BodyLengthSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(4){}
-        //    //implement abstract method of QAbstractTableModel
-        //    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-        //    Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameComp; }
-        //    Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
-        //    int rowCount(const QModelIndex &parent) const;
-        //    int columnCount(const QModelIndex &parent) const;
-        //    QHash<int, QByteArray> roleNames() const;
-        //    enum Roles {
-        //        NameDimRole = Qt::UserRole + 1,
-        //        NameSectionRole,
-        //        ValueSourceLengthRole,
-        //        ValueTargetLengthRole,
-
-        //    };
-        //    bool setData(const QModelIndex &index, const QVariant &value, int role);
-        //    Q_INVOKABLE bool setData(int row, int column, const QVariant value);
-        //    Qt::ItemFlags flags(const QModelIndex &index) const;
-
-
-        //    void construct(anthropometricmodel::AnthropoModel & personalizer);
-        //    void clear();
-        //    //private:
-        //    QList<ModelBodyLengthSourceTargetItem*> items;
-        //protected:
-        //    int noOfColumns; // the number of columns in the table
-        //};
-
-
         class ListModel : public QObject {
 			Q_OBJECT
 				Q_PROPERTY(QStringList data  READ data NOTIFY dataChanged)
@@ -258,6 +226,8 @@ namespace piper {
 				Q_PROPERTY(QStringList hbmskinentities READ hbmskinentities NOTIFY hbmskinentitiesChanged)
                 // list of set of control points defined on hbm
                 Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
+
+                Q_PROPERTY(AnthropoTree* anthropoTree READ anthropoTree NOTIFY anthropoModelChanged)
 
                 // BODY SEGMENT
                 Q_PROPERTY(ModelTable* modelBodySegment READ modelBodySegment NOTIFY modelBodySegmentChanged)
@@ -324,6 +294,8 @@ namespace piper {
 			Q_INVOKABLE QStringList hbmlandmarks() const;
 			Q_INVOKABLE QStringList hbmskinentities() const;
             Q_INVOKABLE QStringList hbmcontrolpoints() const;
+
+            Q_INVOKABLE AnthropoTree* anthropoTree() const;
 
             //BODY SEGMENT
             Q_INVOKABLE ModelTable* modelBodySegment() const;
@@ -481,6 +453,8 @@ private:
 			ListModel* m_hbmskinentities;
 			ListModel* m_hbmframeentities;
             ListModel* m_hbmcontrolpoints;
+
+            AnthropoTree* m_antrhopoTree;
 
             ModelTable* m_modelBodySegment;
             ListModel* m_listBodySegment;
