@@ -14,15 +14,9 @@ namespace piper {
         AnthropoTree::AnthropoTree(QObject *parent)
             : QAbstractItemModel(parent)
         {
-            std::cout << "AnthropoTree 0 " << std::endl;
-            QList<QVariant> rootData;
-            std::cout << "AnthropoTree 1 " << std::endl;
-            rootData << "Component" << "Type";
-            std::cout << "AnthropoTree 2 " << std::endl;
-            rootItem = new AnthropoTreeItem(rootData, Context::instance().project().anthropoModel());
-            std::cout << "AnthropoTree 3 " << std::endl;
-            setupModelData(Context::instance().project().anthropoModel(), rootItem);
-            std::cout << "AnthropoTree 4 " << std::endl;
+            std::cout << "AnthropoTree 0" << std::endl;
+            update();
+            std::cout << "AnthropoTree 1" << std::endl;
         }
 
         AnthropoTree::~AnthropoTree()
@@ -43,12 +37,19 @@ namespace piper {
             if (!index.isValid())
                 return QVariant();
 
-            if (role != Qt::DisplayRole)
-                return QVariant();
-
             AnthropoTreeItem *item = static_cast<AnthropoTreeItem*>(index.internalPointer());
 
-            return item->data(index.column());
+            if (index.isValid() && role >= NameRole) {
+                switch (role) {
+                case NameRole:
+                    return item->data(0);
+                case TypeRole:
+                    return item->data(1);
+                }
+            }
+            
+            if (role != Qt::DisplayRole)
+                return QVariant();
         }
 
         Qt::ItemFlags AnthropoTree::flags(const QModelIndex &index) const
@@ -116,6 +117,17 @@ namespace piper {
             return parentItem->childCount();
         }
 
+        void AnthropoTree::update(){
+            this->beginResetModel();
+            if (rootItem != nullptr)
+                delete rootItem;
+            QList<QVariant> rootData;
+            rootData << "Name" << "Type";
+            rootItem = new AnthropoTreeItem(rootData, Context::instance().project().anthropoModel());
+            setupModelData(Context::instance().project().anthropoModel(), rootItem);
+            this->endResetModel();
+        }
+
         void AnthropoTree::setupModelData(anthropometricmodel::AnthropoModel const& anthropopmodel, AnthropoTreeItem *parent)
         {
             QList<AnthropoTreeItem*> parents;
@@ -129,48 +141,6 @@ namespace piper {
                 curdata << QString::fromStdString(AnthropoComponentType_str[(unsigned int)curNode->type()]);
                 parent->appendChild(new AnthropoTreeItem(curdata, anthropopmodel, parent));
             }
-
-            //int number = 0;
-
-            //while (number < lines.count()) {
-            //    int position = 0;
-            //    while (position < lines[number].length()) {
-            //        if (lines[number].at(position) != ' ')
-            //            break;
-            //        position++;
-            //    }
-
-            //    QString lineData = lines[number].mid(position).trimmed();
-
-            //    if (!lineData.isEmpty()) {
-            //        // Read the column data from the rest of the line.
-            //        QStringList columnStrings = lineData.split("\t", QString::SkipEmptyParts);
-            //        QList<QVariant> columnData;
-            //        for (int column = 0; column < columnStrings.count(); ++column)
-            //            columnData << columnStrings[column];
-
-            //        if (position > indentations.last()) {
-            //            // The last child of the current parent is now the new parent
-            //            // unless the current parent has no children.
-
-            //            if (parents.last()->childCount() > 0) {
-            //                parents << parents.last()->child(parents.last()->childCount() - 1);
-            //                indentations << position;
-            //            }
-            //        }
-            //        else {
-            //            while (position < indentations.last() && parents.count() > 0) {
-            //                parents.pop_back();
-            //                indentations.pop_back();
-            //            }
-            //        }
-
-            //        // Append a new item to the current parent's list of children.
-            //        parents.last()->appendChild(new AnthropoTreeItem(columnData, parents.last()));
-            //    }
-
-            //    ++number;
-            //}
         }
 
     }

@@ -18,6 +18,8 @@ ModuleToolWindow
 
 
     TreeView {
+        anchors.fill: parent
+        anchors.margins : itemMargin
         TableViewColumn {
             title: "Name"
             role: "name"

@@ -728,14 +728,12 @@ void AnthropoBodyDimension::serializeXml(tinyxml2::XMLElement* element) const {
     std::transform(lowertype.begin(), lowertype.end(), lowertype.begin(), ::tolower);
     xmltype->SetText(lowertype.c_str());
     element->InsertEndChild(xmltype);
-    std::cout << "serializeXml dim 0 " << std::endl;
     //component ref
     if (m_componentReference != nullptr) {
         tinyxml2::XMLElement* xmlcompref = element->GetDocument()->NewElement("componentReference");
         xmlcompref->SetAttribute("name", m_componentReference->name().c_str());
         element->InsertEndChild(xmlcompref);
     }
-    std::cout << "serializeXml dim 1 " << std::endl;
     // component & weight
     if (m_component.size() > 0) {
         for (auto const& comp : m_component) {
@@ -749,7 +747,6 @@ void AnthropoBodyDimension::serializeXml(tinyxml2::XMLElement* element) const {
             element->InsertEndChild(xmlcomp);
         }
     }
-    std::cout << "serializeXml dim 2 " << std::endl;
 }
 
 void AnthropoBodyDimension::parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel) {
@@ -891,9 +888,6 @@ bool AnthropoBodyDimension::isDefined() const {
 
 double AnthropoBodyDimension::getScalingWeight(AbstractAnthropoComponentNode* comp) const {
     double value = -1.0;
-    for (auto const& cur : m_component) {
-        std::cout << cur.first << " , " << cur.second << std::endl;
-    }
 
     if ((m_component.find(comp) != m_component.end()) && isTargetValueDefined()) {
         value = m_component.at(comp);

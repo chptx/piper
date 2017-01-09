@@ -745,8 +745,7 @@ namespace piper {
         }
 
         AnthropoTree* BodySectionPersonalizing::anthropoTree() const {
-            //m_antrhopoTree->clear();
-            //m_antrhopoTree->construct(m_anthropoModel.listAnthropoBodySegment());
+            m_antrhopoTree->update();
             return m_antrhopoTree;
         }
 
@@ -1403,15 +1402,8 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodydim, const QVariant &value) {
-            std::cout << "setNewTargetValue " << nameBodydim.toStdString() << " : " << value.toDouble() << std::endl;
             m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setTargetValue(value.toDouble());
-            std::cout << "setNewTargetValue setp0" << std::endl;
-            //if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->getType()))
-            //    emit this->bodySegmentSourceTargetChanged();
-            //else
-            //    emit this->bodySectionSourceTargetChanged();
             emit currentBodyDimChanged();
-            std::cout << "setNewTargetValue ok" << std::endl;
         }
 
 

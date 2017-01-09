@@ -15,21 +15,15 @@ namespace piper {
             std::cout << "AnthropoTreeItem 0 " << std::endl;
             m_parentItem = parent;
             m_itemData = data;
-            std::cout << "AnthropoTreeItem 1 " << std::endl;
             if (anthropopmodel.hasAnthropoComponent(data.at(0).toString().toStdString())) {
                 std::set<AbstractAnthropoComponentNode*> const& children = anthropopmodel.getAnthropoComponent(data.at(0).toString().toStdString())->getChildren();
-                std::cout << "AnthropoTreeItem 3 " << std::endl;
                 for (auto const& child : children) {
-                    std::cout << "AnthropoTreeItem 4 " << std::endl;
                     QList<QVariant> curdata;
                     curdata << QString::fromStdString(child->name());
                     curdata << QString::fromStdString(AnthropoComponentType_str[(unsigned int)child->type()]);
-                    std::cout << "AnthropoTreeItem 5 " << std::endl;
                     appendChild(new AnthropoTreeItem(curdata, anthropopmodel, this));
-                    std::cout << "AnthropoTreeItem 6 " << std::endl;
                 }
             }
-            std::cout << "AnthropoTreeItem 7 " << std::endl;
         }
 
         AnthropoTreeItem::~AnthropoTreeItem()
