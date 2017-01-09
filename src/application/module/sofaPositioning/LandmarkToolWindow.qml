@@ -10,7 +10,7 @@ import SofaManipulators 1.0
 
 import Piper 1.0
 
-import "dof.js" as DofConstants
+import "dof.js" as DofConstant
 
 ModuleToolWindow {
     id: root
@@ -218,7 +218,7 @@ ModuleToolWindow {
 
         var allAxis="";
         for (var k=0; k< mask.length; ++k) {
-            allAxis += mask[k]===1?DofConstants.dofLabel[k]:"";
+            allAxis += mask[k]===1?DofConstant.dofLabel[k]:"";
         }
         var controllerName = landmark+"_"+allAxis;
 
@@ -228,7 +228,7 @@ ModuleToolWindow {
 
         var _initialValue = initialValue;
         if (typeof _initialValue === 'undefined')
-            _initialValue = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getCurrentPosition", controllerName);
+            _initialValue = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getTarget", controllerName);
 
         var myController = dofControllerComponent.createObject(landmarkControllerParent, {
                                                                    "controllerName": controllerName,
@@ -295,7 +295,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "x"
-                                color: DofConstants.dofLabelColor[0]
+                                color: DofConstant.dofLabelColor[0]
                             }
                         }
                     }
@@ -305,7 +305,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "y"
-                                color: DofConstants.dofLabelColor[1]
+                                color: DofConstant.dofLabelColor[1]
                             }
                         }
                     }
@@ -315,7 +315,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "z"
-                                color: DofConstants.dofLabelColor[2]
+                                color: DofConstant.dofLabelColor[2]
                             }
                         }
                     }

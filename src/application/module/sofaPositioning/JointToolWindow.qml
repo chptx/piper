@@ -40,7 +40,7 @@ ModuleToolWindow {
 
         var _initialValue = initialValue;
         if (typeof _initialValue === 'undefined')
-            _initialValue = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getCurrentPosition", jointName);
+            _initialValue = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getTarget", jointName);
 
         var controller = dofControllerComponent.createObject(jointsControllerParent, {
                                                                  "controllerName": jointName,

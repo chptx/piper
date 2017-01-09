@@ -274,6 +274,9 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         sceneCommon.jointControllers[jointName].node.detachFromGraph()
         del sceneCommon.jointControllers[jointName]
 
+    def getTarget(self, jointName):
+        return sceneCommon.jointControllers[jointName].progressiveTarget.target
+
     def setTarget(self, jointName, dofIndex, value):
         if not jointName in sceneCommon.jointControllers:
             return False
@@ -334,6 +337,9 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         return True
 
     def getCurrentPosition(self, name):
+        return sceneCommon.landmarkControllers[name].node.getParents()[0].getObject("dofs").position[0]
+
+    def getTarget(self, name):
         return sceneCommon.landmarkControllers[name].getTarget()
 
     def setTarget(self, name, dofIndex, value):
@@ -390,7 +396,10 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         del sceneCommon.frameControllers[name]
 
     def getCurrentPosition(self, name):
-        return sceneCommon.frameControllers[name].getTarget()
+        return sceneCommon.frameControllers[name].getCurrentPosition()
+
+    def getTarget(self, name):
+        return list(sceneCommon.frameControllers[name].getTarget())
 
     def setTarget(self, name, dofIndex, value):
         target=list(sceneCommon.frameControllers[name].getTarget())
