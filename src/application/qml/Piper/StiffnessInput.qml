@@ -5,6 +5,8 @@ import QtQuick.Layouts 1.3
 RowLayout {
     id: root
 
+    spacing: 1
+
     /// stiffness value
     property double value
 
@@ -32,8 +34,6 @@ RowLayout {
             else if (acceptableInput)
                 root.value = parseFloat(valueField.text);
         }
-
-        Layout.fillWidth: true
     }
     Button {
         id: setButton
@@ -41,9 +41,7 @@ RowLayout {
         text: "Set"
         enabled: valueField.acceptableInput && valueField.dirty
         onClicked: {
-            console.log("DEBUG set", text);
             root.value = parseFloat(valueField.text);
-            console.log("DEBUG set", root.value);
             valueField.dirty = false;
         }
     }
