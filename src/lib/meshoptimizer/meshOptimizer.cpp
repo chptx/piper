@@ -481,7 +481,7 @@ namespace piper {
 			}
 
             std::cout << "number of control nodes: " << targetControlPoints.size()
-                << "number of nodes" << nodes.size() << std::endl;
+                << " number of nodes: " << nodes.size() << std::endl;
 
 			if (srcControlPoints.size() < 5 || nodes.size() < 60)
 				return false; // no point in processing if there is no usable data
