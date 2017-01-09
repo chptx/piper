@@ -11,7 +11,7 @@ ModuleToolWindow
     title: "GenericMetadata Editor"
 
     property string create: ""
-    minimumHeight : 200
+    minimumHeight : 375
     minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
@@ -26,7 +26,12 @@ ModuleToolWindow
     }
 
     GroupBox{
-        title: "Create A New Generic Meta Data"
+
+
+
+
+
+
 
 
     ColumnLayout
@@ -34,9 +39,53 @@ ModuleToolWindow
         width: parent.width
         Layout.fillHeight: true
 
+        GroupBox {
+            title: "Action"
+
+            RowLayout {
+                ExclusiveGroup {
+                    id: tabPositionGroup
+                }
+                RadioButton {
+                    text: "Create GMD"
+                    id: createLandmarkRadioButton
+                    checked: true
+                    exclusiveGroup: tabPositionGroup
+                    onCheckedChanged: {
+                        if (checked === true) {
+                            createGMD.visible = true
+                            searchTextField.visible = false
+                            table.visible = false
+                            addElements.visible = true
+                            updateGenericMetadata.visible = false
+                            removeElementSet.visible = false
+                        }
+                    }
+                }
+                RadioButton {
+                    text: "Edit GMD"
+                    id: editLandmarkRadioButton
+                    exclusiveGroup: tabPositionGroup
+                    onCheckedChanged: {
+                        if (checked === true) {
+                            createGMD.visible = false
+                            searchTextField.visible = true
+                            table.visible = true
+                            addElements.visible = false
+                            updateGenericMetadata.visible = true
+                            removeElementSet.visible = true
+                        }
+                    }
+                }
+            }
+        }
+
+
 
             RowLayout
             {
+                id : createGMD
+
                 Label
                 {
                     text: "Name : "
@@ -47,6 +96,87 @@ ModuleToolWindow
                     placeholderText: qsTr("Generic Metadata Name")
                 }
 
+            }
+
+            TextField {
+                id: searchTextField
+                visible: false
+                placeholderText: qsTr("Search")
+                Layout.row: 1
+                Layout.column: 0
+                Layout.fillWidth: true
+                onTextChanged: {
+                    tableView.getList(searchTextField.text)
+                }
+            }
+
+            RowLayout
+            {
+                id : table
+                visible: false
+
+                ListModel
+                {
+                    id:listModel
+                }
+
+                TableView
+                {
+                    id: tableView
+                    Layout.minimumHeight: 100
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    clip: true
+                    focus: false
+                    headerVisible:true
+                    selectionMode:SelectionMode.MultiSelection
+                    model: listModel
+                    property variant vals;
+
+                    function toggleDisplay(index)
+                    {
+                        if(tableView.selection.contains(index))
+                        {
+                            contextMetaManager.genericMetadataDisplay(1, listModel.get(index).role);
+                        }
+                        else
+                        {
+                            contextMetaManager.genericMetadataDisplay(0, listModel.get(index).role);
+                        }
+                    }
+
+                    TableViewColumn
+                    {
+                        role: "elementSets"
+                        title: "GenericMetadatas"
+                    }
+                    onClicked: toggleDisplay(row)
+                    function getList(query)
+                    {
+                        listModel.clear();
+                        nb = 0;
+                        vals = contextMetaManager.getGenericMetadataList();
+                        for (var i = 0; i < vals.length; i++) {
+                            if (!query) {
+                                listModel.append({role: vals[i] })
+                            } else {
+                                if (vals[i].toUpperCase().indexOf( searchTextField.text.toUpperCase()) !== -1) {
+                                    listModel.append({ role: vals[i]  })
+                                }
+                            }
+                        }
+                    }
+                    Connections {
+                        target: context
+                        onMetadataUpdated:  {
+                            tableView.getList()
+                        }
+                    }
+                    Component.onCompleted:
+                    {
+                        getList();
+                    }
+                }
             }
 
 
@@ -190,6 +320,7 @@ ModuleToolWindow
             Button
             {
                 id: addElements
+                visible: true
                 text: "Add"
                 tooltip: "Add"
                 onClicked:
@@ -201,6 +332,7 @@ ModuleToolWindow
             Button
             {
                 id: updateGenericMetadata
+                visible: false
                 text: "Update"
                 tooltip: "Update GenericMetadata"
                 onClicked:{
@@ -214,6 +346,7 @@ ModuleToolWindow
             }
             Button{
                 id: removeElementSet
+                visible: false
                 text: "Remove"
                 tooltip: "Remove GenericMetadata"
                 onClicked:{
@@ -228,69 +361,6 @@ ModuleToolWindow
 
         }
 
-
-
-        RowLayout
-        {
-            ListModel
-            {
-                id:listModel
-            }
-
-            TableView
-            {
-                id: tableView
-                Layout.minimumHeight: 100
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                clip: true
-                focus: false
-                headerVisible:true
-                selectionMode:SelectionMode.MultiSelection
-                model: listModel
-                property variant vals;
-
-                function toggleDisplay(index)
-                {
-                    if(tableView.selection.contains(index))
-                    {
-                        contextMetaManager.genericMetadataDisplay(1, listModel.get(index).role);
-                    }
-                    else
-                    {
-                        contextMetaManager.genericMetadataDisplay(0, listModel.get(index).role);
-                    }
-                }
-
-                TableViewColumn
-                {
-                    role: "elementSets"
-                    title: "GenericMetadatas"
-                }
-                onClicked: toggleDisplay(row)
-                function getList()
-                {
-                    listModel.clear();
-                    nb = 0;
-                    vals = contextMetaManager.getGenericMetadataList();
-                    for(var i =0; i<vals.length; i++)
-                    {
-                        listModel.append({role: vals[i]});
-                        nb++;
-                    }
-                }
-                Connections {
-                    target: context
-                    onMetadataUpdated:  {
-                        tableView.getList()
-                    }
-                }
-                Component.onCompleted:
-                {
-                    getList();
-                }
-            }
-        }
         ColumnLayout
         {
             CheckBox
