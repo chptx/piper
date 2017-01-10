@@ -568,7 +568,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
     def setCompliance(self, compliance):
         if self.contact is None:
             return
-        self.contact.compliance.compliance = compliance
+        self.contact.compliance.complianceMin = compliance
         self.contact.compliance.reinit()
 
     def generateCSFile(self, CSFilePath):
