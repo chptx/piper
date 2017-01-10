@@ -433,7 +433,7 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
             ctrlp.append(sceneCommon.spineReferencePoints[refName].dofs.position[0][0:3])
 
         self.splineEngine = self.spline.node.createObject("SplineEngine", template="Vec3", name="spline", useBezier=True, initSpline=SofaPython.Tools.listListToStr(ctrlp), ds=0.01)
-        self.spline.dofs = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position", reset_position="@spline.position")
+        self.spline.model = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position", reset_position="@spline.position")
         self.spline.topology = self.spline.node.createObject("MeshTopology", name="topology", position="@dofs.position", edges="@spline.edges", drawEdges=True)
         self.spline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         self.spline.node.createObject("FixedConstraint", fixAll=True)
