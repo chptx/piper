@@ -25,8 +25,6 @@ ModuleToolWindow {
             alignOnGravity.checked = false;
             return;
         }
-
-        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setCompliance", "W_Origin_to_Pelvic_frame_rx_ry_rz", 1e-10);
         context.logInfo("Pelvic orientation controller added");
         if (!project.isGravityDefined())
             context.logWarning("No gravity defined in the model, gravity taken as world Z vector");

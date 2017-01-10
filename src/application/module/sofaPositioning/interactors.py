@@ -541,7 +541,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.pelvicSkeletonRigid = sceneCommon.scene.rigids[pelvicSkeletonRefName]
         self.polyline = ContactMapping.StructuralAPI.ContactObject()
         self.polyline.node = self.pelvicSkeletonRigid.node.createChild("spinePredictorPolyline")
-        self.polyline.dofs = self.polyline.node.createObject("MechanicalObject", template="Vec3", name="dofs")
+        self.polyline.model = self.polyline.node.createObject("MechanicalObject", template="Vec3", name="dofs")
         self.polyline.topology = self.polyline.node.createObject("MeshTopology", name="topology", position="@dofs.position", drawEdges=True)
         self.mapping = self.polyline.node.createObject("RigidMapping", name="mapping", globalToLocalCoords=True)
         self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
@@ -633,7 +633,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                 if i>0:
                     edges += [i-1,i]
         self.mapping.initialPoints=""
-        self.polyline.dofs.position = SofaPython.Tools.listToStr(polyline)
+        self.polyline.model.position = SofaPython.Tools.listToStr(polyline)
         self.mapping.reinit()
         self.polyline.topology.edges = SofaPython.Tools.listToStr(edges)
 
