@@ -8,6 +8,7 @@ import SofaInteractors 1.0
 import SofaManipulators 1.0
 
 import Piper 1.0
+import "dof.js" as DofConstant
 
 ModuleToolWindow {
     id: root
@@ -149,6 +150,17 @@ ModuleToolWindow {
             id: vertebraList
         }
 
+        function updateDistance() {
+            var distance = sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "getSpineDistanceToTarget");
+            form.cumDistanceItem.text = distance[0].toFixed(DofConstant.dofNbDecimals[context.modelLengthUnit]-1)
+            form.maxDistanceItem.text = distance[1].toFixed(DofConstant.dofNbDecimals[context.modelLengthUnit]-1)
+        }
+        Connections {
+            target: sofaScene
+            onStepEnd : form.updateDistance()
+            onReseted : form.updateDistance()
+        }
+
         selectVertebra.onClicked: selectVertebraDialog.open()
 
         addButton.onClicked: {
@@ -156,6 +168,7 @@ ModuleToolWindow {
             vertebraTableView.selection.forEach( function(rowIndex) {initPoints.push(vertebraList.get(rowIndex)["vertebra"]);} );
             var controllerCreated = sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "addController", initPoints);
             if (!controllerCreated) return;
+            form.updateDistance();
             sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "setCompliance", 1./stiffness.value);
             for(var i = 0; i < sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "getNbCtrlp"); ++i) {
                 sofaScene.addManipulator(manipulatorComponent.createObject(root, {objectName:"spineCtrlp", sofaScene: sofaScene, index: i, visible: Qt.binding(function () {return this.index === root.currentSplineCtrlpIndex;})}));
