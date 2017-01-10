@@ -351,7 +351,6 @@ ModuleToolWindow
                                             if(nbBinsCombo.currentIndex !==0)
                                             {
                                                 repeatBinsGrid.visible = true
-                                                repeatBinsGridSNYDER.visible = false
                                             }
                                          
                                         }
@@ -364,7 +363,6 @@ ModuleToolWindow
                                              if(nbBinsCombo.currentIndex !==0)
                                             {
                                                 repeatBinsGrid.visible = false
-                                                repeatBinsGridSNYDER.visible = true
                                             }
                                         }
                                         else
@@ -393,7 +391,6 @@ ModuleToolWindow
                                     title: "Predictor"  
                                     visible: false
 
-                                    //AnthropometryTreeBrowser
                                     EntityTreeBrowser
                                     {
                                         id: predictorList
@@ -412,7 +409,6 @@ ModuleToolWindow
                                     title: "Measure Of Interest"  
                                     visible: false
 
-                                    //AnthropometryTreeBrowser
                                     EntityTreeBrowser
                                     {
                                         id: measureOfInterestList
@@ -453,12 +449,10 @@ ModuleToolWindow
                                 if(anthroDataCombo.currentIndex === 1 && anthroDataCombo.currentText === "ANSUR")
                                 {
                                     repeatBinsGrid.visible = true;
-                                    //repeatBinsGridSNYDER.visible = false;
                                 }
                                 else if(anthroDataCombo.currentIndex === 2 && anthroDataCombo.currentText === "SNYDER")
                                 {
                                     repeatBinsGrid.visible = true;
-                                    //repeatBinsGridSNYDER.visible = true;
                                 }else
 								{
 									repeatBinsGrid.visible = false;
@@ -1401,38 +1395,18 @@ ModuleToolWindow
 			}			
         }
 
-		/*
-        if(anthroDataCombo.currentText === "SNYDER")
-        {
-            for(var i=0; i<rectNbBinsRepeatSNYDER.count; ++i)
-            {
-                if(rectNbBinsRepeatSNYDER.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeatSNYDER.itemAt(i).children[7].currentIndex == 0)
-                {
-                    return false;
-                }
-            }
-        }
-        */
 		return true
     }
 
 	function checkIfPredictorsDefined()
-	{
-        //if(anthroDataCombo.currentText === "ANSUR")
-        //{
-            for(var i=0; i<fixedRepeat.count; ++i)
-            {
-				if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text === "" && fixedRepeat.count!==0)
-                {
-                    return false
-                }
-            }
-        //}
-        if(anthroDataCombo.currentText === "SNYDER")
+	{       
+		for(var i=0; i<fixedRepeat.count; ++i)
         {
-
-        }
-        
+			if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text === "" && fixedRepeat.count!==0)
+            {
+                return false
+            }
+        }        
 		return true
 	} 
 
@@ -1475,8 +1449,6 @@ ModuleToolWindow
 				generateData.enabled=false
 			}
 		}
-		
-		//generateData.enabled=true
 	}
 	
 	function resetGUI()
