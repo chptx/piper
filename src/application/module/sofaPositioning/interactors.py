@@ -565,6 +565,22 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
             self.polyline.node.detachFromGraph()
             self.polyline = None
 
+    def getSpineDistanceToTarget(self):
+        """ return the [cumDistance, maxDistance] of the model spine to the target spline
+            cumDistance is the sum of the individual distance of each vertebra to the spine
+        """
+        if self.contact is None:
+            return [0,0]
+        cumDistance = 0
+        maxDistance = 0
+        for pos in self.contact.node.getChild("difference").getObject("dofs").position:
+            d = la.norm(pos)
+            cumDistance += d
+            if d > maxDistance:
+                maxDistance = d
+        return [cumDistance, maxDistance]
+
+
     def setCompliance(self, compliance):
         if self.contact is None:
             return

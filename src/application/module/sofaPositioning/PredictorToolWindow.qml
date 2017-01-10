@@ -6,6 +6,8 @@ import Piper 1.0
 import piper.predictors 1.0
 import piper.proxy 1.0
 
+import "dof.js" as DofConstant
+
 ModuleToolWindow {
     id: root
 
@@ -165,10 +167,44 @@ ModuleToolWindow {
                     Layout.alignment: Qt.AlignRight
                     text:"Stiffness:"
                 }
-                StiffnessInput {
-                    id: stiffness
-                    onValueChanged: {
-                        sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setCompliance", 1./value);
+                RowLayout {
+                    StiffnessInput {
+                        id: stiffness
+                        onValueChanged: {
+                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setCompliance", 1./value);
+                        }
+                    }
+                    Item {
+                        Layout.fillWidth: true
+                    }
+                    RowLayout {
+                        id: distanceItem
+                        function updateDistance() {
+                            var distance = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getSpineDistanceToTarget");
+                            cumDistanceItem.text = distance[0].toFixed(DofConstant.dofNbDecimals[context.modelLengthUnit]-1)
+                            maxDistanceItem.text = distance[1].toFixed(DofConstant.dofNbDecimals[context.modelLengthUnit]-1)
+                        }
+                        Connections {
+                            target: sofaScene
+                            onStepEnd : distanceItem.updateDistance()
+                            onReseted : distanceItem.updateDistance()
+                        }
+
+                        Label {
+                            text: "error ("+context.modelLengthUnit+"):"
+                        }
+                        TextField {
+                            id: cumDistanceItem
+                            implicitWidth: 60
+                            readOnly: true
+                            text: "0"
+                        }
+                        TextField {
+                            id: maxDistanceItem
+                            implicitWidth: 60
+                            readOnly: true
+                            text: "0"
+                        }
                     }
                 }
                 Button {
@@ -193,6 +229,7 @@ ModuleToolWindow {
                             sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline",
                                                                 context.tempDirectoryPath("PhysPosiInter")+"/CS.dat",
                                                                 context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
+                            distanceItem.updateDistance();
                             if (null !== pelvicOrientationController) {
                                 var pelvisRotVec =
                                         sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation",
