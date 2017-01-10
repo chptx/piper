@@ -1,4 +1,4 @@
-"Reference Code, ANSUR88",Unit,Posture,Description,Support WP3,Type
+"Reference Code, SNYDER77",Unit,Posture,Description,Support WP3,Type
 Subject_Number,NA,NA,,,
 Weight,hg,,Subject stands on clinical scales dressed in briefs or bathing suit.  Weight is measured to the nearest tenth of a kilogram and typed into the computer.,,Numeric
 Stature,mm,standingSNYDER77,"Subject stands erect with head oriented in the Frankfort PIane, arms hanging at sides. With an automated anthropometer, measure the vertical distance from the standing surface to vertex (top of the head).",,Numeric
@@ -123,4 +123,4 @@ Anthropometer_No,,,,,
 Caliper_No,,,,,
 Girth_No,,,,,
 BMI,kg/m^2,,,,Numeric
-Age_in_Years,y,,,,
+Age_in_Years,y,,,,Numeric

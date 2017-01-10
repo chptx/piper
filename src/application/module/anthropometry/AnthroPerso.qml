@@ -20,6 +20,9 @@ ModuleToolWindow
     property var selectedPredictorItemsArray: []
     property var selectedPredictorItemsList: []
 
+	property var selectedMeasureOfInterestItemsArray: []
+    property var selectedMeasureOfInterestItemsList: []
+
     property AnthropometryModule _myAnthropometryModule
 
     ScrollView 
@@ -229,7 +232,12 @@ ModuleToolWindow
 
                                     selectedPredictorItemsArray =[]
                                     selectedPredictorItemsList = []
+
+									selectedMeasureOfInterestItemsArray = []
+									selectedMeasureOfInterestItemsList = []
+
                                     predictorList.itemSelected = []
+									measureOfInterest.itemSelected = []
                                 }
                             }
                         }
@@ -328,6 +336,7 @@ ModuleToolWindow
                                         if(currentIndex === 0)
                                         {
                                             predictorBox.visible= false;
+											measureOfInterestBox.visible = false;
                                         }
                                         if(openExistingRegFile.checked == true)
                                         {
@@ -337,6 +346,7 @@ ModuleToolWindow
                                         {
                                             predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
                                             predictorBox.visible= true;
+											measureOfInterestBox.visible = false;
                                             if(nbBinsCombo.currentIndex !==0)
                                             {
                                                 repeatBinsGrid.visible = true
@@ -347,7 +357,9 @@ ModuleToolWindow
                                         else if(currentText ==="SNYDER")
                                         {
                                             predictorList.treeView.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+											measureOfInterestList.treeView.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
                                             predictorBox.visible= true;
+											measureOfInterestBox.visible = true;
                                              if(nbBinsCombo.currentIndex !==0)
                                             {
                                                 repeatBinsGrid.visible = false
@@ -357,9 +369,15 @@ ModuleToolWindow
                                         else
                                         {
                                             predictorBox.visible= false;
+											measureOfInterestBox.visible = false;
                                             selectedPredictorItemsArray =[]
                                             selectedPredictorItemsList = []
+
+											selectedMeasureOfInterestItemsArray = []
+											selectedMeasureOfInterestItemsList = []
+
                                             predictorList.itemSelected = []
+											measureOfInterestList.itemSelected = []
                                         }
                                     }
                                 }
@@ -378,6 +396,25 @@ ModuleToolWindow
                                     EntityTreeBrowser
                                     {
                                         id: predictorList
+                                        selectMode: SelectionMode.MultiSelection
+                                        treeView.alternatingRowColors: false
+                                        treeView.onClicked:
+                                        {                                        
+                                            updateEnabledCreateTargetsButton() 
+                                        }
+                                    }
+                                }
+                                GroupBox
+                                {
+                                    id: measureOfInterestBox
+                                    Layout.column: 1
+                                    title: "Measure Of Interest"  
+                                    visible: false
+
+                                    //AnthropometryTreeBrowser
+                                    EntityTreeBrowser
+                                    {
+                                        id: measureOfInterestList
                                         selectMode: SelectionMode.MultiSelection
                                         treeView.alternatingRowColors: false
                                         treeView.onClicked:
@@ -938,11 +975,11 @@ ModuleToolWindow
                         onClicked:
                         {
                             selectedPredictorItemsArray = predictorList.treeView.getSelectedItems()
+							selectedMeasureOfInterestItemsArray = measureOfInterestList.treeView.getSelectedItems()
                             sendInputDataToCpp() 
                         }
                     }
                 }
-            
                 RowLayout
                 {
                     Layout.column: 1
@@ -1074,6 +1111,8 @@ ModuleToolWindow
         //selectedPredictorItemsArray = 
         selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems())
 
+	    selectedMeasureOfInterestItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(measureOfInterestList.treeView.getSelectedItems())
+
         //Get list of all of the measures of interest //default
 		var selectedMoiItemsList = []
 
@@ -1100,11 +1139,16 @@ ModuleToolWindow
                 }
             }  
         }
-        //Get list of selected measure of interest
-        if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true)
+        //Get all of measure of interest if DB= ANSUR
+        if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true && anthroDataCombo.currentText === "ANSUR")
             for(var i=0; i<selectedMoiItemsList.length; ++i)
                 userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+",,,,,,,,,"
-            
+		
+		//Get list of measure of interest selected by user if DB = SNYDER
+		if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true  && anthroDataCombo.currentText === "SNYDER")
+            for(var i=0; i<selectedMeasureOfInterestItemsList.length; ++i)
+                userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMeasureOfInterestItemsList[i]+",,,,,,,,,"
+         
         if(generateNewRegFileTextfield.text !== "" && generateNewRegFile.checked === true)
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+generateNewRegFileTextfield.text+".mat,,,,,,,,,"
         else if(selectExistingRegFileTextfield.text !== "" && openExistingRegFile.checked === true)
@@ -1392,6 +1436,7 @@ ModuleToolWindow
 		&& sampleDirText.text !== ""
 		&& anthroDataCombo.currentIndex !==0
 		&& nbBinsCombo.currentIndex !== 0
+		&& (anthroDataCombo.currentIndex ===2 && _myAnthropometryModule.getSelectedDataBaseMemberInAList(measureOfInterestList.treeView.getSelectedItems()).length !== 0)
 		&& _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems()).length !== 0
 		&& nbBinsCombo.currentIndex >0 &&  checkIfPopulationDefined() && checkPopEqualHundredPercent())
 		{
@@ -1423,7 +1468,7 @@ ModuleToolWindow
 			}
 		}
 		
-		generateData.enabled=true
+		//generateData.enabled=true
 	}
 	
 	function resetGUI()
@@ -1453,7 +1498,7 @@ ModuleToolWindow
 		generateNewRegFileTextfield.text= ""
 
 		predictorBox.visible= false
-
+		measureOfInterestBox.visible = false
 		nbBinsCombo.currentIndex = 0
 								
 		sampleInformationRow.visible= false
