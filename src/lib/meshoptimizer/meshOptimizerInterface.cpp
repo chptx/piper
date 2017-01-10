@@ -312,6 +312,8 @@ namespace piper {
                 nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, splitBoxThresholdTP));
                 boost::container::vector<std::pair<vtkOBBNodePtr, vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
                     st->SplitOBBRecursivelyByPoints((*it), deformedMesh->GetPoints(), nodesAndLimits, splitBoxOverlap);
+                
+                std::cout << "number of boxes after splitting: " << splittedBoxes.size() << std::endl;
 
                 for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
                 {

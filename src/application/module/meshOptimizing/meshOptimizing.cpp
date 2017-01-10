@@ -41,8 +41,6 @@ using namespace piper::hbm;
 using namespace piper::meshoptimizer;
 using namespace boost::container;
 
-#define VIS_MESH_NAME "qualityVisMesh" // use the same name for the visualization mesh for each metric so that multiple meshes are not stored in the display if user uses several metrics
-
 namespace piper {
     namespace meshoptimizing {
 

@@ -26,13 +26,11 @@
 #include <vtkTransform.h>
 #include <vtkActorCollection.h>
 #include <QVTKInteractor.h>
-
-class vtkDataSetMapper;
-class vtkActor2D;
-
-#define VTKEVENT_SURF_POINT_PICKED 1 // code of a custom vtk event invoked after surface point has been picked
+#include <vtkActor2D.h>
 
 namespace piper {
+
+    const int VTKEVENT_SURF_POINT_PICKED = 1; // code of a custom vtk event invoked after surface point has been picked
 
     class VtkDisplay;
 
@@ -192,7 +190,6 @@ namespace piper {
 
 
 		vtkSmartPointer<vtkPolyData> Data;
-		vtkSmartPointer<vtkDataSetMapper> selectedMapper;
 
 		std::map<std::string, INTERACT_ACTIONS> actionBinding; // a map that binds mouse/keyboard buttons to actions
 
@@ -202,7 +199,6 @@ namespace piper {
 		std::vector<vtkSmartPointer<vtkActor>> selectedPoints;
 		vtkSmartPointer<vtkActorCollection> selectedActors = vtkSmartPointer<vtkActorCollection>::New();
 		vtkSmartPointer<vtkPolyData> Points;
-		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
 
         VtkDisplayHighlighters draw;
 
@@ -256,26 +252,6 @@ namespace piper {
 		}
 
 		vtkBoxCallback(){}
-	};
-	
-    /// <summary>
-    /// Interactor style for rectangle (rubber band) picking.
-    /// </summary>
-    /// <seealso cref="vtkInteractorStyleRubberBandPick" />
-    class vtkRubberBandPickStylePIPER : public vtkInteractorStyleRubberBandPick
-	{
-	public:
-        static vtkRubberBandPickStylePIPER* New();
-        vtkTypeMacro(vtkRubberBandPickStylePIPER, vtkInteractorStyleRubberBandPick);
-        vtkRubberBandPickStylePIPER();
-		virtual void OnLeftButtonUp();
-		void SetPoints(vtkSmartPointer<vtkPolyData> points);
-
-	private:
-		vtkSmartPointer<vtkPolyData> Points;
-		vtkSmartPointer<vtkActor> SelectedActor;
-		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
-
 	};
 
 }

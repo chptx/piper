@@ -33,10 +33,10 @@
 #include <QFutureWatcher>
 
 
-#define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
-#define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
-
 namespace piper {
+
+    const std::string CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME = "full_mesh_landmark_points";
+    const std::string CONTEXT_MODEL_LANDMARKS_BY_POS_NAME = "full_mesh_landmark_positions";
 
 /** Context of the application. It makes the glue between the GUI and the application core.
  *
@@ -278,7 +278,7 @@ private:
     // boolean: true if current operation are related to open/save project operations
     Project m_project;
     QUrl m_projectFile; ///< current project file
-    unsigned int m_memoryUsage; ///< current memory usage (in byte)
+    unsigned int m_memoryUsage; ///< current memory usage (in MB)
 
     OctaveProcess m_octaveProcess;
 
