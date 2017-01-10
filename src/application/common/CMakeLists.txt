@@ -18,7 +18,6 @@ set(HEADER_FILES
     Project.h
     XMLValidationProcess.h
     ModuleParameter.h
-#	GlobalParameter.h
     batch.h
     VtkMouseInteract.h
     VtkDisplayHighlighters.h
@@ -43,7 +42,6 @@ set(SOURCE_FILES
     Project.cpp
     XMLValidationProcess.cpp
     ModuleParameter.cpp
-#	GlobalParameter.cpp
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
     batch_contourPositioning.cpp
