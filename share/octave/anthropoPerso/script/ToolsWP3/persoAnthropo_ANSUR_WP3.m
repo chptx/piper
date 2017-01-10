@@ -249,7 +249,6 @@ function regression=persoAnthropo_ANSUR_WP3(ANSURdir,...
 %           loadANSURdata, XYCdataANSUR
 %
 %
-ANSURdir
 if nargin<1
 %   Seeks the address of the ANSUR directory among the PIPER parameters
    ANSURdir=paramPerso('ANSURdir');

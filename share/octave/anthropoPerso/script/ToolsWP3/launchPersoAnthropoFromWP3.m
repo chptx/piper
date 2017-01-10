@@ -130,6 +130,20 @@ end
 % 4) Sample subjects measurements from the regression
 %   (the regression may have been generated in a previous run)
 %
+% 4.1 reference file information for exporting 
+if strcmp(regression.originalDatabase,'SNYDER')
+            referenceFilename=[paramPerso('SNYDERdir'),filesep,...
+                'Reference_snyder_withBMI.csv'];
+            referenceHeading='Reference Code, SNYDER77';
+elseif strcmp(regression.originalDatabase,'ANSUR')
+            referenceFilename=[paramPerso('ANSURdir'),filesep,...
+                'Reference_ansur_withBMI.csv'];
+            referenceHeading='Reference Code, ANSUR88';
+else
+    error(['Currently unsupported target export for database ',...
+                                     regression.originalDatabase]);
+end
+%
 if isfield(Input,'SampleOutputType')
     if ~exist('regression','var')
         error('A regression to sample from is not defined')
@@ -258,11 +272,9 @@ if isfield(Input,'SampleOutputType')
             %     measurements
             U=[Xs,Ys];
             Uheadings=[XNames,Ysheadings];
-            referenceFilename=[paramPerso('ANSURdir'),filesep,...
-                'Reference_ansur_withBMI.csv'];
-            referenceHeading='Reference Code, ANSUR88';
             writeXML_targetsAnthro([SampleDir,filesep,...
                 SampleMeanOnlyXMLFilename],U,Uheadings,...
+                regression.originalDatabase,...
                 referenceFilename,referenceHeading);
             %
         end
@@ -270,10 +282,6 @@ if isfield(Input,'SampleOutputType')
         if sampledOutput
             %
             NbOutputSamples=str2double(Input.NbOutputSamples);
-            %
-            referenceFilename=[paramPerso('ANSURdir'),filesep,...
-                'Reference_ansur_withBMI.csv'];
-            referenceHeading='Reference Code, ANSUR88';
             %
             inputXs=ones(NbOutputSamples,1)*Xs;
             [Ys,Ysheadings]=sampleRegression(regression,...
@@ -302,13 +310,15 @@ if isfield(Input,'SampleOutputType')
                         SampleSampledOutputXMLFilename,j);
                     %
                     writeXML_targetsAnthro([SampleDir,filesep,...
-                        SampleFilenameNbOj],U(j,:),Uheadings,...
-                        referenceFilename,referenceHeading);
+                      SampleFilenameNbOj],U(j,:),Uheadings,...
+                      regression.originalDatabase,...
+                      referenceFilename,referenceHeading);
                     
                 end
             else
                 writeXML_targetsAnthro([SampleDir,filesep,...
                     SampleSampledOutputXMLFilename],U,Uheadings,...
+                    regression.originalDatabase,...
                     referenceFilename,referenceHeading);
             end
             %
@@ -335,21 +345,20 @@ if isfield(Input,'SampleOutputType')
             %     measurements
             U=[Xs,Ys];
             Uheadings=[XNames,Ysheadings];
-            referenceFilename=[paramPerso('ANSURdir'),filesep,...
-                'Reference_ansur_withBMI.csv'];
-            referenceHeading='Reference Code, ANSUR88';
             if NbInputSamples>1
                 for j=1:NbInputSamples
                     SampleFilenameNbIj=updateNameInput(...
                         SampleMeanOnlyXMLFilename,j);
                     writeXML_targetsAnthro([SampleDir,filesep,...
-                        SampleFilenameNbIj],U(j,:),Uheadings,...
-                        referenceFilename,referenceHeading);
+                      SampleFilenameNbIj],U(j,:),Uheadings,...
+                      regression.originalDatabase,...
+                      referenceFilename,referenceHeading);
                 end                    %
                 
             else
                 writeXML_targetsAnthro([SampleDir,filesep,...
                     SampleMeanOnlyXMLFilename],U,Uheadings,...
+                    regression.originalDatabase,...
                     referenceFilename,referenceHeading);
             end
             %
@@ -378,20 +387,19 @@ if isfield(Input,'SampleOutputType')
             %     measurements
             U=[Xs,Ys];
             Uheadings=[XNames,Ysheadings];
-            referenceFilename=[paramPerso('ANSURdir'),filesep,...
-                'Reference_ansur_withBMI.csv'];
-            referenceHeading='Reference Code, ANSUR88';
             if Nsamples>1
                 for j=1:Nsamples
                     SampleFilenameNbIOj=updateNameInputOutput(...
                         SampleSampledOutputXMLFilename,j);
                     writeXML_targetsAnthro([SampleDir,filesep,...
-                        SampleFilenameNbIOj],U(j,:),Uheadings,...
-                        referenceFilename,referenceHeading);
+                      SampleFilenameNbIOj],U(j,:),Uheadings,...
+                      regression.originalDatabase,...
+                      referenceFilename,referenceHeading);
                 end
             else
                 writeXML_targetsAnthro([SampleDir,filesep,...
                     SampleSampledOutputXMLFilename],U,Uheadings,...
+                    regression.originalDatabase,...
                     referenceFilename,referenceHeading);
             end
         end

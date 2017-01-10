@@ -21,6 +21,9 @@ ModuleToolWindow
     property var selectedPredictorItemsArray: []
     property var selectedPredictorItemsList: []
 
+	property var selectedMeasureOfInterestItemsArray: []
+    property var selectedMeasureOfInterestItemsList: []
+
     property AnthropometryModule _myAnthropometryModule
 
     ScrollView 
@@ -230,7 +233,12 @@ ModuleToolWindow
 
                                     selectedPredictorItemsArray =[]
                                     selectedPredictorItemsList = []
+
+									selectedMeasureOfInterestItemsArray = []
+									selectedMeasureOfInterestItemsList = []
+
                                     predictorList.itemSelected = []
+									measureOfInterest.itemSelected = []
                                 }
                             }
                         }
@@ -322,13 +330,14 @@ ModuleToolWindow
                                 {
                                     id: anthroDataCombo
                                     Layout.column: 1
-                                    model: [" ", "ANSUR"]
+                                    model: [" ", "ANSUR", "SNYDER"]
                                     onCurrentIndexChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
                                         if(currentIndex === 0)
                                         {
                                             predictorBox.visible= false;
+											measureOfInterestBox.visible = false;
                                         }
                                         if(openExistingRegFile.checked == true)
                                         {
@@ -338,13 +347,38 @@ ModuleToolWindow
                                         {
                                             predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
                                             predictorBox.visible= true;
+											measureOfInterestBox.visible = false;
+                                            if(nbBinsCombo.currentIndex !==0)
+                                            {
+                                                repeatBinsGrid.visible = true
+                                                repeatBinsGridSNYDER.visible = false
+                                            }
+                                         
+                                        }
+                                        else if(currentText ==="SNYDER")
+                                        {
+                                            predictorList.treeView.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+											measureOfInterestList.treeView.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                            predictorBox.visible= true;
+											measureOfInterestBox.visible = true;
+                                             if(nbBinsCombo.currentIndex !==0)
+                                            {
+                                                repeatBinsGrid.visible = false
+                                                repeatBinsGridSNYDER.visible = true
+                                            }
                                         }
                                         else
                                         {
                                             predictorBox.visible= false;
+											measureOfInterestBox.visible = false;
                                             selectedPredictorItemsArray =[]
                                             selectedPredictorItemsList = []
+
+											selectedMeasureOfInterestItemsArray = []
+											selectedMeasureOfInterestItemsList = []
+
                                             predictorList.itemSelected = []
+											measureOfInterestList.itemSelected = []
                                         }
                                     }
                                 }
@@ -363,6 +397,25 @@ ModuleToolWindow
                                     EntityTreeBrowser
                                     {
                                         id: predictorList
+                                        selectMode: SelectionMode.MultiSelection
+                                        treeView.alternatingRowColors: false
+                                        treeView.onClicked:
+                                        {                                        
+                                            updateEnabledCreateTargetsButton() 
+                                        }
+                                    }
+                                }
+                                GroupBox
+                                {
+                                    id: measureOfInterestBox
+                                    Layout.column: 1
+                                    title: "Measure Of Interest"  
+                                    visible: false
+
+                                    //AnthropometryTreeBrowser
+                                    EntityTreeBrowser
+                                    {
+                                        id: measureOfInterestList
                                         selectMode: SelectionMode.MultiSelection
                                         treeView.alternatingRowColors: false
                                         treeView.onClicked:
@@ -397,20 +450,35 @@ ModuleToolWindow
                                 updateEnabledCreateTargetsButton() 
                                 if(openExistingRegFile.checked== true)
                                     currentIndex = 0
+                                if(anthroDataCombo.currentIndex === 1 && anthroDataCombo.currentText === "ANSUR")
+                                {
+                                    repeatBinsGrid.visible = true;
+                                    //repeatBinsGridSNYDER.visible = false;
+                                }
+                                else if(anthroDataCombo.currentIndex === 2 && anthroDataCombo.currentText === "SNYDER")
+                                {
+                                    repeatBinsGrid.visible = true;
+                                    //repeatBinsGridSNYDER.visible = true;
+                                }else
+								{
+									repeatBinsGrid.visible = false;
+								}
                             }
                         }
                         Grid
                         {
+                            id: repeatBinsGrid
                             rows: 1  
                             columns: 3
                             anchors.top: nbBinsCombo.bottom
                             anchors.topMargin: 10   
-                   
+                            visible: false
                             Repeater
                             {
                                 id: rectNbBinsRepeat
                                 model: nbBinsCombo.currentText
                                 visible: false
+
                                 Rectangle
                                 {
                                     id: popCriteriasParams
@@ -440,12 +508,7 @@ ModuleToolWindow
 										width: 75
                                         Component.onCompleted:
                                         {
-                                            if(nbBinsCombo.currentText === "1")
-                                                text= "100"
-                                            if(nbBinsCombo.currentText === "2")
-                                                text= "50"
-                                            if(nbBinsCombo.currentText === "3")
-                                                text= "33.33"
+											text= Number((100 / parseFloat(nbBinsCombo.currentText)).toFixed(2));
                                         }
                                         onTextChanged:
                                         {
@@ -494,7 +557,14 @@ ModuleToolWindow
                                         anchors.left: popPorcentageLabel.right
                                         anchors.leftMargin: 5
 										currentIndex: 0
-                                        model: [ " ", "Hispanic", "Black", "White" , "Asian" ]
+                                        model: {
+											if(anthroDataCombo.currentText==="ANSUR")
+												model= [ " ", "Hispanic", "Black", "White" , "Asian" ]
+											if(anthroDataCombo.currentText==="SNYDER")
+												model= [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
+										}
+										
+										
                                         width: 75
                                         onCurrentIndexChanged:
                                         {
@@ -520,7 +590,12 @@ ModuleToolWindow
                                         anchors.left: popPorcentageLabel.right
                                         anchors.leftMargin: 5
 										currentIndex: 0
-                                        model: [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
+                                        model: {
+											if(anthroDataCombo.currentText==="ANSUR")
+												model= [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
+											if(anthroDataCombo.currentText==="SNYDER")
+												model= [" ", "[0,5]","[6,10]","[11,15]","[15,19]"]
+										}
                                         width: 75
                                         onCurrentIndexChanged:
                                         {
@@ -574,6 +649,7 @@ ModuleToolWindow
                                 }
                             }
                         }
+						
                     }
                 }
                 RowLayout
@@ -592,6 +668,8 @@ ModuleToolWindow
                         text: "Generate Regression"
                         onClicked: 
                         {
+                            
+                            
                             sendInputDataToCpp()   
                         }
                     }
@@ -898,11 +976,11 @@ ModuleToolWindow
                         onClicked:
                         {
                             selectedPredictorItemsArray = predictorList.treeView.getSelectedItems()
+							selectedMeasureOfInterestItemsArray = measureOfInterestList.treeView.getSelectedItems()
                             sendInputDataToCpp() 
                         }
                     }
                 }
-            
                 RowLayout
                 {
                     Layout.column: 1
@@ -1040,8 +1118,16 @@ ModuleToolWindow
         //selectedPredictorItemsArray = 
         selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems())
 
+	    selectedMeasureOfInterestItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(measureOfInterestList.treeView.getSelectedItems())
+
         //Get list of all of the measures of interest //default
-        var selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("ANSUR")
+		var selectedMoiItemsList = []
+
+		if(anthroDataCombo.currentText=== "ANSUR")
+			selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("ANSUR")
+
+		else if(anthroDataCombo.currentText=== "SNYDER")
+			selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("SNYDER")
 
         if(selectedPredictorItemsList.length !== 0 )
         {
@@ -1060,11 +1146,16 @@ ModuleToolWindow
                 }
             }  
         }
-        //Get list of selected measure of interest
-        if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true)
+        //Get all of measure of interest if DB= ANSUR
+        if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true && anthroDataCombo.currentText === "ANSUR")
             for(var i=0; i<selectedMoiItemsList.length; ++i)
                 userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+",,,,,,,,,"
-            
+		
+		//Get list of measure of interest selected by user if DB = SNYDER
+		if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true  && anthroDataCombo.currentText === "SNYDER")
+            for(var i=0; i<selectedMeasureOfInterestItemsList.length; ++i)
+                userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMeasureOfInterestItemsList[i]+",,,,,,,,,"
+         
         if(generateNewRegFileTextfield.text !== "" && generateNewRegFile.checked === true)
             userInputArray[nbLines++] = "RegressionInformation,RegressionMatFilename,"+generateNewRegFileTextfield.text+".mat,,,,,,,,,"
         else if(selectExistingRegFileTextfield.text !== "" && openExistingRegFile.checked === true)
@@ -1075,43 +1166,79 @@ ModuleToolWindow
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,NumberOfBins,"+nbBinsCombo.currentText+",,,,,,"
         
         //Dealing with the criterias in one line
-        for(var i=0; i<rectNbBinsRepeat.count; ++i)
+        for(var i=0; i<nbBinsCombo.currentText; ++i)
         {
             var nbCriterias =0;
             var subString = ""
 
-            if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex !== 0)
-            {
-                subString += ",criteria,GENDER,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
-                nbCriterias++
-            }
+            if(anthroDataCombo.currentText === "ANSUR")
+				subString += ",criteria,GENDER,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
+			
+			if(anthroDataCombo.currentText === "SNYDER")
+				subString += ",criteria,Gender,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
+				
+			nbCriterias++	 
 
-            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR" )
+            if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex !== 0 )
             {
-                if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Hispanic")
-                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,3"
-
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Black")
-                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,2"
+				if(anthroDataCombo.currentText === "ANSUR")
+				{
+					subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,"
                 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
-                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,1"
+					if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
+						subString += "1"
 
-                else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Asian")
-                    subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,4"
+					else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Black")
+						subString += "2"
+
+					if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Hispanic")
+						subString += "3"
+
+					 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Asian")
+						subString += "4"
+				}
+				else if(anthroDataCombo.currentText === "SNYDER")
+				{
+					subString += ",criteria,Race,value,"
+
+					if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
+						subString += "1"
+
+					else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Black")
+                        subString += "2"
+
+					else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Oriental")
+                        subString += "3"
+
+                    else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "American Indian")
+                        subString += "4"
+
+                    else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Other")
+                        subString += "5"
+				}
                     
                 nbCriterias++
             }
             //Add age criterias to substring
-            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0 && anthroDataCombo.currentText === "ANSUR")
+            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0)
             {
-                subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
-                nbCriterias++
+				if(anthroDataCombo.currentText === "ANSUR")
+				{
+					subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
+					nbCriterias++
+				}
+				else if(anthroDataCombo.currentText === "SNYDER")
+				{
+					subString += ",criteria,Age_In_Years,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
+                    nbCriterias++
+				}
             }
+			
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
-        } 
-            
-        if(sampleTypeCombo.currentIndex !== -10)
+        }
+           
+
+        if(sampleTypeCombo.currentIndex !== 0)
         {
             if(sampleTypeCombo.currentIndex === 1 && meanOnlyFileText.text!=="")
             {
@@ -1263,32 +1390,49 @@ ModuleToolWindow
 
     function checkIfPopulationDefined()
     {
-		for(var i=0; i<rectNbBinsRepeat.count; ++i)
+        if(rectNbBinsRepeat.itemAt(i) !== null)
 		{
-			if(rectNbBinsRepeat.itemAt(i) !== null)
-			{
-				if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[7].currentIndex == 0)
-				{
-             		return false
+            for(var i=0; i<rectNbBinsRepeat.count; ++i)
+            {
+                if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeat.itemAt(i).children[7].currentIndex == 0)
+                {
+                    return false;
 				}
 			}			
-			else
-			{
-				return false
-			} 
-		}
+        }
+
+		/*
+        if(anthroDataCombo.currentText === "SNYDER")
+        {
+            for(var i=0; i<rectNbBinsRepeatSNYDER.count; ++i)
+            {
+                if(rectNbBinsRepeatSNYDER.itemAt(i).children[3].currentIndex == 0 && rectNbBinsRepeatSNYDER.itemAt(i).children[5].currentIndex == 0 && rectNbBinsRepeatSNYDER.itemAt(i).children[7].currentIndex == 0)
+                {
+                    return false;
+                }
+            }
+        }
+        */
 		return true
     }
 
 	function checkIfPredictorsDefined()
 	{
-		for(var i=0; i<fixedRepeat.count; ++i)
-		{
-			if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text === "" && fixedRepeat.count!==0)
-			{
-				return false
-			}
-		}
+        //if(anthroDataCombo.currentText === "ANSUR")
+        //{
+            for(var i=0; i<fixedRepeat.count; ++i)
+            {
+				if(fixedRepeat.itemAt(i).children !== null && fixedRepeat.itemAt(i).children[1].text === "" && fixedRepeat.count!==0)
+                {
+                    return false
+                }
+            }
+        //}
+        if(anthroDataCombo.currentText === "SNYDER")
+        {
+
+        }
+        
 		return true
 	} 
 
@@ -1299,6 +1443,7 @@ ModuleToolWindow
 		&& sampleDirText.text !== ""
 		&& anthroDataCombo.currentIndex !==0
 		&& nbBinsCombo.currentIndex !== 0
+		&& (anthroDataCombo.currentIndex ===2 && _myAnthropometryModule.getSelectedDataBaseMemberInAList(measureOfInterestList.treeView.getSelectedItems()).length !== 0)
 		&& _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems()).length !== 0
 		&& nbBinsCombo.currentIndex >0 &&  checkIfPopulationDefined() && checkPopEqualHundredPercent())
 		{
@@ -1330,6 +1475,8 @@ ModuleToolWindow
 				generateData.enabled=false
 			}
 		}
+		
+		//generateData.enabled=true
 	}
 	
 	function resetGUI()
@@ -1359,7 +1506,7 @@ ModuleToolWindow
 		generateNewRegFileTextfield.text= ""
 
 		predictorBox.visible= false
-
+		measureOfInterestBox.visible = false
 		nbBinsCombo.currentIndex = 0
 								
 		sampleInformationRow.visible= false
