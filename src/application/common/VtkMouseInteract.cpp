@@ -5,7 +5,6 @@
 
 #include <vtkPolyDataMapper2D.h>
 #include <vtkProperty2D.h>
-#include <vtkActor2D.h>
 #include <vtkDataSetMapper.h>
 #include <vtkObjectFactory.h>
 #include <vtkProperty.h>
@@ -794,58 +793,6 @@ namespace piper {
 	}
 
 	vtkStandardNewMacro(vtkMousePickStylePIPER);
-
-	// Define interaction style
-
-	vtkRubberBandPickStylePIPER::vtkRubberBandPickStylePIPER()
-	{
-		this->SelectedMapper = vtkSmartPointer<vtkDataSetMapper>::New();
-		this->SelectedActor = vtkSmartPointer<vtkActor>::New();
-		this->SelectedActor->SetMapper(SelectedMapper);
-	}
-
-	void vtkRubberBandPickStylePIPER::OnLeftButtonUp()
-	{
-		// Forward events
-		vtkInteractorStyleRubberBandPick::OnLeftButtonUp();
-
-		vtkPlanes* frustum = static_cast<vtkAreaPicker*>(this->Interactor->GetPicker())->GetFrustum();
-		vtkSmartPointer<vtkExtractGeometry> extractGeometry =
-			vtkSmartPointer<vtkExtractGeometry>::New();
-		extractGeometry->SetImplicitFunction(frustum);
-		extractGeometry->SetInputData(this->Points);
-		extractGeometry->Update();
-
-		vtkSmartPointer<vtkVertexGlyphFilter> glyphFilter =
-			vtkSmartPointer<vtkVertexGlyphFilter>::New();
-		glyphFilter->SetInputConnection(extractGeometry->GetOutputPort());
-		glyphFilter->Update();
-
-		vtkPolyData* selected = glyphFilter->GetOutput();
-		std::cout << "Selected " << selected->GetNumberOfPoints() << " points." << std::endl;
-		std::cout << "Selected " << selected->GetNumberOfCells() << " cells." << std::endl;
-
-		this->SelectedMapper->SetInputData(selected);
-		this->SelectedMapper->ScalarVisibilityOff();
-
-		/*  vtkIdTypeArray* ids = vtkIdTypeArray::SafeDownCast(selected->GetPointData()->GetArray("OriginalIds"));
-		for(vtkIdType i = 0; i < ids->GetNumberOfTuples(); i++)
-		{
-		std::cout << "Id " << i << " : " << ids->GetValue(i) << std::endl;
-		}*/
-
-		this->SelectedActor->GetProperty()->SetColor(1.0, 0.0, 0.0); //(R,G,B)
-		this->SelectedActor->GetProperty()->SetPointSize(3);
-
-		this->CurrentRenderer->AddActor(SelectedActor);
-		this->Interactor->Render();
-		this->HighlightProp(NULL);
-	}
-
-	void vtkRubberBandPickStylePIPER::SetPoints(vtkSmartPointer<vtkPolyData> points) {
-		this->Points = points;
-	}
-	vtkStandardNewMacro(vtkRubberBandPickStylePIPER);
 
 #pragma endregion 
 
