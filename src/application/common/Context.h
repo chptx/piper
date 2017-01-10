@@ -33,10 +33,10 @@
 #include <QFutureWatcher>
 
 
-#define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
-#define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
-
 namespace piper {
+
+    const std::string CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME = "full_mesh_landmark_points";
+    const std::string CONTEXT_MODEL_LANDMARKS_BY_POS_NAME = "full_mesh_landmark_positions";
 
 /** Context of the application. It makes the glue between the GUI and the application core.
  *

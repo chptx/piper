@@ -24,14 +24,12 @@
 #include <QFutureWatcher>
 
 #include <vtkCamera.h>
-
-class vtkPointSet;
-class vtkScalarsToColors;
+#include <vtkScalarsToColors.h>
 
 namespace piper {
 
 
-#define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
+    const std::string ELEM_COLOR_INDEX_ARRAY = "elemColorIndex";
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
     enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4,

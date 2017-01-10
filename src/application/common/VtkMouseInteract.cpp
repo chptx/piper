@@ -21,17 +21,16 @@
 
 using namespace piper::hbm;
 
-#define ACTION_LMB_CLICK "LMB"
-#define ACTION_RMB_CLICK "RMB"
-#define ACTION_MMB_CLICK "MMB"
-// double click codes must be single click + "D"
-#define ACTION_LMB_DOUBLECLICK "LMBD"
-#define ACTION_RMB_DOUBLECLICK "RMBD"
-#define ACTION_MMB_DOUBLECLICK "MMBD"
-#define ACTION_MW_SCROLL "MW"
-
 namespace piper {
-#pragma region Interactors
+
+    const std::string ACTION_LMB_CLICK = "LMB";
+    const std::string ACTION_RMB_CLICK = "RMB";
+    const std::string ACTION_MMB_CLICK = "MMB";
+    // double click codes must be single click + "D"
+    const std::string ACTION_LMB_DOUBLECLICK = "LMBD";
+    const std::string ACTION_RMB_DOUBLECLICK = "RMBD";
+    const std::string ACTION_MMB_DOUBLECLICK = "MMBD";
+    const std::string ACTION_MW_SCROLL = "MW";
 
 	vtkMousePickStylePIPER::vtkMousePickStylePIPER()
 	{
@@ -793,7 +792,5 @@ namespace piper {
 	}
 
 	vtkStandardNewMacro(vtkMousePickStylePIPER);
-
-#pragma endregion 
 
 }

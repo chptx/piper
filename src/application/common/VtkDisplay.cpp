@@ -1263,7 +1263,7 @@ namespace piper {
     {
         try
         {
-            int id = stoi(boxActorName.substr(std::strlen(SELECTION_BOX_ACTOR)));
+            int id = stoi(boxActorName.substr(SELECTION_BOX_ACTOR.length()));
             if (highlights.GetSelectionBoxes()->find(id) != highlights.GetSelectionBoxes()->end())
                 highlights.selectedBoxID = id;
         }
