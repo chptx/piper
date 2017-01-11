@@ -86,6 +86,7 @@ set(QML_FILES
     qml/Piper/DispSettingsGroupBox.qml
     qml/Piper/VtkViewerCommonTools.qml
     qml/Piper/SpinSliderComponent.qml
+    qml/Piper/ToolTip.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
