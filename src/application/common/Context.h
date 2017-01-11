@@ -153,6 +153,8 @@ public:
      */
     Q_INVOKABLE void runScript(QUrl scriptPath, QStringList args);
 
+    Q_INVOKABLE QQuickWindow* itemWindow(QQuickItem* item) const;
+
     
 public slots:
 

@@ -43,7 +43,10 @@ MouseArea {
                 width: root.textWidth
                 height: contentHeight
                 backgroundVisible: false
+                frameVisible: false
                 wrapMode: TextEdit.WordWrap
+                verticalScrollBarPolicy: Qt.ScrollBarAlwaysOff
+                horizontalScrollBarPolicy: Qt.ScrollBarAlwaysOff
                 text: root.text
             }
         }
@@ -55,7 +58,7 @@ MouseArea {
         repeat: false
         interval: root.delay
         onTriggered: {
-            var parentWindow = applicationWindow
+            var parentWindow = context.itemWindow(root);
             var pos = root.mapToItem(parentWindow.contentItem, mouseX + root.xOffset, mouseY + root.yOffset);
             d.toolTip = toolTipComponent.createObject(parentWindow.contentItem, {x: pos.x, y: pos.y});
 

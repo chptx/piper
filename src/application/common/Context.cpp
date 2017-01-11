@@ -669,4 +669,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             false, false, false, false, false);
     }
 
+    QQuickWindow* Context::itemWindow(QQuickItem* item) const
+    {
+        if(!item)
+            return nullptr;
+        return item->window();
+    }
+
 }
