@@ -43,7 +43,7 @@ namespace piper {
 			HBM_EXPORT const double& getCoordX() const;
 			HBM_EXPORT const double& getCoordY() const;
 			HBM_EXPORT const double& getCoordZ() const;
-            HBM_EXPORT void setCoord(double& x, double& y, double& z) {
+            HBM_EXPORT void setCoord(double x, double y, double z) {
                 m_def << x , y , z;
             }
 			void setCoord( const Coord& def);
