@@ -2,7 +2,9 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <vector>
 #include <list>
+
 
 #include <QDebug>
 #include <QFileInfo>
@@ -320,7 +322,8 @@ std::vector<std::string> getPartOfList(std::string const& name)
     return partOfList;
 }
 
-std::vector<std::string> getPartOfList(std::string const& name, const std::string &className)
+// internal non recursive version
+std::vector<std::string> _getPartOfSubClassList(std::string const& name, const std::string &className)
 {
     std::vector<std::string> partOfList;
 
@@ -336,6 +339,26 @@ std::vector<std::string> getPartOfList(std::string const& name, const std::strin
         partOfList.push_back(query.value(0).toString().toStdString());
 
     return partOfList;
+}
+
+std::vector<std::string> getPartOfSubClassList(std::string const& name, const std::string &className, bool recursive)
+{
+    if (!recursive)
+        return _getPartOfSubClassList(name, className);
+    else {
+        std::vector<std::string> partOfList;
+        std::list<std::string> partOfListToBeRecursed;
+        partOfListToBeRecursed.push_back(name);
+        while (!partOfListToBeRecursed.empty()) {
+            std::vector<std::string> l = getPartOfList(partOfListToBeRecursed.front());
+            partOfListToBeRecursed.pop_front();
+            partOfListToBeRecursed.insert(partOfListToBeRecursed.end(), l.begin(), l.end());
+            for (std::string entity : l)
+                if (isEntitySubClassOf(entity, className))
+                    partOfList.push_back(entity);
+        }
+        return partOfList;
+    }
 }
 
 std::vector<std::string> getSubPartOfList(std::string const& name, const std::string &className)
@@ -436,7 +459,7 @@ std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& cl
 }
 
 std::vector<std::string> getAllParents(std::string const& element, std::string const& className){
-    std::vector<std::string> parents = getPartOfList(element,className);
+    std::vector<std::string> parents = getPartOfSubClassList(element,className);
     if(parents.empty()) return {};
 
     std::vector<std::string> ret = getAllParents(parents[0], className);

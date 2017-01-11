@@ -276,7 +276,7 @@ namespace piper {
          for(auto it = m_bone_targets.begin(); it != m_bone_targets.end(); it++)
          {
              //Get BR hierarchy
-             hierarchy = anatomydb::getPartOfList(it->first,"Region");
+             hierarchy = anatomydb::getPartOfSubClassList(it->first,"Region");
 
              if(hierarchy.size() > 0)
              {
