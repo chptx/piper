@@ -3,6 +3,8 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
 
+import Piper 1.0
+
 Dialog {
     id: root
     title: "Modules Parameters"
@@ -77,6 +79,9 @@ Dialog {
                     onTextChanged: {
                         if (acceptableInput)
                             moduleParameter.PhysPosi_softJointStiffness = parseFloat(text);
+                    }
+                    ToolTip {
+                        text: "default stiffness value"
                     }
                 }
             }
