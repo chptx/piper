@@ -98,7 +98,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), 0.1)
         noOfIterationsInput.text = qsTr("20")
         myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("numberOfIterations"), 20)
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent();
     }
 
 	Action{

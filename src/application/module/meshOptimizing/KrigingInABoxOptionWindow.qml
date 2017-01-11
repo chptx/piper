@@ -31,7 +31,7 @@ ModuleToolWindow
             myMeshoptimizing: myMeshoptimizingSurfSmooth
             onBaseModelChanged:
             {
-                adjustWindowSizeToContent(20, 20)
+                adjustWindowSizeToContent();
             }
         }
         GroupBox
@@ -294,7 +294,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), false)
         useProgressiveKriging.checked = true
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), true)
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent();
         Connections
         {
             target: myMeshoptimizingSurfSmooth

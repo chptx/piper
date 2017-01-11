@@ -70,7 +70,7 @@ ModuleToolWindow
     }
     Component.onCompleted:
     {
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent();
     }
 }
 

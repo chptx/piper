@@ -20,7 +20,10 @@ ModuleToolWindow {
         landmarkItem.checked = visible;
     }
 
-    Component.onCompleted: setCurrentWindowSizeFixed()
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed()
+    }
 
     Settings {
         id: settings

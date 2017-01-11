@@ -246,6 +246,11 @@ ModuleToolWindow {
         return true;
     }
 
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
+    }
+
     ColumnLayout {
         width: parent.width
         height: parent.height
