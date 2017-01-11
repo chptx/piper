@@ -16,6 +16,7 @@ void ModuleParameter::setDefault()
     init("PhysPosi","autoStopVelocity", (double)1e-6);
     init("PhysPosi","boneCollisionOffset", (double)0.);
     init("PhysPosi","boneCollisionNbVertex", (unsigned int)50);
+    init("PhysPosi","softJointStiffness", (double)1e4);
     init("PhysPosi", "targetDefaultStiffness", (double)1e8);
     init("PhysPosi", "spineTargetDefaultStiffness", (double)1e3);
 

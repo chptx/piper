@@ -46,7 +46,7 @@ def createSceneAndController(rootNode):
     param.jointIsComplianceByTag["default"] = True
     param.jointComplianceByTag["default"] = 1e-10
     param.jointIsComplianceByTag["soft"]=False
-    param.jointComplianceByTag["soft"]=1e-4
+    param.jointComplianceByTag["soft"] = 1./piper.sofa.project().moduleParameter().getDouble("PhysPosi","softJointStiffness")
 
     param.parallel = True
     param.contactCompliance = 1e-4 # s^2/kg

@@ -6,14 +6,17 @@ ModuleToolWindowButton  1.0 ModuleToolWindowButton.qml
 MouseInteractorToolButton 1.0 MouseInteractorToolButton.qml
 DefaultVtkViewer        1.0 DefaultVtkViewer.qml
 LabeledSlider           1.0 LabeledSlider.qml
-DisplayGroupBox           1.0 DisplayGroupBox.qml
+DisplayGroupBox         1.0 DisplayGroupBox.qml
 PickersOptionWindow     1.0 PickersOptionWindow.qml
 QualityColorationWindow 1.0 QualityColorationWindow.qml
 EntityTreeBrowser       1.0 EntityTreeBrowser.qml
-LandmarkTreeBrowser    1.0 LandmarkTreeBrowser.qml
-OctaveScriptChooser    1.0 OctaveScriptChooser.qml
+LandmarkTreeBrowser     1.0 LandmarkTreeBrowser.qml
+OctaveScriptChooser     1.0 OctaveScriptChooser.qml
 DispSettingsGroupBox    1.0 DispSettingsGroupBox.qml
 BlankingOptionWindow    1.0 BlankingOptionWindow.qml
 VtkViewerCommonTools    1.0 VtkViewerCommonTools.qml
-SpinSliderComponent    1.0 SpinSliderComponent.qml
+SpinSliderComponent     1.0 SpinSliderComponent.qml
 StiffnessInput          1.0 StiffnessInput.qml
+SpinSliderComponent     1.0 SpinSliderComponent.qml
+ToolTip                 1.0 ToolTip.qml
+

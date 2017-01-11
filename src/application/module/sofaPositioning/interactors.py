@@ -13,7 +13,7 @@ import piper.sofa
 
 import sceneCommon
 
-userTargetCompliance = 5e-8
+userTargetCompliance = 1e-8
 spineTargetCompliance = 5e-3
 spineTargetErrorMin = 0.002 # m
 progressiveTargetStepTranslation = 0.005 # m

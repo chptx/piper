@@ -16,12 +16,11 @@
 #include "BodySectionDimension.h"
 #include "kriging/KrigingPiperInterface.h"
 
-#define BODYSEC_COLOR_TARGET 0xFF00CCFF
-#define BODYSEC_COLOR_HEIGHTSRC 0xFFFF6600
-#define BODYSEC_COLOR_HEIGHTTRG 0xFFFFCC33
-
 namespace piper {
 
+    const unsigned int BODYSEC_COLOR_TARGET = 0xFF00CCFF;
+    const unsigned int BODYSEC_COLOR_HEIGHTSRC = 0xFFFF6600;
+    const unsigned int BODYSEC_COLOR_HEIGHTTRG = 0xFFFFCC33;
 
     class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
     public:

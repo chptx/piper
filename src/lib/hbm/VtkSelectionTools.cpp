@@ -433,8 +433,8 @@ namespace piper {
             vector<vtkSmartPointer<vtkIntArray>> limitIntArrays;
             for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
             {
-                if ((*it).first->GetNumberOfTuples() < (*it).second) // if there is no need to subdivide the box based on this criteria, store it
-                    limitIntArrays.push_back(((*it).first));
+                if (it->first->GetNumberOfTuples() < it->second) // if there is no need to subdivide the box based on this criteria, store it
+                    limitIntArrays.push_back(it->first);
             }
             if (limitIntArrays.size() == pointIndicesAndLimits.size()) // if all criteria has been satisfied, return
             {
@@ -503,10 +503,8 @@ namespace piper {
                     {
                         double temp = firstChild->Axes[i - 1][j];
                         firstChild->Axes[i - 1][j] = firstChild->Axes[i][j];
+                        secondChild->Axes[i - 1][j] = secondChild->Axes[i][j]; // the second child has the same axes - switch it too
                         firstChild->Axes[i][j] = temp;
-                        // the second child has the same axes - switch it too
-                        temp = secondChild->Axes[i - 1][j];
-                        secondChild->Axes[i - 1][j] = secondChild->Axes[i][j];
                         secondChild->Axes[i][j] = temp;
                     }
                     if (i == splitAxesAfterReorder)

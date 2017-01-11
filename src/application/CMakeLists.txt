@@ -87,6 +87,7 @@ set(QML_FILES
     qml/Piper/VtkViewerCommonTools.qml
     qml/Piper/SpinSliderComponent.qml
     qml/Piper/StiffnessInput.qml
+    qml/Piper/ToolTip.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
@@ -118,7 +119,6 @@ set(QML_FILES
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
-#	qml/GlobalParameter.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml

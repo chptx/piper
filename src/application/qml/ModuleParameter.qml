@@ -16,6 +16,7 @@ Dialog {
         param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
         param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
         param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
+        param_PhysPosi_softJointStiffness.text = moduleParameter.PhysPosi_softJointStiffness.toExponential();
         param_PhysPosi_targetDefaultStiffness.setValue(moduleParameter.PhysPosi_targetDefaultStiffness);
         param_PhysPosi_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosi_spineTargetDefaultStiffness);
 
@@ -118,6 +119,22 @@ Dialog {
                     setButtonVisible: false
                     onValueChanged: {
                         moduleParameter.PhysPosi_spineTargetDefaultStiffness = value;
+                    }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "soft joint stiffness:"
+                }
+                TextField {
+                    id: param_PhysPosi_softJointStiffness
+                    readOnly: false
+                    validator: DoubleValidator {bottom: 1; top:1e10; notation:DoubleValidator.ScientificNotation}
+                    onTextChanged: {
+                        if (acceptableInput)
+                            moduleParameter.PhysPosi_softJointStiffness = parseFloat(text);
+                    }
+                    ToolTip {
+                        text: "default stiffness value"
                     }
                 }
             }
