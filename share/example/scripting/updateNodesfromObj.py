@@ -9,7 +9,6 @@
 #
 
 import json
-import numpy as np
 
 import piper.hbm
 import piper.app
