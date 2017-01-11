@@ -60,7 +60,10 @@ ModuleToolWindow {
         addControllerButton.updateEnabled();
     }
 
-    Component.onCompleted: setCurrentWindowSizeMinimum()
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
+    }
 
     ColumnLayout {
         width: parent.width

@@ -228,6 +228,8 @@ ModuleToolWindow {
         }
         vertebraTableView.model = vertebraList;
         setDefaultVertebraSelection();
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
     }
 
 

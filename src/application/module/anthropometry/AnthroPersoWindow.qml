@@ -17,7 +17,7 @@ ModuleToolWindow
         implicitHeight : 500
     }
            
-    Component.onCompleted: adjustWindowSizeToContent(20, 20)
+    Component.onCompleted: adjustWindowSizeToContent()
 }
 
        

@@ -52,12 +52,15 @@ GroupBox {
         ColumnLayout {
             RowLayout {
                 Label {
-                    text: "stiffness:"
+                    text: "k:"
                 }
                 StiffnessInput {
                     id: stiffness
                     onValueChanged: {
                         sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setCompliance", controllerName, 1./value);
+                    }
+                    ToolTip {
+                        text: "Constraint stiffness"
                     }
                 }
             }

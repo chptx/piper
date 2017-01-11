@@ -64,7 +64,7 @@ ModuleToolWindow
                     myMeshoptimizing: myMeshoptimizingMes
                     onBaseModelChanged:
                     {
-                        adjustWindowSizeToContent(40, 40)
+                        adjustWindowSizeToContent();
                     }
                 }
             }
@@ -192,7 +192,7 @@ ModuleToolWindow
         entityBrowser.treeView.selection.selectSingleEntity("Skin");
         myMeshoptimizingMes.metric = qsTr("Mesquite")
         myMeshoptimizingMes.setThreshold(qsTr("meanratio"), meanRatioSlider.sliderValue)
-        adjustWindowSizeToContent(40, 40)
+        adjustWindowSizeToContent();
     }
 
     Action 

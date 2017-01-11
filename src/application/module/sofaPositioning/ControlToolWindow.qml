@@ -31,8 +31,10 @@ ModuleToolWindow {
         }
     }
 
-
-    Component.onCompleted: setCurrentWindowSizeFixed()
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
+    }
 
     GridLayout {
         columns: 3

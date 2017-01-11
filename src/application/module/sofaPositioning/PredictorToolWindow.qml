@@ -41,6 +41,11 @@ ModuleToolWindow {
         }
     }
 
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
+    }
+
     ColumnLayout {
         width: parent.width
         height: parent.height
@@ -198,12 +203,18 @@ ModuleToolWindow {
                             implicitWidth: 60
                             readOnly: true
                             text: "0"
+                            ToolTip {
+                                text: "Vertebrae cumulated distance to the target spline"
+                            }
                         }
                         TextField {
                             id: maxDistanceItem
                             implicitWidth: 60
                             readOnly: true
                             text: "0"
+                            ToolTip {
+                                text: "Vertebrae maximum distance to the target spline"
+                            }
                         }
                     }
                 }
