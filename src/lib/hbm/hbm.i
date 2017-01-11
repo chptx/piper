@@ -215,10 +215,8 @@ public:
 
 class Node {
 public:
-    double const& getCoordX() const;
-    double const& getCoordY() const;
-    double const& getCoordZ() const;
     piper::hbm::Coord const& get() const;
+
 };
 
 %nodefaultctor IdKey;
