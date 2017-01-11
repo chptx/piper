@@ -126,5 +126,6 @@
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
         <file>module/anthropometry/Anthropometry.qml</file>
+        <file>module/kinematic/Kinematic.qml</file> 
     </qresource>
 </RCC>

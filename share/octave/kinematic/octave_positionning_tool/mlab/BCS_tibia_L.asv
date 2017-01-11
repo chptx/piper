@@ -1,0 +1,25 @@
+function [Orig,Q]=BCS_tibia_L(MML,LML,MCL,LCL)
+
+axuTibiaL(:,3)=MML-LML;
+axuTibiaL(:,3)=axuTibiaL(:,3)/norm(axuTibiaL(:,3));
+%
+IML=(MML+LML)/2;
+%
+% Definition of X
+[MCL]=varargin{3};
+[LCL]=varargin{4};
+[ICL]=(MCL+LCL)/2;
+%
+axuTibiaL(:,1)=cross(MML-ICL,LML-ICL);
+axuTibiaL(:,1)=axuTibiaL(:,1)/norm(axuTibiaL(:,1));
+% Definition of Y
+axuTibiaL(:,2)=cross(axuTibiaL(:,3),axuTibiaL(:,1));
+axuTibiaL(:,2)=axuTibiaL(:,2)/norm(axuTibiaL(:,2));
+%
+varargout{1}=axuTibiaL;
+varargout{2}=IML;
+
+
+Q=axuTibiaL
+Orig=IML
+end

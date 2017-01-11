@@ -1,0 +1,38 @@
+function tra_xyz(rep,orig,eche,couleur)
+%TRA_XYZ.m tracer X Y Z axes centrer a orig avec la matrice
+%	d'attitude rep=[x y z]
+%	eche: echelle
+%
+%
+
+v1=[0.2,0.3 4 ],
+v2=[-0.3,0.3,0.1],
+v=[v2;v1];
+plot3(v(:,1),v(:,2),v(:,3),'r')
+% x=[eche 0 0];y=[0 eche 0];z=[0 0 eche];
+% %x=chrep(rep',x)+orig;
+% %y=chrep(rep',y)+orig;
+% %z=chrep(rep',z)+orig;
+% 
+% disp 'value'
+% x=rep(:,1);
+% y=rep(:,2);
+% z=rep(:,3);
+% 
+% plot3(x,y,z,couleur);
+
+% v=[orig;x];
+% v(:,1)
+% v(:,2)
+% v(:,3)
+% 
+% 
+% v=[orig;x];
+% plot3(v(:,1),v(:,2),v(:,3),couleur);
+% text(v(2,1),v(2,2),v(2,3),'X');
+% v=[orig;y];
+% hold on; plot3(v(:,1),v(:,2),v(:,3),couleur);
+% text(v(2,1),v(2,2),v(2,3),'Y');
+% v=[orig;z];
+% hold on; plot3(v(:,1),v(:,2),v(:,3),couleur);
+% text(v(2,1),v(2,2),v(2,3),'Z');

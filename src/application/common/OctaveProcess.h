@@ -51,7 +51,9 @@ public:
          * \throw a std::runtime_error on failure
          */
         void executeScript();
-
+		void setOutput();
+		bool isOutputFileCreated();
+		QFile * outputFileGenerated;
     private:
         bool m_matlabCompatibleMode;
         QString m_scriptPath;

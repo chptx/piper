@@ -37,6 +37,7 @@ set(HEADER_FILES
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
 	module/metaEditor/MetaEditor.h
+	module/kinematic/KinematicModule.h	
 )
 
 set(SOURCE_FILES
@@ -60,6 +61,7 @@ set(SOURCE_FILES
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/VtkSkeleton.cpp
 	module/metaEditor/MetaEditor.cpp
+	module/kinematic/KinematicModule.cpp
 )
 
 set(QML_FILES
@@ -130,6 +132,7 @@ set(QML_FILES
     module/metaEditor/EditorFrameWindow.qml
     module/metaEditor/EditorGenericMetadataWindow.qml
     module/metaEditor/EditorLandmarkWindow.qml
+	module/kinematic/Kinematic.qml		
 )
 
 set(SOFA_SCENES

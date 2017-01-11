@@ -1,0 +1,8335 @@
+<?xml version="1.0"?>
+<!-- written on 14-Nov-2006 15:53:00 by matlab -->
+<root>
+	<name>ramsis</name>
+	<filemngt>
+		<dim>
+			<ext>.exp</ext>
+			<function>compute_ramsis_dim</function>
+		</dim>
+		<mvt>
+			<ext>.rmr</ext>
+			<function>loadrmr</function>
+			<savefunction>savermr</savefunction>
+		</mvt>
+	</filemngt>
+	<kinematic>
+		<GHZ>
+			<ref_joint/>
+			<perm1>-1 3 2</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rx+ry+rz</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>pelvis</BodyName>
+			<ShortBodyName>BEC</ShortBodyName>
+			<JointName>pelvis joint</JointName>
+			<BodyColor>1 0 1</BodyColor>
+		</GHZ>
+		<GLK>
+			<ref_joint>GHZ</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 -20.47</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>lower lumbar spine</BodyName>
+			<ShortBodyName>ULW</ShortBodyName>
+			<JointName>lower lumbar spine joint</JointName>
+			<BodyColor>0.8 0.8 0.8</BodyColor>
+		</GLK>
+		<GLL>
+			<ref_joint>GLK</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 30.09</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>upper lumbar spine</BodyName>
+			<ShortBodyName>OLW</ShortBodyName>
+			<JointName>upper lumbar spine joint</JointName>
+			<BodyColor>0.8 0.8 0.8</BodyColor>
+		</GLL>
+		<GBL>
+			<ref_joint>GLL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 7.01</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>lower thoracic spine</BodyName>
+			<ShortBodyName>UBW</ShortBodyName>
+			<JointName>lower thoracic spine joint</JointName>
+			<BodyColor>0.8 0.8 0.8</BodyColor>
+		</GBL>
+		<GBB>
+			<ref_joint>GBL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 -6.72</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>upper thoracic spine</BodyName>
+			<ShortBodyName>OBW</ShortBodyName>
+			<JointName>upper thoracic spine joint</JointName>
+			<BodyColor>0.8 0.8 0.8</BodyColor>
+		</GBB>
+		<GHB>
+			<ref_joint>GBB</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 -22.72</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>lower cervical spine</BodyName>
+			<ShortBodyName>UHW</ShortBodyName>
+			<JointName>lower cervical spine joint</JointName>
+			<BodyColor>0.8 0.8 0.8</BodyColor>
+		</GHB>
+		<GHH>
+			<ref_joint>GHB</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 -3.46</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>upper cervical spine</BodyName>
+			<ShortBodyName>OHW</ShortBodyName>
+			<JointName>upper cervical spine joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GHH>
+		<GKH>
+			<ref_joint>GHH</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 7.34</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>head</BodyName>
+			<ShortBodyName>KO</ShortBodyName>
+			<JointName>head joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GKH>
+		<GAUM>
+			<ref_joint>GKH</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 8.87</offset>
+			<rotation>+rz+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>eye look</BodyName>
+			<ShortBodyName>SEH</ShortBodyName>
+			<JointName>center eye joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GAUM>
+		<GHUL>
+			<ref_joint>GHZ</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left thigh</BodyName>
+			<ShortBodyName>OSL</ShortBodyName>
+			<JointName>left hip joint</JointName>
+			<BodyColor>0 0 0.7</BodyColor>
+		</GHUL>
+		<GKNL>
+			<ref_joint>GHUL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left lower leg</BodyName>
+			<ShortBodyName>USL</ShortBodyName>
+			<JointName>left knee joint</JointName>
+			<BodyColor>0 0 0.7</BodyColor>
+		</GKNL>
+		<GSPL>
+			<ref_joint>GKNL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left foot</BodyName>
+			<ShortBodyName>FUL</ShortBodyName>
+			<JointName>left ankle joint</JointName>
+			<BodyColor>0.1 0.1 0.1</BodyColor>
+		</GSPL>
+		<GFBL>
+			<ref_joint>GSPL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left ball of foot</BodyName>
+			<ShortBodyName>FBL</ShortBodyName>
+			<JointName>left ball of foot joint</JointName>
+			<BodyColor>0.1 0.1 0.1</BodyColor>
+		</GFBL>
+		<GHUR>
+			<ref_joint>GHZ</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right thigh</BodyName>
+			<ShortBodyName>OSR</ShortBodyName>
+			<JointName>right hip joint</JointName>
+			<BodyColor>0 0 0.7</BodyColor>
+		</GHUR>
+		<GKNR>
+			<ref_joint>GHUR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right lower leg</BodyName>
+			<ShortBodyName>USR</ShortBodyName>
+			<JointName>right knee joint</JointName>
+			<BodyColor>0 0 0.7</BodyColor>
+		</GKNR>
+		<GSPR>
+			<ref_joint>GKNR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right foot</BodyName>
+			<ShortBodyName>FUR</ShortBodyName>
+			<JointName>right ankle joint</JointName>
+			<BodyColor>0.1 0.1 0.1</BodyColor>
+		</GSPR>
+		<GFBR>
+			<ref_joint>GSPR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right ball of foot</BodyName>
+			<ShortBodyName>FBR</ShortBodyName>
+			<JointName>right ball of foot joint</JointName>
+			<BodyColor>0.1 0.1 0.1</BodyColor>
+		</GFBR>
+		<GBRK>
+			<ref_joint>GHB</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 12.75</offset>
+			<rotation>+rz</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>chest</BodyName>
+			<ShortBodyName>BRK</ShortBodyName>
+			<JointName>chest joint</JointName>
+			<BodyColor>0.8 0.8 0.8</BodyColor>
+		</GBRK>
+		<GSBL>
+			<ref_joint>GBRK</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry+rx+rz</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left clavicle</BodyName>
+			<ShortBodyName>SBL</ShortBodyName>
+			<JointName>left clavicle joint</JointName>
+			<BodyColor>0.8 0.8 0.8</BodyColor>
+		</GSBL>
+		<GSL>
+			<ref_joint>GSBL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left upper arm</BodyName>
+			<ShortBodyName>OAL</ShortBodyName>
+			<JointName>left shoulder joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GSL>
+		<GELL>
+			<ref_joint>GSL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left lower arm</BodyName>
+			<ShortBodyName>UAL</ShortBodyName>
+			<JointName>left elbow joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GELL>
+		<GHAL>
+			<ref_joint>GELL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx</rotation>
+			<perm2>-2 -3 1</perm2>
+			<BodyName>left hand</BodyName>
+			<ShortBodyName>HAL</ShortBodyName>
+			<JointName>left wrist joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GHAL>
+		<GSBR>
+			<ref_joint>GBRK</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry+rx+rz</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right clavicle</BodyName>
+			<ShortBodyName>SBR</ShortBodyName>
+			<JointName>right clavicle joint</JointName>
+			<BodyColor>0.8 0.8 0.8</BodyColor>
+		</GSBR>
+		<GSR>
+			<ref_joint>GSBR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right upper arm</BodyName>
+			<ShortBodyName>OAR</ShortBodyName>
+			<JointName>right shoulder joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GSR>
+		<GELR>
+			<ref_joint>GSR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right lower arm</BodyName>
+			<ShortBodyName>UAR</ShortBodyName>
+			<JointName>right elbow joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GELR>
+		<GHAR>
+			<ref_joint>GELR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx</rotation>
+			<perm2>-2 3 -1</perm2>
+			<BodyName>right hand</BodyName>
+			<ShortBodyName>HAR</ShortBodyName>
+			<JointName>right wrist joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GHAR>
+		<GD1L>
+			<ref_joint>GHAL</ref_joint>
+			<perm1>2 -3 -1</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 3 -2</perm2>
+			<BodyName>left thumb finger 1</BodyName>
+			<ShortBodyName>DG1L</ShortBodyName>
+			<JointName>left thumb finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GD1L>
+		<GD2L>
+			<ref_joint>GD1L</ref_joint>
+			<perm1>1 -3 2</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 3 -2</perm2>
+			<BodyName>left thumb finger 2</BodyName>
+			<ShortBodyName>DG2L</ShortBodyName>
+			<JointName>left thumb finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GD2L>
+		<GD3L>
+			<ref_joint>GD2L</ref_joint>
+			<perm1>1 -3 2</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 3 -2</perm2>
+			<BodyName>left thumb finger 3</BodyName>
+			<ShortBodyName>DG3L</ShortBodyName>
+			<JointName>left thumb finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GD3L>
+		<GZ1L>
+			<ref_joint>GHAL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left index finger 1</BodyName>
+			<ShortBodyName>ZG1L</ShortBodyName>
+			<JointName>left index finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GZ1L>
+		<GZ2L>
+			<ref_joint>GZ1L</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left index finger 2</BodyName>
+			<ShortBodyName>ZG2L</ShortBodyName>
+			<JointName>left index finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GZ2L>
+		<GZ3L>
+			<ref_joint>GZ2L</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left index finger 3</BodyName>
+			<ShortBodyName>ZG3L</ShortBodyName>
+			<JointName>left index finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GZ3L>
+		<GM1L>
+			<ref_joint>GHAL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left middle finger 1</BodyName>
+			<ShortBodyName>MG1L</ShortBodyName>
+			<JointName>left middle finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GM1L>
+		<GM2L>
+			<ref_joint>GM1L</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left middle finger 2</BodyName>
+			<ShortBodyName>MG2L</ShortBodyName>
+			<JointName>left middle finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GM2L>
+		<GM3L>
+			<ref_joint>GM2L</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left middle finger 3</BodyName>
+			<ShortBodyName>MG3L</ShortBodyName>
+			<JointName>left middle finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GM3L>
+		<GACL>
+			<ref_joint>GHAL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left hand arch</BodyName>
+			<ShortBodyName>GACL</ShortBodyName>
+			<JointName>left hand arch joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GACL>
+		<GR1L>
+			<ref_joint>GACL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left ring finger 1</BodyName>
+			<ShortBodyName>RG1L</ShortBodyName>
+			<JointName>left ring finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GR1L>
+		<GR2L>
+			<ref_joint>GR1L</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left ring finger 2</BodyName>
+			<ShortBodyName>RG2L</ShortBodyName>
+			<JointName>left ring finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GR2L>
+		<GR3L>
+			<ref_joint>GR2L</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left ring finger 3</BodyName>
+			<ShortBodyName>RG3L</ShortBodyName>
+			<JointName>left ring finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GR3L>
+		<GK1L>
+			<ref_joint>GACL</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left little finger 1</BodyName>
+			<ShortBodyName>KG1L</ShortBodyName>
+			<JointName>left little finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GK1L>
+		<GK2L>
+			<ref_joint>GK1L</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left little finger 2</BodyName>
+			<ShortBodyName>KG2L</ShortBodyName>
+			<JointName>left little finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GK2L>
+		<GK3L>
+			<ref_joint>GK2L</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>left little finger 3</BodyName>
+			<ShortBodyName>KG3L</ShortBodyName>
+			<JointName>left little finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GK3L>
+		<GD1R>
+			<ref_joint>GHAR</ref_joint>
+			<perm1>2 -3 -1</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 3 -2</perm2>
+			<BodyName>right thumb finger 1</BodyName>
+			<ShortBodyName>DG1R</ShortBodyName>
+			<JointName>right thumb finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GD1R>
+		<GD2R>
+			<ref_joint>GD1R</ref_joint>
+			<perm1>1 -3 2</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 3 -2</perm2>
+			<BodyName>right thumb finger 2</BodyName>
+			<ShortBodyName>DG2R</ShortBodyName>
+			<JointName>right thumb finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GD2R>
+		<GD3R>
+			<ref_joint>GD2R</ref_joint>
+			<perm1>1 -3 2</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 3 -2</perm2>
+			<BodyName>right thumb finger 3</BodyName>
+			<ShortBodyName>DG3R</ShortBodyName>
+			<JointName>right thumb finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GD3R>
+		<GZ1R>
+			<ref_joint>GHAR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right index finger 1</BodyName>
+			<ShortBodyName>ZG1R</ShortBodyName>
+			<JointName>right index finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GZ1R>
+		<GZ2R>
+			<ref_joint>GZ1R</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right index finger 2</BodyName>
+			<ShortBodyName>ZG2R</ShortBodyName>
+			<JointName>right index finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GZ2R>
+		<GZ3R>
+			<ref_joint>GZ2R</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right index finger 3</BodyName>
+			<ShortBodyName>ZG3R</ShortBodyName>
+			<JointName>right index finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GZ3R>
+		<GM1R>
+			<ref_joint>GHAR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right middle finger 1</BodyName>
+			<ShortBodyName>MG1R</ShortBodyName>
+			<JointName>right middle finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GM1R>
+		<GM2R>
+			<ref_joint>GM1R</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right middle finger 2</BodyName>
+			<ShortBodyName>MG2R</ShortBodyName>
+			<JointName>right middle finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GM2R>
+		<GM3R>
+			<ref_joint>GM2R</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right middle finger 3</BodyName>
+			<ShortBodyName>MG3R</ShortBodyName>
+			<JointName>right middle finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GM3R>
+		<GACR>
+			<ref_joint>GHAR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right hand arch</BodyName>
+			<ShortBodyName>GACR</ShortBodyName>
+			<JointName>right hand arch joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GACR>
+		<GR1R>
+			<ref_joint>GACR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right ring finger 1</BodyName>
+			<ShortBodyName>RG1R</ShortBodyName>
+			<JointName>right ring finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GR1R>
+		<GR2R>
+			<ref_joint>GR1R</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right ring finger 2</BodyName>
+			<ShortBodyName>RG2R</ShortBodyName>
+			<JointName>right ring finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GR2R>
+		<GR3R>
+			<ref_joint>GR2R</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right ring finger 3</BodyName>
+			<ShortBodyName>RG3R</ShortBodyName>
+			<JointName>right ring finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GR3R>
+		<GK1R>
+			<ref_joint>GACR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry+rx</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right little finger 1</BodyName>
+			<ShortBodyName>KG1R</ShortBodyName>
+			<JointName>right little finger 1 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GK1R>
+		<GK2R>
+			<ref_joint>GK1R</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right little finger 2</BodyName>
+			<ShortBodyName>KG2R</ShortBodyName>
+			<JointName>right little finger 2 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GK2R>
+		<GK3R>
+			<ref_joint>GK2R</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right little finger 3</BodyName>
+			<ShortBodyName>KG3R</ShortBodyName>
+			<JointName>right little finger 3 joint</JointName>
+			<BodyColor>0.741 0.616 0.533</BodyColor>
+		</GK3R>
+	</kinematic>
+	<RangeOfMotion>
+		<item>
+			<Name>GHZ</Name>
+			<Dof>
+				<item>
+					<Name>x</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>y</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>z</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GLK</Name>
+			<Dof>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GLL</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GBL</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GBB</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GHB</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GHH</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GKH</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GAUM</Name>
+			<Dof>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GBRK</Name>
+			<Dof>
+				<Name>rz</Name>
+				<RoM>-Inf Inf</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GSBR</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<!-- Modifié par Vincent Beauvivre à la création de la base de donnée LCL. Ancienne valeur :    -15   35-->
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GSBL</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<!-- Modifié par Vincent Beauvivre à la création de la base de donnée LCL. Ancienne valeur :    -15   35-->
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GSR</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GSL</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GELR</Name>
+			<Dof>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GELL</Name>
+			<Dof>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GHAR</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GHAL</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GHUR</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GHUL</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GKNR</Name>
+			<Dof>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GKNL</Name>
+			<Dof>
+				<item>
+					<Name>ry</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>	
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GSPR</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GSPL</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-Inf Inf</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GFBR</Name>
+			<Dof>
+				<Name>rz</Name>
+				<RoM>-Inf Inf</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GFBL</Name>
+			<Dof>
+				<Name>rz</Name>
+				<RoM>-Inf Inf</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GD1L</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-60 0</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>0 90</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-120 0</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GD2L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GD3L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-40 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GD1R</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>0 60</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>0 90</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>0 120</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GD2R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GD3R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-40 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GZ1L</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-20 15</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-90 0</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-20 20</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GZ2L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-90 0</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GZ3L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-90 0</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GM1L</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-20 15</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-90 0</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-20 20</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GM2L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-90 0</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GM3L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-90 0</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GACL</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-45 0</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GR1L</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-20 15</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-90 0</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-60 60</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GR2L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-90 0</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GR3L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-90 0</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GK1L</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-20 15</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-90 0</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-60 60</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GK2L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-90 0</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GK3L</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>-90 0</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GZ1R</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-20 15</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>0 90</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-20 20</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GZ2R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GZ3R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GM1R</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-20 15</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>0 90</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-20 20</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GM2R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GM3R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GACR</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>0 45</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GR1R</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-20 15</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>0 90</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-60 60</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GR2R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GR3R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GK1R</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-20 15</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>0 90</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-60 60</RoM>
+				</item>
+			</Dof>
+		</item>
+		<item>
+			<Name>GK2R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>GK3R</Name>
+			<Dof>
+				<Name>ry</Name>
+				<RoM>0 90</RoM>
+			</Dof>
+		</item>
+		<item>
+			<Name>Spine</Name>
+			<Dof>
+				<item>
+					<Name>rx</Name>
+					<RoM>-129 129</RoM>
+				</item>
+				<item>
+					<Name>ry</Name>
+					<RoM>-82 82</RoM>
+				</item>
+				<item>
+					<Name>rz</Name>
+					<RoM>-127 153</RoM>
+				</item>
+			</Dof>
+		</item>
+	</RangeOfMotion>
+	<remarkable>
+		<PDSR>
+			<ref_joint>GD3R</ref_joint>
+			<long_name>tip-of-thumb-r</long_name>
+			<links>GD3R</links>
+		</PDSR>
+		<PZSR>
+			<ref_joint>GZ3R</ref_joint>
+			<long_name>indexfingertip-r</long_name>
+			<links>GZ3R</links>
+		</PZSR>
+		<PMSR>
+			<ref_joint>GM3R</ref_joint>
+			<long_name>middlefingertip-r</long_name>
+			<links>GM3R</links>
+		</PMSR>
+		<PRSR>
+			<ref_joint>GR3R</ref_joint>
+			<long_name>ringfingertip-r</long_name>
+			<links>GR3R</links>
+		</PRSR>
+		<PKSR>
+			<ref_joint>GK3R</ref_joint>
+			<long_name>littlefingertip-r</long_name>
+			<links>GK3R</links>
+		</PKSR>
+		<HAR0107>
+			<ref_joint>GHAR</ref_joint>
+			<long_name>R-Hand-Center</long_name>
+			<links/>
+		</HAR0107>
+		<HAR0108>
+			<ref_joint>GHAR</ref_joint>
+			<long_name>R-Wheel-Grasping</long_name>
+			<links/>
+		</HAR0108>
+		<MG1R0004>
+			<ref_joint>GM1R</ref_joint>
+			<long_name>R-Hand-Center-2</long_name>
+			<links/>
+		</MG1R0004>
+		<PDSL>
+			<ref_joint>GD3L</ref_joint>
+			<long_name>tip-of-thumb-l</long_name>
+			<links>GD3L</links>
+		</PDSL>
+		<PZSL>
+			<ref_joint>GZ3L</ref_joint>
+			<long_name>indexfingertip-l</long_name>
+			<links>GZ3L</links>
+		</PZSL>
+		<PMSL>
+			<ref_joint>GM3L</ref_joint>
+			<long_name>middlefingertip-l</long_name>
+			<links>GM3L</links>
+		</PMSL>
+		<PRSL>
+			<ref_joint>GR3L</ref_joint>
+			<long_name>ringfingertip-l</long_name>
+			<links>GR3L</links>
+		</PRSL>
+		<PKSL>
+			<ref_joint>GK3L</ref_joint>
+			<long_name>littlefingertip-l</long_name>
+			<links>GK3L</links>
+		</PKSL>
+		<HAL0102>
+			<ref_joint>GHAL</ref_joint>
+			<long_name>L-Wheel-Grasping</long_name>
+			<links/>
+		</HAL0102>
+		<HAL0103>
+			<ref_joint>GHAL</ref_joint>
+			<long_name>L-Hand-Center</long_name>
+			<links/>
+		</HAL0103>
+		<MG1L0002>
+			<ref_joint>GM1L</ref_joint>
+			<long_name>L-Hand-Center-2</long_name>
+			<links/>
+		</MG1L0002>
+		<PFSR>
+			<ref_joint>GFBR</ref_joint>
+			<long_name>toetip-r</long_name>
+			<links>GFBR</links>
+		</PFSR>
+		<FUR0306>
+			<ref_joint>GSPR</ref_joint>
+			<long_name>Right-Heel</long_name>
+			<links>GSPR</links>
+		</FUR0306>
+		<FUR0105>
+			<ref_joint>GSPR</ref_joint>
+			<long_name>Right-Heel 2</long_name>
+			<links>GSPR</links>
+		</FUR0105>
+		<FUR0706>
+			<ref_joint>GSPR</ref_joint>
+			<long_name>Right-Pedal-Point</long_name>
+			<links/>
+		</FUR0706>
+		<FBR0301>
+			<ref_joint>GFBR</ref_joint>
+			<long_name>toetip-r 2</long_name>
+			<links>GFBR</links>
+		</FBR0301>
+		<PFSL>
+			<ref_joint>GFBL</ref_joint>
+			<long_name>toetip-l</long_name>
+			<links>GFBL</links>
+		</PFSL>
+		<FUL0306>
+			<ref_joint>GSPL</ref_joint>
+			<long_name>Left-Heel</long_name>
+			<links>GSPL</links>
+		</FUL0306>
+		<FUL0105>
+			<ref_joint>GSPL</ref_joint>
+			<long_name>Left-Heel 2</long_name>
+			<links>GSPL</links>
+		</FUL0105>
+		<FUL0706>
+			<ref_joint>GSPL</ref_joint>
+			<long_name>Left-Pedal-Point</long_name>
+			<links/>
+		</FUL0706>
+		<FBL0301>
+			<ref_joint>GFBL</ref_joint>
+			<long_name>toetip-l 2</long_name>
+			<links>GFBL</links>
+		</FBL0301>
+		<PKSP>
+			<ref_joint>GKH</ref_joint>
+			<long_name>vertex</long_name>
+			<links>
+				<item>GKH</item>
+				<item>GAUM</item>
+			</links>
+		</PKSP>
+		<KOcog>
+			<ref_joint>GKH</ref_joint>
+			<long_name>head centre of gravity</long_name>
+			<links/>
+		</KOcog>
+		<PFIX>
+			<ref_joint>GAUM</ref_joint>
+			<long_name>point-of-vision</long_name>
+			<links>GAUM</links>
+		</PFIX>
+		<GAUR>
+			<ref_joint>GKH</ref_joint>
+			<long_name>eye-r</long_name>
+			<links>GAUM</links>
+		</GAUR>
+		<GAUL>
+			<ref_joint>GKH</ref_joint>
+			<long_name>eye-l</long_name>
+			<links>GAUM</links>
+		</GAUL>
+		<PHPT>
+			<ref_joint>GHZ</ref_joint>
+			<long_name>H-point</long_name>
+			<links>
+				<item>GHUR</item>
+				<item>GHUL</item>
+			</links>
+		</PHPT>
+		<PTN>
+			<ref_joint>GBRK</ref_joint>
+			<long_name>Torso-Angle-Point</long_name>
+			<links/>
+		</PTN>
+		<POBE>
+			<ref_joint>GHZ</ref_joint>
+			<long_name>end-of-chest</long_name>
+			<links/>
+		</POBE>
+	</remarkable>
+	<chains>
+		<item>
+			<ChainName>Whole Body</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<item>
+					<Name>GHZ</Name>
+					<Dof>
+						<item>
+							<Name>x</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>y</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>z</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GLK</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GLL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBB</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHB</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHH</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKH</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GAUM</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHUL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKNL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSPL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GFBL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHUR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKNR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSPR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GFBR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBRK</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSBL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GELL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHAL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSBR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GELR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHAR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GACL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GACR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>BEC</ShortBodyName>
+					<Name>pelvis</Name>
+				</item>
+				<item>
+					<ShortBodyName>ULW</ShortBodyName>
+					<Name>lower lumbar spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OLW</ShortBodyName>
+					<Name>upper lumbar spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>UBW</ShortBodyName>
+					<Name>lower thoracic spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OBW</ShortBodyName>
+					<Name>upper thoracic spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>UHW</ShortBodyName>
+					<Name>lower cervical spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OHW</ShortBodyName>
+					<Name>upper cervical spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>KO</ShortBodyName>
+					<Name>head</Name>
+				</item>
+				<item>
+					<ShortBodyName>SEH</ShortBodyName>
+					<Name>eye look</Name>
+				</item>
+				<item>
+					<ShortBodyName>OSL</ShortBodyName>
+					<Name>left thigh</Name>
+				</item>
+				<item>
+					<ShortBodyName>USL</ShortBodyName>
+					<Name>left lower leg</Name>
+				</item>
+				<item>
+					<ShortBodyName>FUL</ShortBodyName>
+					<Name>left foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>FBL</ShortBodyName>
+					<Name>left ball of foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>OSR</ShortBodyName>
+					<Name>right thigh</Name>
+				</item>
+				<item>
+					<ShortBodyName>USR</ShortBodyName>
+					<Name>right lower leg</Name>
+				</item>
+				<item>
+					<ShortBodyName>FUR</ShortBodyName>
+					<Name>right foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>FBR</ShortBodyName>
+					<Name>right ball of foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>BRK</ShortBodyName>
+					<Name>chest</Name>
+				</item>
+				<item>
+					<ShortBodyName>SBL</ShortBodyName>
+					<Name>left clavicle</Name>
+				</item>
+				<item>
+					<ShortBodyName>OAL</ShortBodyName>
+					<Name>left upper arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>UAL</ShortBodyName>
+					<Name>left lower arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>HAL</ShortBodyName>
+					<Name>left hand</Name>
+				</item>
+				<item>
+					<ShortBodyName>SBR</ShortBodyName>
+					<Name>right clavicle</Name>
+				</item>
+				<item>
+					<ShortBodyName>OAR</ShortBodyName>
+					<Name>right upper arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>UAR</ShortBodyName>
+					<Name>right lower arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>HAR</ShortBodyName>
+					<Name>right hand</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG1L</ShortBodyName>
+					<Name>left thumb finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG2L</ShortBodyName>
+					<Name>left thumb finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG3L</ShortBodyName>
+					<Name>left thumb finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG1L</ShortBodyName>
+					<Name>left index finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG2L</ShortBodyName>
+					<Name>left index finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG3L</ShortBodyName>
+					<Name>left index finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG1L</ShortBodyName>
+					<Name>left middle finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG2L</ShortBodyName>
+					<Name>left middle finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG3L</ShortBodyName>
+					<Name>left middle finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG1L</ShortBodyName>
+					<Name>left ring finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG2L</ShortBodyName>
+					<Name>left ring finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG3L</ShortBodyName>
+					<Name>left ring finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG1L</ShortBodyName>
+					<Name>left little finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG2L</ShortBodyName>
+					<Name>left little finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG3L</ShortBodyName>
+					<Name>left little finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG1R</ShortBodyName>
+					<Name>right thumb finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG2R</ShortBodyName>
+					<Name>right thumb finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG3R</ShortBodyName>
+					<Name>right thumb finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG1R</ShortBodyName>
+					<Name>right index finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG2R</ShortBodyName>
+					<Name>right index finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG3R</ShortBodyName>
+					<Name>right index finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG1R</ShortBodyName>
+					<Name>right middle finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG2R</ShortBodyName>
+					<Name>right middle finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG3R</ShortBodyName>
+					<Name>right middle finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG1R</ShortBodyName>
+					<Name>right ring finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG2R</ShortBodyName>
+					<Name>right ring finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG3R</ShortBodyName>
+					<Name>right ring finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG1R</ShortBodyName>
+					<Name>right little finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG2R</ShortBodyName>
+					<Name>right little finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG3R</ShortBodyName>
+					<Name>right little finger 3</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Pelvis</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<Name>GHZ</Name>
+				<Dof>
+					<item>
+						<Name>x</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>y</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>z</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+				</Dof>
+			</Articulation>
+			<Body>
+				<ShortBodyName>BEC</ShortBodyName>
+				<Name>pelvis</Name>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Left Leg</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<item>
+					<Name>GHUL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKNL</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSPL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GFBL</Name>
+					<Dof>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>OSL</ShortBodyName>
+					<Name>left thigh</Name>
+				</item>
+				<item>
+					<ShortBodyName>USL</ShortBodyName>
+					<Name>left lower leg</Name>
+				</item>
+				<item>
+					<ShortBodyName>FUL</ShortBodyName>
+					<Name>left foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>FBL</ShortBodyName>
+					<Name>left ball of foot</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Right Leg</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<item>
+					<Name>GHUR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKNR</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSPR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GFBR</Name>
+					<Dof>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>OSR</ShortBodyName>
+					<Name>right thigh</Name>
+				</item>
+				<item>
+					<ShortBodyName>USR</ShortBodyName>
+					<Name>right lower leg</Name>
+				</item>
+				<item>
+					<ShortBodyName>FUR</ShortBodyName>
+					<Name>right foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>FBR</ShortBodyName>
+					<Name>right ball of foot</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Spine</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<item>
+					<Name>GLK</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GLL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBB</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHB</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHH</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKH</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>ULW</ShortBodyName>
+					<Name>lower lumbar spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OLW</ShortBodyName>
+					<Name>upper lumbar spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>UBW</ShortBodyName>
+					<Name>lower thoracic spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OBW</ShortBodyName>
+					<Name>upper thoracic spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>UHW</ShortBodyName>
+					<Name>lower cervical spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OHW</ShortBodyName>
+					<Name>upper cervical spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>KO</ShortBodyName>
+					<Name>head</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Head</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<Name>GKH</Name>
+				<Dof>
+					<item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+				</Dof>
+			</Articulation>
+			<Body>
+				<ShortBodyName>KO</ShortBodyName>
+				<Name>head</Name>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Left Arm</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<item>
+					<Name>GSBL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GELL</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHAL</Name>
+					<Dof>
+					  <item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					  </item>
+					  <item>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					  </item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>SBL</ShortBodyName>
+					<Name>left clavicle</Name>
+				</item>
+				<item>
+					<ShortBodyName>OAL</ShortBodyName>
+					<Name>left upper arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>UAL</ShortBodyName>
+					<Name>left lower arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>HAL</ShortBodyName>
+					<Name>left hand</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Right Arm</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<item>
+					<Name>GSBR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GELR</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHAR</Name>
+					<Dof>
+					  <item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					  </item>
+					  <item>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					  </item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>SBR</ShortBodyName>
+					<Name>right clavicle</Name>
+				</item>
+				<item>
+					<ShortBodyName>OAR</ShortBodyName>
+					<Name>right upper arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>UAR</ShortBodyName>
+					<Name>right lower arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>HAR</ShortBodyName>
+					<Name>right hand</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Right Hand</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<item>
+					<Name>GACR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>DG1R</ShortBodyName>
+					<Name>right thumb finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG2R</ShortBodyName>
+					<Name>right thumb finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG3R</ShortBodyName>
+					<Name>right thumb finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG1R</ShortBodyName>
+					<Name>right index finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG2R</ShortBodyName>
+					<Name>right index finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG3R</ShortBodyName>
+					<Name>right index finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG1R</ShortBodyName>
+					<Name>right middle finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG2R</ShortBodyName>
+					<Name>right middle finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG3R</ShortBodyName>
+					<Name>right middle finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG1R</ShortBodyName>
+					<Name>right ring finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG2R</ShortBodyName>
+					<Name>right ring finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG3R</ShortBodyName>
+					<Name>right ring finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG1R</ShortBodyName>
+					<Name>right little finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG2R</ShortBodyName>
+					<Name>right little finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG3R</ShortBodyName>
+					<Name>right little finger 3</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Left Hand</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<Articulation>
+				<item>
+					<Name>GACL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>DG1L</ShortBodyName>
+					<Name>left thumb finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG2L</ShortBodyName>
+					<Name>left thumb finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG3L</ShortBodyName>
+					<Name>left thumb finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG1L</ShortBodyName>
+					<Name>left index finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG2L</ShortBodyName>
+					<Name>left index finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG3L</ShortBodyName>
+					<Name>left index finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG1L</ShortBodyName>
+					<Name>left middle finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG2L</ShortBodyName>
+					<Name>left middle finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG3L</ShortBodyName>
+					<Name>left middle finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG1L</ShortBodyName>
+					<Name>left ring finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG2L</ShortBodyName>
+					<Name>left ring finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG3L</ShortBodyName>
+					<Name>left ring finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG1L</ShortBodyName>
+					<Name>left little finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG2L</ShortBodyName>
+					<Name>left little finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG3L</ShortBodyName>
+					<Name>left little finger 3</Name>
+				</item>
+			</Body>
+		</item>
+	</chains>
+	<FlexibleCrown>
+		<item>OLW</item>
+		<item>UBW</item>
+		<item>OBW</item>
+		<item>OAL</item>
+		<item>UAL</item>
+		<item>HAL</item>
+		<item>DG2L</item>
+		<item>DG3L</item>
+		<item>ZG1L</item>
+		<item>ZG2L</item>
+		<item>ZG3L</item>
+		<item>MG1L</item>
+		<item>MG2L</item>
+		<item>MG3L</item>
+		<item>RG1L</item>
+		<item>RG2L</item>
+		<item>RG3L</item>
+		<item>KG1L</item>
+		<item>KG2L</item>
+		<item>KG3L</item>
+		<item>OAR</item>
+		<item>UAR</item>
+		<item>HAR</item>
+		<item>DG2R</item>
+		<item>DG3R</item>
+		<item>ZG1R</item>
+		<item>ZG2R</item>
+		<item>ZG3R</item>
+		<item>MG1R</item>
+		<item>MG2R</item>
+		<item>MG3R</item>
+		<item>RG1R</item>
+		<item>RG2R</item>
+		<item>RG3R</item>
+		<item>KG1R</item>
+		<item>KG2R</item>
+		<item>KG3R</item>
+		<item>OSL</item>
+		<item>USL</item>
+		<item>OSR</item>
+		<item>USR</item>
+	</FlexibleCrown>
+	<MaxTorquesCoeffs>
+		<item>
+			<Joint>GELL</Joint>
+			<Directions>
+				<item>
+					<Name>yp</Name>
+					<Constante>32.0414</Constante>
+					<x>-0.0437</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>ym</Name>
+					<Constante>37.5636</Constante>
+					<x>0</x>
+					<y>-0.2116</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+			</Directions>
+		</item>
+		<item>
+			<Joint>GELR</Joint>
+			<Directions>
+				<item>
+					<Name>yp</Name>
+					<Constante>38.2149</Constante>
+					<x>0</x>
+					<y>-0.1224</y>
+					<z>0</z>
+					<xx>-0.0013</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>ym</Name>
+					<Constante>42.6976</Constante>
+					<x>0</x>
+					<y>-0.4569</y>
+					<z>0</z>
+					<xx>-0.0013</xx>
+					<yy>-0.0022</yy>
+					<zz>0</zz>
+					<xy>-0.0016</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+			</Directions>
+		</item>
+		<item>
+			<Joint>GHAL</Joint>
+			<Directions>
+				<item>
+					<Name>ym</Name>
+					<Constante>46.0054</Constante>
+					<x>0</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>-0.0046</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>zp</Name>
+					<Constante>42.1156</Constante>
+					<x>0</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>-0.0061</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>zm</Name>
+					<Constante>30.188</Constante>
+					<x>0</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>-0.0101</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>yp</Name>
+					<Constante>45.0602</Constante>
+					<x>0.1446</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>-0.0017</yy>
+					<zz>-0.0051</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+			</Directions>
+		</item>
+		<item>
+			<Joint>GHAR</Joint>
+			<Directions>
+				<item>
+					<Name>yp</Name>
+					<Constante>59.2984</Constante>
+					<x>0</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>-0.0081</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>zm</Name>
+					<Constante>34.9539</Constante>
+					<x>0</x>
+					<y>0.158</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>-0.0039</yy>
+					<zz>-0.0064</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>zp</Name>
+					<Constante>42.48</Constante>
+					<x>0</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>-0.0066</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>ym</Name>
+					<Constante>49.6444</Constante>
+					<x>-0.127</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>-0.0039</yy>
+					<zz>-0.004</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+			</Directions>
+		</item>
+		<item>
+			<Joint>GHUL</Joint>
+			<Directions>
+				<item>
+					<Name>ym</Name>
+					<Constante>90.4567</Constante>
+					<x>0</x>
+					<y>-0.84</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>yp</Name>
+					<Constante>32.4683</Constante>
+					<x>0</x>
+					<y>0.0185833</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>zp</Name>
+					<Constante>103.96</Constante>
+					<x>0</x>
+					<y>0</y>
+					<z>-2.4536</z>
+					<xx>0</xx>
+					<yy>-0.0108</yy>
+					<zz>0.0202</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>zm</Name>
+					<Constante>70.8194</Constante>
+					<x>0</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>-0.0022</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+			</Directions>
+		</item>
+		<item>
+			<Joint>GHUR</Joint>
+			<Directions>
+				<item>
+					<Name>ym</Name>
+					<Constante>75.1633</Constante>
+					<x>0</x>
+					<y>1.4456</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>yp</Name>
+					<Constante>83.46</Constante>
+					<x>0</x>
+					<y>0.7206</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>zp</Name>
+					<Constante>100.493</Constante>
+					<x>0</x>
+					<y>0</y>
+					<z>-2.40427</z>
+					<xx>0</xx>
+					<yy>-0.00863148</yy>
+					<zz>0.0207534</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>zm</Name>
+					<Constante>80.0523</Constante>
+					<x>0</x>
+					<y>0</y>
+					<z>-0.2075</z>
+					<xx>-0.0055</xx>
+					<yy>-0.0062</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+			</Directions>
+		</item>
+		<item>
+			<Joint>GKNL</Joint>
+			<Directions>
+				<item>
+					<Name>yp</Name>
+					<Constante>70.252</Constante>
+					<x>0</x>
+					<y>0.9657</y>
+					<z>0</z>
+					<xx>-0.0082</xx>
+					<yy>-0.0091</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>ym</Name>
+					<Constante>55.8421</Constante>
+					<x>0</x>
+					<y>2.4915</y>
+					<z>0</z>
+					<xx>-0.0188</xx>
+					<yy>-0.0141</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+			</Directions>
+		</item>
+		<item>
+			<Joint>GKNR</Joint>
+			<Directions>
+				<item>
+					<Name>yp</Name>
+					<Constante>77.7489</Constante>
+					<x>0</x>
+					<y>0.9115</y>
+					<z>0</z>
+					<xx>-0.0091</xx>
+					<yy>-0.0091</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>ym</Name>
+					<Constante>31.1435</Constante>
+					<x>0</x>
+					<y>3.0938</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>-0.0183</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+			</Directions>
+		</item>
+		<item>
+			<Joint>GSL</Joint>
+			<Directions>
+				<item>
+					<Name>ym</Name>
+					<Constante>67.5777</Constante>
+					<x>0</x>
+					<y>-0.4593</y>
+					<z>0.182</z>
+					<xx>0</xx>
+					<yy>-0.0027</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0.0036</yz>
+				</item>
+				<item>
+					<Name>zm</Name>
+					<Constante>55.6162</Constante>
+					<x>0.0706</x>
+					<y>-0.0828</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0.0017</yy>
+					<zz>-0.0004</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>-0.0022</yz>
+				</item>
+				<item>
+					<Name>zp</Name>
+					<Constante>47.0112</Constante>
+					<x>0.0575384</x>
+					<y>-0.114809</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0.00192493</yy>
+					<zz>0</zz>
+					<xy>-0.00106053</xy>
+					<xz>-0.000780484</xz>
+					<yz>-0.00155796</yz>
+				</item>
+				<item>
+					<Name>yp</Name>
+					<Constante>20.5069</Constante>
+					<x>0.030297</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>-0.000829767</xx>
+					<yy>0</yy>
+					<zz>-0.000349066</zz>
+					<xy>0</xy>
+					<xz>-0.000323323</xz>
+					<yz>-0.000528342</yz>
+				</item>
+				<item>
+					<Name>xm</Name>
+					<Constante>21.103</Constante>
+					<x>0</x>
+					<y>-0.076955</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>xp</Name>
+					<Constante>20.5069</Constante>
+					<x>0.030297</x>
+					<y>0</y>
+					<z>0</z>
+					<xx>-0.000829767</xx>
+					<yy>0</yy>
+					<zz>-0.000349066</zz>
+					<xy>0</xy>
+					<xz>-0.000323323</xz>
+					<yz>-0.000528342</yz>
+				</item>
+			</Directions>
+		</item>
+		<item>
+			<Joint>GSR</Joint>
+			<Directions>
+				<item>
+					<Name>yp</Name>
+					<Constante>70.8738</Constante>
+					<x>0</x>
+					<y>0.392854</y>
+					<z>0.160965</z>
+					<xx>0</xx>
+					<yy>-0.00328541</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0</xz>
+					<yz>-0.00366065</yz>
+				</item>
+				<item>
+					<Name>zp</Name>
+					<Constante>50.4768</Constante>
+					<x>0</x>
+					<y>0.104905</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0.000686347</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>zm</Name>
+					<Constante>51.7419</Constante>
+					<x>-0.0601</x>
+					<y>0.1083</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0.0018</yy>
+					<zz>0</zz>
+					<xy>-0.0013</xy>
+					<xz>0</xz>
+					<yz>0.0021</yz>
+				</item>
+				<item>
+					<Name>ym</Name>
+					<Constante>60.2244</Constante>
+					<x>0.0704</x>
+					<y>0.1235</y>
+					<z>0.1218</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>-0.0018</xz>
+					<yz>0</yz>
+				</item>
+				<item>
+					<Name>xp</Name>
+					<Constante>20.6924</Constante>
+					<x>-0.0436</x>
+					<y>-0.0571</y>
+					<z>-0.0689</z>
+					<xx>-0.0006</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0.0007</xy>
+					<xz>0.0004</xz>
+					<yz>0.0006</yz>
+				</item>
+				<item>
+					<Name>xm</Name>
+					<Constante>21.4832</Constante>
+					<x>0</x>
+					<y>0.0289634</y>
+					<z>0</z>
+					<xx>0</xx>
+					<yy>0</yy>
+					<zz>0</zz>
+					<xy>0</xy>
+					<xz>0.00038014</xz>
+					<yz>0</yz>
+				</item>
+			</Directions>
+		</item>
+	</MaxTorquesCoeffs>
+<!-- 	<CoordinationLaws>
+		<item>
+			<CoordinationName>Spine Axial Rotation</CoordinationName>
+			<DofRelations>
+				<item>
+					<DofName>GLL.rx</DofName>
+					<Relation>6/54*AngleSum</Relation>
+				</item>
+				<item>
+					<DofName>GBL.rx</DofName>
+					<Relation>8/54*AngleSum</Relation>
+				</item>
+				<item>
+					<DofName>GBB.rx</DofName>
+					<Relation>20/54*AngleSum</Relation>
+				</item>
+				<item>
+					<DofName>GHB.rx</DofName>
+					<Relation>20/54*AngleSum</Relation>
+				</item>
+			</DofRelations>
+            <Chain>Spine</Chain>
+			<RangeOfMotion>
+				<AngleSum>Auto</AngleSum>
+			</RangeOfMotion>
+			</item>
+		<item>
+			<CoordinationName>Spine Lateral Flexion</CoordinationName>
+			<DofRelations>
+				<item>
+					<DofName>GLK.ry</DofName>
+					<Relation>11/55*AngleSum</Relation>
+				</item>
+				<item>
+					<DofName>GLL.ry</DofName>
+					<Relation>13/55*AngleSum</Relation>
+				</item>
+				<item>
+					<DofName>GBL.ry</DofName>
+					<Relation>9/55*AngleSum</Relation>
+				</item>
+				<item>
+					<DofName>GBB.ry</DofName>
+					<Relation>12/55*AngleSum</Relation>
+				</item>
+				<item>
+					<DofName>GHB.ry</DofName>
+					<Relation>10/55*AngleSum</Relation>
+				</item>
+			</DofRelations>
+            <Chain>Spine</Chain>
+			<RangeOfMotion>
+				<AngleSum>Auto</AngleSum>
+			</RangeOfMotion>
+		</item>
+		<item>
+			<CoordinationName>Spine Flexion</CoordinationName>
+			<DofRelations>
+				<item>
+					<DofName>GLK.rz</DofName>
+					<Relation>(0.285*AngleSum-0.002*AngleSum^2)-200*(NDist-1)</Relation>
+				</item>
+				<item>
+					<DofName>GLL.rz</DofName>
+					<Relation>(0.23*AngleSum+0.0011*AngleSum^2)</Relation>
+				</item>
+				<item>
+					<DofName>GBL.rz</DofName>
+					<Relation>(0.00048*AngleSum-0.0005*AngleSum^2+0.000033*AngleSum^3)</Relation>
+				</item>
+				<item>
+					<DofName>GBB.rz</DofName>
+					<Relation>(0.14*AngleSum-0.0004*AngleSum^2+0.0000285*AngleSum^3)+200*(NDist-1)</Relation>
+				</item>
+			</DofRelations>
+            <Chain>Spine</Chain>
+			<RangeOfMotion>
+				<AngleSum>Auto</AngleSum>
+				<NDist>0.8 1.02</NDist>
+			</RangeOfMotion>
+		</item>
+	</CoordinationLaws> -->
+	<chainsForVolumes>
+		<item>
+			<ChainName>Whole Body</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore>1</ignore>
+			<linked/>
+			<Articulation>
+				<item>
+					<Name>GHZ</Name>
+					<Dof>
+						<item>
+							<Name>x</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>y</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>z</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GLK</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GLL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBB</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHB</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHH</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKH</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GAUM</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHUL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKNL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSPL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GFBL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHUR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKNR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSPR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GFBR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBRK</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSBL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GELL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHAL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSBR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GELR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHAR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK2L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK3L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>0.2</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK2R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK3R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>BEC</ShortBodyName>
+					<Name>pelvis</Name>
+				</item>
+				<item>
+					<ShortBodyName>ULW</ShortBodyName>
+					<Name>lower lumbar spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OLW</ShortBodyName>
+					<Name>upper lumbar spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>UBW</ShortBodyName>
+					<Name>lower thoracic spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OBW</ShortBodyName>
+					<Name>upper thoracic spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>UHW</ShortBodyName>
+					<Name>lower cervical spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OHW</ShortBodyName>
+					<Name>upper cervical spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>KO</ShortBodyName>
+					<Name>head</Name>
+				</item>
+				<item>
+					<ShortBodyName>OSL</ShortBodyName>
+					<Name>left thigh</Name>
+				</item>
+				<item>
+					<ShortBodyName>USL</ShortBodyName>
+					<Name>left lower leg</Name>
+				</item>
+				<item>
+					<ShortBodyName>FUL</ShortBodyName>
+					<Name>left foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>FBL</ShortBodyName>
+					<Name>left ball of foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>OSR</ShortBodyName>
+					<Name>right thigh</Name>
+				</item>
+				<item>
+					<ShortBodyName>USR</ShortBodyName>
+					<Name>right lower leg</Name>
+				</item>
+				<item>
+					<ShortBodyName>FUR</ShortBodyName>
+					<Name>right foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>FBR</ShortBodyName>
+					<Name>right ball of foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>SBL</ShortBodyName>
+					<Name>left clavicle</Name>
+				</item>
+				<item>
+					<ShortBodyName>OAL</ShortBodyName>
+					<Name>left upper arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>UAL</ShortBodyName>
+					<Name>left lower arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>HAL</ShortBodyName>
+					<Name>left hand</Name>
+				</item>
+				<item>
+					<ShortBodyName>SBR</ShortBodyName>
+					<Name>right clavicle</Name>
+				</item>
+				<item>
+					<ShortBodyName>OAR</ShortBodyName>
+					<Name>right upper arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>UAR</ShortBodyName>
+					<Name>right lower arm</Name>
+				</item>
+				<item>
+					<ShortBodyName>HAR</ShortBodyName>
+					<Name>right hand</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG1L</ShortBodyName>
+					<Name>left thumb finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG2L</ShortBodyName>
+					<Name>left thumb finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG3L</ShortBodyName>
+					<Name>left thumb finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG1L</ShortBodyName>
+					<Name>left index finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG2L</ShortBodyName>
+					<Name>left index finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG3L</ShortBodyName>
+					<Name>left index finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG1L</ShortBodyName>
+					<Name>left middle finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG2L</ShortBodyName>
+					<Name>left middle finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG3L</ShortBodyName>
+					<Name>left middle finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG1L</ShortBodyName>
+					<Name>left ring finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG2L</ShortBodyName>
+					<Name>left ring finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG3L</ShortBodyName>
+					<Name>left ring finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG1L</ShortBodyName>
+					<Name>left little finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG2L</ShortBodyName>
+					<Name>left little finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG3L</ShortBodyName>
+					<Name>left little finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG1R</ShortBodyName>
+					<Name>right thumb finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG2R</ShortBodyName>
+					<Name>right thumb finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG3R</ShortBodyName>
+					<Name>right thumb finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG1R</ShortBodyName>
+					<Name>right index finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG2R</ShortBodyName>
+					<Name>right index finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG3R</ShortBodyName>
+					<Name>right index finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG1R</ShortBodyName>
+					<Name>right middle finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG2R</ShortBodyName>
+					<Name>right middle finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG3R</ShortBodyName>
+					<Name>right middle finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG1R</ShortBodyName>
+					<Name>right ring finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG2R</ShortBodyName>
+					<Name>right ring finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG3R</ShortBodyName>
+					<Name>right ring finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG1R</ShortBodyName>
+					<Name>right little finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG2R</ShortBodyName>
+					<Name>right little finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG3R</ShortBodyName>
+					<Name>right little finger 3</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Pelvis</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore>1</ignore>
+			<linked/>
+			<Articulation>
+				<Name>GHZ</Name>
+				<Dof>
+					<item>
+						<Name>x</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>y</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>z</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+				</Dof>
+			</Articulation>
+			<Body>
+				<ShortBodyName>BEC</ShortBodyName>
+				<Name>pelvis</Name>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Left Thigh</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Pelvis</item>
+				<item>Chest</item>
+				<item>Left Lower Leg</item>
+			</linked>
+			<Articulation>
+				<item>
+					<Name>GHUL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>OSL</ShortBodyName>
+					<Name>left thigh</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Left Lower Leg</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Left Thigh</item>
+				<item>Left Foot</item>
+			</linked>
+			<Articulation>
+				<item>
+					<Name>GKNL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>USL</ShortBodyName>
+					<Name>left lower leg</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Left Foot</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Left Lower Leg</item>
+			</linked>
+			<Articulation>
+				<item>
+					<Name>GSPL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GFBL</Name>
+					<Dof>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>FUL</ShortBodyName>
+					<Name>left foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>FBL</ShortBodyName>
+					<Name>left ball of foot</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Right Thigh</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Pelvis</item>
+				<item>Chest</item>
+				<item>Right Lower Leg</item>
+			</linked>
+			<Articulation>
+				<item>
+					<Name>GHUR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>OSR</ShortBodyName>
+					<Name>right thigh</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Right Lower Leg</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Right Thigh</item>
+				<item>Right Foot</item>
+			</linked>
+			<Articulation>
+				<item>
+					<Name>GKNR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>USR</ShortBodyName>
+					<Name>right lower leg</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Right Foot</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Right Lower Leg</item>
+			</linked>
+			<Articulation>
+				<item>
+					<Name>GSPR</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GFBR</Name>
+					<Dof>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>FUR</ShortBodyName>
+					<Name>right foot</Name>
+				</item>
+				<item>
+					<ShortBodyName>FBR</ShortBodyName>
+					<Name>right ball of foot</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Chest</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Left Thigh</item>
+				<item>Right Thigh</item>
+				<item>Left Upper Arm</item>
+				<item>Right Upper Arm</item>
+				<item>Head</item>
+			</linked>
+			<Articulation>
+				<item>
+					<Name>GHZ</Name>
+					<Dof>
+						<item>
+							<Name>x</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>y</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>z</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GLK</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GLL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBL</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GBB</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHB</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GHH</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GKH</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSBL</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GSBR</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>BEC</ShortBodyName>
+					<Name>pelvis</Name>
+				</item>
+				<item>
+					<ShortBodyName>ULW</ShortBodyName>
+					<Name>lower lumbar spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OLW</ShortBodyName>
+					<Name>upper lumbar spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>UBW</ShortBodyName>
+					<Name>lower thoracic spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OBW</ShortBodyName>
+					<Name>upper thoracic spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>UHW</ShortBodyName>
+					<Name>lower cervical spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>OHW</ShortBodyName>
+					<Name>upper cervical spine</Name>
+				</item>
+				<item>
+					<ShortBodyName>SBL</ShortBodyName>
+					<Name>left clavicle</Name>
+				</item>
+				<item>
+					<ShortBodyName>SBR</ShortBodyName>
+					<Name>right clavicle</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Head</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Chest</item>
+			</linked>
+			<Articulation>
+				<Name>GKH</Name>
+				<Dof>
+					<item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+				</Dof>
+			</Articulation>
+			<Body>
+				<ShortBodyName>KO</ShortBodyName>
+				<Name>head</Name>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Left Upper Arm</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Left Arm</item>
+				<item>Chest</item>
+			</linked>
+			<Articulation>
+				<Name>GSL</Name>
+				<Dof>
+					<item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+				</Dof>
+			</Articulation>
+			<Body>
+				<ShortBodyName>OAL</ShortBodyName>
+				<Name>left upper arm</Name>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Left Arm</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Left Upper Arm</item>
+				<item>Left Hand</item>
+			</linked>
+			<Articulation>
+				<Name>GELL</Name>
+				<Dof>
+					<item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+				</Dof>
+			</Articulation>
+			<Body>
+				<ShortBodyName>UAL</ShortBodyName>
+				<Name>left lower arm</Name>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Left Hand</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Left Arm</item>
+			</linked>
+			<Articulation>
+				<item>
+					<Name>GHAL</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD1L</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ1L</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM1L</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR1L</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK1L</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK2L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK3L</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>HAL</ShortBodyName>
+					<Name>left hand</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG1L</ShortBodyName>
+					<Name>left thumb finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG2L</ShortBodyName>
+					<Name>left thumb finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG3L</ShortBodyName>
+					<Name>left thumb finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG1L</ShortBodyName>
+					<Name>left index finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG2L</ShortBodyName>
+					<Name>left index finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG3L</ShortBodyName>
+					<Name>left index finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG1L</ShortBodyName>
+					<Name>left middle finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG2L</ShortBodyName>
+					<Name>left middle finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG3L</ShortBodyName>
+					<Name>left middle finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG1L</ShortBodyName>
+					<Name>left ring finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG2L</ShortBodyName>
+					<Name>left ring finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG3L</ShortBodyName>
+					<Name>left ring finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG1L</ShortBodyName>
+					<Name>left little finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG2L</ShortBodyName>
+					<Name>left little finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG3L</ShortBodyName>
+					<Name>left little finger 3</Name>
+				</item>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Right Upper Arm</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Chest</item>
+				<item>Right Arm</item>
+			</linked>
+			<Articulation>
+				<Name>GSR</Name>
+				<Dof>
+					<item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>rz</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+				</Dof>
+			</Articulation>
+			<Body>
+				<ShortBodyName>OAR</ShortBodyName>
+				<Name>right upper arm</Name>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Right Arm</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Right Upper Arm</item>
+				<item>Right Hand</item>
+			</linked>
+			<Articulation>
+				<Name>GELR</Name>
+				<Dof>
+					<item>
+						<Name>rx</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+					<item>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</item>
+				</Dof>
+			</Articulation>
+			<Body>
+				<ShortBodyName>UAR</ShortBodyName>
+				<Name>right lower arm</Name>
+			</Body>
+		</item>
+		<item>
+			<ChainName>Right Hand</ChainName>
+			<DeltaTetaStop>1</DeltaTetaStop>
+			<ignore/>
+			<linked>
+				<item>Right Arm</item>
+			</linked>
+			<Articulation>
+				<item>
+					<Name>GHAR</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD1R</Name>
+					<Dof>
+						<item>
+							<Name>rx</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GD3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ1R</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GZ3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM1R</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GM3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR1R</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GR3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK1R</Name>
+					<Dof>
+						<item>
+							<Name>ry</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+						<item>
+							<Name>rz</Name>
+							<Weight>1</Weight>
+							<RefPosture>1</RefPosture>
+						</item>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK2R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+				<item>
+					<Name>GK3R</Name>
+					<Dof>
+						<Name>ry</Name>
+						<Weight>1</Weight>
+						<RefPosture>1</RefPosture>
+					</Dof>
+				</item>
+			</Articulation>
+			<Body>
+				<item>
+					<ShortBodyName>HAR</ShortBodyName>
+					<Name>right hand</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG1R</ShortBodyName>
+					<Name>right thumb finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG2R</ShortBodyName>
+					<Name>right thumb finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>DG3R</ShortBodyName>
+					<Name>right thumb finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG1R</ShortBodyName>
+					<Name>right index finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG2R</ShortBodyName>
+					<Name>right index finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>ZG3R</ShortBodyName>
+					<Name>right index finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG1R</ShortBodyName>
+					<Name>right middle finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG2R</ShortBodyName>
+					<Name>right middle finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>MG3R</ShortBodyName>
+					<Name>right middle finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG1R</ShortBodyName>
+					<Name>right ring finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG2R</ShortBodyName>
+					<Name>right ring finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>RG3R</ShortBodyName>
+					<Name>right ring finger 3</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG1R</ShortBodyName>
+					<Name>right little finger 1</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG2R</ShortBodyName>
+					<Name>right little finger 2</Name>
+				</item>
+				<item>
+					<ShortBodyName>KG3R</ShortBodyName>
+					<Name>right little finger 3</Name>
+				</item>
+			</Body>
+		</item>
+	</chainsForVolumes>
+	<BodyDimensions>
+		<ExternalDimensions>
+			<item>
+				<Name>Hand Length</Name>
+				<!-- premieres valeurs pour les femmes, deuxiemes pour les hommes -->
+				<Mean>174.9 193.3</Mean>
+				<Std>9.06 10.94</Std>
+				<Correlations>1 1</Correlations>
+				<PostureName>zero90</PostureName>
+				<Points>
+					<item>GHAR</item>
+					<item>PMSR</item>
+				</Points>
+				<Direction>y</Direction>
+			</item>
+			<item>
+				<Name>Hand Width</Name>
+				<!-- premieres valeurs pour les femmes, deuxiemes pour les hommes -->
+				<Mean>77.2 87.1</Mean>
+				<Std>4.07 4.80</Std>
+				<Correlations>0.62 0.56 1 1</Correlations>
+				<PostureName>zero90</PostureName>
+				<Points>
+					<item>HAR0101</item>
+					<item>HAR0105</item>
+				</Points>
+				<Direction>x</Direction>
+			</item>
+		</ExternalDimensions>
+		<BodyLength>
+			<item>
+				<Name>GD1R</Name>
+				<Relation>
+					<x>23.5/195*HandLength</x>
+					<y>0.385*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GD2R</Name>
+				<Relation>
+					<x>40/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GD3R</Name>
+				<Relation>
+					<x>36/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PDSR</Name>
+				<Relation>
+					<x>28/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GZ1R</Name>
+				<Relation>
+					<x>93/195*HandLength</x>
+					<y>0.422*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GZ2R</Name>
+				<Relation>
+					<x>39.5/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GZ3R</Name>
+				<Relation>
+					<x>26/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PZSR</Name>
+				<Relation>
+					<x>25.5/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GM1R</Name>
+				<Relation>
+					<x>93/195*HandLength</x>
+					<y>0.14*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GM2R</Name>
+				<Relation>
+					<x>42/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GM3R</Name>
+				<Relation>
+					<x>34/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PMSR</Name>
+				<Relation>
+					<x>26/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GR1R</Name>
+				<Relation>
+					<x>91/195*HandLength</x>
+					<y>-0.14*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GR2R</Name>
+				<Relation>
+					<x>41/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GR3R</Name>
+				<Relation>
+					<x>29/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PRSR</Name>
+				<Relation>
+					<x>25/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GK1R</Name>
+				<Relation>
+					<x>80.5/195*HandLength</x>
+					<y>-0.422*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GK2R</Name>
+				<Relation>
+					<x>34/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GK3R</Name>
+				<Relation>
+					<x>20/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PKSR</Name>
+				<Relation>
+					<x>24/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GD1L</Name>
+				<Relation>
+					<x>23.5/195*HandLength</x>
+					<y>0.385*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GD2L</Name>
+				<Relation>
+					<x>40/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GD3L</Name>
+				<Relation>
+					<x>36/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PDSL</Name>
+				<Relation>
+					<x>28/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GZ1L</Name>
+				<Relation>
+					<x>93/195*HandLength</x>
+					<y>0.422*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GZ2L</Name>
+				<Relation>
+					<x>39.5/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GZ3L</Name>
+				<Relation>
+					<x>26/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PZSL</Name>
+				<Relation>
+					<x>25.5/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GM1L</Name>
+				<Relation>
+					<x>93/195*HandLength</x>
+					<y>0.14*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GM2L</Name>
+				<Relation>
+					<x>42/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GM3L</Name>
+				<Relation>
+					<x>34/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PMSL</Name>
+				<Relation>
+					<x>26/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GR1L</Name>
+				<Relation>
+					<x>91/195*HandLength</x>
+					<y>-0.14*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GR2L</Name>
+				<Relation>
+					<x>41/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GR3L</Name>
+				<Relation>
+					<x>29/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PRSL</Name>
+				<Relation>
+					<x>25/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GK1L</Name>
+				<Relation>
+					<x>80.5/195*HandLength</x>
+					<y>-0.422*HandWidth</y>
+				</Relation>
+			</item>
+			<item>
+				<Name>GK2L</Name>
+				<Relation>
+					<x>34/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>GK3L</Name>
+				<Relation>
+					<x>20/195*HandLength</x>
+				</Relation>
+			</item>
+			<item>
+				<Name>PKSL</Name>
+				<Relation>
+					<x>24/195*HandLength</x>
+				</Relation>
+			</item>
+		</BodyLength>
+		<Bodies>
+			<item>
+				<Name><item>HAR</item><item>HAL</item></Name>
+				<Rim>2</Rim>
+				<LongitudinalPosition>0.8396 0.7831 0.3236 0.3237 0.3237 0.3236 0.3235 0.7830</LongitudinalPosition>
+				<Angles>0 38 96 142 180 218 262 322</Angles>
+				<Offset>
+					<y>5</y>
+					<z>0</z>
+				</Offset>
+				<Radius>20.0023*HandWidth/87.98</Radius>
+				<CosFactors>[0,0.0333*HandWidth/87.98,0,-1.2426*HandWidth/87.98]</CosFactors>
+				<SinFactors>[0,-0.1421*HandWidth/87.98,0,0.1513*HandWidth/87.98]</SinFactors>
+				<Y2Z>2.5003</Y2Z>
+			</item>
+			<item>
+				<Name><item>MG1R</item><item>MG1L</item></Name>
+				<Rim>1 2</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>1.1*1.8*(-5.6358+0.23776*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>(1.7237/(-5.6358+0.23776*HandWidth)+1.0594)/1.8</Y2Z>
+			</item>
+			<item>
+				<Name><item>MG2R</item><item>MG2L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>1.5*(-5.6358+0.23776*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>(1.7237/(-5.6358+0.23776*HandWidth)+1.0594)/1.5*1.1</Y2Z>
+			</item>
+			<item>
+				<Name><item>MG3R</item><item>MG3L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>(-5.6358+0.23776*HandWidth)/2</Radius><!-- 14.9/2*HandWidth/87.1  -->
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>1.7237/(-5.6358+0.23776*HandWidth)+1.0594</Y2Z><!-- 17.9/14.9  -->
+			</item>
+			<item>
+				<Name><item>MG3R</item><item>MG3L</item></Name>
+				<Rim>2</Rim>
+				<LongitudinalPosition>1</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>0.8*(-5.6358+0.23776*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>1.7237/(-5.6358+0.23776*HandWidth)+1.0594</Y2Z>
+			</item>
+			<item>
+				<Name><item>ZG1R</item><item>ZG1L</item></Name>
+				<Rim>1 2</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>1.1*1.8*(-5.0908+0.2295*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>(1.3466/(-5.0908+0.2295*HandWidth)+1.1116)/1.8</Y2Z>
+			</item>
+			<item>
+				<Name><item>ZG2R</item><item>ZG2L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>1.5*(-5.0908+0.2295*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>(1.3466/(-5.0908+0.2295*HandWidth)+1.1116)/1.5*1.1</Y2Z>
+			</item>
+			<item>
+				<Name><item>ZG3R</item><item>ZG3L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>(-5.0908+0.2295*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>1.3466/(-5.0908+0.2295*HandWidth)+1.1116</Y2Z>
+			</item>
+			<item>
+				<Name><item>ZG3R</item><item>ZG3L</item></Name>
+				<Rim>2</Rim>
+				<LongitudinalPosition>1</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>0.8*(-5.0908+0.2295*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>1.3466/(-5.0908+0.2295*HandWidth)+1.1116</Y2Z>
+			</item>
+			<item>
+				<Name><item>RG1R</item><item>RG1L</item></Name>
+				<Rim>1 2</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>1.1*1.8*(-4.0825+0.20182*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>(3.7143/(-4.0825+0.20182*HandWidth)+0.94286)/1.8</Y2Z>
+			</item>
+			<item>
+				<Name><item>RG2R</item><item>RG2L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>1.5*(-4.0825+0.20182*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>(3.7143/(-4.0825+0.20182*HandWidth)+0.94286)/1.5*1.1</Y2Z>
+			</item>
+			<item>
+				<Name><item>RG3R</item><item>RG3L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>(-4.0825+0.20182*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>3.7143/(-4.0825+0.20182*HandWidth)+0.942861</Y2Z>
+			</item>
+			<item>
+				<Name><item>RG3R</item><item>RG3L</item></Name>
+				<Rim>2</Rim>
+				<LongitudinalPosition>1</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>0.8*(-4.0825+0.20182*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>3.7143/(-4.0825+0.20182*HandWidth)+0.94286</Y2Z>
+			</item>
+			<item>
+				<Name><item>KG1R</item><item>KG1L</item></Name>
+				<Rim>1 2</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>1.1*1.8*(-6.5737+0.22017*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>(1.0838/(-6.5737+0.22017*HandWidth)+1.1331)/1.8</Y2Z>
+			</item>
+			<item>
+				<Name><item>KG2R</item><item>KG2L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>1.5*(-6.5737+0.22017*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>(1.0838/(-6.5737+0.22017*HandWidth)+1.1331)/1.5*1.1</Y2Z>
+			</item>
+			<item>
+				<Name><item>KG3R</item><item>KG3L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>(-6.5737+0.22017*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>1.0838/(-6.5737+0.22017*HandWidth)+1.1331</Y2Z>
+			</item>
+			<item>
+				<Name><item>KG3R</item><item>KG3L</item></Name>
+				<Rim>2</Rim>
+				<LongitudinalPosition>1</LongitudinalPosition>
+				<Angles>63 116 180 243 296 360</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>0.8*(-6.5737+0.22017*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>1.0838/(-6.5737+0.22017*HandWidth)+1.1331</Y2Z>
+			</item>
+			<item>
+				<Name><item>DG2R</item><item>DG2L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>25 100 150 210 260 335</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>14.82*HandWidth/89</Radius>
+				<CosFactors>0 1.192</CosFactors>
+				<SinFactors>0 0.03</SinFactors>
+				<Y2Z>0.83</Y2Z>
+			</item>
+			<item>
+				<Name><item>DG3R</item><item>DG3L</item></Name>
+				<Rim>1</Rim>
+				<LongitudinalPosition>0</LongitudinalPosition>
+				<Angles>25 90 150 210 270 335</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>(-8.3203+0.31222*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>9.8555/(-8.3203+0.31222*HandWidth)+0.61218</Y2Z>
+			</item>
+			<item>
+				<Name><item>DG3R</item><item>DG3L</item></Name>
+				<Rim>2</Rim>
+				<LongitudinalPosition>1</LongitudinalPosition>
+				<Angles>35 90 160 200 270 325</Angles>
+				<Offset>
+					<y>0</y>
+					<z>0</z>
+				</Offset>
+				<Radius>0.6*(-8.3203+0.31222*HandWidth)/2</Radius>
+				<CosFactors>0</CosFactors>
+				<SinFactors>0</SinFactors>
+				<Y2Z>9.8555/(-8.3203+0.31222*HandWidth)+0.61218</Y2Z>
+			</item>
+		</Bodies>
+	</BodyDimensions>
+    <InverseDynamics>
+	  <PostureName>DynReferencePosture</PostureName>
+	  <ComparisonPoint>
+		<Body>pelvis</Body>
+		<ExcludeBody>lower lumbar spine</ExcludeBody>
+	    <Joint>lower lumbar spine joint</Joint>
+	  </ComparisonPoint>
+	  <BodySegmentInertialProperties>
+	    <item>
+		  <BodyName>pelvis</BodyName>
+		  <Origin>lower lumbar spine joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>pelvis joint</End>
+		  <MassFactor>14.6 14.2</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>-0.9 -23.2 0.2</item>
+			<item>2.8 -28 -0.6</item>
+	      </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>91 100 79 -34 -1 -1</item>
+			<item>101 106 95 -25 -12 -8</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>pelvis joint</Joint>
+		  <MaxMoment>500000</MaxMoment>
+		  <MaxMoments/>
+	    </item>
+	    <item>
+		  <BodyName>lower lumbar spine</BodyName>
+		  <Origin>lower thoracic spine joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>lower lumbar spine joint</End>
+		  <MassFactor>4.1 2.9</MassFactor>
+		  <CenterOfMassFactor>
+		    <item> 24.4 -41.5 0.5</item>
+			<item>17.3 -36.1 -3.3</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>67 77 55 20 -3 -5</item>
+			<item>54 66 40 11 -6 -5</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>lower lumbar spine joint</Joint>
+		  <MaxMoment>234</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-234 143</Values>
+		    </item>
+			<item>
+			  <AxisName>LateralFlexion</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-159 159</Values>
+		    </item>
+		  </MaxMoments>
+		</item>
+	    <item>
+		  <BodyName>lower cervical spine</BodyName>
+		  <Origin>upper cervical spine joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>lower thoracic spine joint</End>
+		  <MassFactor>26.3 30.4</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>2.1 -52.8 0.1</item>
+			<item>0 -55.5 -0.4</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>39 33 35 -12 -3 1</item>
+			<item>42 33 36 -11 1 3</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>lower thoracic spine joint</Joint>
+		  <MaxMoment>234</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-234 143</Values>
+		    </item>
+			<item>
+			  <AxisName>LateralFlexion</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-159 159</Values>
+		    </item>
+		  </MaxMoments>
+		</item>
+	    <item>
+		  <BodyName>head</BodyName>
+		  <Origin>upper cervical spine joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>vertex</End>
+		  <MassFactor>6.7 6.7</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>-7 59.7 0</item>
+			<item>-6.2 55.5 0.1</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>32 27 34 -6 1 -1</item>
+			<item>31 25 33 -9 -2 3</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>upper cervical spine joint</Joint>
+		  <MaxMoment>100</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-100 100</Values>
+		    </item>
+		  </MaxMoments>
+		</item>
+	    <item>
+		  <BodyName>right thigh</BodyName>
+		  <Origin>right hip joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>right knee joint</End>
+		  <MassFactor>14.6 12.3</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>-7.7 -37.7 0.9</item>
+			<item>-4.1 -42.9 3.3</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>31 19 32 7 -2 -7</item>
+			<item>29 15 30 7 -2 -7</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>right hip joint</Joint>
+		  <MaxMoment>190</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-190 185</Values>
+		    </item>
+			<item>
+			  <AxisName>Abduction</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-100 100</Values>
+		    </item>
+			<item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>3</Axis>
+			  <Values>-60 60</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	    <item>
+		  <BodyName>right lower leg</BodyName>
+		  <Origin>right knee joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>right ankle joint</End>
+		  <MassFactor>4.5 4.8</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>-4.9 -40.4 3.1</item>
+			<item>-4.8 -41 0.7</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>28 10 28 2 1 6</item>
+			<item>28 10 28 -4 -2 5</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>right knee joint</Joint>
+		  <MaxMoment>168</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-168 100</Values>
+		    </item>
+			<item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-20 20</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	    <item>
+		  <BodyName>right foot</BodyName>
+		  <Origin>right ankle joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>right ball of foot joint</End>
+		  <MassFactor>1.0 1.2</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>27 -21.8 3.9</item>
+			<item>38.2 -15.1 2.6</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>17 36 35 -10 6 -4</item>
+			<item>17 37 36 13 -8 0</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>right ankle joint</Joint>
+		  <MaxMoment>126</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-126 126</Values>
+		    </item>
+			<item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-20 20</Values>
+		    </item>
+		  </MaxMoments>
+		</item>
+	    <item>
+		  <BodyName>left thigh</BodyName>
+		  <Origin>left hip joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+	 	  <End>left knee joint</End>
+		  <MassFactor>14.6 12.3</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>-7.7 -37.7 -0.9</item>
+			<item>-4.1 -42.9 -3.3</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>31 19 32 7 -2 -7</item>
+			<item>29 15 30 7 2 7</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>left hip joint</Joint>
+		  <MaxMoment>190</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-190 185</Values>
+		    </item>
+			<item>
+			  <AxisName>Abduction</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-100 100</Values>
+		    </item>
+			<item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>3</Axis>
+			  <Values>-60 60</Values>
+		    </item>
+		  </MaxMoments>
+	   </item>
+	    <item>
+		  <BodyName>left lower leg</BodyName>
+		  <Origin>left knee joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>left ankle joint</End>
+		  <MassFactor>4.5 4.8</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>-4.9 -40.4 -3.1</item>
+			<item>-4.8 -41 -0.7</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>28 10 28 2 1 6</item>
+			<item>28 10 28 -4 2 -5</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>left knee joint</Joint>
+		  <MaxMoment>168</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-168 100</Values>
+		    </item>
+			<item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-20 20</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	    <item>
+		  <BodyName>left foot</BodyName>
+		  <Origin>left ankle joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>left ball of foot joint</End>
+		  <MassFactor>1 1.2</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>27 -21.8 -3.9</item>
+			<item>38.2 -15.1 -2.6</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>17 36 35 -10 6 -4</item>
+			<item>17 37 36 13 8 0</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>left ankle joint</Joint>
+		  <MaxMoment>126</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-126 126</Values>
+		    </item>
+			<item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-20 20</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	    <item>
+		  <BodyName>right upper arm</BodyName>
+		  <Origin>right shoulder joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>right elbow joint</End>
+		  <MassFactor>2.2 2.4</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>-7.3 -45.4 -2.8</item>
+			<item>1.7 -45.2 -2.6</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>33 17 33 3 -5 14</item>
+			<item>31 14 32 6 5 2</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>right shoulder joint</Joint>
+		  <MaxMoment>92</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-67 92</Values>
+		    </item>
+			<item>
+			  <AxisName>Abduction</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-67 71</Values>
+		    </item>
+			<item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>3</Axis>
+			  <Values>-33 52</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	    <item>
+		  <BodyName>right lower arm</BodyName>
+		  <Origin>right elbow joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>right wrist joint</End>
+		  <MassFactor>1.3 1.7</MassFactor>
+		  <CenterOfMassFactor>
+		        <item>2.1 -41.1 1.9</item>
+			<item>1 -41.7 1.4</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>26 14 25 10 4 -13</item>
+			<item>28 11 27 3 2 -8</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>right elbow joint</Joint>
+		  <MaxMoment>77</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-46 77</Values>
+		    </item>
+		    <item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-15 15</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	    <item>
+		  <BodyName>right hand</BodyName>
+		  <Origin>right wrist joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>right middle finger 1 joint</End>
+		  <MassFactor>0.5 0.6</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>7.7 -76.8 4.8</item>
+			<item>8.2 -83.9 7.4</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>63 43 58 29 23 -28</item>
+			<item>61 38 56 22 15 -20</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>right wrist joint</Joint>
+		  <MaxMoment>15</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-10 15</Values>
+		    </item>
+		    <item>
+			  <AxisName>Abduction</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-15 15</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	    <item>
+		  <BodyName>left upper arm</BodyName>
+		  <Origin>left shoulder joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>left elbow joint</End>
+		  <MassFactor>2.2 2.4</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>-7.3 -45.4 2.8</item>
+			<item>1.7 -45.2 2.6</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>33 17 33 3 -5 14</item>
+			<item>31 14 32 6 -5 -2</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>left shoulder joint</Joint>
+		  <MaxMoment>92</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-67 92</Values>
+		    </item>
+			<item>
+			  <AxisName>Abduction</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-71 67</Values>
+		    </item>
+			<item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>3</Axis>
+			  <Values>-33 52</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	    <item>
+		  <BodyName>left lower arm</BodyName>
+		  <Origin>left elbow joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>left wrist joint</End>
+		  <MassFactor>1.3 1.7</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>2.1 -41.1 -1.9</item>
+			<item>1 -41.7 -1.4</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>26 14 25 10 4 -13</item>
+			<item>28 11 27 3 -2 8</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>left elbow joint</Joint>
+		  <MaxMoment>77</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-46 77</Values>
+		    </item>
+		    <item>
+			  <AxisName>AxialRotation</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-15 15</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	    <item>
+		  <BodyName>left hand</BodyName>
+		  <Origin>left wrist joint</Origin>
+		  <Matrix>
+		    <item>1 0 0</item>
+			<item>0 0 1</item>
+			<item>0 -1 0</item>
+		  </Matrix>
+		  <End>left middle finger 1 joint</End>
+		  <MassFactor>0.5 0.6</MassFactor>
+		  <CenterOfMassFactor>
+		    <item>7.7 -76.8 -4.8</item>
+			<item>8.2 -83.9 -7.4</item>
+		  </CenterOfMassFactor>
+		  <TensorOfInertiaFactor>
+		    <item>63 43 58 29 23 -28</item>
+			<item>61 38 56 22 -15 20</item>
+		  </TensorOfInertiaFactor>
+		  <Joint>left wrist joint</Joint>
+		  <MaxMoment>15</MaxMoment>
+		  <MaxMoments>
+		    <item>
+			  <AxisName>Flexion</AxisName>
+			  <Axis>2</Axis>
+			  <Values>-15 10</Values>
+		    </item>
+		    <item>
+			  <AxisName>Abduction</AxisName>
+			  <Axis>1</Axis>
+			  <Values>-15 15</Values>
+		    </item>
+		  </MaxMoments>
+	    </item>
+	  </BodySegmentInertialProperties>
+    </InverseDynamics>
+</root>

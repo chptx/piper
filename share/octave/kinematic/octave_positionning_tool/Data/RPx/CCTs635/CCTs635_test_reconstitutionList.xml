@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- written on 03-Jun-2016 12:00:37 by matlab -->
+<root>
+  <CapturedMotions>
+    <item>
+      <MotionId>CCTs635_ALs_seating.csv</MotionId>
+      <ManikinFile>CCTs635\Subjet\CCTs635.ramsisDimensions.mat</ManikinFile>
+      <ExperimentData>
+        <CommandTableFile>All.CommandTable.xml</CommandTableFile>
+        <MarkerDefinitionFile>All.MarkerDefinition.xml</MarkerDefinitionFile>
+      </ExperimentData>
+      <CapturedTrajectoryFile>CCTs635\Targets\CCTs635_ALs_seating.csv</CapturedTrajectoryFile>
+      <ProcessedDataFile>
+        <Movement>CCTs635\Reconstrcution\CCTs635_ALs_seating.rmr</Movement>
+      </ProcessedDataFile>
+    </item>
+  </CapturedMotions>
+</root>

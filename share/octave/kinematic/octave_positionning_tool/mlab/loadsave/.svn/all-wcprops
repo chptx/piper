@@ -1,0 +1,77 @@
+K 25
+svn:wc:ra_dav:version-url
+V 67
+/HumanModelForDesign/!svn/ver/379/ErgoToolBox/ViconToolbox/loadsave
+END
+LireFichierVICON.m
+K 25
+svn:wc:ra_dav:version-url
+V 86
+/HumanModelForDesign/!svn/ver/295/ErgoToolBox/ViconToolbox/loadsave/LireFichierVICON.m
+END
+SaveDataVICON.m
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/HumanModelForDesign/!svn/ver/295/ErgoToolBox/ViconToolbox/loadsave/SaveDataVICON.m
+END
+SaveData.m
+K 25
+svn:wc:ra_dav:version-url
+V 78
+/HumanModelForDesign/!svn/ver/295/ErgoToolBox/ViconToolbox/loadsave/SaveData.m
+END
+readC3Dmx.m
+K 25
+svn:wc:ra_dav:version-url
+V 79
+/HumanModelForDesign/!svn/ver/379/ErgoToolBox/ViconToolbox/loadsave/readC3Dmx.m
+END
+ReadCsvSection.m
+K 25
+svn:wc:ra_dav:version-url
+V 84
+/HumanModelForDesign/!svn/ver/363/ErgoToolBox/ViconToolbox/loadsave/ReadCsvSection.m
+END
+LireFichierFARO.m
+K 25
+svn:wc:ra_dav:version-url
+V 85
+/HumanModelForDesign/!svn/ver/295/ErgoToolBox/ViconToolbox/loadsave/LireFichierFARO.m
+END
+saveTxt.m
+K 25
+svn:wc:ra_dav:version-url
+V 77
+/HumanModelForDesign/!svn/ver/303/ErgoToolBox/ViconToolbox/loadsave/saveTxt.m
+END
+ReadFaroCsv.m
+K 25
+svn:wc:ra_dav:version-url
+V 81
+/HumanModelForDesign/!svn/ver/295/ErgoToolBox/ViconToolbox/loadsave/ReadFaroCsv.m
+END
+loadTxt.m
+K 25
+svn:wc:ra_dav:version-url
+V 77
+/HumanModelForDesign/!svn/ver/303/ErgoToolBox/ViconToolbox/loadsave/loadTxt.m
+END
+WriteBilan.m
+K 25
+svn:wc:ra_dav:version-url
+V 80
+/HumanModelForDesign/!svn/ver/303/ErgoToolBox/ViconToolbox/loadsave/WriteBilan.m
+END
+loadTabCsv.m
+K 25
+svn:wc:ra_dav:version-url
+V 80
+/HumanModelForDesign/!svn/ver/303/ErgoToolBox/ViconToolbox/loadsave/loadTabCsv.m
+END
+loadjft.m
+K 25
+svn:wc:ra_dav:version-url
+V 77
+/HumanModelForDesign/!svn/ver/308/ErgoToolBox/ViconToolbox/loadsave/loadjft.m
+END

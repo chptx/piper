@@ -408,6 +408,17 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/anthropometry/Anthropometry.qml");
             }
         }
+		Action {
+            id: kinematicAction
+            checkable: true
+            text: qsTr("Kinematic")
+            tooltip: qsTr("Kinematic module")
+            onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/kinematic/Kinematic.qml");
+            }
+        }
          Action {
             id: krigingAction
             checkable: true
@@ -693,7 +704,11 @@ ApplicationWindow {
                         action: anthropometryAction
                         style: moduleButtonStyle
                     }
-
+					Button {
+                        id: kinematicButton
+                        action: kinematicAction
+                        style: moduleButtonStyle
+                    }
                     Button {
                         id: krigingButton
                         action: krigingAction

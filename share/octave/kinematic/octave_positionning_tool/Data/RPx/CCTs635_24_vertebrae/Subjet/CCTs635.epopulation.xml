@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- written on 07-Jul-2010 18:03:43 by matlab -->
+<root>
+  <ManikinId>CCTs635</ManikinId>
+  <Stature>1600</Stature>
+  <Weight>50</Weight>
+  <Gender>Female</Gender>
+  <File>CCTs635.ramsisDimensions.mat</File>
+</root>

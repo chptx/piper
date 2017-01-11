@@ -1,0 +1,61 @@
+#include "AnthropometryModule.h"
+
+#include <QStringList>
+#include <QFile>
+#include <QTextStream>
+
+#include <common/helper.h>
+#include <common/logging.h>
+#include <common/Context.h>
+#include <common/OctaveProcess.h>
+<<<<<<< octaveProcess_dev
+
+=======
+#include <iostream>
+>>>>>>> local
+namespace piper {
+
+AnthropometryModule::AnthropometryModule()
+    : m_testOctaveComputeResult(0)
+{}
+
+void AnthropometryModule::testOctaveCompute(QString a, QString b)
+{
+    pInfo() << START << "testOctaveCompute";
+    OctaveProcess & op = Context::instance().octaveProcess();
+    op.setMatlabCompatibleMode(false);
+    op.setScriptPath("test/test_octave_script_02.m");
+<<<<<<< octaveProcess_dev
+    QString outputFilePath = QString::fromStdString(tempDirectoryPath("anthropometry", true))+"/testOctaveCompute.dat";
+    op.setScriptArguments(QStringList() << outputFilePath << a << b);
+=======
+	//op.setScriptPath("test/octave_positionning_tool/mlab/RepositionSkeletonByIK.m");
+	//op.setScriptPath("D:/pacquaut/Documents/octave_positionning_tool/mlab/RepositionSkeletonByIK.m");
+	//op.setScriptPath("test/CreateReconstitutionListXmlFiles.m");
+	//op.setScriptPath("test/sum.m");
+
+	//cout << "path :" << op.scriptPath().toStdString() << endl;
+    QString outputFilePath = QString::fromStdString(tempDirectoryPath("anthropometry", true))+"/testOctaveCompute.dat";
+	//cout << "outputpath :" << outputFilePath.toStdString() << endl;
+    op.setScriptArguments(QStringList() << outputFilePath );
+>>>>>>> local
+    try {
+        op.executeScript();
+    }
+    catch (std::exception const& e) {
+        pCritical() << e.what();
+        return;
+    }
+    QFile outputFile(outputFilePath);
+<<<<<<< octaveProcess_dev
+    outputFile.open(QIODevice::ReadOnly | QIODevice::Text);
+    QTextStream(&outputFile) >> m_testOctaveComputeResult;
+=======
+	outputFile.open(QIODevice::ReadWrite | QIODevice::Text);
+	QTextStream(&outputFile) >> m_testOctaveComputeResult;
+>>>>>>> local
+    emit testOctaveComputeResultChanged(m_testOctaveComputeResult);
+    pInfo() << DONE;
+}
+
+}

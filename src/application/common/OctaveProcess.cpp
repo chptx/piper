@@ -50,13 +50,20 @@ void OctaveProcess::setScriptArguments(QStringList scriptArguments)
 
 void OctaveProcess::prepareOctaveProcess()
 {
+	std::cout << "coucou:" << std::endl;
+	std::cout << "path absolute1 :" << piper::octaveScriptDirectoryPath().toStdString() << std::endl;
+
     QFileInfo scriptFileInfo(piper::octaveScriptDirectoryPath() + "/" + m_scriptPath);
     setWorkingDirectory(scriptFileInfo.absolutePath());
 
+
+	std::cout << "path absolute2 :" << scriptFileInfo.absolutePath().toStdString() << std::endl;
+
+
     QStringList args;
-    args << "--silent" << "--no-window-system";
+	args << "--silent" << "--interactive" ;
     if (m_matlabCompatibleMode)
-        args << "--traditional";
+		args << "--traditional" ;
     args << scriptFileInfo.fileName();
     args << m_scriptArguments;
     setArguments(args);
@@ -107,5 +114,39 @@ QString OctaveProcess::version()
     }
     return version;
 }
+
+//Set the file where standard console output is printed
+//Located in the piper temporary file
+void OctaveProcess::setOutput()
+{
+	//Define name of output file
+	QString output = QString::fromStdString(piper::tempDirectoryPath() + "/result.txt");
+	setStandardOutputFile(output, QIODevice::ReadWrite);
+	//keep a track of the output file
+	QFile *out = new QFile(output);
+	outputFileGenerated = out;
+}
+
+bool OctaveProcess::isOutputFileCreated()
+{
+	////Inform the user that the script file have been executed
+	//if (OctaveProcess::inputScriptFileNameAndPath != NULL)
+	//{
+	//	pInfo() << INFO << "The script located in :" << OctaveProcess::inputScriptFileNameAndPath << " has been executed";
+	//}
+
+	//Inform the user that the output file have been generated  
+	if (OctaveProcess::outputFileGenerated->exists()){
+		pInfo() << INFO << "The output file of the octave script has been generated at : " + OctaveProcess::outputFileGenerated->fileName().toStdString();
+		return true;
+	}
+	else
+	{
+		pInfo() << WARNING << "The output file of the octave script hasn't be generated";
+		return false;
+	}
+
+}
+
 
 }

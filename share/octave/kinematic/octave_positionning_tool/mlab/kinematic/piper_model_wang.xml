@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!-- written on 14-Nov-2006 15:53:00 by matlab -->
+<root>
+	<name>piper</name>
+	<filemngt>
+		<mvt>
+			<ext>.rmr</ext>
+			<function>loadrmr</function>
+			<savefunction>savermr</savefunction>
+		</mvt>
+	</filemngt>
+	<kinematic>
+		<GHZ>
+			<ref_joint/>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>pelvis</BodyName>
+			<ShortBodyName>Pelvis</ShortBodyName>
+			<JointName>pelvis joint</JointName>
+			<BodyColor>1 0 1</BodyColor>
+		</GHZ>
+		<GHUR>
+			<ref_joint>GHZ</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+rx+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right thigh</BodyName>
+			<ShortBodyName>Thigh_R</ShortBodyName>
+			<JointName>right hip joint</JointName>
+			<BodyColor>0 0 0.7</BodyColor>
+		</GHUR>
+		<GKNR>
+			<ref_joint>GHUR</ref_joint>
+			<perm1>1 2 3</perm1>
+			<offset>0 0 0</offset>
+			<rotation>+rz+ry</rotation>
+			<perm2>1 2 3</perm2>
+			<BodyName>right lower leg</BodyName>
+			<ShortBodyName>Leg_R</ShortBodyName>
+			<JointName>right knee joint</JointName>
+			<BodyColor>0 0 0.7</BodyColor>
+		</GKNR>
+	</kinematic>
+</root>

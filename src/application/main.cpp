@@ -29,6 +29,7 @@
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
+#include <module/kinematic/KinematicModule.h>
 #include <module/kriging/Kriging.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
@@ -165,6 +166,7 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::AnthropometryModule>("piper.AnthropometryModule",1,0,"AnthropometryModule");
+		qmlRegisterType<piper::KinematicModule>("piper.KinematicModule", 1, 0, "KinematicModule");
 
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");

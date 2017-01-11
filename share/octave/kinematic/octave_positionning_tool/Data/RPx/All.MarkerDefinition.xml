@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<!-- written on 02-Mar-2012 14:24:05 by matlab -->
+<root>
+  <Version>1</Version>
+  <Markers>
+    <item>
+      <Name>AC_L</Name>
+      <BodyName>left clavicle</BodyName>
+    </item>
+    <item>
+      <Name>AC_R</Name>
+      <BodyName>right clavicle</BodyName>
+    </item>
+    <item>
+      <Name>ASIS_L</Name>
+      <BodyName>pelvis</BodyName>
+    </item>
+    <item>
+      <Name>ASIS_R</Name>
+      <BodyName>pelvis</BodyName>
+    </item>
+    <item>
+      <Name>EL_L</Name>
+      <BodyName>left upper arm</BodyName>
+    </item>
+    <item>
+      <Name>EL_R</Name>
+      <BodyName>right upper arm</BodyName>
+    </item>
+    <item>
+      <Name>FEL_L</Name>
+      <BodyName>left thigh</BodyName>
+    </item>
+    <item>
+      <Name>FEL_R</Name>
+      <BodyName>right thigh</BodyName>
+    </item>
+    <item>
+      <Name>LM_L</Name>
+      <BodyName>left lower leg</BodyName>
+    </item>
+    <item>
+      <Name>LM_R</Name>
+      <BodyName>right lower leg</BodyName>
+    </item>
+    <item>
+      <Name>RS_L</Name>
+      <BodyName>left lower arm</BodyName>
+    </item>
+    <item>
+      <Name>RS_R</Name>
+      <BodyName>right lower arm</BodyName>
+    </item>
+  </Markers>
+</root>
