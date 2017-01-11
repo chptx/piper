@@ -60,7 +60,7 @@ public:
 /// \ingroup piper_app
 std::string tempDirectoryPath(std::string const& module="");
 
-/** \name Logging  
+/** \name Logging
  * These functions send a message to the application log, using the corresponding level.
  */
 /// \{
@@ -85,6 +85,22 @@ void logStart(std::string const& message);
 
 /// \ingroup piper_app
 void logDone(std::string const& message="");
+
+/// \}
+
+/** \name Application signals
+ * These functions send a signal to the application to indicate some thing has changed.
+ */
+/// \{
+
+/// \ingroup piper_app
+void modelUpdated();
+
+/// \ingroup piper_app
+void metadataChanged();
+
+/// \ingroup piper_app
+void targetChanged();
 
 /// \}
 

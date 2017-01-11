@@ -49,6 +49,7 @@ class Context {
 public:
     static piper::Context& instance();
     piper::Project& project();
+
 };
 
 class ModuleParameter {
@@ -116,6 +117,18 @@ std::string tempDirectoryPath(std::string const& module="");
     }
     void logDone(std::string const& message="") {
         pInfo() << piper::DONE << QString::fromStdString(message);
+    }
+
+    void modelUpdated() {
+        piper::Context::instance().modelUpdated();
+    }
+
+    void metadataChanged() {
+        piper::Context::instance().metadataChanged();
+    }
+
+    void targetChanged() {
+        piper::Context::instance().targetChanged();
     }
 
 

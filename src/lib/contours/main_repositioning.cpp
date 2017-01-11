@@ -19956,7 +19956,7 @@ namespace piper {
 			std::vector<Node> ini_cstore;
 			for (int i = 0; i < cstore.size(); i++){
 				Node newnode;
-				newnode.setCoord(cstore.at(i)->getCoordX(), cstore.at(i)->getCoordY(), cstore.at(i)->getCoordZ());
+                newnode.set(cstore.at(i)->get());
 				ini_cstore.push_back(newnode);
 			}
 
