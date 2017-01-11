@@ -216,6 +216,8 @@ public:
 class Node {
 public:
     piper::hbm::Coord const& get() const;
+    void set( const Coord& def);
+    void setCoord(double x, double y, double z);
 
 };
 
