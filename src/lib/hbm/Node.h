@@ -31,7 +31,7 @@ namespace piper {
 		public:
             HBM_EXPORT Node();
             explicit Node(const Id& nid);
-			HBM_EXPORT ~Node(){};
+            HBM_EXPORT ~Node() { }
 
 
 			// ------------- interface --------------
