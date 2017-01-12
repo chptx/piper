@@ -12,8 +12,9 @@ ModuleToolWindow
 
     minimumHeight : 200
     minimumWidth : 250
-    //Component.onCompleted: setCurrentWindowSizeFixed()
+
     property int nb: 0;
+
     ColumnLayout
     {
         Layout.fillWidth: true

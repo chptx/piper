@@ -30,6 +30,11 @@ ModuleToolWindow {
         }
     }
 
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
+    }
+
     ColumnLayout {
         width: parent.width
         height: parent.height

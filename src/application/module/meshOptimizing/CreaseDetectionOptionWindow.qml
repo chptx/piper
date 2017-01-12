@@ -32,7 +32,7 @@ ModuleToolWindow
             myMeshoptimizing: myMeshoptimizingSurfSmooth
             onBaseModelChanged:
             {
-                adjustWindowSizeToContent(20, 20)
+                adjustWindowSizeToContent();
             }
         }
         GroupBox
@@ -147,8 +147,8 @@ ModuleToolWindow
         }
     }
     Component.onCompleted: {
-        myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection")
-        adjustWindowSizeToContent(20,20)
+        myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection");
+        adjustWindowSizeToContent();
         entityBrowser.treeModel.updateEntityList();
         entityBrowser.treeView.selection.selectSingleEntity("Skin");
         Connections
