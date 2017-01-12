@@ -1,0 +1,288 @@
+/** \defgroup piper_hbm Python package piper.hbm
+ * \brief The piper.hbm python package gives access to <em>Human Body Model</em> related data structures and functions.
+ * 
+ */
+ 
+namespace piper {
+namespace units {
+/** Length units definition
+ * \ingroup piper_hbm
+ */
+enum class Length {m, dm, cm, mm};
+}
+
+namespace hbm {
+
+/** 1D, 2D and 3D elements type definition
+ * \ingroup piper_hbm
+ */
+enum  ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
+
+template<typename T>
+class TargetUnit {
+public:
+    T const&  unit() const;
+    void setUnit(T const& unit);
+};
+
+/** Special value for undefined ID
+ * \ingroup piper_hbm
+ */
+const piper::hbm::Id ID_UNDEFINED;
+
+
+/** This class stores a Human Body Model. 
+ * It is composed by a piper::hbm::FEModel and its piper::hbm::Metadata.
+ * \ingroup piper_hbm
+ */
+class HumanBodyModel {
+public:
+
+    piper::hbm::Metadata& metadata();
+    piper::hbm::FEModel& fem();
+    bool empty() const;
+
+};
+
+class BaseMetadata {
+public:
+    std::string const& name() const;    
+};
+
+
+class BaseMetadataGroup : public BaseMetadata {
+  
+};
+  
+class Entity : public BaseMetadataGroup {
+public:
+
+    std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
+    piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
+    
+    piper::hbm::VId get_groupElement1D();
+    piper::hbm::VId get_groupElement2D();
+    piper::hbm::VId get_groupElement3D();
+    piper::hbm::VId get_groupGroup();
+};
+
+
+class EntityJoint : public BaseMetadata {
+public:
+
+    enum class ConstrainedDofType {HARD, SOFT};
+
+    std::string const& getEntity1() const;
+    std::string const& getEntity2() const;
+    piper::hbm::Id const& getEntity1FrameId() const;
+    piper::hbm::Id const& getEntity2FrameId() const;
+    ConstrainedDofType getConstrainedDofType() const;
+    // std::array<bool,6> const& getDof() const; // not yet available in swig
+
+};
+
+// workaround for the EntityJoint::getDof() method
+%extend EntityJoint {
+    std::vector<bool> getDofVec() const {
+        std::vector<bool> dofVec;
+        dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
+        return dofVec;
+    }
+}
+
+class EntityContact {
+public:
+    std::string const& name() const;
+
+    std::string const& entity1() const;
+    std::string const& entity2() const;
+
+    piper::hbm::Id group1() const;
+    piper::hbm::Id group2() const;
+
+    bool keepThickness() const;
+    double thickness() const;
+
+};
+
+%extend EntityContact {
+std::string const& typeStr() const {
+    return piper::hbm::EntityContactType_str[(unsigned int)self->type()];
+}
+}
+
+
+class Frame {
+public:
+    Id const& getOriginId() const;
+};
+
+
+class Node {
+public:
+    double const& getCoordX() const;
+    double const& getCoordY() const;
+    double const& getCoordZ() const;
+    piper::hbm::Coord const& get() const;
+};
+
+/** This class stores a Finite Element Model. 
+ * It is composed by a set of piper::hbm::Node and Elements.
+ * \ingroup piper_hbm
+ */
+class FEModel {
+public:
+
+    std::size_t getNbNode() const;
+    std::size_t getNbElement1D() const;
+    std::size_t getNbElement2D() const;
+    std::size_t getNbElement3D() const;
+
+    piper::hbm::Node const& getNode(const Id& id) const;
+    piper::hbm::Element2D const& getElement2D(const Id& id) const;
+    piper::hbm::Element3D const& getElement3D(const Id& id) const;
+    piper::hbm::FEModelVTK *getFEModelVTK();
+    
+    std::vector<double> getFrameOrientationVec( const Id& id) const;
+    std::vector<double> getFrameOriginVec( const Id& id) const;
+};
+
+
+class FEModelVTK {
+public:
+    piper::hbm::VId getSelectedElements(int chosenDimension) const;
+    piper::hbm::VId getSelectedNodes() const;
+};
+
+
+template <typename T>
+class Element {
+public:
+    const piper::hbm::ElementType& getType() const;
+    const piper::hbm::VId& get() const;
+};
+
+
+class Element2D : public piper::hbm::Element<piper::hbm::Element2D> { };
+
+class InteractionControlPoint {
+public: 
+
+ int getControlPointRole();
+};
+
+class Landmark : public BaseMetadataGroup {
+public: 
+
+ piper::hbm::Coord position(FEModel const& fem) const;
+
+piper::hbm::VId get_groupNode();
+
+};
+
+/** This class stores the metadata
+ * It is composed by different types of metadata.
+ * \ingroup piper_hbm
+ */
+class Metadata {
+public:
+
+typedef std::map<std::string, piper::hbm::Entity> EntityCont;
+typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
+typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
+typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
+typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
+
+piper::units::Length lengthUnit() const;
+
+bool isGravityDefined() const;
+piper::hbm::Coord const& gravity() const;
+
+EntityCont const& entities() const;
+piper::hbm::Entity const& entity(const std::string& entityname) const;
+
+JointCont const& joints() const;
+
+ContactCont const& contacts() const;
+
+InteractionControlPointCont & interactionControlPoints();
+
+LandmarkCont const& landmarks() const;
+
+};
+
+class EnvironmentModels {
+public:
+    std::vector<std::string> getListNames() const;
+};
+
+class AbstractTarget {
+public:
+
+    void setName(std::string const& name);
+    std::string const& name() const;
+
+};
+
+class FixedBoneTarget : public AbstractTarget {
+public:
+    FixedBoneTarget();
+    FixedBoneTarget(std::string bone);
+    std::string bone;
+};
+
+class AbstractRigidTransformationTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
+public:
+    typedef std::map<unsigned int, double> ValueType;
+    ValueType const& value() const;
+    void setValue(ValueType const& value);
+};
+
+class JointTarget : public AbstractRigidTransformationTarget {
+public:
+    JointTarget();
+    JointTarget(std::string joint, ValueType const& value);
+    std::string joint;
+};
+
+class FrameToFrameTarget : public AbstractRigidTransformationTarget {
+public:
+    std::string frameSource, frameTarget;
+};
+
+class LandmarkTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
+public:
+    typedef std::map<unsigned int, double> ValueType;
+
+    std::string landmark;
+
+    ValueType const& value() const;
+    void setValue(ValueType const& value);
+};
+
+/** This class stores a list of targets
+ * It is composed by different types of targets.
+ * \ingroup piper_hbm
+ */
+class TargetList {
+public:
+    TargetList();
+    void clear();
+    std::size_t size();
+    void add(FixedBoneTarget const& t);
+    void add(LandmarkTarget const& t);
+    void add(JointTarget const& t);
+    void add(FrameToFrameTarget const& t);
+
+    void read(std::string const& filename);
+    void write(std::string const& filename) const;
+
+    std::list<FixedBoneTarget> fixedBone;
+    std::list<LandmarkTarget> landmark;
+    std::list<JointTarget> joint;
+    std::list<FrameToFrameTarget> frameToFrame;
+
+};
+
+}
+}
