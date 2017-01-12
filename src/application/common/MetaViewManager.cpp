@@ -1132,6 +1132,17 @@ namespace piper {
 		return QString::fromStdString(joint->joint_description);
 	}
 
+	QList<double> MetaViewManager::ui_getJointTangentMagnitude(QString jt){
+		QList<double> tangentMagnitude;
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		
+	}
+
+	void MetaViewManager::ui_setJointTangentMagnitude(QString jt){
+		ContourCLj* joint = getJointObject(jt.toStdString());
+
+	}
+
 	ContourCLbr* MetaViewManager::getBodyRegionObject(std::string name){
 		//std::cout << "\n getBodyRegion called for " + name;
 		Metadata& m_meta = Context::instance().project().model().metadata();

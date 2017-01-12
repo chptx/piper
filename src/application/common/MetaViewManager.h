@@ -80,6 +80,9 @@ namespace piper {
 
 			QList<QString> ui_getFlexionAxesLandmarks(QString);
 			QList<QString> ui_getFlexionAxesLandmarksDesc(QString);
+			
+			QList<double> ui_getJointTangentMagnitude(QString);
+			void ui_setJointTangentMagnitude(QString);
 
 			QList<QString> ui_getTwistAxesLandmarks(QString);
 			QList<QString> ui_getTwistAxesLandmarksDesc(QString);

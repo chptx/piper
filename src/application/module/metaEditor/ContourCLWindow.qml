@@ -369,6 +369,38 @@ ModuleToolWindow
                                 }
                             }
                         }
+                        GroupBox{
+                            id : tangentMagnitude
+                            title: "Tangent Magnitude"
+                            ColumnLayout{
+                                RowLayout{
+                                    Label{
+                                        text: "Tangent 1 magnitude  : "
+                                    }
+                                    SpinBox{
+                                        decimals: 0
+                                        stepSize: 1
+                                        value: 8
+                                        onValueChanged: {
+
+                                        }
+                                    }
+                                }
+                                RowLayout{
+                                    Label{
+                                        text: "Tangent 1 magnitude  : "
+                                    }
+                                    SpinBox{
+                                        decimals: 0
+                                        stepSize: 1
+                                        value: 8
+                                        onValueChanged: {
+
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 //                Rectangle{

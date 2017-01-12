@@ -407,11 +407,16 @@ ModuleToolWindow {
                     if (currentText!="POINT"){
                         moveLandmark.enabled = false
                         boxNodePickerButton.enabled = true
+                        rubberbandElementPicker.enabled = true
+                        singleElementPicker.enabled = true
+                        boxElementPicker.enabled = true
                     }
                     else{
                         moveLandmark.enabled = true
                         boxNodePickerButton.enabled = false
-
+                        rubberbandElementPicker.enabled = false
+                        singleElementPicker.enabled = false
+                        boxElementPicker.enabled = false
                     }
                 }
             }
@@ -481,6 +486,7 @@ ModuleToolWindow {
                             Layout.column: 0
                         }
                         Button {
+                            id : singleNodePicker
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 1
                             Layout.column: 1
@@ -542,6 +548,7 @@ ModuleToolWindow {
                         }
                         Button
                         {
+                            id : singleElementPicker
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 2
                             Layout.column : 1
@@ -560,6 +567,7 @@ ModuleToolWindow {
                         }
                         Button
                         {
+                            id : rubberbandElementPicker
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 2
                             Layout.column : 2
@@ -578,6 +586,7 @@ ModuleToolWindow {
                         }
                         Button
                         {
+                            id : boxElementPicker
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 2
                             Layout.column : 3
