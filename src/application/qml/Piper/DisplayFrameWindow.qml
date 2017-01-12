@@ -10,9 +10,6 @@ ModuleToolWindow
 {
     title: "Frame Display Options"
 
-    minimumHeight : 200
-    minimumWidth : 250
-
     property int nb: 0;
 
     ColumnLayout
@@ -117,6 +114,11 @@ ModuleToolWindow
                 }
             }
         }
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
     }
 
     function invertSelection()
