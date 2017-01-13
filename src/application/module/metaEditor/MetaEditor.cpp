@@ -321,7 +321,6 @@ namespace piper {
 		/// Add newly created Landmark to FEM
 		/// </summary>
 		void MetaEditor::addLandmark(std::string name, std::string type, VId vId, int update){
-
 			if (vId.size() > 0){
 				FEModel& m_fem = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
@@ -329,7 +328,6 @@ namespace piper {
 
 				std::string typeStr = type;
 				Landmark::Type m_type;
-				std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
 				if (!typeStr.compare("POINT")){
 					m_type = Landmark::Type::POINT;
 				}
@@ -355,11 +353,8 @@ namespace piper {
 				}
 				Landmark& object = m_meta.landmark(name);
 				object.setType(m_type);
-
-				GroupNodePtr new_grp = m_fem.get_GroupNodePtr();
-				VId vid;
-				vid.push_back(new_grp->getId());
-				object.get_groupNode() = vid;
+                object.setNodes(vId);
+				
 				if (update != 0){
 					removeLandmarkActors(name);
 				}
@@ -368,7 +363,6 @@ namespace piper {
 					auto node = m_fem.get<hbm::Node>(i);
 					vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 2);
 					Context::instance().display().AddActor(pointActor, setname, true, DISPLAY_MODE::LANDMARKS, true, false);
-					Context::instance().display().Render();
 					Context::instance().display().SetActorVisible(setname, true);
 				}
 				
@@ -376,10 +370,10 @@ namespace piper {
 				{
 					Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
 				}
-				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 				Context::instance().display().DeselectAllActors();
-				Context::instance().display().deselectAllPoints();
+                Context::instance().display().deselectAllPoints();
+                Context::instance().display().Refresh(false);
 
 				emit Context::instance().metadataUpdated();
 
