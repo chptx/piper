@@ -201,6 +201,16 @@ public slots:
     void showUserGuide();
 
 	void reloadDisplay();
+    
+    /// <summary>
+    /// Invalidates the specified type of metadata. Next time a metadataUpdate signal is emitted, these will be reloaded,
+    /// i.e. the FEModelVTK structures will be updated based on the FEModel.
+    /// </summary>
+    /// <param name="landmarks">If set to <c>true</c>, landmarks will be updated. Otherwise their update status will not change.</param>
+    /// <param name="genericMetadata">If set to <c>true</c>, generic metadata will be updated. Otherwise their update status will not change.</param>
+    /// <param name="others">If set to <c>true</c>, all other types will be updated - 
+    /// currently all other metadata are treated as entities, so this will essentially reload all entities. Otherwise their update status will not change.</param>
+    void invalidateMetadata(bool landmarks, bool genericMetadata, bool others);
 
 signals:
     void busyChanged(bool isBusy);
@@ -268,6 +278,11 @@ private:
     /// Checks which type of data was previously loaded with loadDataIntoDisplay and reloads them. Should be called after the data has changed.
     /// </summary>
     void reloadVisualization();
+    
+    /// <summary>
+    /// Similar to reload visualization, but reloads only those types of structures that were previously invalidated by using the invalidateMetadata method.
+    /// </summary>
+    void reloadMetadata();
 
 //    Context& operator=(Context const&) { } //must return a value
 

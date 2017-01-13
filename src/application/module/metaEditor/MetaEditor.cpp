@@ -130,7 +130,9 @@ namespace piper {
 		}
 
 		void MetaEditor::getSelectedNodeIDsBusyIndicator(QString name, QString type, int create, int update){
-			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::getSelectedNodeIDs, this, name, type, create, update), false, false, false, false, false);
+			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::getSelectedNodeIDs, this, name, type, create, update), false, false, 
+                create == 0, // if create == 0, a new landmark will be added -> metadaUpdated should be emitted
+                false, false);
 		}
 
 #pragma region AddingNewObjects
@@ -373,10 +375,7 @@ namespace piper {
 				Context::instance().display().RemoveNonpersistentActors();
 				Context::instance().display().DeselectAllActors();
                 Context::instance().display().deselectAllPoints();
-                Context::instance().display().Refresh(false);
-
-				emit Context::instance().metadataUpdated();
-
+                Context::instance().invalidateMetadata(true, false, false);
 				if (update == 0){
 					new_landmarks.push_back(name);
 				}
@@ -901,7 +900,7 @@ namespace piper {
 						addJoint(child->Attribute("name"), child->Attribute("type"), child->Attribute("entity1"), std::stoi(child->Attribute("entity1frameid")), child->Attribute("entity2"), std::stoi(child->Attribute("entity2frameid")));
 					}
 				}
-
+                emit Context::instance().metadataUpdated();
 				pInfo() << DONE;
 			}
 		}

@@ -427,7 +427,7 @@ namespace piper {
 
 	void MetaViewManager::landmarkDisplay(bool visible, QString name, bool visualizeAsPoints){
 		if (!Context::instance().project().model().empty()) {
-			toggleLandmarkDisplay(name.toStdString(), visible);
+			//toggleLandmarkDisplay(name.toStdString(), visible);
 
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
@@ -483,8 +483,8 @@ namespace piper {
             {
                 if (m_meta.hasLandmark(itName->toString().toStdString()))
                 {
-					toggleLandmarkDisplay(itName->toString().toStdString(), itVisible->toBool());
-					/*
+				//	toggleLandmarkDisplay(itName->toString().toStdString(), itVisible->toBool());
+					
 					if (visualizeAsPoints)
                     {
                         if (itVisible->toBool())
@@ -498,7 +498,7 @@ namespace piper {
 							m_fem.getFEModelVTK()->activateLandmarkPositions(itName->toString().toStdString());
                         else
                             m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(itName->toString().toStdString());
-                    }*/
+                    }
                 }
             }
 			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
