@@ -11,6 +11,8 @@ The PIPER application offer versatile workflows by sequencing different modules.
 <tr> <td>\subpage workflowPositioningSpinePrediction </td>        <td>GHBMC M50</td> <td>\ref modulePhysPosiInter </td> </tr>
 <tr> <td>\subpage workflowContourDeformationTargetBasedPositioning </td>        <td>GHBMC M50</td> <td>\ref modulePhysPosiInter, \ref moduleContourDeformation </td> </tr>
 <tr> <td>\subpage workflowANSURContDeformPersonalize </td>        <td>GHBMC M50</td> <td>\ref moduleAnthropometricPersonalization, \ref moduleContourDeformation </td> </tr>
+<tr> <td>\subpage workflowScriptPartialExportToObj </td>        <td>GHBMC M50</td> <td>any module</td> </tr>
+
 </table>
 
 */

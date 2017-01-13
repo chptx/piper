@@ -24,9 +24,10 @@ def writeObj(fem, nodeIds, elem2DIds, objFilePath):
         allNodeIds.add(id)
     for elemId in elem2DIds:
         elem = fem.getElement2D(elemId)
-        if elem.getType() != piper.hbm.ELT_TRI:
-            piper.app.logWarning("Unsupported: elem: {0} type: {1}".format(elemId, elem.getType()))
-            continue
+        if elem.getType() == piper.hbm.ELT_QUAD:
+            idsQuad = elem.get()
+            for id in idsQuad:
+                allNodeIds.add(id)
         ids = elem.get()
         for id in ids:
             allNodeIds.add(id)
@@ -46,6 +47,9 @@ def writeObj(fem, nodeIds, elem2DIds, objFilePath):
         for elemId in elem2DIds:
             elem = fem.getElement2D(elemId)
             if elem.getType() != piper.hbm.ELT_TRI:
+                idsQuad = elem.get()
+                objFile.write("f {0} {1} {2}\n".format(nodeIdToObjIndex[idsQuad[0]], nodeIdToObjIndex[idsQuad[1]], nodeIdToObjIndex[idsQuad[2]]))
+                objFile.write("f {0} {1} {2}\n".format(nodeIdToObjIndex[idsQuad[0]], nodeIdToObjIndex[idsQuad[2]], nodeIdToObjIndex[idsQuad[3]]))
                 continue
             ids = elem.get()
             objFile.write("f {0} {1} {2}\n".format(nodeIdToObjIndex[ids[0]], nodeIdToObjIndex[ids[1]], nodeIdToObjIndex[ids[2]]))
