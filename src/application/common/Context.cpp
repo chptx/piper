@@ -89,7 +89,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         }
         else
         {
-            setOperationSignals(modelChanged, modelUpdated, target, environment);
+            setOperationSignals(modelChanged, modelUpdated, target, environment, metadataUpdated);
             m_display.PrepareRenderBlockingAction(m_operationWatcher);
             m_operationWatcher.setFuture(QtConcurrent::run(operation));
             m_opWatcherLock.unlock();
@@ -119,7 +119,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return m_isBusy;
     }
 
-    void Context::setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment)
+    void Context::setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment, bool metadataUpdated)
     {
         // disconect all
         disconnect(&m_operationWatcher, &QFutureWatcher<void>::finished, 0, 0);
@@ -134,6 +134,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::targetChanged);
         if (environment)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::envChanged);
+        if (metadataUpdated)
+            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::metadataUpdated);
 
         // keep this one at the end
         connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::operationFinished);

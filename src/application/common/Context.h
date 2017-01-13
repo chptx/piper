@@ -244,7 +244,7 @@ private:
     * the Context::operationFinished() signal is always emitted as the last signal
     * \sa Context::operationWatcher
     */
-    void setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment);
+    void setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment, bool metadataUpdated);
 
 //    FRIEND_TEST(common_test, read);
     friend void piper::logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
