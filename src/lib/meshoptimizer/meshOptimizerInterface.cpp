@@ -243,6 +243,9 @@ namespace piper {
             }
             for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB, do separate kriging
             {
+#if PIPER_MESHOPTIM_PROFILING
+                time_t start = clock();
+#endif
                 // reset selection
                 for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                     sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
@@ -312,11 +315,25 @@ namespace piper {
                 nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, splitBoxThresholdTP));
                 boost::container::vector<std::pair<vtkOBBNodePtr, vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
                     st->SplitOBBRecursivelyByPoints((*it), deformedMesh->GetPoints(), nodesAndLimits, splitBoxOverlap);
-                
+
+#if PIPER_MESHOPTIM_PROFILING
+                time_t end = clock();
+
                 std::cout << "number of boxes after splitting: " << splittedBoxes.size() << std::endl;
+                std::cout << "split time: " << ((end - start) / (double)CLOCKS_PER_SEC) << "s" << std::endl;
+
+                time_t preprocTime = 0;
+                time_t krigingTime = 0;
+                myoptimizer.krigDeformTime = 0;
+                myoptimizer.krigMatrixTime = 0;
+#endif
 
                 for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
                 {
+#if PIPER_MESHOPTIM_PROFILING
+                    start = clock();
+                    int addedBoundaryCtrlNds = 0;
+#endif
                     //first fill back the sel_nodes and control_nodes arrays - have to erase it and fill
                     for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                     {
@@ -343,6 +360,10 @@ namespace piper {
                                     if (cell->GetPointId(k) != i &&
                                         sel_nodes->GetValue(cell->GetPointId(k)) == IS_NOT_PRIMITIVE_SELECTED)
                                     {
+#if PIPER_MESHOPTIM_PROFILING
+                                        if (control_nodes->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)
+                                            addedBoundaryCtrlNds++;
+#endif
                                         control_nodes->SetValue(i, IS_PRIMITIVE_SELECTED);
                                         j = cellIds->GetNumberOfIds(); // break the outer loop
                                         break; // break this loop
@@ -377,6 +398,13 @@ namespace piper {
                         if (fixedNodes[sel_nodes->GetValue(i)])
                             sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                     }
+
+#if PIPER_MESHOPTIM_PROFILING
+                    end = clock();
+                    preprocTime += end - start;
+                    std::cout << "Added to boundary: " << addedBoundaryCtrlNds << ", ";
+                    start = clock();
+#endif
                     // now perform the kriging
                     if (myoptimizer.optimizeMesh_KrigingSelectedOnly(referencePoints, deformedMesh->GetPoints(), result,
                         sel_nodes, control_nodes, ctrlPtWeight))
@@ -401,7 +429,18 @@ namespace piper {
                             }
                         }
                     }
+#if PIPER_MESHOPTIM_PROFILING
+                    end = clock();
+                    krigingTime += end - start;
+                    start = clock();
+#endif
                 }
+#if PIPER_MESHOPTIM_PROFILING
+                std::cout << "Preprocessing: " << (preprocTime / (double)CLOCKS_PER_SEC) << "s" << std::endl
+                    << "Kriging matrix: " << (myoptimizer.krigMatrixTime / (double)CLOCKS_PER_SEC) << "s" << std::endl
+                    << "Kriging deform: " << (myoptimizer.krigDeformTime / (double)CLOCKS_PER_SEC) << "s" << std::endl
+                    << "Kriging total: " << (krigingTime / (double)CLOCKS_PER_SEC) << "s" << std::endl;
+#endif
             }
             if (!useProgressiveKriging)
             {
@@ -481,6 +520,9 @@ namespace piper {
                     selectionBoxes.empty()) 
                     return false;
 
+#if PIPER_MESHOPTIM_PROFILING
+                time_t start = clock();
+#endif
                 // ==== set up control nodes and nuggets ====
                 bool spy = hbm->fem().setMeshDef_INDEX();
                 // create a list of control node candidates by concatenating node IDs of entities that were selected as "target" entites
@@ -509,6 +551,11 @@ namespace piper {
                         controlNodesCandidatesSkin.insert(controlNodesCandidatesSkin.end(), temp.begin(), temp.end());
                     }
                 }
+#if PIPER_MESHOPTIM_PROFILING
+                time_t end = clock();
+                std::cout << "Control node candidates selection done: " << ((end - start) / (double)CLOCKS_PER_SEC) << "s" << std::endl;
+                start = clock();
+#endif
 				// nuggets
 				vector<double> ctrlPtWeight;
                 ctrlPtWeight.resize(wholeMesh->GetNumberOfPoints());
@@ -562,6 +609,12 @@ namespace piper {
                     ctrlPtWeight[boneId] = paramDouble[SMOOTH_OPT_KRIG_NUGGET_BONES];
                 // concatenate skin and bone control nodes
                 controlNodesCandidatesBones.insert(controlNodesCandidatesBones.end(), controlNodesCandidatesSkin.begin(), controlNodesCandidatesSkin.end());
+
+#if PIPER_MESHOPTIM_PROFILING
+                end = clock();
+                std::cout << "Nuggets set: " << ((end - start) / (double)CLOCKS_PER_SEC) << "s" << std::endl;
+                start = clock();
+#endif
                 // ==== perform the actual kriging ====
                 doKrigingInABox(wholeMesh, referencePoints, controlNodesCandidatesBones, fixedNodes, ctrlPtWeight, selectionBoxes,
                     paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
