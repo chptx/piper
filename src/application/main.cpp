@@ -111,6 +111,8 @@ int main(int argc, char *argv[])
             argumentParser.showHelp(-1);
         }
 
+        qputenv("PIPER_BATCH_MODE", "1");
+
         // Sofa initialization
         piper::sofaInit();
 

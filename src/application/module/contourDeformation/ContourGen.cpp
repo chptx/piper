@@ -375,14 +375,22 @@ namespace piper {
             z2 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet2).position(m_fem);
         }
 
-        tant1 = p0-z1;
-        tant2 = z2-p1;
+
+        tant1 = (p0-z1)/1.5;
+        tant2 = (z2-p1)/1.2;
+//        tant1 = p0-z1;
+ //       tant2 = z2-p1;
 
         MatrixXd spline_matrix(4,3);
         spline_matrix << p0(0),p0(1),p0(2),
         p1(0),p1(1),p1(2),
         tant1(0),tant1(1),tant1(2),
         tant2(0),tant2(1),tant2(2);
+
+		if (current_br->childrenjts.at(iter)->name == "kneel"){
+			std::ofstream kneelspline("kneelspline.txt");
+			kneelspline << spline_matrix;
+		}
 
         return(spline_matrix);
     }
