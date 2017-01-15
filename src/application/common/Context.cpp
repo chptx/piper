@@ -91,7 +91,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         }
         else
         {
-            setOperationSignals(modelChanged, modelUpdated, target, environment);
+            setOperationSignals(modelChanged, modelUpdated, target, environment, metadataUpdated);
             m_display.PrepareRenderBlockingAction(m_operationWatcher);
             m_operationWatcher.setFuture(QtConcurrent::run(operation));
             m_opWatcherLock.unlock();
@@ -103,11 +103,12 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         , m_memoryUsage(0)
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
-        connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
         connect(this, &Context::modelChanged, this, &Context::metadataUpdated); // whenever model changes, metadata change
+        connect(this, &Context::modelChanged, this, &Context::reloadVisualization);
         connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
         connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
         connect(this, &Context::modelUpdated, this, &Context::historyListChanged);
+        connect(this, &Context::metadataUpdated, this, &Context::reloadMetadata);
         connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         // regular update of memory usage
@@ -121,7 +122,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return m_isBusy;
     }
 
-    void Context::setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment)
+    void Context::setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment, bool metadataUpdated)
     {
         // disconect all
         disconnect(&m_operationWatcher, &QFutureWatcher<void>::finished, 0, 0);
@@ -136,6 +137,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::targetChanged);
         if (environment)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::envChanged);
+        if (metadataUpdated)
+            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::metadataUpdated);
 
         // keep this one at the end
         connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::operationFinished);
@@ -469,6 +472,16 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		reloadVisualization();
 	}
 
+    void Context::invalidateMetadata(bool landmarks, bool genericMetadata, bool others)
+    {
+        if (landmarks)
+            landmarksLoadedInDisplay = false;
+        if (genericMetadata)
+            genericMetadatasLoadedInDisplay = false;
+        if (others)
+            entitiesLoadedInDisplay = false;
+    }
+
 #pragma region VtkDisplayManagement
 
 	void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload)
@@ -543,7 +556,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // for each entity, create its actor
         for (auto it = map->begin(); it != map->end(); it++)
         {
-            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES);
+            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES, true, false);
             m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
         }
         entitiesLoadedInDisplay = true;
@@ -558,9 +571,10 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, false);
         // create an actor for the landmarks - all points of the full mesh
         m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
-            POINTHIGHLIGHT_DEF_RADIUS, true, true, fem.getFEModelVTK());
+            POINTHIGHLIGHT_DEF_RADIUS, true, false, fem.getFEModelVTK());
         m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display.highlights._p_defaultHighlighterColor);
-        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
+            POINTHIGHLIGHT_DEF_RADIUS, true, false);
         m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display.highlights._p_defaultHighlighterColor);
         landmarksLoadedInDisplay = true;
         pInfo() << DONE;
@@ -580,7 +594,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		// for each genericMetadata, create its actor
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
-			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
+            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA, true, false); // if at least one adding fails, stop the process
 			m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
 		}
 		genericMetadatasLoadedInDisplay = true;
@@ -602,6 +616,15 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             landmarksLoadedInDisplay = false;
             genericMetadatasLoadedInDisplay = false;
 			loadDataIntoDisplay(oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false);
+        }
+    }
+
+    void Context::reloadMetadata()
+    {
+        if (fullModelLoadedInDisplay || entitiesLoadedInDisplay || landmarksLoadedInDisplay || genericMetadatasLoadedInDisplay)
+        {
+            // reload only those type of structures that were invalidated
+            loadDataIntoDisplay(!fullModelLoadedInDisplay, !entitiesLoadedInDisplay, !landmarksLoadedInDisplay, !genericMetadatasLoadedInDisplay, false);
         }
     }
 

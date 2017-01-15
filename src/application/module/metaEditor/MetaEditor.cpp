@@ -130,7 +130,9 @@ namespace piper {
 		}
 
 		void MetaEditor::getSelectedNodeIDsBusyIndicator(QString name, QString type, int create, int update){
-			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::getSelectedNodeIDs, this, name, type, create, update), false, false, false, false, false);
+			Context::instance().performAsynchronousOperation(std::bind(&MetaEditor::getSelectedNodeIDs, this, name, type, create, update), false, false, 
+                create == 0, // if create == 0, a new landmark will be added -> metadaUpdated should be emitted
+                false, false);
 		}
 
 #pragma region AddingNewObjects
@@ -321,7 +323,6 @@ namespace piper {
 		/// Add newly created Landmark to FEM
 		/// </summary>
 		void MetaEditor::addLandmark(std::string name, std::string type, VId vId, int update){
-
 			if (vId.size() > 0){
 				FEModel& m_fem = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
@@ -329,7 +330,6 @@ namespace piper {
 
 				std::string typeStr = type;
 				Landmark::Type m_type;
-				std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
 				if (!typeStr.compare("POINT")){
 					m_type = Landmark::Type::POINT;
 				}
@@ -355,11 +355,8 @@ namespace piper {
 				}
 				Landmark& object = m_meta.landmark(name);
 				object.setType(m_type);
-
-				GroupNodePtr new_grp = m_fem.get_GroupNodePtr();
-				VId vid;
-				vid.push_back(new_grp->getId());
-				object.get_groupNode() = vid;
+                object.setNodes(vId);
+				
 				if (update != 0){
 					removeLandmarkActors(name);
 				}
@@ -368,7 +365,6 @@ namespace piper {
 					auto node = m_fem.get<hbm::Node>(i);
 					vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 2);
 					Context::instance().display().AddActor(pointActor, setname, true, DISPLAY_MODE::LANDMARKS, true, false);
-					Context::instance().display().Render();
 					Context::instance().display().SetActorVisible(setname, true);
 				}
 				
@@ -376,13 +372,10 @@ namespace piper {
 				{
 					Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
 				}
-				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 				Context::instance().display().DeselectAllActors();
-				Context::instance().display().deselectAllPoints();
-
-				emit Context::instance().metadataUpdated();
-
+                Context::instance().display().deselectAllPoints();
+                Context::instance().invalidateMetadata(true, false, false);
 				if (update == 0){
 					new_landmarks.push_back(name);
 				}
@@ -907,7 +900,7 @@ namespace piper {
 						addJoint(child->Attribute("name"), child->Attribute("type"), child->Attribute("entity1"), std::stoi(child->Attribute("entity1frameid")), child->Attribute("entity2"), std::stoi(child->Attribute("entity2frameid")));
 					}
 				}
-
+                emit Context::instance().metadataUpdated();
 				pInfo() << DONE;
 			}
 		}

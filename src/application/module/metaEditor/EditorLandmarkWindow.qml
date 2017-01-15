@@ -414,6 +414,9 @@ ModuleToolWindow {
 
                     }
                 }
+                onCurrentIndexChanged: {
+                    lmrkType = model[currentIndex]
+                }
             }
 
             Button {
