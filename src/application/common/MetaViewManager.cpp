@@ -1135,10 +1135,12 @@ namespace piper {
 	QList<double> MetaViewManager::ui_getJointTangentMagnitude(QString jt){
 		QList<double> tangentMagnitude;
 		ContourCLj* joint = getJointObject(jt.toStdString());
-		
+		tangentMagnitude.append(0);
+		tangentMagnitude.append(0);
+		return tangentMagnitude;
 	}
 
-	void MetaViewManager::ui_setJointTangentMagnitude(QString jt){
+	void MetaViewManager::ui_setJointTangentMagnitude(QString jt, int position,  double tangent_value){
 		ContourCLj* joint = getJointObject(jt.toStdString());
 
 	}

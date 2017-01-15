@@ -1245,7 +1245,7 @@ namespace piper {
 							}
 
 							
-							reposAngle = flexion_angle;
+							reposAngle = flexion_angle;		
 //                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta,tmpPath);
 
 							std::string joint_name = "kneel";
@@ -3569,6 +3569,34 @@ namespace piper {
 			Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
 				this, &piper::contourdeformation::ContourDeformation::doSetResultinHistory, historyName.toStdString()),
 				false, false, false, false, false);
+		}
+
+		void ContourDeformation::ui_repositionContours(){
+			string joint_name;
+			switch (reposFunc)
+			{
+				case 1: {
+					(reposSide == 1) ? joint_name = "kneer" : joint_name = "kneel"; break;
+				}
+				case 2: {
+					(reposSide == 1) ? joint_name = "ankler" : joint_name = "anklel"; break;
+				}
+				case 3: {
+					(reposSide == 1) ? joint_name = "hipr" : joint_name = "hipl"; break;
+				}
+				case 4: {
+					joint_name = "neck"; break;
+				}
+				case 5: {
+					(reposSide == 1) ? joint_name = "elbowr" : joint_name = "elbowl"; break;
+				}
+				case 6: {
+					(reposSide == 1) ? joint_name = "wristr" : joint_name = "wristl"; break;
+				}
+			}
+			std::cout << joint_name;
+			main_repo.repositionContours(reposAngle, fem1, m_meta, tmpPath, joint_name);
+			//Context::instance().performAsynchronousOperation(std::bind(&MainRepositioning::repositionContours, main_repo, reposAngle, fem1, m_meta, tmpPath, joint_name), false, false, false, false, false);
 		}
 
 	}

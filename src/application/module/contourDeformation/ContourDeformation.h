@@ -182,6 +182,8 @@ namespace piper {
 
 				bool ui_getSignOfAngle(QString parent);
 
+				void ui_repositionContours();
+
 			signals:
 				void displayChanged();
 
