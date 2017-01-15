@@ -419,6 +419,9 @@ ModuleToolWindow {
                         boxElementPicker.enabled = false
                     }
                 }
+                onCurrentIndexChanged: {
+                    lmrkType = model[currentIndex]
+                }
             }
 
             Button {

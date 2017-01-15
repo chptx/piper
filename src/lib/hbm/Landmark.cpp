@@ -48,6 +48,12 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
     }
 }
 
+void Landmark::setNodes(VId &nodes)
+{
+    node.clear();
+    node.insert(node.begin(), nodes.begin(), nodes.end());
+}
+
 Coord Landmark::position(FEModel const& fem) const
 {
     VCoord allCoord;

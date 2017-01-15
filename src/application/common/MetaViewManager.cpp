@@ -427,30 +427,30 @@ namespace piper {
 
 	void MetaViewManager::landmarkDisplay(bool visible, QString name, bool visualizeAsPoints){
 		if (!Context::instance().project().model().empty()) {
-			toggleLandmarkDisplay(name.toStdString(), visible);
+			//toggleLandmarkDisplay(name.toStdString(), visible);
 
 			FEModel& m_fem = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
-			Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+			Metadata::LandmarkCont const& landmarks = m_meta.landmarks();
 
 			Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, visualizeAsPoints);
 			Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, !visualizeAsPoints);
 
 			for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
 			{
-				if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
+				if (name == "all" || it->second.name() == name.toStdString()) // only do it for the specified name, or if all are specified
 				{
 					if (visualizeAsPoints)
 					{
 						if (visible)
-							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
+							m_fem.getFEModelVTK()->activateLandmarkPoints(it->second.name());
 						else
 							m_fem.getFEModelVTK()->deactivateLandmarkPoints(it->second.name());
 					}
 					else
 					{
 						if (visible)
-							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
+							m_fem.getFEModelVTK()->activateLandmarkPositions(it->second.name());
 						else
 							m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
 					}
@@ -458,12 +458,13 @@ namespace piper {
 						break;
 				}
             }
-            Context::instance().display().Render();
 			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
 			{
-				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
+                Context::instance().display().Refresh(false);
 			}
-			Context::instance().display().Refresh(false);
+            else
+                Context::instance().display().Render();
 		}
 	}
 
@@ -482,8 +483,8 @@ namespace piper {
             {
                 if (m_meta.hasLandmark(itName->toString().toStdString()))
                 {
-					toggleLandmarkDisplay(itName->toString().toStdString(), itVisible->toBool());
-					/*
+				//	toggleLandmarkDisplay(itName->toString().toStdString(), itVisible->toBool());
+					
 					if (visualizeAsPoints)
                     {
                         if (itVisible->toBool())
@@ -497,7 +498,7 @@ namespace piper {
 							m_fem.getFEModelVTK()->activateLandmarkPositions(itName->toString().toStdString());
                         else
                             m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(itName->toString().toStdString());
-                    }*/
+                    }
                 }
             }
 			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
@@ -554,8 +555,7 @@ namespace piper {
 				}
 			}
 			Context::instance().display().AddActor(pointActor, "L#" + name + idString, true, DISPLAY_MODE::LANDMARKS, true, false);
-			Context::instance().display().Render();
-			Context::instance().display().SetActorVisible("L#" + name + idString, visible);
+			Context::instance().display().Refresh(false);
 		}
 	}
     
@@ -1353,18 +1353,19 @@ namespace piper {
 							return(QString::fromStdString("BARYCENTER"));
 							break;
 						}
-						case Landmark::Type::SPHERE:{
-							return(QString::fromStdString("SPHERE"));
-							break;
-						}
 						case Landmark::Type::IITD_WORKAROUND_GOUPNODE:{
 							return(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
 							break;
-						}
+                        }
+                        default:
+                        case Landmark::Type::SPHERE:{
+                            return(QString::fromStdString("SPHERE"));
+                            break;
+                        }
 					}
 			}
 		}
-			 
+        return "";
 	}
 
 	std::vector<std::string> MetaViewManager::getLandmarkActorNames(std::string name){
