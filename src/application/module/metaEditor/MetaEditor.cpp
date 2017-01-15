@@ -329,20 +329,19 @@ namespace piper {
 
 				std::string typeStr = type;
 				Landmark::Type m_type;
-				std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
-				if (!typeStr.compare("POINT")){
+				std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::toupper);
+				if ( typeStr == "POINT"){
 					m_type = Landmark::Type::POINT;
 				}
-				else if (!typeStr.compare("SPHERE")){
+				else if (typeStr== "SPHERE"){
 					m_type = Landmark::Type::SPHERE;
 				}
-				else if (!typeStr.compare("BARYCENTER")){
+				else if (typeStr == "BARYCENTER"){
 					m_type = Landmark::Type::BARYCENTER;
 				}
 				else{
 					m_type = Landmark::Type::SPHERE;
 				}
-
 				if (update == 0){
 					Landmark newObject(name, m_type);
 					if (!m_meta.hasLandmark(name)){
