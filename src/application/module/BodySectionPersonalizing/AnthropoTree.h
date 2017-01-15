@@ -22,7 +22,7 @@ namespace piper {
             explicit AnthropoTree( QObject *parent = 0);
             ~AnthropoTree();
 
-            QVariant data(const QModelIndex &index, int role) const Q_DECL_OVERRIDE;
+            Q_INVOKABLE QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const Q_DECL_OVERRIDE;
             Qt::ItemFlags flags(const QModelIndex &index) const Q_DECL_OVERRIDE;
             QVariant headerData(int section, Qt::Orientation orientation,
                 int role = Qt::DisplayRole) const Q_DECL_OVERRIDE;
@@ -45,6 +45,7 @@ namespace piper {
             }
 
              void update();
+
         private:
             void setupModelData(anthropometricmodel::AnthropoModel const& anthropopmodel, AnthropoTreeItem *parent);
 

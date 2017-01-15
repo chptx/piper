@@ -13,10 +13,11 @@ namespace piper {
 
         AnthropoTree::AnthropoTree(QObject *parent)
             : QAbstractItemModel(parent)
+            , rootItem(nullptr)
         {
-            std::cout << "AnthropoTree 0" << std::endl;
-            update();
-            std::cout << "AnthropoTree 1" << std::endl;
+            //std::cout << "AnthropoTree 0" << std::endl;
+            //update();
+            //std::cout << "AnthropoTree 1" << std::endl;
         }
 
         AnthropoTree::~AnthropoTree()
@@ -40,6 +41,7 @@ namespace piper {
             AnthropoTreeItem *item = static_cast<AnthropoTreeItem*>(index.internalPointer());
 
             if (index.isValid() && role >= NameRole) {
+                std::cout << "model data " << item->data(0).toString().toStdString() << " - " << item->data(1).toString().toStdString() << std::endl;
                 switch (role) {
                 case NameRole:
                     return item->data(0);
@@ -117,14 +119,17 @@ namespace piper {
             return parentItem->childCount();
         }
 
-        void AnthropoTree::update(){
+        void AnthropoTree::update() {
             this->beginResetModel();
             if (rootItem != nullptr)
                 delete rootItem;
             QList<QVariant> rootData;
             rootData << "Name" << "Type";
+            //std::cout << "update 0" << std::endl;
             rootItem = new AnthropoTreeItem(rootData, Context::instance().project().anthropoModel());
+            //std::cout << "update 1" << std::endl;
             setupModelData(Context::instance().project().anthropoModel(), rootItem);
+            //std::cout << "update 2" << std::endl;
             this->endResetModel();
         }
 

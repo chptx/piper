@@ -152,6 +152,13 @@ ModuleLayout
             }
             Connections {
                 target: myBodySectionPersonalizing
+                onCurrentComponentChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,false)
+                }
+            }
+            Connections {
+                target: myBodySectionPersonalizing
                 onCurrentBodySectionChanged: {
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSection(myBodySectionPersonalizing.currentBodySection,false)

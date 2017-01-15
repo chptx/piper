@@ -228,6 +228,7 @@ namespace piper {
                 Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
 
                 Q_PROPERTY(AnthropoTree* anthropoTree READ anthropoTree NOTIFY anthropoModelChanged)
+                Q_PROPERTY(QString currentComponent READ currentComponent WRITE setCurrentComponent NOTIFY currentComponentChanged)
 
                 // BODY SEGMENT
                 Q_PROPERTY(ModelTable* modelBodySegment READ modelBodySegment NOTIFY modelBodySegmentChanged)
@@ -296,6 +297,8 @@ namespace piper {
             Q_INVOKABLE QStringList hbmcontrolpoints() const;
 
             Q_INVOKABLE AnthropoTree* anthropoTree() const;
+            Q_INVOKABLE QString currentComponent() const;
+            Q_INVOKABLE void setCurrentComponent(QString const& componentname);
 
             //BODY SEGMENT
             Q_INVOKABLE ModelTable* modelBodySegment() const;
@@ -401,6 +404,7 @@ namespace piper {
         signals:
             void deformed();
             void anthropoModelChanged();
+            void currentComponentChanged();
 
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
@@ -455,6 +459,7 @@ private:
             ListModel* m_hbmcontrolpoints;
 
             AnthropoTree* m_antrhopoTree;
+            std::string m_currentComponent;
 
             ModelTable* m_modelBodySegment;
             ListModel* m_listBodySegment;

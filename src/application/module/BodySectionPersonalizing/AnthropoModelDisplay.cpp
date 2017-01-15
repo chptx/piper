@@ -283,6 +283,18 @@ namespace piper {
             }
         }
 
+        void AnthropoModelDisplay::highlightComponent(QString const& name, bool refreshDisplay) {
+            highlightComponent(name.toStdString(), refreshDisplay);
+        }
+
+        void AnthropoModelDisplay::highlightComponent(std::string const& name, bool const& refreshDisplay, bool const& subcompo) {
+            if (m_anthropomodel.hasAnthropoBodySegment(name))
+                highlightSourceSegment(name, refreshDisplay);
+            else if (m_anthropomodel.hasAnthropoBodySection(name))
+                highlightSourceSection(name, refreshDisplay);
+            else return;
+        }
+
         void AnthropoModelDisplay::highlightSourceSegment(QString const& name, bool refreshDisplay) {
             highlightSourceSegment(name.toStdString(), refreshDisplay);
         }

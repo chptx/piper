@@ -448,6 +448,7 @@ namespace piper {
             , m_modelDimensionSection(new ModelTableCombo())
             , m_BodySectionSourceTarget(new BodyDimensionSourceTargetTable())
             , m_BodyLengthSourceTarget(new BodyDimensionSourceTargetTable())
+            , m_currentComponent("")
             , m_currentBodySegment("")
             , m_currentBodysection("")
             , m_currentBodydim("")
@@ -592,6 +593,7 @@ namespace piper {
                 m_hbmlandmarks->clear();
                 m_hbmskinentities->clear();
                 m_hbmcontrolpoints->clear();
+                m_currentComponent = "";
                 m_currentBodydim = "";
                 m_currentBodySegment = "";
                 m_currentBodysection = "";
@@ -642,6 +644,7 @@ namespace piper {
             }
             m_hbmcontrolpoints->init(listcontrolpoints);
             // init current
+            m_currentComponent = "";
             m_currentBodydim = "";
             m_currentBodySegment = "";
             m_currentBodysection = "";
@@ -856,6 +859,10 @@ namespace piper {
             return m_listBodySegment->data();
         }
 
+        QString BodySectionPersonalizing::currentComponent() const {
+            return QString::fromStdString(m_currentComponent);
+        }
+
         QString BodySectionPersonalizing::currentBodySection() const {
             return QString::fromStdString(m_currentBodysection);
         }
@@ -868,6 +875,14 @@ namespace piper {
             if (m_currentBodysection != sectionname.toStdString()) {
                 m_currentBodysection = sectionname.toStdString();
                 emit currentBodySectionChanged();
+            }
+        }
+
+        void BodySectionPersonalizing::setCurrentComponent(QString const& componentname) {
+            std::cout << "setCurrentComponent " << componentname.toStdString() << std::endl;
+            if (m_currentComponent != componentname.toStdString()) {
+                m_currentComponent = componentname.toStdString();
+                emit currentComponentChanged();
             }
         }
 
