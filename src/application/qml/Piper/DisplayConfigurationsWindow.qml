@@ -10,8 +10,6 @@ ModuleToolWindow
 {
     id: displayConfigurationsWindow
     title: "Display Configurations"
-    minimumHeight : 300
-    minimumWidth : 250
     property int nb: 0;
 
     ColumnLayout
@@ -475,5 +473,10 @@ ModuleToolWindow
                 }
             }
         }
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
     }
 }

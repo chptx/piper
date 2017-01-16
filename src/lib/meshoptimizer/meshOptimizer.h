@@ -16,6 +16,9 @@
 #	define MESHOPTIMIZER_EXPORT
 #endif
 
+
+#define PIPER_MESHOPTIM_PROFILING 0 // macro to turn on (1) / off (0) computing and printing of computation times of kriging 
+
 //using namespace Mesquite2;
 namespace piper {
     namespace meshoptimizer {
@@ -79,6 +82,10 @@ namespace piper {
             void release_skin_fixed(hbm::VId& idskin);
 
 
+#if PIPER_MESHOPTIM_PROFILING
+            time_t krigMatrixTime;
+            time_t krigDeformTime;
+#endif
         private:
             void setMesh2D(hbm::Elements2D const& elem2D);
             void setMesh3D(hbm::Elements3D const& elem3D);

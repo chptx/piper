@@ -26,6 +26,7 @@
 #include <stdio.h>
 #include <sstream>
 using namespace std;
+
     namespace piper {
 
         AnthropometryModule::AnthropometryModule()
@@ -81,7 +82,6 @@ using namespace std;
                     list.append(firstOfLine);
                 }
             }
-            
             return list;
         }
 
@@ -180,7 +180,6 @@ using namespace std;
         //If not it creates these folders
         void AnthropometryModule::checkIfResultFolderExists()
         {
-
             QString resultFolderPath = QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result" ;
             QFileInfo folderPathFI(resultFolderPath);
 
@@ -231,7 +230,6 @@ using namespace std;
             pInfo() << DONE;
         }
 
-
         QList<QVariant> AnthropometryModule::getPredictorListFromCSV()
         {
             QList<QVariant> result;
@@ -252,8 +250,6 @@ using namespace std;
             }
             return result;
         }
-
-
 
         QString AnthropometryModule::getAbsoluteScriptPath()
         {

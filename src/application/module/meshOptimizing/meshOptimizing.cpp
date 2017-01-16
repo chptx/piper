@@ -1268,20 +1268,22 @@ namespace piper {
                     //Update the scene
                     Context::instance().display().Render();
                 }
+
+                pInfo() << INFO << "There is : " << nbCellsUnderMinimalRange << " elements under the minimal quality range";
+                pInfo() << INFO << "There is : " << nbCellsInRange1 << " elements in the first quality range";
+                if (nbRanges >= 2)
+                    pInfo() << INFO << "There is : " << nbCellsInRange2 << " elements in the second quality range";
+                if (nbRanges >= 3)
+                    pInfo() << INFO << "There is : " << nbCellsInRange3 << " elements in the third quality range";
+                pInfo() << INFO << "There is : " << nbCellsAboveMaximalRange << " elements above the maximal quality range";
+                if (nbCellsUnderMinimalRange + nbCellsAboveMaximalRange != 0)
+                    pWarning() << WARNING << "There is : " << nbCellsUnderMinimalRange + nbCellsAboveMaximalRange << " elements outside the quality range";
             }
             else
             {
                 pInfo() << INFO << QStringLiteral("No mesh loaded yet");
             }
             pInfo() << DONE;
-            pInfo() << INFO << "There is : " << nbCellsUnderMinimalRange << " cells under the minimal quality range";
-            pInfo() << INFO << "There is : " << nbCellsInRange1 << " cells in the first quality range";
-            if (nbRanges >= 2)
-                pInfo() << INFO << "There is : " << nbCellsInRange2 << " cells in the second quality range";
-            if (nbRanges >= 3)
-                pInfo() << INFO << "There is : " << nbCellsInRange3 << " cells in the third quality range";
-            pInfo() << INFO << "There is : " << nbCellsAboveMaximalRange << " cells above the maximal quality range";
-            
         }
 
 

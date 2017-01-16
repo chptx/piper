@@ -192,6 +192,8 @@ ModuleToolWindow
         entityBrowser.treeView.selection.selectSingleEntity("Skin");
         myMeshoptimizingMes.metric = qsTr("Mesquite")
         myMeshoptimizingMes.setThreshold(qsTr("meanratio"), meanRatioSlider.sliderValue)
+        widthMargin *= 2
+        heightMargin *= 2
         adjustWindowSizeToContent();
     }
 
