@@ -12,8 +12,6 @@ ModuleToolWindow
     title: "Display Configurations"
     property int nb: 0;
 
-    Component.onCompleted: adjustWindowSizeToContent()
-
     ColumnLayout
     {
         id:grid
