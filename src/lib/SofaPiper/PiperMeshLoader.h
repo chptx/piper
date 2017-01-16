@@ -97,7 +97,6 @@ public:
 
     /// ids of the positions
     Data<VecId> d_positionsId;
-    Data< std::map < piper::hbm::Id, unsigned int > > m_piperIdToIndex2;
 
     virtual bool canLoad();
 
@@ -113,7 +112,7 @@ protected:
     void addElement3D(piper::hbm::Element3D const& elem, bool doAddNodes=true);
 
     unsigned int m_lastNodeIndex; ///< last inserted node index
-    std::map<piper::hbm::Id, unsigned int>* m_piperIdToIndex; ///< map to convert node piper id to their index in the entity mesh
+    std::map<piper::hbm::Id, unsigned int> m_piperIdToIndex; ///< map to convert node piper id to their index in the entity mesh
 
     mutable VecPosition *m_editPosition;
     mutable VecId *m_editPositionsId;

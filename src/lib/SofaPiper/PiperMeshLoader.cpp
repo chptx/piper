@@ -60,7 +60,6 @@ PiperMeshLoader::PiperMeshLoader()
     , d_controlPointName(initData(&d_controlPointName, "controlPointId", "Id of the controlPointSet"))
     , d_landmarkName(initData(&d_landmarkName, "landmarkName", "Name of the landmark"))
     , d_positionsId(initData(&d_positionsId, "positionId", "ids of the positions"))
-    , m_piperIdToIndex2(initData(&m_piperIdToIndex2, "piperIdToIndex", "map of piper id / sofa ids"))
     , m_lastNodeIndex(0)
 { }
 
@@ -89,10 +88,10 @@ bool PiperMeshLoader::canLoad()
 
 void PiperMeshLoader::addNode(Node const& node)
 {
-    if (m_piperIdToIndex->count(node.getId()) == 0) {
+    if (m_piperIdToIndex.count(node.getId()) == 0) {
         m_editPosition->push_back(Vector3(node.getCoordX(), node.getCoordY(), node.getCoordZ()));
         m_editPositionsId->push_back(node.getId());
-        m_piperIdToIndex->insert(std::make_pair(node.getId(), m_lastNodeIndex));
+        m_piperIdToIndex.insert(std::make_pair(node.getId(), m_lastNodeIndex));
         ++m_lastNodeIndex;
     }
 }
@@ -113,7 +112,7 @@ void PiperMeshLoader::addElement1D(Element1D const& elem, bool doAddNodes)
     // add element
     switch(elem.getType()) {
     case ElementType::ELT_BAR:{
-        addEdge(m_editBar, Edge((*m_piperIdToIndex).at(elemDef[0]),(*m_piperIdToIndex).at(elemDef[1])));
+        addEdge(m_editBar, Edge(m_piperIdToIndex.at(elemDef[0]),m_piperIdToIndex.at(elemDef[1])));
         break;
     }
     default:
@@ -138,11 +137,11 @@ void PiperMeshLoader::addElement2D(Element2D const& elem, piper::hbm::FEModel co
     switch(elem.getType()) {
     case ElementType::ELT_TRI:
     case ElementType::ELT_TRI_THICK:
-        addTriangle(m_editTriangles, Triangle((*m_piperIdToIndex).at(elemDef[0]), (*m_piperIdToIndex).at(elemDef[1]), (*m_piperIdToIndex).at(elemDef[2])));
+        addTriangle(m_editTriangles, Triangle(m_piperIdToIndex.at(elemDef[0]), m_piperIdToIndex.at(elemDef[1]), m_piperIdToIndex.at(elemDef[2])));
         break;
     case ElementType::ELT_QUAD:
     case ElementType::ELT_QUAD_THICK:
-        addQuad(m_editQuads, Quad((*m_piperIdToIndex).at(elemDef[0]), (*m_piperIdToIndex).at(elemDef[1]), (*m_piperIdToIndex).at(elemDef[2]), (*m_piperIdToIndex).at(elemDef[3])));
+        addQuad(m_editQuads, Quad(m_piperIdToIndex.at(elemDef[0]), m_piperIdToIndex.at(elemDef[1]), m_piperIdToIndex.at(elemDef[2]), m_piperIdToIndex.at(elemDef[3])));
         break;
      default:
         serr << "ElementType not handled: " << (int)elem.getType() << sendl;
@@ -166,19 +165,19 @@ void PiperMeshLoader::addElement3D(Element3D const& elem, bool doAddNodes)
     // add element
     switch(elem.getType()) {
     case ElementType::ELT_TETRA:{
-        addTetrahedron(m_editTetra, Tetrahedron((*m_piperIdToIndex).at(elemDef[0]),(*m_piperIdToIndex).at(elemDef[1]),(*m_piperIdToIndex).at(elemDef[2]),(*m_piperIdToIndex).at(elemDef[3])));
+        addTetrahedron(m_editTetra, Tetrahedron(m_piperIdToIndex.at(elemDef[0]),m_piperIdToIndex.at(elemDef[1]),m_piperIdToIndex.at(elemDef[2]),m_piperIdToIndex.at(elemDef[3])));
         break;
     }               
     case ElementType::ELT_HEXA:{
-        addHexahedron(m_editHexa, Hexahedron((*m_piperIdToIndex).at(elemDef[0]),(*m_piperIdToIndex).at(elemDef[1]),(*m_piperIdToIndex).at(elemDef[2]),(*m_piperIdToIndex).at(elemDef[3]),(*m_piperIdToIndex).at(elemDef[4]),(*m_piperIdToIndex).at(elemDef[5]),(*m_piperIdToIndex).at(elemDef[6]),(*m_piperIdToIndex).at(elemDef[7])));
+        addHexahedron(m_editHexa, Hexahedron(m_piperIdToIndex.at(elemDef[0]),m_piperIdToIndex.at(elemDef[1]),m_piperIdToIndex.at(elemDef[2]),m_piperIdToIndex.at(elemDef[3]),m_piperIdToIndex.at(elemDef[4]),m_piperIdToIndex.at(elemDef[5]),m_piperIdToIndex.at(elemDef[6]),m_piperIdToIndex.at(elemDef[7])));
         break;
     }
     case ElementType::ELT_PENTA:{
-        addPentahedron(m_editPenta, Pentahedron((*m_piperIdToIndex).at(elemDef[0]),(*m_piperIdToIndex).at(elemDef[1]),(*m_piperIdToIndex).at(elemDef[2]),(*m_piperIdToIndex).at(elemDef[3]),(*m_piperIdToIndex).at(elemDef[4]),(*m_piperIdToIndex).at(elemDef[5])));
+        addPentahedron(m_editPenta, Pentahedron(m_piperIdToIndex.at(elemDef[0]),m_piperIdToIndex.at(elemDef[1]),m_piperIdToIndex.at(elemDef[2]),m_piperIdToIndex.at(elemDef[3]),m_piperIdToIndex.at(elemDef[4]),m_piperIdToIndex.at(elemDef[5])));
         break;
     }
     case ElementType::ELT_PYRA:{
-        addPyramid(m_editPyramids, Pyramid((*m_piperIdToIndex).at(elemDef[0]),(*m_piperIdToIndex).at(elemDef[1]),(*m_piperIdToIndex).at(elemDef[2]),(*m_piperIdToIndex).at(elemDef[3]),(*m_piperIdToIndex).at(elemDef[4])));
+        addPyramid(m_editPyramids, Pyramid(m_piperIdToIndex.at(elemDef[0]),m_piperIdToIndex.at(elemDef[1]),m_piperIdToIndex.at(elemDef[2]),m_piperIdToIndex.at(elemDef[3]),m_piperIdToIndex.at(elemDef[4])));
         break;
     }
     default:
@@ -330,11 +329,10 @@ bool PiperMeshLoader::load()
     m_editPyramids->clear();
     m_editBar->clear();
 
-        m_piperIdToIndex = m_piperIdToIndex2.beginEdit();
         m_editPosition =  d_positions.beginEdit();
         m_editPositionsId =  d_positionsId.beginEdit();
 
-        m_piperIdToIndex->clear();
+        m_piperIdToIndex.clear();
         m_editPosition->clear();
         m_editPositionsId->clear();
 
@@ -361,7 +359,6 @@ bool PiperMeshLoader::load()
         d_pyramids.endEdit();
         d_edges.endEdit();
 
-        m_piperIdToIndex2.endEdit();
         d_positions.endEdit();
         d_positionsId.endEdit();
 
