@@ -7,21 +7,21 @@
 #include "common/VtkDisplay.h"
 #include "common/VtkDisplayHighlighters.h"
 
-#define ANTHROPO_COLOR_SOURCE_UNSELECTED 0xFFFFFFFF
-#define ANTHROPO_COLOR_SOURCE_SELECTED_1 0xFFFF0000
-#define ANTHROPO_COLOR_SOURCE_SELECTED_2 0xFF33FF00
-#define ANTHROPO_COLOR_TARGET_UNSELECTED 0xFF00CCFF
-#define ANTHROPO_COLOR_TARGET_SELECTED_1 0xFFFF6600
-#define ANTHROPO_COLOR_TARGET_SELECTED_2 0xFF33FF99
+const unsigned int ANTHROPO_COLOR_SOURCE_UNSELECTED = 0xFFFFFFFF;
+const unsigned int ANTHROPO_COLOR_SOURCE_SELECTED_1 = 0xFFFF0000;
+const unsigned int ANTHROPO_COLOR_SOURCE_SELECTED_2 = 0xFF33FF00;
+const unsigned int ANTHROPO_COLOR_TARGET_UNSELECTED = 0xFF00CCFF;
+const unsigned int ANTHROPO_COLOR_TARGET_SELECTED_1 = 0xFFFF6600;
+const unsigned int ANTHROPO_COLOR_TARGET_SELECTED_2 = 0xFF33FF99;
 
-#define COMPONENT "component"
-#define COMPONENT_TARGET "componentTarget"
-#define COMPONENT_CP "controlpoints"
-#define COMPONENT_CP_TARGET "controlpointsTarget"
-#define COMPONENT_CP_HIGHLIGHT "controlpointshighlight"
-#define COMPONENT_HIGHLIGHT "componenthighlight"
-#define COMPONENT_LANDMARK "componentlandmark"
-#define COMPONENT_FRAME "componentFrame"
+const std::string COMPONENT = "component";
+const std::string COMPONENT_TARGET = "componentTarget";
+const std::string COMPONENT_CP = "controlpoints";
+const std::string COMPONENT_CP_TARGET = "controlpointsTarget";
+const std::string COMPONENT_CP_HIGHLIGHT = "controlpointshighlight";
+const std::string COMPONENT_HIGHLIGHT = "componenthighlight";
+const std::string COMPONENT_LANDMARK = "componentlandmark";
+const std::string COMPONENT_FRAME = "componentFrame";
 
 namespace piper {
     namespace anthropometricmodel {
