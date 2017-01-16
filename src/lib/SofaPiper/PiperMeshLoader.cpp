@@ -320,6 +320,8 @@ bool PiperMeshLoader::load()
     m_editPenta = d_pentahedra.beginEdit();
     m_editPyramids = d_pyramids.beginEdit();
     m_editBar = d_edges.beginEdit();
+    m_editPosition =  d_positions.beginEdit();
+    m_editPositionsId =  d_positionsId.beginEdit();
     
     m_editTriangles->clear();
     m_editQuads->clear();
@@ -328,41 +330,40 @@ bool PiperMeshLoader::load()
     m_editPenta->clear();
     m_editPyramids->clear();
     m_editBar->clear();
+    m_editPosition->clear();
+    m_editPositionsId->clear();
 
-        m_editPosition =  d_positions.beginEdit();
-        m_editPositionsId =  d_positionsId.beginEdit();
+    m_piperIdToIndex.clear();
 
-        m_piperIdToIndex.clear();
-        m_editPosition->clear();
-        m_editPositionsId->clear();
+    if (d_entityName.isSet())
+        loadEntity(d_entityName.getValue(), d_envelopOnly.getValue());
+    else if (d_environmentName.isSet())
+        loadEnvironment(d_environmentName.getValue());
+    else if (d_controlPointName.isSet())
+        loadCtrlPt(d_controlPointName.getValue());
+    else if (d_landmarkName.isSet())
+        loadLandmark(d_landmarkName.getValue());
+    else if (d_loadModel.getValue())
+        loadModel();
+    else if (d_loadAllNodes.getValue())
+        loadAllNodes();
+    else
+        serr << "load(): nothing to load" << sendl;
 
-        if (d_entityName.isSet())
-            loadEntity(d_entityName.getValue(), d_envelopOnly.getValue());
-        else if (d_environmentName.isSet())
-            loadEnvironment(d_environmentName.getValue());
-        else if (d_controlPointName.isSet())
-            loadCtrlPt(d_controlPointName.getValue());
-        else if (d_landmarkName.isSet())
-            loadLandmark(d_landmarkName.getValue());
-        else if (d_loadModel.getValue())
-            loadModel();
-        else if (d_loadAllNodes.getValue())
-            loadAllNodes();
-        else
-            serr << "load(): nothing to load" << sendl;
+    d_triangles.endEdit();
+    d_quads.endEdit();
+    d_tetrahedra.endEdit();
+    d_hexahedra.endEdit();
+    d_pentahedra.endEdit();
+    d_pyramids.endEdit();
+    d_edges.endEdit();
 
-        d_triangles.endEdit();
-        d_quads.endEdit();
-        d_tetrahedra.endEdit();
-        d_hexahedra.endEdit();
-        d_pentahedra.endEdit();
-        d_pyramids.endEdit();
-        d_edges.endEdit();
+    d_positions.endEdit();
+    d_positionsId.endEdit();
 
-        d_positions.endEdit();
-        d_positionsId.endEdit();
+    m_piperIdToIndex.clear(); // to free memory
 
-        return true;
+    return true;
 }
 
 } // namespace loader
