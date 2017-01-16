@@ -364,25 +364,6 @@ bool PiperMeshLoader::load()
         m_piperIdToIndex2.endEdit();
         d_positions.endEdit();
         d_positionsId.endEdit();
-  
-        if(d_positions.isSet())
-            d_positions.endEdit();
-        if(d_triangles.isSet())
-            d_triangles.endEdit();
-        if(d_quads.isSet())
-            d_quads.endEdit();
-        if(d_tetrahedra.isSet())
-            d_tetrahedra.endEdit();
-        if(d_hexahedra.isSet())
-            d_hexahedra.endEdit();
-        if(d_pentahedra.isSet())
-            d_pentahedra.endEdit();
-        if(d_pyramids.isSet())
-            d_pyramids.endEdit();
-        if(d_edges.isSet())
-            d_edges.endEdit();
-        if(m_piperIdToIndex2.isSet())
-            m_piperIdToIndex2.endEdit();
 
         return true;
 }
