@@ -62,6 +62,7 @@ ModuleToolWindow {
 
     Component.onCompleted: {
         adjustWindowSizeToContent();
+        width = 500;
         setCurrentWindowSizeMinimum();
     }
 
