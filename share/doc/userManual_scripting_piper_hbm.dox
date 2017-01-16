@@ -73,6 +73,8 @@ class EntityJoint : public BaseMetadata {
 public:
 
     enum class ConstrainedDofType {HARD, SOFT};
+    
+    std::vector<bool> getDofVec() const;
 
     std::string const& getEntity1() const;
     std::string const& getEntity2() const;
@@ -83,18 +85,11 @@ public:
 
 };
 
-// workaround for the EntityJoint::getDof() method
-%extend EntityJoint {
-    std::vector<bool> getDofVec() const {
-        std::vector<bool> dofVec;
-        dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
-        return dofVec;
-    }
-}
-
 class EntityContact {
 public:
     std::string const& name() const;
+    
+    std::string const& typeStr() const;
 
     std::string const& entity1() const;
     std::string const& entity2() const;
@@ -107,25 +102,22 @@ public:
 
 };
 
-%extend EntityContact {
-std::string const& typeStr() const {
-    return piper::hbm::EntityContactType_str[(unsigned int)self->type()];
-}
-}
-
-
+/** This class stores a FE frame
+ * \ingroup piper_hbm
+ */
 class Frame {
 public:
     Id const& getOriginId() const;
 };
 
-
+/** This class stores a FE node
+ * \ingroup piper_hbm
+ */
 class Node {
 public:
-    double const& getCoordX() const;
-    double const& getCoordY() const;
-    double const& getCoordZ() const;
     piper::hbm::Coord const& get() const;
+    void set( const Coord& def);
+    void setCoord(double x, double y, double z);
 };
 
 /** This class stores original FE information

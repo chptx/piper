@@ -161,8 +161,9 @@ ModuleToolWindow
         tabsection.sourceComponent=dimensionSectionComp
         initSegment()
         initSection()
-        adjustWindowSizeToContent(250, 240)
-        setCurrentWindowSizeFixed()
+        adjustWindowSizeToContent();
+        height += 240;
+        setCurrentWindowSizeFixed();
     }
 }
 

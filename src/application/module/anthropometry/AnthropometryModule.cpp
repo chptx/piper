@@ -26,6 +26,7 @@
 #include <stdio.h>
 #include <sstream>
 using namespace std;
+
     namespace piper {
 
         AnthropometryModule::AnthropometryModule()
@@ -51,30 +52,34 @@ using namespace std;
 
         QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
         {
+            QFile file;
             //the output list
             QList<QVariant> list;
             //The user selected ANSUR Database
             if (dbName == "ANSUR")
             {
                 //Open the corresponding database file
-                QFile file(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Ansur_1989/Reference_ansur_withBMI.csv");
+                file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Ansur_1989/Reference_ansur_withBMI.csv");
+            }
+            else if (dbName == "SNYDER")
+            {
+                file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI.csv");
+            }
+            if (!file.open(QIODevice::ReadOnly)) {
+                pInfo() << file.errorString();
+            }
+            //Go through the database file
+            while (!file.atEnd()) 
+            {
+                //Read the current line
+                QByteArray line = file.readLine();
 
-                if (!file.open(QIODevice::ReadOnly)) {
-                    pInfo() << file.errorString();
-                }
-                //Go through the database file
-                while (!file.atEnd()) 
+                QString firstOfLine = QString::fromStdString(line.split(',').first().toStdString());
+                QString lastOfLine = QString::fromStdString(line.split(',').last().toStdString());
+
+                if (lastOfLine.contains("Numeric"))
                 {
-                    //Read the current line
-                    QByteArray line = file.readLine();
-
-                    QString firstOfLine = QString::fromStdString(line.split(',').first().toStdString());
-                    QString lastOfLine = QString::fromStdString(line.split(',').last().toStdString());
-
-                    if (lastOfLine.contains("Numeric"))
-                    {
-                        list.append(firstOfLine);
-                    }
+                    list.append(firstOfLine);
                 }
             }
             return list;
@@ -175,7 +180,6 @@ using namespace std;
         //If not it creates these folders
         void AnthropometryModule::checkIfResultFolderExists()
         {
-
             QString resultFolderPath = QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result" ;
             QFileInfo folderPathFI(resultFolderPath);
 
@@ -226,7 +230,6 @@ using namespace std;
             pInfo() << DONE;
         }
 
-
         QList<QVariant> AnthropometryModule::getPredictorListFromCSV()
         {
             QList<QVariant> result;
@@ -247,8 +250,6 @@ using namespace std;
             }
             return result;
         }
-
-
 
         QString AnthropometryModule::getAbsoluteScriptPath()
         {

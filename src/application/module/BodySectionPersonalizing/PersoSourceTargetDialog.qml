@@ -282,9 +282,8 @@ ModuleToolWindow
     }
 
     Component.onCompleted: {
-        tabsegment.sourceComponent=dimensionSegmentComp
-        tabsection.sourceComponent=dimensionSectionComp
-        adjustWindowSizeToContent(20, 850)
+        adjustWindowSizeToContent();
+        height += 830;
     }
 
 }

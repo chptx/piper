@@ -10,8 +10,6 @@ ModuleToolWindow
 {
     title: "Joint Display Options"
 
-    minimumHeight : 200
-    minimumWidth : 300
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
     ColumnLayout
@@ -144,6 +142,11 @@ ModuleToolWindow
                 }
             }
         }
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
     }
 
     function invertSelection()

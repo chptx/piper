@@ -395,14 +395,6 @@ ApplicationWindow {
         onTriggered: moduleParameterDialog.open()
     }
 
-	Action {
-        id: globalParameterAction
-        text: "Global parameters"
-        tooltip: "Edit global parameters"
-        iconSource: "qrc:///icon/configure.png"
-        onTriggered: globalParameterDialog.open()
-    }
-
     Action {
         id: aboutAction
         text: qsTr("About")
@@ -722,7 +714,6 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: importenvAction }
             MenuItem { action: moduleParameterAction }
-//			MenuItem { action: globalParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
@@ -1047,7 +1038,7 @@ ApplicationWindow {
             }
             Label { text: "Current Model: "+context.currentModel }
             Item { Layout.fillWidth: true }
-            Label { text: "Memory usage: "+Math.round(context.memoryUsage/1000000)+" MB" }
+            Label { text: "Memory usage: "+ context.memoryUsage + " MB" }
         }
     }
 
@@ -1077,10 +1068,6 @@ ApplicationWindow {
     ModuleParameter {
         id: moduleParameterDialog
     }
-
-//	GlobalParameter {
-//        id: globalParameterDialog
-//    }
 
     FileDialog {
         id: openDialog

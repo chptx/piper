@@ -5,7 +5,7 @@ find_package(SWIG 3)
 find_package(PythonLibs)
 
 if (NOT PIPER_SOURCE_DIR)
-    set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR}/../..)
+    set(PIPER_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../..)
     include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
     include_directories(${PIPER_SOURCE_DIR}/extlibs/eigen-3.2.3)
     enable_testing()

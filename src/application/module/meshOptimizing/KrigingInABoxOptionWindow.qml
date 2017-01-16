@@ -31,7 +31,7 @@ ModuleToolWindow
             myMeshoptimizing: myMeshoptimizingSurfSmooth
             onBaseModelChanged:
             {
-                adjustWindowSizeToContent(20, 20)
+                adjustWindowSizeToContent();
             }
         }
         GroupBox
@@ -78,11 +78,12 @@ ModuleToolWindow
                     Layout.row: 0
                     Layout.column: 1
     		        id: splitThresholdCPInput
-                    inputMask : qsTr("99999")
     		        font.pointSize : 9
     		        horizontalAlignment : Text.AlignRight
-                    onEditingFinished: {
-                        myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("controlPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
+                    validator: IntValidator {bottom: 0; }
+                    onTextChanged: {
+                        if (acceptableInput)
+                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("controlPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
                     }
     	        }
     	        Text
@@ -100,11 +101,12 @@ ModuleToolWindow
                     Layout.row: 1
                     Layout.column : 1
     		        id: splitThresholdAPInput
-                    inputMask : qsTr("99999")
+                    validator: IntValidator {bottom: 0; }
     		        font.pointSize : 9
     		        horizontalAlignment : Text.AlignRight
-                    onEditingFinished: {
-                        myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("totalPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
+                    onTextChanged: {
+                        if (acceptableInput)
+                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("totalPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
                     }
     	        }
                 LabeledSlider
@@ -144,12 +146,19 @@ ModuleToolWindow
                 {
                     Layout.row: 4
                     Layout.column : 1
-    		        id: internalNodeNuggetInput
-                    inputMask : qsTr("-99999.99")
+                    id: internalNodeNuggetInput
+                    validator : DoubleValidator{ top:0; notation:DoubleValidator.ScientificNotation }
     		        font.pointSize : 9
     		        horizontalAlignment : Text.AlignRight
-                    onEditingFinished: {
-                        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), parseFloat(text))
+                    onTextChanged: {
+                        if (acceptableInput)
+                            myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), parseFloat(text))
+                        else
+                        {
+                            var a = parseFloat(text)
+                            if (a != NaN)
+                                text = -a
+                        }
                     }
     	        }
                 CheckBox
@@ -179,11 +188,18 @@ ModuleToolWindow
                     Layout.row: 6
                     Layout.column : 1
     		        id: internalSkinNodeNuggetInput
-                    inputMask : qsTr("-99999.99")
+                    validator : DoubleValidator{ top:0; notation:DoubleValidator.ScientificNotation }
     		        font.pointSize : 9
     		        horizontalAlignment : Text.AlignRight
-                    onEditingFinished: {
-                        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForSkin"), parseFloat(text))
+                    onTextChanged: {
+                        if (acceptableInput)
+                            myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForSkin"), parseFloat(text))
+                        else
+                        {
+                            var a = parseFloat(text)
+                            if (a != NaN)
+                                text = -a
+                        }
                     }
     	        }
                 Text
@@ -201,11 +217,18 @@ ModuleToolWindow
                     Layout.row: 7
                     Layout.column : 1
     		        id: internalBoneNodeNuggetInput
-                    inputMask : qsTr("-99999.99")
+                    validator : DoubleValidator{ top:0; notation:DoubleValidator.ScientificNotation }
     		        font.pointSize : 9
     		        horizontalAlignment : Text.AlignRight
-                    onEditingFinished: {
-                        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForBones"), parseFloat(text))
+                    onTextChanged: {
+                        if (acceptableInput)
+                            myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForBones"), parseFloat(text))
+                        else
+                        {
+                            var a = parseFloat(text)
+                            if (a != NaN)
+                                text = -a
+                        }
                     }
     	        }
                 CheckBox
@@ -271,7 +294,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), false)
         useProgressiveKriging.checked = true
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), true)
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent();
         Connections
         {
             target: myMeshoptimizingSurfSmooth

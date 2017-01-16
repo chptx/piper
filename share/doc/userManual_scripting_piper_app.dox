@@ -38,7 +38,8 @@ public:
     piper::ModuleParameter& moduleParameter();
 };
 
-/**
+/** A piper::Project module parameters. 
+ *
  * \ingroup piper_app
  */
 class ModuleParameter {
@@ -51,16 +52,15 @@ public:
     template<typename T>
     void set(std::string const& moduleName, std::string const& parameterName, T value);
 
-    %template(setBool) set<bool>;
-    %template(setInt) set<int>;
-    %template(setFloat) set<float>;
-
 };
 
-/// \ingroup piper_app
+/** Get the application specific temporary path. The \a module parameter can create a specific sub directory in that path.
+ * \warning This temporary folder is erased at application exit.
+ * \ingroup piper_app
+ */
 std::string tempDirectoryPath(std::string const& module="");
 
-/** \name Logging  
+/** \name Logging
  * These functions send a message to the application log, using the corresponding level.
  */
 /// \{
@@ -85,6 +85,29 @@ void logStart(std::string const& message);
 
 /// \ingroup piper_app
 void logDone(std::string const& message="");
+
+/// \}
+
+/** \name Application signals
+ * These functions send a signal to the application to indicate some thing has changed. You should call the appropriate function if you modify the model or targets, they will make the application (display, internal data,...) update accordingly.
+ * \warning In batch mode these functions are not available
+ */
+/// \{
+
+/** Call it after you change any nodes coordinates.
+ * \ingroup piper_app
+ */
+void modelUpdated();
+
+/** Call it after you change some metadata.
+ * \ingroup piper_app
+ */
+void metadataChanged();
+
+/** Call it after you change some target.
+ * \ingroup piper_app
+ */
+void targetChanged();
 
 /// \}
 

@@ -77,7 +77,10 @@ ModuleToolWindow {
         return _setBoneFixed(boneName, true);
     }
 
-    Component.onCompleted: setCurrentWindowSizeMinimum()
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
+    }
 
     ColumnLayout {
         width: parent.width

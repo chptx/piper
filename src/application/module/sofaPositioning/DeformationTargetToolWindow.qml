@@ -61,6 +61,9 @@ ModuleToolWindow {
     }
     //TODO: remove all current targets
 
-
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
+    }
 
 }

@@ -53,7 +53,10 @@ ModuleToolWindow {
 
     }
 
-    Component.onCompleted: setCurrentWindowSizeFixed()
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
+    }
 
     ColumnLayout {
         GroupBox {

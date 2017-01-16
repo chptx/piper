@@ -104,6 +104,11 @@ ModuleToolWindow
         }
     }
 
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
+    }
+
     function initialize() {
         if (!isInited)
         {

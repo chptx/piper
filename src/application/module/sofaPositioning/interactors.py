@@ -13,7 +13,7 @@ import piper.sofa
 
 import sceneCommon
 
-userTargetCompliance = 5e-8
+userTargetCompliance = 5e-9
 progressiveTargetStepTranslation = 0.005 # m
 progressiveTargetStepRotation = math.radians(5) # degree
 

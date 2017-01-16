@@ -14,6 +14,7 @@ void ModuleParameter::setDefault()
     // Physics Positioning common parameter
     init("PhysPosi","autoStopNbIterationMax", (unsigned int)50);
     init("PhysPosi","autoStopVelocity", (double)1e-6);
+    init("PhysPosi","softJointStiffness", (double)1e4);
 
     // Physics based interactive positioning module
     init("PhysPosiInter","boneCollisionEnabled", true);

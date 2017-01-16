@@ -58,7 +58,9 @@ if(UNIX)
 endif()
 
 # testing
-add_subdirectory(${PIPER_SOURCE_DIR}/extlibs/gtest gtest)
+if(NOT TARGET gtest)
+    add_subdirectory(${PIPER_SOURCE_DIR}/extlibs/gtest gtest)
+endif()
 include_directories(${PIPER_SOURCE_DIR}/extlibs/gtest/include)
 enable_testing()
 set(GTEST_OUTPUT "xml:${CMAKE_BINARY_DIR}/test-reports/")

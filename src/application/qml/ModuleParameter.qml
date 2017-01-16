@@ -3,6 +3,8 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
 
+import Piper 1.0
+
 Dialog {
     id: root
     title: "Modules Parameters"
@@ -12,11 +14,14 @@ Dialog {
     function initParameterValue() {
         param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
         param_PhysPosiInter_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
+        param_PhysPosi_softJointStiffness.text = moduleParameter.PhysPosi_softJointStiffness.toExponential();
+
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
         param_PhysPosiInter_boneCollisionNbVertex.value = moduleParameter.PhysPosiInter_boneCollisionNbVertex;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
+
         param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
         param_PhysPosiDefo_boneCollisionNbVertex.value = moduleParameter.PhysPosiDefo_boneCollisionNbVertex;
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
@@ -61,6 +66,22 @@ Dialog {
                     onTextChanged: {
                         if (acceptableInput)
                             moduleParameter.PhysPosi_autoStopVelocity=parseFloat(text);
+                    }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "soft joint stiffness:"
+                }
+                TextField {
+                    id: param_PhysPosi_softJointStiffness
+                    readOnly: false
+                    validator: DoubleValidator {bottom: 1; top:1e10; notation:DoubleValidator.ScientificNotation}
+                    onTextChanged: {
+                        if (acceptableInput)
+                            moduleParameter.PhysPosi_softJointStiffness = parseFloat(text);
+                    }
+                    ToolTip {
+                        text: "default stiffness value"
                     }
                 }
             }

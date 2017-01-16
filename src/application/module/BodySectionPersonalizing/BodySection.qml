@@ -418,8 +418,8 @@ ModuleToolWindow
     }
 
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 20)
-        setCurrentWindowSizeFixed()
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
     }
 }
 
