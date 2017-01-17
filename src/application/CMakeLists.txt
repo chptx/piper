@@ -175,8 +175,11 @@ qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours BodySectionPersonalizer)
 
-install(TARGETS piper
-    RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
+if(SWIG_FOUND AND PYTHONLIBS_FOUND)
+    add_dependencies(piper _app _hbm _sofa _anatomyDB) # cmake variables ${SWIG_MODULE_hbm_REAL_NAME} shoud be used, but are not defined here
+endif()
+
+install(TARGETS piper RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd" "${CMAKE_SOURCE_DIR}/../share/*.ent")
@@ -236,9 +239,6 @@ if(MSVC_IDE)
             "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
             )
     endforeach(FILES_TOCOPY_i)
-    if(SWIG_FOUND AND PYTHONLIBS_FOUND)
-        add_dependencies(piper _app _hbm)
-    endif()
 	set(SOFA_SCENES_FULLPATH)
     foreach(sofa_scenes_i ${SOFA_SCENES})
 	    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
