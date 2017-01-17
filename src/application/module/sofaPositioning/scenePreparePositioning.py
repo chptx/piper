@@ -44,7 +44,6 @@ def createSceneAndController(rootNode):
     for nodeId in affineNodeIds:
         coord = fem.getNode(nodeId).get().flatten()
         sceneCommon.scene.param.samplingAdditionalPosition.append(coord)
-    piper.app.logDebug("affineNodeIds: {0}".format(sceneCommon.scene.param.samplingAdditionalPosition))
 
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"
