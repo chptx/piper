@@ -11,6 +11,7 @@
 %include "exception.i"
 
 %include "std_string.i"
+%include "std_list.i"
 
 %{
 #include <units/units.h>
@@ -37,6 +38,8 @@
   }
 }
 
+%template(Listui) std::list<unsigned int>;
+
 namespace piper {
 
 namespace units {
@@ -57,6 +60,7 @@ public:
 
     bool getBool(std::string const& moduleName, std::string const& parameterName);
     unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
+    std::list<unsigned int> getListUInt(std::string const& moduleName, std::string const& parameterName);
     double getDouble(std::string const& moduleName, std::string const& settingName);
 
     template<typename T>
