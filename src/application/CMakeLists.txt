@@ -236,13 +236,6 @@ if(MSVC_IDE)
             "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
             )
     endforeach(FILES_TOCOPY_i)
-    ADD_CUSTOM_COMMAND(
-        TARGET piper
-        POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/
-        "${CMAKE_SWIG_OUTDIR}/"
-        )
     if(SWIG_FOUND AND PYTHONLIBS_FOUND)
         add_dependencies(piper _app _hbm)
     endif()
