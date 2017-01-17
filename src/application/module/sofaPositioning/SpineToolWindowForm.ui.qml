@@ -65,7 +65,9 @@ ColumnLayout {
             id: cumDistanceItem
             text: "0"
             Layout.preferredWidth: 60
-            placeholderText: qsTr("Text Field")
+            ToolTip {
+                text: "Vertebrae cumulated distance to the target spline"
+            }
         }
 
         TextField {
@@ -73,7 +75,9 @@ ColumnLayout {
             width: 60
             text: "0"
             Layout.preferredWidth: 60
-            placeholderText: qsTr("Text Field")
+            ToolTip {
+                text: "Vertebrae maximum distance to the target spline"
+            }
         }
     }
 
