@@ -256,7 +256,7 @@ namespace piper {
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
-				emit Context::instance().metadataUpdated();
+				emit Context::instance().metadataChanged();
 
 				new_entities.push_back(name);
 			}
@@ -368,7 +368,7 @@ namespace piper {
 				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
 			}
 			Context::instance().display().Refresh(false);
-			emit Context::instance().metadataUpdated();
+			emit Context::instance().metadataChanged();
 		}
 
 		/// <summary>
@@ -415,7 +415,7 @@ namespace piper {
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
-				emit Context::instance().metadataUpdated();
+				emit Context::instance().metadataChanged();
 
 				new_genericmetadatas.push_back(name);
 			}

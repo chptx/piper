@@ -123,8 +123,8 @@ std::string tempDirectoryPath(std::string const& module="");
         piper::Context::instance().modelUpdated();
     }
 
-    void metadataUpdated() {
-        piper::Context::instance().metadataUpdated();
+    void metadataChanged() {
+        piper::Context::instance().metadataChanged();
     }
 
     void targetChanged() {

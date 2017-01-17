@@ -90,6 +90,7 @@ set(QML_FILES
     qml/Piper/DispSettingsGroupBox.qml
     qml/Piper/VtkViewerCommonTools.qml
     qml/Piper/SpinSliderComponent.qml
+    qml/Piper/StiffnessInput.qml
     qml/Piper/ToolTip.qml
     qml/Piper/qmldir
     module/check/Check.qml
@@ -100,9 +101,9 @@ set(QML_FILES
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
-    module/sofaPositioning/FixedBoneToolWindow.qml
     module/sofaPositioning/dof.js
     module/sofaPositioning/DofController.qml
+    module/sofaPositioning/FixedBoneToolWindow.qml
     module/sofaPositioning/JointToolWindow.qml
     module/sofaPositioning/LandmarkToolWindow.qml
     module/sofaPositioning/FrameToolWindow.qml

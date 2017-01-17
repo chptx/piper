@@ -35,6 +35,8 @@ def createSceneAndController(rootNode):
     sceneCommon.scene.param.coarseningFactor = 1
     sceneCommon.scene.param.nodeDensity = piper.sofa.project().moduleParameter().getUInt("PhysPosiDefo","affineDensity") # m^-3
 
+    sceneCommon.scene.param.autoConnectSkin = not sceneCommon.model.isSkinMultiEntities # specific connections are set in the model
+
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"
 

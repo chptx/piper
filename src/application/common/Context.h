@@ -73,7 +73,7 @@ public:
     /// <param name="target">If set to <c>true</c>, targetChanged signal will be emitted after the operation finishes.</param>
     /// <param name="environment">If set to <c>true</c>, envChanged signal will be emitted after the operation finishes.</param>
     /// \todo use a flag style parameter instead of a list of bools, it would make the code more readable
-    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataUpdated, bool target, bool environment);
+    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataChanged, bool target, bool environment);
 
 	bool isBusy() const;
     QUrl const& projectFile() const { return m_projectFile; }
@@ -224,7 +224,7 @@ signals:
     * \sa Context::modelChanged()
     * \sa Context::setOperationSignals
     */
-    void metadataUpdated();
+    void metadataChanged();
     void targetChanged();
     void envChanged();
     /** This signal is emitted when an operation is finished

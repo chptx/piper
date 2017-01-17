@@ -10,7 +10,7 @@ import SofaManipulators 1.0
 
 import Piper 1.0
 
-import "dof.js" as DofConstants
+import "dof.js" as DofConstant
 
 ModuleToolWindow {
     id: root
@@ -218,7 +218,7 @@ ModuleToolWindow {
 
         var allAxis="";
         for (var k=0; k< mask.length; ++k) {
-            allAxis += mask[k]===1?DofConstants.dofLabel[k]:"";
+            allAxis += mask[k]===1?DofConstant.dofLabel[k]:"";
         }
         var controllerName = landmark+"_"+allAxis;
 
@@ -228,13 +228,14 @@ ModuleToolWindow {
 
         var _initialValue = initialValue;
         if (typeof _initialValue === 'undefined')
-            _initialValue = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getCurrentPosition", controllerName);
+            _initialValue = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getTarget", controllerName);
 
         var myController = dofControllerComponent.createObject(landmarkControllerParent, {
                                                                    "controllerName": controllerName,
                                                                    "sofaPythonInteractorName": "landmarkControllerInteractor",
                                                                    "mask": mask,
-                                                                   "initialValue": _initialValue
+                                                                   "initialValue": _initialValue,
+                                                                   "defaultStiffness": moduleParameter.PhysPosi_targetDefaultStiffness
                                                                } );
         var myManipulator = manipulatorComponent.createObject(root, {objectName:controllerName, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, dofController:myController, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})})
         myController.valueChangedByUser.connect(myManipulator.updatePosition); // to update manipulator position
@@ -248,6 +249,7 @@ ModuleToolWindow {
 
     Component.onCompleted: {
         adjustWindowSizeToContent();
+        width = 500;
         setCurrentWindowSizeMinimum();
     }
 
@@ -299,7 +301,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "x"
-                                color: DofConstants.dofLabelColor[0]
+                                color: DofConstant.dofLabelColor[0]
                             }
                         }
                     }
@@ -309,7 +311,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "y"
-                                color: DofConstants.dofLabelColor[1]
+                                color: DofConstant.dofLabelColor[1]
                             }
                         }
                     }
@@ -319,7 +321,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "z"
-                                color: DofConstants.dofLabelColor[2]
+                                color: DofConstant.dofLabelColor[2]
                             }
                         }
                     }

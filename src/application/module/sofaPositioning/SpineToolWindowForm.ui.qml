@@ -12,6 +12,9 @@ ColumnLayout {
     property alias cameraInteractorButton: cameraInteractorButton
     property alias selectVertebra: selectVertebra
     property alias selectedVertebraText: selectedVertebraText
+    property alias stiffness: stiffness
+    property alias cumDistanceItem: cumDistanceItem
+    property alias maxDistanceItem: maxDistanceItem
     RowLayout {
         Layout.fillWidth: true
         Label {text: "Spline control points:"}
@@ -30,8 +33,6 @@ ColumnLayout {
 
     RowLayout {
         id: rowLayout2
-        width: 100
-        height: 100
 
         TextField {
             id: selectedVertebraText
@@ -51,9 +52,47 @@ ColumnLayout {
     }
 
     RowLayout {
-        id: rowLayout1
+        id: rowLayout3
         width: 100
         height: 100
+
+        Label {
+            id: label1
+            text: "Error ("+context.modelLengthUnit+"):"
+        }
+
+        TextField {
+            id: cumDistanceItem
+            text: "0"
+            Layout.preferredWidth: 60
+            placeholderText: qsTr("Text Field")
+        }
+
+        TextField {
+            id: maxDistanceItem
+            width: 60
+            text: "0"
+            Layout.preferredWidth: 60
+            placeholderText: qsTr("Text Field")
+        }
+    }
+
+    RowLayout {
+        id: rowLayout
+
+        Label {
+            id: label
+            text: "Stiffness:"
+            horizontalAlignment: Text.AlignRight
+        }
+        StiffnessInput {
+            id: stiffness
+        }
+    }
+
+
+    RowLayout {
+        id: rowLayout1
         Layout.fillWidth: true
         MouseInteractorToolButton {
             id: cameraInteractorButton
@@ -79,6 +118,8 @@ ColumnLayout {
         }
 
     }
+
+
 
 
 

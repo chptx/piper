@@ -13,7 +13,7 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "version.h"
-#define PI 3.1415926535897932384626433832795
+#define PI 3.1415926535897932384626433832795 // TODO: use standard math.h m_PI !
 #include "Helper.h"
 
 #include "xmlTools.h"
