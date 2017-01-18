@@ -336,7 +336,12 @@ ApplicationWindow {
         enabled: context.hasModel
         text: qsTr("Manage &environment models")
         tooltip: qsTr("Manage finite element environment models")
-        onTriggered: importEnvModelDialog.open()
+        onTriggered: {
+            if (importEnvModelDialog.visible)
+                importEnvModelDialog.hide()
+            else
+                importEnvModelDialog.show()
+        }
     }
     
     Action {
