@@ -150,7 +150,7 @@ def addAnatomicalFrames():
             continue
         else:
             # to which bone belongs this frame ?
-            partOfList = piper.anatomyDB.getPartOfList(frameName, "Bone");
+            partOfList = piper.anatomyDB.getPartOfSubClassList(frameName, "Bone");
             if not len(partOfList):
                 piper.app.logWarning("Unknown frame {0} - ignored".format(frameName))
                 continue
@@ -172,28 +172,47 @@ def addSpineReferencePoints():
     allInput=""
     allIndexPairs=""
     i=0
+#    for name,joint in scene.model.genericJoints.iteritems():
+#        if piper.anatomyDB.isEntityPartOf(joint.solids[0].id, "Vertebral_column", True) and piper.anatomyDB.isEntityPartOf(joint.solids[1].id, "Vertebral_column", True) :
+#            vertebraList.append(name)
+#            mapping = scene.joints[joint.id].mapping
+#            for offsetNode in mapping.input.split(" "):
+#                refName = name+"_"+str(i)
+#                path = offsetNode[1:]
+#                print "DEBUG", path
+#                node = mapping.getContext().getChild(path)
+#                print "DEBUG", node
+#                if spine is None:
+#                    spine = ContactMapping.StructuralAPI.ContactObject()
+#                    spine.node = node.createChild("spine")
+#                else :
+#                    node.addChild(spine.node)
+#                allInput += offsetNode + " "
+#                allIndexPairs += str(i) + " 0 "
+#                i+=1
+
     for name,rigid in scene.rigids.iteritems():
         if piper.anatomyDB.isEntityPartOf(name, "Vertebral_column", True):
             refName = piper.anatomyDB.getReferenceName(name)
             vertebraList.append(name)
-            spineReferencePoints[refName] = rigid.addAbsoluteMappedPoint("com", position=rigid.framecom.translation)
+            spineReferencePoints[refName] = rigid
             if spine is None:
                 spine = ContactMapping.StructuralAPI.ContactObject()
-                spine.node = spineReferencePoints[refName].node.createChild("spine")
+                spine.node = rigid.node.createChild("spine")
             else :
-                spineReferencePoints[refName].node.addChild(spine.node)
-            allInput += '@'+spineReferencePoints[refName].node.getPathName()+" "
+                rigid.node.addChild(spine.node)
+            allInput += '@'+rigid.node.getPathName()+" "
             allIndexPairs += str(i) + " 0 "
             i+=1
-    if len(spineReferencePoints)==0:
+    if spine is None:
         piper.app.logInfo("No vertebra found")
     else:
-        piper.app.logInfo("{0} vertebra found".format(len(spineReferencePoints)))
+        piper.app.logInfo("{0} vertebra found".format(len(spineReferencePoints))) # TODO FIXME
         piper.app.logDebug("Vertebra: {0}".format(vertebraList))
     if not spine is None :
         spine.dofs = spine.node.createObject("MechanicalObject", template="Vec3")
         spine.dofs.showObject = False
         spine.dofs.showObjectScale = SofaPython.units.length_from_SI(0.005)
         spine.dofs.drawMode = 1
-        spine.node.createObject('SubsetMultiMapping', template = "Vec3,Vec3", name="mapping", input = allInput , output = '@./', indexPairs = allIndexPairs, applyRestPosition=True )
+        spine.node.createObject('SubsetMultiMapping', template = "Rigid3,Vec3", name="mapping", input = allInput , output = '@./', indexPairs = allIndexPairs, applyRestPosition=True )
 

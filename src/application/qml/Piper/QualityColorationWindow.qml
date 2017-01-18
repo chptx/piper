@@ -14,7 +14,7 @@ ModuleToolWindow
     width : childrenRect.width + 20
     height : childrenRect.height + 20
 
-    Component.onCompleted: adjustWindowSizeToContent(20, 20)
+    Component.onCompleted: adjustWindowSizeToContent()
     onClosing: contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
 
     onVisibleChanged: {
@@ -413,7 +413,7 @@ ModuleToolWindow
                 myMeshoptimizing: myMeshOptimizing
                 onBaseModelChanged:
                 {
-                    adjustWindowSizeToContent(20, 20)
+                    adjustWindowSizeToContent();
                 }
             }
         }

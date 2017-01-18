@@ -78,7 +78,7 @@ ApplicationWindow {
         target: context
         onModelChanged: sofaSceneUpToDate.reset()
         onModelUpdated: sofaSceneUpToDate.reset()
-        onMetadataUpdated: sofaSceneUpToDate.reset()
+        onMetadataChanged: sofaSceneUpToDate.reset()
     }
     Connections {
         target: moduleParameter
@@ -451,7 +451,7 @@ ApplicationWindow {
     QtObject {
         id: scripting
         property int maxRecentScripts: 5
-        property int maxRecentScriptStringSize: 20
+        property int maxRecentScriptStringSize: 50
         property string recentScriptsArgsJson: ""
         property var recentScriptsArgs: []
 

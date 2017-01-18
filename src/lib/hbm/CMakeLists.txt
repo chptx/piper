@@ -143,32 +143,41 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     
     set(SWIG_FILE hbm.i)
 
-    if(MSVC)
+    if(MSVC) # hack to be able to fix the (sed command) the SWIG genrated c++ code which MSVC cannot compile
         set(SWIG_OUTPUT_FILE "${CMAKE_SWIG_OUTDIR}/${PROJECT_NAME}PYTHON_wrap.cxx")
         add_custom_command(OUTPUT ${SWIG_OUTPUT_FILE}
-	                       COMMAND ${SWIG_EXECUTABLE} -c++ -python -includeall -module ${PROJECT_NAME} -outdir ${CMAKE_SWIG_OUTDIR} -o ${SWIG_OUTPUT_FILE} ${CMAKE_SWIG_FLAGS} ${CMAKE_CURRENT_SOURCE_DIR}/${SWIG_FILE} 
-	                       COMMAND ${SED_EXECUTABLE} -i -e "s/piper::hbm::TargetUnit< enum piper::units::Length >/piper::hbm::TargetUnit< piper::units::Length >/g" ${SWIG_OUTPUT_FILE}
-	                       DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${SWIG_FILE}
-	                       COMMENT "Generate and patch hbm python module source file in ${SWIG_OUTPUT_FILE}" )
+                           COMMAND ${SWIG_EXECUTABLE} -c++ -python -includeall -module ${PROJECT_NAME} -outdir ${CMAKE_SWIG_OUTDIR} -o ${SWIG_OUTPUT_FILE} ${CMAKE_SWIG_FLAGS} ${CMAKE_CURRENT_SOURCE_DIR}/${SWIG_FILE} 
+                           COMMAND ${SED_EXECUTABLE} -i -e "s/piper::hbm::TargetUnit< enum piper::units::Length >/piper::hbm::TargetUnit< piper::units::Length >/g" ${SWIG_OUTPUT_FILE}
+                           DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${SWIG_FILE}
+                           COMMENT "Generate and patch hbm python module source file in ${SWIG_OUTPUT_FILE}" )
         add_library(_hbm SHARED ${SWIG_OUTPUT_FILE})
         SET_TARGET_PROPERTIES(_hbm PROPERTIES COMPILE_FLAGS "-D__WIN32__" SUFFIX ".pyd" RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
-
         target_link_libraries(_hbm ${PYTHON_LIBRARIES} ${PROJECT_NAME})
+        
+        set(SWIG_MODULE_hbm_REAL_NAME "_hbm") # to be compatible with the standard SWIG cmake
     else()
-	    include(${SWIG_USE_FILE})
+        include(${SWIG_USE_FILE})
     
         set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
         set_source_files_properties(${SWIG_FILE} PROPERTIES SWIG_FLAGS "-includeall")
         swig_add_module(${PROJECT_NAME} python ${SWIG_FILE})
         swig_link_libraries(${PROJECT_NAME} ${PYTHON_LIBRARIES} ${PROJECT_NAME})
         set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
-        install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
     endif()
-    install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python2.7/site-packages/piper)
+    
+    install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
     if(UNIX)
         set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
         set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
     endif()
+    
+    install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python2.7/site-packages/piper)
+    
+    if(MSVC_IDE)
+        add_custom_command(TARGET ${SWIG_MODULE_hbm_REAL_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/" "${CMAKE_SWIG_OUTDIR}/" )
+    endif()
+    
 endif()
 
 if(NOT MSVC)

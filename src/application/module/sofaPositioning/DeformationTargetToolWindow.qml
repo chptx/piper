@@ -15,39 +15,62 @@ ModuleToolWindow {
         onStarted: { nbTargets=0; }
         onFixedBone:
         {
-            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
-            ++nbTargets;
+            var success = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
+            if (success) {
+                context.logDebug("Fixed bone target added: "+boneName);
+                ++nbTargets;
+            }
+            else
+                context.logWarning("Fixed bone target failed: "+boneName);
         }
         onNewLandmarkTarget :
         {
             var controllerCreated = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "addController", targetName, landmarkName, mask);
             if (controllerCreated) {
+                var it=0;
                 for (var i=0; i< mask.length; ++i)
-                    if (mask[i]===1)
-                        sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setTarget", targetName, i, value[i]);
+                    if (mask[i]===1) {
+                        sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setTarget", targetName, i, value[it]);
+                        it+=1;
+                    }
+                context.logDebug("Landmark target added: "+targetName);
                 ++nbTargets;
             }
+            else
+                context.logWarning("Landmark target failed: "+targetName);
         }
         onNewJointTarget :
         {
             var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
             if (controllerCreated) {
+                var it=0;
                 var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
                 for (var i=0; i< mask.length; ++i)
-                    if (mask[i]===1)
-                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[i]);
+                    if (mask[i]===1) {
+                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[it]);
+                        it+=1;
+                    }
+                context.logDebug("Joint target added: "+targetName);
                 ++nbTargets;
             }
+            else
+                context.logWarning("Joint target failed: "+targetName);
         }
         onNewFrameToFrameTarget :
         {
             var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
             if (controllerCreated) {
+                var it=0;
                 for (var i=0; i< mask.length; ++i)
-                    if (mask[i]===1)
-                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[i]);
+                    if (mask[i]===1) {
+                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[it]);
+                        it+=1;
+                    }
+                context.logDebug("Frame target added: "+targetName);
                 ++nbTargets;
             }
+            else
+                context.logWarning("Frame target failed: "+targetName);
         }
         onFinished :
         {
@@ -61,6 +84,9 @@ ModuleToolWindow {
     }
     //TODO: remove all current targets
 
-
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
+    }
 
 }

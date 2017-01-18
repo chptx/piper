@@ -36,6 +36,7 @@ namespace Roles
 
 /**
  * \todo make the type available in a qt plugin http://doc.qt.io/qt-5/qqmlextensionplugin.html
+ * \todo move classes in an anatomydb namespace
  */
 class ANATOMYDB_EXPORT AnatomicTreeModel : public QObject
 {

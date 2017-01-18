@@ -1,3 +1,4 @@
+import QtQml 2.2
 import QtQuick 2.5
 import QtQuick.Window 2.2
 import Qt.labs.settings 1.0
@@ -9,6 +10,9 @@ Window {
     flags: Qt.Tool
     color: "lightgray"
     contentItem.enabled: !context.isBusy
+
+    property int widthMargin: ("windows" === Qt.platform.os) ? 20 : 0
+    property int heightMargin: ("windows" === Qt.platform.os) ? 20 : 0
 
 
     /** bind the window position to the moduleLoader position
@@ -33,7 +37,7 @@ Window {
     }
 
     /// set the window size to the implicit size of its content
-    function adjustWindowSizeToContent(heightMargin, widthMargin) {
+    function adjustWindowSizeToContent() {
         width = contentItem.children[0].implicitWidth + widthMargin;
         height = contentItem.children[0].implicitHeight + heightMargin;
     }
@@ -48,9 +52,6 @@ Window {
     function setCurrentWindowSizeMinimum() {
         minimumWidth=width;minimumHeight=height;
     }
-
-    // default behavior to adjust the tool window size to its content
-    Component.onCompleted: { adjustWindowSizeToContent(0, 0); }
 
     onVisibleChanged: {
         // break the above binding to remember window user position when it is shown/hidden again

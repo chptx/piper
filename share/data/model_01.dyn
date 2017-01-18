@@ -114,7 +114,7 @@ $#   ioopt
 $HMNAME COMPS 7000033LX_BT_L_femur_head_3D
 $HMNAME COMPS 7000033LX_BT_L_femur_head_3D
 $#                                                                         title
-LX_BT_L_femur_head_3D
+
 $#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
    7000033   7000005   7000011         0   7000001         0         0         0
 *SECTION_SOLID_TITLE

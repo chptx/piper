@@ -20,11 +20,6 @@ set(HEADER_FILES
     PiperMeshLoader.h
     PiperExporter.h
     PiperExporter.inl
-#    PiperVisualModelImpl.h
-#    PiperOglModel.h
-#    meshQualityMapping/ScaledJacobianMapping.h
-#    meshQualityMapping/ScaledJacobianMapping.inl
-#    visu/DataDisplayTopo.h
     MeshPiper.h
     generateRigid.h
     tools.h
@@ -34,10 +29,6 @@ set(SOURCE_FILES
     initPlugin.cpp
     PiperMeshLoader.cpp
     PiperExporter.cpp
-#    PiperVisualModelImpl.cpp
-#    PiperOglModel.cpp
-#    meshQualityMapping/ScaledJacobianMapping.cpp
-#    visu/DataDisplayTopo.cpp
     MeshPiper.cpp
     generateRigid.cpp
     tools.cpp
@@ -88,11 +79,18 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     include_directories(${PYTHON_INCLUDE_PATH})
     include(${SWIG_USE_FILE})
 
-    set_source_files_properties(piperSofa.i PROPERTIES CPLUSPLUS ON)
-    set_source_files_properties(piperSofa.i PROPERTIES SWIG_FLAGS "-includeall")
-    swig_add_module(sofa python piperSofa.i)
+    set(SWIG_FILE piperSofa.i)
+    set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
+    set_source_files_properties(${SWIG_FILE} PROPERTIES SWIG_FLAGS "-includeall")
+    swig_add_module(sofa python ${SWIG_FILE})
     swig_link_libraries(sofa ${PYTHON_LIBRARIES} ${PROJECT_NAME})
     set_target_properties(${SWIG_MODULE_sofa_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+
+    if(MSVC_IDE)
+	    add_custom_command(TARGET ${SWIG_MODULE_sofa_REAL_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/" "${CMAKE_SWIG_OUTDIR}/" )
+    endif()
+
     install(TARGETS ${SWIG_MODULE_sofa_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
     install(FILES ${CMAKE_SWIG_OUTDIR}/sofa.py DESTINATION lib/python2.7/site-packages/piper)
     if(UNIX)

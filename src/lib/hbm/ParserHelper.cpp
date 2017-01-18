@@ -366,7 +366,11 @@ namespace piper {
 				}
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
-                    ss << setw(pp.m_length) << coord[n];
+                    // From std doc: "Using the default floating-point notation, 
+                    // the precision field specifies the maximum number of meaningful digits 
+                    // to display in total counting both those before and those after the decimal point."
+                    // -> set it to max allowed length - 2. The -2 is one for the minus sign and one for decimal point.
+                    ss << setw(pp.m_length) << std::setprecision(pp.m_length - 2) << coord[n];
 					str.erase(0, pp.m_length);
 					//ss << str.substr(0, pp.m_length);
 					if (pp.m_offrepeat > 0) {
@@ -393,7 +397,8 @@ namespace piper {
 				}
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
-					ss << coord[n] <<  pp.m_sep;
+                    ss << std::setprecision(numeric_limits<double>::digits) // set virtually perfect precision
+                        << coord[n] << pp.m_sep;
 					tokens.erase( tokens.begin());
 					if (pp.m_offrepeat > 1) {
 						for (unsigned int n=0; n<pp.m_offrepeat; n++) {

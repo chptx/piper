@@ -31,7 +31,7 @@ endif()
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
-set(Piper_VERSION_MINOR 8)
+set(Piper_VERSION_MINOR 9)
 set(Piper_VERSION_PATCH 0)
 
 string(TIMESTAMP Piper_VERSION_DATE "%Y-%m-%d")

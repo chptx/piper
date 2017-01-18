@@ -40,13 +40,14 @@ ModuleToolWindow {
 
         var _initialValue = initialValue;
         if (typeof _initialValue === 'undefined')
-            _initialValue = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getCurrentPosition", jointName);
+            _initialValue = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getTarget", jointName);
 
         var controller = dofControllerComponent.createObject(jointsControllerParent, {
                                                                  "controllerName": jointName,
                                                                  "sofaPythonInteractorName": "jointControllerInteractor",
                                                                  "mask": mask,
-                                                                 "initialValue": _initialValue
+                                                                 "initialValue": _initialValue,
+                                                                 "defaultStiffness": moduleParameter.PhysPosi_targetDefaultStiffness
                                                              } );
         controller.removed.connect(onControllerRemoved);
         controlledJointList.push(jointName);
@@ -59,7 +60,11 @@ ModuleToolWindow {
         addControllerButton.updateEnabled();
     }
 
-    Component.onCompleted: setCurrentWindowSizeMinimum()
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        width = 500;
+        setCurrentWindowSizeMinimum();
+    }
 
     ColumnLayout {
         width: parent.width

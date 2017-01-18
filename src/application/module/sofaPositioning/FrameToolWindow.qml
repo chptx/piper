@@ -10,7 +10,7 @@ import SofaManipulators 1.0
 
 import Piper 1.0
 
-import "dof.js" as DofConstants
+import "dof.js" as DofConstant
 
 ModuleToolWindow {
     id: root
@@ -65,7 +65,7 @@ ModuleToolWindow {
     function addController(frameReference, frame, mask, initialValue) {
         var controllerName = frameReference+"_to_"+frame;
         for (var k=0; k< mask.length; ++k) {
-            controllerName += mask[k]===1?"_"+DofConstants.dofLabel[k]:"";
+            controllerName += mask[k]===1?"_"+DofConstant.dofLabel[k]:"";
         }
 
         var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frameReference, frame, mask);
@@ -74,14 +74,15 @@ ModuleToolWindow {
 
         var _initialValue = initialValue;
         if (typeof _initialValue === 'undefined')
-            _initialValue = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName);
+            _initialValue = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getTarget", controllerName);
 
         var controllerGui = dofControllerComponent.createObject(frameControllerParent, {
-                                                                 "controllerName": controllerName,
-                                                                 "sofaPythonInteractorName": "frameControllerInteractor",
-                                                                 "mask": mask,
-                                                                 "initialValue": _initialValue
-                                                         } );
+                                                                    "controllerName": controllerName,
+                                                                    "sofaPythonInteractorName": "frameControllerInteractor",
+                                                                    "mask": mask,
+                                                                    "initialValue": _initialValue,
+                                                                    "defaultStiffness": moduleParameter.PhysPosi_targetDefaultStiffness
+                                                                } );
 //        if ("W_Origin"===frameReference && 1===mask[0] && 1===mask[1] && 1===mask[2] && 1===mask[3] && 1===mask[4] && 1===mask[5]) // TODO limited manipulator
 //            sofaScene.addManipulator(manipulatorComponent.createObject(root, {objectName:controllerName, sofaScene: sofaScene, controllerName:controllerName, controllerGui:controllerGui, controllerMask:mask}));
         return controllerGui;
@@ -214,7 +215,11 @@ ModuleToolWindow {
         }
     }
 
-    Component.onCompleted: setCurrentWindowSizeMinimum()
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        width = 500;
+        setCurrentWindowSizeMinimum();
+    }
 
     ColumnLayout {
         width: parent.width
@@ -268,7 +273,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "x"
-                                color: DofConstants.dofLabelColor[0]
+                                color: DofConstant.dofLabelColor[0]
                             }
                         }
                     }
@@ -278,7 +283,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "y"
-                                color: DofConstants.dofLabelColor[1]
+                                color: DofConstant.dofLabelColor[1]
                             }
                         }
                     }
@@ -288,7 +293,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "z"
-                                color: DofConstants.dofLabelColor[2]
+                                color: DofConstant.dofLabelColor[2]
                             }
                         }
                     }
@@ -302,7 +307,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "rx"
-                                color: DofConstants.dofLabelColor[3]
+                                color: DofConstant.dofLabelColor[3]
                             }
                         }
                     }
@@ -316,7 +321,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "ry"
-                                color: DofConstants.dofLabelColor[4]
+                                color: DofConstant.dofLabelColor[4]
                             }
                         }
                     }
@@ -330,7 +335,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "rz"
-                                color: DofConstants.dofLabelColor[5]
+                                color: DofConstant.dofLabelColor[5]
                             }
                         }
                     }

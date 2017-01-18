@@ -27,6 +27,7 @@
 #include <common/helper.h>
 #include <common/SpinePredictor.h>
 #include <common/KrigingDisplay.h>
+#include <common/MetadataQmlProxy.h>
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
@@ -189,6 +190,7 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::SpinePredictor>("piper.predictors", 1,0, "SpinePredictor");
 
         qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");
+        qmlRegisterType<piper::MetadataQmlProxy>("piper.proxy", 1, 0, "MetadataQmlProxy");
 
         // register singletons into qml context
         engine.rootContext()->setContextProperty("context", &Context::instance());
