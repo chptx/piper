@@ -265,11 +265,15 @@ private:
     void createLandmarkActorsFromHBM();
 	// converts the hbm in the context of the app into a set of genericMetadatas, displays each in a different color
 	void createGenericMetadataActorsFromHBM();
+    // converts the environment model of the project into a single VTK mesh
+    void createEnvironment();
+
     
     /// <summary>
     /// Checks which type of data was previously loaded with loadDataIntoDisplay and reloads them. Should be called after the data has changed.
     /// </summary>
     void reloadVisualization();
+    
 
 //    Context& operator=(Context const&) { } //must return a value
 
@@ -294,6 +298,7 @@ private:
     bool fullModelLoadedInDisplay = false;
     bool landmarksLoadedInDisplay = false;
 	bool genericMetadatasLoadedInDisplay = false;
+    std::list<std::string> loadedModelActors; // list of names of actors related to the current HBM loaded in display
 
     /// qt assistant process to browse the user guide
     QProcess m_qtAssistantProcess;
