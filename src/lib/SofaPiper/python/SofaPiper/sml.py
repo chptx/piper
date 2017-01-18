@@ -109,7 +109,7 @@ class Model(SofaPython.sml.Model):
 
         if self.isSkinMultiEntities:
             # attach the inner entities (bones...) to the flesh (the inside of the skin)
-            # smallest region for each skin solid
+            # smallest skin region for each skin solid
             regionToSkin = {}
             for skinSolid in self.skinSolids :
                 regionToSkin[piper.anatomyDB.getPartOfSubClassList(skinSolid, "Region")[0]] = skinSolid
@@ -159,6 +159,7 @@ class Model(SofaPython.sml.Model):
                         contact.tags.add("attached")
                         contact.surfaces[0] = SofaPython.sml.Model.Surface()
                         contact.surfaces[0].solid = solid
+                        contact.surfaces[0].group = "surface"
                         contact.surfaces[1] = SofaPython.sml.Model.Surface()
                         contact.surfaces[1].solid = skinSolid
                         self.surfaceLinks[contact.id]=contact
