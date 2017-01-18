@@ -140,16 +140,30 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     else()
         message(FATAL_ERROR "python numpy includes were not found, set the PYTHON_NUMPY_INCLUDE_PATH variable")
     endif()
-
-    include(${SWIG_USE_FILE})
-
+    
     set(SWIG_FILE hbm.i)
-    set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
-    set_source_files_properties(${SWIG_FILE} PROPERTIES SWIG_FLAGS "-includeall")
-    swig_add_module(${PROJECT_NAME} python ${SWIG_FILE})
-    swig_link_libraries(${PROJECT_NAME} ${PYTHON_LIBRARIES} ${PROJECT_NAME})
-    set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
-    install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
+
+    if(MSVC)
+        set(SWIG_OUTPUT_FILE "${CMAKE_SWIG_OUTDIR}/${PROJECT_NAME}PYTHON_wrap.cxx")
+        add_custom_command(OUTPUT ${SWIG_OUTPUT_FILE}
+	                       COMMAND ${SWIG_EXECUTABLE} -c++ -python -includeall -module ${PROJECT_NAME} -outdir ${CMAKE_SWIG_OUTDIR} -o ${SWIG_OUTPUT_FILE} ${CMAKE_SWIG_FLAGS} ${CMAKE_CURRENT_SOURCE_DIR}/${SWIG_FILE} 
+	                       COMMAND ${SED_EXECUTABLE} -i -e "s/piper::hbm::TargetUnit< enum piper::units::Length >/piper::hbm::TargetUnit< piper::units::Length >/g" ${SWIG_OUTPUT_FILE}
+	                       DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${SWIG_FILE}
+	                       COMMENT "Generate and patch hbm python module source file in ${SWIG_OUTPUT_FILE}" )
+        add_library(_hbm SHARED ${SWIG_OUTPUT_FILE})
+        SET_TARGET_PROPERTIES(_hbm PROPERTIES COMPILE_FLAGS "-D__WIN32__" SUFFIX ".pyd" RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+
+        target_link_libraries(_hbm ${PYTHON_LIBRARIES} ${PROJECT_NAME})
+    else()
+	    include(${SWIG_USE_FILE})
+    
+        set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
+        set_source_files_properties(${SWIG_FILE} PROPERTIES SWIG_FLAGS "-includeall")
+        swig_add_module(${PROJECT_NAME} python ${SWIG_FILE})
+        swig_link_libraries(${PROJECT_NAME} ${PYTHON_LIBRARIES} ${PROJECT_NAME})
+        set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+        install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
+    endif()
     install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python2.7/site-packages/piper)
     if(UNIX)
         set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
