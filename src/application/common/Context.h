@@ -37,6 +37,7 @@ namespace piper {
 
     const std::string CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME = "full_mesh_landmark_points";
     const std::string CONTEXT_MODEL_LANDMARKS_BY_POS_NAME = "full_mesh_landmark_positions";
+    const std::string ENV_ACTOR_PREFIX = "env_";
 
 /** Context of the application. It makes the glue between the GUI and the application core.
  *
@@ -173,6 +174,7 @@ public slots:
 	void reloadFEMesh();
 
     void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
+    void removeEnvModel(std::string& name);
 
 //    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	
@@ -256,6 +258,8 @@ private:
 
     // does the actual loading of data - called using the operation watcher from loadDataIntoDisplay
     void doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas);
+
+    void doRemoveEnvironment(std::string& name);
     // VtkDisplay-related methods
     // converts the whole context HBM into a single mesh
     void createActorFullHBM();

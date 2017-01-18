@@ -25,15 +25,15 @@ namespace piper {
 
 using namespace hbm;
 
-// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic piper::wrapClassMethodCall solution)
-void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
-    try {
-        project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+    // explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic piper::wrapClassMethodCall solution)
+    void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
+        try {
+            project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+        }
+        catch (std::exception const& e) {
+            pCritical() << e.what() ;
+        }
     }
-    catch (std::exception const& e) {
-        pCritical() << e.what() ;
-    }
-}
 
     void wrap_Project_addEnvironment(Project *project, std::string const& name, std::string const& filename,
         std::string const& formatrulefile, units::Length lengthUnit) {
@@ -425,6 +425,19 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             false, false, false, false, true);
     }
 
+    void Context::removeEnvModel(std::string& name)
+    {
+        performAsynchronousOperation(std::bind(&Context::doRemoveEnvironment, this,name),
+            false, false, false, false, true);
+    }
+
+    void Context::doRemoveEnvironment(std::string& name)
+    {
+        Context::instance().project().environment().deleteEnvironmentModel(name);
+        m_display.RemoveActor(ENV_ACTOR_PREFIX + name);
+        pInfo() << INFO << "Environment model deleted: " << name;
+    }
+
     void Context::clearTarget()
     {
         size_t s = m_project.target().size();
@@ -595,15 +608,22 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::createEnvironment()
     {
-        pInfo() << START << QStringLiteral("Loading environment to visualize...");
         EnvironmentModels& models = m_project.environment();
-        for (std::string name : models.getListNames())
-            m_display.AddVtkPointSet(models.getEnvironmentModel(name).envmodel().getFEModelVTK()->getVTKMesh(),
-                ("env_" + name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
-
-        m_display.ActivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);
-        m_display.Refresh();
-        pInfo() << DONE;
+        if (models.getNumberenvironment() > 0)
+        {
+            pInfo() << START << QStringLiteral("Loading environment to visualize...");
+            for (std::string name : models.getListNames())
+            {
+                if (!m_display.HasActor(ENV_ACTOR_PREFIX + name)) // reload only models that are not loaded yet
+                    m_display.AddVtkPointSet(models.getEnvironmentModel(name).envmodel().getFEModelVTK()->getVTKMesh(),
+                    (ENV_ACTOR_PREFIX + name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+            }
+            m_display.ActivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);
+            pInfo() << DONE;
+        }
+        else
+            m_display.DeactivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);
+        m_display.Refresh(); // refresh even if there is no environment left - maybe envChanged was invoked because of removing
     }
 
     void Context::reloadVisualization()
