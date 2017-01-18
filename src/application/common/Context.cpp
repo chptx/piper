@@ -346,7 +346,13 @@ using namespace hbm;
             performAsynchronousOperation(std::bind(&VtkDisplay::SetRenderNormals, &m_display, show),
                 false, false, false, false, false);
         else
-            logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the incovenience.");
+            logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the inconvenience.");
+    }
+
+    void Context::envVisible(const QString& name, bool visible)
+    {
+        m_display.SetActorVisible(ENV_ACTOR_PREFIX + name.toStdString(), visible);
+        m_display.Render();
     }
 
     void Context::saveProject(const QUrl& projectFile)

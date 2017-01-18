@@ -127,7 +127,13 @@ public:
     /// <param name="UnblankAll">If set to <c>true</c>, restores the very original state of the actor.
     /// If set to <c>false</c>, restores only to the state before the last blank.</param>
     Q_INVOKABLE void Unblank(bool unblankAll);
-
+    
+    /// <summary>
+    /// Changes the visibility of a specified environment model in the Context's VtkDisplay.
+    /// </summary>
+    /// <param name="name">The name of the environment model.</param>
+    /// <param name="visible">If set to <c>true</c>, the specified model will be visible.</param>
+    Q_INVOKABLE void envVisible(const QString& name, bool visible);
 
     /// <summary>
     /// Invokes the method "SetRenderNormals" of the context's VtkDisplay as an asynchronous operation (renders normals of all actors)

@@ -54,6 +54,32 @@ Dialog {
 				movable: false
 				resizable: true
 			} // TableViewColumn
+            TableViewColumn{
+                id: visibleColumn
+                role: "VisibleRole"
+                title: "Visible"
+                width: 40 // enough for a single checkbox
+                movable: false
+                resizable: true
+                delegate : CheckBox{
+                    checked: true
+                    onCheckedChanged: context.envVisible(listEnvfiles.model.get(styleData.row).NameRole, checked);
+                }
+            }
+            TableViewColumn{
+                id: deleteColumn
+                role: "DeleteRole"
+                title: "Delete"
+                width: 40 // enough for a single button
+                movable: false
+                resizable: true
+                delegate : Button{
+                    text: qsTr('Delete')
+                    onClicked: {
+                            myEnvManager.delEnvModel(listEnvfiles.model.get(styleData.row).NameRole)
+                    }
+                }
+            }
 			Menu { id: contextMenu
 				MenuItem {
 					text: qsTr('Delete')
@@ -61,6 +87,7 @@ Dialog {
 				}
 			}
 		    rowDelegate: Item {
+                height: 20
                 Rectangle {
                     anchors {
                         left: parent.left
