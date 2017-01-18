@@ -14,6 +14,7 @@ namespace piper {
 				m_name = name;		
                 m_lengthUnit = lengthUnit;
 				m_sourceFormat = formatrulesFile;
+                delete p;
 		}
 
 		void EnvironmentModel::clear() {

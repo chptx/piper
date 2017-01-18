@@ -30,7 +30,7 @@ namespace hbm {
 * @author Erwan Jolivet @date 2015
 */
 class HBM_EXPORT EnvironmentModels {
-	typedef std::map<std::string, EnvironmentModel*> MapEnvironmentModel;
+	typedef std::map<std::string, EnvironmentModelPtr> MapEnvironmentModel;
 public:
 
 	/*!
