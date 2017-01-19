@@ -16,10 +16,10 @@ namespace piper {
                     elem3d.push_back(it->get()->get());
                 }
                 VId vide3d = e3d.listId();
-                for (auto const& cur : vide3d)
+                for (Id& cur : vide3d)
                     m_envmodel.deleteComponent<Element3D>(cur);
                 VId vidge3d = m_envmodel.getGroupElements3D().listId();
-                for (auto const& cur : vidge3d)
+                for (Id& cur : vidge3d)
                     m_envmodel.deleteComponent<GroupElements3D>(cur);
                 //extract 2D elements
                 env2d = Element3D::extractElement2DfromElement3Ddefinition(elem3d);
@@ -33,8 +33,9 @@ namespace piper {
                 std::sort(env2d.begin(), env2d.end(), OrderElemDef());
                 std::set_difference(env2d.begin(), env2d.end(), elem2d.begin(), elem2d.end(), back_inserter(env2d_ok), OrderElemDef());
                 //add 2D elements
-                for (auto const& cur : env2d_ok) {
+                for (ElemDef &cur : env2d_ok) {
                     Element2DPtr e2d = std::make_shared<Element2D>();
+                    e2d.get()->set(cur);
                     m_envmodel.set<Element2D>(e2d);
                 }
                 //delee free nodes
@@ -42,7 +43,7 @@ namespace piper {
                 for (auto const& cur : freenodevid)
                     m_envmodel.deleteComponent<Node>(cur);
                 //update vtk representation
-                m_envmodel.updateVTKRepresentation();
+                m_envmodel.getFEModelVTK()->setMesh(m_envmodel);
 				m_file=file;
 				m_name = name;		
                 m_lengthUnit = lengthUnit;
