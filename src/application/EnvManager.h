@@ -61,7 +61,54 @@ namespace piper {
 
 	    Q_INVOKABLE void addEnvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRuleFile, const QString& lengthUnit);
 	    Q_INVOKABLE void delEnvModel( const QString& name); 
+        
+        /// <summary>
+        /// Sets the scale transformation factors for a given environment model.
+        /// </summary>
+        /// <param name="name">The name of the environment model.</param>
+        /// <param name="x">Scaling factor for x-axis.</param>
+        /// <param name="y">Scaling factor for y-axis.</param>
+        /// <param name="z">Scaling factor for z-axis.</param>
+        Q_INVOKABLE void setScale(const QString& name, double x, double y, double z);
 
+        /// <summary>
+        /// Sets the translation distances for a given environment model.
+        /// </summary>
+        /// <param name="name">The name of the environment model.</param>
+        /// <param name="x">Translation distance along x-axis.</param>
+        /// <param name="y">Translation distance along y-axis.</param>
+        /// <param name="z">Translation distance along z-axis.</param>
+        Q_INVOKABLE void setTranslation(const QString& name, double x, double y, double z);
+
+        /// <summary>
+        /// Sets the rotation for a given environment model.
+        /// </summary>
+        /// <param name="name">The name of the environment model.</param>
+        /// <param name="x">Rotation around x-axis, in degrees.</param>
+        /// <param name="y">Rotation around y-axis, in degrees.</param>
+        /// <param name="z">Rotation around z-axis, in degrees.</param>
+        Q_INVOKABLE void setRotation(const QString& name, double x, double y, double z);
+
+        /// <summary>
+        /// The scale transformation of a specified environment model.
+        /// </summary>
+        /// <param name="name">The name of the environment model.</param>
+        /// <returns>3 scale factors - for X, Y and Z axis on indices 0, 1, 2 respectively of the returned array.</returns>
+        Q_INVOKABLE QVariantList getScale(const QString& name);
+
+        /// <summary>
+        /// The scale transformation of a specified environment model.
+        /// </summary>
+        /// <param name="name">The name of the environment model.</param>
+        /// <returns>3 translation distances - for X, Y and Z axis on indices 0, 1, 2 respectively of the returned array.</returns>
+        Q_INVOKABLE QVariantList getTranslation(const QString& name);
+
+        /// <summary>
+        /// The scale transformation of a specified environment model.
+        /// </summary>
+        /// <param name="name">The name of the environment model.</param>
+        /// <returns>3 rotation angles - around X, Y and Z axis on indices 0, 1, 2 respectively of the returned array. In degrees.</returns>
+        Q_INVOKABLE QVariantList getRotation(const QString& name);
 
     public slots:
 	    void update();

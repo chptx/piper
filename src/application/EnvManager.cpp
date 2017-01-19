@@ -160,5 +160,95 @@ namespace piper {
         TableEnvModel* EnvManager::getModel(  )  {	
 	        return m_tablemodel;
         }
+
+        void EnvManager::setScale(const QString& name, double x, double y, double z)
+        {
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                    model->envmodel().setScale(x, y, z);
+            }
+        }
+
+        void EnvManager::setTranslation(const QString& name, double x, double y, double z)
+        {
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                    model->envmodel().setTranslation(x, y, z);
+            }
+        }
+
+        void EnvManager::setRotation(const QString& name, double x, double y, double z)
+        {
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                    model->envmodel().setRotation(qDegreesToRadians(x), qDegreesToRadians(y), qDegreesToRadians(z));
+            }
+        }
+
+        QVariantList EnvManager::getScale(const QString& name)
+        {
+            QVariantList scale;
+            scale.push_back(1);
+            scale.push_back(1);
+            scale.push_back(1);
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                {
+                    const double *sc = model->envmodel().getScale();
+                    scale[0] = sc[0];
+                    scale[1] = sc[1];
+                    scale[2] = sc[2];
+                }
+            }
+            return scale;
+        }
+
+        QVariantList EnvManager::getTranslation(const QString& name)
+        {
+            QVariantList translation;
+            translation.push_back(0);
+            translation.push_back(0);
+            translation.push_back(0);
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                {
+                    const double *tr = model->envmodel().getTranslation();
+                    translation[0] = tr[0];
+                    translation[1] = tr[1];
+                    translation[2] = tr[2];
+                }
+            }
+            return translation;
+        }
+
+        QVariantList EnvManager::getRotation(const QString& name)
+        {
+            QVariantList rotation;
+            rotation.push_back(0);
+            rotation.push_back(0);
+            rotation.push_back(0);
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                {
+                    const double *rot = model->envmodel().getRotation();
+                    rotation[0] = qRadiansToDegrees(rot[0]);
+                    rotation[1] = qRadiansToDegrees(rot[1]);
+                    rotation[2] = qRadiansToDegrees(rot[2]);
+                }
+            }
+            return rotation;
+        }
     }
 }
