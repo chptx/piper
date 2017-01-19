@@ -9,6 +9,29 @@ namespace piper {
             std::string const& formatrulesFile, units::Length lengthUnit) {
 				parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile);
 				m_envmodel.parse( p, file, PARSER_OPTION::MESH_ONLY);
+                // gather elemendef of 3D elements and delete it
+                Elements3D const& e3d = m_envmodel.getElements3D();
+                std::vector<ElemDef> elem2d, elem3d;
+                for (Elements3D::const_iterator it = e3d.begin(); it != e3d.end(); it++) {
+                    elem3d.push_back(it->get()->get());
+                }
+                VId vide3d = e3d.listId();
+                for (auto const& cur : vide3d)
+                    m_envmodel.deleteComponent<Element3D>(cur);
+                VId vidge3d = m_envmodel.getGroupElements3D().listId();
+                for (auto const& cur : vidge3d)
+                    m_envmodel.deleteComponent<GroupElements3D>(cur);
+                //extract 2D elements
+                elem2d = Element3D::extractElement2DfromElement3Ddefinition(elem3d);
+                //add 2D elements
+                for (auto const& cur : elem2d) {
+                    Element2DPtr e2d = std::make_shared<Element2D>();
+                    m_envmodel.set<Element2D>(e2d);
+                }
+                //delee free nodes
+                VId freenodevid = m_envmodel.freenodes();
+                for (auto const& cur : freenodevid)
+                    m_envmodel.deleteComponent<Node>(cur);
 
 				m_file=file;
 				m_name = name;		
