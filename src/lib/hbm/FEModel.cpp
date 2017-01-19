@@ -1309,6 +1309,43 @@ namespace piper {
 			return freenodevid;
 		}
 
+
+        void FEModel::setScale(double x, double y, double z)
+        {
+            t_scale[0] = x;
+            t_scale[1] = y;
+            t_scale[2] = z;
+        }
+
+        void FEModel::setTranslation(double x, double y, double z)
+        {
+            t_translation[0] = x;
+            t_translation[1] = y;
+            t_translation[2] = z;
+        }
+
+        void FEModel::setRotation(double x, double y, double z)
+        {
+            t_rotation[0] = x;
+            t_rotation[1] = y;
+            t_rotation[2] = z;
+        }
+
+        const double* FEModel::getScale()
+        {
+            return t_scale;
+        }
+
+        const double* FEModel::getTranslation()
+        {
+            return t_translation;
+        }
+
+        const double* FEModel::getRotation()
+        {
+            return t_rotation;
+        }
+
 		void FEModel::updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
             for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
                 if (it->second.scaleFactor() != 1.0) {

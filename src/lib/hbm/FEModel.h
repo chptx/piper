@@ -71,7 +71,15 @@ namespace piper {
         public:
             // ------------- Constructor --------------
             FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid),
-                m_isFEmodel(false), vtk_representation() {}
+                m_isFEmodel(false), vtk_representation() 
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    t_scale[i] = 1;
+                    t_translation[i] = 0;
+                    t_rotation[i] = 0;
+                }
+            }
             // ------------- Copy-constructor --------------
 
             // ------------- Assignment operator --------------
@@ -423,6 +431,48 @@ namespace piper {
             /// \return vector of node id
             VId freenodes() const;
 
+            /// <summary>
+            /// Sets the scale transformation for this model. This does not change the coordinate values, only stores the transformation.
+            /// </summary>
+            /// <param name="x">Scaling factor for x-axis.</param>
+            /// <param name="y">Scaling factor for y-axis.</param>
+            /// <param name="z">Scaling factor for z-axis.</param>
+            void setScale(double x, double y, double z);
+
+            /// <summary>
+            /// Sets the translation for this model. This does not change the coordinate values, only stores the transformation.
+            /// </summary>
+            /// <param name="x">Translation distance along x-axis.</param>
+            /// <param name="y">Translation distance along y-axis.</param>
+            /// <param name="z">Translation distance along z-axis.</param>
+            void setTranslation(double x, double y, double z);
+
+            /// <summary>
+            /// Sets the rotation for this model. This does not change the coordinate values, only stores the transformation.
+            /// </summary>
+            /// <param name="x">Rotation around x-axis, in radians.</param>
+            /// <param name="y">Rotation around y-axis, in radians.</param>
+            /// <param name="z">Rotation around z-axis, in radians.</param>
+            void setRotation(double x, double y, double z);
+
+            /// <summary>
+            /// The scale transformation of this model.
+            /// </summary>
+            /// <returns>3 scale factors - for X, Y and Z axis on indices 0, 1, 2 respectively of the returned array.</returns>
+            const double* getScale();
+
+            /// <summary>
+            /// The translation transformation of this model.
+            /// </summary>
+            /// <returns>3 translation distances - for X, Y and Z axis on indices 0, 1, 2 respectively of the returned array.</returns>
+            const double* getTranslation();
+
+            /// <summary>
+            /// The rotation transformation of this model.
+            /// </summary>
+            /// <returns>3 rotation angles - around X, Y and Z axis on indices 0, 1, 2 respectively of the returned array. In radians.</returns>
+            const double* getRotation();
+
 			GroupNodePtr get_GroupNodePtr();
 
 			GroupElements1DPtr get_GroupElements1DPtr();
@@ -437,7 +487,6 @@ namespace piper {
             template<class contT, class T>
             static void setComponent(contT* container, std::shared_ptr<T> component);
 
-        private:
             // ------------- private member --------------
             MeshDefNID m_meshdefnid;
             MeshDefINDEX m_meshdefindex;
@@ -470,6 +519,12 @@ namespace piper {
             Frames m_frames;
             /// container for Model parameter components
             FEModelParameters m_parameters;
+
+
+            // transformations for this model. Index 0 = X-axis, 1 = Y, 2 = Z
+            double t_scale[3];
+            double t_translation[3];
+            double t_rotation[3]; // in radians
 
             /// pointer to ModelWriter and ModelReader
             //ModelWriter* modelwriter;
