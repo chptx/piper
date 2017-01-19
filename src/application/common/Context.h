@@ -138,6 +138,13 @@ public:
     Q_INVOKABLE void envVisible(const QString& name, bool visible);
 
     /// <summary>
+    /// Changes the opacity of a specified environment model in the Context's VtkDisplay.
+    /// </summary>
+    /// <param name="name">The name of the environment model.</param>
+    /// <param name="opacity">1 for fully opaque, 0 for fully transparent.</param>
+    Q_INVOKABLE void setEnvOpacity(const QString& name, QVariant opacity);
+
+    /// <summary>
     /// Invokes the method "SetRenderNormals" of the context's VtkDisplay as an asynchronous operation (renders normals of all actors)
     /// </summary>
     /// <param name="show">If set to <c>true</c>, normals will be rendered, otherwise thew will be hidden.</param>

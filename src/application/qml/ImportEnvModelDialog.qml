@@ -42,7 +42,7 @@ ModuleToolWindow {
 		    selectionMode:SelectionMode.SingleSelection
 		    model: myEnvManager.getModel()
             Component.onCompleted: {
-                implicitWidth = nameColumn.width + valueColumn.width + visibleColumn.width + deleteColumn.width
+                implicitWidth = nameColumn.width + valueColumn.width + visibleColumn.width + deleteColumn.width + opacityColumn.width
             }
             onCurrentRowChanged: {
                 if (currentRow === -1)
@@ -62,6 +62,21 @@ ModuleToolWindow {
                     rotX.value = rotation[0]
                     rotY.value = rotation[1]
                     rotZ.value = rotation[2]
+                }
+            }
+            TableViewColumn{
+                id: deleteColumn
+                role: "DeleteRole"
+                title: "Delete"
+                width: 40 // enough for a single button
+                movable: false
+                resizable: true
+                delegate : Button{
+                    text: qsTr('Delete')
+                    onClicked: {
+                        if (styleData.row === listEnvfiles.currentRow) listEnvfiles.currentRow = -1
+                        myEnvManager.delEnvModel(listEnvfiles.model.get(styleData.row).NameRole)
+                    }
                 }
             }
 		    //itemDelegate: editableDelegate
@@ -92,21 +107,23 @@ ModuleToolWindow {
                 }
             }
             TableViewColumn{
-                id: deleteColumn
-                role: "DeleteRole"
-                title: "Delete"
-                width: 40 // enough for a single button
+                id: opacityColumn
+                role: "OpaqRole"
+                title: "Opacity"
+		        width: 60
                 movable: false
                 resizable: true
-                delegate : Button{
-                    text: qsTr('Delete')
-                    onClicked: {
-                        if (styleData.row === listEnvfiles.currentRow) listEnvfiles.currentRow = -1
-                        myEnvManager.delEnvModel(listEnvfiles.model.get(styleData.row).NameRole)
-                    }
+                delegate : SpinBox{
+                    stepSize: 0.1
+                    decimals: 2
+                    minimumValue: 0
+                    maximumValue: 1
+                    value: 1
+                    onValueChanged : context.setEnvOpacity(listEnvfiles.model.get(styleData.row).NameRole, value)
                 }
             }
-		    Menu { id: contextMenu
+		    Menu { 
+                id: contextMenu
 			    MenuItem {
 				    text: qsTr('Delete')
 				    action: deleteAction

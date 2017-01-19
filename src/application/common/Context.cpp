@@ -355,6 +355,12 @@ using namespace hbm;
         m_display.Render();
     }
 
+    void Context::setEnvOpacity(const QString& name, QVariant opacity)
+    {
+        m_display.SetObjectOpacity(ENV_ACTOR_PREFIX + name.toStdString(), opacity.toFloat());
+        m_display.Render();
+    }
+
     void Context::saveProject(const QUrl& projectFile)
     {
         QString _projectFile(projectFile.toLocalFile());
