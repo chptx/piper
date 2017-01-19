@@ -303,7 +303,7 @@ ModuleToolWindow {
                     id: transX
                     Layout.column: 2
                     Layout.row: 3
-                    stepSize: 0.1
+                    stepSize: 1
                     decimals : 2
                     minimumValue: -Infinity
                     maximumValue: Infinity
@@ -319,7 +319,7 @@ ModuleToolWindow {
                     id: transY
                     Layout.column: 4
                     Layout.row: 3
-                    stepSize: 0.1
+                    stepSize: 1
                     decimals : 2
                     minimumValue: -Infinity
                     maximumValue: Infinity
@@ -335,10 +335,10 @@ ModuleToolWindow {
                     id: transZ
                     Layout.column: 6
                     Layout.row: 3
-                    stepSize: 0.1
+                    stepSize: 1
                     decimals: 2
-                    minimumValue: 0
-                    maximumValue: 360
+                    minimumValue: -Infinity
+                    maximumValue: Infinity
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }

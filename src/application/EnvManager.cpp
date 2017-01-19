@@ -167,7 +167,10 @@ namespace piper {
             {
                 EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
                 if (model != NULL)
+                {
                     model->envmodel().setScale(x, y, z);
+                    Context::instance().transformEnvModel(name.toStdString(), MESH_TRANSFORMATION::SCALING);
+                }
             }
         }
 
@@ -177,7 +180,10 @@ namespace piper {
             {
                 EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
                 if (model != NULL)
+                {
                     model->envmodel().setTranslation(x, y, z);
+                    Context::instance().transformEnvModel(name.toStdString(), MESH_TRANSFORMATION::TRANSLATION);
+                }
             }
         }
 
@@ -187,7 +193,10 @@ namespace piper {
             {
                 EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
                 if (model != NULL)
-                    model->envmodel().setRotation(qDegreesToRadians(x), qDegreesToRadians(y), qDegreesToRadians(z));
+                {
+                    model->envmodel().setRotation(x, y, z);
+                    Context::instance().transformEnvModel(name.toStdString(), MESH_TRANSFORMATION::ROTATION);
+                }
             }
         }
 

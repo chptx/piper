@@ -39,6 +39,8 @@ namespace piper {
     const std::string CONTEXT_MODEL_LANDMARKS_BY_POS_NAME = "full_mesh_landmark_positions";
     const std::string ENV_ACTOR_PREFIX = "env_";
 
+    enum MESH_TRANSFORMATION {SCALING = 1, TRANSLATION = 2, ROTATION = 4, ALL = 0xFFFFFFFF};
+
 /** Context of the application. It makes the glue between the GUI and the application core.
  *
  * \todo move the Context class away from the pipercommon lib when the logging system will not depend on it anymore
@@ -165,6 +167,13 @@ public:
     void removeEnvModel(std::string& name);
 
     void addenvModel(std::string& name, std::string& envmodelFile, std::string& formatRulesFile, units::Length lengthUnit);
+    
+    /// <summary>
+    /// Transforms the visualization of the specified environment model using the transformations set to its internal FEModel.
+    /// </summary>
+    /// <param name="name">The name of the model to transform / update transformation.</param>
+    /// <param name="transformType">Type of the transformation to do. Use bitwise operations to combine them or MESH_TRANSFORMATION::ALL to do all of them.</param>
+    void transformEnvModel(std::string name, MESH_TRANSFORMATION transformType);
 
     
 public slots:

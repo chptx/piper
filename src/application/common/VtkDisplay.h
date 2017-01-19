@@ -764,6 +764,33 @@ namespace piper {
         /// </summary>
         /// <param name="name">The name of the actor to update. If it does not exist, nothing happens.</param>
         void UpdateActor(std::string name);
+        
+        /// <summary>
+        /// Scales the specified actor according to the provided scaling factors.
+        /// This will not concatenate with previously provided values, but rather overwrite them, 
+        /// i.e. you should provide scaling factors relative to the original size.
+        /// </summary>
+        /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
+        /// <param name="scaleFactors">The scale factors for X, Y, Z axis in this order.</param>
+        void SetActorScale(std::string name, const double *scaleFactors);
+
+        /// <summary>
+        /// Translates the specified actor by the specified distances from their initial position.
+        /// This will not concatenate with previously provided values, but rather overwrite them, 
+        /// i.e. you should provide distances relative to the original position.
+        /// </summary>
+        /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
+        /// <param name="distances">The distances along X, Y, Z axis in this order.</param>
+        void SetActorTranslation(std::string name, const double *distances);
+
+        /// <summary>
+        /// Rotates the specified actor by the provided angles along its axes.
+        /// This will not concatenate with previously provided values, but rather overwrite them, 
+        /// i.e. you should provide angles relative to the original orientation.
+        /// </summary>
+        /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
+        /// <param name="scaleFactors">The angles in degrees for X, Y, Z axis in this order.</param>
+        void SetActorRotation(std::string name, const double *angles);
 
 		/// <summary>
 		/// Returns vtkRenderWindow

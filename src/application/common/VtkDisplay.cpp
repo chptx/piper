@@ -497,10 +497,29 @@ namespace piper {
             }
         }
     }
+
+    void VtkDisplay::SetActorScale(std::string name, const double *scaleFactors)
+    {
+        auto actorIter = actors.find(name);
+        if (actorIter != actors.end())
+            actorIter->second->SetScale(scaleFactors[0], scaleFactors[1], scaleFactors[2]);
+    }
+
+    void VtkDisplay::SetActorTranslation(std::string name, const double *distances)
+    {
+        auto actorIter = actors.find(name);
+        if (actorIter != actors.end())
+            actorIter->second->SetPosition(distances[0], distances[1], distances[2]);
+    }
+
+    void VtkDisplay::SetActorRotation(std::string name, const double *angles)
+    {
+        auto actorIter = actors.find(name);
+        if (actorIter != actors.end())
+            actorIter->second->SetOrientation(angles[0], angles[1], angles[2]);
+    }
     
-	/// <summary>
-	/// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor
-	/// </summary>
+
 	void VtkDisplay::initialize()
 	{
 		if (rw == nullptr)

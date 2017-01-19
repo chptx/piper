@@ -431,6 +431,22 @@ using namespace hbm;
             false, false, false, false, true);
     }
 
+    void Context::transformEnvModel(std::string name, MESH_TRANSFORMATION transformType)
+    {
+        EnvironmentModelPtr model = project().environment().getEnvironmentModel(name);
+        if (model != NULL)
+        {
+            std::string actorName = ENV_ACTOR_PREFIX + name;
+            if (transformType & MESH_TRANSFORMATION::SCALING)
+                m_display.SetActorScale(actorName, model->envmodel().getScale());
+            if (transformType & MESH_TRANSFORMATION::TRANSLATION)
+                m_display.SetActorTranslation(actorName, model->envmodel().getTranslation());
+            if (transformType & MESH_TRANSFORMATION::ROTATION)
+                m_display.SetActorRotation(actorName, model->envmodel().getRotation());
+            m_display.Render();
+        }
+    }
+
     void Context::removeEnvModel(std::string& name)
     {
         Context::instance().project().environment().deleteEnvironmentModel(name);

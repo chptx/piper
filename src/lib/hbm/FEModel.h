@@ -450,9 +450,9 @@ namespace piper {
             /// <summary>
             /// Sets the rotation for this model. This does not change the coordinate values, only stores the transformation.
             /// </summary>
-            /// <param name="x">Rotation around x-axis, in radians.</param>
-            /// <param name="y">Rotation around y-axis, in radians.</param>
-            /// <param name="z">Rotation around z-axis, in radians.</param>
+            /// <param name="x">Rotation around x-axis, in degrees.</param>
+            /// <param name="y">Rotation around y-axis, in degrees.</param>
+            /// <param name="z">Rotation around z-axis, in degrees.</param>
             void setRotation(double x, double y, double z);
 
             /// <summary>
@@ -524,7 +524,7 @@ namespace piper {
             // transformations for this model. Index 0 = X-axis, 1 = Y, 2 = Z
             double t_scale[3];
             double t_translation[3];
-            double t_rotation[3]; // in radians
+            double t_rotation[3]; // in degrees
 
             /// pointer to ModelWriter and ModelReader
             //ModelWriter* modelwriter;
