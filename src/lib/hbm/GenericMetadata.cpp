@@ -66,6 +66,12 @@ void GenericMetadata::getGMNodesIds(const FEModel& femodel, VId & vecNodeId, boo
 	vecNodeId.resize(std::distance(vecNodeId.begin(), it));
 }
 
+VId GenericMetadata::getNodeIdVec(const FEModel& fem) const
+{
+    VId vid;
+    getGMNodesIds(fem, vid);
+    return vid;
+}
 
 }
 }

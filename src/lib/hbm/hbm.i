@@ -83,7 +83,8 @@ public:
 %template(Vecstr) std::vector<std::string>;
 %template(MapIdIdKey) std::map<piper::hbm::Id, piper::hbm::IdKey>;
 %template(InteractionControlPointCont) std::map<std::string, piper::hbm::InteractionControlPoint>;
-%template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
+%template(LandmarkCont) std::map<std::string, piper::hbm::Landmark>;
+%template(GenericMetadataCont) std::map<std::string, piper::hbm::GenericMetadata>;
 
 // target
 %template(RigidTransformationTargetValueCont) std::map<unsigned int, double>;
@@ -306,6 +307,11 @@ piper::hbm::VId get_groupNode();
 
 };
 
+class GenericMetadata : public BaseMetadataGroup {
+public:
+    piper::hbm::VId getNodeIdVec(const piper::hbm::FEModel& femodel) const;
+};
+
 %nodefaultctor Metadata;
 %nodefaultdtor Metadata;
 class Metadata {
@@ -316,6 +322,7 @@ typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
 typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
+typedef std::map<std::string, piper::hbm::GenericMetadata> GenericMetadataCont;
 
 piper::units::Length lengthUnit() const;
 
@@ -332,6 +339,8 @@ ContactCont const& contacts() const;
 InteractionControlPointCont & interactionControlPoints();
 
 LandmarkCont const& landmarks() const;
+
+GenericMetadataCont const& genericmetadatas() const;
 
 };
 
