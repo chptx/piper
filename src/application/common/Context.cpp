@@ -129,14 +129,27 @@ using namespace hbm;
         // internal method
         connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::onOperationWatcherFinished);
         // select correct signals
+
+        // The order matters a lot...maybe too much. Apparently once QFutureWatcher<void>::finished is triggered,
+        // the operationwatcher resolves all methods (registerd through connect) in a list tied to it in the order they were connected,
+        // but if something modifies that list, the subsequent methods won't be called!
+        // A better way would be to put all the connected method on a stack/front once the signal is emitted and then resolve all of them,
+        // regardless of what each of them does. But I don't know if there is such implementation available somewhere.
+        // As things are now, if the first signal leads to calling setOperationSignals, it will cancel
+        // emission of other previously set signals (by calling the diconnect above).
+        // The current order works for the current operations...but it's not exactly bulletproof system.
+        // If modelChanged is set, modelUpdated and targetUpdated are obsolete anyway, so it should be resolved before them.
+        // However, environment and modelChanged do not rely on each other in any way, so if some operation sets both of them,
+        // it might just happen that one will cancel the other. So far, such operation is only loading new project and for that
+        // it works in this order - first enviro then model - the other way does not work so don't change it!
+        if (environment)
+            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::envChanged);
         if (modelChanged)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::modelChanged);
         if (modelUpdated)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::modelUpdated);
         if (target)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::targetChanged);
-        if (environment)
-            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::envChanged);
 
         // keep this one at the end
         connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::operationFinished);
@@ -170,6 +183,8 @@ using namespace hbm;
     void Context::clearProject()
     {
         m_project.clear();
+        m_display.RemoveAllActors();
+        loadedModelActors.clear();
         setProjectFile(QUrl());
         emit projectFileChanged();
         emit modelChanged();
