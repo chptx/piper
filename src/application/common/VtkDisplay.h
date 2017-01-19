@@ -33,7 +33,7 @@ namespace piper {
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
     enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4,
-        GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, HIGHLIGHTERS = 256, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+        GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, ENVIRONMENT = 128, HIGHLIGHTERS = 256, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{

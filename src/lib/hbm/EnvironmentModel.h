@@ -12,6 +12,7 @@
 #endif
 
 #include <string>
+#include <memory>
 
 #include <units/units.h>
 
@@ -61,6 +62,7 @@ public:
 	*
 	*/
     FEModel const& envmodel() const { return m_envmodel; }
+    FEModel& envmodel() { return m_envmodel; }
 	/*!
 	*  \brief
 	*
@@ -112,6 +114,7 @@ private:
 
 };
 
+typedef std::shared_ptr<EnvironmentModel> EnvironmentModelPtr;
 
 
 }

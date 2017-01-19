@@ -1,28 +1,29 @@
 import QtQuick 2.0
-import QtQuick.Controls 1.3
+import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
 import Qt.labs.settings 1.0
+import Piper 1.0
 
 import piper.EnvManager 1.0
 
-Dialog {
+ModuleToolWindow {
     id: root
     title: "Manage environment models"
-    standardButtons: StandardButton.Close
-    visible: false
 
     property alias envFilePath: selectEnvModelDialog.fileUrl
 	property alias formatRulesFilePath : formatRulesChooser.filePath
     property alias modelEnvLengthUnit : lengthUnitChooser.currentText
 
-
-    Component.onCompleted: {width=500;}
-
+    
     Settings {
         id: settings // TODO: the settings from main.qml should be used here, this is a workaround for windows
         category: "application"
         property url recentEnvModelFolder
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent()
     }
 		
     GridLayout {
@@ -39,6 +40,9 @@ Dialog {
 			height: 150
 			selectionMode:SelectionMode.SingleSelection
 			model: myEnvManager.getModel()
+            Component.onCompleted: {
+                implicitWidth = nameColumn.width + valueColumn.width + visibleColumn.width + deleteColumn.width
+            }
 			//itemDelegate: editableDelegate
 			TableViewColumn {
 				id: nameColumn
@@ -54,6 +58,32 @@ Dialog {
 				movable: false
 				resizable: true
 			} // TableViewColumn
+            TableViewColumn{
+                id: visibleColumn
+                role: "VisibleRole"
+                title: "Visible"
+                width: 40 // enough for a single checkbox
+                movable: false
+                resizable: true
+                delegate : CheckBox{
+                    checked: true
+                    onCheckedChanged: context.envVisible(listEnvfiles.model.get(styleData.row).NameRole, checked);
+                }
+            }
+            TableViewColumn{
+                id: deleteColumn
+                role: "DeleteRole"
+                title: "Delete"
+                width: 40 // enough for a single button
+                movable: false
+                resizable: true
+                delegate : Button{
+                    text: qsTr('Delete')
+                    onClicked: {
+                            myEnvManager.delEnvModel(listEnvfiles.model.get(styleData.row).NameRole)
+                    }
+                }
+            }
 			Menu { id: contextMenu
 				MenuItem {
 					text: qsTr('Delete')
@@ -61,6 +91,7 @@ Dialog {
 				}
 			}
 		    rowDelegate: Item {
+                height: 20
                 Rectangle {
                     anchors {
                         left: parent.left
@@ -175,4 +206,4 @@ Dialog {
 
 
     }//GridLayout		
-}//Dialog
+}//ModuleToolWindow

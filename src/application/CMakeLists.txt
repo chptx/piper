@@ -279,7 +279,7 @@ if(WIN32)
             PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/
             PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/
             PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
-
+		
         # Configure the template file
         SET(USER_FILE piper.vcxproj.user)
         SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
