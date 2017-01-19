@@ -41,7 +41,8 @@ namespace piper {
                 VId freenodevid = m_envmodel.freenodes();
                 for (auto const& cur : freenodevid)
                     m_envmodel.deleteComponent<Node>(cur);
-
+                //update vtk representation
+                m_envmodel.updateVTKRepresentation();
 				m_file=file;
 				m_name = name;		
                 m_lengthUnit = lengthUnit;
