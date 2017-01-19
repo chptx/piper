@@ -407,13 +407,15 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         std::vector<std::string> list_envmodels = environment.getListNames();
         if (list_envmodels.size() > 0) {
             out << INFO << "Environment models: " <<  endl;
-            for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
-                out << QString::fromStdString(environment.getEnvironmentModel( *it).name()) << " "
-                    << QString::fromStdString(environment.getEnvironmentModel( *it).file()) << " " ;
-                FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
+            for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) 
+            {
+                EnvironmentModelPtr model = environment.getEnvironmentModel(*it);
+                out << QString::fromStdString(model->name()) << " "
+                    << QString::fromStdString(model->file()) << " ";
+                FEModel const& env = model->envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(units::LengthUnit::unitToStr(environment.getEnvironmentModel(*it).lengthUnit()))
+                    << " | Unit length: " << QString::fromStdString(units::LengthUnit::unitToStr(model->lengthUnit()))
                     << " )" << endl;
             }
         }

@@ -616,8 +616,12 @@ using namespace hbm;
             for (std::string name : models.getListNames())
             {
                 if (!m_display.HasActor(ENV_ACTOR_PREFIX + name)) // reload only models that are not loaded yet
-                    m_display.AddVtkPointSet(models.getEnvironmentModel(name).envmodel().getFEModelVTK()->getVTKMesh(),
-                    (ENV_ACTOR_PREFIX + name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                {
+                    EnvironmentModelPtr m = models.getEnvironmentModel(name);
+                    if (m != NULL)
+                        m_display.AddVtkPointSet(m->envmodel().getFEModelVTK()->getVTKMesh(),
+                            (ENV_ACTOR_PREFIX + name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                }
             }
             m_display.ActivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);
             pInfo() << DONE;

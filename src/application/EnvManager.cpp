@@ -118,7 +118,7 @@ namespace piper {
             EnvironmentModels& env=Context::instance().project().environment();
 	        std::vector<std::string> list = env.getListNames();
 	        for(std::vector<std::string>::const_iterator it=list.begin(); it!=list.end(); ++it) {
-		        m_mapfile[*it]=env.getEnvironmentModel( *it).file();
+		        m_mapfile[*it]=env.getEnvironmentModel( *it)->file();
 		        //std::cout << env.getEnvironmentModel(*it).name() << std::endl;
 		        if (it->size()>4 && it->size()<6) {
 			        std::string cur=*it;

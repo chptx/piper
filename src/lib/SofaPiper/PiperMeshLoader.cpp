@@ -248,7 +248,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 
 void PiperMeshLoader::loadEnvironment(std::string const& environmentName)
 {
-    piper::hbm::FEModel const& envModel = sofaPiper::project().environment().getEnvironmentModel(environmentName).envmodel();
+    piper::hbm::FEModel const& envModel = sofaPiper::project().environment().getEnvironmentModel(environmentName)->envmodel();
     for (auto const& idElem : envModel.getElements2D().getContainer())
 		addElement2D((*idElem), envModel, true);
 }

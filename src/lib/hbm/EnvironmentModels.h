@@ -109,10 +109,10 @@ public:
 	/*!
 	*  \brief get of environment model identified by its name
 	*
-	*  return reference to an environment model
+	*  return reference to an environment model, NULL if there is no model with such name
 	*
 	*/
-	EnvironmentModel& getEnvironmentModel( std::string const& name) const;
+	EnvironmentModelPtr getEnvironmentModel( std::string const& name) const;
 	/*!
 	*  \brief write environement model
 	*
