@@ -122,6 +122,7 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
+	module/BodySectionPersonalizing/ComboTableSpinComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml
