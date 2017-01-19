@@ -180,7 +180,7 @@ public slots:
 	void reloadFEMesh();
 
     void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
-    void removeEnvModel(std::string& name);
+    void removeEnvModel(const QString& name);
 
 //    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	

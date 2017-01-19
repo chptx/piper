@@ -431,9 +431,9 @@ using namespace hbm;
             false, false, false, false, true);
     }
 
-    void Context::removeEnvModel(std::string& name)
+    void Context::removeEnvModel(const QString &name)
     {
-        performAsynchronousOperation(std::bind(&Context::doRemoveEnvironment, this,name),
+        performAsynchronousOperation(std::bind(&Context::doRemoveEnvironment, this, name.toStdString()),
             false, false, false, false, true);
     }
 

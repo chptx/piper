@@ -152,7 +152,7 @@ namespace piper {
 
         void EnvManager::delEnvModel(const QString& name) {
 	        if (!name.isEmpty()) {
-                Context::instance().removeEnvModel(name.toStdString());
+                Context::instance().removeEnvModel(name);
 	        }
         }
 
