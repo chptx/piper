@@ -22,7 +22,7 @@ protected:
         EXPECT_EQ(piper::units::Length::cm , env.getEnvironmentModel("Env_test").lengthUnit());
 		EXPECT_EQ(34, env.getEnvironmentModel("Env_test").envmodel().getNbNode());
 		EXPECT_EQ(0, env.getEnvironmentModel("Env_test").envmodel().getNbElement1D());
-		EXPECT_EQ(32+64, env.getEnvironmentModel("Env_test").envmodel().getNbElement2D());
+		EXPECT_EQ(32+32, env.getEnvironmentModel("Env_test").envmodel().getNbElement2D());
 		EXPECT_EQ(0, env.getEnvironmentModel("Env_test").envmodel().getNbElement3D());
 	}
 
