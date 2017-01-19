@@ -161,6 +161,10 @@ public:
     Q_INVOKABLE void runScript(QUrl scriptPath, QStringList args);
 
     Q_INVOKABLE QQuickWindow* itemWindow(QQuickItem* item) const;
+    
+    void removeEnvModel(std::string& name);
+
+    void addenvModel(std::string& name, std::string& envmodelFile, std::string& formatRulesFile, units::Length lengthUnit);
 
     
 public slots:
@@ -178,9 +182,6 @@ public slots:
     void exportModel(const QUrl& modelDirectory);
     void setCurrentModel(QString const& historyname);
 	void reloadFEMesh();
-
-    void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
-    void removeEnvModel(std::string& name);
 
 //    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	
@@ -264,8 +265,7 @@ private:
 
     // does the actual loading of data - called using the operation watcher from loadDataIntoDisplay
     void doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas);
-
-    void doRemoveEnvironment(std::string& name);
+    
     // VtkDisplay-related methods
     // converts the whole context HBM into a single mesh
     void createActorFullHBM();

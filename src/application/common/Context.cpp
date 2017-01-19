@@ -424,24 +424,19 @@ using namespace hbm;
             false, false, false, false, false);
     }
 
-    void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
+    void Context::addenvModel(std::string& name, std::string& envmodelFile, std::string& formatRulesFile, units::Length lengthUnit)
     {
-        performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name.toStdString(),
-            envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
+        performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name,
+            envmodelFile, formatRulesFile, lengthUnit),
             false, false, false, false, true);
     }
 
     void Context::removeEnvModel(std::string& name)
     {
-        performAsynchronousOperation(std::bind(&Context::doRemoveEnvironment, this,name),
-            false, false, false, false, true);
-    }
-
-    void Context::doRemoveEnvironment(std::string& name)
-    {
         Context::instance().project().environment().deleteEnvironmentModel(name);
         m_display.RemoveActor(ENV_ACTOR_PREFIX + name);
         pInfo() << INFO << "Environment model deleted: " << name;
+        emit envChanged();
     }
 
     void Context::clearTarget()

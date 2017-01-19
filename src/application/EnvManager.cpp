@@ -144,7 +144,8 @@ namespace piper {
 
         void EnvManager::addEnvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRuleFile, const QString& lengthUnit) {
 	        if (!name.isEmpty() && !envmodelFile.isEmpty()) {
-                Context::instance().addenvModel(name, envmodelFile, formatRuleFile, lengthUnit);
+                Context::instance().addenvModel(name.toStdString(), envmodelFile.toLocalFile().toStdString(),
+                    formatRuleFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString()));
                 // TODO message to log ?
 		        emit defaultNameChanged();
 	        }
