@@ -146,7 +146,11 @@ Dialog {
                     id: param_PhysPosi_customAffineAtNodes
                     readOnly: false
                     onTextChanged: {
-                        moduleParameter.PhysPosi_customAffineAtNodes = text.split(' ');
+                        var _text = text.trim();
+                        if (_text.length > 0)
+                            moduleParameter.PhysPosi_customAffineAtNodes = _text.split(' ');
+                        else
+                            moduleParameter.PhysPosi_customAffineAtNodes = []
                     }
                     ToolTip {
                         text: "nodes id that define custom affine frames position"
