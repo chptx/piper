@@ -4,11 +4,18 @@
 
 This workflow come after a  position modification or a personalization of the model within piper that went wrong. If one of the points are not in correct location, or if you want to smooth a part of the model after a transformation, this workflow will show you how to edit a part of the Piper mesh with your favorite 3D engine software.
 
+\image html exportToObjWorkflow1.png "Example of disorted model"
+\image latex exportToObjWorkflow1.png "Example of disorted model" width=0.8\textwidth
+
 \section workflow_exportToObjFile Export to Obj file
 
   -# Open the picking window from any module.
   -# Click on "Box element Picker"
   -# Select the part of the mesh you want to export with the box picking tool.
+
+\image html exportToObjWorkflow2.png "Select the disorted parts"
+\image latex exportToObjWorkflow2.png "Select the disorted parts" width=0.8\textwidth
+
   -# Click on "Scripting" tab from the upper menu and select "run script"
   -# Select the script "ExportSelectedGemoetryToObj" located in: "piper/share/example/scripting/" folder.
   -# As arguments, put the path of the output .obj file you want to generate, and click on "Ok"
@@ -22,6 +29,10 @@ Now you can edit the obj file within a 3rd party 3d software. The tests for this
 
   -# Open Meshlab and import the obj file you just extracted from piper.
   -# Do a modification on the mesh, like applying a smoothing algorithm.
+
+\image html exportToObjWorkflow5.png "Smoothing performed by meshlab on disorted part"
+\image latex exportToObjWorkflow5.png "Example of how to use the script menu in Piper" width=0.8\textwidth
+
   -# When it's done, export the model as an .obj and rewrite the one you exported previously.
   -# It's important to make sur to uncheck everything in the following saving options menu, then press "Ok".
 
@@ -34,5 +45,8 @@ Now you can edit the obj file within a 3rd party 3d software. The tests for this
   -# Click on "Ok"
 
 The selected part of the mesh that you extracted and modified in an other 3d application is now updated accordingly to the modifications you've done on it.
+
+\image html exportToObjWorkflow4.png "Smoothing part reimported on Piper"
+\image latex exportToObjWorkflow4.png "Smoothing part reimported on Piper" width=0.8\textwidth
 
 */

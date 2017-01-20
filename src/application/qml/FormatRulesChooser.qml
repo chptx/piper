@@ -22,7 +22,7 @@ ComboBox {
         if (currentText.substr(0,7) === "file://") // user defined absolute path
             filePath = currentText
         else // format rules provided with the piper application
-            filePath = "file:" + currentText;
+            filePath = "file:///" + applicationDirPath + "/" + currentText;
     }
 
     function addRulesFilePath(path) {

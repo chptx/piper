@@ -128,8 +128,6 @@ namespace piper {
                 while (m_context.getFileRessourceParse().getnextkeyword(listKw)) {
                     m_context.setParsedKw(m_context.getFileRessourceParse().getCurrentLineKeyword());
                     //cout << m_context.getParsedKw() << endl;
-                    if (m_context.getParsedKw() == "FRAME")
-                        int a = 1;
                     m_context.getParserFormatRule().applyrules(&m_context);
 				}
                 m_context.freeRessources();

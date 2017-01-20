@@ -12,6 +12,7 @@
 #endif
 
 #include <string>
+#include <memory>
 
 #include <units/units.h>
 
@@ -43,7 +44,7 @@ public:
         : m_lengthUnit(units::LengthUnit::defaultUnit())
     {}
 	/*!
-	*  \brief Constructor
+	*  \brief Constructor: For solid element(s), a onverlay of 2D elements over the set of slid elements will be automatically generated and solid elements are deleted (with nodes)
 	*
 	*  Constructor of EnvironmentModel
 	*  \param name: name of the environment
@@ -61,6 +62,7 @@ public:
 	*
 	*/
     FEModel const& envmodel() const { return m_envmodel; }
+    FEModel& envmodel() { return m_envmodel; }
 	/*!
 	*  \brief
 	*
@@ -112,6 +114,7 @@ private:
 
 };
 
+typedef std::shared_ptr<EnvironmentModel> EnvironmentModelPtr;
 
 
 }

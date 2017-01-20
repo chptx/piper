@@ -11,6 +11,8 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
+#include <list>
+
 #include <QObject>
 #include <QString>
 #include <QQmlPropertyMap>
@@ -49,7 +51,9 @@ public:
 
     bool getBool(std::string const& moduleName, std::string const& parameterName);
     unsigned int getUInt(std::string const& moduleName, std::string const& parameterName);
+    std::list<unsigned int> getListUInt(std::string const& moduleName, std::string const& parameterName);
     double getDouble(std::string const& moduleName, std::string const& parameterName);
+
 
     template<typename T>
     void set(std::string const& moduleName, std::string const& parameterName, T value)

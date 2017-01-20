@@ -37,8 +37,6 @@ namespace piper {
         {
             m_mesh = NULL;
             setMesh(femodel);
-            m_2DElementMesh = NULL;
-            m_mesh2Drep = NULL;
         }
 
         FEModelVTK::~FEModelVTK()
@@ -411,7 +409,6 @@ namespace piper {
                     Coord pos = m_landmarkMap[i]->position(femodel);
                     m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
                 }
-
                 // create the point selection array if it does not exist
                 vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
                 m_2DElementMesh = NULL;
@@ -450,7 +447,7 @@ namespace piper {
             for (Elements1D::const_iterator ite = elem1D.begin(); ite != elem1D.end(); ++ite) {
                 ElemDef curelem = elem1D.curDef(ite)->get();
                 for (auto n = 0; n < curelem.size(); ++n)
-                    list[n] = isMeshDefIndex ? inverseNid[curelem[n]] : curelem[n];
+                    list[n] = isMeshDefIndex ? curelem[n] : inverseNid[curelem[n]];
                 m_mesh->InsertNextCell(VTK_LINE, 2, list);
                 
                 veid1D.push_back(elem1D.curId(ite));
@@ -462,7 +459,7 @@ namespace piper {
             for (Elements2D::const_iterator ite = elem2D.begin(); ite != elem2D.end(); ++ite) {
                 ElemDef curelem = elem2D.curDef(ite)->get();
                 for (auto n = 0; n<curelem.size(); ++n)
-                    list[n] = isMeshDefIndex ? inverseNid[curelem[n]] : curelem[n];
+                    list[n] = isMeshDefIndex ? curelem[n] : inverseNid[curelem[n]];
                 if ((elem2D.curDef(ite)->getType() == ELT_TRI) || (elem2D.curDef(ite)->getType() == ELT_TRI_THICK))
                     m_mesh->InsertNextCell(VTK_TRIANGLE, 3, list);
                 else
@@ -476,7 +473,7 @@ namespace piper {
             for (Elements3D::const_iterator ite = elem3D.begin(); ite != elem3D.end(); ++ite) {
                 ElemDef curelem = elem3D.curDef(ite)->get();
                 for (auto n = 0; n<curelem.size(); ++n)
-                    list[n] = isMeshDefIndex ? inverseNid[curelem[n]] : curelem[n];
+                    list[n] = isMeshDefIndex ? curelem[n] : inverseNid[curelem[n]];
                 if (elem3D.curDef(ite)->getType() == ELT_HEXA)
                     m_mesh->InsertNextCell(VTK_HEXAHEDRON, curelem.size(), list);
                 else if (elem3D.curDef(ite)->getType() == ELT_PENTA)
@@ -517,6 +514,7 @@ namespace piper {
                 *ptreid++ = *it;
             }
             m_mesh->GetCellData()->AddArray(eid);
+
 
             m_2DElementMesh = NULL;
             m_mesh2Drep = NULL;

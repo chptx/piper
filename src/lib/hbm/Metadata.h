@@ -41,6 +41,7 @@ namespace hbm {
  * \todo warn / throw an exception in case a landmark, entity, joint, contact,... with the same name already exists
  *
  * @author Thomas Lemaire @date 2015
+ * \todo use camlCase for genericMetadata related methods
  * \ingroup libhbm
  */
 class HBM_EXPORT Metadata {

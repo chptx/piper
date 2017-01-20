@@ -138,16 +138,16 @@ namespace piper {
             };
 
             template<class T> void varInterface::get(T& var, const int& n) const {
-                return dynamic_cast<const VarBase<T>&>(*this).get(var, n);
+                dynamic_cast<const VarBase<T>&>(*this).get(var, n);
             }
             template<class T> void varInterface::get(std::vector<T>& var) const {
-                return dynamic_cast<const VarBase<T>&>(*this).get(var);
+                dynamic_cast<const VarBase<T>&>(*this).get(var);
             }
             template<class T, class U> void varInterface::setValue(const U& value) {
-                return dynamic_cast<VarBase<T>&>(*this).setValue(value);
+                dynamic_cast<VarBase<T>&>(*this).setValue(value);
             }
             template<class T, class U> void varInterface::setValue(const std::vector<U>& value) {
-                return dynamic_cast<VarBase<T>&>(*this).setValue(value);
+                dynamic_cast<VarBase<T>&>(*this).setValue(value);
             }
 
             class var {

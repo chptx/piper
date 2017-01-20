@@ -114,6 +114,9 @@ GroupBox {
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
                 }
             }
+            ToolTip {
+                text: "Target value"
+            }
         }
     }
 
@@ -137,6 +140,9 @@ GroupBox {
                 id: currentValue
                 readOnly: true
                 implicitWidth: DofConstant.itemWidth
+                ToolTip {
+                    text: "Current value"
+                }
             }
             Connections {
                 target: root

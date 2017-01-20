@@ -45,7 +45,7 @@ int runPythonScript(QString scriptPath, QStringList args)
     char**argv = new char*[args.size()+1];
     argv[0] = new char[scriptPath.size()+1];
     strcpy( argv[0], scriptPath.toStdString().c_str() );
-    for( std::size_t i=0; i<args.size() ; ++i ) {
+    for(int i=0; i<args.size() ; ++i ) {
         argv[i+1] = new char[args[i].size()+1];
         strcpy( argv[i+1], args[i].toStdString().c_str() );
     }

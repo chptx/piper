@@ -201,6 +201,7 @@ int main(int argc, char *argv[])
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
         engine.rootContext()->setContextProperty("contextVtkDisplay", &Context::instance().display());
         engine.rootContext()->setContextProperty("contextMetaManager", &Context::instance().metaManager());
+        engine.rootContext()->setContextProperty("applicationDirPath", QGuiApplication::applicationDirPath());
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
