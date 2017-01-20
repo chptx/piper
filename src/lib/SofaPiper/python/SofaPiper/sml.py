@@ -29,6 +29,11 @@ class Model(SofaPython.sml.Model):
         self.name="piper"
         hbmModel = piper.sofa.project().model()
         self.units["length"] = piper.hbm.unitToStr(hbmModel.metadata().lengthUnit())
+        # Get these metadata from the GenericMetadata, if any
+        self.articularCapsuleBoneMetadata = dict()
+        for name, metadata in hbmModel.metadata().genericmetadatas().iteritems() :
+            if "articular_capsule" in name:
+                self.articularCapsuleBoneMetadata[name] = metadata
         # create solids from piper entities
         self.isSkinMultiEntities = False
         # gather model entities into skin solids
@@ -42,7 +47,7 @@ class Model(SofaPython.sml.Model):
                     if piper.anatomyDB.isSynonymOf(entityName, skinSolid) or piper.anatomyDB.isEntityPartOf(entityName, skinSolid, True):
                         skinSolidToEntities[skinSolid].append(entityName)
                 continue
-            if not piper.anatomyDB.exists(entityName) and not "ligament" in entityName:
+            if not piper.anatomyDB.exists(entityName) and not "ligament" in entityName and not "capsule" in entityName:
                 piper.app.logDebug("Unknown entity {0} - ignored".format(entityName))
                 continue
             entity = hbmModel.metadata().entity(entityName)
@@ -64,6 +69,17 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")
+                    for name,metadata in self.articularCapsuleBoneMetadata.iteritems():
+                        if solid.name in name:
+                            nodeIds = metadata.getNodeIdVec(hbmModel.fem())
+                            nodeIdToIndex = entity.getEnvelopNodesToIndexMap(hbmModel.fem())
+                            group = SofaPython.sml.Model.Mesh.Group()
+                            for id in nodeIds:
+                                group.index.append(nodeIdToIndex[id])
+                            group.tags.add("capsule")
+                            group.tags.add("toBePainted")
+                            mesh.group[name] = group
+
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Articular_capsule"):
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
@@ -74,6 +90,11 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in ligament "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("ligament")
+            elif "capsule" in entityName: # TODO enrich anatomyDB
+                if not len(entity.get_groupElement2D())>0:
+                    piper.app.logWarning("no 2D element in capsule "+entity.name()+" - ignored")
+                else:
+                    solid.tags.add("capsule")
             elif piper.anatomyDB.isSynonymOf("Skin", entity.name()):
                 solid.tags.add("skin")
                 # solid.meshAttributes[mesh.id].collision = False # TODO optimization | modify oglmodel create so that it loads mesh using meshLoader...
@@ -181,6 +202,43 @@ class Model(SofaPython.sml.Model):
                     contact.surfaces[1] = SofaPython.sml.Model.Surface()
                     contact.surfaces[1].solid = skinSolid
                     self.surfaceLinks[contact.id]=contact
+
+        # attache articular capsules to their bones on closing
+        for capsule in self.getSolidsByTags({"capsule"}):
+            if capsule.name == "Articular_capsule_of_right_knee_joint":
+                # capsule attached to bones
+                contact = SofaPython.sml.Model.SurfaceLink()
+                contact.id = solid.id+"_to_Right_femur"
+                contact.name = contact.id
+                contact.tags.add("attached")
+                contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                contact.surfaces[0].solid = capsule
+                contact.surfaces[0].group = "closing"
+                contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                contact.surfaces[1].solid = self.solids["Right_femur"]
+                self.surfaceLinks[contact.id]=contact
+                contact = SofaPython.sml.Model.SurfaceLink()
+                contact.id = solid.id+"_to_Right_tibia"
+                contact.name = contact.id
+                contact.tags.add("attached")
+                contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                contact.surfaces[0].solid = capsule
+                contact.surfaces[0].group = "closing"
+                contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                contact.surfaces[1].solid = self.solids["Right_tibia"]
+                self.surfaceLinks[contact.id]=contact
+                # capsule does not penetrate bones
+                contact = SofaPython.sml.Model.SurfaceLink()
+                contact.id = solid.id+"_to_Right_femur__collision"
+                contact.name = contact.id
+                contact.tags.add("collision")
+                contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                contact.surfaces[0].solid = capsule
+                contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
+                contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                contact.surfaces[1].solid = self.solids["Right_femur"]
+                contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
+                self.surfaceLinks[contact.id]=contact
 
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():
