@@ -139,6 +139,7 @@ class Model(SofaPython.sml.Model):
                             contact.tags.add("attached")
                             contact.surfaces[0] = SofaPython.sml.Model.Surface()
                             contact.surfaces[0].solid = solid
+                            contact.surfaces[0].group = "surface"
                             contact.surfaces[1] = SofaPython.sml.Model.Surface()
                             contact.surfaces[1].solid = skinSolid
                             self.surfaceLinks[contact.id]=contact
@@ -176,6 +177,7 @@ class Model(SofaPython.sml.Model):
                     contact.tags.add("attached")
                     contact.surfaces[0] = SofaPython.sml.Model.Surface()
                     contact.surfaces[0].solid = solid
+                    contact.surfaces[0].group = "surface"
                     contact.surfaces[1] = SofaPython.sml.Model.Surface()
                     contact.surfaces[1].solid = skinSolid
                     self.surfaceLinks[contact.id]=contact
