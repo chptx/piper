@@ -171,9 +171,9 @@ public:
 
     Q_INVOKABLE QQuickWindow* itemWindow(QQuickItem* item) const;
     
-    void removeEnvModel(std::string& name);
+    void removeEnvModel(std::string const& name);
 
-    void addenvModel(std::string& name, std::string& envmodelFile, std::string& formatRulesFile, units::Length lengthUnit);
+    void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatRulesFile, units::Length lengthUnit);
     
     /// <summary>
     /// Transforms the visualization of the specified environment model using the transformations set to its internal FEModel.
