@@ -78,6 +78,7 @@ public:
 %template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
 %template(SId) std::set<piper::hbm::Id>;
 %template(VId) std::vector<piper::hbm::Id>;
+%template(MapIdUInt) std::map<piper::hbm::Id, unsigned int>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
@@ -153,6 +154,7 @@ public:
     std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
     piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
     piper::hbm::VId getEntityNodesIds(const piper::hbm::FEModel& femodel, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
+    std::map<piper::hbm::Id, unsigned int> const& getEnvelopNodesToIndexMap(piper::hbm::FEModel const& fem) const;
     
     piper::hbm::VId get_groupElement1D();
     piper::hbm::VId get_groupElement2D();
