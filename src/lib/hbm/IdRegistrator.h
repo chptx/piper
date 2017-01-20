@@ -120,6 +120,7 @@ namespace piper {
 
         private:
             map_kw m_registered;
+            std::map<unsigned int, std::pair<std::string, IdKey>> m_piperIdToKWMap;
             std::string infoIds() const;
             std::string infoId(Id const& id) const;
 
@@ -136,6 +137,14 @@ namespace piper {
             //unsigned int get(const std::string& key, const IdKey& id);
 
             //unsigned int get(const std::string& key, const IdKey& id) const;
+
+
+            /// <summary>
+            /// Gets the highest ID of the currently registered ones.
+            /// </summary>
+            /// <param name="key">The key.</param>
+            /// <returns>The highest of current IDs or -1 if there is nothing registered / the key is invalid.</returns>
+            int getMaxIdfromIdFormat(const std::string& key);      
 
             VId getIdfromIdFormat(const std::string& key);
             bool getIdfromIdFormat(Id& idpiper, const std::string& key, const IdKey& id);

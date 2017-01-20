@@ -73,6 +73,7 @@ namespace piper {
 
 		void FEModel::delNode(const vector<Id>& vnid) {
 			m_meshdefstate->delNode(this, vnid);
+            vtk_representation.setMesh(*this); // reset VTK representation
 		}
 
 		bool FEModel::setMeshDef_NID() {
@@ -693,6 +694,13 @@ namespace piper {
 			m_registorNode.unregisteredId(id);
 		};
 
+
+        template<>
+        void FEModel::deleteComponents<Node>(const std::vector<Id>& vid) {
+            delNode(vid);
+            m_registorNode.unregisteredId(vid);
+        }
+
 		template< >
 		void FEModel::deleteComponent<Element1D>(const Id& id) {
 			m_elem1D.delEntity(id);
@@ -753,6 +761,24 @@ namespace piper {
 			m_parameters.delEntity(id);
 			m_registorModelparameter.unregisteredId(id);
 		}
+
+        template< >
+        void FEModel::deleteAllComponents<Element2D>() {
+            m_elem2D.clear();
+            m_registorElement2D.clear();
+        }
+
+        template< >
+        void FEModel::deleteAllComponents<Element3D>() {
+            m_elem3D.clear();
+            m_registorElement3D.clear();
+        }
+
+        template< >
+        void FEModel::deleteAllComponents<GroupElements3D>() {
+            m_gelem3d.clear();
+            m_registorGroupE3D.clear();
+        }
 
 		Frame const& FEModel::getFrame(const Id& id) const {
 			return *m_frames.getEntity(id);

@@ -37,7 +37,8 @@ namespace piper {
 			//void concatenate(MeshComponentContainer<Tcomponent>& other);
             std::shared_ptr<Tcomponent> getEntity(const Id& id);
             const std::shared_ptr<Tcomponent> getEntity(const Id& id) const;
-			void delEntity(const Id id);
+			void delEntity(const Id id);            
+            void delEntities(const std::vector<Id>& vid);
 			void delEmpty();
 			void delEmpty( std::vector<Id>& vid);
 			size_t size() const;
