@@ -172,6 +172,10 @@ ModuleLayout
                 }
             }
         }
+        VtkViewerCommonTools
+        {
+            anchors.bottom: parent.bottom
+        }
         AnthropoModelTree {
             id: anthropoModelTree
         }

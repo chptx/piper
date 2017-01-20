@@ -163,6 +163,7 @@ ModuleToolWindow
         initSection()
         adjustWindowSizeToContent();
         height += 240;
+        width += 350;
         setCurrentWindowSizeFixed();
     }
 }
