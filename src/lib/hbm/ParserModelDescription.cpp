@@ -484,7 +484,7 @@ namespace piper {
                         }
                         // check if landmark is of type point and is defined with only one node
                         if (m_typelandmark == Landmark::Type::POINT || m_typelandmark == Landmark::Type::SPHERE) {
-                            unsigned int nb = newlandmark.node.size();
+                            size_t nb = newlandmark.node.size();
                             for (Id& id : newlandmark.get_groupNode())
                                 nb += femodel->getGroupNode(id).size();
                             if (m_typelandmark == Landmark::Type::POINT && nb != 1) {
@@ -518,7 +518,7 @@ namespace piper {
                                 newlandmark.get_groupNode().push_back(cur->getId());
                                 // check if landmark is of type point and is defined with only one node
                                 if (m_typelandmark == Landmark::Type::POINT || m_typelandmark == Landmark::Type::SPHERE) {
-                                    unsigned int nb = newlandmark.node.size();
+                                    size_t nb = newlandmark.node.size();
                                     for (Id& id : newlandmark.get_groupNode())
                                         nb += femodel->getGroupNode(id).size();
                                     if (m_typelandmark == Landmark::Type::POINT && nb != 1) {
