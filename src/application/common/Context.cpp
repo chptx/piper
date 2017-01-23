@@ -364,17 +364,6 @@ using namespace hbm;
             logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the inconvenience.");
     }
 
-    void Context::envVisible(const QString& name, bool visible)
-    {
-        m_display.SetActorVisible(ENV_ACTOR_PREFIX + name.toStdString(), visible);
-        m_display.Render();
-    }
-
-    void Context::setEnvOpacity(const QString& name, QVariant opacity)
-    {
-        m_display.SetObjectOpacity(ENV_ACTOR_PREFIX + name.toStdString(), opacity.toFloat());
-        m_display.Render();
-    }
 
     void Context::saveProject(const QUrl& projectFile)
     {
@@ -451,27 +440,11 @@ using namespace hbm;
             envmodelFile, formatRulesFile, lengthUnit),
             false, false, false, false, true);
     }
-
-    void Context::transformEnvModel(std::string name, MESH_TRANSFORMATION transformType)
-    {
-        EnvironmentModelPtr model = project().environment().getEnvironmentModel(name);
-        if (model != NULL)
-        {
-            std::string actorName = ENV_ACTOR_PREFIX + name;
-            if (transformType & MESH_TRANSFORMATION::SCALING)
-                m_display.SetActorScale(actorName, model->envmodel().getScale());
-            if (transformType & MESH_TRANSFORMATION::TRANSLATION)
-                m_display.SetActorTranslation(actorName, model->envmodel().getTranslation());
-            if (transformType & MESH_TRANSFORMATION::ROTATION)
-                m_display.SetActorRotation(actorName, model->envmodel().getRotation());
-            m_display.Render();
-        }
-    }
-
+    
     void Context::removeEnvModel(const std::string &name)
     {
         Context::instance().project().environment().deleteEnvironmentModel(name);
-        m_display.RemoveActor(ENV_ACTOR_PREFIX + name);
+        m_display.RemoveActor(name);
         pInfo() << INFO << "Environment model deleted: " << name;
         emit envChanged();
     }
@@ -652,12 +625,12 @@ using namespace hbm;
             pInfo() << START << QStringLiteral("Loading environment to visualize...");
             for (std::string name : models.getListNames())
             {
-                if (!m_display.HasActor(ENV_ACTOR_PREFIX + name)) // reload only models that are not loaded yet
+                if (!m_display.HasActor(name)) // reload only models that are not loaded yet
                 {
                     EnvironmentModelPtr m = models.getEnvironmentModel(name);
                     if (m != NULL)
                         m_display.AddVtkPointSet(m->envmodel().getFEModelVTK()->getVTKMesh(),
-                            (ENV_ACTOR_PREFIX + name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                            (name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
                 }
             }
             m_display.ActivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);

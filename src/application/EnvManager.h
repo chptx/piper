@@ -8,8 +8,7 @@
 
 namespace piper {
     namespace envmanager {
-
-
+        
     struct ModelParameterItem {
         ModelParameterItem(QString const& name, QUrl const& file): m_name(name), m_file(file) {}
         QString m_name;
@@ -110,6 +109,20 @@ namespace piper {
         /// <returns>3 rotation angles - around X, Y and Z axis on indices 0, 1, 2 respectively of the returned array. In degrees.</returns>
         Q_INVOKABLE QVariantList getRotation(const QString& name);
 
+        /// <summary>
+        /// Changes the visibility of a specified environment model in the Context's VtkDisplay.
+        /// </summary>
+        /// <param name="name">The name of the environment model.</param>
+        /// <param name="visible">If set to <c>true</c>, the specified model will be visible.</param>
+        Q_INVOKABLE void envVisible(const QString& name, bool visible);
+
+        /// <summary>
+        /// Changes the opacity of a specified environment model in the Context's VtkDisplay.
+        /// </summary>
+        /// <param name="name">The name of the environment model.</param>
+        /// <param name="opacity">1 for fully opaque, 0 for fully transparent.</param>
+        Q_INVOKABLE void setEnvOpacity(const QString& name, QVariant opacity);
+
     public slots:
 	    void update();
 
@@ -117,6 +130,47 @@ namespace piper {
         void defaultNameChanged();
         void modelChanged();
 	    void datachanged();
+        
+        /// <summary>
+        /// Signal emitted when rotation of the model changes.
+        /// </summary>
+        /// <param name="name">The name of the environment model as specified by the user.</param>
+        /// <param name="x">The current rotation along x-axis in degrees.</param>
+        /// <param name="y">The current rotation along y-axis in degrees.</param>
+        /// <param name="z">The current rotation along z-axis in degrees.</param>
+        void envRotated(std::string name, double x, double y, double z);
+        
+        /// <summary>
+        /// Signal emitted when translation of the model changes.
+        /// </summary>
+        /// <param name="name">The name of the environment model as specified by the user.</param>
+        /// <param name="x">The current absolute displacement along x-axis.</param>
+        /// <param name="y">The current absolute displacement along y-axis.</param>
+        /// <param name="z">The current absolute displacement along z-axis.</param>
+        void envTranslated(std::string name, double x, double y, double z);
+
+        /// <summary>
+        /// Signal emitted when scale of the model changes.
+        /// </summary>
+        /// <param name="name">The name of the environment model as specified by the user.</param>
+        /// <param name="x">The current scale factor of x-axis (compared to the original model).</param>
+        /// <param name="y">The current scale factor of y-axis (compared to the original model).</param>
+        /// <param name="z">The current scale factor of z-axis (compared to the original model).</param>
+        void envScaled(std::string name, double x, double y, double z);
+        
+        /// <summary>
+        /// Signal emitted when visibility of the model changes.
+        /// </summary>
+        /// <param name="name">The name of the environment model as specified by the user.</param>
+        /// <param name="isVisible">If set to <c>true</c>, the user requests the model to be visible, otherwise it should be made invisible.</param>
+        void envVisibleChanged(std::string name, bool isVisible);
+        
+        /// <summary>
+        /// Signal emitted when opacity of the model changes.
+        /// </summary>
+        /// <param name="name">The name of the environment model as specified by the user.</param>
+        /// <param name="currentOpacity">The current opacity requested by the user, 0 = fully transparent, 1 = fully opaque.</param>
+        void envOpacityChanged(std::string name, double currentOpacity);
 
     private:
         QString m_info;

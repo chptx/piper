@@ -103,7 +103,7 @@ ModuleToolWindow {
                 resizable: true
                 delegate : CheckBox{
                     checked: true
-                    onCheckedChanged: context.envVisible(listEnvfiles.model.get(styleData.row).NameRole, checked);
+                    onCheckedChanged: myEnvManager.envVisible(listEnvfiles.model.get(styleData.row).NameRole, checked);
                 }
             }
             TableViewColumn{
@@ -119,7 +119,7 @@ ModuleToolWindow {
                     minimumValue: 0
                     maximumValue: 1
                     value: 1
-                    onValueChanged : context.setEnvOpacity(listEnvfiles.model.get(styleData.row).NameRole, value)
+                    onValueChanged : myEnvManager.setEnvOpacity(listEnvfiles.model.get(styleData.row).NameRole, value)
                 }
             }
 		    Menu { 

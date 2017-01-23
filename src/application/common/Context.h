@@ -37,10 +37,7 @@ namespace piper {
 
     const std::string CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME = "full_mesh_landmark_points";
     const std::string CONTEXT_MODEL_LANDMARKS_BY_POS_NAME = "full_mesh_landmark_positions";
-    const std::string ENV_ACTOR_PREFIX = "env_";
-
-    enum MESH_TRANSFORMATION {SCALING = 1, TRANSLATION = 2, ROTATION = 4, ALL = 0xFFFFFFFF};
-
+    
 /** Context of the application. It makes the glue between the GUI and the application core.
  *
  * \todo move the Context class away from the pipercommon lib when the logging system will not depend on it anymore
@@ -130,19 +127,6 @@ public:
     /// If set to <c>false</c>, restores only to the state before the last blank.</param>
     Q_INVOKABLE void Unblank(bool unblankAll);
     
-    /// <summary>
-    /// Changes the visibility of a specified environment model in the Context's VtkDisplay.
-    /// </summary>
-    /// <param name="name">The name of the environment model.</param>
-    /// <param name="visible">If set to <c>true</c>, the specified model will be visible.</param>
-    Q_INVOKABLE void envVisible(const QString& name, bool visible);
-
-    /// <summary>
-    /// Changes the opacity of a specified environment model in the Context's VtkDisplay.
-    /// </summary>
-    /// <param name="name">The name of the environment model.</param>
-    /// <param name="opacity">1 for fully opaque, 0 for fully transparent.</param>
-    Q_INVOKABLE void setEnvOpacity(const QString& name, QVariant opacity);
 
     /// <summary>
     /// Invokes the method "SetRenderNormals" of the context's VtkDisplay as an asynchronous operation (renders normals of all actors)
@@ -175,13 +159,6 @@ public:
 
     void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatRulesFile, units::Length lengthUnit);
     
-    /// <summary>
-    /// Transforms the visualization of the specified environment model using the transformations set to its internal FEModel.
-    /// </summary>
-    /// <param name="name">The name of the model to transform / update transformation.</param>
-    /// <param name="transformType">Type of the transformation to do. Use bitwise operations to combine them or MESH_TRANSFORMATION::ALL to do all of them.</param>
-    void transformEnvModel(std::string name, MESH_TRANSFORMATION transformType);
-
     
 public slots:
 

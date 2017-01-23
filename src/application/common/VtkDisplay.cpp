@@ -498,25 +498,26 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetActorScale(std::string name, const double *scaleFactors)
+    void VtkDisplay::SetActorScale(std::string name, double x, double y, double z)
     {
         auto actorIter = actors.find(name);
         if (actorIter != actors.end())
-            actorIter->second->SetScale(scaleFactors[0], scaleFactors[1], scaleFactors[2]);
+            actorIter->second->SetScale(x, y, z);
     }
 
-    void VtkDisplay::SetActorTranslation(std::string name, const double *distances)
+    void VtkDisplay::SetActorTranslation(std::string name, double x, double y, double z)
     {
         auto actorIter = actors.find(name);
         if (actorIter != actors.end())
-            actorIter->second->SetPosition(distances[0], distances[1], distances[2]);
+            actorIter->second->SetPosition(x, y, z);
     }
 
-    void VtkDisplay::SetActorRotation(std::string name, const double *angles)
+
+    void VtkDisplay::SetActorRotation(std::string name, double x, double y, double z)
     {
         auto actorIter = actors.find(name);
         if (actorIter != actors.end())
-            actorIter->second->SetOrientation(angles[0], angles[1], angles[2]);
+            actorIter->second->SetOrientation(x, y, z);
     }
     
 

@@ -771,8 +771,10 @@ namespace piper {
         /// i.e. you should provide scaling factors relative to the original size.
         /// </summary>
         /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
-        /// <param name="scaleFactors">The scale factors for X, Y, Z axis in this order.</param>
-        void SetActorScale(std::string name, const double *scaleFactors);
+        /// <param name="x">The scale factor of x-axis.</param>
+        /// <param name="y">The scale factor of y-axis.</param>
+        /// <param name="z">The scale factor of z-axis.</param>
+        void SetActorScale(std::string name, double x, double y, double z);
 
         /// <summary>
         /// Translates the specified actor by the specified distances from their initial position.
@@ -780,17 +782,21 @@ namespace piper {
         /// i.e. you should provide distances relative to the original position.
         /// </summary>
         /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
-        /// <param name="distances">The distances along X, Y, Z axis in this order.</param>
-        void SetActorTranslation(std::string name, const double *distances);
+        /// <param name="x">The translation distance along x-axis.</param>
+        /// <param name="y">The translation distance along y-axis.</param>
+        /// <param name="z">The translation distance along z-axis.</param>
+        void SetActorTranslation(std::string name, double x, double y, double z);
 
         /// <summary>
         /// Rotates the specified actor by the provided angles along its axes.
-        /// This will not concatenate with previously provided values, but rather overwrite them, 
+        /// This will not concatenate with previously provided values, but rather overwrite them,
         /// i.e. you should provide angles relative to the original orientation.
         /// </summary>
         /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
-        /// <param name="scaleFactors">The angles in degrees for X, Y, Z axis in this order.</param>
-        void SetActorRotation(std::string name, const double *angles);
+        /// <param name="x">The angle of rotation along x-axis.</param>
+        /// <param name="y">The angle of rotation along y-axis.</param>
+        /// <param name="z">The angle of rotation along z-axis.</param>
+        void SetActorRotation(std::string name, double x, double y, double z);
 
 		/// <summary>
 		/// Returns vtkRenderWindow
