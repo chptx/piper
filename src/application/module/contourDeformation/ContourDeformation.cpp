@@ -1246,10 +1246,10 @@ namespace piper {
 
 							
 							reposAngle = flexion_angle;
-//                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta,tmpPath);
+                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta,tmpPath);
 
-							std::string joint_name = "kneel";
-							main_repo.repositionContours(flexion_angle, fem1, m_meta, tmpPath, joint_name);
+//							std::string joint_name = "kneel";
+//							main_repo.repositionContours(flexion_angle, fem1, m_meta, tmpPath, joint_name);
 
 							enableReposButton = true;
 							hip_process = true;
@@ -1692,7 +1692,7 @@ namespace piper {
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
 
-							
+							pInfo() << "spline tangent" << m_meta.ctrl_line.root->childrenjts.at(1)->spline_tangent.at(0);
 							if (angle_limit > 190){
 								flexion_angle = 190 - angle;
 								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 190 degree so the maximum flexion which can occur from the current position is " << flexion_angle;

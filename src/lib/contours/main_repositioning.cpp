@@ -4819,6 +4819,8 @@ namespace piper {
 			std::cout << "P0 " << coorde[0] << ": " << coorde[1] << ": " << coorde[2] << std::endl;
 			std::cout << "P1 " << coordf[0] << ": " << coordf[1] << ": " << coordf[2] << std::endl;
 
+
+
 			tan1 = meta_ent.landmark(spline_info.at(0)).position(fem) - meta_ent.landmark(spline_info.at(2)).position(fem);
 			tan1 = tan1 / 1.5;
 			tan2 = meta_ent.landmark(spline_info.at(3)).position(fem) - meta_ent.landmark(spline_info.at(1)).position(fem);
@@ -4838,6 +4840,9 @@ namespace piper {
 			for (int i = 0; i < spline_coord.size(); i++){
 				kneelsplinecpp << spline_coord.at(i);
 			}
+			kneelsplinecpp << std::endl;
+			kneelsplinecpp << cur_joint->spline_tangent.at(0);
+			kneelsplinecpp << cur_joint->spline_tangent.at(1);
 
 			Eigen::MatrixXd bezier_pts_mat(4, 3);
 			bezier_pts_mat = repo.getBezierControlPoints(spline_coord);  /// bezier control points for given hermite spline (spline in form of two pints and two tangents)

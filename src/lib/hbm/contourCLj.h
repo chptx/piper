@@ -76,7 +76,7 @@ namespace piper {
 			std::vector<std::string> spline_vec_info;
 			std::vector<std::string> spline_vector;
 			std::vector<std::string> flexionaxeslandmarks_info;
-
+			std::vector<double> spline_tangent;
 
 
         public:
