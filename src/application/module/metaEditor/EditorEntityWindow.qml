@@ -435,6 +435,7 @@ ModuleToolWindow
            Button
            {
                id: updateEntity
+               visible: false
                text: "Update"
                tooltip: "Update Entity"
                onClicked:{
@@ -448,6 +449,7 @@ ModuleToolWindow
            }
            Button{
                id: removeElementSet
+               visible: false
                text: "Remove"
                tooltip: "Remove Entity"
                onClicked:{

@@ -102,7 +102,7 @@ ModuleToolWindow {
                 break
             case 2:
                 landmarkTypeHint.text = "Select only 1 node."
-                breakription.message = "A Centroid of section"
+                //breakription.message = "A Centroid of section"
                 break
             }
             oldIndex = landmarkType.currentIndex
@@ -399,7 +399,7 @@ ModuleToolWindow {
 
                 model: ["SPHERE", "BARYCENTER", "POINT"]
                 onCurrentTextChanged: {
-                    if (currentIndex != oldIndex
+                     if (editLandmarkRadioButton.checked===true && currentIndex != oldIndex
                             && landmarkType.currentIndex !== landmarkType.find(
                                 listModel.get(tableView.currentRow).type)) {
                         dialogLandmarkChange.open()
@@ -407,11 +407,16 @@ ModuleToolWindow {
                     if (currentText!="POINT"){
                         moveLandmark.enabled = false
                         boxNodePickerButton.enabled = true
+                        rubberbandElementPicker.enabled = true
+                        singleElementPicker.enabled = true
+                        boxElementPicker.enabled = true
                     }
                     else{
                         moveLandmark.enabled = true
                         boxNodePickerButton.enabled = false
-
+                        rubberbandElementPicker.enabled = false
+                        singleElementPicker.enabled = false
+                        boxElementPicker.enabled = false
                     }
                 }
                 onCurrentIndexChanged: {
@@ -432,7 +437,7 @@ ModuleToolWindow {
         }
         Label {
             id: landmarkTypeHint
-            text: "Load Target File"
+            text: "Please select nodes to define the landmark"
             font.pixelSize: 10
             color: "red"
         }
@@ -453,6 +458,9 @@ ModuleToolWindow {
                     Layout.fillWidth: true
                     GridLayout {
                         id: pickerButtons
+                        ExclusiveGroup{
+                            id : pickerGroup
+                        }
                         Label {
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             text: "Single Pick"
@@ -484,16 +492,18 @@ ModuleToolWindow {
                             Layout.column: 0
                         }
                         Button {
+                            id : singleNodePicker
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 1
                             Layout.column: 1
                             tooltip: "Node Picker"
                             checkable: true
                             iconSource: "qrc:///icon/picker-node.png"
+                            exclusiveGroup: pickerGroup
                             onClicked: {
                                 if (checked) {
                                     pickerButtons.uncheckPickerButtons()
-                                    checked = true
+                                    selectingNodesOfSelectedElements.enabled = false
                                     hintLabel.text = contextVtkDisplay.SetPickingType(0)
                                 } else
                                     hintLabel.text = contextVtkDisplay.SetPickingType(
@@ -508,10 +518,11 @@ ModuleToolWindow {
                             tooltip: "Box Node Picker"
                             checkable: true
                             iconSource: "qrc:///icon/box-node.png"
+                            exclusiveGroup: pickerGroup
                             onClicked: {
                                 if (checked) {
                                     pickerButtons.uncheckPickerButtons()
-                                    checked = true
+                                    selectingNodesOfSelectedElements.enabled = false
                                     hintLabel.text = contextVtkDisplay.SetPickingType(7)
                                 } else
                                     hintLabel.text = contextVtkDisplay.SetPickingType(
@@ -525,13 +536,14 @@ ModuleToolWindow {
                             Layout.column: 4
                             iconSource: "qrc:///icon/drag-landmark.png"
                             tooltip: "Move Landmark"
+                            exclusiveGroup: pickerGroup
                             checkable: true
                             enabled: false
                             onClicked: {
                                 if (checked) {
                                     pickerButtons.uncheckPickerButtons()
                                     hintLabel.text = contextVtkDisplay.SetPickingType(9)
-                                    checked = true
+                                    selectingNodesOfSelectedElements.enabled = false
                                 } else
                                     hintLabel.text = contextVtkDisplay.SetPickingType(
                                                 -1)
@@ -545,6 +557,8 @@ ModuleToolWindow {
                         }
                         Button
                         {
+                            id : singleElementPicker
+                            exclusiveGroup: pickerGroup
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 2
                             Layout.column : 1
@@ -556,13 +570,15 @@ ModuleToolWindow {
                                 if (checked)
                                 {
                                     hintLabel.text = contextVtkDisplay.SetPickingType(2);
-                                    checked = true;
+                                    selectingNodesOfSelectedElements.enabled = true
                                 }
                                 else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                             }
                         }
                         Button
                         {
+                            id : rubberbandElementPicker
+                            exclusiveGroup: pickerGroup
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 2
                             Layout.column : 2
@@ -574,13 +590,15 @@ ModuleToolWindow {
                                 if (checked)
                                 {
                                     hintLabel.text = contextVtkDisplay.SetPickingType(5);
-                                    checked = true;
+                                    selectingNodesOfSelectedElements.enabled = true
                                 }
                                 else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                             }
                         }
                         Button
                         {
+                            id : boxElementPicker
+                            exclusiveGroup: pickerGroup
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             Layout.row: 2
                             Layout.column : 3
@@ -589,10 +607,10 @@ ModuleToolWindow {
                             iconSource: "qrc:///icon/box-element.png"
                             onClicked:
                             {
+                                selectingNodesOfSelectedElements.enabled = true
                                 if (checked)
                                 {
                                     hintLabel.text = contextVtkDisplay.SetPickingType(8);
-                                    checked = true;
                                     selInsideBoxButton.enabled = true
                                     deselInsideBoxButton.enabled = true
                                 }
@@ -612,6 +630,8 @@ ModuleToolWindow {
                     Layout.fillWidth: true
                     Button
                     {
+                        id : selectingNodesOfSelectedElements
+                        enabled: false
                         text: "    Select nodes of selected elements    "
                         onClicked: contextVtkDisplay.SelectNodesByElements(false)
                     }
@@ -627,8 +647,9 @@ ModuleToolWindow {
                 text: "Create"
                 tooltip: "Create the new landmark"
                 onClicked: {
+                    console.log("Creating landmark : "+landmarkName.text+" Type : "+landmarkType.currentText)
                     myMetaEditor.getSelectedNodeIDsBusyIndicator(
-                                landmarkName.text, mainWindow.lmrkType, 0)
+                                landmarkName.text, landmarkType.currentText, 0)
                     listModel.append({
                                          role: landmarkName.text
                                      })
@@ -645,7 +666,7 @@ ModuleToolWindow {
                         if (tableView.selection.contains(i)) {
                             myMetaEditor.getSelectedNodeIDsBusyIndicator(
                                         listModel.get(i).role,
-                                        mainWindow.lmrkType, 0, 1)
+                                        landmarkType.currentText, 0, 1)
                             tableView.selection.clear()
                             updateLandmark.enabled = false
                             removeLandmark.enabled = false

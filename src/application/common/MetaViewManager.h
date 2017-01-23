@@ -68,24 +68,44 @@ namespace piper {
 			QString ui_getJointDescription(QString);
 
 			QList<QString> ui_getCtrlPtLandmarks(QString);
+			void ui_addCtrlPtLandmark(QString, QString, QString);
+			void ui_removeCtrlPtLandmark(QString, QString);
+			void ui_moveUpCtrlLandmark(QString, QString);
+			void ui_moveDownCtrlLandmark(QString, QString);
 			QList<QString> ui_getCplLandmarksDesc(QString);
 
 			QString ui_getSkingm(QString);
+			void ui_setSkingm(QString, QString);
 			
 			QList<QString> ui_getSplineInfo(QString);
+			void ui_addSplineInfo(QString, QString);
+			void ui_removeSplineInfo(QString, QString);
+			void ui_moveUpSplineLandmark(QString, QString);
+			void ui_moveDownSplineLandmark(QString, QString);
 			QList<QString> ui_getSplineDesc(QString);
 
 			/*QList<QString> ui_getSplLandmarks(QString);
 			QList<QString> ui_getSplLandmarksDesc(QString);*/
 
 			QList<QString> ui_getFlexionAxesLandmarks(QString);
+			void ui_addFlexionAxesLandmark(QString, QString);
+			void ui_removeFlexionAxesLandmarks(QString, QString);
 			QList<QString> ui_getFlexionAxesLandmarksDesc(QString);
+			
+			QList<double> ui_getJointTangentMagnitude(QString);
+			void ui_setJointTangentMagnitude(QString,int,double);
 
 			QList<QString> ui_getTwistAxesLandmarks(QString);
+			void ui_addTwistAxesLandmark(QString, QString);
+			void ui_removeTwistAxesLandmarks(QString, QString);
 			QList<QString> ui_getTwistAxesLandmarksDesc(QString);
 
 			QList<QString> ui_getBRCircumference(QString);
+			void ui_addBRCircumference(QString, QString);
+			void ui_removeBRCircumference(QString, QString);
 			QList<QString> ui_getJointCircumference(QString);
+			void ui_addJointCircumference(QString, QString);
+			void ui_removeJointCircumference(QString, QString);
 			QList<QString> ui_getBRCircumDesc(QString);
 			QList<QString> ui_getJointCircumDesc(QString);
 
