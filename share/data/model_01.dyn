@@ -155,7 +155,7 @@ LandMark_2_barycenter
 $#     sid       da1       da2       da3       da4    solver      
      10002     0.000     0.000     0.000     0.000MECH
 $#    nid1      nid2      nid3      nid4      nid5      nid6      nid7      nid8
-  17048430   7048434   7048470         0         0         0         0         0
+  17048430   7048434   7048470   7020598         0         0         0         0
 *SET_NODE_LIST_TITLE
 FBM_All-Nodes_NodeSet
 $#     sid       da1       da2       da3       da4    solver      
@@ -167,7 +167,7 @@ LandMark_11_point
 $#     sid       da1       da2       da3       da4    solver      
    1999991     0.000     0.000     0.000     0.000MECH
 $#    nid1      nid2      nid3      nid4      nid5      nid6      nid7      nid8
-   7020603   7020598   7020597         0         0         0         0         0
+   7020603         0         0         0         0         0         0         0
 *SET_PART_LIST_TITLE
 Entity_4_Auto
 $#     sid       da1       da2       da3       da4    solver      

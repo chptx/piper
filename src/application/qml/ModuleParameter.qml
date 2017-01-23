@@ -19,6 +19,7 @@ Dialog {
         param_PhysPosi_softJointStiffness.text = moduleParameter.PhysPosi_softJointStiffness.toExponential();
         param_PhysPosi_targetDefaultStiffness.setValue(moduleParameter.PhysPosi_targetDefaultStiffness);
         param_PhysPosi_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosi_spineTargetDefaultStiffness);
+        param_PhysPosi_customAffineAtNodes.text = moduleParameter.PhysPosi_customAffineAtNodes.join(' ');
 
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
@@ -135,6 +136,24 @@ Dialog {
                     }
                     ToolTip {
                         text: "default stiffness value"
+                    }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "custom affine nodes:"
+                }
+                TextField {
+                    id: param_PhysPosi_customAffineAtNodes
+                    readOnly: false
+                    onTextChanged: {
+                        var _text = text.trim();
+                        if (_text.length > 0)
+                            moduleParameter.PhysPosi_customAffineAtNodes = _text.split(' ');
+                        else
+                            moduleParameter.PhysPosi_customAffineAtNodes = []
+                    }
+                    ToolTip {
+                        text: "nodes id that define custom affine frames position"
                     }
                 }
             }

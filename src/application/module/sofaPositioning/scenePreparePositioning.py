@@ -38,11 +38,17 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.autoConnectSkin = not sceneCommon.model.isSkinMultiEntities # specific connections are set in the model
 
+    affineNodeIds = piper.sofa.project().moduleParameter().getListUInt("PhysPosi","customAffineAtNodes")
+    piper.app.logDebug("affineNodeIds: {0}".format(affineNodeIds))
+    fem = piper.app.Context.instance().project().model().fem()
+    for nodeId in affineNodeIds:
+        coord = fem.getNode(nodeId).get().flatten()
+        sceneCommon.scene.param.samplingAdditionalPosition.append(coord)
 
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"
 
-    sceneCommon.scene.param.samplingMethod='local'
+    sceneCommon.scene.param.samplingMethod='global'
 
     sceneCommon.scene.param.exportShapeFunction = True
 

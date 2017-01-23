@@ -12,8 +12,8 @@ ModuleToolWindow
 {
     title: "Mesquite Options"
     property MeshOptimizing myMeshoptimizingMes
-    width : childrenRect.width + 20
-    height : childrenRect.height + 20
+    width : childrenRect.width + widthMargin
+    height : childrenRect.height + heightMargin
 
     ColumnLayout {
         id: mainLayout

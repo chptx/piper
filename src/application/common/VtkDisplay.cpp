@@ -381,7 +381,8 @@ namespace piper {
                 actorIt->second->GetSelectedPointHighlights()->SetVisibility(visible);
             if (actorIt->second->GetNormalHighlights())
                 actorIt->second->GetNormalHighlights()->SetVisibility(visible);
-            rw->scenePickerUpToDate = false;
+            if (rw)
+                rw->scenePickerUpToDate = false;
         }
     }
 
@@ -496,10 +497,29 @@ namespace piper {
             }
         }
     }
+
+    void VtkDisplay::SetActorScale(std::string name, const double *scaleFactors)
+    {
+        auto actorIter = actors.find(name);
+        if (actorIter != actors.end())
+            actorIter->second->SetScale(scaleFactors[0], scaleFactors[1], scaleFactors[2]);
+    }
+
+    void VtkDisplay::SetActorTranslation(std::string name, const double *distances)
+    {
+        auto actorIter = actors.find(name);
+        if (actorIter != actors.end())
+            actorIter->second->SetPosition(distances[0], distances[1], distances[2]);
+    }
+
+    void VtkDisplay::SetActorRotation(std::string name, const double *angles)
+    {
+        auto actorIter = actors.find(name);
+        if (actorIter != actors.end())
+            actorIter->second->SetOrientation(angles[0], angles[1], angles[2]);
+    }
     
-	/// <summary>
-	/// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor
-	/// </summary>
+
 	void VtkDisplay::initialize()
 	{
 		if (rw == nullptr)
@@ -1729,9 +1749,26 @@ namespace piper {
     {
         vtkPointSet *data = vtkPointSet::SafeDownCast(actor->GetMapper()->GetInput());
 
-        st->ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), true);
-        st->ObtainSelectionArrayPoints(data, true)->Modified(); // call modified so that mapper knows he has to re-read the scalars during rendering
+        // since multiple actors parent meshes can share the same poin array, use the actors selection array
+        // to get the points that are only on that particular actor and deselect only those
+        vtkSmartPointer<vtkBitArray> sel_primRendered = st->ObtainSelectionArrayPoints(data, false);
+        vtkSmartPointer<vtkBitArray> sel_prim = st->ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
+        vtkIdTypeArray *originalPointsMap = vtkIdTypeArray::SafeDownCast(data->GetPointData()->GetArray(OriginalPointIdsArrayName.data()));
 
+        for (vtkIdType i = 0; i < sel_primRendered->GetNumberOfTuples(); i++)
+        {
+            if (sel_primRendered->GetValue(i) == IS_PRIMITIVE_SELECTED)
+            {
+                sel_primRendered->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+                if (originalPointsMap != NULL)
+                    sel_prim->SetValue(originalPointsMap->GetValue(i), IS_NOT_PRIMITIVE_SELECTED);
+                else
+                    sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+            }
+        }
+
+        sel_primRendered->Modified();
+        sel_prim->Modified();
         actor->AllPointsDeselected();
     }
 

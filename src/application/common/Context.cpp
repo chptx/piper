@@ -25,15 +25,15 @@ namespace piper {
 
 using namespace hbm;
 
-// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic piper::wrapClassMethodCall solution)
-void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
-    try {
-        project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+    // explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic piper::wrapClassMethodCall solution)
+    void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
+        try {
+            project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+        }
+        catch (std::exception const& e) {
+            pCritical() << e.what() ;
+        }
     }
-    catch (std::exception const& e) {
-        pCritical() << e.what() ;
-    }
-}
 
     void wrap_Project_addEnvironment(Project *project, std::string const& name, std::string const& filename,
         std::string const& formatrulefile, units::Length lengthUnit) {
@@ -108,6 +108,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         connect(this, &Context::modelUpdated, this, &Context::updateModelVTKRepresentation); // whenever model updates, update the vtk representation
         connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
         connect(this, &Context::modelUpdated, this, &Context::historyListChanged);
+        connect(this, &Context::envChanged, this, &Context::createEnvironment);
         connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         // regular update of memory usage
@@ -128,14 +129,27 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // internal method
         connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::onOperationWatcherFinished);
         // select correct signals
+
+        // The order matters a lot...maybe too much. Apparently once QFutureWatcher<void>::finished is triggered,
+        // the operationwatcher resolves all methods (registerd through connect) in a list tied to it in the order they were connected,
+        // but if something modifies that list, the subsequent methods won't be called!
+        // A better way would be to put all the connected method on a stack/front once the signal is emitted and then resolve all of them,
+        // regardless of what each of them does. But I don't know if there is such implementation available somewhere.
+        // As things are now, if the first signal leads to calling setOperationSignals, it will cancel
+        // emission of other previously set signals (by calling the diconnect above).
+        // The current order works for the current operations...but it's not exactly bulletproof system.
+        // If modelChanged is set, modelUpdated and targetUpdated are obsolete anyway, so it should be resolved before them.
+        // However, environment and modelChanged do not rely on each other in any way, so if some operation sets both of them,
+        // it might just happen that one will cancel the other. So far, such operation is only loading new project and for that
+        // it works in this order - first enviro then model - the other way does not work so don't change it!
+        if (environment)
+            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::envChanged);
         if (modelChanged)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::modelChanged);
         if (modelUpdated)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::modelUpdated);
         if (target)
             connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::targetChanged);
-        if (environment)
-            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::envChanged);
 
         // keep this one at the end
         connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::operationFinished);
@@ -169,6 +183,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::clearProject()
     {
         m_project.clear();
+        m_display.RemoveAllActors();
+        loadedModelActors.clear();
         setProjectFile(QUrl());
         emit projectFileChanged();
         emit modelChanged();
@@ -345,7 +361,19 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             performAsynchronousOperation(std::bind(&VtkDisplay::SetRenderNormals, &m_display, show),
                 false, false, false, false, false);
         else
-            logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the incovenience.");
+            logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the inconvenience.");
+    }
+
+    void Context::envVisible(const QString& name, bool visible)
+    {
+        m_display.SetActorVisible(ENV_ACTOR_PREFIX + name.toStdString(), visible);
+        m_display.Render();
+    }
+
+    void Context::setEnvOpacity(const QString& name, QVariant opacity)
+    {
+        m_display.SetObjectOpacity(ENV_ACTOR_PREFIX + name.toStdString(), opacity.toFloat());
+        m_display.Render();
     }
 
     void Context::saveProject(const QUrl& projectFile)
@@ -417,11 +445,35 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             false, false, false, false, false);
     }
 
-    void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
+    void Context::addenvModel(const std::string &name, const std::string &envmodelFile, const std::string &formatRulesFile, units::Length lengthUnit)
     {
-        performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name.toStdString(),
-            envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
+        performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name,
+            envmodelFile, formatRulesFile, lengthUnit),
             false, false, false, false, true);
+    }
+
+    void Context::transformEnvModel(std::string name, MESH_TRANSFORMATION transformType)
+    {
+        EnvironmentModelPtr model = project().environment().getEnvironmentModel(name);
+        if (model != NULL)
+        {
+            std::string actorName = ENV_ACTOR_PREFIX + name;
+            if (transformType & MESH_TRANSFORMATION::SCALING)
+                m_display.SetActorScale(actorName, model->envmodel().getScale());
+            if (transformType & MESH_TRANSFORMATION::TRANSLATION)
+                m_display.SetActorTranslation(actorName, model->envmodel().getTranslation());
+            if (transformType & MESH_TRANSFORMATION::ROTATION)
+                m_display.SetActorRotation(actorName, model->envmodel().getRotation());
+            m_display.Render();
+        }
+    }
+
+    void Context::removeEnvModel(const std::string &name)
+    {
+        Context::instance().project().environment().deleteEnvironmentModel(name);
+        m_display.RemoveActor(ENV_ACTOR_PREFIX + name);
+        pInfo() << INFO << "Environment model deleted: " << name;
+        emit envChanged();
     }
 
     void Context::clearTarget()
@@ -525,6 +577,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             name = "full_model";
 
         m_display.AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), name, true, DISPLAY_MODE::FULL_MESH);
+        loadedModelActors.push_back(name);
         fullModelLoadedInDisplay = true;
         pInfo() << DONE;
     }
@@ -545,6 +598,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         {
             m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES);
             m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+            loadedModelActors.push_back(it->first);
         }
         entitiesLoadedInDisplay = true;
         pInfo() << DONE;
@@ -559,8 +613,10 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // create an actor for the landmarks - all points of the full mesh
         m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
             POINTHIGHLIGHT_DEF_RADIUS, true, true, fem.getFEModelVTK());
+        loadedModelActors.push_back(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME);
         m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display.highlights._p_defaultHighlighterColor);
         m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
+        loadedModelActors.push_back(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME);
         m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display.highlights._p_defaultHighlighterColor);
         landmarksLoadedInDisplay = true;
         pInfo() << DONE;
@@ -582,16 +638,44 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		{
 			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
 			m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+            loadedModelActors.push_back(it->first);
 		}
 		genericMetadatasLoadedInDisplay = true;
 		pInfo() << DONE;
 	}
 
+    void Context::createEnvironment()
+    {
+        EnvironmentModels& models = m_project.environment();
+        if (models.getNumberenvironment() > 0)
+        {
+            pInfo() << START << QStringLiteral("Loading environment to visualize...");
+            for (std::string name : models.getListNames())
+            {
+                if (!m_display.HasActor(ENV_ACTOR_PREFIX + name)) // reload only models that are not loaded yet
+                {
+                    EnvironmentModelPtr m = models.getEnvironmentModel(name);
+                    if (m != NULL)
+                        m_display.AddVtkPointSet(m->envmodel().getFEModelVTK()->getVTKMesh(),
+                            (ENV_ACTOR_PREFIX + name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                }
+            }
+            m_display.ActivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);
+            pInfo() << DONE;
+        }
+        else
+            m_display.DeactivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);
+        m_display.Refresh(); // refresh even if there is no environment left - maybe envChanged was invoked because of removing
+    }
+
     void Context::reloadVisualization()
     {
 		if (fullModelLoadedInDisplay || entitiesLoadedInDisplay || landmarksLoadedInDisplay || genericMetadatasLoadedInDisplay)
         {
-            m_display.RemoveAllActors(); // clear the display of the previously loaded data
+            // clear the display of the previously loaded data
+            for (std::string name : loadedModelActors)
+                m_display.RemoveActor(name, true);
+            loadedModelActors.clear();
             bool oldFullModelFlag = fullModelLoadedInDisplay;
             bool oldEntityFlag = entitiesLoadedInDisplay;
             bool oldLandmarkFlag = landmarksLoadedInDisplay;

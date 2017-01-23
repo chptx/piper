@@ -79,6 +79,11 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     install(FILES ${PIPER_SOURCE_DIR}/__init__.py DESTINATION lib/python2.7/site-packages/piper)
 endif()
 
+if(MSVC)
+    # find_program(SED_EXECUTABLE NAMES sed PATH "${PIPER_SOURCE_DIR}/../extsoft/sed-4.2.1-bin/bin/" DOC "Path to sed executable") # should work...
+    set(SED_EXECUTABLE "${PIPER_SOURCE_DIR}/../extsoft/sed-4.2.1-bin/bin/sed.exe")
+endif()
+
 # trick to find Qt5 install prefix ## is it fine on windows ?
 find_package(Qt5 COMPONENTS Core)
 get_target_property(PIPER_QT_INSTALL_PREFIX Qt5::Core LOCATION)
