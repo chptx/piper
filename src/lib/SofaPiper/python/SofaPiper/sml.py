@@ -229,7 +229,7 @@ class Model(SofaPython.sml.Model):
                 self.surfaceLinks[contact.id]=contact
                 # capsule does not penetrate bones
                 contact = SofaPython.sml.Model.SurfaceLink()
-                contact.id = solid.id+"_to_Right_femur__collision"
+                contact.id = "collision__{0}__{1}".format(solid.id,"Right_femur")
                 contact.name = contact.id
                 contact.tags.add("collision")
                 contact.surfaces[0] = SofaPython.sml.Model.Surface()
