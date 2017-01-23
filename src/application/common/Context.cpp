@@ -436,9 +436,12 @@ using namespace hbm;
 
     void Context::addenvModel(const std::string &name, const std::string &envmodelFile, const std::string &formatRulesFile, units::Length lengthUnit)
     {
-        performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name,
-            envmodelFile, formatRulesFile, lengthUnit),
-            false, false, false, false, true);
+        if (m_display.HasActor(name))
+            pCritical() << "Environment not added: an object with the same name (" << name << ") already exists. Remove the existing one or rename this one.";
+        else
+            performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name,
+                envmodelFile, formatRulesFile, lengthUnit),
+                false, false, false, false, true);
     }
     
     void Context::removeEnvModel(const std::string &name)
