@@ -1,4 +1,3 @@
-
 namespace piper { 
 	namespace hbm {
 
@@ -80,14 +79,18 @@ namespace piper {
             std::fill(toDelete, toDelete + size, false);
             for (Id cur : vid)
                 toDelete[cur] = true;
-            for (auto it = container.begin(); it != container.end();)
+            // for reasons yet unknown, Vector_container's erase takes a huge amount of time
+            // instead we insert the entries we want to keep to a temporary vector and then clear the original one and reinsert them from the temp
+            // -> about 60x faster in my experiments...still not great though
+            Vector_container newContainer;
+            for (auto it = container.begin(); it != container.end();it++)
             {
-                Id cur = (*it)->getId();
-                if (cur < size && toDelete[cur])
-                    it = container.erase(it);
-                else
-                    it++;
+                Id &cur = (*it)->getId();
+                if (cur >= size || !toDelete[cur])
+                    newContainer.push_back(*it);
             }
+            container.clear();
+            container.insert(container.begin(), newContainer.begin(), newContainer.end());
             delete[] toDelete;
         }
 
