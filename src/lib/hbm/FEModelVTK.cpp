@@ -28,14 +28,20 @@ namespace piper {
     namespace hbm {
         FEModelVTK::FEModelVTK()
         {
-            m_mesh = NULL;
+            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            m_mesh->Allocate();
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            m_mesh->SetPoints(points);
             m_2DElementMesh = NULL;
             m_mesh2Drep = NULL;
         }
 
         FEModelVTK::FEModelVTK(FEModel& femodel)
         {
-            m_mesh = NULL;
+            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            m_mesh->Allocate();
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            m_mesh->SetPoints(points);
             setMesh(femodel);
         }
 
@@ -44,7 +50,11 @@ namespace piper {
         }
 
         void FEModelVTK::clear() {
-            m_mesh = NULL;
+            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            m_mesh->Allocate();
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            m_mesh->SetPoints(points);
+
             m_entitymesh.clear();
             m_enventitymesh.clear();			
             m_landmarkMap.clear();
@@ -63,8 +73,6 @@ namespace piper {
                 vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
             reader->SetFileName(filename.c_str());
             reader->Update();
-            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-            m_mesh->Allocate();
             m_mesh->DeepCopy(reader->GetOutput());
             // make sure that points array is initialized
             if (!m_mesh->GetPoints())
@@ -418,28 +426,22 @@ namespace piper {
 
         void FEModelVTK::setMesh(FEModel& femodel)
         {
-            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            // reset the mesh
             m_mesh->Allocate();
             vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
             m_mesh->SetPoints(points);
 
             setPoints(femodel);
+
             bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
             
-            // insert nid as pointdata
-            vtkSmartPointer<vtkIntArray> nid = vtkSmartPointer<vtkIntArray>::New();
-            nid->Initialize();
-            nid->SetNumberOfValues(femodel.getNbNode());
-            nid->SetName("nid");
             std::vector< Id> vid = femodel.getListNid();
             std::map<Id, Id> inverseNid;
             int c = 0;
             for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it)
             {
-                nid->SetValue(c, *it);
                 inverseNid[*it] = c++;
             }
-            m_mesh->GetPointData()->AddArray(nid);
             vtkIdType list[8];
             VId veid1D;
             // insert elements 1D
@@ -522,7 +524,7 @@ namespace piper {
 
 #pragma region EntityHandling
         void FEModelVTK::setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes) {
-            if (m_mesh == NULL) // if the main mesh is not setup, do it
+            if (m_mesh->GetNumberOfPoints() != fem.getNbNode()) // if the main mesh is not setup, do it
                 setMesh(fem);
             else if (resetNodes) // if we want to reset the nodes, do it first
                 setPoints(fem);

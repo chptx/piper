@@ -148,11 +148,24 @@ namespace piper {
             template< typename T>
             void set(std::shared_ptr<T> component, const std::string& key, const IdKey& id) { assert(sizeof(T) == 0); }
             //
-            /** @brief delete a model component of type T and unregistred it if it is necessary
+            /** @brief delete a model component of type T and unregistres it if it is necessary
             *
             */
             template< typename T>
             void deleteComponent(const Id& id) { assert(sizeof(T) == 0); }
+
+            /** @brief delete all model components of type T specified in the provided vector and unregistres them if it is necessary
+            *
+            */
+            template< typename T>
+            void deleteComponents(const std::vector<Id>& id) { assert(sizeof(T) == 0); }
+
+            /** @brief delete all model components of type T and unregistres them if it is necessary
+            *
+            */
+            template< typename T>
+            void deleteAllComponents() { assert(sizeof(T) == 0); }
+
             /** @brief returning the current meshdef type used by FEModel
             *
             */
@@ -163,8 +176,20 @@ namespace piper {
             bool isFEmodel() const { return m_isFEmodel; }
             // ------------- Utilities: Nodes -------------
             std::vector< Id> getListNid() const;
+            
+            /// <summary>
+            /// Deletes all the specified nodes, then resets the VTK representation.
+            /// </summary>
+            /// <param name="vnid">The vector of node IDs to delete.</param>
             void delNode(const std::vector<Id>& vnid);
+            
+            /// <summary>
+            /// Deletes the node. 
+            /// The VTK representation has to be reset after this -> use delNode(const std::vector<Id>& vnid) if you need to delete more nodes at once to reset it only once.
+            /// </summary>
+            /// <param name="nid">The node ID.</param>
             void delNode(const Id nid);
+
             // ------------- Utilities: Node -------------
             /** @brief : returns the number of nodes in the model
             *
@@ -677,6 +702,13 @@ namespace piper {
         template< >	HBM_EXPORT void FEModel::deleteComponent<GroupGroups>(const Id& id);
         template< >	HBM_EXPORT void FEModel::deleteComponent<FEModelParameter>(const Id& id);
 
+
+        template< >	HBM_EXPORT void FEModel::deleteComponents<Node>(const std::vector<Id>& id);
+
+        template< >	HBM_EXPORT void FEModel::deleteAllComponents<Element3D>();
+        template< >	HBM_EXPORT void FEModel::deleteAllComponents<Element2D>();
+        template< >	HBM_EXPORT void FEModel::deleteAllComponents<GroupElements3D>();
+        
     }
 }
 

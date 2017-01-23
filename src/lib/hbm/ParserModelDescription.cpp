@@ -482,6 +482,24 @@ namespace piper {
                             }
                             itt++;
                         }
+                        // check if landmark is of type point and is defined with only one node
+                        if (m_typelandmark == Landmark::Type::POINT || m_typelandmark == Landmark::Type::SPHERE) {
+                            size_t nb = newlandmark.node.size();
+                            for (Id& id : newlandmark.get_groupNode())
+                                nb += femodel->getGroupNode(id).size();
+                            if (m_typelandmark == Landmark::Type::POINT && nb != 1) {
+                                stringstream str;
+                                str << "For landmarks: " << name << " - Type: point." << endl;
+                                str << " More than one node define the landmark." << endl;
+                                throw std::runtime_error(str.str().c_str());
+                            }
+                            else if (m_typelandmark == Landmark::Type::SPHERE && nb < 4) {
+                                stringstream str;
+                                str << "For landmarks: " << name << " - Type: sphere." << endl;
+                                str << " Less than four nodes define the landmark." << endl;
+                                throw std::runtime_error(str.str().c_str());
+                            }
+                        }
 	             		metadata.addLandmark(newlandmark); 
 					}
 					else {
@@ -498,6 +516,24 @@ namespace piper {
                                 std::string _name = cur->getName();
                                 Landmark newlandmark(_name, m_typelandmark);
                                 newlandmark.get_groupNode().push_back(cur->getId());
+                                // check if landmark is of type point and is defined with only one node
+                                if (m_typelandmark == Landmark::Type::POINT || m_typelandmark == Landmark::Type::SPHERE) {
+                                    size_t nb = newlandmark.node.size();
+                                    for (Id& id : newlandmark.get_groupNode())
+                                        nb += femodel->getGroupNode(id).size();
+                                    if (m_typelandmark == Landmark::Type::POINT && nb != 1) {
+                                        stringstream str;
+                                        str << "For landmarks: " << name << " - Type: point" << endl;
+                                        str << " More than one node define the landmark." << endl;
+                                        throw std::runtime_error(str.str().c_str());
+                                    }
+                                    else if (m_typelandmark == Landmark::Type::SPHERE && nb < 4) {
+                                        stringstream str;
+                                        str << "For landmarks: " << name << " - Type: sphere" << endl;
+                                        str << " Less than four nodes define the landmark." << endl;
+                                        throw std::runtime_error(str.str().c_str());
+                                    }
+                                }
                                 metadata.addLandmark(newlandmark);
                             }
                             itt++;
