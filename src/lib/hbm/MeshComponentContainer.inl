@@ -72,6 +72,8 @@ namespace piper {
         template< typename Tcomponent>
         void MeshComponentContainer< Tcomponent>::delEntities(const std::vector<Id>& vid) 
         {
+            if (vid.empty())
+                return;
             // create a map of IDs to delete
             unsigned int size = *(std::max_element(vid.begin(), vid.end())) + 1;
             bool *toDelete = new bool[size];
