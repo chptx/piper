@@ -4,9 +4,11 @@ function [errorCode]=checkInput(Input)
 %      tools
 %
 if isfield(Input,'AnthropometricDataset')
-    if ~strcmp(Input.AnthropometricDataset,'ANSUR')
-        error('Only the ANSUR dataset is currently supported')
+    if ~strcmp(Input.AnthropometricDataset,'ANSUR') &&...
+            ~strcmp(Input.AnthropometricDataset,'SNYDER')
+        error('Only the ANSUR or SNYDER datasets are currently supported')
     end
+    %    
 end
 %
 if isfield(Input,'SampleOutputType')

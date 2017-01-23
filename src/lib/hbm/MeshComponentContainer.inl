@@ -69,6 +69,26 @@ namespace piper {
 			}
 		}
 
+        template< typename Tcomponent>
+        void MeshComponentContainer< Tcomponent>::delEntities(const std::vector<Id>& vid) 
+        {
+            // create a map of IDs to delete
+            unsigned int size = *(std::max_element(vid.begin(), vid.end())) + 1;
+            bool *toDelete = new bool[size];
+            std::fill(toDelete, toDelete + size, false);
+            for (Id cur : vid)
+                toDelete[cur] = true;
+            for (auto it = container.begin(); it != container.end();)
+            {
+                Id cur = (*it)->getId();
+                if (cur < size && toDelete[cur])
+                    it = container.erase(it);
+                else
+                    it++;
+            }
+            delete[] toDelete;
+        }
+
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::delEmpty( std::vector<Id>& vid) {
 			std::vector<Id> curvid;

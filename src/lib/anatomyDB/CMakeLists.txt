@@ -5,7 +5,7 @@ find_package(SWIG 3)
 find_package(PythonLibs)
 
 if (NOT PIPER_SOURCE_DIR)
-    set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR}/../..)
+    set(PIPER_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../..)
     include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
     include_directories(${PIPER_SOURCE_DIR}/extlibs/eigen-3.2.3)
     enable_testing()
@@ -130,6 +130,12 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     swig_add_module(${PROJECT_NAME} python ${SWIG_FILE})
     swig_link_libraries(${PROJECT_NAME} ${PYTHON_LIBRARIES} ${PROJECT_NAME})
     set_target_properties(${SWIG_MODULE_anatomyDB_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+
+    if(MSVC_IDE)
+	    add_custom_command(TARGET ${SWIG_MODULE_anatomyDB_REAL_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/" "${CMAKE_SWIG_OUTDIR}/" )
+    endif()
+
     install(TARGETS ${SWIG_MODULE_anatomyDB_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
     install(FILES ${CMAKE_SWIG_OUTDIR}/anatomyDB.py DESTINATION lib/python2.7/site-packages/piper)
     if(UNIX)

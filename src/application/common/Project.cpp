@@ -282,9 +282,10 @@ void Project::saveTarget(std::string const& targetFile) const
 }
 
 void Project::addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, units::Length lengthUnit) {
-    pInfo() << START << "Add environment model: " << envModelFile;
+    pInfo() << START << "Adding environment model: " << envModelFile;
     validateXml(formatRulesFile, "FormatRules.dtd");
-    environment().addModel(name, envModelFile, formatRulesFile, lengthUnit, model().metadata().lengthUnit());
+    if (!environment().addModel(name, envModelFile, formatRulesFile, lengthUnit, model().metadata().lengthUnit()))
+        pWarning() << "Model with this name already exists! Original model was kept.";
     pInfo() << DONE;
 }
 

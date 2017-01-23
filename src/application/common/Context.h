@@ -33,10 +33,13 @@
 #include <QFutureWatcher>
 
 
-#define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
-#define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
-
 namespace piper {
+
+    const std::string CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME = "full_mesh_landmark_points";
+    const std::string CONTEXT_MODEL_LANDMARKS_BY_POS_NAME = "full_mesh_landmark_positions";
+    const std::string ENV_ACTOR_PREFIX = "env_";
+
+    enum MESH_TRANSFORMATION {SCALING = 1, TRANSLATION = 2, ROTATION = 4, ALL = 0xFFFFFFFF};
 
 /** Context of the application. It makes the glue between the GUI and the application core.
  *
@@ -73,7 +76,7 @@ public:
     /// <param name="target">If set to <c>true</c>, targetChanged signal will be emitted after the operation finishes.</param>
     /// <param name="environment">If set to <c>true</c>, envChanged signal will be emitted after the operation finishes.</param>
     /// \todo use a flag style parameter instead of a list of bools, it would make the code more readable
-    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataUpdated, bool target, bool environment);
+    void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataChanged, bool target, bool environment);
 
 	bool isBusy() const;
     QUrl const& projectFile() const { return m_projectFile; }
@@ -126,7 +129,20 @@ public:
     /// <param name="UnblankAll">If set to <c>true</c>, restores the very original state of the actor.
     /// If set to <c>false</c>, restores only to the state before the last blank.</param>
     Q_INVOKABLE void Unblank(bool unblankAll);
+    
+    /// <summary>
+    /// Changes the visibility of a specified environment model in the Context's VtkDisplay.
+    /// </summary>
+    /// <param name="name">The name of the environment model.</param>
+    /// <param name="visible">If set to <c>true</c>, the specified model will be visible.</param>
+    Q_INVOKABLE void envVisible(const QString& name, bool visible);
 
+    /// <summary>
+    /// Changes the opacity of a specified environment model in the Context's VtkDisplay.
+    /// </summary>
+    /// <param name="name">The name of the environment model.</param>
+    /// <param name="opacity">1 for fully opaque, 0 for fully transparent.</param>
+    Q_INVOKABLE void setEnvOpacity(const QString& name, QVariant opacity);
 
     /// <summary>
     /// Invokes the method "SetRenderNormals" of the context's VtkDisplay as an asynchronous operation (renders normals of all actors)
@@ -153,6 +169,19 @@ public:
      */
     Q_INVOKABLE void runScript(QUrl scriptPath, QStringList args);
 
+    Q_INVOKABLE QQuickWindow* itemWindow(QQuickItem* item) const;
+    
+    void removeEnvModel(std::string const& name);
+
+    void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatRulesFile, units::Length lengthUnit);
+    
+    /// <summary>
+    /// Transforms the visualization of the specified environment model using the transformations set to its internal FEModel.
+    /// </summary>
+    /// <param name="name">The name of the model to transform / update transformation.</param>
+    /// <param name="transformType">Type of the transformation to do. Use bitwise operations to combine them or MESH_TRANSFORMATION::ALL to do all of them.</param>
+    void transformEnvModel(std::string name, MESH_TRANSFORMATION transformType);
+
     
 public slots:
 
@@ -169,8 +198,6 @@ public slots:
     void exportModel(const QUrl& modelDirectory);
     void setCurrentModel(QString const& historyname);
 	void reloadFEMesh();
-
-    void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 
 //    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	
@@ -222,7 +249,7 @@ signals:
     * \sa Context::modelChanged()
     * \sa Context::setOperationSignals
     */
-    void metadataUpdated();
+    void metadataChanged();
     void targetChanged();
     void envChanged();
     /** This signal is emitted when an operation is finished
@@ -254,6 +281,7 @@ private:
 
     // does the actual loading of data - called using the operation watcher from loadDataIntoDisplay
     void doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas);
+    
     // VtkDisplay-related methods
     // converts the whole context HBM into a single mesh
     void createActorFullHBM();
@@ -263,11 +291,15 @@ private:
     void createLandmarkActorsFromHBM();
 	// converts the hbm in the context of the app into a set of genericMetadatas, displays each in a different color
 	void createGenericMetadataActorsFromHBM();
+    // converts the environment model of the project into a single VTK mesh
+    void createEnvironment();
+
     
     /// <summary>
     /// Checks which type of data was previously loaded with loadDataIntoDisplay and reloads them. Should be called after the data has changed.
     /// </summary>
     void reloadVisualization();
+    
 
 //    Context& operator=(Context const&) { } //must return a value
 
@@ -278,7 +310,7 @@ private:
     // boolean: true if current operation are related to open/save project operations
     Project m_project;
     QUrl m_projectFile; ///< current project file
-    unsigned int m_memoryUsage; ///< current memory usage (in byte)
+    unsigned int m_memoryUsage; ///< current memory usage (in MB)
 
     OctaveProcess m_octaveProcess;
 
@@ -292,6 +324,7 @@ private:
     bool fullModelLoadedInDisplay = false;
     bool landmarksLoadedInDisplay = false;
 	bool genericMetadatasLoadedInDisplay = false;
+    std::list<std::string> loadedModelActors; // list of names of actors related to the current HBM loaded in display
 
     /// qt assistant process to browse the user guide
     QProcess m_qtAssistantProcess;

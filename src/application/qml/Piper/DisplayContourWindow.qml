@@ -17,6 +17,8 @@ ModuleToolWindow
     property int nb_landmarks: 0;
     property int nb_frames: 0;
 
+    Component.onCompleted: adjustWindowSizeToContent()
+
     ExclusiveGroup
     {
         id: group

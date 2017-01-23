@@ -133,7 +133,8 @@ ModuleToolWindow
     }
 
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 850)
+        adjustWindowSizeToContent();
+        height += 830;
     }
 
 }

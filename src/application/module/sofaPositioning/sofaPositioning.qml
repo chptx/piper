@@ -9,7 +9,6 @@ import SofaScene 1.0
 import SofaApplication 1.0
 
 import Piper 1.0
-import piper.QTargetLoader 1.0
 
 ModuleLayout {
 
@@ -70,6 +69,7 @@ ModuleLayout {
         jointToolWindow.init();
         frameToolWindow.init();
         spineToolWindow.init();
+        predictorToolWindow.init();
         visualizationToolWindow.init();
         cameraInteractor.trigger();
     }
@@ -124,6 +124,7 @@ ModuleLayout {
         id: dynamicSplitView
         anchors.fill: parent
         uiId: 2000
+        reloadSavedViews: false
         sourceComponent: Component {
             DynamicContent {
                 defaultContentName: "SofaViewer"

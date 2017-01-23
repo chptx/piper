@@ -10,10 +10,8 @@ ModuleToolWindow
 {
     title: "Frame Display Options"
 
-    minimumHeight : 200
-    minimumWidth : 250
-    //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
+
     ColumnLayout
     {
         Layout.fillWidth: true
@@ -116,6 +114,11 @@ ModuleToolWindow
                 }
             }
         }
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
     }
 
     function invertSelection()

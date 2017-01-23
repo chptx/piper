@@ -10,8 +10,6 @@ ModuleToolWindow
 {
     title: "Target Display Options"
 
-    minimumHeight : 200
-    minimumWidth : 350
     //Component.onCompleted: setCurrentWindowSizeFixed()
     ColumnLayout
     {
@@ -142,6 +140,11 @@ ModuleToolWindow
                 }
             }
         }
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
     }
 
     function invertSelection()

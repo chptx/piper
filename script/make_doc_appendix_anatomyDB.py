@@ -31,9 +31,9 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
             entity, 
             ", ".join(piper.anatomyDB.getSynonymList(entity, True)),
             ", ".join(entityClasses),
-            ", ".join( piper.anatomyDB.getPartOfList(entity,"Bone")
-                     + piper.anatomyDB.getPartOfList(entity,"Skin")),
-            ", ".join( piper.anatomyDB.getPartOfList(entity,"Region")) ))
+            ", ".join( piper.anatomyDB.getPartOfSubClassList(entity,"Bone")
+                     + piper.anatomyDB.getPartOfSubClassList(entity,"Skin")),
+            ", ".join( piper.anatomyDB.getPartOfSubClassList(entity,"Region")) ))
 
 # appendix_anatomyDB_landmark.md
 landmarkList = [entity for entity in piper.anatomyDB.getLandmarkList()]
@@ -50,7 +50,7 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_landmark.md"), 'w') as file
             landmark,
             ", ".join(piper.anatomyDB.getSynonymList(landmark, True)),
             piper.anatomyDB.getEntityDescription(landmark),
-            ", ".join(piper.anatomyDB.getPartOfList(landmark,"Bone")),
+            ", ".join(piper.anatomyDB.getPartOfSubClassList(landmark,"Bone")),
             ", ".join(piper.anatomyDB.getEntityBibliographyList(landmark)) ))
 
 # appendix_anatomyDB_frame.md
@@ -68,7 +68,7 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_frame.md"), 'w') as file:
             frame,
             ", ".join(piper.anatomyDB.getSynonymList(frame, True)),
             piper.anatomyDB.getEntityDescription(frame),
-            ", ".join(piper.anatomyDB.getPartOfList(frame,"Bone")),
+            ", ".join(piper.anatomyDB.getPartOfSubClassList(frame,"Bone")),
             ", ".join(piper.anatomyDB.getEntityBibliographyList(frame)) ))
 
 

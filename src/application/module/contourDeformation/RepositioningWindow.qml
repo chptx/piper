@@ -695,7 +695,7 @@ ModuleToolWindow {
 
 
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent()
     }
 
     function generateTextForAngleInfo(joint,type,side,angleComputed,deformAngle,min_angle,max_angle){

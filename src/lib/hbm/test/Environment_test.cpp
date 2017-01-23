@@ -19,11 +19,11 @@ protected:
 
 	void check() {
         EXPECT_TRUE(env.isExistingName("Env_test"));
-        EXPECT_EQ(piper::units::Length::cm , env.getEnvironmentModel("Env_test").lengthUnit());
-		EXPECT_EQ(30, env.getEnvironmentModel("Env_test").envmodel().getNbNode());
-		EXPECT_EQ(0, env.getEnvironmentModel("Env_test").envmodel().getNbElement1D());
-		EXPECT_EQ(4, env.getEnvironmentModel("Env_test").envmodel().getNbElement2D());
-		EXPECT_EQ(3, env.getEnvironmentModel("Env_test").envmodel().getNbElement3D());
+        EXPECT_EQ(piper::units::Length::cm , env.getEnvironmentModel("Env_test")->lengthUnit());
+		EXPECT_EQ(68, env.getEnvironmentModel("Env_test")->envmodel().getNbNode());
+		EXPECT_EQ(0, env.getEnvironmentModel("Env_test")->envmodel().getNbElement1D());
+		EXPECT_EQ(32+32, env.getEnvironmentModel("Env_test")->envmodel().getNbElement2D());
+		EXPECT_EQ(0, env.getEnvironmentModel("Env_test")->envmodel().getNbElement3D());
 	}
 
 };
@@ -56,11 +56,11 @@ TEST_F(Environment_test, write) {
 }
 
 TEST_F(Environment_test, scaleLength) {
-	VId vid = env.getEnvironmentModel("Env_test").envmodel().getNodes().listId();
+	VId vid = env.getEnvironmentModel("Env_test")->envmodel().getNodes().listId();
 	Id id = vid[10];
-	Coord coord = env.getEnvironmentModel("Env_test").envmodel().getNode(id).get();
-    env.getEnvironmentModel("Env_test").scaleLength(piper::units::Length::mm);
-	Coord coordupdate = env.getEnvironmentModel("Env_test").envmodel().getNode(id).get();
+	Coord coord = env.getEnvironmentModel("Env_test")->envmodel().getNode(id).get();
+    env.getEnvironmentModel("Env_test")->scaleLength(piper::units::Length::mm);
+	Coord coordupdate = env.getEnvironmentModel("Env_test")->envmodel().getNode(id).get();
 	EXPECT_EQ(10, coordupdate[0] / coord[0]);
 	EXPECT_EQ(10, coordupdate[1] / coord[1]);
 	EXPECT_EQ(10, coordupdate[2] / coord[2]);

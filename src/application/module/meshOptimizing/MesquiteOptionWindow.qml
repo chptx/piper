@@ -12,8 +12,8 @@ ModuleToolWindow
 {
     title: "Mesquite Options"
     property MeshOptimizing myMeshoptimizingMes
-    width : childrenRect.width + 20
-    height : childrenRect.height + 20
+    width : childrenRect.width + widthMargin
+    height : childrenRect.height + heightMargin
 
     ColumnLayout {
         id: mainLayout
@@ -64,7 +64,7 @@ ModuleToolWindow
                     myMeshoptimizing: myMeshoptimizingMes
                     onBaseModelChanged:
                     {
-                        adjustWindowSizeToContent(40, 40)
+                        adjustWindowSizeToContent();
                     }
                 }
             }
@@ -192,7 +192,9 @@ ModuleToolWindow
         entityBrowser.treeView.selection.selectSingleEntity("Skin");
         myMeshoptimizingMes.metric = qsTr("Mesquite")
         myMeshoptimizingMes.setThreshold(qsTr("meanratio"), meanRatioSlider.sliderValue)
-        adjustWindowSizeToContent(40, 40)
+        widthMargin *= 2
+        heightMargin *= 2
+        adjustWindowSizeToContent();
     }
 
     Action 

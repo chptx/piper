@@ -396,7 +396,7 @@ ModuleToolWindow
                     if (checked)
                     {
                         hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
-                        adjustWindowSizeToContent(20, 20)
+                        adjustWindowSizeToContent();
                     }
                 }
             }

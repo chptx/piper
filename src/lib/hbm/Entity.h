@@ -33,13 +33,8 @@ public:
     Entity(std::string const& name);
     Entity(tinyxml2::XMLElement* element);
 
-
-
-
     /// Returns any vertex which belongs to that entity
     std::vector<double> getOneVertex(FEModel const* fem) const;
-
-
 
     /// @return the ids of the nodes of the 2D envelop of the entity
     VId const& getEnvelopNodes(FEModel const& femodel) const;
@@ -55,10 +50,14 @@ public:
 	*/
 	void getEntityElemDef(const FEModel& femodel, std::vector<ElemDef> & vecElemDef) const;
 
-	/// <param name="femodel">The femodel.</param>
+    /// <param name="femodel">The femodel.</param>
 	/// <param name="skip1D">If true, nodes belonging to 1D elements will not be added to the output list.</param>
 	/// <param name="skip2D">If true, nodes belonging to 2D elements will not be added to the output list.</param>
 	/// <param name="skip3D">If true, nodes belonging to 3D elements will not be added to the output list.</param>
+    /// \returns the entity nodes id
+    VId getEntityNodesIds(const FEModel& femodel, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
+
+    /// \deprecated prefer the version which returns the VId
     void getEntityNodesIds(const FEModel& femodel, VId & vecNodeId, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
 
     const VId& get_groupElement1D() const { return groupElement1D; }

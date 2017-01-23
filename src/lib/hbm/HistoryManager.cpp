@@ -77,6 +77,8 @@ namespace piper {
         }
 
         void HistoryManager::setCurrentModel(std::string const& stringID) {
+            if (std::find(m_orderhistory.begin(), m_orderhistory.end(), stringID) == m_orderhistory.end())
+                throw std::runtime_error("Invalid history id: "+stringID);
             for (auto & cur : m_data) {
                 cur->setActive(stringID);
             }
