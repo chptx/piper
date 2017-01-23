@@ -1195,12 +1195,71 @@ namespace piper {
 		return list;
 	}
 
+	void MetaViewManager::ui_addCtrlPtLandmark(QString bodyRegion, QString name, QString desc){
+		//std::cout << "\n ui_addCtrlPtLandmark called for " + bodyRegion.toStdString();
+		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
+		//std:cout << "\n" << br->name << " body region selected";
+		br->cplandmarks.push_back(name.toStdString());
+		br->cplandmarks_info.push_back(desc.toStdString());
+	}
+
+	void MetaViewManager::ui_removeCtrlPtLandmark(QString bodyRegion, QString name){
+		//std::cout << "\n ui_removeCtrlPtLandmark called for " + bodyRegion.toStdString();
+		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
+		string landmark = name.toStdString();
+		string desc;
+		//std:cout << "\n" << br->name << " body region selected";
+		for (unsigned int i = 0; i < br->cplandmarks.size(); i++)
+			if (br->cplandmarks.at(i) == landmark)
+				desc = br->cplandmarks_info.at(i);
+		br->cplandmarks.erase(std::remove(br->cplandmarks.begin(), br->cplandmarks.end(), name.toStdString()), br->cplandmarks.end());
+		br->cplandmarks_info.erase(std::remove(br->cplandmarks_info.begin(), br->cplandmarks_info.end(), desc), br->cplandmarks_info.end());
+	}
+
+	void MetaViewManager::ui_moveUpCtrlLandmark(QString bodyRegion, QString name){
+		//std::cout << "\n ui_moveUpCtrlLandmark called for " + bodyRegion.toStdString();
+		string landmark = name.toStdString();
+		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
+		std::vector<std::string> cplandmarks = br->cplandmarks;
+		for (unsigned int i = 1; i < br->cplandmarks.size(); i++){
+			if (br->cplandmarks.at(i) == landmark){
+				br->cplandmarks.at(i) = br->cplandmarks.at(i - 1);
+				br->cplandmarks.at(i - 1) = landmark;
+				std::string info_temp = br->cplandmarks_info.at(i - 1);
+				br->cplandmarks_info.at(i - 1) = br->cplandmarks_info.at(i);
+				br->cplandmarks_info.at(i) = info_temp;
+				return;
+			}
+		}
+	}
+
+	void MetaViewManager::ui_moveDownCtrlLandmark(QString bodyRegion, QString name){
+		//std::cout << "\n ui_moveDownCtrlLandmark called for " + bodyRegion.toStdString();
+		string landmark = name.toStdString();
+		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
+		std::vector<std::string> cplandmarks = br->cplandmarks;
+		for (unsigned int i = 0; i < br->cplandmarks.size() - 1; i++){
+			if (br->cplandmarks.at(i) == landmark){
+				br->cplandmarks.at(i) = br->cplandmarks.at(i + 1);
+				br->cplandmarks.at(i + 1) = landmark;
+				std::string info_temp = br->cplandmarks_info.at(i + 1);
+				br->cplandmarks_info.at(i + 1) = br->cplandmarks_info.at(i);
+				br->cplandmarks_info.at(i) = info_temp;
+				return;
+			}
+		}
+	}
+
 	QString MetaViewManager::ui_getSkingm(QString name){
 		ContourCLbr* br = getBodyRegionObject(name.toStdString());
 		if (br->skingenericmetadata != "")
 			return QString::fromStdString(br->skingenericmetadata);
 		else
 			return QString::fromStdString("");
+	}
+	void MetaViewManager::ui_setSkingm(QString brname, QString entity){
+		ContourCLbr* br = getBodyRegionObject(brname.toStdString());
+		br->skingenericmetadata = entity.toStdString();
 	}
 
 
@@ -1232,6 +1291,114 @@ namespace piper {
 		return list;
 	}
 
+	void MetaViewManager::ui_addSplineInfo(QString jt, QString name){
+		//std::cout << "\n\n ui_addSplineInfo called for " + jt.toStdString();
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		if (joint->joint_splinep0 == ""){
+			joint->joint_splinep0 = name.toStdString();
+			return;
+		}
+		if (joint->joint_splinep1 == ""){
+			joint->joint_splinep1 = name.toStdString();
+			return;
+		}
+		if (joint->joint_splinet1 == ""){
+			joint->joint_splinet1 = name.toStdString();
+			return;
+		}
+		if (joint->joint_splinet2 == "")
+			joint->joint_splinet2 = name.toStdString();
+	}
+
+	void MetaViewManager::ui_removeSplineInfo(QString jt, QString name){
+		//std::cout << "\n\n ui_removeSplLandmark called for " + jt.toStdString();
+		QList<QString> list;
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		if (joint->joint_splinep0 == name.toStdString()){
+			joint->joint_splinep0 = string();
+			joint->spline_vec_info.at(0) = "";
+		}
+		if (joint->joint_splinep1 == name.toStdString()){
+			joint->joint_splinep1 = string();
+			joint->spline_vec_info.at(1) = "";
+		}
+		if (joint->joint_splinet1 == name.toStdString()){
+			joint->joint_splinet1 = string();
+			joint->spline_vec_info.at(2) = "";
+		}
+		if (joint->joint_splinet2 == name.toStdString()){
+			joint->joint_splinet2 = string();
+			joint->spline_vec_info.at(3) = "";
+		}
+	}
+
+	void MetaViewManager::ui_moveUpSplineLandmark(QString jt, QString name){
+		string landmark = name.toStdString();
+		string temp;
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		if (landmark == joint->joint_splinep1){
+			temp = joint->joint_splinep1;
+			joint->joint_splinep1 = joint->joint_splinep0;
+			joint->joint_splinep0 = temp;
+			temp = joint->spline_vec_info.at(0);
+			joint->spline_vec_info.at(0) = joint->spline_vec_info.at(1);
+			joint->spline_vec_info.at(1) = temp;
+			return;
+		}
+		if (landmark == joint->joint_splinet1){
+			temp = joint->joint_splinet1;
+			joint->joint_splinet1 = joint->joint_splinep1;
+			joint->joint_splinep1 = temp;
+			temp = joint->spline_vec_info.at(2);
+			joint->spline_vec_info.at(2) = joint->spline_vec_info.at(1);
+			joint->spline_vec_info.at(1) = temp;
+			return;
+		}
+		if (landmark == joint->joint_splinet2){
+			temp = joint->joint_splinet1;
+			joint->joint_splinet1 = joint->joint_splinet2;
+			joint->joint_splinet2 = temp;
+			temp = joint->spline_vec_info.at(2);
+			joint->spline_vec_info.at(2) = joint->spline_vec_info.at(3);
+			joint->spline_vec_info.at(3) = temp;
+			return;
+		}
+	}
+
+	void MetaViewManager::ui_moveDownSplineLandmark(QString jt, QString name){
+		string landmark = name.toStdString();
+		string temp;
+		ContourCLj* joint = getJointObject(jt.toStdString());
+		if (landmark == joint->joint_splinep0){
+			temp = joint->joint_splinep1;
+			joint->joint_splinep1 = joint->joint_splinep0;
+			joint->joint_splinep0 = temp;
+			temp = joint->spline_vec_info.at(0);
+			joint->spline_vec_info.at(0) = joint->spline_vec_info.at(1);
+			joint->spline_vec_info.at(1) = temp;
+			return;
+		}
+		if (landmark == joint->joint_splinep1){
+			temp = joint->joint_splinet1;
+			joint->joint_splinet1 = joint->joint_splinep1;
+			joint->joint_splinep1 = temp;
+			temp = joint->spline_vec_info.at(2);
+			joint->spline_vec_info.at(2) = joint->spline_vec_info.at(1);
+			joint->spline_vec_info.at(1) = temp;
+			return;
+		}
+		if (landmark == joint->joint_splinet1){
+			temp = joint->joint_splinet1;
+			joint->joint_splinet1 = joint->joint_splinet2;
+			joint->joint_splinet2 = temp;
+			temp = joint->spline_vec_info.at(2);
+			joint->spline_vec_info.at(2) = joint->spline_vec_info.at(3);
+			joint->spline_vec_info.at(3) = temp;
+			return;
+		}
+	}
+
 	QList<QString> MetaViewManager::ui_getSplineDesc(QString jt){
 
 		QList<QString> list;
@@ -1256,6 +1423,23 @@ namespace piper {
 		return list;
 	}
 
+	void MetaViewManager::ui_addFlexionAxesLandmark(QString name, QString newValue){
+		std::cout << "\n\n ui_addFlexionAxesLandmark called for " + name.toStdString();
+		ContourCLj* joint = getJointObject(name.toStdString());
+		joint->flexionaxeslandmarks.push_back(newValue.toStdString());
+		joint->flexionaxeslandmarks_info.push_back("");
+	}
+
+	void MetaViewManager::ui_removeFlexionAxesLandmarks(QString j, QString name){
+		std::cout << "\n\n ui_removeFlexionAxesLandmarks called for " + name.toStdString();
+		ContourCLj* joint = getJointObject(j.toStdString());
+		for (unsigned int i = 0; i < joint->flexionaxeslandmarks.size(); i++){
+			if (joint->flexionaxeslandmarks.at(i) == name.toStdString())
+				joint->flexionaxeslandmarks_info.erase(joint->flexionaxeslandmarks_info.begin() + i);
+		}
+		joint->flexionaxeslandmarks.erase(std::remove(joint->flexionaxeslandmarks.begin(), joint->flexionaxeslandmarks.end(), name.toStdString()), joint->flexionaxeslandmarks.end());
+	}
+
 	QList<QString> MetaViewManager::ui_getFlexionAxesLandmarksDesc(QString jt){
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(jt.toStdString());
@@ -1278,6 +1462,23 @@ namespace piper {
 		return list;
 	}
 
+	void MetaViewManager::ui_addTwistAxesLandmark(QString name, QString newValue){
+		std::cout << "\n\n ui_addFlexionAxesLandmark called for " + name.toStdString();
+		ContourCLj* joint = getJointObject(name.toStdString());
+		joint->twistaxeslandmarks.push_back(newValue.toStdString());
+		joint->twistaxeslandmarks_info.push_back("");
+	}
+
+	void MetaViewManager::ui_removeTwistAxesLandmarks(QString j, QString name){
+		std::cout << "\n\n ui_removeFlexionAxesLandmarks called for " + name.toStdString();
+		ContourCLj* joint = getJointObject(j.toStdString());
+		for (unsigned int i = 0; i < joint->twistaxeslandmarks.size(); i++){
+			if (joint->twistaxeslandmarks.at(i) == name.toStdString())
+				joint->twistaxeslandmarks_info.erase(joint->twistaxeslandmarks_info.begin() + i);
+		}
+		joint->twistaxeslandmarks.erase(std::remove(joint->twistaxeslandmarks.begin(), joint->twistaxeslandmarks.end(), name.toStdString()), joint->twistaxeslandmarks.end());
+	}
+
 	QList<QString> MetaViewManager::ui_getTwistAxesLandmarksDesc(QString jt){
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(jt.toStdString());
@@ -1298,6 +1499,21 @@ namespace piper {
 		return list;
 	}
 
+	void MetaViewManager::ui_addJointCircumference(QString name, QString newValue){
+		ContourCLj* joint = getJointObject(name.toStdString());
+		joint->joint_circum_vec.push_back(newValue.toStdString());
+		joint->joint_circum_vec_info.push_back("");
+	}
+
+	void MetaViewManager::ui_removeJointCircumference(QString j, QString name){
+		ContourCLj* joint = getJointObject(j.toStdString());
+		for (unsigned int i = 0; i < joint->joint_circum_vec.size(); i++){
+			if (joint->joint_circum_vec.at(i) == name.toStdString())
+				joint->joint_circum_vec_info.at(i) = "";
+		}
+		joint->joint_circum_vec.erase(std::remove(joint->joint_circum_vec.begin(), joint->joint_circum_vec.end(), name.toStdString()), joint->joint_circum_vec.end());
+	}
+
 	QList<QString> MetaViewManager::ui_getBRCircumference(QString name){
 		//std::cout << "\n ui_getBRCircumference called for " + name.toStdString();
 		ContourCLbr* br = getBodyRegionObject(name.toStdString());
@@ -1306,7 +1522,23 @@ namespace piper {
 		for (unsigned int i = 0; i < br->circumfvec.size(); i++)
 			list.append(QString::fromStdString(br->circumfvec.at(i)));
 		return list;
+	}
 
+	void MetaViewManager::ui_addBRCircumference(QString br, QString newValue){
+		//std::cout << "\n ui_setBRCircumference called for " + br.toStdString();
+		ContourCLbr* b = getBodyRegionObject(br.toStdString());
+		//std:cout << "\n" << b->name << " body region selected\n";
+		b->circumfvec.push_back(newValue.toStdString());
+	}
+
+	void MetaViewManager::ui_removeBRCircumference(QString bodyRegion, QString name){
+		//std::cout << "\n ui_removeCtrlPtLandmark called for " + bodyRegion.toStdString();
+		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
+		for (unsigned int i = 0; i < br->circumfvec_info.size(); i++){
+			if (br->circumfvec.at(i) == name.toStdString())
+				br->circumfvec_info.at(i) = "";
+		}
+		br->circumfvec.erase(std::remove(br->circumfvec.begin(), br->circumfvec.end(), name.toStdString()), br->circumfvec.end());
 	}
 
 	QList<QString> MetaViewManager::ui_getBRCircumDesc(QString name){
