@@ -480,7 +480,7 @@ namespace piper {
             */
             void setAnthropoComponent(AbstractAnthropoComponentNode* component, double const& weight = 1.0);
             /*!
-            *  \brief set a anthropometric component
+            *  \brief remove a anthropometric component
             *
             * \param name: the name of the anthropometric component
             */
