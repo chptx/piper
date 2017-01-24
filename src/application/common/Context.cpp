@@ -109,6 +109,21 @@ using namespace hbm;
         connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
         connect(this, &Context::modelUpdated, this, &Context::historyListChanged);
         connect(this, &Context::envChanged, this, &Context::createEnvironment);
+
+        // recalculate visualization properties (landmark radius and frame lengths) when model changes to the current units
+        connect(this, &Context::modelChanged, [this]() {
+            m_display.POINTHIGHLIGHT_RADIUS = m_display.POINTHIGHLIGHT_DEF_RADIUS;
+            units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.POINTHIGHLIGHT_RADIUS); });
+        connect(this, &Context::metadataChanged, [this]() { 
+            m_display.POINTHIGHLIGHT_RADIUS = m_display.POINTHIGHLIGHT_DEF_RADIUS;
+            units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.POINTHIGHLIGHT_RADIUS); });
+        connect(this, &Context::modelChanged, [this]() {
+            m_display.FRAME_LENGTH = m_display.FRAME_DEF_LENGTH;
+            units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.FRAME_LENGTH); });
+        connect(this, &Context::metadataChanged, [this]() { 
+            m_display.FRAME_LENGTH = m_display.FRAME_DEF_LENGTH;
+            units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.FRAME_LENGTH); });
+
         connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         // regular update of memory usage
@@ -587,13 +602,14 @@ using namespace hbm;
         FEModel& fem = m_hbm->fem();
         fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, false);
         // create an actor for the landmarks - all points of the full mesh
-        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
-            POINTHIGHLIGHT_DEF_RADIUS, true, true, fem.getFEModelVTK());
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, true, m_display.POINTHIGHLIGHT_RADIUS,
+            ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS, true, true, fem.getFEModelVTK());
         loadedModelActors.push_back(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME);
-        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display.highlights._p_defaultHighlighterColor);
-        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display.highlights._p_LandmarkColor);
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true,
+            m_display.POINTHIGHLIGHT_RADIUS, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
         loadedModelActors.push_back(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME);
-        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display.highlights._p_defaultHighlighterColor);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display.highlights._p_LandmarkColor);
         landmarksLoadedInDisplay = true;
         pInfo() << DONE;
     }

@@ -119,9 +119,8 @@ namespace piper {
         /// <summary>
         /// Changes the opacity of a specified environment model in the Context's VtkDisplay.
         /// </summary>
-        /// <param name="name">The name of the environment model.</param>
         /// <param name="opacity">1 for fully opaque, 0 for fully transparent.</param>
-        Q_INVOKABLE void setEnvOpacity(const QString& name, QVariant opacity);
+        Q_INVOKABLE void setEnvOpacity(QVariant opacity);
 
     public slots:
 	    void update();
@@ -166,11 +165,10 @@ namespace piper {
         void envVisibleChanged(std::string name, bool isVisible);
         
         /// <summary>
-        /// Signal emitted when opacity of the model changes.
+        /// Signal emitted when opacity of the environment models changes.
         /// </summary>
-        /// <param name="name">The name of the environment model as specified by the user.</param>
         /// <param name="currentOpacity">The current opacity requested by the user, 0 = fully transparent, 1 = fully opaque.</param>
-        void envOpacityChanged(std::string name, double currentOpacity);
+        void envOpacityChanged(double currentOpacity);
 
     private:
         QString m_info;

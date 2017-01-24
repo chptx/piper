@@ -100,11 +100,14 @@ namespace piper {
         EnvManager::EnvManager(): m_tablemodel( new TableEnvModel( )), m_count(0), m_defaultname("Env_0")
         {
             connect(&Context::instance(), &Context::envChanged, this, &EnvManager::update);
+            // connections for context's VtkDisplay updates
             connect(this, &EnvManager::envScaled, &Context::instance().display(), &VtkDisplay::SetActorScale);
             connect(this, &EnvManager::envTranslated, &Context::instance().display(), &VtkDisplay::SetActorTranslation);
             connect(this, &EnvManager::envRotated, &Context::instance().display(), &VtkDisplay::SetActorRotation);
-            connect(this, &EnvManager::envOpacityChanged, &Context::instance().display(), &VtkDisplay::SetObjectOpacity);
             connect(this, &EnvManager::envVisibleChanged, &Context::instance().display(), &VtkDisplay::SetActorVisible);
+            connect(this, &EnvManager::envOpacityChanged,
+                [this](float arg){ Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::ENVIRONMENT, arg); });
+
             update(); 
         }
 
@@ -274,9 +277,9 @@ namespace piper {
             Context::instance().display().Render();
         }
 
-        void EnvManager::setEnvOpacity(const QString& name, QVariant opacity)
+        void EnvManager::setEnvOpacity(QVariant opacity)
         {
-            emit envOpacityChanged(name.toStdString(), opacity.toFloat());
+            emit envOpacityChanged(opacity.toFloat());
             Context::instance().display().Render();
         }
     }
