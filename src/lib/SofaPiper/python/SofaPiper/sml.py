@@ -239,6 +239,17 @@ class Model(SofaPython.sml.Model):
                 contact.surfaces[1].solid = self.solids["Right_femur"]
                 contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
                 self.surfaceLinks[contact.id]=contact
+                contact = SofaPython.sml.Model.SurfaceLink()
+                contact.id = "collision__{0}__{1}".format(capsule.id,"Right_tibia")
+                contact.name = contact.id
+                contact.tags.add("collision")
+                contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                contact.surfaces[0].solid = capsule
+                contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
+                contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                contact.surfaces[1].solid = self.solids["Right_tibia"]
+                contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
+                self.surfaceLinks[contact.id]=contact
 
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():
