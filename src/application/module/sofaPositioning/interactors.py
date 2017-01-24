@@ -149,6 +149,10 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
     def createGraph(self,node):
         self.rootNode = node
+        self.envNode = node.createChild("environment")
+
+    def initGraph(self,node):
+        self.updateEnvironmentDisplay()
 
     def setShowBonesRigids(self, show):
         for bone in sceneCommon.scene.rigids.values():
@@ -211,6 +215,12 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
     def setShowNormals(self, show):
         self.rootNode.getObject("VisualStyle").displayFlags = "showNormals" if show else "hideNormals"
+
+    def updateEnvironmentDisplay(self):
+        for envName in piper.sofa.project().environment().getListNames():
+            myEnvNode = self.envNode.createChild(envName)
+            myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
+            myEnvNode.createObject("OglModel", name="visual", src="@loader")
 
 
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
