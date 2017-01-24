@@ -466,6 +466,8 @@ namespace piper {
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
             connect(this->m_hbmcontrolpoints, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmcontrolpointsChanged);
 			
+            //connect(this, &BodySectionPersonalizing::currentComponentChanged, this, &BodySectionPersonalizing::anthropoModelChanged);
+
             connect(this, &BodySectionPersonalizing::modelBodySegmentChanged, this, &BodySectionPersonalizing::listBodySegmentChanged);
             connect(this, &BodySectionPersonalizing::modelBodySegmentChanged, this, &BodySectionPersonalizing::currentBodySegmentChanged);
             //connect(this, &BodySectionPersonalizing::modelBodySegmentChanged, this, &BodySectionPersonalizing::modelBodydimChanged);
@@ -879,7 +881,6 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setCurrentComponent(QString const& componentname) {
-            std::cout << "setCurrentComponent " << componentname.toStdString() << std::endl;
             if (m_currentComponent != componentname.toStdString()) {
                 m_currentComponent = componentname.toStdString();
                 emit currentComponentChanged();

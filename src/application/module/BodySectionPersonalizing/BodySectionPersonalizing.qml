@@ -154,7 +154,7 @@ ModuleLayout
                 target: myBodySectionPersonalizing
                 onCurrentComponentChanged: {
                     if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,false)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
                 }
             }
             Connections {

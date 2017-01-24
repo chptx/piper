@@ -26,16 +26,16 @@ ModuleToolWindow
         }
     }
 
-//    ItemSelectionModel {
-//        id: sel
-//        model: _myBodySectionPersonalizing.anthropoTree
-//        onSelectionChanged: {
-//            console.log("selected", selected)
-//            console.log("deselected", deselected)
-////            console.log("currentIndex", currentIndex)
-////            _myBodySectionPersonalizing.setCurrentComponent(currentIndex)
+//    Menu { id: contextMenuTreeView
+//        MenuItem {
+//            action: newComponent
 //        }
-//        onCurrentChanged: console.log("current", index)
+//        MenuItem {
+//            action: deleteComponent
+//        }
+//        MenuItem {
+//            action: editcomponent
+//        }
 //    }
 
     TreeView {
@@ -56,26 +56,19 @@ ModuleToolWindow
         selectionMode: SelectionMode.SingleSelection
         selection: ItemSelectionModel {
             model: mytree.model
-            onCurrentIndexChanged: {
-                console.log("i am here")
-                _myBodySectionPersonalizing.setCurrentComponent(model.data(currentIndex))
+            onCurrentChanged: {
+                _myBodySectionPersonalizing.setCurrentComponent(model.get(currentIndex).name)
             }
         }
-        //selection: sel
-//        onCurrentIndexChanged: {
-//            _myBodySectionPersonalizing.setCurrentComponent(model.data(currentIndex))
-//            console.log("current index: "  + currentIndex +
-//                        " current row: " + currentIndex.row)
-//        }
-//        onClicked: {
-//            console.log("clicked", index)
-//        }
+
         onDoubleClicked: isExpanded(index) ? collapse(index) : expand(index)
     }
 
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
+        height += 240;
+        width += 200;
         //setCurrentWindowSizeFixed()
     }
 }

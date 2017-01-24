@@ -12,7 +12,6 @@ namespace piper {
 
         AnthropoTreeItem::AnthropoTreeItem(const QList<QVariant> &data, anthropometricmodel::AnthropoModel const& anthropopmodel, AnthropoTreeItem *parent)
         {
-            std::cout << "AnthropoTreeItem 0 " << std::endl;
             m_parentItem = parent;
             m_itemData = data;
             if (anthropopmodel.hasAnthropoComponent(data.at(0).toString().toStdString())) {

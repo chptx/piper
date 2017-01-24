@@ -15,9 +15,7 @@ namespace piper {
             : QAbstractItemModel(parent)
             , rootItem(nullptr)
         {
-            //std::cout << "AnthropoTree 0" << std::endl;
-            //update();
-            //std::cout << "AnthropoTree 1" << std::endl;
+
         }
 
         AnthropoTree::~AnthropoTree()
@@ -41,7 +39,6 @@ namespace piper {
             AnthropoTreeItem *item = static_cast<AnthropoTreeItem*>(index.internalPointer());
 
             if (index.isValid() && role >= NameRole) {
-                std::cout << "model data " << item->data(0).toString().toStdString() << " - " << item->data(1).toString().toStdString() << std::endl;
                 switch (role) {
                 case NameRole:
                     return item->data(0);
@@ -50,8 +47,7 @@ namespace piper {
                 }
             }
             
-            if (role != Qt::DisplayRole)
-                return QVariant();
+            return QVariant();
         }
 
         Qt::ItemFlags AnthropoTree::flags(const QModelIndex &index) const
@@ -69,6 +65,15 @@ namespace piper {
                 return rootItem->data(section);
 
             return QVariant();
+        }
+
+        QVariantMap AnthropoTree::get(const QModelIndex &index) const {
+            QVariantMap map;
+            QHash<int, QByteArray> modelroles = roleNames();
+            for (QHash<int, QByteArray>::iterator i = modelroles.begin(); i != modelroles.end(); ++i) {
+                map[i.value()] = index.data(i.key());
+            }
+            return map;
         }
 
         QModelIndex AnthropoTree::index(int row, int column, const QModelIndex &parent)
