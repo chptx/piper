@@ -226,7 +226,7 @@ namespace piper {
         actor->GetMapper()->Update();
         vtkSmartPointer<vtkPolyData> renderData = vtkPolyData::SafeDownCast(actor->GetMapper()->GetInput());
         vtkDataArray *active = renderData->GetCellData()->GetScalars();
-        vtkSmartPointer<vtkGlyph3DMapper> mapper = this->highlights.CellNormals(renderData, this->FRAME_LENGTH);
+        vtkSmartPointer<vtkGlyph3DMapper> mapper = this->highlights.CellNormals(renderData, this->FRAME_LENGTH / 3.0);
         if (active == NULL)
             actor->GetMapper()->SetScalarVisibility(0); // do not color based on the normals
         else // if some scalars were active before creating the normals, set it back as active
