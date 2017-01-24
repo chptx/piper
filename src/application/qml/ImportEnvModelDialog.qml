@@ -42,7 +42,7 @@ ModuleToolWindow {
 		    selectionMode:SelectionMode.SingleSelection
 		    model: myEnvManager.getModel()
             Component.onCompleted: {
-                implicitWidth = nameColumn.width + valueColumn.width + visibleColumn.width + deleteColumn.width + opacityColumn.width
+                implicitWidth = nameColumn.width + valueColumn.width + visibleColumn.width + deleteColumn.width
             }
             onCurrentRowChanged: {
                 if (currentRow === -1)
@@ -104,22 +104,6 @@ ModuleToolWindow {
                 delegate : CheckBox{
                     checked: true
                     onCheckedChanged: myEnvManager.envVisible(listEnvfiles.model.get(styleData.row).NameRole, checked);
-                }
-            }
-            TableViewColumn{
-                id: opacityColumn
-                role: "OpaqRole"
-                title: "Opacity"
-		        width: 60
-                movable: false
-                resizable: true
-                delegate : SpinBox{
-                    stepSize: 0.1
-                    decimals: 2
-                    minimumValue: 0
-                    maximumValue: 1
-                    value: 1
-                    onValueChanged : myEnvManager.setEnvOpacity(listEnvfiles.model.get(styleData.row).NameRole, value)
                 }
             }
 		    Menu { 
@@ -406,6 +390,24 @@ ModuleToolWindow {
                     maximumValue: 360
                     implicitWidth: scaleX.width
                     onValueChanged: myEnvManager.setRotation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, rotX.value, rotY.value, rotZ.value)
+                }
+            }
+        }
+        GroupBox
+        {
+            title: "Visual properties"
+            RowLayout
+            {
+                Label {
+                    text: "Environment opacity"
+                }
+                SpinBox{
+                    stepSize: 0.1
+                    decimals: 2
+                    minimumValue: 0
+                    maximumValue: 1
+                    value: 1
+                    onValueChanged : myEnvManager.setEnvOpacity(value)
                 }
             }
         }
