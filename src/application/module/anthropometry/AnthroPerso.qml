@@ -1416,6 +1416,8 @@ ModuleToolWindow
 		&& regressDirText.text !== ""
 		&& sampleDirText.text !== ""
 		&& anthroDataCombo.currentIndex !==0
+		&& ((anthroDataCombo.currentIndex ===2 && _myAnthropometryModule.getSelectedDataBaseMemberInAList(measureOfInterestList.treeView.getSelectedItems()).length !== 0 && _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems()).length !== 0) 
+		|| (anthroDataCombo.currentIndex ===1 && _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems()).length !== 0))
 		&& nbBinsCombo.currentIndex !== 0
 		&& (anthroDataCombo.currentIndex ===2 && _myAnthropometryModule.getSelectedDataBaseMemberInAList(measureOfInterestList.treeView.getSelectedItems()).length !== 0)
 		&& _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.treeView.getSelectedItems()).length !== 0
