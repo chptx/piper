@@ -4,8 +4,8 @@
 #include <vtkPolyDataAlgorithm.h>
 
 /**
-* This C++ code is a slightly modified transcription of the ANSI C code provided by Keenan Crane
-* on the website: https://www.cs.cmu.edu/~kmcrane/Projects/GeodesicsInHeat/ under a BSD licence.
+* This code is a slightly modified transcription of the ANSI C code provided by Keenan Crane
+* on the website: https://www.cs.cmu.edu/~kmcrane/Projects/GeodesicsInHeat/ into a C++ VTK filter.
 * The following is a licence statement by the author which, by its article 1, extends to this source code as well:
 *
 * Copyright 2012 Keenan Crane. All rights reserved.
@@ -47,10 +47,48 @@
 /// <seealso cref="vtkPolyDataAlgorithm" />
 class vtkGeodesicDistanceByHeat : public vtkPolyDataAlgorithm
 {
-    public:
-        vtkGeodesicDistanceByHeat();
+public:
+    vtkTypeMacro(vtkGeodesicDistanceByHeat, vtkPolyDataAlgorithm);
+    void PrintSelf(ostream& os, vtkIndent indent);
 
-    private:
+    static vtkGeodesicDistanceByHeat *New();
+    
+    /// <summary>
+    /// Sets the time step to a specified value.
+    /// It is recommended to NOT set this - if not set, it will computed automatically as the square of mean edge length of the input.
+    /// </summary>
+    /// <param name="_arg">The time step. Must be a positive number, otherwise will be ignored and time step will be estimated.</param>
+    vtkSetMacro(TimeStep, double);
+
+    /// <summary>
+    /// Sets the boundary conditions for the heat equation.
+    /// </summary>
+    /// <param name="_arg">The boundary condition. bc = 0 -> pure Neumann, 1 > bc > 0 -> Dirichlet/Neumann interpolated, bc > 1 -> pure Dirichlet. Default 0.</param>
+    vtkSetMacro(BoundaryConditions, double);
+
+protected:
+    vtkGeodesicDistanceByHeat();
+    ~vtkGeodesicDistanceByHeat();
+
+    /// <summary>
+    /// Estimates the length of the time step as a square of mean edge length of the input mesh.
+    /// </summary>
+    /// <param name="input">The input data.</param>
+    void estimateTimeMeanEdgeLength(vtkPolyData *input);
+
+    /// <summary>
+    /// Builds the laplacian of the input mesh; allocates and initializes matrices for storing the results of heat computation.
+    /// </summary>
+    /// <param name="input">The input data.</param>
+    void buildMatrices(vtkPolyData *input);
+
+    virtual int RequestData(vtkInformation *, vtkInformationVector **, vtkInformationVector *);
+    
+    double TimeStep; // time step to set to override estimation
+    double dt; // time step actually used in the last update call
+    unsigned long inputLastMTime; // the modification time of the input when it was used to compute the time step - to know whether it needs to be recomputed or not
+
+    double BoundaryConditions;
 };
 
 #endif
