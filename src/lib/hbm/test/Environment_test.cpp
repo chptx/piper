@@ -12,37 +12,32 @@ class Environment_test : public ::testing::Test {
 
 protected:
 
-	virtual void SetUp() {
-        env.addModel("Env_test", "env.dyn", "../formatrules/Formatrules_LSDyna_Fixed.pfr", piper::units::Length::cm);
-	}
 	EnvironmentModels env;
 
 	void check() {
         EXPECT_TRUE(env.isExistingName("Env_test"));
-        EXPECT_EQ(piper::units::Length::cm , env.getEnvironmentModel("Env_test")->lengthUnit());
-		EXPECT_EQ(68, env.getEnvironmentModel("Env_test")->envmodel().getNbNode());
-		EXPECT_EQ(0, env.getEnvironmentModel("Env_test")->envmodel().getNbElement1D());
-		EXPECT_EQ(32+32, env.getEnvironmentModel("Env_test")->envmodel().getNbElement2D());
-		EXPECT_EQ(0, env.getEnvironmentModel("Env_test")->envmodel().getNbElement3D());
+        EnvironmentModelPtr envTest = env.getEnvironmentModel("Env_test");
+        EXPECT_EQ(piper::units::Length::cm , envTest->lengthUnit());
+        EXPECT_EQ(68, envTest->envmodel().getNbNode());
+        EXPECT_EQ(0, envTest->envmodel().getNbElement1D());
+        EXPECT_EQ(32+32, envTest->envmodel().getNbElement2D());
+        EXPECT_EQ(0, envTest->envmodel().getNbElement3D());
 	}
 
 };
 
 
 TEST_F(Environment_test, addModel) {
+    env.addModel("Env_test", "env.dyn", "../formatrules/Formatrules_LSDyna_Fixed.pfr", piper::units::Length::cm);
 	check();
-	env.clear();
 }
 
 TEST_F(Environment_test, read) {
-	env.clear();
     env.readandImport("model_01.ppj", piper::units::Length::cm);
 	check();
-	env.clear();
 }
 
 TEST_F(Environment_test, write) {
-	env.clear();
     env.readandImport("model_01.ppj", piper::units::Length::cm);
 	// write current model to tmp
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -52,10 +47,10 @@ TEST_F(Environment_test, write) {
 	// read it
     env.readandImport(tmp.string(), piper::units::Length::cm);
 	check();
-	env.clear();
 }
 
 TEST_F(Environment_test, scaleLength) {
+    env.addModel("Env_test", "env.dyn", "../formatrules/Formatrules_LSDyna_Fixed.pfr", piper::units::Length::cm);
 	VId vid = env.getEnvironmentModel("Env_test")->envmodel().getNodes().listId();
 	Id id = vid[10];
 	Coord coord = env.getEnvironmentModel("Env_test")->envmodel().getNode(id).get();
