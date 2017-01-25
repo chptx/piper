@@ -1357,17 +1357,17 @@ namespace piper {
             t_rotation[2] = z;
         }
 
-        const double* FEModel::getScale()
+        const double* FEModel::getScale() const
         {
             return t_scale;
         }
 
-        const double* FEModel::getTranslation()
+        const double* FEModel::getTranslation() const
         {
             return t_translation;
         }
 
-        const double* FEModel::getRotation()
+        const double* FEModel::getRotation() const
         {
             return t_rotation;
         }
