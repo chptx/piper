@@ -211,7 +211,7 @@ namespace piper {
                 EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
                 if (model != NULL)
                 {
-                    const double *sc = model->envmodel().getScale();
+                    const Coord& sc = model->envmodel().getScale();
                     scale[0] = sc[0];
                     scale[1] = sc[1];
                     scale[2] = sc[2];
@@ -231,7 +231,7 @@ namespace piper {
                 EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
                 if (model != NULL)
                 {
-                    const double *tr = model->envmodel().getTranslation();
+                    const Coord& tr = model->envmodel().getTranslation();
                     translation[0] = tr[0];
                     translation[1] = tr[1];
                     translation[2] = tr[2];
@@ -251,7 +251,7 @@ namespace piper {
                 EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
                 if (model != NULL)
                 {
-                    const double *rot = model->envmodel().getRotation();
+                    const Coord& rot = model->envmodel().getRotation();
                     rotation[0] = qRadiansToDegrees(rot[0]);
                     rotation[1] = qRadiansToDegrees(rot[1]);
                     rotation[2] = qRadiansToDegrees(rot[2]);
