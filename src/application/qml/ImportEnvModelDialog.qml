@@ -261,6 +261,7 @@ ModuleToolWindow {
                     decimals : 2
                     minimumValue: -Infinity
                     maximumValue: Infinity
+                    value: 1.
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
@@ -276,6 +277,7 @@ ModuleToolWindow {
                     decimals : 2
                     minimumValue: -Infinity
                     maximumValue: Infinity
+                    value: 1.
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
@@ -292,6 +294,7 @@ ModuleToolWindow {
                     decimals: 2
                     minimumValue: -Infinity
                     maximumValue: Infinity
+                    value: 1.
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
