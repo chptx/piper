@@ -368,7 +368,7 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetActorVisible(std::string name, bool visible)
+    void VtkDisplay::SetActorVisible(std::string const& name, bool visible)
     {
         auto actorIt = actors.find(name);
         if (actorIt != actors.end())
@@ -384,6 +384,9 @@ namespace piper {
             if (rw)
                 rw->scenePickerUpToDate = false;
         }
+    }
+    void VtkDisplay::SetActorVisible(QString name, bool visible) {
+        SetActorVisible(name.toStdString(), visible);
     }
 
     bool VtkDisplay::HasActor(std::string name)
@@ -498,24 +501,24 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetActorScale(std::string name, double x, double y, double z)
+    void VtkDisplay::SetActorScale(QString name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name);
+        auto actorIter = actors.find(name.toStdString());
         if (actorIter != actors.end())
             actorIter->second->SetScale(x, y, z);
     }
 
-    void VtkDisplay::SetActorTranslation(std::string name, double x, double y, double z)
+    void VtkDisplay::SetActorTranslation(QString name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name);
+        auto actorIter = actors.find(name.toStdString());
         if (actorIter != actors.end())
             actorIter->second->SetPosition(x, y, z);
     }
 
 
-    void VtkDisplay::SetActorRotation(std::string name, double x, double y, double z)
+    void VtkDisplay::SetActorRotation(QString name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name);
+        auto actorIter = actors.find(name.toStdString());
         if (actorIter != actors.end())
             actorIter->second->SetOrientation(x, y, z);
     }

@@ -708,7 +708,8 @@ namespace piper {
         /// <param name="name">The name of the actor.</param>
         /// <param name="visible">If set to <c>true</c>, the actor will be visible.
         /// If set to <c>false</c>, the actor will be invisible even if it is in an active DISPLAY_MODE.</param>
-        void SetActorVisible(std::string name, bool visible = true);
+        void SetActorVisible(std::string const& name, bool visible = true);
+        void SetActorVisible(QString name, bool visible = true);
 
         /// <summary>
         /// Determines whether there is an actor with this name. 
@@ -763,7 +764,7 @@ namespace piper {
         /// </summary>
         /// <param name="name">The name of the actor to update. If it does not exist, nothing happens.</param>
         void UpdateActor(std::string name);
-        
+
         /// <summary>
         /// Scales the specified actor according to the provided scaling factors.
         /// This will not concatenate with previously provided values, but rather overwrite them, 
@@ -773,7 +774,7 @@ namespace piper {
         /// <param name="x">The scale factor of x-axis.</param>
         /// <param name="y">The scale factor of y-axis.</param>
         /// <param name="z">The scale factor of z-axis.</param>
-        void SetActorScale(std::string name, double x, double y, double z);
+        void SetActorScale(QString name, double x, double y, double z);
 
         /// <summary>
         /// Translates the specified actor by the specified distances from their initial position.
@@ -784,7 +785,7 @@ namespace piper {
         /// <param name="x">The translation distance along x-axis.</param>
         /// <param name="y">The translation distance along y-axis.</param>
         /// <param name="z">The translation distance along z-axis.</param>
-        void SetActorTranslation(std::string name, double x, double y, double z);
+        void SetActorTranslation(QString name, double x, double y, double z);
 
         /// <summary>
         /// Rotates the specified actor by the provided angles along its axes.
@@ -795,8 +796,9 @@ namespace piper {
         /// <param name="x">The angle of rotation along x-axis.</param>
         /// <param name="y">The angle of rotation along y-axis.</param>
         /// <param name="z">The angle of rotation along z-axis.</param>
-        void SetActorRotation(std::string name, double x, double y, double z);
+        void SetActorRotation(QString name, double x, double y, double z);
 
+public:
 		/// <summary>
 		/// Returns vtkRenderWindow
 		/// </summary>

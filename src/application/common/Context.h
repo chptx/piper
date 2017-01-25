@@ -240,7 +240,7 @@ signals:
     /// <param name="x">The current rotation along x-axis in degrees.</param>
     /// <param name="y">The current rotation along y-axis in degrees.</param>
     /// <param name="z">The current rotation along z-axis in degrees.</param>
-    void envRotated(std::string name, double x, double y, double z);
+    void envRotated(QString name, double x, double y, double z);
 
     /// <summary>
     /// Signal emitted when translation of the model changes.
@@ -249,7 +249,7 @@ signals:
     /// <param name="x">The current absolute displacement along x-axis.</param>
     /// <param name="y">The current absolute displacement along y-axis.</param>
     /// <param name="z">The current absolute displacement along z-axis.</param>
-    void envTranslated(std::string name, double x, double y, double z);
+    void envTranslated(QString name, double x, double y, double z);
 
     /// <summary>
     /// Signal emitted when scale of the model changes.
@@ -258,14 +258,14 @@ signals:
     /// <param name="x">The current scale factor of x-axis (compared to the original model).</param>
     /// <param name="y">The current scale factor of y-axis (compared to the original model).</param>
     /// <param name="z">The current scale factor of z-axis (compared to the original model).</param>
-    void envScaled(std::string name, double x, double y, double z);
+    void envScaled(QString name, double x, double y, double z);
 
     /// <summary>
     /// Signal emitted when visibility of the model changes.
     /// </summary>
     /// <param name="name">The name of the environment model as specified by the user.</param>
     /// <param name="isVisible">If set to <c>true</c>, the user requests the model to be visible, otherwise it should be made invisible.</param>
-    void envVisibleChanged(std::string name, bool isVisible);
+    void envVisibleChanged(QString name, bool isVisible);
 
     /// <summary>
     /// Signal emitted when opacity of the environment models changes.

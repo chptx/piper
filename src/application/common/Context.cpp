@@ -131,7 +131,7 @@ using namespace hbm;
         connect(this, &Context::envTranslated, &display(), &VtkDisplay::Render);
         connect(this, &Context::envRotated, &display(), &VtkDisplay::SetActorRotation);
         connect(this, &Context::envRotated, &display(), &VtkDisplay::Render);
-        connect(this, &Context::envVisibleChanged, &display(), &VtkDisplay::SetActorVisible);
+        connect(this, &Context::envVisibleChanged, &display(), static_cast<void (VtkDisplay::*)(QString, bool visible)>(&VtkDisplay::SetActorVisible));
         connect(this, &Context::envVisibleChanged, &display(), &VtkDisplay::Render);
         connect(this, &Context::envOpacityChanged,
             [this](float arg){ display().SetDisplayModeOpacity(DISPLAY_MODE::ENVIRONMENT, arg); });
