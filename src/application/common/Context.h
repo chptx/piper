@@ -347,6 +347,8 @@ private:
 	bool genericMetadatasLoadedInDisplay = false;
     std::list<std::string> loadedModelActors; // list of names of actors related to the current HBM loaded in display
 
+    unsigned int _p_defaultEnviroColor = 0xFFFFFFFF; // default color for visualization of environment models
+
     /// qt assistant process to browse the user guide
     QProcess m_qtAssistantProcess;
 

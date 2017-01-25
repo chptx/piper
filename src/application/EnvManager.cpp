@@ -252,9 +252,9 @@ namespace piper {
                 if (model != NULL)
                 {
                     const Coord& rot = model->envmodel().getRotation();
-                    rotation[0] = qRadiansToDegrees(rot[0]);
-                    rotation[1] = qRadiansToDegrees(rot[1]);
-                    rotation[2] = qRadiansToDegrees(rot[2]);
+                    rotation[0] = rot[0];
+                    rotation[1] = rot[1];
+                    rotation[2] = rot[2];
                 }
             }
             return rotation;

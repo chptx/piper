@@ -661,8 +661,11 @@ using namespace hbm;
                 {
                     EnvironmentModelPtr m = models.getEnvironmentModel(name);
                     if (m != NULL)
+                    {
                         m_display.AddVtkPointSet(m->envmodel().getFEModelVTK()->getVTKMesh(),
-                            (name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                            name, true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                        m_display.SetObjectColor(name, _p_defaultEnviroColor);
+                    }
                 }
             }
             m_display.ActivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);
