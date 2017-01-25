@@ -126,11 +126,16 @@ using namespace hbm;
 
         // connections for environment display
         connect(this, &Context::envScaled, &display(), &VtkDisplay::SetActorScale);
+        connect(this, &Context::envScaled, &display(), &VtkDisplay::Render);
         connect(this, &Context::envTranslated, &display(), &VtkDisplay::SetActorTranslation);
+        connect(this, &Context::envTranslated, &display(), &VtkDisplay::Render);
         connect(this, &Context::envRotated, &display(), &VtkDisplay::SetActorRotation);
+        connect(this, &Context::envRotated, &display(), &VtkDisplay::Render);
         connect(this, &Context::envVisibleChanged, &display(), &VtkDisplay::SetActorVisible);
+        connect(this, &Context::envVisibleChanged, &display(), &VtkDisplay::Render);
         connect(this, &Context::envOpacityChanged,
             [this](float arg){ display().SetDisplayModeOpacity(DISPLAY_MODE::ENVIRONMENT, arg); });
+        connect(this, &Context::envOpacityChanged, &display(), &VtkDisplay::Render);
 
         connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));

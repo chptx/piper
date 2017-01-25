@@ -170,7 +170,6 @@ namespace piper {
                 {
                     model->envmodel().setScale(x, y, z);
                     emit Context::instance().envScaled(name.toStdString(), x, y, z);
-                    Context::instance().display().Render();
                 }
             }
         }
@@ -184,7 +183,6 @@ namespace piper {
                 {
                     model->envmodel().setTranslation(x, y, z);
                     emit Context::instance().envTranslated(name.toStdString(), x, y, z);
-                    Context::instance().display().Render();
                 }
             }
         }
@@ -198,7 +196,6 @@ namespace piper {
                 {
                     model->envmodel().setRotation(x, y, z);
                     emit Context::instance().envRotated(name.toStdString(), x, y, z);
-                    Context::instance().display().Render();
                 }
             }
         }
@@ -266,13 +263,11 @@ namespace piper {
         void EnvManager::envVisible(const QString& name, bool visible)
         {
             emit Context::instance().envVisibleChanged(name.toStdString(), visible);
-            Context::instance().display().Render();
         }
 
         void EnvManager::setEnvOpacity(QVariant opacity)
         {
             emit Context::instance().envOpacityChanged(opacity.toFloat());
-            Context::instance().display().Render();
         }
     }
 }
