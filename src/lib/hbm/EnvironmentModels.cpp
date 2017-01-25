@@ -124,6 +124,17 @@ namespace piper {
                 xmlUnit->SetAttribute(units::LengthUnit::type().c_str(), units::LengthUnit::unitToStr(model->lengthUnit()).c_str());
 				elementadd->InsertEndChild(xmlUnit);
 
+                // transformation
+                tinyxml2::XMLElement* xmlTranslation = element->GetDocument()->NewElement("translation");
+                serializeCoord(xmlTranslation, model->envmodel().getTranslation());
+                elementadd->InsertEndChild(xmlTranslation);
+                tinyxml2::XMLElement* xmlRotation = element->GetDocument()->NewElement("rotation");
+                serializeCoord(xmlRotation, model->envmodel().getRotation());
+                elementadd->InsertEndChild(xmlRotation);
+                tinyxml2::XMLElement* xmlScale = element->GetDocument()->NewElement("scale");
+                serializeCoord(xmlScale, model->envmodel().getScale());
+                elementadd->InsertEndChild(xmlScale);
+
 				//element->InsertEndChild(elementadd);
 			}
 
@@ -152,6 +163,26 @@ namespace piper {
 				std::string fileenv = absolutePath(element->FirstChildElement("file")->GetText(), filepath);
 				std::string sourceformat = absolutePath(element->FirstChildElement("format_rules")->GetText(), filepath);
                 std::string unit = element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str());
+                EnvironmentModelPtr env = addModel(name, fileenv, sourceformat, units::LengthUnit::strToUnit(unit));
+                tinyxml2::XMLElement* xmlTranslation = element->FirstChildElement("translation");
+                if (nullptr != xmlTranslation) {
+                    Coord t;
+                    parseCoord(t, xmlTranslation);
+                    env->envmodel().setTranslation(t[0],t[1],t[2]);
+                }
+                tinyxml2::XMLElement* xmlRotation = element->FirstChildElement("rotation");
+                if (nullptr != xmlRotation) {
+                    Coord r;
+                    parseCoord(r, xmlRotation);
+                    env->envmodel().setRotation(r[0],r[1],r[2]);
+                }
+                tinyxml2::XMLElement* xmlScale = element->FirstChildElement("scale");
+                if (nullptr != xmlScale) {
+                    Coord s;
+                    parseCoord(s, xmlScale);
+                    env->envmodel().setScale(s[0],s[1],s[2]);
+                }
+
 				element = element->NextSiblingElement("EnvironmentModel");
 			}
 		}

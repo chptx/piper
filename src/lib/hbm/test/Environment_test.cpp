@@ -24,6 +24,17 @@ protected:
         EXPECT_EQ(0, envTest->envmodel().getNbElement3D());
 	}
 
+    void checkTransformation() {
+        EXPECT_TRUE(env.isExistingName("Env_test"));
+        EnvironmentModelPtr envTest = env.getEnvironmentModel("Env_test");
+        Coord translation; translation << 0.,10.,-20.;
+        EXPECT_TRUE(envTest->envmodel().getTranslation().isApprox(translation));
+        Coord rotation; rotation << 15.,-50.,0.;
+        EXPECT_TRUE(envTest->envmodel().getRotation().isApprox(rotation));
+        Coord scale; scale << 1.,1.,1.5;
+        EXPECT_TRUE(envTest->envmodel().getScale().isApprox(scale));
+    }
+
 };
 
 
@@ -35,6 +46,7 @@ TEST_F(Environment_test, addModel) {
 TEST_F(Environment_test, read) {
     env.readandImport("model_01.ppj", piper::units::Length::cm);
 	check();
+    checkTransformation();
 }
 
 TEST_F(Environment_test, write) {
@@ -47,6 +59,7 @@ TEST_F(Environment_test, write) {
 	// read it
     env.readandImport(tmp.string(), piper::units::Length::cm);
 	check();
+    checkTransformation();
 }
 
 TEST_F(Environment_test, scaleLength) {
@@ -59,5 +72,4 @@ TEST_F(Environment_test, scaleLength) {
 	EXPECT_EQ(10, coordupdate[0] / coord[0]);
 	EXPECT_EQ(10, coordupdate[1] / coord[1]);
 	EXPECT_EQ(10, coordupdate[2] / coord[2]);
-
 }
