@@ -92,7 +92,7 @@ public:
 	*  \param lengthUnit: unit length of the environment model
 	*
 	*/
-    bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit);
+    EnvironmentModelPtr addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit);
 	/*!
 	*  \brief add of environement model and scale node coordinates to a target length unit
 	*
@@ -134,7 +134,7 @@ public:
 	*  read environement model information
 	*
 	*/
-	std::vector<std::vector<std::string>> read(const std::string& file);
+    void read(const std::string& file);
 	/*!
 	*  \brief read and import environment models from xml file
 	*

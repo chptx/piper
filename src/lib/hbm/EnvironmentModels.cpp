@@ -35,15 +35,15 @@ namespace piper {
 
 		}
 
-        bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit) {
-			std::string nameok = space2underscore( name);
+        EnvironmentModelPtr EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit) {
+            std::string nameok = space2underscore(name);
 			if (!isExistingName( nameok)) {
                 EnvironmentModelPtr env = std::make_shared<EnvironmentModel>(nameok, file, formatrulesFile, lengthUnit);
 				m_models[nameok] = env;
-				return true;
+                return env;
 			}
             else
-                return false;
+                throw std::runtime_error("Environment already exists "+name);
 		}
 
         bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit, units::Length targetlenghtunit) {
@@ -129,8 +129,7 @@ namespace piper {
 
 		}
 
-		std::vector<std::vector<std::string>> EnvironmentModels::read(const std::string& file) {
-			std::vector<std::vector<std::string>> voutput;
+        void EnvironmentModels::read(const std::string& file) {
 			tinyxml2::XMLDocument model;
 			model.LoadFile(file.c_str());
 			if (model.Error()) {
@@ -138,7 +137,6 @@ namespace piper {
 				if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
 				if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
 				if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
-				return voutput;
 			}
 
 			clear();
@@ -150,20 +148,12 @@ namespace piper {
 
             element = model.RootElement()->FirstChildElement("EnvironmentModel");
 			while(element!=nullptr) {
-				std::vector<std::string> vtmp;
 				std::string name = element->Attribute("name");
-				vtmp.push_back(name);
 				std::string fileenv = absolutePath(element->FirstChildElement("file")->GetText(), filepath);
-				vtmp.push_back(fileenv);
 				std::string sourceformat = absolutePath(element->FirstChildElement("format_rules")->GetText(), filepath);
-				vtmp.push_back(sourceformat);
                 std::string unit = element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str());
-				vtmp.push_back(unit);
-				//addModel(name, fileenv, sourceformat, unit);
-				voutput.push_back(vtmp);
 				element = element->NextSiblingElement("EnvironmentModel");
 			}
-			return voutput;
 		}
 
         void EnvironmentModels::addModel(const std::vector<std::vector<std::string>>& info, units::Length targetlenghtunit) {
@@ -177,8 +167,8 @@ namespace piper {
 		}
 
         void EnvironmentModels::readandImport(const std::string& file, units::Length targetlenghtunit) {
-			std::vector<std::vector<std::string>> info = read(file);
-			addModel(info, targetlenghtunit);
+            read(file);
+            scaleEnvModels(targetlenghtunit);
 		}
 
         void EnvironmentModels::scaleEnvModels(units::Length targetlenghtunit) {
