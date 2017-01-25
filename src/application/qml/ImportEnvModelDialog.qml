@@ -410,7 +410,7 @@ ModuleToolWindow {
                     minimumValue: 0
                     maximumValue: 1
                     value: 1
-                    onValueChanged : myEnvManager.setEnvOpacity(value)
+                    onValueChanged : context.envOpacityChanged(value)
                 }
             }
         }

@@ -116,12 +116,6 @@ namespace piper {
         /// <param name="visible">If set to <c>true</c>, the specified model will be visible.</param>
         Q_INVOKABLE void envVisible(const QString& name, bool visible);
 
-        /// <summary>
-        /// Changes the opacity of a specified environment model in the Context's VtkDisplay.
-        /// </summary>
-        /// <param name="opacity">1 for fully opaque, 0 for fully transparent.</param>
-        Q_INVOKABLE void setEnvOpacity(QVariant opacity);
-
     public slots:
 	    void update();
 

@@ -265,9 +265,5 @@ namespace piper {
             emit Context::instance().envVisibleChanged(name, visible);
         }
 
-        void EnvManager::setEnvOpacity(QVariant opacity)
-        {
-            emit Context::instance().envOpacityChanged(opacity.toFloat());
-        }
     }
 }
