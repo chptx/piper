@@ -28,4 +28,10 @@ QtObject {
         }
     }
 
+    function onEnvOpacityChanged(opacity) {
+        if (sofaScene.ready) {
+            sofaScene.sofaPythonInteractor.call("displayInteractor", "setEnvironmentOpacity", opacity);
+            sofaScene.step(); // TODO should not be required
+        }
+    }
 }
