@@ -223,13 +223,31 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         for envName in piper.sofa.project().environment().getListNames():
             myEnvNode = self.envNode.createChild(envName)
             myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
-            myEnvNode.createObject("OglModel", name="visual", src="@loader")
+            myEnvNode.createObject("MechanicalObject", name="dofs", src="@loader")
+            mappingNode = myEnvNode.createChild("mapping")
+            mappingNode.createObject("OglModel", name="visual", src="@../loader")
+            mappingNode.createObject("IdentityMapping", name="mapping")
         self.envNode.init()
 
     def setEnvironmentPosition(self, name, x, y, z):
         loader = self.rootNode.getObject("/environment/"+name+"/loader")
-#        loader
+        if not loader is None:
+            loader.translation = [x,y,z]
+            loader.reinit()
 
+    def setEnvironmentRotation(self, name, rx, ry, rz):
+        loader = self.rootNode.getObject("/environment/"+name+"/loader")
+        if not loader is None:
+            loader.rotation = [rx,ry,rz]
+            loader.reinit()
+
+    def setEnvironmentScale(self, name, sx, sy, sz):
+        if sx==0 or sy==0 or sz==0: # it leads to invalid transformation matrix
+            return
+        loader = self.rootNode.getObject("/environment/"+name+"/loader")
+        if not loader is None:
+            loader.scale3d = [sx,sy,sz]
+            loader.reinit()
 
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
