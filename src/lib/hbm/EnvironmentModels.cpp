@@ -156,16 +156,6 @@ namespace piper {
 			}
 		}
 
-        void EnvironmentModels::addModel(const std::vector<std::vector<std::string>>& info, units::Length targetlenghtunit) {
-            for (std::vector<std::vector<std::string>>::const_iterator it = info.begin(); it != info.end(); ++it) {
-                addModel(*it, targetlenghtunit);
-            }
-		}
-
-        void EnvironmentModels::addModel(const std::vector<std::string>& info, units::Length targetlenghtunit) {
-            addModel(info[0], info[1], info[2], units::LengthUnit::strToUnit(info[3]), targetlenghtunit);
-		}
-
         void EnvironmentModels::readandImport(const std::string& file, units::Length targetlenghtunit) {
             read(file);
             scaleEnvModels(targetlenghtunit);

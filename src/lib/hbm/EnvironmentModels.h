@@ -152,9 +152,6 @@ public:
 private:
 	MapEnvironmentModel m_models;
 
-    void addModel(const std::vector<std::vector<std::string>>& info, units::Length targetlenghtunit);
-    void addModel(const std::vector<std::string>& info, units::Length targetlenghtunit);
-
 };
 
 }
