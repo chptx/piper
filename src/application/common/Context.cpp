@@ -124,6 +124,14 @@ using namespace hbm;
             m_display.FRAME_LENGTH = m_display.FRAME_DEF_LENGTH;
             units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.FRAME_LENGTH); });
 
+        // connections for environment display
+        connect(this, &Context::envScaled, &display(), &VtkDisplay::SetActorScale);
+        connect(this, &Context::envTranslated, &display(), &VtkDisplay::SetActorTranslation);
+        connect(this, &Context::envRotated, &display(), &VtkDisplay::SetActorRotation);
+        connect(this, &Context::envVisibleChanged, &display(), &VtkDisplay::SetActorVisible);
+        connect(this, &Context::envOpacityChanged,
+            [this](float arg){ display().SetDisplayModeOpacity(DISPLAY_MODE::ENVIRONMENT, arg); });
+
         connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         // regular update of memory usage

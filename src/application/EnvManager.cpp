@@ -100,14 +100,6 @@ namespace piper {
         EnvManager::EnvManager(): m_tablemodel( new TableEnvModel( )), m_count(0), m_defaultname("Env_0")
         {
             connect(&Context::instance(), &Context::envChanged, this, &EnvManager::update);
-            // connections for context's VtkDisplay updates
-            connect(this, &EnvManager::envScaled, &Context::instance().display(), &VtkDisplay::SetActorScale);
-            connect(this, &EnvManager::envTranslated, &Context::instance().display(), &VtkDisplay::SetActorTranslation);
-            connect(this, &EnvManager::envRotated, &Context::instance().display(), &VtkDisplay::SetActorRotation);
-            connect(this, &EnvManager::envVisibleChanged, &Context::instance().display(), &VtkDisplay::SetActorVisible);
-            connect(this, &EnvManager::envOpacityChanged,
-                [this](float arg){ Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::ENVIRONMENT, arg); });
-
             update(); 
         }
 
@@ -177,7 +169,7 @@ namespace piper {
                 if (model != NULL)
                 {
                     model->envmodel().setScale(x, y, z);
-                    emit envScaled(name.toStdString(), x, y, z);
+                    emit Context::instance().envScaled(name.toStdString(), x, y, z);
                     Context::instance().display().Render();
                 }
             }
@@ -191,7 +183,7 @@ namespace piper {
                 if (model != NULL)
                 {
                     model->envmodel().setTranslation(x, y, z);
-                    emit envTranslated(name.toStdString(), x, y, z);
+                    emit Context::instance().envTranslated(name.toStdString(), x, y, z);
                     Context::instance().display().Render();
                 }
             }
@@ -205,7 +197,7 @@ namespace piper {
                 if (model != NULL)
                 {
                     model->envmodel().setRotation(x, y, z);
-                    emit envRotated(name.toStdString(), x, y, z);
+                    emit Context::instance().envRotated(name.toStdString(), x, y, z);
                     Context::instance().display().Render();
                 }
             }
@@ -273,13 +265,13 @@ namespace piper {
 
         void EnvManager::envVisible(const QString& name, bool visible)
         {
-            emit envVisibleChanged(name.toStdString(), visible);
+            emit Context::instance().envVisibleChanged(name.toStdString(), visible);
             Context::instance().display().Render();
         }
 
         void EnvManager::setEnvOpacity(QVariant opacity)
         {
-            emit envOpacityChanged(opacity.toFloat());
+            emit Context::instance().envOpacityChanged(opacity.toFloat());
             Context::instance().display().Render();
         }
     }
