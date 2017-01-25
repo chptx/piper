@@ -48,6 +48,13 @@ ModuleLayout {
         }
     }
 
+    EnvironmentUpdater {id: envUpdater}
+    Connections {
+        target: context
+        onEnvChanged: envUpdater.onEnvChanged()
+
+    }
+
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
