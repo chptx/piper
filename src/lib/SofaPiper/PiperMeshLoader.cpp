@@ -244,8 +244,16 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 void PiperMeshLoader::loadEnvironment(std::string const& environmentName)
 {
     piper::hbm::FEModel const& envModel = sofaPiper::project().environment().getEnvironmentModel(environmentName)->envmodel();
+    const piper::hbm::Coord& translation = envModel.getTranslation();
+    d_translation.setValue(sofa::defaulttype::Vector3(translation[0],translation[1],translation[2]));
+    const piper::hbm::Coord& rotation = envModel.getRotation();
+    d_rotation.setValue(sofa::defaulttype::Vector3(rotation[0],rotation[1],rotation[2]));
+    const piper::hbm::Coord& scale = envModel.getScale();
+    d_scale.setValue(sofa::defaulttype::Vector3(scale[0],scale[1],scale[2]));
+
     for (auto const& idElem : envModel.getElements2D().getContainer())
 		addElement2D((*idElem), envModel, true);
+
 }
 
 void PiperMeshLoader::loadLandmark(std::string const& landMarkName){
