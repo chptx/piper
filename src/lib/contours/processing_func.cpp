@@ -42,7 +42,59 @@ namespace piper {
 			return result;
 
 		}
+		vector<double> ProcessingFunc::Centroid(vector<NodePtr> pts)
+		{
+			double meanx = 0;
+			double meany = 0;
+			double meanz = 0;
+			for (int i = 0; i < pts.size(); i++)
+			{
+				meanx += pts[i]->getCoordX();
+				meany += pts[i]->getCoordY();
+				meanz += pts[i]->getCoordZ();
+			};
+			meanx = meanx / pts.size();
+			meany = meany / pts.size();
+			meanz = meanz / pts.size();
+			vector<double> res;
+			res.push_back(meanx);
+			res.push_back(meany);
+			res.push_back(meanz);
+			return(res);
+		}
+		Eigen::MatrixXd  ProcessingFunc::getBezierControlPointsnoTangent(std::vector<hbm::Coord> spline_info){
 
+			Eigen::Matrix4d cubic_tangent_mat; //M
+			Eigen::Matrix4d bezier_mat;  // N 
+			Eigen::MatrixXd ip_pts(4, 3);  // P
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+
+			bezier_mat << 1, 0,0,0
+				, 8/27, 12/27, 6/27, 1/27
+				, 1/27, 6/27,12/27,8/27
+				, 0,0,0,1;
+
+		
+			ip_pts << spline_info.at(0)[0], spline_info.at(0)[1], spline_info.at(0)[2]  // p0  Femur(knee) 1st control
+				, spline_info.at(1)[0], spline_info.at(1)[1], spline_info.at(1)[2]  // p0 Tibia(Knee) Last Control
+				, spline_info.at(2)[0], spline_info.at(2)[1], spline_info.at(2)[2]  // p0 tangent at first
+				, spline_info.at(3)[0], spline_info.at(3)[1], spline_info.at(3)[2];  // p0 tangent at last
+
+			//            A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
+
+			///
+			/// Returns a matrix of Bezier Control Points
+			///
+			Eigen::MatrixXd Bezier_points;
+			std::cout << "in";
+			Bezier_points = bezier_mat.inverse()*ip_pts;
+			std::cout << "out";
+
+			return Bezier_points;
+
+
+		}
 		NodePtr ProcessingFunc::diff_PointOnCubicBezier(vector<NodePtr> spline_nodess, float t, int k){
 
 

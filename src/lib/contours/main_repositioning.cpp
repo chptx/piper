@@ -7121,8 +7121,279 @@ namespace piper {
 
 
 		}
+		void MainRepositioning::LumbarMotion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath)
+		{
+			// algo: rotate L1-L5 by cubic spline reppositioning and put back T1-T12 as rigid motion, same as L1
+			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID;
+			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
+			
+			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
+			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
+			meta_ent.entity("Axis").getEntityNodesIds(fem, c2ID);
+			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
+			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
+			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
+			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
+			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
 
-		void MainRepositioning::CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath){
+
+			meta_ent.entity("L1ID").getEntityNodesIds(fem, L1ID);
+			meta_ent.entity("L2ID").getEntityNodesIds(fem, L2ID);
+			meta_ent.entity("L3ID").getEntityNodesIds(fem, L3ID);
+			meta_ent.entity("L4ID").getEntityNodesIds(fem, L4ID);
+			meta_ent.entity("L5ID").getEntityNodesIds(fem, L5ID);
+
+			meta_ent.entity("T1ID").getEntityNodesIds(fem, T1ID);
+			meta_ent.entity("T2ID").getEntityNodesIds(fem, T2ID);
+			meta_ent.entity("T3ID").getEntityNodesIds(fem, T3ID);
+			meta_ent.entity("T4ID").getEntityNodesIds(fem, T4ID);
+			meta_ent.entity("T5ID").getEntityNodesIds(fem, T5ID);
+			meta_ent.entity("T6ID").getEntityNodesIds(fem, T6ID);
+			meta_ent.entity("T7ID").getEntityNodesIds(fem, T7ID);
+			meta_ent.entity("T8ID").getEntityNodesIds(fem, T8ID);
+			meta_ent.entity("T9ID").getEntityNodesIds(fem, T9ID);
+			meta_ent.entity("T10ID").getEntityNodesIds(fem, T10ID);
+			meta_ent.entity("T11ID").getEntityNodesIds(fem, T11ID);
+			meta_ent.entity("T12ID").getEntityNodesIds(fem, T12ID);
+
+			vector<NodePtr> C1;
+			vector<NodePtr> C2;
+			vector<NodePtr> C3;
+			vector<NodePtr> C4;
+			vector<NodePtr> C5;
+			vector<NodePtr> C6;
+			vector<NodePtr> C7;
+
+			vector<NodePtr> L1;
+			vector<NodePtr> L2;
+			vector<NodePtr> L3;
+			vector<NodePtr> L4;
+			vector<NodePtr> L5;
+
+			vector<NodePtr> T1;
+			vector<NodePtr> T2;
+			vector<NodePtr> T3;
+			vector<NodePtr> T4;
+			vector<NodePtr> T5;
+			vector<NodePtr> T6;
+			vector<NodePtr> T7;
+			vector<NodePtr> T8;
+			vector<NodePtr> T9;
+			vector<NodePtr> T10;
+			vector<NodePtr> T11;
+			vector<NodePtr> T12;
+			vector<vector<NodePtr>> all_set;
+			for (auto it = T1ID.begin(); it != T1ID.end(); it++){
+				T1.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T1);
+			cstore->push_back(cent(T1));
+			for (auto it = T2ID.begin(); it != T2ID.end(); it++){
+				T2.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T2);
+			cstore->push_back(cent(T2));
+			for (auto it = T3ID.begin(); it != T3ID.end(); it++){
+				T3.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T3);
+			cstore->push_back(cent(T3));
+			for (auto it = T4ID.begin(); it != T4ID.end(); it++){
+				T4.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T4);
+			cstore->push_back(cent(T4));
+			for (auto it = T5ID.begin(); it != T5ID.end(); it++){
+				T5.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T5);
+			cstore->push_back(cent(T5));
+			for (auto it = T6ID.begin(); it != T6ID.end(); it++){
+				T6.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T6);
+			cstore->push_back(cent(T6));
+			for (auto it = T7ID.begin(); it != T7ID.end(); it++){
+				T7.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T7);
+			cstore->push_back(cent(T7));
+			for (auto it = T8ID.begin(); it != T8ID.end(); it++){
+				T8.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T8);
+			cstore->push_back(cent(T8));
+			for (auto it = T9ID.begin(); it != T9ID.end(); it++){
+				T9.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T9);
+			cstore->push_back(cent(T9));
+			for (auto it = T10ID.begin(); it != T10ID.end(); it++){
+				T10.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T10);
+			cstore->push_back(cent(T10));
+			for (auto it = T11ID.begin(); it != T11ID.end(); it++){
+				T11.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T11);
+			cstore->push_back(cent(T11));
+			for (auto it = T12ID.begin(); it != T12ID.end(); it++){
+				T12.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(T12);
+			cstore->push_back(cent(T12));
+
+			for (auto it = L1ID.begin(); it != L1ID.end(); it++){
+				L1.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(L1);
+			cstore->push_back(cent(L1));
+			for (auto it = L2ID.begin(); it != L2ID.end(); it++){
+				L2.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(L2);
+			cstore->push_back(cent(L2));
+			for (auto it = L3ID.begin(); it != L3ID.end(); it++){
+				L3.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(L3);
+			cstore->push_back(cent(L3));
+			for (auto it = L4ID.begin(); it != L4ID.end(); it++){
+				L4.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(L4);
+			cstore->push_back(cent(L4));
+			for (auto it = L5ID.begin(); it != L5ID.end(); it++){
+				L5.push_back(fem1.get<Node>(*it));
+			}
+			all_set.push_back(L5);
+			cstore->push_back(cent(L5));
+			
+
+			//setting the y coordinate as zero
+			for (size_t i = 0; i < cstore->size(); i++)
+			{
+				double y = -10;
+				cstore->at(i)->setCoord(cstore->at(i)->getCoordX(), y, cstore->at(i)->getCoordZ());
+			}
+			// loading data points complete
+
+			// beging l1-l5 mapping
+			std::vector<hbm::Coord> T1T4T9T12;
+			T1T4T9T12.resize(4);
+			T1T4T9T12[0].x = repo.Centroid(T1)[0];
+			T1T4T9T12[0].y = repo.Centroid(T1)[1];
+			T1T4T9T12[0].z = repo.Centroid(T1)[2];
+			
+			T1T4T9T12[1].x = repo.Centroid(T4)[0];
+			T1T4T9T12[1].y = repo.Centroid(T4)[1];
+			T1T4T9T12[1].z = repo.Centroid(T4)[2];
+
+			T1T4T9T12[2].x = repo.Centroid(T9)[0];
+			T1T4T9T12[2].y = repo.Centroid(T9)[1];
+			T1T4T9T12[2].z = repo.Centroid(T9)[2];
+
+			T1T4T9T12[3].x = repo.Centroid(T12)[0];
+			T1T4T9T12[3].y = repo.Centroid(T12)[1];
+			T1T4T9T12[3].z = repo.Centroid(T12)[2];
+
+
+			double rot_angle = 30;
+			Eigen::MatrixXd controlPts = repo.getBezierControlPointsnoTangent(T1T4T9T12);
+
+			NodePtr n0(new Node);
+			n0->setCoord(controlPts[0, 0], controlPts[0, 1], controlPts[0, 2]);
+
+			NodePtr n1(new Node);
+			n1->setCoord(controlPts[1, 0], controlPts[1, 1], controlPts[1, 2]);
+
+			NodePtr n2(new Node);
+			n2->setCoord(controlPts[2, 0], controlPts[2, 1], controlPts[2, 2]);
+
+			NodePtr n3(new Node);
+			n3->setCoord(controlPts[3, 0], controlPts[3, 1], controlPts[3, 2]);
+
+			NodePtr nT1(new Node);
+			nT1->setCoord(cent(T1)->getCoordX(), cent(T1)->getCoordY(), cent(T1)->getCoordZ());
+			NodePtr nL5(new Node);
+			nL5->setCoord(cent(L5)->getCoordX(), cent(L5)->getCoordY(), cent(L5)->getCoordZ());
+			for (int i = 0; i < all_set.size(); i++)
+			{
+				double t_val = 0;
+				NodePtr minDis(new Node);
+				double maxi = 1e6;
+				minDis->setCoord(maxi, maxi, maxi);
+				vectors minDisV = vectors(minDis);
+
+				while (t_val <= 1)
+				{
+					double tx = pow(1 - t_val, 3)*n0->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*n1->getCoordX() +
+						3 * pow(1 - t_val, 3)*t_val*t_val*n2->getCoordX() +
+						t_val*t_val*t_val*n3->getCoordX();
+					double ty = pow(1 - t_val, 3)*n0->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n1->getCoordY() +
+						3 * pow(1 - t_val, 3)*t_val*t_val*n2->getCoordY() +
+						t_val*t_val*t_val*n3->getCoordY();
+					double tz = pow(1 - t_val, 3)*n0->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n1->getCoordZ() +
+						3 * pow(1 - t_val, 3)*t_val*t_val*n2->getCoordZ() +
+						t_val*t_val*t_val*n3->getCoordZ();
+					if (minDisV.operator-(vectors(cent(all_set[i]))).mod() > vectors(tx, ty, tz).operator-(vectors(cent(all_set[i]))).mod())
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxi = t_val;
+					}
+					t_val += 0.001;
+				}
+				NodePtr nn0(new Node);
+				NodePtr nn1(new Node);
+				NodePtr nn2(new Node);
+				nn0->setCoord(repo.perform_rotation(n0, rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordX(),
+					repo.perform_rotation(n0, rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+					repo.perform_rotation(n0, rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+				nn1->setCoord(repo.perform_rotation(n1, rot_angle*2/3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordX(),
+					repo.perform_rotation(n1, rot_angle * 2 / 3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+					repo.perform_rotation(n1, rot_angle * 2 / 3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+				nn2->setCoord(repo.perform_rotation(n2, rot_angle / 3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordX(),
+					repo.perform_rotation(n2, rot_angle/ 3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+					repo.perform_rotation(n2, rot_angle/ 3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+
+
+				for (int j = 0; j < all_set[i].size(); j++)
+				{
+					t_val = maxi;
+					double tx = pow(1 - t_val, 3)*nn0->getCoordX() - pow(1 - t_val, 3)*n0->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*nn1->getCoordX() - 3 * pow(1 - t_val, 2)*t_val*n1->getCoordX() +
+						3 * pow(1 - t_val, 3)*t_val*t_val*nn2->getCoordX() - 3 * pow(1 - t_val, 3)*t_val*t_val*n2->getCoordX() +
+						t_val*t_val*t_val*n3->getCoordX() - t_val*t_val*t_val*n3->getCoordX();
+					double ty = pow(1 - t_val, 3)*nn0->getCoordY() - pow(1 - t_val, 3)*n0->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*nn1->getCoordY() - 3 * pow(1 - t_val, 2)*t_val*n1->getCoordY() +
+						3 * pow(1 - t_val, 3)*t_val*t_val*nn2->getCoordY() - 3 * pow(1 - t_val, 3)*t_val*t_val*n2->getCoordY() +
+						t_val*t_val*t_val*n3->getCoordY() - t_val*t_val*t_val*n3->getCoordY();
+					double tz = pow(1 - t_val, 3)*nn0->getCoordZ() - pow(1 - t_val, 3)*n0->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*nn1->getCoordZ() - 3 * pow(1 - t_val, 2)*t_val*n1->getCoordZ() +
+						3 * pow(1 - t_val, 3)*t_val*t_val*nn2->getCoordZ() - 3 * pow(1 - t_val, 3)*t_val*t_val*n2->getCoordZ() +
+						t_val*t_val*t_val*n3->getCoordZ() - t_val*t_val*t_val*n3->getCoordZ();
+
+					tx = all_set[i][j]->getCoordX() + tx;
+					ty = all_set[i][j]->getCoordY() + ty;
+					tz = all_set[i][j]->getCoordZ() + tz;
+					all_set[i][j]->setCoord(
+						tx,ty,tz
+						);
+				}
+				
+			}
+
+
+		};
+
+	    void MainRepositioning::CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath){
 			
 
 
