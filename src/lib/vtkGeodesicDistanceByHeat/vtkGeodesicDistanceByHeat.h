@@ -1,8 +1,6 @@
 #ifndef vtkGeodesicDistanceByHeat_h
 #define vtkGeodesicDistanceByHeat_h
 
-#include <vtkPolyDataAlgorithm.h>
-
 /**
 * This code is a slightly modified transcription of the ANSI C code provided by Keenan Crane
 * on the website: https://www.cs.cmu.edu/~kmcrane/Projects/GeodesicsInHeat/ into a C++ VTK filter.
@@ -36,6 +34,11 @@
 *
 */
 
+#include <vtkPolyDataAlgorithm.h>
+#include <vtkSmartPointer.h>
+#include <vtkVector.h>
+
+
 /// <summary>
 /// A vtkPolyData filter that computes the "geodesic distance by heat" for the input mesh's vertices according to:
 /// Geodesics in Heat: A New Approach to Computing Distance Based on Heat Flow
@@ -65,7 +68,7 @@ public:
     /// </summary>
     /// <param name="_arg">The boundary condition. bc = 0 -> pure Neumann, 1 > bc > 0 -> Dirichlet/Neumann interpolated, bc > 1 -> pure Dirichlet. Default 0.</param>
     vtkSetMacro(BoundaryConditions, double);
-
+    
 protected:
     vtkGeodesicDistanceByHeat();
     ~vtkGeodesicDistanceByHeat();
@@ -81,6 +84,14 @@ protected:
     /// </summary>
     /// <param name="input">The input data.</param>
     void buildMatrices(vtkPolyData *input);
+        
+    /// <summary>
+    /// Computes and stores the required mesh data, namely the cotangent weights (0.5 * cot(a), where a is the angle between respective edges),
+    /// edge normals and weighted edge vectors (scaled by the cotangent weights of opposing vertices) for each edge pair of each triangle,
+    /// and the vertex areas as a sum of one third of the area of each adjacent triangles.
+    /// </summary>
+    /// <param name="input">The input, must be only triangles.</param>
+    void cacheMeshData(vtkPolyData *input);
 
     virtual int RequestData(vtkInformation *, vtkInformationVector **, vtkInformationVector *);
     
@@ -89,6 +100,27 @@ protected:
     unsigned long inputLastMTime; // the modification time of the input when it was used to compute the time step - to know whether it needs to be recomputed or not
 
     double BoundaryConditions;
+
+    bool matricesBuilt;
+
+    Eigen::VectorXd distance;
+    Eigen::VectorXd potential;
+    Eigen::VectorXd isSource;
+    Eigen::VectorXd heatNeumann;
+    Eigen::VectorXd heatDirichlet;
+
+    // pre-processed mesh data 
+    // these arrays are stored outside the mesh in order not to pollute the input mesh (and to avoid creating a copy of it),
+    // but effectively are cellData/pointData arrays of the input
+
+    // cellData array, 3-dimensional (3 values per tuple), first is the weight for vertex 0 (index in the cell), then 1 then 2.
+    vtkSmartPointer<vtkDoubleArray> cotWeights;
+    // cellData array, 9-dimensional (9 values per tuple), first 3 are the normal for edge opposite to vertex 0, then opposite to 1 and opposite to 2
+    vtkSmartPointer<vtkDoubleArray> edgeNormals; 
+    // cellData array, 9-dimensional (9 values per tuple), first 3 are edge opposite to vertex 0, then opposite to 1 and opposite to 2
+    vtkSmartPointer<vtkDoubleArray> weightedEdges;
+    // pointData array, 1-dimensional, area associated with that vertex (sum of 1/3 of areas of adjacent triangles)
+    vtkSmartPointer<vtkDoubleArray> vertexAreas;
 };
 
 #endif
