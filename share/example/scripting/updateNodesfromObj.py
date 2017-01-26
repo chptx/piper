@@ -14,19 +14,21 @@ import piper.hbm
 import piper.app
 
 def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.obj")
+    piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.obj [history name]")
     
 model = piper.app.Context.instance().project().model()
 
 # if the model is empty, we can do nothing
 if model.empty():
     piper.app.logWarning("Model is empty")
-elif 2 != len(sys.argv) :
+elif 3 != len(sys.argv) :
     printUsage()
 else :
     objFilePath = sys.argv[1]
     objIdFilePath = objFilePath+".json"
     objIndexToNodeId = None
+    if len(sys.argv) == 3:
+        model.history().addNewHistory(sys.argv[2])    
     # loading the convertion dict from the json file
     with open(objIdFilePath, 'r') as objIdFile:
         piper.app.logInfo("Reading obj id file {0} ...".format(objIdFilePath))

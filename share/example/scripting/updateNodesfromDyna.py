@@ -10,26 +10,30 @@
 
 import piper.hbm
 import piper.app
+#import piper.hbm.HistoryManager
 
 def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.obj")
+    piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.k [history name]")
     
 model = piper.app.Context.instance().project().model()
 
 # if the model is empty, we can do nothing
 if model.empty():
     piper.app.logWarning("Model is empty")
-elif 2 != len(sys.argv) :
+elif not ( len(sys.argv) in {2,3} ) :
     printUsage()
 else :
     DynaFilePath = sys.argv[1]
-    # reading obj vertices and updating the corresponding node
+    # reading Dyna vertices and updating the corresponding node
     fem = model.fem() # shortcut
     readingNodes = False #tells us if we are reading Nodes
+        # setup model in history
+    if len(sys.argv) == 3:
+        model.history().addNewHistory(sys.argv[2])
 
     # Read the updated Dyna file
     with open(DynaFilePath, 'r') as DynaFile:
-        piper.app.logInfo("Reading obj file {0} ...".format(DynaFilePath))
+        piper.app.logInfo("Reading Dyna file {0} ...".format(DynaFilePath))
         for line in DynaFile:
             # we are not reading nodes
             if line.startswith("*ELEMENT_SHELL" or "*END"):

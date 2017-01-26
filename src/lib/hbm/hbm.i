@@ -119,7 +119,7 @@ public:
     std::vector<std::string> const getHistoryList() const;
     bool isHistory(std::string const& stringID) const;
     std::string const& getCurrent() const;
-
+	void addNewHistory(std::string const& stringID);
     void setCurrentModel(std::string const& stringID);
 };
 

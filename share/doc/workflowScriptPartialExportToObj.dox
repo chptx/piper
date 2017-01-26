@@ -2,7 +2,7 @@
 
 \tableofcontents
 
-This workflow come after a  position modification or a personalization of the model within piper that went wrong. If one of the points are not in correct location, or if you want to smooth a part of the model after a transformation, this workflow will show you how to edit a part of the Piper mesh with your favorite 3D engine software.
+This workflow come after a  position modification or a personalization of the model within piper that went wrong. If one of the points are not in correct location, or if you want to smooth a part of the model after a transformation, this workflow will show you how to edit a part of the Piper mesh with your favorite 3D engine software. Note that you can use the scritps 'exportSelectedGeometryToDyna' & 'updateNodesfromDyna' the same way as this workflow to work with the LsDyna file format.
 
 \image html exportToObjWorkflow1.png "Example of disorted model"
 \image latex exportToObjWorkflow1.png "Example of disorted model" width=0.8\textwidth
@@ -41,12 +41,16 @@ Now you can edit the obj file within a 3rd party 3d software. The tests for this
   -# Go back to the Piper application.
   -# Click on the "Scripting" tab again.
   -# Select the script "UpdateNodesFromObj" within the same script folder.
-  -# Give the path for your obj file as an argument.
+  -# Give the path for your obj file and a name to be stored in the model history as an argument. example "c:/path/to/obj/file.obj modelWithSmoothedHips"
   -# Click on "Ok"
 
 The selected part of the mesh that you extracted and modified in an other 3d application is now updated accordingly to the modifications you've done on it.
 
 \image html exportToObjWorkflow4.png "Smoothing part reimported on Piper"
 \image latex exportToObjWorkflow4.png "Smoothing part reimported on Piper" width=0.8\textwidth
+
+If you wish you can apply a 3D mesh smoothing algorithm on the model currently displayed in the Piper application. To do that you can read the folowing workflow:
+
+<td>\subpage workflowPositioningSmoothing </td> 
 
 */

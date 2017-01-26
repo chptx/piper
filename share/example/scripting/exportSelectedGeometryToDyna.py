@@ -59,8 +59,6 @@ elif 2 != len(sys.argv) :
     printUsage()
 else :
     metadata = model.metadata()
-    for (name) in metadata.entities().iteritems() :
-        print name[0]
     modelVTK = model.fem().getFEModelVTK()
     nodeIds = modelVTK.getSelectedNodes()
     elem2DIds = modelVTK.getSelectedElements(2)
