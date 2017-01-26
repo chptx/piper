@@ -237,6 +237,10 @@ ModuleToolWindow {
             Layout.fillWidth: true
             title : "Transform environment"
             enabled: listEnvfiles.currentRow != -1
+
+            property var transNbDecimals : {"mm": 0, "cm": 1, "dm": 2, "m": 3}
+            property var lengthUnits : {"mm": 1000, "cm": 100, "dm": 10, "m": 1} // to convert length units
+
             GridLayout
             {
                 anchors.left: parent.left
@@ -307,8 +311,9 @@ ModuleToolWindow {
                     id: transX
                     Layout.column: 2
                     Layout.row: 3
-                    stepSize: 1
-                    decimals : 2
+                    stepSize: 5e-3 * tranformGroupBox.lengthUnits[context.modelLengthUnit] // 5mm
+                    suffix: context.modelLengthUnit
+                    decimals : tranformGroupBox.transNbDecimals[context.modelLengthUnit]
                     minimumValue: -Infinity
                     maximumValue: Infinity
                     implicitWidth: scaleX.width
@@ -323,8 +328,9 @@ ModuleToolWindow {
                     id: transY
                     Layout.column: 4
                     Layout.row: 3
-                    stepSize: 1
-                    decimals : 2
+                    stepSize: 5e-3 * tranformGroupBox.lengthUnits[context.modelLengthUnit] // 5mm
+                    suffix: context.modelLengthUnit
+                    decimals : tranformGroupBox.transNbDecimals[context.modelLengthUnit]
                     minimumValue: -Infinity
                     maximumValue: Infinity
                     implicitWidth: scaleX.width
@@ -339,8 +345,9 @@ ModuleToolWindow {
                     id: transZ
                     Layout.column: 6
                     Layout.row: 3
-                    stepSize: 1
-                    decimals: 2
+                    stepSize: 5e-3 * tranformGroupBox.lengthUnits[context.modelLengthUnit] // 5mm
+                    suffix: context.modelLengthUnit
+                    decimals : tranformGroupBox.transNbDecimals[context.modelLengthUnit]
                     minimumValue: -Infinity
                     maximumValue: Infinity
                     implicitWidth: scaleX.width
@@ -355,8 +362,9 @@ ModuleToolWindow {
                     id: rotX
                     Layout.column: 2
                     Layout.row: 4
-                    stepSize: 1
-                    decimals : 2
+                    stepSize: 5
+                    suffix: '°'
+                    decimals : 0
                     minimumValue: -360
                     maximumValue: 360
                     implicitWidth: scaleX.width
@@ -371,8 +379,9 @@ ModuleToolWindow {
                     id: rotY
                     Layout.column: 4
                     Layout.row: 4
-                    stepSize: 1
-                    decimals : 2
+                    stepSize: 5
+                    suffix: '°'
+                    decimals : 0
                     minimumValue: -360
                     maximumValue: 360
                     implicitWidth: scaleX.width
@@ -387,8 +396,9 @@ ModuleToolWindow {
                     id: rotZ
                     Layout.column: 6
                     Layout.row: 4
-                    stepSize: 1
-                    decimals: 2
+                    stepSize: 5
+                    suffix: '°'
+                    decimals : 0
                     minimumValue: -360
                     maximumValue: 360
                     implicitWidth: scaleX.width
