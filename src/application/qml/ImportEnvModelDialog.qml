@@ -243,24 +243,21 @@ ModuleToolWindow {
 
             GridLayout
             {
+                columns: 6
                 anchors.left: parent.left
                 anchors.right: parent.right
+
                 Label {
                     Layout.columnSpan: 6
-                    Layout.row : 1
                     id: transformHint
                     text: "Select an environment in the table above to transform it"
                     color: "red"
                 }
                 Label {
-                    Layout.column: 1
-                    Layout.row: 2
                     text: "Scale X:"
                 }
                 SpinBox {
                     id: scaleX
-                    Layout.column: 2
-                    Layout.row: 2
                     stepSize: 0.1
                     decimals : 2
                     minimumValue: -Infinity
@@ -269,14 +266,10 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
-                    Layout.column: 3
-                    Layout.row: 2
                     text: "Scale Y:"
                 }
                 SpinBox {
                     id: scaleY
-                    Layout.column: 4
-                    Layout.row: 2
                     stepSize: 0.1
                     decimals : 2
                     minimumValue: -Infinity
@@ -286,14 +279,10 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
-                    Layout.column: 5
-                    Layout.row: 2
                     text: "Scale Z:"
                 }
                 SpinBox {
                     id: scaleZ
-                    Layout.column: 6
-                    Layout.row: 2
                     stepSize: 0.1
                     decimals: 2
                     minimumValue: -Infinity
@@ -303,14 +292,10 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
-                    Layout.column: 1
-                    Layout.row: 3
                     text: "Translate X:"
                 }
                 SpinBox {
                     id: transX
-                    Layout.column: 2
-                    Layout.row: 3
                     stepSize: 5e-3 * tranformGroupBox.lengthUnits[context.modelLengthUnit] // 5mm
                     suffix: context.modelLengthUnit
                     decimals : tranformGroupBox.transNbDecimals[context.modelLengthUnit]
@@ -320,14 +305,10 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }
                 Label {
-                    Layout.column: 3
-                    Layout.row: 3
                     text: "Translate Y:"
                 }
                 SpinBox {
                     id: transY
-                    Layout.column: 4
-                    Layout.row: 3
                     stepSize: 5e-3 * tranformGroupBox.lengthUnits[context.modelLengthUnit] // 5mm
                     suffix: context.modelLengthUnit
                     decimals : tranformGroupBox.transNbDecimals[context.modelLengthUnit]
@@ -337,14 +318,10 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }
                 Label {
-                    Layout.column: 5
-                    Layout.row: 3
                     text: "Translate Z:"
                 }
                 SpinBox {
                     id: transZ
-                    Layout.column: 6
-                    Layout.row: 3
                     stepSize: 5e-3 * tranformGroupBox.lengthUnits[context.modelLengthUnit] // 5mm
                     suffix: context.modelLengthUnit
                     decimals : tranformGroupBox.transNbDecimals[context.modelLengthUnit]
@@ -354,14 +331,10 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }
                 Label {
-                    Layout.column: 1
-                    Layout.row: 4
                     text: "Rotate X:"
                 }
                 SpinBox {
                     id: rotX
-                    Layout.column: 2
-                    Layout.row: 4
                     stepSize: 5
                     suffix: '°'
                     decimals : 0
@@ -371,14 +344,10 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setRotation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, rotX.value, rotY.value, rotZ.value)
                 }
                 Label {
-                    Layout.column: 3
-                    Layout.row: 4
                     text: "Rotate Y:"
                 }
                 SpinBox {
                     id: rotY
-                    Layout.column: 4
-                    Layout.row: 4
                     stepSize: 5
                     suffix: '°'
                     decimals : 0
@@ -388,14 +357,10 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setRotation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, rotX.value, rotY.value, rotZ.value)
                 }
                 Label {
-                    Layout.column: 5
-                    Layout.row: 4
                     text: "Rotate Z:"
                 }
                 SpinBox {
                     id: rotZ
-                    Layout.column: 6
-                    Layout.row: 4
                     stepSize: 5
                     suffix: '°'
                     decimals : 0
