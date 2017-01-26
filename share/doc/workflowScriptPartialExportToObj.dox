@@ -17,7 +17,7 @@ This workflow come after a  position modification or a personalization of the mo
 \image latex exportToObjWorkflow2.png "Select the disorted parts" width=0.8\textwidth
 
   -# Click on "Scripting" tab from the upper menu and select "run script"
-  -# Select the script "ExportSelectedGemoetryToObj" located in: "piper/share/example/scripting/" folder.
+  -# Select the script "ExportSelectedGeometryToObj" located in: "piper/share/example/scripting/" folder.
   -# As arguments, put the path of the output .obj file you want to generate, and click on "Ok"
 
 \image html ExportFromPiperToObj.png "Example of how to use the script menu in Piper"
@@ -33,8 +33,7 @@ Now you can edit the obj file within a 3rd party 3d software. The tests for this
 \image html exportToObjWorkflow5.png "Smoothing performed by meshlab on disorted part"
 \image latex exportToObjWorkflow5.png "Example of how to use the script menu in Piper" width=0.8\textwidth
 
-  -# When it's done, export the model as an .obj and rewrite the one you exported previously.
-  -# It's important to make sur to uncheck everything in the following saving options menu, then press "Ok".
+  -# When it's done, export the model as an .obj and overwrite the one you exported previously from PIPER application.
 
 \section workflow_ImportBackObj Import the obj back to Piper
 
