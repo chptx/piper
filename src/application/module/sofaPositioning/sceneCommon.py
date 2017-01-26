@@ -80,10 +80,10 @@ def findLandmarkRigid(landmark):
     return findBoneRigid(piper.anatomyDB.getLandmarkBoneList(landmark))
 
 def addVisualStyle():
-    for bone in scene.rigids.values():
+    for bone in scene.rigids.values(): # special case, bones can have several visuals
         for visual in bone.visuals.values():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
-    for solid in model.getSolidsByTags({"skin"}):
+    for solid in model.getSolidsByTags({"skin", "ligament", "capsule"}):
         for visual in scene.visuals[solid.id].values():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
 
