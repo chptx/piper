@@ -37,6 +37,9 @@
 #include <vtkPolyDataAlgorithm.h>
 #include <vtkSmartPointer.h>
 #include <vtkVector.h>
+#include <vtkBitArray.h>
+
+#include <Eigen/Sparse>
 
 
 /// <summary>
@@ -100,6 +103,7 @@ protected:
     unsigned long inputLastMTime; // the modification time of the input when it was used to compute the time step - to know whether it needs to be recomputed or not
 
     double BoundaryConditions;
+    double lastUsedBC; // boundary conditions that were used in the last run - if they changed, the matrices have to be recomputed
 
     bool matricesBuilt;
 
@@ -108,6 +112,10 @@ protected:
     Eigen::VectorXd isSource;
     Eigen::VectorXd heatNeumann;
     Eigen::VectorXd heatDirichlet;
+
+    Eigen::SparseMatrix<double> heatFlowDirichlet;
+    Eigen::SparseMatrix<double> heatFlowNeumann;
+    Eigen::SparseMatrix<double> laplacian;
 
     // pre-processed mesh data 
     // these arrays are stored outside the mesh in order not to pollute the input mesh (and to avoid creating a copy of it),
@@ -121,6 +129,10 @@ protected:
     vtkSmartPointer<vtkDoubleArray> weightedEdges;
     // pointData array, 1-dimensional, area associated with that vertex (sum of 1/3 of areas of adjacent triangles)
     vtkSmartPointer<vtkDoubleArray> vertexAreas;
+    // pointData array, contains lists of IDs of neighbor vertices for each vertex for each face they share, i.e. the entries can be duplicated
+    std::vector<vtkSmartPointer<vtkIdList>> vertexNeighbors;
+    // pointData array, marks 0 if the vertex is not on the boundary and 1 if it is
+    vtkSmartPointer<vtkBitArray> boundaryVertices;
 };
 
 #endif

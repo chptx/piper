@@ -5,8 +5,7 @@
 #include <vtkMath.h>
 #include <vtkDoubleArray.h>
 #include <vtkCellData.h>
-
-#include <Eigen/Sparse>
+#include <vtkSortDataArray.h>
 
 vtkStandardNewMacro(vtkGeodesicDistanceByHeat);
 
@@ -17,6 +16,7 @@ vtkGeodesicDistanceByHeat::vtkGeodesicDistanceByHeat()
     TimeStep = -1;
     dt = -1;
     BoundaryConditions = 0;
+    lastUsedBC = nan("");
     matricesBuilt = false;
 }
 
@@ -47,9 +47,14 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
         estimateTimeMeanEdgeLength(input);
 
     // 2. build matrices and mesh data
-    if (inputLastMTime != input->GetMTime() || !matricesBuilt) // if the input changed since last time or the matrices have not been built yet
+    if (lastUsedBC == nan("") || !matricesBuilt
+        || inputLastMTime != input->GetMTime() || lastUsedBC != BoundaryConditions) // if the input changed since last time or the matrices have not been built yet
     {
+        input->BuildLinks(); // to be able to get cells adjacent to point
+        buildMatrices(input);
     }
+    inputLastMTime = input->GetMTime(); // note the MTime of the input to know if time step and matrices need to be updated in case of future querries
+    lastUsedBC = BoundaryConditions;
 
     // 2.b initialize
     distance.fill(0);
@@ -62,7 +67,6 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
 
     output->ShallowCopy(input);
 
-    inputLastMTime = input->GetMTime(); // note the MTime of the input to know if time step and matrices need to be updated in case of future querries
     return 1;
 }
 
@@ -108,15 +112,104 @@ void vtkGeodesicDistanceByHeat::buildMatrices(vtkPolyData *input)
     distance.resize(npts);
     potential.resize(npts);
     isSource.resize(npts);
-    // allocate space for both solutions - this way we don't need to track if boundary conditions were changed in-between runs or not and the overhead is minimal
-    heatNeumann.resize(npts);
-    heatDirichlet.resize(npts);
+    // allocate space only for solutions that will be actually computed
+    if (BoundaryConditions < 1)
+        heatNeumann.resize(npts);
+    if (BoundaryConditions > 0)
+        heatDirichlet.resize(npts);
 
     // build mesh data - weights etc. - needed to fill the matrices
     cacheMeshData(input);
 
-  //  hmTriDistanceBuildMatrices(distance);
-    //hmTriDistanceFactorMatrices(distance);
+    // fill nonzero entries
+    std::vector<Eigen::Triplet<double>> nonzerosLaplacian;
+    std::vector<Eigen::Triplet<double>> nonzerosNeumann;
+    std::vector<Eigen::Triplet<double>> nonzerosDirichlet;
+    int nz = 0;
+    vtkSmartPointer<vtkIdList> adjCells = vtkSmartPointer<vtkIdList>::New();
+    for (vtkIdType i = 0; i < npts; i++)
+    {
+        // get the (duplicated) neighbors of this vertex
+        vtkSmartPointer<vtkIdList> neighbors = vertexNeighbors[i];
+
+        // get sum of neighbors' weights
+        double columnSum = 0;
+        // array to store sum of weights of each neighbor vertex across faces that it shares with the current vertex
+        vtkSmartPointer<vtkDoubleArray> neighborContribution = vtkSmartPointer<vtkDoubleArray>::New();
+        neighborContribution->SetNumberOfComponents(1);
+        neighborContribution->SetNumberOfTuples(neighbors->GetNumberOfIds());
+        neighborContribution->FillComponent(0, 0);// start with 0 weight, then append to this
+        input->GetPointCells(i, adjCells);
+        for (vtkIdType j = 0; j < adjCells->GetNumberOfIds(); j++) // for each adjacent cell to vertex i
+        {
+            vtkIdType cellID = adjCells->GetId(j);
+            vtkIdList* cellPoints = input->GetCell(cellID)->GetPointIds();
+            for (vtkIdType k = 0; k < cellPoints->GetNumberOfIds(); k++) // for each vertex of that cell
+            {
+                vtkIdType neiID = cellPoints->GetId(k);
+                if (neiID != i) // if it's not the current vertex -> it is neighbor -> add the contribution
+                    neighborContribution->SetValue(neiID, neighborContribution->GetValue(neiID) + cotWeights->GetTuple(cellID)[k]); 
+            }
+        }
+        for (vtkIdType j = 0; j < neighborContribution->GetNumberOfTuples(); j++)
+            columnSum += neighborContribution->GetValue(j);
+        
+        // set off-diagonal entries below the diagonal (we are filling per-column -> filling column i, row currentNeighbor)
+        for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
+        {
+            vtkIdType currentNeighbor = neighbors->GetId(j); // index of the j-th neighbor
+
+            if (currentNeighbor > i) // fill only rows below the diagonal - the matrices are symetric
+            {
+                // !!!!!! Potential issue with neighbor contribution - the original code fills it with weights that to me look like they belong to the other neighbor
+                // i.e. for neighbors of vertex f[0], it assigns weight w[2] to vertex f[1] and for f[2] assigns weight w[1], which seems to be incorrect with regards
+                // to how the weight array is constructed, but probably does not have a big impact on "nice" meshes (with evenly sized triangles)
+                // ...or maybe I am wrong, in that case, the code above that generates the neighborContribution has to be changed 
+                nonzerosLaplacian.push_back(Eigen::Triplet<double>(currentNeighbor, i, -neighborContribution->GetValue(currentNeighbor)));
+
+                // prepare neumann and dirichlet soutions only as necessarry
+                if (BoundaryConditions < 1) 
+                    nonzerosNeumann.push_back(Eigen::Triplet<double>(currentNeighbor, i, -neighborContribution->GetValue(currentNeighbor) * dt));
+                if (BoundaryConditions > 0)
+                {
+                    if (boundaryVertices->GetValue(i) || boundaryVertices->GetValue(currentNeighbor))
+                    {
+                        // set off-diagonals to zero so that we retain
+                        // the same sparsity pattern as other matrices
+                        nonzerosDirichlet.push_back(Eigen::Triplet<double>(currentNeighbor, i, 0));
+                    }
+                    else
+                        nonzerosNeumann.push_back(Eigen::Triplet<double>(currentNeighbor, i, -neighborContribution->GetValue(currentNeighbor) * dt));
+                }
+            }
+        }
+        // set the diagonal entry (for eigen it does not matter where in the initializer list it is
+        nonzerosLaplacian.push_back(Eigen::Triplet<double>(i, i, columnSum)); // !!! Removed regularization term for strict positive definitness - we will see if it's required for eigen
+        if (BoundaryConditions < 1)
+            nonzerosNeumann.push_back(Eigen::Triplet<double>(i, i, vertexAreas->GetValue(i) + dt * columnSum));
+        if (BoundaryConditions > 0)
+        {
+            if (boundaryVertices->GetValue(i))
+                nonzerosDirichlet.push_back(Eigen::Triplet<double>(i, i, vertexAreas->GetValue(i)));
+            else
+                nonzerosDirichlet.push_back(Eigen::Triplet<double>(i, i, vertexAreas->GetValue(i) + dt * columnSum));
+        }
+    }
+    // finally set the matrices
+    laplacian.resize(npts, npts);
+    laplacian.setFromTriplets(nonzerosLaplacian.begin(), nonzerosLaplacian.end());
+    if (BoundaryConditions < 1)
+    {
+        heatFlowNeumann.resize(npts, npts);
+        heatFlowNeumann.setFromTriplets(nonzerosNeumann.begin(), nonzerosNeumann.end());
+    }
+    if (BoundaryConditions > 0)
+    {
+        heatFlowDirichlet.resize(npts, npts);
+        heatFlowDirichlet.setFromTriplets(nonzerosDirichlet.begin(), nonzerosDirichlet.end());
+    }
+
+    //TODO hmTriDistanceFactorMatrices(distance);
 
     matricesBuilt = true;
 }
@@ -137,6 +230,10 @@ void vtkGeodesicDistanceByHeat::cacheMeshData(vtkPolyData *input)
     vertexAreas->SetNumberOfComponents(1);
     vertexAreas->SetNumberOfTuples(input->GetNumberOfPoints());
     vertexAreas->FillComponent(0, 0); // initialize areas to zero for all vertices
+    std::vector<vtkSmartPointer<vtkIdList>> duplVertexNeighbors;
+    duplVertexNeighbors.resize(input->GetNumberOfPoints());
+    for (int i = 0; i < duplVertexNeighbors.size(); i++)
+        duplVertexNeighbors[i] = vtkSmartPointer<vtkIdList>::New();
 
     double p[3][3];
     double e[9], eN[9], N[9], w[3], u[3], v[3];
@@ -145,9 +242,12 @@ void vtkGeodesicDistanceByHeat::cacheMeshData(vtkPolyData *input)
     {
         // get vertex coordinates 
         vtkIdList *curCellPoints = input->GetCell(i)->GetPointIds();
-        points->GetPoint(curCellPoints->GetId(0), p[0]);
-        points->GetPoint(curCellPoints->GetId(1), p[1]);
-        points->GetPoint(curCellPoints->GetId(2), p[2]);
+        int id0 = curCellPoints->GetId(0);
+        int id1 = curCellPoints->GetId(1);
+        int id2 = curCellPoints->GetId(2);
+        points->GetPoint(id0, p[0]);
+        points->GetPoint(id1, p[1]);
+        points->GetPoint(id2, p[2]);
 
         // compute edge vectors 
         vtkMath::Subtract(p[2], p[1], &(e[0]));
@@ -166,9 +266,9 @@ void vtkGeodesicDistanceByHeat::cacheMeshData(vtkPolyData *input)
         double area = N1norm / 6.0;
 
         // add contribution to each of the three corner vertices 
-        vertexAreas->SetValue(curCellPoints->GetId(0), area + vertexAreas->GetValue(curCellPoints->GetId(0)));
-        vertexAreas->SetValue(curCellPoints->GetId(1), area + vertexAreas->GetValue(curCellPoints->GetId(1)));
-        vertexAreas->SetValue(curCellPoints->GetId(2), area + vertexAreas->GetValue(curCellPoints->GetId(2)));
+        vertexAreas->SetValue(id0, area + vertexAreas->GetValue(id0));
+        vertexAreas->SetValue(id1, area + vertexAreas->GetValue(id1));
+        vertexAreas->SetValue(id2, area + vertexAreas->GetValue(id2));
 
         // compute cotangent weights as 0.5 * (cos / sin)
         w[0] = 0.5 * (vtkMath::Dot(&(e[3]), &(e[6])) / N0norm);
@@ -189,6 +289,35 @@ void vtkGeodesicDistanceByHeat::cacheMeshData(vtkPolyData *input)
         weightedEdges->SetTuple(i, e);
         edgeNormals->SetTuple(i, eN);
         cotWeights->SetTuple(i, w);
+
+        // to each vertex, add the other two as neighbors. they will be duplicated (for each face they share), but that is later use to find out which are boundary
+        vertexNeighbors[id0]->InsertNextId(id1);
+        vertexNeighbors[id0]->InsertNextId(id2);
+        vertexNeighbors[id1]->InsertNextId(id0);
+        vertexNeighbors[id1]->InsertNextId(id2);
+        vertexNeighbors[id2]->InsertNextId(id0);
+        vertexNeighbors[id2]->InsertNextId(id1);
+    }
+
+    // make neighbors list unique and mark boundary neighbors
+    vertexNeighbors.resize(input->GetNumberOfPoints());
+
+    boundaryVertices = vtkSmartPointer<vtkBitArray>::New();
+    boundaryVertices->SetNumberOfComponents(1);
+    boundaryVertices->SetNumberOfTuples(input->GetNumberOfPoints());
+    boundaryVertices->FillComponent(0, 1); // at the beggining, set all as boundary
+    for (vtkIdType i = 0; i < input->GetNumberOfPoints(); i++)
+    {
+        vertexNeighbors[i] = vtkSmartPointer<vtkIdList>::New();
+        for (vtkIdType j = 0; j < duplVertexNeighbors[i]->GetNumberOfIds(); j++)
+        {
+            vtkIdType neiID = duplVertexNeighbors[i]->GetId(j);
+            if (vertexNeighbors[i]->IsId(neiID))
+                boundaryVertices->SetValue(neiID, 0);
+            else
+                vertexNeighbors[i]->InsertNextId(neiID);
+        }
+        vtkSortDataArray::Sort(vertexNeighbors[i]);
     }
 }
 
