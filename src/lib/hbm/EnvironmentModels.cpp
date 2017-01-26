@@ -147,12 +147,15 @@ namespace piper {
         void EnvironmentModels::read(const std::string& file) {
 			tinyxml2::XMLDocument model;
 			model.LoadFile(file.c_str());
-			if (model.Error()) {
-				std::cerr << "[FAILED] Load model file: " << file << std::endl;
-				if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
-				if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
-				if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
-			}
+            if (model.Error()) {
+                clear();
+                std::stringstream str;
+                str << "Failed to load file: " << file << std::endl;
+                if(model.ErrorName())	    str << model.ErrorName() << std::endl;
+                if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+                if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                throw std::runtime_error(str.str().c_str());
+            }
 
 			clear();
 			tinyxml2::XMLElement* element;
