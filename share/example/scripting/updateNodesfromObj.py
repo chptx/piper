@@ -41,14 +41,16 @@ else :
     with open(objFilePath, 'r') as objFile:
         piper.app.logInfo("Reading obj file {0} ...".format(objFilePath))
         for line in objFile:
-            if not "v" == line[0]:
-                continue
-            coord = map(float, line.split(' ')[1:4])
-            if str(currentIndex) in objIndexToNodeId:
-                node = fem.getNode(objIndexToNodeId[str(currentIndex)])
-                node.setCoord(coord[0], coord[1], coord[2])
-            else:
-                piper.app.logWarning("No id found for vertex {0}, skipped".format(currentIndex))
-            currentIndex+=1
+            if line.startswith('#'): continue
+            values = line.split()
+            if not values: continue
+            if values[0] == 'v':
+                coord = map(float, values[1:4])
+                if str(currentIndex) in objIndexToNodeId:
+                    node = fem.getNode(objIndexToNodeId[str(currentIndex)])
+                    node.setCoord(coord[0], coord[1], coord[2])
+                else:
+                    piper.app.logWarning("No id found for vertex {0}, skipped".format(currentIndex))
+                currentIndex+=1
     piper.app.modelUpdated() # send the appropriate signal to refresh the application
         
