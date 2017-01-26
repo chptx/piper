@@ -64,6 +64,7 @@ targetBin=targetBin(active);
 %
 % 1.a) sort the bins of the source population
 %
+disp(['DEBUG/TEST: number of subjects before bin selection:',num2str(size(XU,1))])
 % first, check that all bins have identical criteria
 Ncrit=sourceBin{1}.Ncriteria;
 colCritU=zeros(Ncrit,1);
@@ -136,7 +137,14 @@ for i=1:Nbins
     Samples{i}=find(binU==i);
     NBinSamplesSource(i)=length(Samples{i});
 end
+
+disp(['DEBUG/TEST:   size of bins before upsampling:',num2str(NBinSamplesSource(:).')])
+
+
 NSource=sum(NBinSamplesSource);
+if NSource==0
+    error('The population bins are empty.  Please check their criteria.')
+end
 percentageSource=NBinSamplesSource/NSource;
 %
 % The number of samples in each bin of the target population must be
@@ -150,6 +158,10 @@ NTarget_min = NSource * max(percentageSource./percentage);
 % This is rounded...
 NBinSamplesTarget=round(NTarget_min*percentage);
 %
+
+disp(['DEBUG/TEST:   size of bins after upsampling:',num2str(NBinSamplesTarget(:).')])
+
+
 % Note that using this strategy to assign the number of samples in each bin
 %    of the target population on the CAESAR women data (removing the subjects with
 %    incomplete data), gives 3350 upsampled subjects.  This differs from
@@ -176,6 +188,11 @@ for i=1:Nbins
     ind=ind+NUi;
     % add missing subjects one by one (upsampling)
     for j=1:(NBinSamplesTarget(i)-NBinSamplesSource(i));
+        % 
+        if NUi==0
+            error('The ',num2str(i),'-th bin is empty.  Upsampling is impossible.');
+        end
+        %
         sampleUi=ceil(rand*NUi);
         XU_vrt(ind+1,:)=XUi(sampleUi,:);
         YU_vrt(ind+1,:)=YUi(sampleUi,:);
@@ -183,6 +200,8 @@ for i=1:Nbins
         ind=ind+1;
     end
 end
+%
+disp(['DEBUG/TEST: number of subjects after upsampling:',num2str(size(XU_vrt,1))])
 %
 end
 %
