@@ -362,7 +362,11 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             const Metadata::GenericMetadataCont& genericMetadatas = model.metadata().genericmetadatas();
             out << INFO << "Generic metadata (" << genericMetadatas.size() << "): ";
             for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin() ; it != genericMetadatas.end() ; ++it) {
-                out << QString::fromStdString( it->second.name()) << ", ";
+                out << QString::fromStdString( it->second.name());
+                if (verbose) {
+                    out << "(" << it->second.getNodeIdVec(model.fem()).size() << ")";
+                }
+                out << ", ";
             }
         }
         else
