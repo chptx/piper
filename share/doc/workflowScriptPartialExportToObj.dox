@@ -9,7 +9,7 @@ This workflow come after a  position modification or a personalization of the mo
 
 \section workflow_exportToObjFile Export to Obj file
 
-  -# Open the picking window from any module.
+  -# Open the picking window from any module. Make sure that the option "visualize full model" is unchecked in the Entity Display window. Export supports only selection on model entities. 
   -# Click on "Box element Picker"
   -# Select the part of the mesh you want to export with the box picking tool.
 
