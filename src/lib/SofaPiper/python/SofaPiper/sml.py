@@ -75,6 +75,9 @@ class Model(SofaPython.sml.Model):
                             nodeIdToIndex = entity.getEnvelopNodesToIndexMap(hbmModel.fem())
                             group = SofaPython.sml.Model.Mesh.Group()
                             for id in nodeIds:
+                                if not id in nodeIdToIndex:
+                                    piper.app.logWarning("no node {0} in entity {1} as requested by {2} - ignored".format(id, solid.name, name))
+                                    continue
                                 group.index.append(nodeIdToIndex[id])
                             group.tags.add("capsule")
                             group.tags.add("toBePainted")
