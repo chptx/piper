@@ -125,17 +125,21 @@ namespace piper {
 				elementadd->InsertEndChild(xmlUnit);
 
                 // transformation
-                tinyxml2::XMLElement* xmlTranslation = element->GetDocument()->NewElement("translation");
-                serializeCoord(xmlTranslation, model->envmodel().getTranslation());
-                elementadd->InsertEndChild(xmlTranslation);
-                tinyxml2::XMLElement* xmlRotation = element->GetDocument()->NewElement("rotation");
-                serializeCoord(xmlRotation, model->envmodel().getRotation());
-                elementadd->InsertEndChild(xmlRotation);
-                tinyxml2::XMLElement* xmlScale = element->GetDocument()->NewElement("scale");
-                serializeCoord(xmlScale, model->envmodel().getScale());
-                elementadd->InsertEndChild(xmlScale);
-
-				//element->InsertEndChild(elementadd);
+                if (!model->envmodel().getTranslation().isApprox(Coord::Zero())) {
+                    tinyxml2::XMLElement* xmlTranslation = element->GetDocument()->NewElement("translation");
+                    serializeCoord(xmlTranslation, model->envmodel().getTranslation());
+                    elementadd->InsertEndChild(xmlTranslation);
+                }
+                if (!model->envmodel().getRotation().isApprox(Coord::Zero())) {
+                    tinyxml2::XMLElement* xmlRotation = element->GetDocument()->NewElement("rotation");
+                    serializeCoord(xmlRotation, model->envmodel().getRotation());
+                    elementadd->InsertEndChild(xmlRotation);
+                }
+                if (!model->envmodel().getScale().isApprox(Coord::Ones())) {
+                    tinyxml2::XMLElement* xmlScale = element->GetDocument()->NewElement("scale");
+                    serializeCoord(xmlScale, model->envmodel().getScale());
+                    elementadd->InsertEndChild(xmlScale);
+                }
 			}
 
 		}
