@@ -237,155 +237,142 @@ ModuleToolWindow {
             Layout.fillWidth: true
             title : "Transform environment"
             enabled: listEnvfiles.currentRow != -1
+
+            property var transNbDecimals : {"mm": 0, "cm": 1, "dm": 2, "m": 3}
+            property var lengthUnits : {"mm": 1000, "cm": 100, "dm": 10, "m": 1} // to convert length units
+
             GridLayout
             {
+                columns: 6
                 anchors.left: parent.left
                 anchors.right: parent.right
+
                 Label {
                     Layout.columnSpan: 6
-                    Layout.row : 1
                     id: transformHint
                     text: "Select an environment in the table above to transform it"
                     color: "red"
                 }
                 Label {
-                    Layout.column: 1
-                    Layout.row: 2
+                    Layout.alignment: Qt.AlignRight
                     text: "Scale X:"
                 }
                 SpinBox {
                     id: scaleX
-                    Layout.column: 2
-                    Layout.row: 2
                     stepSize: 0.1
                     decimals : 2
                     minimumValue: -Infinity
                     maximumValue: Infinity
+                    value: 1.
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
-                    Layout.column: 3
-                    Layout.row: 2
+                    Layout.alignment: Qt.AlignRight
                     text: "Scale Y:"
                 }
                 SpinBox {
                     id: scaleY
-                    Layout.column: 4
-                    Layout.row: 2
                     stepSize: 0.1
                     decimals : 2
                     minimumValue: -Infinity
                     maximumValue: Infinity
+                    value: 1.
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
-                    Layout.column: 5
-                    Layout.row: 2
+                    Layout.alignment: Qt.AlignRight
                     text: "Scale Z:"
                 }
                 SpinBox {
                     id: scaleZ
-                    Layout.column: 6
-                    Layout.row: 2
                     stepSize: 0.1
                     decimals: 2
                     minimumValue: -Infinity
                     maximumValue: Infinity
+                    value: 1.
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
-                    Layout.column: 1
-                    Layout.row: 3
+                    Layout.alignment: Qt.AlignRight
                     text: "Translate X:"
                 }
                 SpinBox {
                     id: transX
-                    Layout.column: 2
-                    Layout.row: 3
-                    stepSize: 1
-                    decimals : 2
+                    stepSize: 5e-3 * tranformGroupBox.lengthUnits[context.modelLengthUnit] // 5mm
+                    suffix: context.modelLengthUnit
+                    decimals : tranformGroupBox.transNbDecimals[context.modelLengthUnit]
                     minimumValue: -Infinity
                     maximumValue: Infinity
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }
                 Label {
-                    Layout.column: 3
-                    Layout.row: 3
+                    Layout.alignment: Qt.AlignRight
                     text: "Translate Y:"
                 }
                 SpinBox {
                     id: transY
-                    Layout.column: 4
-                    Layout.row: 3
-                    stepSize: 1
-                    decimals : 2
+                    stepSize: 5e-3 * tranformGroupBox.lengthUnits[context.modelLengthUnit] // 5mm
+                    suffix: context.modelLengthUnit
+                    decimals : tranformGroupBox.transNbDecimals[context.modelLengthUnit]
                     minimumValue: -Infinity
                     maximumValue: Infinity
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }
                 Label {
-                    Layout.column: 5
-                    Layout.row: 3
+                    Layout.alignment: Qt.AlignRight
                     text: "Translate Z:"
                 }
                 SpinBox {
                     id: transZ
-                    Layout.column: 6
-                    Layout.row: 3
-                    stepSize: 1
-                    decimals: 2
+                    stepSize: 5e-3 * tranformGroupBox.lengthUnits[context.modelLengthUnit] // 5mm
+                    suffix: context.modelLengthUnit
+                    decimals : tranformGroupBox.transNbDecimals[context.modelLengthUnit]
                     minimumValue: -Infinity
                     maximumValue: Infinity
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }
                 Label {
-                    Layout.column: 1
-                    Layout.row: 4
+                    Layout.alignment: Qt.AlignRight
                     text: "Rotate X:"
                 }
                 SpinBox {
                     id: rotX
-                    Layout.column: 2
-                    Layout.row: 4
-                    stepSize: 1
-                    decimals : 2
+                    stepSize: 5
+                    suffix: '°'
+                    decimals : 0
                     minimumValue: -360
                     maximumValue: 360
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setRotation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, rotX.value, rotY.value, rotZ.value)
                 }
                 Label {
-                    Layout.column: 3
-                    Layout.row: 4
+                    Layout.alignment: Qt.AlignRight
                     text: "Rotate Y:"
                 }
                 SpinBox {
                     id: rotY
-                    Layout.column: 4
-                    Layout.row: 4
-                    stepSize: 1
-                    decimals : 2
+                    stepSize: 5
+                    suffix: '°'
+                    decimals : 0
                     minimumValue: -360
                     maximumValue: 360
                     implicitWidth: scaleX.width
                     onValueChanged : myEnvManager.setRotation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, rotX.value, rotY.value, rotZ.value)
                 }
                 Label {
-                    Layout.column: 5
-                    Layout.row: 4
+                    Layout.alignment: Qt.AlignRight
                     text: "Rotate Z:"
                 }
                 SpinBox {
                     id: rotZ
-                    Layout.column: 6
-                    Layout.row: 4
-                    stepSize: 1
-                    decimals: 2
+                    stepSize: 5
+                    suffix: '°'
+                    decimals : 0
                     minimumValue: -360
                     maximumValue: 360
                     implicitWidth: scaleX.width
@@ -407,7 +394,7 @@ ModuleToolWindow {
                     minimumValue: 0
                     maximumValue: 1
                     value: 1
-                    onValueChanged : myEnvManager.setEnvOpacity(value)
+                    onValueChanged : context.envOpacityChanged(value)
                 }
             }
         }

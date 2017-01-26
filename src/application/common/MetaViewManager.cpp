@@ -485,12 +485,12 @@ namespace piper {
                             Context::instance().display().Render();
 						}
                         else{  // Create Frame if it does not exist
-                            Node const& nodeorigin = m_fem.getNode(pFrame->getOriginId());
-                            Node const& nodefirstdir = m_fem.getNode(pFrame->getFirstDirectionId());
-                            Node const& nodeseconddir = m_fem.getNode(pFrame->getPlaneId());
-
-                            Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir, Context::instance().display().FRAME_LENGTH),
-                                name.str(), false);
+                                Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
+                                Eigen::Isometry3d frame(framequat);
+                                frame.translation() = m_fem.getFrameOrigin(id);
+                                frame.matrix().transposeInPlace();
+                                Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
+                                    name.str(), false);
                             Context::instance().display().Refresh(false);
 						}
 					}
@@ -526,14 +526,13 @@ namespace piper {
                         }
                         else{
                             // Create Frame if it does not exist
-                            const FramePtr pFrame = coordframes.getEntity(id);
-                            if (pFrame->isCompletelyDefined())
+                            if (m_fem.get<Frame>(id)->isCompletelyDefined())
                             {
-                                Node const& nodeorigin = m_fem.getNode(pFrame->getOriginId());
-                                Node const& nodefirstdir = m_fem.getNode(pFrame->getFirstDirectionId());
-                                Node const& nodeseconddir = m_fem.getNode(pFrame->getPlaneId());
-
-                                Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir, Context::instance().display().FRAME_LENGTH),
+                                Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
+                                Eigen::Isometry3d frame(framequat);
+                                frame.translation() = m_fem.getFrameOrigin(id);
+                                frame.matrix().transposeInPlace();
+                                Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
                                     name.str(), false);
                                 Context::instance().display().Refresh(false);
                             }

@@ -484,19 +484,19 @@ namespace piper {
             /// The scale transformation of this model.
             /// </summary>
             /// <returns>3 scale factors - for X, Y and Z axis on indices 0, 1, 2 respectively of the returned array.</returns>
-            const double* getScale();
+            const Coord &getScale() const;
 
             /// <summary>
             /// The translation transformation of this model.
             /// </summary>
             /// <returns>3 translation distances - for X, Y and Z axis on indices 0, 1, 2 respectively of the returned array.</returns>
-            const double* getTranslation();
+            const Coord &getTranslation() const;
 
             /// <summary>
             /// The rotation transformation of this model.
             /// </summary>
             /// <returns>3 rotation angles - around X, Y and Z axis on indices 0, 1, 2 respectively of the returned array. In radians.</returns>
-            const double* getRotation();
+            const Coord &getRotation() const;
 
 			GroupNodePtr get_GroupNodePtr();
 
@@ -547,9 +547,9 @@ namespace piper {
 
 
             // transformations for this model. Index 0 = X-axis, 1 = Y, 2 = Z
-            double t_scale[3];
-            double t_translation[3];
-            double t_rotation[3]; // in degrees
+            Coord t_scale;
+            Coord t_translation;
+            Coord t_rotation; // in degrees
 
             /// pointer to ModelWriter and ModelReader
             //ModelWriter* modelwriter;

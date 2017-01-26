@@ -124,6 +124,19 @@ using namespace hbm;
             m_display.FRAME_LENGTH = m_display.FRAME_DEF_LENGTH;
             units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.FRAME_LENGTH); });
 
+        // connections for environment display
+        connect(this, &Context::envScaled, &display(), &VtkDisplay::SetActorScale);
+        connect(this, &Context::envScaled, &display(), &VtkDisplay::Render);
+        connect(this, &Context::envTranslated, &display(), &VtkDisplay::SetActorTranslation);
+        connect(this, &Context::envTranslated, &display(), &VtkDisplay::Render);
+        connect(this, &Context::envRotated, &display(), &VtkDisplay::SetActorRotation);
+        connect(this, &Context::envRotated, &display(), &VtkDisplay::Render);
+        connect(this, &Context::envVisibleChanged, &display(), static_cast<void (VtkDisplay::*)(QString, bool visible)>(&VtkDisplay::SetActorVisible));
+        connect(this, &Context::envVisibleChanged, &display(), &VtkDisplay::Render);
+        connect(this, &Context::envOpacityChanged,
+            [this](float arg){ display().SetDisplayModeOpacity(DISPLAY_MODE::ENVIRONMENT, arg); });
+        connect(this, &Context::envOpacityChanged, &display(), &VtkDisplay::Render);
+
         connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         // regular update of memory usage
@@ -648,8 +661,11 @@ using namespace hbm;
                 {
                     EnvironmentModelPtr m = models.getEnvironmentModel(name);
                     if (m != NULL)
+                    {
                         m_display.AddVtkPointSet(m->envmodel().getFEModelVTK()->getVTKMesh(),
-                            (name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                            name, true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                        m_display.SetObjectColor(name, _p_defaultEnviroColor);
+                    }
                 }
             }
             m_display.ActivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);
