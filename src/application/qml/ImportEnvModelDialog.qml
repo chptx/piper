@@ -254,6 +254,7 @@ ModuleToolWindow {
                     color: "red"
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "Scale X:"
                 }
                 SpinBox {
@@ -266,6 +267,7 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "Scale Y:"
                 }
                 SpinBox {
@@ -279,6 +281,7 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "Scale Z:"
                 }
                 SpinBox {
@@ -292,6 +295,7 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setScale(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, scaleX.value, scaleY.value, scaleZ.value)
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "Translate X:"
                 }
                 SpinBox {
@@ -305,6 +309,7 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "Translate Y:"
                 }
                 SpinBox {
@@ -318,6 +323,7 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "Translate Z:"
                 }
                 SpinBox {
@@ -331,6 +337,7 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setTranslation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, transX.value, transY.value, transZ.value)
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "Rotate X:"
                 }
                 SpinBox {
@@ -344,6 +351,7 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setRotation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, rotX.value, rotY.value, rotZ.value)
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "Rotate Y:"
                 }
                 SpinBox {
@@ -357,6 +365,7 @@ ModuleToolWindow {
                     onValueChanged : myEnvManager.setRotation(listEnvfiles.model.get(listEnvfiles.currentRow).NameRole, rotX.value, rotY.value, rotZ.value)
                 }
                 Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "Rotate Z:"
                 }
                 SpinBox {
