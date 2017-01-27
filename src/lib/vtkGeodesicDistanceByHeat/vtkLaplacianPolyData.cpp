@@ -22,11 +22,11 @@ vtkLaplacianPolyData::~vtkLaplacianPolyData()
 {
 }
 
-const std::string vtkLaplacianPolyData::LPL_POLYD_CotWeights = "lplPolyData_CotWeights";
-const std::string vtkLaplacianPolyData::LPL_POLYD_EdgeNormals = "lplPolyData_EdgeNormals";
-const std::string vtkLaplacianPolyData::LPL_POLYD_WeightedEdges = "lplPolyData_WeightedEdges";
-const std::string vtkLaplacianPolyData::LPL_POLYD_PointAreas = "lplPolyData_PointAreas";
-const std::string vtkLaplacianPolyData::LPL_POLYD_BoundaryPoints = "lplPolyData_BoundaryPoints";
+const std::string vtkLaplacianPolyData::ArrNameCotWeights = "lplPolyData_CotWeights";
+const std::string vtkLaplacianPolyData::ArrNameEdgeNormals = "lplPolyData_EdgeNormals";
+const std::string vtkLaplacianPolyData::ArrNameWeightedEdges = "lplPolyData_WeightedEdges";
+const std::string vtkLaplacianPolyData::ArrNamePointAreas = "lplPolyData_PointAreas";
+const std::string vtkLaplacianPolyData::ArrNameBoundaryPoints = "lplPolyData_BoundaryPoints";
 
 
 double vtkLaplacianPolyData::ComputeMeanEdgeLength()
@@ -151,26 +151,26 @@ void vtkLaplacianPolyData::cacheMeshData()
     vtkSmartPointer<vtkDoubleArray> edgeNormals = vtkSmartPointer<vtkDoubleArray>::New();
     edgeNormals->SetNumberOfComponents(9);
     edgeNormals->SetNumberOfTuples(nCells);
-    edgeNormals->SetName(LPL_POLYD_EdgeNormals.c_str());
+    edgeNormals->SetName(ArrNameEdgeNormals.c_str());
     GetCellData()->AddArray(edgeNormals);
 
     vtkSmartPointer<vtkDoubleArray> weightedEdges = vtkSmartPointer<vtkDoubleArray>::New();
     weightedEdges->SetNumberOfComponents(9);
     weightedEdges->SetNumberOfTuples(nCells);
-    weightedEdges->SetName(LPL_POLYD_WeightedEdges.c_str());
+    weightedEdges->SetName(ArrNameWeightedEdges.c_str());
     GetCellData()->AddArray(weightedEdges);
 
     vtkSmartPointer<vtkDoubleArray> cotWeights = vtkSmartPointer<vtkDoubleArray>::New();
     cotWeights->SetNumberOfComponents(3);
     cotWeights->SetNumberOfTuples(nCells);
-    cotWeights->SetName(LPL_POLYD_CotWeights.c_str());
+    cotWeights->SetName(ArrNameCotWeights.c_str());
     GetCellData()->AddArray(cotWeights);
 
     vtkSmartPointer<vtkDoubleArray> vertexAreas = vtkSmartPointer<vtkDoubleArray>::New();
     vertexAreas->SetNumberOfComponents(1);
     vertexAreas->SetNumberOfTuples(npts);
     vertexAreas->FillComponent(0, 0); // initialize areas to zero for all vertices
-    vertexAreas->SetName(LPL_POLYD_PointAreas.c_str());
+    vertexAreas->SetName(ArrNamePointAreas.c_str());
     GetPointData()->AddArray(vertexAreas);
 
     std::vector<vtkSmartPointer<vtkIdList>> duplVertexNeighbors;
@@ -248,7 +248,7 @@ void vtkLaplacianPolyData::cacheMeshData()
     vtkSmartPointer<vtkBitArray> boundaryVertices = vtkSmartPointer<vtkBitArray>::New();
     boundaryVertices->SetNumberOfComponents(1);
     boundaryVertices->SetNumberOfTuples(npts);
-    boundaryVertices->SetName(LPL_POLYD_BoundaryPoints.c_str());
+    boundaryVertices->SetName(ArrNameBoundaryPoints.c_str());
     GetPointData()->AddArray(boundaryVertices);
 
     boundaryVertices->FillComponent(0, 1); // at the beggining, set all as boundary

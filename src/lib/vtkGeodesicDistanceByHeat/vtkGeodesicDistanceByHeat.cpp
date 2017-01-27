@@ -25,6 +25,12 @@ vtkGeodesicDistanceByHeat::vtkGeodesicDistanceByHeat()
     inputData = vtkSmartPointer<vtkLaplacianPolyData>::New();
 }
 
+vtkGeodesicDistanceByHeat::~vtkGeodesicDistanceByHeat()
+{
+
+}
+
+
 void vtkGeodesicDistanceByHeat::UseMeanEdgeLengthForTimeStep()
 {
     TimeStep = -1;
@@ -37,8 +43,8 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
     // get the input and output
     vtkPolyData* input = vtkPolyData::GetData(inputVector[0], 0);
     vtkPolyData* output = vtkPolyData::GetData(outputVector, 0);
-    
-    if (input->GetNumberOfCells() < 1 || input->GetNumberOfPoints() < 3)
+    vtkIdType npts = input->GetNumberOfPoints();
+    if (input->GetNumberOfCells() < 1 || npts < 3)
         return 0; // false means failure
     if (ComputeForSource)
     {
@@ -77,18 +83,138 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
     isSource.fill(0);
 
     // 3. solve 
+    // set up structures for writing the results
+    if (ComputeForSource) // setup the one vector
+    {
+        // setup the source array - 1 for source nodes, 0 for the rest
+        for (vtkIdType i = 0; i < SourcePoints->GetNumberOfIds(); i++)
+        {
+            if (i <= npts) // to make sure it doesn't crash on wrong input, ignore wrong IDs
+                isSource[i] = 1;
+        }
+    }
+    else // prepare matrix for all the distance fields
+        DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, npts);
 
+    // 3.a - solve heat equation
+    // only compute both solutions if necessary
+    if (BoundaryConditions < 1) // partial Neumann
+        heatNeumann = choleskyNeumann.solve(isSource);
+    if (BoundaryConditions > 0) // partial Dirichlet
+        heatDirichlet = choleskyDirichlet.solve(isSource);
+
+    // store the final solution, combining the two solutions if necessary
+    if (BoundaryConditions > 0 && BoundaryConditions < 1)
+    {
+        double rBC = 1 - BoundaryConditions;
+        // compute interpolated solution - write over the dirichlet solution
+        for (vtkIdType i = 0; i < npts; i++)
+            heatDirichlet[i] = rBC * heatNeumann[i] + BoundaryConditions * heatDirichlet[i];
+    }
+
+    // 3.b - compute the potential
+    // in case of the combined solution, it is also in dirichlet, so use heatNeumann only for pure neumann
+    computePotential(BoundaryConditions == 0 ? heatNeumann : heatDirichlet);
+
+    // 3.c - solve Poisson equation
+    distance = choleskyLaplacian.solve(potential);
 
     // 4. write output
+    double minDistance = distance.minCoeff(); // the minimum value of distance - to be subtracted from the results
+    if (ComputeForSource)
+    {
+        vtkSmartPointer<vtkDoubleArray> result = vtkSmartPointer<vtkDoubleArray>::New();
+        result->SetNumberOfComponents(1);
+        result->SetNumberOfTuples(npts);
+        result->SetName(heatDistanceMapName.c_str());
 
-    output->ShallowCopy(inputData);
+        output->ShallowCopy(inputData);
+        output->GetPointData()->AddArray(result);
+
+        for (vtkIdType i = 0; i < npts; i++)
+            result->SetValue(i, distance[i] - minDistance);
+    }
+    else
+    {
+        // TODO
+    }
 
     return 1;
 }
 
-vtkGeodesicDistanceByHeat::~vtkGeodesicDistanceByHeat()
+void vtkGeodesicDistanceByHeat::computePotential(Eigen::VectorXd &heat)
 {
+    vtkIdType nCells = inputData->GetNumberOfCells();
+    vtkIdType npts = inputData->GetNumberOfPoints();
 
+    // current triangle data 
+    double u0, u1, u2; // heat values 
+    double rMag; // reciprocal of magnitude
+    double eN[9]; // edge normals
+    double e[9]; // cotan-weighted edge vectors
+    double X[3]; // normalized gradient
+    double e0DotX, e1DotX, e2DotX;
+    
+    vtkSmartPointer<vtkDoubleArray> edgeNormals = vtkDoubleArray::SafeDownCast(inputData->GetCellData()->GetArray(vtkLaplacianPolyData::ArrNameEdgeNormals.c_str()));
+    vtkSmartPointer<vtkDoubleArray> weightedEdges = vtkDoubleArray::SafeDownCast(inputData->GetCellData()->GetArray(vtkLaplacianPolyData::ArrNameWeightedEdges.c_str()));
+
+    // add contribution from each face
+    for (vtkIdType i = 0; i < nCells; i++)
+    {
+        edgeNormals->GetTuple(i, eN);
+        weightedEdges->GetTuple(i, e);
+        vtkCell *curCell = inputData->GetCell(i);
+        vtkIdList *cellPoints = curCell->GetPointIds();
+        // get heat values at three vertices
+        vtkIdType id0 = cellPoints->GetId(0);
+        vtkIdType id1 = cellPoints->GetId(1);
+        vtkIdType id2 = cellPoints->GetId(2);
+        u0 = fabs(heat[id0]);
+        u1 = fabs(heat[id1]);
+        u2 = fabs(heat[id2]);
+
+        // normalize heat values so that they have roughly unit magnitude 
+        rMag = 1.0 / vtkMath::Max(vtkMath::Max(u0, u1), u2);
+        if (!isinf(rMag))
+        {
+            u0 *= rMag;
+            u1 *= rMag;
+            u2 *= rMag;
+
+            // compute normalized gradient
+            X[0] = u0*eN[0] + u1*eN[3] + u2*eN[6]; // x
+            X[1] = u0*eN[1] + u1*eN[4] + u2*eN[7]; // y
+            X[2] = u0*eN[2] + u1*eN[5] + u2*eN[8]; // z
+            vtkMath::Normalize(X);
+
+            // add contribution to divergence
+            e0DotX = vtkMath::Dot(&(e[0]), X);
+            e1DotX = vtkMath::Dot(&(e[3]), X);
+            e2DotX = vtkMath::Dot(&(e[6]), X);
+
+            // ignore values that would result in potential being nan
+            double potPotential0 = potential[id0] - (e1DotX - e2DotX); // potential potential :)
+            double potPotential1 = potential[id1] - (e2DotX - e0DotX);
+            double potPotential2 = potential[id2] - (e0DotX - e1DotX);
+
+            if (isnan(potPotential0) || isnan(potPotential1) || isnan(potPotential2))
+                continue;
+
+            potential[id0] = potPotential0;
+            potential[id1] = potPotential1;
+            potential[id2] = potPotential2;
+        }
+    }
+
+    // remove mean value so that the potential is in the range of the Laplace operator 
+    // compute mean 
+    double mean = 0;
+    for (vtkIdType i = 0; i < npts; i++)
+        mean += potential[i];
+    mean /= npts;
+    // subtract mean from each entry
+    for (vtkIdType i = 0; i < npts; i++)
+        potential[i] -= mean;
 }
 
 
@@ -108,8 +234,8 @@ void vtkGeodesicDistanceByHeat::buildMatrices()
     inputData->ComputeLaplacian();
     // get the required mesh data
     std::vector<std::map<vtkIdType, double>>& neighborsWithWeights = inputData->GetNeighborsWithWeights();
-    vtkSmartPointer<vtkBitArray> boundaryVertices = vtkBitArray::SafeDownCast(inputData->GetPointData()->GetArray(vtkLaplacianPolyData::LPL_POLYD_BoundaryPoints.c_str()));
-    vtkSmartPointer<vtkBitArray> vertexAreas = vtkBitArray::SafeDownCast(inputData->GetPointData()->GetArray(vtkLaplacianPolyData::LPL_POLYD_PointAreas.c_str()));
+    vtkSmartPointer<vtkBitArray> boundaryVertices = vtkBitArray::SafeDownCast(inputData->GetPointData()->GetArray(vtkLaplacianPolyData::ArrNameBoundaryPoints.c_str()));
+    vtkSmartPointer<vtkBitArray> vertexAreas = vtkBitArray::SafeDownCast(inputData->GetPointData()->GetArray(vtkLaplacianPolyData::ArrNamePointAreas.c_str()));
 
     // fill nonzero entries
     std::vector<Eigen::Triplet<double>> nonzerosNeumann;
