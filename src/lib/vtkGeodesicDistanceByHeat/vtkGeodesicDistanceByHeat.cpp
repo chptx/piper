@@ -47,7 +47,8 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
     else if (dt <= 0 || inputData->GetMTime() != inputLastMTime) // otherwise, if it has not been estimated yet, or the input changed, estimate it
     {
         dt = inputData->ComputeMeanEdgeLength();
-        dt *= dt; // set time step as square of mean edge length
+        dt *= dt; // set time step as square of mean edge length+
+        matricesBuilt = false; // make sure the matrices are rebuilt
     }
 
     // 2. build matrices and mesh data
@@ -161,8 +162,26 @@ void vtkGeodesicDistanceByHeat::buildMatrices()
         heatFlowDirichlet.setFromTriplets(nonzerosDirichlet.begin(), nonzerosDirichlet.end());
     }
 
-    //TODO hmTriDistanceFactorMatrices(distance);
+    // factor the matrices
+    // Laplacian
+    choleskyLaplacian.analyzePattern(inputData->GetLaplacian());
+    choleskyLaplacian.factorize(inputData->GetLaplacian());
 
+   // only factor both heat flow operators if necessary 
+   // (note that the symbolic factorization for Laplace can be reused in both
+   // cases since all three matrices have the same sparsity pattern) 
+   if(BoundaryConditions < 1) /* partial Neumann */
+   {
+       //choleskyNeumann.analyzePattern(heatFlowNeumann); // how to just copy the pattern created from laplacian?
+       choleskyNeumann = choleskyLaplacian; // will that copy all necessarry underlying data??
+       choleskyNeumann.factorize(heatFlowNeumann);
+   }
+   if(BoundaryConditions > 0) /* partial Dirichlet */
+   {
+       //choleskyDirichlet.analyzePattern(heatFlowDirichlet);
+       choleskyDirichlet = choleskyLaplacian; // will that copy all necessarry underlying data??
+       choleskyDirichlet.factorize(heatFlowDirichlet);
+   }
     matricesBuilt = true;
 }
 

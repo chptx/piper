@@ -105,6 +105,11 @@ protected:
     Eigen::SparseMatrix<double> heatFlowDirichlet;
     Eigen::SparseMatrix<double> heatFlowNeumann;
 
+    // factors if the matrices
+    Eigen::SimplicialLLT<Eigen::SparseMatrix<double>> choleskyLaplacian;
+    Eigen::SimplicialLLT<Eigen::SparseMatrix<double>> choleskyNeumann;
+    Eigen::SimplicialLLT<Eigen::SparseMatrix<double>> choleskyDirichlet;
+
     vtkSmartPointer<vtkLaplacianPolyData> inputData; // input data transformed to vtkLaplacianPolyData
 };
 
