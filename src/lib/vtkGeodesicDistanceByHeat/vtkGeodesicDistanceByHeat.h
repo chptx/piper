@@ -38,6 +38,8 @@
 
 #include <vtkPolyDataAlgorithm.h>
 
+#include <memory>
+
 
 /// <summary>
 /// A vtkPolyData filter that computes the "geodesic distance by heat" for the input mesh's vertices according to:
@@ -63,6 +65,7 @@ public:
     /// <param name="_arg">The time step. Must be a positive number, 
     /// otherwise will be ignored and time step will be estimated by mean edge length.</param>
     vtkSetMacro(TimeStep, double);
+    vtkGetMacro(TimeStep, double);
     
     /// <summary>
     /// Uses the square of mean edge length as the time step. This is the default behaviour - 
@@ -75,7 +78,42 @@ public:
     /// </summary>
     /// <param name="_arg">The boundary condition. bc = 0 -> pure Neumann, 1 > bc > 0 -> Dirichlet/Neumann interpolated, bc > 1 -> pure Dirichlet. Default 0.</param>
     vtkSetMacro(BoundaryConditions, double);
+    vtkGetMacro(BoundaryConditions, double);
     
+    /// <summary>
+    /// Sets the list of point IDs to be used as sources for the distance computations, i.e. for them distance = 0;
+    /// Typically will contain only a single node to get the distance field for it.
+    /// !!! Call SetComputeForSource(true) to use these points, otherwise they will be ignored and distance fields for all singular points will be computed.
+    /// </summary>
+    /// <param name="SourcePoints">List of IDs to the input mesh. The pointer itself is stored - if you modify it after setting it here,
+    /// the modification will be taken into account.</param>
+    /// <seealso cref="SetComputeForSource" />
+    vtkSetMacro(SourcePoints, vtkIdList *);
+    vtkGetMacro(SourcePoints, vtkIdList *);
+    
+    /// <summary>
+    /// Specifies the mode of the filter. Default is false - computes distance fields for all points.
+    /// Result in the ComputeForSource mode is a single distance field,
+    /// stored as pointData named using the vtkGeodesicDistanceByHeat::heatDistanceMapName of the output mesh, 
+    /// that is equal to zero for the source points and grows with geodesic distance from them.
+    /// For the global mode, result is a nptsXnpts symmetric matrix that in i-th row and j-th column 
+    /// contains the geodesic distance of the point i to the point j, obtainable through GetDistanceMatrix().
+    /// </summary>
+    /// <param name="ComputeForSource">If set to true, only one distance field will be computed,
+    /// using the points set through SetSourcePoints as sources.
+    /// If set to false, distance fields for all points as singular sources will be computed.</param>
+    /// <seealso cref="SetSourcePoints" />
+    vtkSetMacro(ComputeForSource, bool);
+    vtkGetMacro(ComputeForSource, bool);
+    
+    /// <summary>
+    /// Gets the distance matrix. Use SetComputeForSource(false) (the default) to turn on computation of this matrix.
+    /// </summary>
+    /// <returns>The matrix containing the distances from point i to point j on index (i,j) for each points of the input mesh.</returns>
+    /// <seealso cref="SetComputeForSource" />
+    vtkGetMacro(DistanceMatrix, std::shared_ptr<Eigen::MatrixXd>);
+    
+    static const std::string heatDistanceMapName;
 protected:
     vtkGeodesicDistanceByHeat();
     ~vtkGeodesicDistanceByHeat();
@@ -87,6 +125,9 @@ protected:
         
     virtual int RequestData(vtkInformation *, vtkInformationVector **, vtkInformationVector *);
     
+    bool ComputeForSource; // defines the mode of the filter - either compute the distance only for points set through SetSourcePoints, or if false for all pairs of points
+    vtkIdList *SourcePoints;
+
     double TimeStep; // time step to set to override estimation
     double dt; // time step actually used in the last update call
     unsigned long inputLastMTime; // the modification time of the input when it was used to compute the time step - to know whether it needs to be recomputed or not
@@ -111,6 +152,7 @@ protected:
     Eigen::SimplicialLLT<Eigen::SparseMatrix<double>> choleskyDirichlet;
 
     vtkSmartPointer<vtkLaplacianPolyData> inputData; // input data transformed to vtkLaplacianPolyData
+    std::shared_ptr<Eigen::MatrixXd> DistanceMatrix;
 };
 
 #endif

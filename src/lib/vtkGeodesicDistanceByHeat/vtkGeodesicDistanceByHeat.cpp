@@ -10,6 +10,8 @@
 
 vtkStandardNewMacro(vtkGeodesicDistanceByHeat);
 
+const std::string vtkGeodesicDistanceByHeat::heatDistanceMapName = "heatDistanceMap";
+
 vtkGeodesicDistanceByHeat::vtkGeodesicDistanceByHeat()
 {
     this->SetNumberOfInputPorts(1);
@@ -19,6 +21,7 @@ vtkGeodesicDistanceByHeat::vtkGeodesicDistanceByHeat()
     BoundaryConditions = 0;
     lastUsedBC = nan("");
     matricesBuilt = false;
+    ComputeForSource = false;
     inputData = vtkSmartPointer<vtkLaplacianPolyData>::New();
 }
 
@@ -37,6 +40,14 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
     
     if (input->GetNumberOfCells() < 1 || input->GetNumberOfPoints() < 3)
         return 0; // false means failure
+    if (ComputeForSource)
+    {
+        if (SourcePoints == NULL || SourcePoints->GetNumberOfIds() < 1)
+        {
+            vtkErrorMacro(<< "ComputeForSource set to true, but no sources were specified, aborting.");
+            return 0; // false means failure
+        }
+    }
 
     inputData->SetMesh(input);
 
@@ -66,6 +77,7 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
     isSource.fill(0);
 
     // 3. solve 
+
 
     // 4. write output
 
