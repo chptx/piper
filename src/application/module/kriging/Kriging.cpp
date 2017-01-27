@@ -27,6 +27,9 @@
 #include "hbm/Landmark.h"
 #include "hbm/Helper.h"
 
+#include "vtkGeodesicDistanceByHeat.h"
+#include <vtkColorTransferFunction.h>
+
 #include <vtkProperty.h>
 #include <vtkPolyData.h>
 #include <vtkGlyph3DMapper.h>
@@ -246,6 +249,60 @@ namespace piper {
 
             Context::instance().display().RemoveNonpersistentActors();
         }
+
+        void Kriging::computeGeodesicSelectedPoint()
+        {
+            std::vector<std::string> names = Context::instance().display().GetActorsWithSelectedNodes();
+            FEModelVTK* femVTK = Context::instance().project().model().fem().getFEModelVTK();
+            for (std::string name : names)
+            {
+                vtkSmartPointer<vtkPolyData> entity = femVTK->getEntity2DElements(name);
+                if (entity != NULL)
+                {
+                    vtkSmartPointer<vtkIdList> source = vtkSmartPointer<vtkIdList>::New();
+                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(entity, false);
+                    for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            source->InsertNextId(i);
+                    }
+                    vtkSmartPointer<vtkGeodesicDistanceByHeat> geoH = vtkSmartPointer<vtkGeodesicDistanceByHeat>::New();
+                    geoH->SetInputData(entity);
+                    geoH->SetComputeForSource(true);
+                    geoH->SetSourcePoints(source);
+                    geoH->Update();
+                    vtkSmartPointer<vtkPolyData> output = geoH->GetOutput();
+                    vtkSmartPointer<vtkDoubleArray> heatMap = vtkDoubleArray::SafeDownCast(
+                        output->GetPointData()->GetArray(vtkGeodesicDistanceByHeat::heatDistanceMapName.c_str()));
+                    vtkSmartPointer<vtkDoubleArray> interpolatedMap = vtkSmartPointer<vtkDoubleArray>::New();
+                    interpolatedMap->SetNumberOfComponents(1);
+                    interpolatedMap->SetNumberOfValues(output->GetNumberOfCells());
+                    interpolatedMap->SetName("interpolatedHeatMap");
+                    output->GetCellData()->AddArray(interpolatedMap);
+                    double maxVal = std::numeric_limits<double>::min();
+                    double minVal = std::numeric_limits<double>::max();
+                    for (vtkIdType i = 0; i < output->GetNumberOfCells(); i++)
+                    {
+                        vtkIdList *points = output->GetCell(i)->GetPointIds();
+                        double val = (heatMap->GetValue(points->GetId(0))
+                            + heatMap->GetValue(points->GetId(1)) + heatMap->GetValue(points->GetId(2))) / 3;
+                        if (maxVal < val)
+                            maxVal = val;
+                        if (minVal > val)
+                            minVal = val;
+                        interpolatedMap->SetValue(i, val);
+                    }
+                    vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
+                    ctf->AddRGBPoint(minVal, 0, 0.1, 0.1);
+                    ctf->AddRGBPoint(maxVal, 1, 0.1, 0.1);
+
+                    Context::instance().display().AddVtkPointSet(output, name + "_heat", false, DISPLAY_MODE::ENTITIES, false, false);
+                    Context::instance().display().HighlightElementsByScalars(name + "_heat", "interpolatedHeatMap", ctf);
+                }
+            }
+            Context::instance().display().Refresh();
+        }
+
 
 
         void Kriging::InitModuleData(QString const& initdata) {

@@ -85,6 +85,26 @@ ModuleLayout
             }
 
         }
+        GroupBox
+        {
+            id: geodesicTest
+            anchors.margins: itemMargin
+            Layout.fillWidth: true
+            title: qsTr("GeodesicTest")
+            anchors.top: deformationtools.bottom
+
+            ColumnLayout {
+                anchors.fill: parent
+                Layout.fillWidth: true
+                Button
+                {
+                    id: geodesicButton
+                    action: geodesicAction
+                    Layout.fillWidth: true
+                }
+            }
+
+        }
         Action {
             id: applyKrigingAction
             text: "Apply"
@@ -98,6 +118,12 @@ ModuleLayout
             id: previewAction
             text: "Preview"
             onTriggered: kriging.generatePreview()
+        }
+
+        Action {
+            id: geodesicAction
+            text: "Geodesic on selected point"
+            onTriggered: kriging.computeGeodesicSelectedPoint()
         }
 
         Connections {
