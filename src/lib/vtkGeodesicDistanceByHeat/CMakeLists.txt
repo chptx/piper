@@ -11,9 +11,13 @@ if(MSVC)
 endif()
 
 
-SET(HEADER_FILES vtkGeodesicDistanceByHeat.h)
+SET(HEADER_FILES vtkGeodesicDistanceByHeat.h
+		 vtkLaplacianPolyData.h
+	)
 
-SET(SOURCE_FILES vtkGeodesicDistanceByHeat.cpp)
+SET(SOURCE_FILES vtkGeodesicDistanceByHeat.cpp
+		 vtkLaplacianPolyData.cpp
+	)
         
 IF(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2 -fPIC")
