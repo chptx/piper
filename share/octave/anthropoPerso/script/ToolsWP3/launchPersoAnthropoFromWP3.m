@@ -2,9 +2,9 @@
 %
 % % Please uncomment the lines below and comment the first line of this
 % %       file if the script is called from the PIPER application
- arg_list = argv();
- inputFile=arg_list{1};
- CodeDir=arg_list{2};
+arg_list = argv();
+inputFile=arg_list{1};
+CodeDir=arg_list{2};
 %
 %
 if nargin>=2
@@ -75,9 +75,6 @@ if isfield(Input,'Predictor')
     % predictors - Measurements of interest
     requestX=Input.Predictor;
     requestY=Input.MeasurementOfInterest;
-    %
-    
-    
     %
     if ~isfield(Input,'Population')
         error('Unspecified population for generating the regression')
@@ -206,14 +203,21 @@ if isfield(Input,'SampleOutputType')
         Xref=refRegression.XU;
         %
     end
-    % check that the names of predictors correspond to those
-    %    of the regression...
-    for j=1:length(regression.XUheadings)
-        if ~strcmp(regression.XUheadings{j},XNames{j})
-            error('Inconsistent predictor choices')
-        end
-    end
+%   ---------------------------------------
+    % The test below is no more relevant since regressions with slave 
+    %      regressions are now supported and the predictors names, XNames,
+    %      are passed explicitly and checked during sampling...
     %
+%%    % check that the names of predictors correspond to those
+%%    %    of the regression...
+%%    for j=1:length(regression.XUheadings)
+%%        if ~strcmp(regression.XUheadings{j},XNames{j})
+%%            error('Inconsistent predictor choices')
+%%        end
+%%    end
+%   ---------------------------------------
+    Xsheadings=XNames;
+%   %
     meanOnly=0;
     sampledOutput=0;
     if find(strcmp(Input.SampleOutputType,'MeanOnly'))
@@ -254,8 +258,8 @@ if isfield(Input,'SampleOutputType')
     if fixedPredictor
         %
         if meanOnly
-            [Ys,Ysheadings]=sampleRegression(regression,Xs,...
-                meanOnly);
+            [Ys,Ysheadings]=sampleRegression_Slaves(regression,Xs,...
+                Xsheadings,meanOnly);
             if size(Ys,1)>1
                negSamples=find(min(Ys,[],2)<0);
             else
@@ -264,8 +268,8 @@ if isfield(Input,'SampleOutputType')
 % %             while ~isempty(negSamples)
             if ~isempty(negSamples)
                 warning('Some mean predicted values are negative.  Please check predictor values.')
-% %                 [Ys(negSamples,:)]=sampleRegression(regression,...
-% %                     Xs(negSamples,:),meanOnly);
+% %                 [Ys(negSamples,:)]=sampleRegression_Slaves(regression,...
+% %                     Xs(negSamples,:),Xsheadings,meanOnly);
 % %                 negSamples=find(min(Ys,[],2)<0);
             end
             % Predictors and samples regrouped in a single set of
@@ -284,8 +288,8 @@ if isfield(Input,'SampleOutputType')
             NbOutputSamples=str2double(Input.NbOutputSamples);
             %
             inputXs=ones(NbOutputSamples,1)*Xs;
-            [Ys,Ysheadings]=sampleRegression(regression,...
-                inputXs,0);            
+            [Ys,Ysheadings]=sampleRegression_Slaves(regression,...
+                inputXs,Xsheadings,0);            
             % 
             negSamples=find(min(Ys,[],2)<0);
             warningIssued=0;
@@ -295,8 +299,8 @@ if isfield(Input,'SampleOutputType')
                     warningIssued=1;
                 end
                 %
-                [Ys(negSamples,:)]=sampleRegression(regression,...
-                    inputXs(negSamples,:),0);
+                [Ys(negSamples,:)]=sampleRegression_Slaves(regression,...
+                    inputXs(negSamples,:),Xsheadings,0);
                 negSamples=find(min(Ys,[],2)<0);
             end
             % Predictors and samples regrouped in a single set of
@@ -328,8 +332,8 @@ if isfield(Input,'SampleOutputType')
         %
         if meanOnly
             NbInputSamples=str2double(Input.NbInputSamples);
-            [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal(...
-                regression,Xref,NbInputSamples,meanOnly);
+            [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(...
+                regression,Xref,Xsheadings,NbInputSamples,meanOnly);
             negSamples=find(min([Ys,Xs],[],2)<0);
             warningIssued=0;
             while ~isempty(negSamples)
@@ -337,8 +341,9 @@ if isfield(Input,'SampleOutputType')
                     warning('Some negative sampled predicted values were resampled.  Please check predictor values.')
                     warningIssued=1;
                 end
-                [Ys(negSamples,:),~,Xs(negSamples,:)]=sampleRegression_XrefNormal(...
-                regression,Xref,length(negSamples),meanOnly);
+                [Ys(negSamples,:),~,Xs(negSamples,:)]=...
+                sampleRegression_XrefNormal_Slaves(...
+                regression,Xref,Xsheadings,length(negSamples),meanOnly);
                 negSamples=find(min([Ys,Xs],[],2)<0);
             end
             % Predictors and samples regrouped in a single set of
@@ -370,8 +375,8 @@ if isfield(Input,'SampleOutputType')
             NbOutputSamples=str2double(Input.NbOutputSamples);
             %
             Nsamples=NbInputSamples*NbOutputSamples;
-            [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal(...
-                regression,Xref,Nsamples,0);
+            [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(...
+                regression,Xref,Xsheadings,Nsamples,0);
             negSamples=find(min([Ys,Xs],[],2)<0);
             warningIssued=0;
             while ~isempty(negSamples)
@@ -379,8 +384,9 @@ if isfield(Input,'SampleOutputType')
                     warning('Some negative sampled predicted values were resampled.  Please check predictor values.')
                     warningIssued=1;
                 end
-               [Ys(negSamples,:),~,Xs(negSamples,:)]=sampleRegression_XrefNormal(...
-                regression,Xref,length(negSamples),0);
+               [Ys(negSamples,:),~,Xs(negSamples,:)]=...
+                     sampleRegression_XrefNormal_Slaves(...
+                regression,Xref,Xsheadings,length(negSamples),0);
                 negSamples=find(min([Ys,Xs],[],2)<0);
             end            
             % Predictors and samples regrouped in a single set of

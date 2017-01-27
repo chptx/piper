@@ -13,7 +13,7 @@
 <!ELEMENT format_rules (#PCDATA)>
 <!ATTLIST format_rules format CDATA #IMPLIED>
 
-<!ELEMENT EnvironmentModel (format_rules,file,units)>
+<!ELEMENT EnvironmentModel (format_rules,file,units, translation?, rotation?, scale?)>
 <!ATTLIST EnvironmentModel name CDATA #REQUIRED>
 <!ELEMENT file (#PCDATA)>
 
@@ -21,3 +21,7 @@
 <!ELEMENT parameterValue (#PCDATA)>
 <!ATTLIST parameterValue module CDATA #REQUIRED>
 <!ATTLIST parameterValue parameter CDATA #REQUIRED>
+
+<!ELEMENT translation (#PCDATA)>
+<!ELEMENT rotation (#PCDATA)>
+<!ELEMENT scale (#PCDATA)>

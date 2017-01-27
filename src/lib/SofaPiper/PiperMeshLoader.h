@@ -92,7 +92,6 @@ public:
     /// name of environment to be loaded
     Data<std::string> d_environmentName;
 
-    Data<std::string> d_controlPointName;
     Data<std::string> d_landmarkName;
 
     /// ids of the positions

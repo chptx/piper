@@ -116,6 +116,7 @@ set(QML_FILES
     module/sofaPositioning/TargetLoad.qml
     module/sofaPositioning/UpdateModel.qml
     module/sofaPositioning/PredictorToolWindow.qml
+    module/sofaPositioning/EnvironmentUpdater.qml
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml

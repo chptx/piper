@@ -353,7 +353,7 @@ namespace piper {
             
 
 			void updateValueCoord( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
-				if (pp.m_length>0) // fiexed format
+				if (pp.m_length>0) // fixed format
 					updateValueinLineFixeFormat( str, ss, coord, pp);
 				else
 					updateValueinLineSeparatorFormat( str, ss, coord, pp);
@@ -365,12 +365,26 @@ namespace piper {
 					str.erase(0, pp.m_offset);
 				}
 				unsigned int n=0;
+                // e.g. if we have 6-char format, reserve 1 for minus, 1 for decimal point-> max 4 characters-> 10^4 = 10000 
+                // -> -10000. is seven characters -> cannot write 10000, only lower numbers (9999 is fine). For bigger numbers, always use scientific notation
+                unsigned int writableFixNumberLimit = pow(10, (pp.m_length - 2));
 				while (n<pp.m_repeat) {
-                    // From std doc: "Using the default floating-point notation, 
-                    // the precision field specifies the maximum number of meaningful digits 
-                    // to display in total counting both those before and those after the decimal point."
-                    // -> set it to max allowed length - 2. The -2 is one for the minus sign and one for decimal point.
-                    ss << setw(pp.m_length) << std::setprecision(pp.m_length - 2) << coord[n];
+                    int reserveMinusSign = (coord[n] < 0 ? 1 : 0);
+                    // if writing e-xxx takes less characters then there are insignificant digits, use the scientific notation
+                    // or if the number is too large that it would not fit in the fixed no matter what
+                    if ((abs(coord[n]) < 0.00001) || (abs(coord[n]) >= writableFixNumberLimit))
+                    {
+                        // scientific precision is always one digit, decimal point, n digits set by setprecision(n),
+                        // e, minus or plus sign of the exponent and up to 3 exponent digits -> set precision to max allowed length:
+                        // we have to reserve 1 character for decimal point, 1 for the one digit before decimal point,
+                        // 1 for e-sign, 1 for the exponent sign and 3 for exponent values -> 7 characters that will always be used
+                        ss << setw(pp.m_length) << std::scientific << std::setprecision(pp.m_length - 7 - reserveMinusSign) << coord[n];
+                    }
+                    else // otherwise use fixed notation - this way we can have higher precision since we need not reserve 5 character for exponent
+                    {
+                        int reserve = log10f(floor(coord[n])) + 2; // number of characters before decimal point (log + 1) + decimal point itself
+                        ss << setw(pp.m_length) << std::fixed << std::setprecision(pp.m_length - reserve - reserveMinusSign) << coord[n];
+                    }
 					str.erase(0, pp.m_length);
 					//ss << str.substr(0, pp.m_length);
 					if (pp.m_offrepeat > 0) {
@@ -396,9 +410,9 @@ namespace piper {
 					tokens.erase( tokens.begin());
 				}
 				unsigned int n=0;
+                ss << std::setprecision(numeric_limits<double>::digits); // set virtually perfect precision
 				while (n<pp.m_repeat) {
-                    ss << std::setprecision(numeric_limits<double>::digits) // set virtually perfect precision
-                        << coord[n] << pp.m_sep;
+                    ss << coord[n] << pp.m_sep;
 					tokens.erase( tokens.begin());
 					if (pp.m_offrepeat > 1) {
 						for (unsigned int n=0; n<pp.m_offrepeat; n++) {

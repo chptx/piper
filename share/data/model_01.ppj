@@ -6,6 +6,9 @@
 		<format_rules>../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
 		<file>env.dyn</file>
 		<units length="cm"/>
+        <translation>0. 10. -20.</translation>
+        <rotation>15. -50. 0.</rotation>
+        <scale>1. 1. 1.5</scale>
 	</EnvironmentModel>
     <targetList>
         <target type="FrameToFrame">

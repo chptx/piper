@@ -109,6 +109,34 @@ using namespace hbm;
         connect(this, &Context::modelChanged, this, &Context::historyListChanged); // whenever model changes or updates, update the history list in GUI
         connect(this, &Context::modelUpdated, this, &Context::historyListChanged);
         connect(this, &Context::envChanged, this, &Context::createEnvironment);
+
+        // recalculate visualization properties (landmark radius and frame lengths) when model changes to the current units
+        connect(this, &Context::modelChanged, [this]() {
+            m_display.POINTHIGHLIGHT_RADIUS = m_display.POINTHIGHLIGHT_DEF_RADIUS;
+            units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.POINTHIGHLIGHT_RADIUS); });
+        connect(this, &Context::metadataChanged, [this]() { 
+            m_display.POINTHIGHLIGHT_RADIUS = m_display.POINTHIGHLIGHT_DEF_RADIUS;
+            units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.POINTHIGHLIGHT_RADIUS); });
+        connect(this, &Context::modelChanged, [this]() {
+            m_display.FRAME_LENGTH = m_display.FRAME_DEF_LENGTH;
+            units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.FRAME_LENGTH); });
+        connect(this, &Context::metadataChanged, [this]() { 
+            m_display.FRAME_LENGTH = m_display.FRAME_DEF_LENGTH;
+            units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.FRAME_LENGTH); });
+
+        // connections for environment display
+        connect(this, &Context::envScaled, &display(), &VtkDisplay::SetActorScale);
+        connect(this, &Context::envScaled, &display(), &VtkDisplay::Render);
+        connect(this, &Context::envTranslated, &display(), &VtkDisplay::SetActorTranslation);
+        connect(this, &Context::envTranslated, &display(), &VtkDisplay::Render);
+        connect(this, &Context::envRotated, &display(), &VtkDisplay::SetActorRotation);
+        connect(this, &Context::envRotated, &display(), &VtkDisplay::Render);
+        connect(this, &Context::envVisibleChanged, &display(), static_cast<void (VtkDisplay::*)(QString, bool visible)>(&VtkDisplay::SetActorVisible));
+        connect(this, &Context::envVisibleChanged, &display(), &VtkDisplay::Render);
+        connect(this, &Context::envOpacityChanged,
+            [this](float arg){ display().SetDisplayModeOpacity(DISPLAY_MODE::ENVIRONMENT, arg); });
+        connect(this, &Context::envOpacityChanged, &display(), &VtkDisplay::Render);
+
         connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         // regular update of memory usage
@@ -364,17 +392,6 @@ using namespace hbm;
             logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the inconvenience.");
     }
 
-    void Context::envVisible(const QString& name, bool visible)
-    {
-        m_display.SetActorVisible(ENV_ACTOR_PREFIX + name.toStdString(), visible);
-        m_display.Render();
-    }
-
-    void Context::setEnvOpacity(const QString& name, QVariant opacity)
-    {
-        m_display.SetObjectOpacity(ENV_ACTOR_PREFIX + name.toStdString(), opacity.toFloat());
-        m_display.Render();
-    }
 
     void Context::saveProject(const QUrl& projectFile)
     {
@@ -447,31 +464,18 @@ using namespace hbm;
 
     void Context::addenvModel(const std::string &name, const std::string &envmodelFile, const std::string &formatRulesFile, units::Length lengthUnit)
     {
-        performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name,
-            envmodelFile, formatRulesFile, lengthUnit),
-            false, false, false, false, true);
+        if (m_display.HasActor(name))
+            pCritical() << "Environment not added: an object with the same name (" << name << ") already exists. Remove the existing one or rename this one.";
+        else
+            performAsynchronousOperation(std::bind(&wrap_Project_addEnvironment, &m_project, name,
+                envmodelFile, formatRulesFile, lengthUnit),
+                false, false, false, false, true);
     }
-
-    void Context::transformEnvModel(std::string name, MESH_TRANSFORMATION transformType)
-    {
-        EnvironmentModelPtr model = project().environment().getEnvironmentModel(name);
-        if (model != NULL)
-        {
-            std::string actorName = ENV_ACTOR_PREFIX + name;
-            if (transformType & MESH_TRANSFORMATION::SCALING)
-                m_display.SetActorScale(actorName, model->envmodel().getScale());
-            if (transformType & MESH_TRANSFORMATION::TRANSLATION)
-                m_display.SetActorTranslation(actorName, model->envmodel().getTranslation());
-            if (transformType & MESH_TRANSFORMATION::ROTATION)
-                m_display.SetActorRotation(actorName, model->envmodel().getRotation());
-            m_display.Render();
-        }
-    }
-
+    
     void Context::removeEnvModel(const std::string &name)
     {
         Context::instance().project().environment().deleteEnvironmentModel(name);
-        m_display.RemoveActor(ENV_ACTOR_PREFIX + name);
+        m_display.RemoveActor(name);
         pInfo() << INFO << "Environment model deleted: " << name;
         emit envChanged();
     }
@@ -611,13 +615,14 @@ using namespace hbm;
         FEModel& fem = m_hbm->fem();
         fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, false);
         // create an actor for the landmarks - all points of the full mesh
-        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
-            POINTHIGHLIGHT_DEF_RADIUS, true, true, fem.getFEModelVTK());
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, true, m_display.POINTHIGHLIGHT_RADIUS,
+            ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS, true, true, fem.getFEModelVTK());
         loadedModelActors.push_back(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME);
-        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display.highlights._p_defaultHighlighterColor);
-        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display.highlights._p_LandmarkColor);
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true,
+            m_display.POINTHIGHLIGHT_RADIUS, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
         loadedModelActors.push_back(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME);
-        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display.highlights._p_defaultHighlighterColor);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display.highlights._p_LandmarkColor);
         landmarksLoadedInDisplay = true;
         pInfo() << DONE;
     }
@@ -652,12 +657,15 @@ using namespace hbm;
             pInfo() << START << QStringLiteral("Loading environment to visualize...");
             for (std::string name : models.getListNames())
             {
-                if (!m_display.HasActor(ENV_ACTOR_PREFIX + name)) // reload only models that are not loaded yet
+                if (!m_display.HasActor(name)) // reload only models that are not loaded yet
                 {
                     EnvironmentModelPtr m = models.getEnvironmentModel(name);
                     if (m != NULL)
+                    {
                         m_display.AddVtkPointSet(m->envmodel().getFEModelVTK()->getVTKMesh(),
-                            (ENV_ACTOR_PREFIX + name), true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                            name, true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
+                        m_display.SetObjectColor(name, _p_defaultEnviroColor);
+                    }
                 }
             }
             m_display.ActivateDisplayMode(DISPLAY_MODE::ENVIRONMENT);

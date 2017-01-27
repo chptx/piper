@@ -226,7 +226,7 @@ namespace piper {
         actor->GetMapper()->Update();
         vtkSmartPointer<vtkPolyData> renderData = vtkPolyData::SafeDownCast(actor->GetMapper()->GetInput());
         vtkDataArray *active = renderData->GetCellData()->GetScalars();
-        vtkSmartPointer<vtkGlyph3DMapper> mapper = this->highlights.CellNormals(renderData);
+        vtkSmartPointer<vtkGlyph3DMapper> mapper = this->highlights.CellNormals(renderData, this->FRAME_LENGTH / 3.0);
         if (active == NULL)
             actor->GetMapper()->SetScalarVisibility(0); // do not color based on the normals
         else // if some scalars were active before creating the normals, set it back as active
@@ -368,7 +368,7 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetActorVisible(std::string name, bool visible)
+    void VtkDisplay::SetActorVisible(std::string const& name, bool visible)
     {
         auto actorIt = actors.find(name);
         if (actorIt != actors.end())
@@ -384,6 +384,9 @@ namespace piper {
             if (rw)
                 rw->scenePickerUpToDate = false;
         }
+    }
+    void VtkDisplay::SetActorVisible(QString name, bool visible) {
+        SetActorVisible(name.toStdString(), visible);
     }
 
     bool VtkDisplay::HasActor(std::string name)
@@ -498,25 +501,26 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetActorScale(std::string name, const double *scaleFactors)
+    void VtkDisplay::SetActorScale(QString name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name);
+        auto actorIter = actors.find(name.toStdString());
         if (actorIter != actors.end())
-            actorIter->second->SetScale(scaleFactors[0], scaleFactors[1], scaleFactors[2]);
+            actorIter->second->SetScale(x, y, z);
     }
 
-    void VtkDisplay::SetActorTranslation(std::string name, const double *distances)
+    void VtkDisplay::SetActorTranslation(QString name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name);
+        auto actorIter = actors.find(name.toStdString());
         if (actorIter != actors.end())
-            actorIter->second->SetPosition(distances[0], distances[1], distances[2]);
+            actorIter->second->SetPosition(x, y, z);
     }
 
-    void VtkDisplay::SetActorRotation(std::string name, const double *angles)
+
+    void VtkDisplay::SetActorRotation(QString name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name);
+        auto actorIter = actors.find(name.toStdString());
         if (actorIter != actors.end())
-            actorIter->second->SetOrientation(angles[0], angles[1], angles[2]);
+            actorIter->second->SetOrientation(x, y, z);
     }
     
 
@@ -624,8 +628,8 @@ namespace piper {
         AddActor(actor, name, persistent, activeIn, isPickable, resetCamera);
 	}
 
-    void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, bool persistent, std::string maskArrayName, DISPLAY_MODE activeIn,
-        double radius, bool isPickable, bool resetCamera, hbm::FEModelVTK *parentContainingLandmarkInfo)
+    void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, bool persistent, double radius, std::string maskArrayName, DISPLAY_MODE activeIn,
+        bool isPickable, bool resetCamera, hbm::FEModelVTK *parentContainingLandmarkInfo)
     {
         if (parentContainingLandmarkInfo)
             model = parentContainingLandmarkInfo->getVTKMesh();
@@ -782,7 +786,7 @@ namespace piper {
         {
             actors[name]->GetProperty()->SetOpacity(alpha);
             actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
-            if (alpha < 1 && (currentDisplayMode & actors[name]->GetDisplayMode()) != 0) // if this object is currently being rendered, turn on transparency handling
+            if (rw && alpha < 1 && (currentDisplayMode & actors[name]->GetDisplayMode()) != 0) // if this object is currently being rendered, turn on transparency handling
                 rw->hasTransparentObjects = true;
         }
     }
@@ -797,7 +801,7 @@ namespace piper {
                 it->second->GetBaseColor()->SetAlpha(value); // store the opacity
             }
         }
-        if (value < 1 && (currentDisplayMode & mode) != 0) // if this display mode is currently active, turn on transparency handling
+        if (rw && value < 1 && (currentDisplayMode & mode) != 0) // if this display mode is currently active, turn on transparency handling
             rw->hasTransparentObjects = true;
     }
 
@@ -1110,7 +1114,7 @@ namespace piper {
                     highlightElementsByScalars(actor, SELECTED_PRIMITIVES);
                 if (selectPoints)
                 {
-                    HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_DEF_RADIUS, true);
+                    HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_RADIUS, true);
                     st->SetSelectionTargetType(target); // this might have been changed due to the shared-points handling above, so reset it
                 }
             }
@@ -1345,7 +1349,7 @@ namespace piper {
                     sel_primitivesRendered->Modified();
                 }
 
-                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_DEF_RADIUS, true);
+                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_RADIUS, true);
             }
         }
         Refresh();
@@ -1449,7 +1453,7 @@ namespace piper {
                     sel_primitivesRendered->Modified();
                 }
 
-                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_DEF_RADIUS, true);
+                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_RADIUS, true);
             }
         }
         Refresh();
@@ -1559,7 +1563,7 @@ namespace piper {
             sel_primitivesRendered->SetValue(pickedPointID, value);
             sel_primitivesRendered->Modified();
 
-            HighlightSelectedPoints(pickedActor->GetName());
+            HighlightSelectedPoints(pickedActor->GetName(), this->POINTHIGHLIGHT_RADIUS);
         }
     }
 
@@ -1606,11 +1610,11 @@ namespace piper {
                             for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
                                 highlightedPoints->SetValue(landmarkPoints->at(i), value); // turn highglights on or off based on whether the landmark is selected or not
                         }
-                        HighlightPoints(pickedActor->GetName(), true, false,  SELECTED_POINT_GROUPS, POINTHIGHLIGHT_DEF_RADIUS, true);
+                        HighlightPoints(pickedActor->GetName(), true, this->POINTHIGHLIGHT_RADIUS, false, SELECTED_POINT_GROUPS, true);
                         pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
                         SetActorPointHighlightsColor(pickedActor->GetName(), highlights._p_secondHighlighterColor); // ..and assign a new color to it
                     }
-                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS + 0.1); // highlight the points by rendering slightly bigger spheres around them
+                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_RADIUS + POINTHIGHLIGHT_RADIUS/10); // highlight the points by rendering slightly bigger spheres around them
                     rw->Render();
                 }
             }
@@ -1654,7 +1658,7 @@ namespace piper {
             if (parent->GetPointHighlights())
                 HighlightPoints(blankedActor->GetName(), blankedActor->GetIsPersistent(), false);
             if (parent->GetSelectedPointHighlights())
-                HighlightSelectedPoints(blankedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS, true);
+                HighlightSelectedPoints(blankedActor->GetName(), POINTHIGHLIGHT_RADIUS, true);
             // normals will be computed during add actor, no need to do it explicitly
         }
         st->Reset();
@@ -1955,7 +1959,7 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::HighlightPoints(std::string name, bool persistent, bool refreshScreen, std::string maskArrayName, double radius, bool dummySourceData)
+    void VtkDisplay::HighlightPoints(std::string name, bool persistent, double radius, bool refreshScreen, std::string maskArrayName, bool dummySourceData)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
@@ -1974,8 +1978,8 @@ namespace piper {
                         dummyData->GetPointData()->AddArray(data->GetPointData()->GetArray(maskArrayName.data()));
                         data = dummyData;
                     }
-                    AddGroupOfPoints(data, nameOfSpheres.str(), persistent, maskArrayName,
-                        DISPLAY_MODE::SELECTION_HIGHLIGHTERS, POINTHIGHLIGHT_DEF_RADIUS, true, false);
+                    AddGroupOfPoints(data, nameOfSpheres.str(), persistent, this->POINTHIGHLIGHT_RADIUS, maskArrayName,
+                        DISPLAY_MODE::SELECTION_HIGHLIGHTERS, true, false);
                     SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                     actor->SetPointHighlights(actors[nameOfSpheres.str()]);
                 }
@@ -1994,7 +1998,7 @@ namespace piper {
                 actor->GetMapper()->Update();
                 vtkDataSet * data = actor->GetMapper()->GetInput();
 
-                AddGroupOfPoints(data, nameOfSpheres.str(), persistent, maskArrayName, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, radius, true, false); // add as non-pickable
+                AddGroupOfPoints(data, nameOfSpheres.str(), persistent, radius, maskArrayName, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, true, false); // add as non-pickable
                 SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                 actor->SetPointHighlights(actors[nameOfSpheres.str()]);
             }
@@ -2021,7 +2025,7 @@ namespace piper {
 	{
         auto backup = actors[name]->GetPointHighlights(); // HighlightPoints will write to the PointHighlights property - back it up
         actors[name]->SetPointHighlights(actors[name]->GetSelectedPointHighlights());
-        HighlightPoints(name, true, false, SELECTED_PRIMITIVES, radius);
+        HighlightPoints(name, true, radius, false, SELECTED_PRIMITIVES);
         SetObjectColor(actors[name]->GetPointHighlights()->GetName(), highlights._p_colorOfSelection);
         actors[name]->SetSelectedPointHighlights(actors[name]->GetPointHighlights());
         actors[name]->GetPointHighlights()->SetPickable(false);
@@ -2061,7 +2065,7 @@ namespace piper {
                 nameOfSpheres << name << "_point_" << i;
                 double currPoint[3];
                 data->GetPoint(i, currPoint);
-                vtkSmartPointer<VtkDisplayActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2]);
+                vtkSmartPointer<VtkDisplayActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2], this->POINTHIGHLIGHT_RADIUS);
                 actor->GetProperty()->SetDiffuseColor(r, g, b); // set the default color
                 AddActor(actor, nameOfSpheres.str(), persistent, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
             }
