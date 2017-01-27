@@ -65,15 +65,15 @@ public:
     // names of mesh data arrays storing various additional information about the mesh
 
     // cellData array, 3-dimensional (3 values per tuple), first is the weight for vertex 0 (index in the cell), then 1 then 2.
-    static const std::string LPL_POLYD_CotWeights;
+    static const std::string ArrNameCotWeights;
     // cellData array, 9-dimensional (9 values per tuple), first 3 are the normal for edge opposite to vertex 0, then opposite to 1 and opposite to 2
-    static const std::string LPL_POLYD_EdgeNormals;
+    static const std::string ArrNameEdgeNormals;
     // cellData array, 9-dimensional (9 values per tuple), first 3 are edge opposite to vertex 0, then opposite to 1 and opposite to 2
-    static const std::string LPL_POLYD_WeightedEdges;
+    static const std::string ArrNameWeightedEdges;
     // pointData array, 1-dimensional, area associated with that vertex (sum of 1/3 of areas of adjacent triangles)
-    static const std::string LPL_POLYD_PointAreas;
+    static const std::string ArrNamePointAreas;
     // pointData array, marks 0 if the vertex is not on the boundary and 1 if it is
-    static const std::string LPL_POLYD_BoundaryPoints;
+    static const std::string ArrNameBoundaryPoints;
 
 protected:
     vtkLaplacianPolyData();

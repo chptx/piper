@@ -85,7 +85,7 @@ public:
     /// Typically will contain only a single node to get the distance field for it.
     /// !!! Call SetComputeForSource(true) to use these points, otherwise they will be ignored and distance fields for all singular points will be computed.
     /// </summary>
-    /// <param name="SourcePoints">List of IDs to the input mesh. The pointer itself is stored - if you modify it after setting it here,
+    /// <param name="_arg">List of IDs to the input mesh. The pointer itself is stored - if you modify it after setting it here,
     /// the modification will be taken into account.</param>
     /// <seealso cref="SetComputeForSource" />
     vtkSetMacro(SourcePoints, vtkIdList *);
@@ -99,7 +99,7 @@ public:
     /// For the global mode, result is a nptsXnpts symmetric matrix that in i-th row and j-th column 
     /// contains the geodesic distance of the point i to the point j, obtainable through GetDistanceMatrix().
     /// </summary>
-    /// <param name="ComputeForSource">If set to true, only one distance field will be computed,
+    /// <param name="_arg">If set to true, only one distance field will be computed,
     /// using the points set through SetSourcePoints as sources.
     /// If set to false, distance fields for all points as singular sources will be computed.</param>
     /// <seealso cref="SetSourcePoints" />
@@ -122,6 +122,12 @@ protected:
     /// Builds the laplacian of the input mesh; allocates and initializes matrices for storing the results of heat computation.
     /// </summary>
     void buildMatrices();
+    
+    /// <summary>
+    /// Computes the potential of the specified vector field.
+    /// </summary>
+    /// <param name="heat">The heat values to use to compute the potential.</param>
+    void computePotential(Eigen::VectorXd &heat);
         
     virtual int RequestData(vtkInformation *, vtkInformationVector **, vtkInformationVector *);
     

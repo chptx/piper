@@ -310,14 +310,12 @@ void vtkGeodesicDistanceByHeat::buildMatrices()
    // cases since all three matrices have the same sparsity pattern) 
    if(BoundaryConditions < 1) /* partial Neumann */
    {
-       //choleskyNeumann.analyzePattern(heatFlowNeumann); // how to just copy the pattern created from laplacian?
-       choleskyNeumann = choleskyLaplacian; // will that copy all necessarry underlying data??
+       choleskyNeumann.analyzePattern(heatFlowNeumann); // how to just copy the pattern created from laplacian?
        choleskyNeumann.factorize(heatFlowNeumann);
    }
    if(BoundaryConditions > 0) /* partial Dirichlet */
    {
-       //choleskyDirichlet.analyzePattern(heatFlowDirichlet);
-       choleskyDirichlet = choleskyLaplacian; // will that copy all necessarry underlying data??
+       choleskyDirichlet.analyzePattern(heatFlowDirichlet);
        choleskyDirichlet.factorize(heatFlowDirichlet);
    }
     matricesBuilt = true;

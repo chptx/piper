@@ -179,7 +179,7 @@ void vtkLaplacianPolyData::cacheMeshData()
         duplVertexNeighbors[i] = vtkSmartPointer<vtkIdList>::New();
 
     double p[3][3];
-    double e[9], eN[9], N[9], w[3], u[3], v[3];
+    double e[9], eN[9], N[9], w[3];
     vtkPoints *points = GetPoints();
     for (vtkIdType i = 0; i < nCells; i++)
     {
