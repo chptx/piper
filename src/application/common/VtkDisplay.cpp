@@ -1564,6 +1564,17 @@ namespace piper {
         }
     }
 
+    std::vector<std::string> VtkDisplay::GetActorsWithSelectedNodes()
+    {
+        std::vector<std::string> ret;
+        for (auto actor : actors)
+        {
+            if (actor.second->HasSelectedPoints())
+                ret.push_back(actor.first);
+        }
+        return ret;
+    }
+
 
     int VtkDisplay::SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append, std::string pickOnlyThisName)
     {

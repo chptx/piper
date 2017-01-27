@@ -481,6 +481,12 @@ namespace piper {
         void SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append);
         
         /// <summary>
+        /// Gets the names of actors that have some nodes selected.
+        /// </summary>
+        /// <returns>A list of actors that have at least one node selected.</returns>
+        std::vector<std::string> GetActorsWithSelectedNodes();
+        
+        /// <summary>
         /// Selects a point that is represented as a glyph (using vtkGlyph3DMapper) based on a dataset that is an input to this mapper.
         /// The results of the selectino are stored in the SELECTED_PRIMITIVES point array of the input dataset.
         /// If the selected actor is a ladnmark-by-points actor (it has a non-NULL FEModelVTK assigned), the FEModelVTK will be used to find other points
