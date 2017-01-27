@@ -1111,7 +1111,7 @@ namespace piper {
                     highlightElementsByScalars(actor, SELECTED_PRIMITIVES);
                 if (selectPoints)
                 {
-                    HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_RADIUS, true);
+                    HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
                     st->SetSelectionTargetType(target); // this might have been changed due to the shared-points handling above, so reset it
                 }
             }
@@ -1346,7 +1346,7 @@ namespace piper {
                     sel_primitivesRendered->Modified();
                 }
 
-                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_RADIUS, true);
+                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
             }
         }
         Refresh();
@@ -1450,7 +1450,7 @@ namespace piper {
                     sel_primitivesRendered->Modified();
                 }
 
-                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_RADIUS, true);
+                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
             }
         }
         Refresh();
@@ -1560,7 +1560,7 @@ namespace piper {
             sel_primitivesRendered->SetValue(pickedPointID, value);
             sel_primitivesRendered->Modified();
 
-            HighlightSelectedPoints(pickedActor->GetName(), this->POINTHIGHLIGHT_RADIUS);
+            HighlightSelectedPoints(pickedActor->GetName(), this->POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR);
         }
     }
 
@@ -1618,11 +1618,12 @@ namespace piper {
                             for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
                                 highlightedPoints->SetValue(landmarkPoints->at(i), value); // turn highglights on or off based on whether the landmark is selected or not
                         }
-                        HighlightPoints(pickedActor->GetName(), true, this->POINTHIGHLIGHT_RADIUS, false, SELECTED_POINT_GROUPS, true);
+                        HighlightPoints(pickedActor->GetName(), true, this->POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, false, SELECTED_POINT_GROUPS, true);
                         pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
                         SetActorPointHighlightsColor(pickedActor->GetName(), highlights._p_secondHighlighterColor); // ..and assign a new color to it
                     }
-                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_RADIUS + POINTHIGHLIGHT_RADIUS/10); // highlight the points by rendering slightly bigger spheres around them
+                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR 
+                        + POINTHIGHLIGHT_RADIUS / (5 * POINTHIGHLIGH_SMALL_FACTOR)); // highlight the points by rendering slightly bigger spheres around them
                     rw->Render();
                 }
             }
@@ -1666,7 +1667,7 @@ namespace piper {
             if (parent->GetPointHighlights())
                 HighlightPoints(blankedActor->GetName(), blankedActor->GetIsPersistent(), false);
             if (parent->GetSelectedPointHighlights())
-                HighlightSelectedPoints(blankedActor->GetName(), POINTHIGHLIGHT_RADIUS, true);
+                HighlightSelectedPoints(blankedActor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
             // normals will be computed during add actor, no need to do it explicitly
         }
         st->Reset();
@@ -1986,7 +1987,7 @@ namespace piper {
                         dummyData->GetPointData()->AddArray(data->GetPointData()->GetArray(maskArrayName.data()));
                         data = dummyData;
                     }
-                    AddGroupOfPoints(data, nameOfSpheres.str(), persistent, this->POINTHIGHLIGHT_RADIUS, maskArrayName,
+                    AddGroupOfPoints(data, nameOfSpheres.str(), persistent, radius, maskArrayName,
                         DISPLAY_MODE::SELECTION_HIGHLIGHTERS, true, false);
                     SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                     actor->SetPointHighlights(actors[nameOfSpheres.str()]);
@@ -2073,7 +2074,7 @@ namespace piper {
                 nameOfSpheres << name << "_point_" << i;
                 double currPoint[3];
                 data->GetPoint(i, currPoint);
-                vtkSmartPointer<VtkDisplayActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2], this->POINTHIGHLIGHT_RADIUS);
+                vtkSmartPointer<VtkDisplayActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2], POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR);
                 actor->GetProperty()->SetDiffuseColor(r, g, b); // set the default color
                 AddActor(actor, nameOfSpheres.str(), persistent, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
             }

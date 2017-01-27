@@ -824,6 +824,7 @@ namespace piper {
 
         double POINTHIGHLIGHT_DEF_RADIUS = 0.01; // in metres, can be set from the GUI (TODO - setting it from the GUI)
         double POINTHIGHLIGHT_RADIUS = POINTHIGHLIGHT_DEF_RADIUS; // POINTHIGHLIGHT_DEF_RADIUS in units of the current model, is converted when model changes
+        double POINTHIGHLIGH_SMALL_FACTOR = 10; // factor by which POINTHIGHLIGHT_RADIUS will be divided for cases where small spheres are more suitable, e.g. for selected points
         double FRAME_DEF_LENGTH = 0.04; // in metres, can be set from the GUI (TODO - setting it from the GUI)
         double FRAME_LENGTH = FRAME_DEF_LENGTH; // FRAME_DEF_LENGTH in units of the current model, is converted when model changes
 
