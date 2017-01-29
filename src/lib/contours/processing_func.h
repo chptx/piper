@@ -45,7 +45,7 @@ namespace piper {
 
 			double distance(hbm::Node a, hbm::Node b);
 
-			vector<double> Centroid(vector<NodePtr> pts);
+			std::vector<double> Centroid(std::vector<hbm::NodePtr> pts);
 
 			hbm::Node translate(hbm::Node c, hbm::Node a, hbm::Node b, double translate_distance);
 

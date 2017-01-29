@@ -1246,8 +1246,13 @@ namespace piper {
 
 							
 							reposAngle = flexion_angle;
-                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
-                                                                             m_meta,tmpPath);
+//spinee                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
+       //                                                                      m_meta,tmpPath);
+						//you func
+							// to extract landmark coord
+							// Coord corda;
+							//string landmark_name = "abc"
+							// coorda = c_meta.landmark(landmark_name).position(fem);
 							enableReposButton = true;
 							hip_process = true;
 						}
