@@ -480,18 +480,30 @@ namespace piper {
 				}
 			}
 
-            std::cout << "number of control nodes: " << targetControlPoints.size()
-                << "number of nodes" << nodes.size() << std::endl;
-
 			if (srcControlPoints.size() < 5 || nodes.size() < 60)
 				return false; // no point in processing if there is no usable data
 			// run kriging
 			KrigingPiperInterface k;
             
+#if PIPER_MESHOPTIM_PROFILING
+
+            std::cout << "number of control nodes: " << targetControlPoints.size()
+                << " number of nodes: " << nodes.size() << std::endl;
+            time_t start = clock();
+#endif
             k.setControlPoints(srcControlPoints, targetControlPoints, ctrlPtWeightFiltered);
 			k.compute(true);
             k.clearSystemMatrix();
+#if PIPER_MESHOPTIM_PROFILING
+            time_t end = clock();
+            krigMatrixTime += end - start;
+            start = clock();
+#endif
 			k.applyDeformation(nodes, &nodes);
+#if PIPER_MESHOPTIM_PROFILING
+            end = clock();
+            krigDeformTime += end - start;
+#endif
 			// write output nodes
 			for (auto it = nodes.begin(); it != nodes.end(); it++)
 			{

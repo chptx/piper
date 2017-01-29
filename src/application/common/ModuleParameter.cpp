@@ -14,17 +14,21 @@ void ModuleParameter::setDefault()
     // Physics Positioning common parameter
     init("PhysPosi","autoStopNbIterationMax", (unsigned int)50);
     init("PhysPosi","autoStopVelocity", (double)1e-6);
+    init("PhysPosi","boneCollisionOffset", (double)0.);
+    init("PhysPosi","boneCollisionNbVertex", (unsigned int)50);
+    init("PhysPosi","softJointStiffness", (double)1e4);
+    init("PhysPosi", "targetDefaultStiffness", (double)1e8);
+    init("PhysPosi", "spineTargetDefaultStiffness", (double)1e3);
+    init("PhysPosi","customAffineAtNodes", QVariantList());
 
     // Physics based interactive positioning module
     init("PhysPosiInter","boneCollisionEnabled", true);
-    init("PhysPosiInter","boneCollisionNbVertex", (unsigned int)10);
     init("PhysPosiInter","affineDensity", (unsigned int)0);
     init("PhysPosiInter","voxelSize", (double)8e-3);
     init("PhysPosiInter","voxelCoarsening", (unsigned int)2);
 
     // Physics based positioning module deformation
     init("PhysPosiDefo","boneCollisionEnabled", false);
-    init("PhysPosiDefo","boneCollisionNbVertex", (unsigned int)10);
     init("PhysPosiDefo","affineDensity", (unsigned int)1000);
     init("PhysPosiDefo","voxelSize", (double)5e-3);
 
@@ -49,6 +53,21 @@ unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string
     return value.toUInt();
 }
 
+std::list<unsigned int> ModuleParameter::getListUInt(std::string const& moduleName, std::string const& parameterName)
+{
+    QVariant valueList = m_parameter.value(checkKey(moduleName, parameterName));
+    if (!valueList.canConvert(QMetaType::QVariantList))
+        throw std::runtime_error("ModuleParameter: cannot get parameter as std::list<unsigned int> module: "+moduleName+" parameter: "+parameterName);
+    std::list<unsigned int> list;
+    for (QVariant value : valueList.toList()) {
+        if (!value.canConvert(QMetaType::UInt))
+            throw std::runtime_error("ModuleParameter: cannot get parameter as std::list<unsigned int> module: "+moduleName+" parameter: "+parameterName);
+        list.push_back(value.toUInt());
+    }
+    return list;
+}
+
+
 double ModuleParameter::getDouble(std::string const& moduleName, std::string const& parameterName)
 {
     QVariant value = m_parameter.value(checkKey(moduleName, parameterName));
@@ -65,12 +84,27 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
     while(xmlValue!=nullptr) {
         std::string module = xmlValue->Attribute("module");
         std::string parameter = xmlValue->Attribute("parameter");
-        if (m_parameter.contains(key(module, parameter))) {
+
+        QString k = key(module, parameter);
+        if (!m_parameter.contains(k)) {
+            // silently ignore the parameter if it does not exist, it is safe, the default value is used
+            // but avoid creating ghost parameter
+            xmlValue = xmlValue->NextSiblingElement("parameterValue");
+            continue;
+        }
+
+        if (m_parameter[k].type() == QVariant::List) {
+            QString str(xmlValue->GetText());
+            QVariantList valueList;
+            for(QString s: str.split(' '))
+                valueList << QVariant(s);
+            set(module, parameter, valueList);
+        }
+        else {
             QVariant value(QByteArray(xmlValue->GetText()));
             set(module, parameter, value);
         }
-        // silently ignore the parameter if it does not exist, it is safe, the default value is used
-        // but avoid creating ghost parameter
+
         xmlValue = xmlValue->NextSiblingElement("parameterValue");
     }
 }
@@ -84,7 +118,13 @@ void ModuleParameter::serializeXml(tinyxml2::XMLElement* parentElement) const
         QStringList moduleValue = key.split('_');
         xmlValue->SetAttribute("module", moduleValue.at(0).toLatin1().data());
         xmlValue->SetAttribute("parameter", moduleValue.at(1).toLatin1().data());
-        xmlValue->SetText(m_parameter.value(key).toByteArray().constData());
+        QVariant val = m_parameter.value(key);
+        if (val.canConvert(QMetaType::QByteArray))
+            xmlValue->SetText(val.toByteArray().constData());
+        else if (val.canConvert(QMetaType::QStringList)) {
+            xmlValue->SetText(val.toStringList().join(' ').toUtf8().data());
+        }
+
         xmlParameter->InsertEndChild(xmlValue);
     }
 }

@@ -27,7 +27,9 @@ namespace piper {
 		public:
 			MetaViewManager();
             ~MetaViewManager();
-
+			
+			piper::hbm::ContourCLbr* MetaViewManager::getBodyRegionObject(std::string name);
+			piper::hbm::ContourCLj* getJointObject(std::string name);
 			
 
 		public slots:
@@ -55,6 +57,42 @@ namespace piper {
 			QList<QString> getTargetList();
 			QList<QString> getTargetTypeList();
 
+			QVariantMap ui_getContourCLTree();
+
+			QList<QString> ui_getAnatomyDBLandmarks();
+			QString ui_getLandmarkDescriptionFromAnatomyDB(QString);
+
+			QString ui_getBRDescription(QString);
+			QString ui_getJointDescription(QString);
+
+			QList<QString> ui_getCtrlPtLandmarks(QString);
+			QList<QString> ui_getCplLandmarksDesc(QString);
+
+			QString ui_getSkingm(QString);
+			
+			QList<QString> ui_getSplineInfo(QString);
+			QList<QString> ui_getSplineDesc(QString);
+
+			/*QList<QString> ui_getSplLandmarks(QString);
+			QList<QString> ui_getSplLandmarksDesc(QString);*/
+
+			QList<QString> ui_getFlexionAxesLandmarks(QString);
+			QList<QString> ui_getFlexionAxesLandmarksDesc(QString);
+
+			QList<QString> ui_getTwistAxesLandmarks(QString);
+			QList<QString> ui_getTwistAxesLandmarksDesc(QString);
+
+			QList<QString> ui_getBRCircumference(QString);
+			QList<QString> ui_getJointCircumference(QString);
+			QList<QString> ui_getBRCircumDesc(QString);
+			QList<QString> ui_getJointCircumDesc(QString);
+
+			
+			void ui_highlightCLElement(QString name, QString type);
+
+			QString getTypeOfLandmark(QString name);
+			
+			
 			
 
 			//DISPLAY ---

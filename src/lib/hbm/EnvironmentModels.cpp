@@ -37,35 +37,32 @@ namespace piper {
 
         bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit) {
 			std::string nameok = space2underscore( name);
-			EnvironmentModel* env = new EnvironmentModel(nameok, file, formatrulesFile, lengthUnit);
 			if (!isExistingName( nameok)) {
+                EnvironmentModelPtr env = std::make_shared<EnvironmentModel>(nameok, file, formatrulesFile, lengthUnit);
 				m_models[nameok] = env;
 				return true;
 			}
-            else {
-                delete env;
+            else
                 return false;
-            }
 		}
 
         bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit, units::Length targetlenghtunit) {
 			std::string nameok = space2underscore(name);
-			EnvironmentModel* env = new EnvironmentModel(nameok, file, formatrulesFile, lengthUnit);
-			env->scaleLength(targetlenghtunit);
             if (!isExistingName(nameok)) {
+                EnvironmentModelPtr env = std::make_shared<EnvironmentModel>(nameok, file, formatrulesFile, lengthUnit);
+                env->scaleLength(targetlenghtunit);
 				m_models[nameok] = env;
 				return true;
 			}
             else {
-                delete env;
                 return false;
             }
         }
 
-		EnvironmentModel& EnvironmentModels::getEnvironmentModel(std::string const& name) const {
+		EnvironmentModelPtr EnvironmentModels::getEnvironmentModel(std::string const& name) const {
 			if (isExistingName( name))
-				return *(m_models.at(name));
-            return *m_models.begin()->second; // if the model with the name does not exist, return the first - perhaps print a warning? also does not solve the issue if there is no model at all...
+				return (m_models.at(name));
+            return NULL; // if the model with the name does not exist, return the first - perhaps print a warning? also does not solve the issue if there is no model at all...
 		}
 
 		std::vector<std::string> EnvironmentModels::getListNames() const {
@@ -100,29 +97,31 @@ namespace piper {
 
 
 			std::vector<std::string> vlist=getListNames();
-			for (std::vector<std::string>::const_iterator it=vlist.begin(); it!=vlist.end(); ++it) {
+			for (std::vector<std::string>::const_iterator it=vlist.begin(); it!=vlist.end(); ++it) 
+            {
 				tinyxml2::XMLElement* elementadd;
+                EnvironmentModelPtr model = getEnvironmentModel(*it);
 				elementadd = element->GetDocument()->NewElement("EnvironmentModel");
-				elementadd->SetAttribute("name", getEnvironmentModel(*it).name().c_str());
+				elementadd->SetAttribute("name", model->name().c_str());
 				element->InsertEndChild(elementadd);
 
 				//formatrules
 				tinyxml2::XMLElement* xmlFormat = element->GetDocument()->NewElement("format_rules");
-				boost::filesystem::path sourceFormatt(getEnvironmentModel(*it).sourceFormat());
+				boost::filesystem::path sourceFormatt(model->sourceFormat());
 				std::string relativesourceFormatpath = relativePath(sourceFormatt, modelpath).string();
 				xmlFormat->SetText(relativesourceFormatpath.c_str());
 				elementadd->InsertEndChild(xmlFormat);
 
 				//file
 				tinyxml2::XMLElement* xmlFile = element->GetDocument()->NewElement("file");
-				boost::filesystem::path sourceEnv(getEnvironmentModel(*it).file());
+				boost::filesystem::path sourceEnv(model->file());
 				std::string relativesourcepath = relativePath(sourceEnv, modelpath).string();
 				xmlFile->SetText(relativesourcepath.c_str());
 				elementadd->InsertEndChild(xmlFile);
 
 				// units
 				tinyxml2::XMLElement* xmlUnit = element->GetDocument()->NewElement("units");
-                xmlUnit->SetAttribute(units::LengthUnit::type().c_str(), units::LengthUnit::unitToStr(getEnvironmentModel(*it).lengthUnit()).c_str());
+                xmlUnit->SetAttribute(units::LengthUnit::type().c_str(), units::LengthUnit::unitToStr(model->lengthUnit()).c_str());
 				elementadd->InsertEndChild(xmlUnit);
 
 				//element->InsertEndChild(elementadd);

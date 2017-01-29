@@ -1,8 +1,8 @@
 function [Adata,Aheading]=loadANSURdata(ANSURdir,loadMat,withBMI)
-% loadANSURdata - Load the ANSUR data for men.
+% loadANSURdata - Load the ANSUR data.
 %
-% [AMdata,AMheading]=loadANSURdata(ANSURdir);
-% [AMdata,AMheading]=loadANSURdata(ANSURdir,loadMat);
+% [Adata,Aheading]=loadANSURdata(ANSURdir);
+% [Adata,Aheading]=loadANSURdata(ANSURdir,loadMat);
 %
 % Input: - ANSURdir, location of the ANSUR directory.
 %        - loadMat, optional argument.  If loadMat, the data is loaded from 
@@ -36,7 +36,6 @@ function [Adata,Aheading]=loadANSURdata(ANSURdir,loadMat,withBMI)
 if nargin<1
 %   Seeks the address of the ANSUR directory among the PIPER parameters
    ANSURdir=paramPerso('ANSURdir');
-   printf("path: '%s'", ANSURdir);
 end
 %
 strrep(ANSURdir,'\',filesep);
@@ -56,7 +55,6 @@ else
     filenameCSV='ansur.csv';
 end
 %
-printf("path: '%s'", ANSURdir);
 if loadMat
     %
     filenameMAT=regexprep(filenameCSV,'.csv$','.mat');

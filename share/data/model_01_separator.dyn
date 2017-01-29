@@ -74,7 +74,7 @@ GHBMC M50 Full Body Model: Occupant
 *PART
 $HMNAME COMPS 7000033LX_BT_L_femur_head_3D
 $HMNAME COMPS 7000033LX_BT_L_femur_head_3D
-LX_BT_L_femur_head_3D
+
 7000033,7000005,7000011,,7000001
 *SECTION_SOLID_TITLE
 Trabecular-section

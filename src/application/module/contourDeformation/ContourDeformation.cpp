@@ -1188,13 +1188,13 @@ namespace piper {
 						{
 							pCritical() << "Missing proximal_diaphysis_of_left_femur landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 						}
 						else if (!m_meta.hasGenericmetadata("Left_full_leg"))
 						{
@@ -1246,13 +1246,11 @@ namespace piper {
 
 							
 							reposAngle = flexion_angle;
-//spinee                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1,
-       //                                                                      m_meta,tmpPath);
-						//you func
-							// to extract landmark coord
-							// Coord corda;
-							//string landmark_name = "abc"
-							// coorda = c_meta.landmark(landmark_name).position(fem);
+                           main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta,tmpPath);
+
+//							std::string joint_name = "kneel";
+//							main_repo.repositionContours(flexion_angle, fem1, m_meta, tmpPath, joint_name);
+
 							enableReposButton = true;
 							hip_process = true;
 						}
@@ -1396,13 +1394,13 @@ namespace piper {
 						{
 							pCritical() << "Missing foot_flexion_axis_b_left landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 						}
 						else if (!m_meta.hasLandmark("footl_proximal")){
 							pCritical() << "Missing footl_proximal landmark";
@@ -1559,13 +1557,13 @@ namespace piper {
 						{
 							pCritical() << "Missing foot_twist_axis_b_left landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_distal"))
+						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_distal landmark";
+							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
 						}
-						else if (!m_meta.hasLandmark("lowerleg_proximal"))
+						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
 						{
-							pCritical() << "Missing lowerleg_proximal landmark";
+							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 						}
 						else if (!m_meta.hasLandmark("footl_proximal")){
 							pCritical() << "Missing footl_proximal landmark";
@@ -1694,7 +1692,7 @@ namespace piper {
 							//							flexion_angle = 58.328 - flexion_angle;
 							double angle_limit = angle + flexion_angle;
 
-							
+							pInfo() << "spline tangent" << m_meta.ctrl_line.root->childrenjts.at(1)->spline_tangent.at(0);
 							if (angle_limit > 190){
 								flexion_angle = 190 - angle;
 								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 190 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
@@ -3314,14 +3312,14 @@ namespace piper {
 			m_meta.ctrl_line.undefinedCLElements.clear();
 			std::string file = modelFile.toLocalFile().toStdString();
 			pskeleton = ContourGen::getInstance();
-			pskeleton->Init();
+			pskeleton->Init();  // set display mode and refresh actors
 			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
 			if (main_repo.is_file_exist(file.c_str())){
                 if(pskeleton->ReadContourCL(file) == true)
                 {
                     pskeleton->ComputeSkeleton();
                     //Mark All regions as unprocessed when contours are loaded
-                    m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+//                    m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
                 }
                 else
                     pCritical()	<< "file parsing error";

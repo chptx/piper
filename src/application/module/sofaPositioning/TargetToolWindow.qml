@@ -16,7 +16,7 @@ ModuleToolWindow {
         onFixedBone: {
             var success = fixedBoneToolWindow.setBoneFixed(boneName);
             if (success) {
-                context.logDebug("Fixed bone target added: "+boneName)
+                context.logDebug("Fixed bone target added: "+boneName);
                 ++nbTarget;
             }
             else
@@ -25,7 +25,7 @@ ModuleToolWindow {
         onNewLandmarkTarget: {
             var success = landmarkToolWindow.addController(landmarkName, mask, value);
             if (success) {
-                context.logDebug("Landmark target added: "+targetName)
+                context.logDebug("Landmark target added: "+targetName);
                 ++nbTarget;
             }
             else
@@ -34,7 +34,7 @@ ModuleToolWindow {
         onNewJointTarget : {
             var success = jointToolWindow.addController(jointName, value);
             if (success) {
-                context.logDebug("Joint target added: "+targetName)
+                context.logDebug("Joint target added: "+targetName);
                 ++nbTarget;
             }
             else
@@ -43,7 +43,7 @@ ModuleToolWindow {
         onNewFrameToFrameTarget: {
             var controllerGui = frameToolWindow.addController(frameSource, frameTarget, mask, value);
             if (null !== controllerGui) {
-                context.logDebug("Frame target added: "+targetName)
+                context.logDebug("Frame target added: "+targetName);
                 ++nbTarget;
             }
             else
@@ -53,7 +53,10 @@ ModuleToolWindow {
 
     }
 
-    Component.onCompleted: setCurrentWindowSizeFixed()
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
+    }
 
     ColumnLayout {
         GroupBox {

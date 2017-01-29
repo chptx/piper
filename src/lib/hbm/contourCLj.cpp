@@ -24,5 +24,21 @@ namespace piper {
 			parentbodyregion = parentbr;
 		}
 
+		vector<Contour*> ContourCLj::getJointContours(){
+			return jointcont;
+		}
+
+		vector<string> ContourCLj::getFlexionAxisLanadmarks(){
+			return flexionaxeslandmarks;
+		}
+
+		vector<string> ContourCLj::getJointSplineInfo(){
+			return spline_vec_info;
+		}
+
+		vector<string> ContourCLj::getJointSplineVector(){
+			return spline_vector;
+		}
+
 	}
 }

@@ -1,4 +1,5 @@
 function docNode=writeXML_targetsAnthro(targetfile,u,uheadings,...
+                                    originalDatabase,...
                                     referenceFilename,referenceHeading)
 %
 % generate a piper target file of anthropometric measurements in XML format 
@@ -6,6 +7,9 @@ function docNode=writeXML_targetsAnthro(targetfile,u,uheadings,...
 % Input: targetfile, name of the XML target file
 %        u, values of anthropometric measurements
 %        uheadings, names of the u variables (in an array of cell format)
+%        originalDatabase, name of the original database from which the 
+%              data has been extracted.  Currently supported are 'ANSUR'
+%              and 'SNYDER'.
 %        referenceFilename, name of the (CSV) reference file that contains
 %              the description of the anthropometric measurement variables
 %        referenceHeading, name of the column containing the reference
@@ -26,11 +30,13 @@ function docNode=writeXML_targetsAnthro(targetfile,u,uheadings,...
 % % Example
 % uheadings={'STATURE', 'BMI', 'WEIGHT', 'CHEST_BRTH', 'CHEST_DEPTH'};
 % u=[  1800.0, 30.0, 954.4, 350.8, 293.9];
+% originalDatabase='ANSUR';
 % referenceFilename=[paramPerso('ANSURdir'), filesep,...
 %                           'Reference_ansur_withBMI.csv'];
 % referenceHeading='Reference Code, ANSUR88';
 % targetFile='target.xml';
 % writeXML_targetsAnthro(targetfile,u,uheadings,...
+%               originalDatabase,...
 %               referenceFilename,referenceHeading);
 % ------------
 % C.Lecomte
@@ -62,15 +68,15 @@ docNode=xml_assignAttribute(docNode,'version','"0.5"'); % ajout d'un attribut ve
 tgtList_node=docNode.child{indList};
 %
 for j=1:length(u)
-    RefCodeANSUR=uheadings{j};
+    RefCode=uheadings{j};
     valueTarget=u(j);
-    unitTarget=M(strcmp(M(:,colREF),RefCodeANSUR),colUNIT);
+    unitTarget=M(strcmp(M(:,colREF),RefCode),colUNIT);
     unitTarget=unitTarget{1};
-    postureTarget=M(strcmp(M(:,colREF),RefCodeANSUR),colPOSTURE);
+    postureTarget=M(strcmp(M(:,colREF),RefCode),colPOSTURE);
     postureTarget=postureTarget{1};
     %
-    [tgtList_node]=add_tgt_node(RefCodeANSUR,...
-        valueTarget,unitTarget,postureTarget,tgtList_node);
+    [tgtList_node]=add_tgt_node(RefCode,valueTarget,unitTarget,...
+                   postureTarget,tgtList_node,originalDatabase);
 end
 %
 docNode.child{indList}=tgtList_node;
@@ -82,29 +88,41 @@ end
 %
 %
 %
-function [tgtList_node]=add_tgt_node(RefCodeANSUR,valueTarget,unitTarget,postureTarget,tgtList_node)
+function [tgtList_node]=add_tgt_node(RefCode,valueTarget,unitTarget,...
+                    postureTarget,tgtList_node,originalDatabase)
 %
 isList=1;
 [tgtList_node,indTarget] = xml_addChild(tgtList_node,'target',isList);
 tgt_node=tgtList_node.child{indTarget};
 %
 % Exception of target types for stature, weight, BMI, and age
-if strcmp(RefCodeANSUR,'STATURE')
-tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
-elseif strcmp(RefCodeANSUR,'WEIGHT')
-tgt_node=xml_assignAttribute(tgt_node,'type','"Weight"');
-elseif strcmp(RefCodeANSUR,'BMI')
-tgt_node=xml_assignAttribute(tgt_node,'type','"BMI"');
-elseif strcmp(RefCodeANSUR,'AGE-ANSUR88')
-tgt_node=xml_assignAttribute(tgt_node,'type','"Age"');
-else    
+if (strcmp(RefCode,'STATURE') && strcmp(originalDatabase,'ANSUR')) || ...
+   (strcmp(RefCode,'Stature') && strcmp(originalDatabase,'SNYDER'))
+    tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
+elseif strcmp(RefCode,'Sitting_Height')&&strcmp(originalDatabase,'SNYDER')
+    tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
+elseif strcmp(RefCode,'Eye_Height_Sitting')&&...
+        strcmp(originalDatabase,'SNYDER')
+    tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
+elseif (strcmp(RefCode,'WEIGHT')&& strcmp(originalDatabase,'ANSUR')) || ...
+       (strcmp(RefCode,'Weight')&& strcmp(originalDatabase,'SNYDER'))
+    tgt_node=xml_assignAttribute(tgt_node,'type','"Weight"');
+elseif (strcmp(RefCode,'BMI')&& strcmp(originalDatabase,'ANSUR')) || ...
+       (strcmp(RefCode,'BMI')&& strcmp(originalDatabase,'SNYDER'))
+    tgt_node=xml_assignAttribute(tgt_node,'type','"BMI"');
+elseif (strcmp(RefCode,'AGE-ANSUR88')&&strcmp(originalDatabase,'ANSUR'))...
+    || (strcmp(RefCode,'Age_in_Years')&&strcmp(originalDatabase,'SNYDER'))
+    tgt_node=xml_assignAttribute(tgt_node,'type','"Age"');
+else
+% Default anthropometric type...
 % Note that there was a change in the generic measurement type from
 %    AnthropometricSectionDimensions to AnthropometricBodySection
 % tgt_node=xml_assignAttribute(tgt_node,'type','"AnthropometricSectionDimensions"');
-tgt_node=xml_assignAttribute(tgt_node,'type','"AnthropometricBodySection"');
+    tgt_node=xml_assignAttribute(tgt_node,'type',...
+                          '"AnthropometricBodySection"');
 end
 %
-tgt_node=xml_assignChild(tgt_node,'name',RefCodeANSUR);
+tgt_node=xml_assignChild(tgt_node,'name',RefCode);
 %
 [tgt_node,indUnits]=xml_addChild(tgt_node,'units');
 tgtunits_node=tgt_node.child{indUnits};
@@ -132,6 +150,8 @@ if strfind(unit,'kg/m^2')
     unitType='areaDensity';
 elseif strfind(unit,'g')
     unitType='mass';
+elseif strfind(unit,'y')
+    unitType='time';
 elseif strfind(unit,'l')
     error('unsupported volume unit');
 elseif strfind(unit,'s')

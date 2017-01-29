@@ -23,23 +23,23 @@
 #include <memory>
 typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 
-// macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1)
-// and which are not (0).
-#define SELECTED_PRIMITIVES "selected_primitives" 
-#define HIT_PIXEL_COUNT "hit_pixel_count" // macro for vtkIntArray cellData that counts how many pixels of the given cells are currently selected - used for area picking
-#define SELECTED_POINT_GROUPS "selected_groups_of_points" // macro for vtkBitArray pointData that marks points belonging to a group of points that has at least one selected point
+#define SELECTED_PRIMITIVES "selected_primitives"// macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1) and which are not (0).
 #define ORIGINAL_CELL_IDS "vtkOriginalCellIds" // name of arrays for mapping indices between parent-child type of meshes (child = subset of parent mesh)
 #define ORIGINAL_POINT_IDS "vtkOriginalPointIds"
-#define IS_PRIMITIVE_SELECTED 1
-#define IS_NOT_PRIMITIVE_SELECTED 0
-#define DEF_CLUSTER_SPLIT_DISTANCE 0.02
-#define DEF_MIN_CLUSTER_SIZE 10
+#define HIT_PIXEL_COUNT "hit_pixel_count" // macro for vtkIntArray cellData that counts how many pixels of the given cells are currently selected - used for area picking
+#define SELECTED_POINT_GROUPS "selected_groups_of_points" // macro for vtkBitArray pointData that marks points belonging to a group of points that has at least one selected point
 
 class vtkRenderer;
 class vtkBitArray;
 class vtkIntArray;
 
 namespace piper {
+
+    const int IS_PRIMITIVE_SELECTED = 1;
+    const int IS_NOT_PRIMITIVE_SELECTED = 0;
+    const double DEF_CLUSTER_SPLIT_DISTANCE = 0.02;
+    const unsigned int DEF_MIN_CLUSTER_SIZE = 10;
+
     namespace hbm {
         /// <summary>
         /// Defines what tool to use for the selection

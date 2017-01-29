@@ -27,7 +27,7 @@
 #include <common/helper.h>
 #include <common/SpinePredictor.h>
 #include <common/KrigingDisplay.h>
-//#include <common/GlobalParameter.h>
+#include <common/MetadataQmlProxy.h>
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
@@ -111,6 +111,8 @@ int main(int argc, char *argv[])
             argumentParser.showHelp(-1);
         }
 
+        qputenv("PIPER_BATCH_MODE", "1");
+
         // Sofa initialization
         piper::sofaInit();
 
@@ -153,7 +155,6 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::AnthropometryModule>("piper.AnthropometryModule", 1, 0, "AnthropometryModule");
-//        qmlRegisterType<piper::GlobalParameter>("piper.GlobalParameter", 1, 0, "GlobalParameter");
         qmlRegisterType<piper::AnthroChildScaling>("piper.AnthroChildScaling", 1, 0, "AnthroChildScaling");
 
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
@@ -189,6 +190,7 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::SpinePredictor>("piper.predictors", 1,0, "SpinePredictor");
 
         qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");
+        qmlRegisterType<piper::MetadataQmlProxy>("piper.proxy", 1, 0, "MetadataQmlProxy");
 
         // register singletons into qml context
         engine.rootContext()->setContextProperty("context", &Context::instance());
@@ -196,6 +198,7 @@ int main(int argc, char *argv[])
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
         engine.rootContext()->setContextProperty("contextVtkDisplay", &Context::instance().display());
         engine.rootContext()->setContextProperty("contextMetaManager", &Context::instance().metaManager());
+        engine.rootContext()->setContextProperty("applicationDirPath", QGuiApplication::applicationDirPath());
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 

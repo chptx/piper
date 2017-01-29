@@ -18,7 +18,6 @@ set(HEADER_FILES
     Project.h
     XMLValidationProcess.h
     ModuleParameter.h
-#	GlobalParameter.h
     batch.h
     VtkMouseInteract.h
     VtkDisplayHighlighters.h
@@ -32,6 +31,7 @@ set(HEADER_FILES
     KrigingTargetGenerator.h
     ChildScaling.h
     KrigingDisplay.h
+    MetadataQmlProxy.h
 )
 
 set(SOURCE_FILES
@@ -43,7 +43,6 @@ set(SOURCE_FILES
     Project.cpp
     XMLValidationProcess.cpp
     ModuleParameter.cpp
-#	GlobalParameter.cpp
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
     batch_contourPositioning.cpp
@@ -59,6 +58,7 @@ set(SOURCE_FILES
     KrigingTargetGenerator.cpp
     ChildScaling.cpp
     KrigingDisplay.cpp
+    MetadataQmlProxy.cpp
 )
 
 if(WIN32) # TODO: move it to application/
@@ -93,6 +93,12 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     swig_add_module(app python ${SWIG_FILE})
     swig_link_libraries(app ${PYTHON_LIBRARIES} Qt5::Core ${PROJECT_NAME})
     set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+
+    if(MSVC_IDE)
+	    add_custom_command(TARGET ${SWIG_MODULE_app_REAL_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/" "${CMAKE_SWIG_OUTDIR}/" )
+    endif()
+
     install(TARGETS ${SWIG_MODULE_app_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
     install(FILES ${CMAKE_SWIG_OUTDIR}/app.py DESTINATION lib/python2.7/site-packages/piper)
     if(UNIX)

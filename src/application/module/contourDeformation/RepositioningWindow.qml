@@ -521,15 +521,11 @@ ModuleToolWindow {
                                 reposButton.enabled = false
                                 root.lastJointMoved = -1
                                 root.functionTag = 0
-                                root.setReposJointLabel(0)
-                                root.setReposSideLabel(0)
-                                root.setReposTypeLabel(0)
-                                root.setReposAngleLabel(0)
                                 myContourDeformation.ui_markUnprocessed()
                             }
                             onModelChanged: {
                                 console.log("New model loaded")
-                                repositioningParametersGroupBox.enabled = false;
+                                repositioningParametersGroupBox.enabled = false
                                 useTargetSwitch.enabled = true
                                 processLandmarkTargets.enabled = true
                                 processLandmarkTargets.visible = false
@@ -699,7 +695,7 @@ ModuleToolWindow {
 
 
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent()
     }
 
     function generateTextForAngleInfo(joint,type,side,angleComputed,deformAngle,min_angle,max_angle){

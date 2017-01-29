@@ -11,17 +11,20 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
+#include <list>
+
 #include <QObject>
 #include <QString>
 #include <QQmlPropertyMap>
 
 #include <tinyxml/tinyxml2.h>
 
-#define PARAM_MODULE_KRIG "Kriging"
-
-#define PARAM_KRIG_DEF_NUGGET "defaultNugget" // nugget to apply when no nugget is chosen
 
 namespace piper {
+
+    const std::string PARAM_MODULE_KRIG = "Kriging";
+
+    const std::string PARAM_KRIG_DEF_NUGGET = "defaultNugget"; // nugget to apply when no nugget is chosen
 
 /** Parameters for the piper modules.
  *
@@ -48,7 +51,9 @@ public:
 
     bool getBool(std::string const& moduleName, std::string const& parameterName);
     unsigned int getUInt(std::string const& moduleName, std::string const& parameterName);
+    std::list<unsigned int> getListUInt(std::string const& moduleName, std::string const& parameterName);
     double getDouble(std::string const& moduleName, std::string const& parameterName);
+
 
     template<typename T>
     void set(std::string const& moduleName, std::string const& parameterName, T value)

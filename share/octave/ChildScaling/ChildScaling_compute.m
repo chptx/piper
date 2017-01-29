@@ -137,7 +137,18 @@ Nose_Length =[2.9 2.9 2.9 3.1 3.3 3.4 3.5 3.7 3.9 4.0 4.2 4.3 4.4 4.6 4.7,...
 
 Nose_length = interp1(x_age,Nose_Length,Age);
 
+%------------------------------------------------------------------------------- 
 ID = nodes(:,1); %Node number ID
+
+New_ID = 26000001:26000291;
+id = [23:58,60:67,71:87,92:132,134:196,198:216,301001:301083,301088:301111];
+
+for h = 1:length(id)
+  nodes(find(ID==New_ID(h)),1) =  id(h);
+end
+
+ID = id;
+
 Lower_Body_ID = [find(ID==23):find(ID==58),find(ID==60):find(ID==67),...
     find(ID==71):find(ID==87),find(ID==92):find(ID==196),find(ID==198):find(ID==202)];
 %Lower_Body_ID = ID;
@@ -145,11 +156,11 @@ node =  nodes(Lower_Body_ID,:);
 node_out = node; 
 node_out(:,2:end) = 0;
 
-
-
+Offs_torso_T1_1 = nodes(find(ID==301111),[2 4])-nodes(find(ID==84),[2 4]);
 %======== Scaling Upper body (not neck-head) ==============================
 %----- HEAD -----------------------------------------------------
 %----------- Head Length -------------------------------------
+Head_Nodes = 203:216;
 Head_length_Source = norm(nodes(find(ID==203),2:4)-nodes(find(ID==204),2:4));
 Scale_H_Length = Head_length/Head_length_Source;
 
@@ -209,9 +220,7 @@ end
 % end
 
 %----------- Head Heigth --------------------------------------------
-Trag_Top_Head;
-
-Trag_Top_Head_source = (nodes(find(ID==212),4)-nodes(find(ID==205),4))
+Trag_Top_Head_source = (nodes(find(ID==212),4)-nodes(find(ID==205),4));
 
 Scale_Top_H_height = Trag_Top_Head/Trag_Top_Head_source*0.78378;
 
@@ -679,28 +688,18 @@ Extra_nodes2 = [301013 301016 301017 301018 301019 301046 301047 301048 301049];
 r_nodes = [301022 301025; 301027 301028; 301030 301031; 301034 301035; 301038 301039];
 l_nodes = [301023 301024; 301026 301029; 301032 301033; 301036 301037; 301041 301040];
 
-%--- Rigid Translation [dx dz] --------------------------------------
-Origo_Source = nodes(find(ID==301050),2:4);
-Origo_3YO = [-6.901844 -1.901066e-004 196.57156];
-Origo_1_5YO = [Origo_3YO(1)+7 Origo_3YO(2) Origo_3YO(3)-33];
-Origo_6YO = [Origo_3YO(1)-4.5 Origo_3YO(2) Origo_3YO(3)+56.5];
-%Origo_6YO = [Origo_3YO(1)-5.5 Origo_3YO(2) Origo_3YO(3)+56.5];
-Origo_Age = interp1([1.5 3 6],[Origo_1_5YO; Origo_3YO; Origo_6YO],Age);
-Translation_Age = Origo_Age-Origo_Source;
-nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) = nodes([find(ID==203):find(ID==216),find(ID==301001):find(ID==301087)],2:4) + Translation_Age;
-
-
 %------ Measure length of spine on Source control points ------------
 Spine_length_Source = norm(nodes(find(ID==301111),2:4)-nodes(find(ID==301013),2:4));
 
 %----------- Neck Circumference -------------------------------------
-Neck_F = nodes([find(ID==301080) find(ID==301082)],2:4);
-Neck_B = nodes([find(ID==301081) find(ID==301083)],2:4);
-Neck_R = nodes([find(ID==301084) find(ID==301085)],2:4);
-Neck_L = nodes([find(ID==301086) find(ID==301087)],2:4);
+Neck_Circ_Nodes = 301080:301083;
+Neck_F = nodes([find(ID==301080)],2:4);
+Neck_B = nodes([find(ID==301081)],2:4);
+Neck_R = nodes([find(ID==301082)],2:4);
+Neck_L = nodes([find(ID==301083)],2:4);
 
-Depth = (norm(Neck_B(1,:)-Neck_F(1,:))+norm(Neck_B(2,:)-Neck_F(2,:)))/2;
-Width = (norm(Neck_R(1,:)-Neck_L(1,:))+norm(Neck_R(2,:)-Neck_L(2,:)))/2;
+Depth = (norm(Neck_B(1,:)-Neck_F(1,:)));
+Width = (norm(Neck_R(1,:)-Neck_L(1,:)));
 a = Width/2;
 b = Depth/2;
 h = (a-b)^2/(a+b)^2;
@@ -711,29 +710,16 @@ FB_u = (Neck_F(1,:)-Neck_B(1,:));
 n_depth_u = (FB_u)/norm(FB_u);
 scaled_FB_u = norm(FB_u)*scale_Circ;
 d = (scaled_FB_u-norm(FB_u))/2;
+
 nodes(find(ID==301080),2:4) = nodes(find(ID==301080),2:4)-n_depth_u*d;
 nodes(find(ID==301081),2:4) = nodes(find(ID==301081),2:4)+n_depth_u*d;
-
-FB_l = (Neck_F(2,:)-Neck_B(2,:));
-n_depth_l = (FB_l)/norm(FB_l);
-scaled_FB_l = norm(FB_l)*scale_Circ;
-d = (scaled_FB_l-norm(FB_l))/2;
-nodes(find(ID==301082),2:4) = nodes(find(ID==301082),2:4)-n_depth_l*d;
-nodes(find(ID==301083),2:4) = nodes(find(ID==301083),2:4)+n_depth_l*d;
 
 RL_u = (Neck_R(1,:)-Neck_L(1,:));
 n_width_u = RL_u/norm(RL_u);
 scaled_RL_u = norm(RL_u)*scale_Circ;
 d = (scaled_RL_u-norm(RL_u))/2;
-nodes(find(ID==301084),2:4) = nodes(find(ID==301084),2:4)-n_width_u*d;
-nodes(find(ID==301086),2:4) = nodes(find(ID==301086),2:4)+n_width_u*d;
-
-RL_l = (Neck_R(2,:)-Neck_L(2,:));
-n_width_l = RL_l/norm(RL_l);
-scaled_RL_l = norm(RL_l)*scale_Circ;
-d = (scaled_RL_l-norm(RL_l))/2;
-nodes(find(ID==301085),2:4) = nodes(find(ID==301085),2:4)-n_width_u*d;
-nodes(find(ID==301087),2:4) = nodes(find(ID==301087),2:4)+n_width_u*d;
+nodes(find(ID==301082),2:4) = nodes(find(ID==301082),2:4)-n_width_u*d;
+nodes(find(ID==301083),2:4) = nodes(find(ID==301083),2:4)+n_width_u*d;
 
 %----------- Vertebral diameter -------------------------------------
 for i = 1:6
@@ -836,13 +822,6 @@ for i = 1:6
     end
 end
 
-
-%----------- C2 Vertebral height --------------
-
-%height of the second cervical vertebra was measured from the inferior
-%aspect of of the vertebral body to the tip of the dens
-%nodes(find(ID==Extra_nodes2(1)),2:4) = nodes(find(ID==Extra_nodes2(1)),2:4)+(Dp_Scaled(i)-length_p(i))*Dir_p(i,:);
-
 %----------- Facet angles -------------------------------------------
 clear b t
 for i = 1:5    
@@ -922,6 +901,26 @@ for i = 1:6
     for t = 1:size(Extra_nodes2,2)
         nodes(find(ID==Extra_nodes2(t)),2:4) = nodes(find(ID==Extra_nodes2(t)),2:4)+Distribut_offset*Spine_Direction;
     end
+    
+    for u = 1:size(Head_Nodes,2)
+        nodes(find(ID==Head_Nodes(u)),2:4) = nodes(find(ID==Head_Nodes(u)),2:4)+Distribut_offset*Spine_Direction;
+    end   
+   
+    if i<4
+        for v = 1:size(Neck_Circ_Nodes,2)
+            nodes(find(ID==Neck_Circ_Nodes(v)),2:4) = nodes(find(ID==Neck_Circ_Nodes(v)),2:4)+Distribut_offset*Spine_Direction;
+        end      
+    end        
 end
+
+%--- Rigid Translation [dx dz] --------------------------------------
+Offs_torso_T1_2 = nodes(find(ID==301111),[2 4])-nodes(find(ID==84),[2 4]);
+Translation_Age = [Offs_torso_T1_1(1)-Offs_torso_T1_2(1) 0 Offs_torso_T1_1(2)-Offs_torso_T1_2(2)]
+Head_Neck_Nodes = [203:216,301001:301083,301088:301111];
+
+for z = 1:size(Head_Neck_Nodes,2)
+  nodes(find(ID==Head_Neck_Nodes(z)),2:4) = nodes(find(ID==Head_Neck_Nodes(z)),2:4)+Translation_Age;
+end      
+
 
 endfunction

@@ -83,7 +83,7 @@ using Eigen::MatrixXd;
 using Eigen::VectorXd;
 using Eigen::RowVectorXd;
 namespace piper {
-    namespace contourdeformation {
+    //namespace contourdeformation {
 class ContourGen {
     public:
         ~ContourGen();
@@ -102,6 +102,8 @@ class ContourGen {
         void UpdateContoursListForBR();
 
         void ForceContourGen();
+
+        void DisplayAxes(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLj* p_joint);
 
         void HideContoursListForBR(float opacity = 0);
 		piper::contours::ProcessingFunc process_func;
@@ -192,5 +194,5 @@ private:
 
 }
  
-}
+//}
 #endif//PIPER_CONTOUR_ContourGen_H

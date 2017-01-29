@@ -24,18 +24,16 @@
 #include <QFutureWatcher>
 
 #include <vtkCamera.h>
-
-class vtkPointSet;
-class vtkScalarsToColors;
+#include <vtkScalarsToColors.h>
 
 namespace piper {
 
 
-#define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
+    const std::string ELEM_COLOR_INDEX_ARRAY = "elemColorIndex";
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
     enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4,
-        GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, HIGHLIGHTERS = 256, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+        GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, ENVIRONMENT = 128, HIGHLIGHTERS = 256, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -766,6 +764,33 @@ namespace piper {
         /// </summary>
         /// <param name="name">The name of the actor to update. If it does not exist, nothing happens.</param>
         void UpdateActor(std::string name);
+        
+        /// <summary>
+        /// Scales the specified actor according to the provided scaling factors.
+        /// This will not concatenate with previously provided values, but rather overwrite them, 
+        /// i.e. you should provide scaling factors relative to the original size.
+        /// </summary>
+        /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
+        /// <param name="scaleFactors">The scale factors for X, Y, Z axis in this order.</param>
+        void SetActorScale(std::string name, const double *scaleFactors);
+
+        /// <summary>
+        /// Translates the specified actor by the specified distances from their initial position.
+        /// This will not concatenate with previously provided values, but rather overwrite them, 
+        /// i.e. you should provide distances relative to the original position.
+        /// </summary>
+        /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
+        /// <param name="distances">The distances along X, Y, Z axis in this order.</param>
+        void SetActorTranslation(std::string name, const double *distances);
+
+        /// <summary>
+        /// Rotates the specified actor by the provided angles along its axes.
+        /// This will not concatenate with previously provided values, but rather overwrite them, 
+        /// i.e. you should provide angles relative to the original orientation.
+        /// </summary>
+        /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
+        /// <param name="scaleFactors">The angles in degrees for X, Y, Z axis in this order.</param>
+        void SetActorRotation(std::string name, const double *angles);
 
 		/// <summary>
 		/// Returns vtkRenderWindow

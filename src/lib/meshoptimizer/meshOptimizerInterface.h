@@ -15,20 +15,6 @@
 
 class vtkOBBNode; // forward declaration, defined in vtkOBBTree.h (included in meshOptimizer.cpp)
 
-// names of the smoothing parameters
-#define SMOOTH_OPT_NO_OF_ITERATIONS "numberOfIterations"
-#define SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE "passBandValue"
-#define SMOOTH_OPT_SELECTED_ONLY "smoothSelectedOnly"
-#define SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP "overlapOfSplittedBoxes"
-#define SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP "controlPointsCountToSplitBox"
-#define SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP "totalPointsCountToSplitBox"
-#define SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE "computeNuggetByDistanceToBone"
-#define SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE "computeSkinNuggetByDistanceToBone"
-#define SMOOTH_OPT_KRIG_NUGGET_INTERNALP "nuggetForInternalNodes"
-#define SMOOTH_OPT_KRIG_NUGGET_BONES "nuggetForBones"
-#define SMOOTH_OPT_KRIG_NUGGET_SKIN "nuggetForSkin"
-#define SMOOTH_OPT_KRIG_DECIMATE_CP "decimateControlPoints"
-#define SMOOTH_OPT_KRIG_PROGRESSIVE "useProgressiveBoxKriging"
 
 namespace piper {
 
@@ -37,6 +23,23 @@ namespace piper {
 	}
 
     namespace meshoptimizer {
+
+
+        // names of the smoothing parameters
+        const std::string SMOOTH_OPT_NO_OF_ITERATIONS = "numberOfIterations";
+        const std::string SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE = "passBandValue";
+        const std::string SMOOTH_OPT_SELECTED_ONLY = "smoothSelectedOnly";
+        const std::string SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP = "overlapOfSplittedBoxes";
+        const std::string SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP = "controlPointsCountToSplitBox";
+        const std::string SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP = "totalPointsCountToSplitBox";
+        const std::string SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE = "computeNuggetByDistanceToBone";
+        const std::string SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE = "computeSkinNuggetByDistanceToBone";
+        const std::string SMOOTH_OPT_KRIG_NUGGET_INTERNALP = "nuggetForInternalNodes";
+        const std::string SMOOTH_OPT_KRIG_NUGGET_BONES = "nuggetForBones";
+        const std::string SMOOTH_OPT_KRIG_NUGGET_SKIN = "nuggetForSkin";
+        const std::string SMOOTH_OPT_KRIG_DECIMATE_CP = "decimateControlPoints";
+        const std::string SMOOTH_OPT_KRIG_PROGRESSIVE = "useProgressiveBoxKriging";
+
         enum class METRIC_TYPE {
             MESQUITE = 0,
             CREASEDET,

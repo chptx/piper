@@ -103,6 +103,7 @@
         <file>module/metaEditor/EditorFrameWindow.qml</file>
         <file>module/metaEditor/EditorJointWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
+		<file>module/metaEditor/ContourCLWindow.qml</file>
         <file>module/metaEditor/CompleteContourCLWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
@@ -176,5 +177,7 @@
         <file>qml/Piper/DefaultVtkViewer.qml</file>
         <file>qml/RunScriptDialog.qml</file>
         <file>qml/ModuleAction.qml</file>
+        <file>qml/Piper/StiffnessInput.qml</file>
+        <file>qml/Piper/ToolTip.qml</file>
     </qresource>
 </RCC>

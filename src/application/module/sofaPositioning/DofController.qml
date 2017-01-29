@@ -1,8 +1,9 @@
 import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
+import Piper 1.0
 
-import "dof.js" as DofConstants
+import "dof.js" as DofConstant
 
 GroupBox {
     id : root
@@ -12,7 +13,9 @@ GroupBox {
     property var sofaPythonInteractorName
     property var mask
     property var initialValue
+    property double defaultStiffness
     property var dofComponents: ({})
+    property var currentPosition
 
     signal valueChangedByUser()
     signal removed(string controllerName)
@@ -26,27 +29,55 @@ GroupBox {
         root.removed(controllerName);
     }
 
+    function updateCurrentPosition() {
+        root.currentPosition = sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "getCurrentPosition", controllerName);
+    }
+
+    Connections {
+        target: sofaScene
+        onStepEnd : updateCurrentPosition() // TODO optimize when not visible
+        onReseted : updateCurrentPosition()
+    }
+
     RowLayout {
         width: parent.width
-
-        RowLayout {
+        GridLayout {
             id: dofComponentContainer
-            spacing: 10
+            flow: GridLayout.TopToBottom
+            rows: 2
         }
         Item {
             Layout.fillWidth: true
         }
-        Button {
-            iconSource: "qrc:///icon/list-remove.png"
-            tooltip: "Remove this controller"
-            anchors.right: parent.right
-            onClicked: remove()
+        ColumnLayout {
+            RowLayout {
+                Label {
+                    text: "k:"
+                }
+                StiffnessInput {
+                    id: stiffness
+                    onValueChanged: {
+                        sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setCompliance", controllerName, 1./value);
+                    }
+                    ToolTip {
+                        text: "Constraint stiffness"
+                    }
+                }
+            }
+            Button {
+                iconSource: "qrc:///icon/list-remove.png"
+                tooltip: "Remove this controller"
+                anchors.right: parent.right
+                onClicked: remove()
+            }
         }
     }
 
     Component {
         id: dofComponent
         RowLayout {
+
+            spacing: 2
 
             property int index
             property var initialValue
@@ -61,16 +92,17 @@ GroupBox {
             }
 
             Label {
-                color: DofConstants.dofLabelColor[parent.index]
-                text: DofConstants.dofLabel[parent.index]+":"
+                color: DofConstant.dofLabelColor[parent.index]
+                text: DofConstant.dofLabel[parent.index]+":"
             }
             SpinBox {
                 id: valueSpinBox
-                suffix: isAngularDof() ? "°" : "mm" // TODO: take care of units
+                implicitWidth: DofConstant.itemWidth
+                suffix: isAngularDof() ? "°" : context.modelLengthUnit
                 minimumValue: isAngularDof() ? -180 : -1000
                 maximumValue: isAngularDof() ? 180 : 1000
                 stepSize: 5.
-                decimals: isAngularDof() ? 0 : 1
+                decimals: isAngularDof() ? 0 : DofConstant.dofNbDecimals[context.modelLengthUnit]
 //                value: isAngularDof() ? Math.round(parent.initialValue*180/Math.PI) : parent.initialValue
                 onValueChanged: {
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
@@ -82,6 +114,40 @@ GroupBox {
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
                 }
             }
+            ToolTip {
+                text: "Target value"
+            }
+        }
+    }
+
+    Component {
+        id: dofCurrentComponent
+        RowLayout {
+
+            spacing: 2
+
+            property int index
+            property int targetIndex
+
+            property bool isAngularDof: DofConstant.isAngularDof(index)
+            function updateCurrentValue() {
+                currentValue.text = (isAngularDof ? (root.currentPosition[index]*180/Math.PI).toFixed(0) : root.currentPosition[index].toFixed(DofConstant.dofNbDecimals[context.modelLengthUnit]));
+            }
+            Label {
+                text: DofConstant.dofLabel[parent.index]+":"
+            }
+            TextField {
+                id: currentValue
+                readOnly: true
+                implicitWidth: DofConstant.itemWidth
+                ToolTip {
+                    text: "Current value"
+                }
+            }
+            Connections {
+                target: root
+                onCurrentPositionChanged : updateCurrentValue()
+            }
         }
     }
 
@@ -89,10 +155,17 @@ GroupBox {
         var it=0;
         for (var i=0 ; i < mask.length ; i++) {
             if (mask[i]===1) {
-                root.dofComponents[i]=dofComponent.createObject(dofComponentContainer, { "index": i, "initialValue": initialValue[it] } );
-                it+=1;
+                root.dofComponents[i]=dofComponent.createObject(dofComponentContainer, {
+                                                                    "index": i,
+                                                                    "initialValue": initialValue[it] } );
+                dofCurrentComponent.createObject(dofComponentContainer, {
+                                                     "index": i,
+                                                     "targetIndex": it } );
+                it+=1;                
             }
         }
+        stiffness.setValue(root.defaultStiffness);
+        updateCurrentPosition();
     }
 
     function setValue(dofIndex, value) {
