@@ -3312,14 +3312,14 @@ namespace piper {
 			m_meta.ctrl_line.undefinedCLElements.clear();
 			std::string file = modelFile.toLocalFile().toStdString();
 			pskeleton = ContourGen::getInstance();
-			pskeleton->Init();
+			pskeleton->Init();  // set display mode and refresh actors
 			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
 			if (main_repo.is_file_exist(file.c_str())){
                 if(pskeleton->ReadContourCL(file) == true)
                 {
                     pskeleton->ComputeSkeleton();
                     //Mark All regions as unprocessed when contours are loaded
-                    m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
+//                    m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
                 }
                 else
                     pCritical()	<< "file parsing error";

@@ -100,10 +100,11 @@ namespace piper {
         //concatenate _splineelem to the bodyregion
         std::stringstream jname;
         jname << name << "_splineelem";
-        Context::instance().display().AddVtkPointSet( functionSource->GetOutput(),jname.str(),false,DISPLAY_MODE::GEBOD);
-        Context::instance().display().SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
-        Context::instance().display().SetObjectWidth(jname.str(),5);
-        CLActors.push_back(jname.str());
+		pDebug() << jname.str();
+		Context::instance().display().AddVtkPointSet(functionSource->GetOutput(), jname.str(), false, DISPLAY_MODE::GEBOD);
+		Context::instance().display().SetObjectColor(jname.str(), 1.0, 1.0, 0, 0.8);
+		Context::instance().display().SetObjectWidth(jname.str(), 3);
+		CLActors.push_back(jname.str());
         jname.str( std::string() );
         jname.clear();
     }
@@ -1505,15 +1506,16 @@ namespace piper {
                     
                     //Get the spline type joint skeleton
                     std::string name(current_br->childrenjts.at(i)->name);
-                    ComputeJointSkeleton(name);
+					if (!current_br->childrenjts.at(i)->joint_splinep0.empty())
+						ComputeJointSkeleton(name);
 
-                    DisplayAxes(m_fem, m_meta, current_br->childrenjts.at(i));
+//                    DisplayAxes(m_fem, m_meta, current_br->childrenjts.at(i));
 
 
   //                  GebodFrames(m_fem, m_meta, current_br, i);
 
                     //Get and Display the Gebod Circumelements
-                    GebodCircumElements(m_fem, m_meta, current_br,i);
+//                    GebodCircumElements(m_fem, m_meta, current_br,i);
 
                     local.push(current_br->childrenjts.at(i)->childbodyregion);
                 }
