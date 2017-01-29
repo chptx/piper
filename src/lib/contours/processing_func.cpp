@@ -15,17 +15,20 @@ namespace piper {
 			Eigen::MatrixXd B(4, 3);
 			Eigen::MatrixXd A(4, 3);
 
-			bezier_mat << 1, 0, 0, 0
-				, 8 / 27, 12 / 27, 6 / 27, 1 / 27
-				, 1 / 27, 6 / 27, 12 / 27, 8 / 27
-				, 0, 0, 0, 1;
-
-
+			//Eigen::MatrixXd bezier_mat2(4, 4);
+			bezier_mat << 1.00, 0.00, 0.00, 0.00
+				, -0.64, 2.30, -1.153, 0.256
+				, -0.052, -0.112, 2.306,-0.679
+				, 0.00, 0.00, 0.00, 1.00;
+			std::cout << "yoyoyoyyo "<<bezier_mat << std::endl;
+			
+			
+			
 			ip_pts << spline_info.at(0)[0], spline_info.at(0)[1], spline_info.at(0)[2]  // p0  Femur(knee) 1st control
 				, spline_info.at(1)[0], spline_info.at(1)[1], spline_info.at(1)[2]  // p0 Tibia(Knee) Last Control
 				, spline_info.at(2)[0], spline_info.at(2)[1], spline_info.at(2)[2]  // p0 tangent at first
 				, spline_info.at(3)[0], spline_info.at(3)[1], spline_info.at(3)[2];  // p0 tangent at last
-
+			std::cout << ip_pts << std::endl;
 			//            A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
 
 			///
@@ -33,9 +36,24 @@ namespace piper {
 			///
 			Eigen::MatrixXd Bezier_points;
 			std::cout << "in";
-			Bezier_points = bezier_mat.inverse()*ip_pts;
+			std::cout << bezier_mat.inverse() << std::endl;
+			Bezier_points = bezier_mat*ip_pts;
 			std::cout << "out";
-
+			/*
+			Eigen::MatrixXd bezier_mat(3,2);
+			Eigen::MatrixXd Bezier_points(4,3);
+			Eigen::MatrixXd small_set(2, 2);
+			Eigen::MatrixXd ip_pts(2, 3);
+			small_set << 3,-1.5,-1.5,3;
+			ip_pts << spline_info.at(1)[0] - spline_info.at(2)[0] / 27 - 8 * spline_info.at(0)[0] / 27, spline_info.at(1)[1] - spline_info.at(2)[1] / 27 - 8 * spline_info.at(0)[1] / 27, spline_info.at(1)[2] - spline_info.at(2)[2] / 27 - 8 * spline_info.at(0)[0] / 27  // p0  Femur(knee) 1st control
+				, spline_info.at(2)[0] - spline_info.at(2)[0]*8 / 27 - spline_info.at(0)[0] / 27, spline_info.at(2)[1] - 8*spline_info.at(2)[1] / 27 - spline_info.at(0)[1] / 27, spline_info.at(2)[2] - 8*spline_info.at(2)[2] / 27 - spline_info.at(0)[0] / 27;
+			bezier_mat = small_set.inverse()*ip_pts;
+			Bezier_points << spline_info.at(0)[0], spline_info.at(0)[1], spline_info.at(0)[2]
+				, bezier_mat(0, 0), bezier_mat(0, 1), bezier_mat(0, 2)
+				, bezier_mat(1, 0), bezier_mat(1, 1), bezier_mat(1, 2)
+				, spline_info.at(3)[0], spline_info.at(3)[1], spline_info.at(3)[2];
+				*/
+			std::cout << Bezier_points << std::endl;
 			return Bezier_points;
 
 
