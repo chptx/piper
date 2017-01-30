@@ -260,7 +260,7 @@ using namespace std;
             int total = 0;
             QStringList result;
             QFile octaveConsoleOutput(QString::fromStdString(tempDirectoryPath() + "/consoleReturns/standardOctaveConsoleOutput.dat"));
-            bool firstGroup= TRUE;
+            bool firstGroup= true;
 
             if (octaveConsoleOutput.open(QIODevice::ReadOnly))
             {
@@ -271,13 +271,13 @@ using namespace std;
                     if (line.contains("size of bins before upsampling"))
                     {
                         result = line.split(":");
-                        if (firstGroup == TRUE)
+                        if (firstGroup == true)
                         {
                             QStringList tempSum = result.at(2).split("  ");
                             for (int e = 0; e < tempSum.length(); e++)
                                 if (tempSum.at(e).toInt() > 0)
                                     total += tempSum.at(e).toInt();
-                            firstGroup = FALSE;
+                            firstGroup = false;
                         }
                         else
                         {
