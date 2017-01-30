@@ -334,6 +334,18 @@ ModuleToolWindow
                                     onCurrentIndexChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
+
+										predictorBox.visible= false;
+										measureOfInterestBox.visible = false;
+                                        selectedPredictorItemsArray =[]
+                                        selectedPredictorItemsList = []
+
+										selectedMeasureOfInterestItemsArray = []
+										selectedMeasureOfInterestItemsList = []
+
+                                        predictorList.itemSelected = []
+										measureOfInterestList.itemSelected = []
+
                                         if(currentIndex === 0)
                                         {
                                             predictorBox.visible= false;
@@ -364,19 +376,6 @@ ModuleToolWindow
                                             {
                                                 repeatBinsGrid.visible = false
                                             }
-                                        }
-                                        else
-                                        {
-                                            predictorBox.visible= false;
-											measureOfInterestBox.visible = false;
-                                            selectedPredictorItemsArray =[]
-                                            selectedPredictorItemsList = []
-
-											selectedMeasureOfInterestItemsArray = []
-											selectedMeasureOfInterestItemsList = []
-
-                                            predictorList.itemSelected = []
-											measureOfInterestList.itemSelected = []
                                         }
                                     }
                                 }
@@ -1290,8 +1289,6 @@ ModuleToolWindow
 
         //Send the full array to C++
         _myAnthropometryModule.CreateTargets(userInputArray);
-
-		displayInLogOutputFiles()	
     }
 
     function basename(str)
