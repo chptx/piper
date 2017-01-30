@@ -107,8 +107,8 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
     }
     else // prepare matrix for all the distance fields
     {
-
         DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, npts);
+        #pragma omp parallel for
         for (vtkIdType i = 0; i < npts; i++) // for each node
         {
             Eigen::VectorXd isSource(npts);
@@ -131,6 +131,13 @@ Eigen::VectorXd vtkGeodesicDistanceByHeat::solve(Eigen::VectorXd& isSource)
     vtkIdType nCells = inputData->GetNumberOfCells();
     Eigen::VectorXd potential(npts);
     potential.fill(0);
+    Eigen::VectorXd heatNeumann;
+    Eigen::VectorXd heatDirichlet;
+    // allocate space only for solutions that will be actually computed
+    if (BoundaryConditions < 1)
+        heatNeumann.resize(npts);
+    if (BoundaryConditions > 0)
+        heatDirichlet.resize(npts);
 
     // 3.a - solve heat equation
     // only compute both solutions if necessary
@@ -228,11 +235,6 @@ Eigen::VectorXd vtkGeodesicDistanceByHeat::solve(Eigen::VectorXd& isSource)
 void vtkGeodesicDistanceByHeat::buildMatrices()
 {
     vtkIdType npts = inputData->GetNumberOfPoints();
-    // allocate space only for solutions that will be actually computed
-    if (BoundaryConditions < 1)
-        heatNeumann.resize(npts);
-    if (BoundaryConditions > 0)
-        heatDirichlet.resize(npts);
 
     // build mesh data - weights etc. - needed to fill the matrices
     inputData->ComputeLaplacian();

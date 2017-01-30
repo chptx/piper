@@ -144,9 +144,6 @@ protected:
 
     bool matricesBuilt;
 
-    Eigen::VectorXd heatNeumann;
-    Eigen::VectorXd heatDirichlet;
-
     Eigen::SparseMatrix<double> heatFlowDirichlet;
     Eigen::SparseMatrix<double> heatFlowNeumann;
 
