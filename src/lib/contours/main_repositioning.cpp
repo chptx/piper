@@ -1989,6 +1989,47 @@ namespace piper {
 			
 		}
 
+		void MainRepositioning::Delaunay_thorax_Repositioning(FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
+
+			/*******************************************Flesh Nodes*************************************************************************/
+			std::ofstream thorax("thorax.txt");
+
+			VId fleshbody;
+			meta_ent.genericmetadata("upperbody").getGMNodesIds(fem, fleshbody);
+
+
+			std::vector<NodePtr> fleshnodesvec;
+			for (auto it = fleshbody.begin(); it != fleshbody.end(); it++)
+			{
+				fleshnodesvec.push_back(fem.get<Node>(*it));
+			}
+
+			std::vector<point> vec_point;
+
+			std::string tetgen_in_path = "Neck_lateral_contour.node";
+			std::string tetgen_out_path = "Neck_lateral_contour_final_run.node";
+
+			if (del_map == true){
+				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, fleshnodesvec);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			}
+			else{
+				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, fleshnodesvec);    	/*!< Do not do the preprocessing */
+
+			}
+
+			for (int i = 0; i < vec_point.size(); i++){
+				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+
+		}
+
+
 		void MainRepositioning::Delaunay_neck_lateral(FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
 			/*******************************************Flesh Nodes*************************************************************************/
@@ -7560,6 +7601,132 @@ namespace piper {
 
 			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
 			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
+
+		}
+
+		void MainRepositioning::ThoraxFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath, hbm::ContourCLbr* tempbr){
+
+
+			
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+
+			Coord flexiona, flexionb;
+			flexiona = meta_ent.landmark("Left_point_of_the_inferior_plate_of_L5").position(fem);
+			flexionb= meta_ent.landmark("Right_point_of_the_inferior_plate_of_L5").position(fem);
+
+			vectors flexveca(flexiona[0], flexiona[1], flexiona[2]);
+			vectors flexvecb(flexionb[0], flexionb[1], flexionb[2]);
+
+			/*****************ContourCL MOVEMENT*******************/
+
+			std::vector<hbm::Contour*> thorax, neck, head, forearml, elbowl, upperarml, wristl, forearmr, elbowr, upperarmr, wristr, hands;
+			thorax = tempbr->brcont;
+			neck = tempbr->childrenjts.at(0)->childbodyregion->brcont;
+			head = tempbr->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			upperarml = tempbr->childrenjts.at(1)->childbodyregion->brcont;
+			elbowl = tempbr->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			forearml = tempbr->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			wristl = tempbr->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			upperarmr = tempbr->childrenjts.at(2)->childbodyregion->brcont;
+			elbowr = tempbr->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
+			forearmr = tempbr->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			wristr = tempbr->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			upperarml.insert(upperarml.end(), elbowl.begin(), elbowl .end());
+			upperarml.insert(upperarml.end(), forearml.begin(), forearml.end());
+			upperarml.insert(upperarml.end(), wristl.begin(), wristl.end());
+			upperarml.insert(upperarml.end(), upperarmr.begin(), upperarmr.end());
+			upperarml.insert(upperarml.end(), elbowr.begin(), elbowr.end());
+			upperarml.insert(upperarml.end(), forearmr.begin(), forearmr.end());
+			upperarml.insert(upperarml.end(), wristr.begin(), wristr.end());
+
+			std::cout << "hands size: " << upperarml.size() << std::endl;
+
+			std::cout << std::endl << thorax.size() << "  " << neck.size() << "  " << "  " << head.size() << "  "  << angle << std::endl;
+
+			for (size_t i = 0; i<3; i++)
+			{
+				vector<NodePtr> cur_contour = thorax.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					thorax.at(i)->initial_contour_points.push_back(**it);
+				}
+				std::cout << "a";
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, (i)*angle / 3, flexveca, flexvecb);
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					thorax.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			for (size_t i = 3; i<thorax.size(); i++)
+			{
+				vector<NodePtr> cur_contour = thorax.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					thorax.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					thorax.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			for (size_t i = 0; i<neck.size(); i++)
+			{
+				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					neck.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					neck.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+
+
+			
+			for (size_t i = 0; i<head.size(); i++)
+			{
+				vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					head.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+			
+			for (size_t i = 0; i<upperarml.size(); i++)
+			{
+				vector<NodePtr> cur_contour = upperarml.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperarml.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					upperarml.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+
+			head.insert(head.end(), thorax.begin(), thorax.end());
+			head.insert(head.end(), neck.begin(), neck.end());
+			head.insert(head.end(), upperarml.begin(), upperarml.end());
+
+			repo.write_delaunay_input_file_contourCL("Neck_lateral_contour.k", true, false, head, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Neck_lateral_contour_final_run.k", true, true, head, all_bones_final);
 
 		}
 

@@ -275,6 +275,9 @@ namespace piper {
 
 			void CervicalVertebraeEntityFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, std::string tmpPath);
 
+			void ThoraxFlexion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, std::string tmpPath, hbm::ContourCLbr* tempbr);
+
+
 			void CervicalVertebraeTwist(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel& fem1, Metadata& meta_ent, std::string tmpPath);
 
 			void CervicalVertebraeEntityLateral(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, std::string tmpPath);
@@ -318,6 +321,8 @@ namespace piper {
 			void DelaunayPersonalizationHip(hbm::VId* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map, std::string tmpPath);
 
 			void Delaunay_neck_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
+
+			void Delaunay_thorax_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
 			void Delaunay_neck_twisting(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 

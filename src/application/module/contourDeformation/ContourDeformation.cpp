@@ -2076,7 +2076,11 @@ namespace piper {
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						reposAngle = flexion_angle;
 						
-						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+//adityatemp						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+
+						hbm::ContourCLbr* tempbr = getBodyRegion("thorax");
+						main_repo.ThoraxFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath, tempbr);
+
 
 //						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
 //						pInfo() << " Final Absolute angle" << angle;
@@ -2933,7 +2937,8 @@ namespace piper {
 							}
 							else{
 
-								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+//								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+								main_repo.Delaunay_thorax_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 								pInfo() << " Flexion Finished ";
 							}
 							break;

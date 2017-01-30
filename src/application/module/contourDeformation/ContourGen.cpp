@@ -1,6 +1,7 @@
 #include "ContourGen.h"
 #define JOINT_CONTOUR_COUNT 8
 #define DEFAULT_CONTOUR_COUNT 10
+#define THORAX_CONTOUR_COUNT 15
 #define THIGH_CONTOUR_COUNT 15
 #define CALF_CONTOUR_COUNT 18
 #define FOOT_CONTOUR_COUNT 20
@@ -682,7 +683,9 @@ namespace piper {
                     number_of_contours = CALF_CONTOUR_COUNT;
                 else if (current_br->name == "Right_foot" || current_br->name == "Left_foot")
                     number_of_contours = FOOT_CONTOUR_COUNT;
-                else
+				else if (current_br->name == "thorax")
+					number_of_contours = THORAX_CONTOUR_COUNT;
+				else
                     number_of_contours = DEFAULT_CONTOUR_COUNT;
 
                 if (!BodyRegion.empty())
