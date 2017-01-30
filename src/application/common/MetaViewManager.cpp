@@ -526,7 +526,7 @@ namespace piper {
                         }
                         else{
                             // Create Frame if it does not exist
-                            if (m_fem.get<Frame>(id)->isCompletelyDefined())
+                            if (m_fem.get<FEFrame>(id)->isCompletelyDefined())
                             {
                                 Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
                                 Eigen::Isometry3d frame(framequat);

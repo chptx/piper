@@ -512,7 +512,7 @@ namespace piper {
                 controlPointMesh->SetPoints(controlPointPoints);
                 for (auto const& cur : vcoord)
                     controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-                m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL, SPHERE_SIZE, false, false);
+                m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, Context::instance().display().POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ALL, false, false);
             }
 
         }
