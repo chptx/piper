@@ -124,10 +124,11 @@ protected:
     void buildMatrices();
     
     /// <summary>
-    /// Computes the potential of the specified vector field.
+    /// Solves the built system - computes the heat, then potential and finally the distance. Make sure builtMatrices was called before.
     /// </summary>
-    /// <param name="heat">The heat values to use to compute the potential.</param>
-    void computePotential(Eigen::VectorXd &heat);
+    /// <param name="isSource">Vector containing 1 for source point(s) and 0 for all other points.</param>
+    /// <returns>The distance from source(s) for each point.</returns>
+    Eigen::VectorXd solve(Eigen::VectorXd& isSource);
         
     virtual int RequestData(vtkInformation *, vtkInformationVector **, vtkInformationVector *);
     
@@ -143,9 +144,6 @@ protected:
 
     bool matricesBuilt;
 
-    Eigen::VectorXd distance;
-    Eigen::VectorXd potential;
-    Eigen::VectorXd isSource;
     Eigen::VectorXd heatNeumann;
     Eigen::VectorXd heatDirichlet;
 

@@ -76,15 +76,14 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
     }
     inputLastMTime = inputData->GetMTime(); // note the MTime of the input to know if time step and matrices need to be updated in case of future querries
     lastUsedBC = BoundaryConditions;
+    output->ShallowCopy(inputData);
 
-    // 2.b initialize
-    distance.fill(0);
-    potential.fill(0);
-    isSource.fill(0);
     // 3. solve 
     // set up structures for writing the results
     if (ComputeForSource) // setup the one vector
     {
+        Eigen::VectorXd isSource(npts);
+        isSource.fill(0);
         // setup the source array - 1 for source nodes, 0 for the rest
         for (vtkIdType i = 0; i < SourcePoints->GetNumberOfIds(); i++)
         {
@@ -92,9 +91,46 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
             if (id <= npts) // to make sure it doesn't crash on wrong input, ignore wrong IDs
                 isSource[id] = 1;
         }
+        // get the solution
+        Eigen::VectorXd distance = solve(isSource);
+        // 4. write output
+        double minDistance = distance.minCoeff(); // the minimum value of distance - to be subtracted from the results
+        vtkSmartPointer<vtkDoubleArray> result = vtkSmartPointer<vtkDoubleArray>::New();
+        result->SetNumberOfComponents(1);
+        result->SetNumberOfTuples(npts);
+        result->SetName(heatDistanceMapName.c_str());
+
+        for (vtkIdType i = 0; i < npts; i++)
+            result->SetValue(i, distance[i] - minDistance);
+
+        output->GetPointData()->AddArray(result);
     }
     else // prepare matrix for all the distance fields
+    {
+
         DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, npts);
+        for (vtkIdType i = 0; i < npts; i++) // for each node
+        {
+            Eigen::VectorXd isSource(npts);
+            isSource.fill(0);
+            isSource[i] = 1; // set that node as source
+
+            // get the solution
+            Eigen::VectorXd distance = solve(isSource);
+            // 4. write output - fill the solution into the matrix
+            for (vtkIdType j = 0; j < npts; j++)
+                (*DistanceMatrix)(i, j) = distance[j];
+        }
+    }
+    return 1;
+}
+
+Eigen::VectorXd vtkGeodesicDistanceByHeat::solve(Eigen::VectorXd& isSource)
+{
+    vtkIdType npts = inputData->GetNumberOfPoints();
+    vtkIdType nCells = inputData->GetNumberOfCells();
+    Eigen::VectorXd potential(npts);
+    potential.fill(0);
 
     // 3.a - solve heat equation
     // only compute both solutions if necessary
@@ -114,40 +150,7 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
 
     // 3.b - compute the potential
     // in case of the combined solution, it is also in dirichlet, so use heatNeumann only for pure neumann
-    computePotential(BoundaryConditions == 0 ? heatNeumann : heatDirichlet);
-
-    // 3.c - solve Poisson equation
-    distance = choleskyLaplacian.solve(potential);
-    
-    // 4. write output
-    double minDistance = distance.minCoeff(); // the minimum value of distance - to be subtracted from the results
-    if (ComputeForSource)
-    {
-        vtkSmartPointer<vtkDoubleArray> result = vtkSmartPointer<vtkDoubleArray>::New();
-        result->SetNumberOfComponents(1);
-        result->SetNumberOfTuples(npts);
-        result->SetName(heatDistanceMapName.c_str());
-
-        output->ShallowCopy(inputData);
-
-        for (vtkIdType i = 0; i < npts; i++)
-            result->SetValue(i, distance[i] - minDistance);
-
-        output->GetPointData()->AddArray(result);
-    }
-    else
-    {
-        // TODO
-    }
-
-    return 1;
-}
-
-void vtkGeodesicDistanceByHeat::computePotential(Eigen::VectorXd &heat)
-{
-    vtkIdType nCells = inputData->GetNumberOfCells();
-    vtkIdType npts = inputData->GetNumberOfPoints();
-
+    Eigen::VectorXd &heat = (BoundaryConditions == 0 ? heatNeumann : heatDirichlet);
     // current triangle data 
     double u0, u1, u2; // heat values 
     double rMag; // reciprocal of magnitude
@@ -155,7 +158,7 @@ void vtkGeodesicDistanceByHeat::computePotential(Eigen::VectorXd &heat)
     double e[9]; // cotan-weighted edge vectors
     double X[3]; // normalized gradient
     double e0DotX, e1DotX, e2DotX;
-    
+
     vtkSmartPointer<vtkDoubleArray> edgeNormals = vtkDoubleArray::SafeDownCast(inputData->GetCellData()->GetArray(vtkLaplacianPolyData::ArrNameEdgeNormals.c_str()));
     vtkSmartPointer<vtkDoubleArray> weightedEdges = vtkDoubleArray::SafeDownCast(inputData->GetCellData()->GetArray(vtkLaplacianPolyData::ArrNameWeightedEdges.c_str()));
 
@@ -216,15 +219,15 @@ void vtkGeodesicDistanceByHeat::computePotential(Eigen::VectorXd &heat)
     // subtract mean from each entry
     for (vtkIdType i = 0; i < npts; i++)
         potential[i] -= mean;
+
+    // 3.c - solve Poisson equation
+    return choleskyLaplacian.solve(potential);
 }
 
 
 void vtkGeodesicDistanceByHeat::buildMatrices()
 {
     vtkIdType npts = inputData->GetNumberOfPoints();
-    distance.resize(npts);
-    potential.resize(npts);
-    isSource.resize(npts);
     // allocate space only for solutions that will be actually computed
     if (BoundaryConditions < 1)
         heatNeumann.resize(npts);

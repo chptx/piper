@@ -117,6 +117,8 @@ namespace kriging {
 
         // just for testing - remove if I forgot about it
         Q_INVOKABLE void computeGeodesicSelectedPoint();
+        Q_INVOKABLE void computeAllGeodesicShowSelected();
+        std::map<std::string, std::shared_ptr<Eigen::MatrixXd>> computedGeodesics;
 
         Q_INVOKABLE void generatePreview();
         Q_INVOKABLE void krige();

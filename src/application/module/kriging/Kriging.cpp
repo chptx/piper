@@ -250,6 +250,67 @@ namespace piper {
             Context::instance().display().RemoveNonpersistentActors();
         }
 
+        void Kriging::computeAllGeodesicShowSelected()
+        {
+            std::vector<std::string> names = Context::instance().display().GetActorsWithSelectedNodes();
+            FEModelVTK* femVTK = Context::instance().project().model().fem().getFEModelVTK();
+            for (std::string name : names)
+            {
+                vtkSmartPointer<vtkPolyData> entity = vtkPolyData::SafeDownCast(Context::instance().display().GetDisplayActors()->at(name)->GetMapper()->GetInput());
+                if (entity != NULL)
+                {
+                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(entity, false);
+                    vtkIdType selectedNode = 0;
+                    for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        {
+                            selectedNode = i;
+                            break;
+                        }
+                    }
+                    if (computedGeodesics.find(name) == computedGeodesics.end()) // if it was not computed yet, compute it
+                    {
+                        vtkSmartPointer<vtkGeodesicDistanceByHeat> geoH = vtkSmartPointer<vtkGeodesicDistanceByHeat>::New();
+                        geoH->SetInputData(entity);
+                        geoH->SetComputeForSource(false);
+                        time_t start = clock();
+                        geoH->Update();
+                        time_t end = clock();
+                        std::cout << "All distances computed in: " << (((double)end - start) / CLOCKS_PER_SEC) << std::endl;
+                        entity = geoH->GetOutput();
+                        computedGeodesics[name] = geoH->GetDistanceMatrix();
+                        Context::instance().display().AddVtkPointSet(entity, name, false, DISPLAY_MODE::ENTITIES, true, false);
+                    }
+                    std::shared_ptr<Eigen::MatrixXd> mat = computedGeodesics[name];
+                    vtkSmartPointer<vtkDoubleArray> interpolatedMap = vtkSmartPointer<vtkDoubleArray>::New();
+                    interpolatedMap->SetNumberOfComponents(1);
+                    interpolatedMap->SetNumberOfValues(entity->GetNumberOfCells());
+                    interpolatedMap->SetName("interpolatedHeatMap");
+                    double maxVal = std::numeric_limits<double>::min();
+                    double minVal = std::numeric_limits<double>::max();
+                    for (vtkIdType i = 0; i < entity->GetNumberOfCells(); i++)
+                    {
+                        vtkIdList *points = entity->GetCell(i)->GetPointIds();
+                        double val = ((*mat)(selectedNode, points->GetId(0))
+                            + (*mat)(selectedNode, points->GetId(1)) + (*mat)(selectedNode, points->GetId(2))) / 3;
+                        if (maxVal < val)
+                            maxVal = val;
+                        if (minVal > val)
+                            minVal = val;
+                        interpolatedMap->SetValue(i, val);
+                    }
+                    entity->GetCellData()->AddArray(interpolatedMap);
+                    vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
+                    ctf->AddRGBPoint(minVal, 1, 0.3, 0.3);
+                    ctf->AddRGBPoint(maxVal, 0.3, 0.3, 1);
+
+                    Context::instance().display().HighlightElementsByScalars(name, "interpolatedHeatMap", ctf);
+                }
+            }
+            Context::instance().display().Refresh();
+        }
+
         void Kriging::computeGeodesicSelectedPoint()
         {
             std::vector<std::string> names = Context::instance().display().GetActorsWithSelectedNodes();

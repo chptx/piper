@@ -102,6 +102,12 @@ ModuleLayout
                     action: geodesicAction
                     Layout.fillWidth: true
                 }
+                Button
+                {
+                    id: geodesicAllButton
+                    action: geodesicAllAction
+                    Layout.fillWidth: true
+                }
             }
 
         }
@@ -124,6 +130,12 @@ ModuleLayout
             id: geodesicAction
             text: "Geodesic on selected point"
             onTriggered: kriging.computeGeodesicSelectedPoint()
+        }
+
+        Action {
+            id: geodesicAllAction
+            text: "Compute all geodesic, show selected"
+            onTriggered: kriging.computeAllGeodesicShowSelected()
         }
 
         Connections {
