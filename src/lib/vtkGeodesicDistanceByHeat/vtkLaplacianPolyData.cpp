@@ -11,6 +11,8 @@
 
 vtkStandardNewMacro(vtkLaplacianPolyData);
 
+const double vtkLaplacianPolyData::regularizationTerm = 1e-10;
+
 vtkLaplacianPolyData::vtkLaplacianPolyData()
 {
     parent = NULL;
@@ -61,20 +63,18 @@ void vtkLaplacianPolyData::SetMesh(vtkPolyData *mesh)
 {
     if (mesh != parent || mesh->GetMTime() != parentlastMT)
     {
-        // copy points
-        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-        points->DeepCopy(mesh->GetPoints());
-        
         // triangulate 2D cells
         vtkSmartPointer<vtkTriangleFilter> makeTris = vtkSmartPointer<vtkTriangleFilter>::New();
         makeTris->SetInputData(mesh);
         makeTris->PassLinesOff();
         makeTris->PassVertsOff();
         makeTris->Update();
-
-        // copy the triangles
         vtkPolyData *output = makeTris->GetOutput();
+        // copy points from the input, cells from the makeTris output...though should be the same, otherwise it won't work anyway
         this->Allocate(output->GetNumberOfCells());
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        points->DeepCopy(mesh->GetPoints());
+        this->SetPoints(points);
         for (vtkIdType i = 0; i < output->GetNumberOfCells(); i++)
         {
             vtkCell *curCell = output->GetCell(i);
@@ -116,7 +116,7 @@ void vtkLaplacianPolyData::ComputeLaplacian()
         std::map<vtkIdType, double> neighbors = neighborsWithWeights[i];
 
         // get sum of neighbors' weights
-        double columnSum = 0;
+        double columnSum = regularizationTerm;
         for (auto neighbor : neighbors)
             columnSum += neighbor.second;
         
@@ -124,16 +124,10 @@ void vtkLaplacianPolyData::ComputeLaplacian()
         for (auto neighbor : neighbors)
         {
             if (neighbor.first > i) // fill only rows below the diagonal - the matrices are symetric
-            {
-                // !!!!!! Potential issue with neighbor contribution - the original code fills it with weights that to me look like they belong to the other neighbor
-                // i.e. for neighbors of vertex f[0], it assigns weight w[2] to vertex f[1] and for f[2] assigns weight w[1], which seems to be incorrect with regards
-                // to how the weight array is constructed, but probably does not have a big impact on "nice" meshes (with evenly sized triangles)
-                // ...or maybe I am wrong, in that case, the code above that generates the neighborContribution has to be changed 
                 nonzerosLaplacian.push_back(Eigen::Triplet<double>(neighbor.first, i, -neighbor.second));
-            }
         }
-        // set the diagonal entry (for eigen it does not matter where in the initializer list it is
-        nonzerosLaplacian.push_back(Eigen::Triplet<double>(i, i, columnSum)); // !!! Removed regularization term for strict positive definitness - we will see if it's required for eigen
+        // set the diagonal entry (for eigen it does not matter where in the initializer list it is)
+        nonzerosLaplacian.push_back(Eigen::Triplet<double>(i, i, columnSum)); 
     }
     // finally set the matrices
     laplacian.resize(npts, npts);
@@ -179,7 +173,7 @@ void vtkLaplacianPolyData::cacheMeshData()
         duplVertexNeighbors[i] = vtkSmartPointer<vtkIdList>::New();
 
     double p[3][3];
-    double e[9], eN[9], N[9], w[3];
+    double e[9], eN[9], N[3], w[3], u[3], v[3];
     vtkPoints *points = GetPoints();
     for (vtkIdType i = 0; i < nCells; i++)
     {
@@ -191,32 +185,39 @@ void vtkLaplacianPolyData::cacheMeshData()
         points->GetPoint(id0, p[0]);
         points->GetPoint(id1, p[1]);
         points->GetPoint(id2, p[2]);
+        
+        // iterate over triangle corners to compute weights
+        for (int k = 0; k < 3; k++)
+        {
+            // get outgoing edge vectors u, v at current corner
+            int j0 = k % 3;
+            int j1 = (1 + k) % 3;
+            int j2 = (2 + k) % 3;
+            vtkMath::Subtract(p[j1], p[j0], u);
+            vtkMath::Subtract(p[j2], p[j0], v);
+
+            // compute (one-half of) the cotangent weight
+            vtkMath::Cross(u, v, N);
+
+            // compute cotangent weights as 0.5 * (cos / sin)
+            w[k] = 0.5 * (vtkMath::Dot(u, v) / vtkMath::Norm(N));
+        }
 
         // compute edge vectors 
         vtkMath::Subtract(p[2], p[1], &(e[0]));
-        vtkMath::Subtract(p[2], p[0], &(e[3]));
+        vtkMath::Subtract(p[0], p[2], &(e[3]));
         vtkMath::Subtract(p[1], p[0], &(e[6]));
 
-        // compute cross products and their norms of all edge pairs - first is at vertex 0, then 1 then 2
-        vtkMath::Cross(&(e[3]), &(e[6]), &(N[0]));
-        vtkMath::Cross(&(e[6]), &(e[0]), &(N[3]));
-        vtkMath::Cross(&(e[0]), &(e[3]), &(N[6]));
-        double N0norm = vtkMath::Norm(&(N[0]));
-        double N1norm = vtkMath::Norm(&(N[3]));
-        double N2norm = vtkMath::Norm(&(N[6]));
+        // compute normal
+        vtkMath::Cross(&(e[3]), &(e[6]), N);
 
         // compute (one-third of) the triangle area A = |u x v| 
-        double area = N1norm / 6.0;
+        double area = vtkMath::Norm(N) / 6.0;
 
         // add contribution to each of the three corner vertices 
         vertexAreas->SetValue(id0, area + vertexAreas->GetValue(id0));
         vertexAreas->SetValue(id1, area + vertexAreas->GetValue(id1));
         vertexAreas->SetValue(id2, area + vertexAreas->GetValue(id2));
-
-        // compute cotangent weights as 0.5 * (cos / sin)
-        w[0] = 0.5 * (vtkMath::Dot(&(e[3]), &(e[6])) / N0norm);
-        w[1] = 0.5 * (vtkMath::Dot(&(e[6]), &(e[0])) / N1norm);
-        w[2] = 0.5 * (vtkMath::Dot(&(e[0]), &(e[3])) / N2norm);
 
         // compute rotated edge vectors
         vtkMath::Cross(N, &(e[0]), &(eN[0]));
@@ -286,11 +287,27 @@ void vtkLaplacianPolyData::cacheMeshData()
         {
             vtkIdType cellID = adjCells->GetId(j);
             vtkIdList* cellPoints = GetCell(cellID)->GetPointIds();
+            cotWeights->GetTuple(cellID, w);
+            int nei1 = -1;
+            double w1;
             for (vtkIdType k = 0; k < cellPoints->GetNumberOfIds(); k++) // for each vertex of that cell
             {
                 vtkIdType neiID = cellPoints->GetId(k);
                 if (neiID != i) // if it's not the current vertex -> it is neighbor -> add the contribution
-                    neighborsWithWeights[i][neiID] += cotWeights->GetTuple(cellID)[k];
+                {
+                    // oddly, the weigths need to be flipped - the weight at w[indexOfFirtsNeighbor] must be assigned to the other neighbor and vice versa
+                    // in the original code it is this way as well...I don't see why, but it is working like this and not working the other way around
+                    if (nei1 == -1)
+                    {
+                        nei1 = neiID;
+                        w1 = w[k];
+                    }
+                    else
+                    {
+                        neighborsWithWeights[i][nei1] += w[k]; // give the current weight to the first neighbor
+                        neighborsWithWeights[i][neiID] += w1; // give the first weight to the current (second) neighbor
+                    }
+                }
             }
         }
     }

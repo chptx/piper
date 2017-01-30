@@ -256,7 +256,7 @@ namespace piper {
             FEModelVTK* femVTK = Context::instance().project().model().fem().getFEModelVTK();
             for (std::string name : names)
             {
-                vtkSmartPointer<vtkPolyData> entity = femVTK->getEntity2DElements(name);
+                vtkSmartPointer<vtkPolyData> entity = vtkPolyData::SafeDownCast(Context::instance().display().GetDisplayActors()->at(name)->GetMapper()->GetInput());
                 if (entity != NULL)
                 {
                     vtkSmartPointer<vtkIdList> source = vtkSmartPointer<vtkIdList>::New();
@@ -278,7 +278,6 @@ namespace piper {
                     interpolatedMap->SetNumberOfComponents(1);
                     interpolatedMap->SetNumberOfValues(output->GetNumberOfCells());
                     interpolatedMap->SetName("interpolatedHeatMap");
-                    output->GetCellData()->AddArray(interpolatedMap);
                     double maxVal = std::numeric_limits<double>::min();
                     double minVal = std::numeric_limits<double>::max();
                     for (vtkIdType i = 0; i < output->GetNumberOfCells(); i++)
@@ -292,12 +291,14 @@ namespace piper {
                             minVal = val;
                         interpolatedMap->SetValue(i, val);
                     }
+                    output->GetCellData()->AddArray(interpolatedMap);
                     vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
-                    ctf->AddRGBPoint(minVal, 0, 0.1, 0.1);
-                    ctf->AddRGBPoint(maxVal, 1, 0.1, 0.1);
+                    ctf->AddRGBPoint(minVal, 1, 0.3, 0.3);
+                    ctf->AddRGBPoint(maxVal, 0.3, 0.3, 1);
 
-                    Context::instance().display().AddVtkPointSet(output, name + "_heat", false, DISPLAY_MODE::ENTITIES, false, false);
+                    Context::instance().display().AddVtkPointSet(output, name + "_heat", false, DISPLAY_MODE::ENTITIES, true, false);
                     Context::instance().display().HighlightElementsByScalars(name + "_heat", "interpolatedHeatMap", ctf);
+                    Context::instance().display().SetActorVisible(name, false);
                 }
             }
             Context::instance().display().Refresh();

@@ -81,7 +81,6 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
     distance.fill(0);
     potential.fill(0);
     isSource.fill(0);
-
     // 3. solve 
     // set up structures for writing the results
     if (ComputeForSource) // setup the one vector
@@ -89,8 +88,9 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
         // setup the source array - 1 for source nodes, 0 for the rest
         for (vtkIdType i = 0; i < SourcePoints->GetNumberOfIds(); i++)
         {
-            if (i <= npts) // to make sure it doesn't crash on wrong input, ignore wrong IDs
-                isSource[i] = 1;
+            vtkIdType id = SourcePoints->GetId(i);
+            if (id <= npts) // to make sure it doesn't crash on wrong input, ignore wrong IDs
+                isSource[id] = 1;
         }
     }
     else // prepare matrix for all the distance fields
@@ -118,7 +118,7 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
 
     // 3.c - solve Poisson equation
     distance = choleskyLaplacian.solve(potential);
-
+    
     // 4. write output
     double minDistance = distance.minCoeff(); // the minimum value of distance - to be subtracted from the results
     if (ComputeForSource)
@@ -129,10 +129,11 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
         result->SetName(heatDistanceMapName.c_str());
 
         output->ShallowCopy(inputData);
-        output->GetPointData()->AddArray(result);
 
         for (vtkIdType i = 0; i < npts; i++)
             result->SetValue(i, distance[i] - minDistance);
+
+        output->GetPointData()->AddArray(result);
     }
     else
     {
@@ -235,7 +236,7 @@ void vtkGeodesicDistanceByHeat::buildMatrices()
     // get the required mesh data
     std::vector<std::map<vtkIdType, double>>& neighborsWithWeights = inputData->GetNeighborsWithWeights();
     vtkSmartPointer<vtkBitArray> boundaryVertices = vtkBitArray::SafeDownCast(inputData->GetPointData()->GetArray(vtkLaplacianPolyData::ArrNameBoundaryPoints.c_str()));
-    vtkSmartPointer<vtkBitArray> vertexAreas = vtkBitArray::SafeDownCast(inputData->GetPointData()->GetArray(vtkLaplacianPolyData::ArrNamePointAreas.c_str()));
+    vtkSmartPointer<vtkDoubleArray> vertexAreas = vtkDoubleArray::SafeDownCast(inputData->GetPointData()->GetArray(vtkLaplacianPolyData::ArrNamePointAreas.c_str()));
 
     // fill nonzero entries
     std::vector<Eigen::Triplet<double>> nonzerosNeumann;
@@ -247,7 +248,7 @@ void vtkGeodesicDistanceByHeat::buildMatrices()
         std::map<vtkIdType, double> neighbors = neighborsWithWeights[i];
 
         // get sum of neighbors' weights
-        double columnSum = 0;
+        double columnSum = vtkLaplacianPolyData::regularizationTerm;
 
         for (auto neighbor : neighbors)
             columnSum += neighbor.second;
@@ -257,27 +258,19 @@ void vtkGeodesicDistanceByHeat::buildMatrices()
         {
             if (neighbor.first > i) // fill only rows below the diagonal - the matrices are symetric
             {
-                // !!!!!! Potential issue with neighbor contribution - the original code fills it with weights that to me look like they belong to the other neighbor
-                // i.e. for neighbors of vertex f[0], it assigns weight w[2] to vertex f[1] and for f[2] assigns weight w[1], which seems to be incorrect with regards
-                // to how the weight array is constructed, but probably does not have a big impact on "nice" meshes (with evenly sized triangles)
-                // ...or maybe I am wrong, in that case, the code above that generates the neighborContribution has to be changed 
-                // prepare neumann and dirichlet soutions only as necessarry
                 if (BoundaryConditions < 1) 
                     nonzerosNeumann.push_back(Eigen::Triplet<double>(neighbor.first, i, -neighbor.second * dt));
                 if (BoundaryConditions > 0)
                 {
                     if (boundaryVertices->GetValue(i) || boundaryVertices->GetValue(neighbor.first))
-                    {
-                        // set off-diagonals to zero so that we retain
-                        // the same sparsity pattern as other matrices
+                        // set off-diagonals to zero so that we retain the same sparsity pattern as other matrices
                         nonzerosDirichlet.push_back(Eigen::Triplet<double>(neighbor.first, i, 0));
-                    }
                     else
-                        nonzerosNeumann.push_back(Eigen::Triplet<double>(neighbor.first, i, -neighbor.second * dt));
+                        nonzerosDirichlet.push_back(Eigen::Triplet<double>(neighbor.first, i, -neighbor.second * dt));
                 }
             }
         }
-        // set the diagonal entry (for eigen it does not matter where in the initializer list it is
+        // set the diagonal entry (for eigen it does not matter where in the initializer list it is)
         if (BoundaryConditions < 1)
             nonzerosNeumann.push_back(Eigen::Triplet<double>(i, i, vertexAreas->GetValue(i) + dt * columnSum));
         if (BoundaryConditions > 0)
@@ -299,7 +292,6 @@ void vtkGeodesicDistanceByHeat::buildMatrices()
         heatFlowDirichlet.resize(npts, npts);
         heatFlowDirichlet.setFromTriplets(nonzerosDirichlet.begin(), nonzerosDirichlet.end());
     }
-
     // factor the matrices
     // Laplacian
     choleskyLaplacian.analyzePattern(inputData->GetLaplacian());
@@ -308,16 +300,16 @@ void vtkGeodesicDistanceByHeat::buildMatrices()
    // only factor both heat flow operators if necessary 
    // (note that the symbolic factorization for Laplace can be reused in both
    // cases since all three matrices have the same sparsity pattern) 
-   if(BoundaryConditions < 1) /* partial Neumann */
-   {
-       choleskyNeumann.analyzePattern(heatFlowNeumann); // how to just copy the pattern created from laplacian?
-       choleskyNeumann.factorize(heatFlowNeumann);
-   }
-   if(BoundaryConditions > 0) /* partial Dirichlet */
-   {
-       choleskyDirichlet.analyzePattern(heatFlowDirichlet);
-       choleskyDirichlet.factorize(heatFlowDirichlet);
-   }
+    if(BoundaryConditions < 1) // partial Neumann
+    {
+        choleskyNeumann.analyzePattern(heatFlowNeumann); // how to just copy the pattern created from laplacian?
+        choleskyNeumann.factorize(heatFlowNeumann); 
+    }
+    if(BoundaryConditions > 0) // partial Dirichlet
+    {
+        choleskyDirichlet.analyzePattern(heatFlowDirichlet);
+        choleskyDirichlet.factorize(heatFlowDirichlet);
+    }
     matricesBuilt = true;
 }
 

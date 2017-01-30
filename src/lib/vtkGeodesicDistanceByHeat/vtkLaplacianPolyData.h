@@ -75,6 +75,8 @@ public:
     // pointData array, marks 0 if the vertex is not on the boundary and 1 if it is
     static const std::string ArrNameBoundaryPoints;
 
+    // used to fill "zero" elements in the laplacian - pure zeros with some meshes cause the matrix to not be strictly positive definite which results in numerical errors
+    static const double regularizationTerm; // = 1e-10
 protected:
     vtkLaplacianPolyData();
     ~vtkLaplacianPolyData();
