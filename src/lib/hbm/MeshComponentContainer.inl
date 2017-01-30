@@ -1,4 +1,3 @@
-
 namespace piper { 
 	namespace hbm {
 
@@ -68,6 +67,32 @@ namespace piper {
 				container.erase(it);
 			}
 		}
+
+        template< typename Tcomponent>
+        void MeshComponentContainer< Tcomponent>::delEntities(const std::vector<Id>& vid) 
+        {
+            if (vid.empty())
+                return;
+            // create a map of IDs to delete
+            unsigned int size = *(std::max_element(vid.begin(), vid.end())) + 1;
+            bool *toDelete = new bool[size];
+            std::fill(toDelete, toDelete + size, false);
+            for (Id cur : vid)
+                toDelete[cur] = true;
+            // for reasons yet unknown, Vector_container's erase takes a huge amount of time
+            // instead we insert the entries we want to keep to a temporary vector and then clear the original one and reinsert them from the temp
+            // -> about 60x faster in my experiments...still not great though
+            Vector_container newContainer;
+            for (auto it = container.begin(); it != container.end();it++)
+            {
+                Id &cur = (*it)->getId();
+                if (cur >= size || !toDelete[cur])
+                    newContainer.push_back(*it);
+            }
+            container.clear();
+            container.insert(container.begin(), newContainer.begin(), newContainer.end());
+            delete[] toDelete;
+        }
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::delEmpty( std::vector<Id>& vid) {

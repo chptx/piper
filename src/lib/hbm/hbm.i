@@ -14,8 +14,11 @@
 // %include "std_array.i" // not yet available in swig
 %include "std_set.i"
 %include "std_map.i"
-
+%include "std_vector.i"
 %include "eigen.i"
+
+%nodefaultctor piper::hbm::BaseMetadataGroup;
+
 
 %{
 #include "types.h"
@@ -35,7 +38,7 @@
 #include "target.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-
+#include <vector>
 %}
 
 %inline %{
@@ -59,6 +62,7 @@ namespace hbm {
 typedef unsigned int Id;
 typedef std::set<Id> SId;
 typedef std::vector<Id> VId;
+typedef VId ElemDef;
 typedef Eigen::Vector3d Coord;
 
 enum  ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
@@ -78,6 +82,7 @@ public:
 %template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
 %template(SId) std::set<piper::hbm::Id>;
 %template(VId) std::vector<piper::hbm::Id>;
+%template(ElemDef) std::vector<piper::hbm::VId>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
@@ -115,7 +120,7 @@ public:
     std::vector<std::string> const getHistoryList() const;
     bool isHistory(std::string const& stringID) const;
     std::string const& getCurrent() const;
-
+	void addNewHistory(std::string const& stringID);
     void setCurrentModel(std::string const& stringID);
 };
 
@@ -153,7 +158,8 @@ public:
     std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
     piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
     piper::hbm::VId getEntityNodesIds(const piper::hbm::FEModel& femodel, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
-    
+    std::vector<piper::hbm::ElemDef> const& getEnvelopElements(piper::hbm::FEModel const& femodel) const;
+
     piper::hbm::VId get_groupElement1D();
     piper::hbm::VId get_groupElement2D();
     piper::hbm::VId get_groupElement3D();

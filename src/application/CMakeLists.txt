@@ -112,6 +112,7 @@ set(QML_FILES
     module/sofaPositioning/TargetLoad.qml
     module/sofaPositioning/UpdateModel.qml
     module/sofaPositioning/PredictorToolWindow.qml
+    module/sofaPositioning/EnvironmentUpdater.qml
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
@@ -122,6 +123,7 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
+	module/BodySectionPersonalizing/ComboTableSpinComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml

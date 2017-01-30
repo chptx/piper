@@ -96,9 +96,12 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
         if (m_parameter[k].type() == QVariant::List) {
             QString str(xmlValue->GetText());
             QVariantList valueList;
-            for(QString s: str.split(' '))
-                valueList << QVariant(s);
-            set(module, parameter, valueList);
+            str = str.simplified();
+            if (str.size() > 0) {
+                for(QString s: str.split(' '))
+                    valueList << QVariant(s);
+                set(module, parameter, valueList);
+            }
         }
         else {
             QVariant value(QByteArray(xmlValue->GetText()));

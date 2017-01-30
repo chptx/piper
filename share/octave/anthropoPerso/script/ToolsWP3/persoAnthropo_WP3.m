@@ -325,49 +325,148 @@ end
     XYCdataANTHROPO(Adata,Aheading,...
     requestX,requestY,requestC);
 %
-% do not consider the values that are not numeric
+% NOTE that some values may not be numeric at this stage (i.e. they are
+%          unavailable).  Only subjects that have a full useful set of
+%          data are preserved.  Here a "full useful" set of data refers
+%          to regressions evaluated by groups of measurement of interest:
+%          group 1 is the master group.  
+%             Regression is built between the predictors (XU) and its 
+%             measurements, YU(:,"group 1").  All subjects kept must have a 
+%             full set of XU and and YU(:,"group 1") values.
+%          group 0 is unused.
+% 
+%          groups 2, 3, etc... are slave groups.
+%             They have regressions built between the 
+%             values of "group 1" and theirs, say "group 2".
+%             Therefore, for each of the slave groups, all subjects must
+%             have their corresponding values non-zero.
 %
-iKeptSubjects=find(~(sum(isnan(XU),2)+sum(isnan(YU),2)+...
-    sum(strcmp(CU,'NaN'),2)+(min(XU,[],2)<0)+(min(YU,[],2)<0)));
+% Kept subjects are evaluated and selected after the identification of 
+%    groups below...
+%          
+% 3) Apply the Parkinson-Reed approach
+% -------------------------------------
+% (1. generates a virtual population; 2. build a multiple regression model)
+% (New steps to work with a master set of measures of interest, together 
+%     with one or more slave sets of measures of interest.)
+% groupY contains a list of group codes for the measures of interest, YU
+%     groupY.referenceCode contains the reference codes (that should match
+%                                   values in YUheadings)
+%     groupY.groupNo contains the group numbers (1 is the master group
+%                 for which regression on predictors, XU, are evaluated)
 %
+if useANSUR
+    [Adata,Aheading]=loadANSURreference(ANSURdir);
+    colReference=find(strcmp(Aheading,'Reference Code, ANSUR88'));
+    groupY.dataset='ANSUR';
+elseif useSNYDER
+    [Adata,Aheading]=loadSNYDERreference(SNYDERdir); 
+    colReference=find(strcmp(Aheading,'Reference Code, SNYDER77'));
+    groupY.dataset='SNYDER';
+end
+groupY.referenceCode=Adata(:,colReference);
+colGroup=find(strcmp(Aheading,'Group'));
+if isempty(colGroup)
+    groupY.groupNo=ones(size(groupY.referenceCode));
+else
+    groupY.groupNo=Adata(:,colGroup);
+end
+if iscell(groupY.groupNo)
+  groupNo=zeros(size(groupY.groupNo));
+  for j=1:length(groupNo)
+    groupNo(j)=str2num(groupY.groupNo{j});
+  end
+  groupY.groupNo=groupNo;
+end
+%    
+% Generate the regression for the master group and remove subjects with values 
+%       (for this group of measurements) that are not numeric, etc. 
+%
+psig=0.05;      % threshold for significance
+%
+iGroup=1;       % master group
+referenceGroup=groupY.referenceCode(groupY.groupNo==iGroup);
+%
+iKeptXfields=zeros(size(XUheadings));
+for i=1:length(XUheadings)
+  ifound= find(strcmp(referenceGroup,XUheadings{i}));
+  if ~isempty(ifound)
+      iKeptXfields(i)=1;
+  end
+end
+iKeptXfields_Master=find(iKeptXfields);
+%
+jKeptYfields=zeros(size(YUheadings));
+for j=1:length(YUheadings)
+  jfound= find(strcmp(referenceGroup,YUheadings{j}));
+  if ~isempty(jfound)
+      jKeptYfields(j)=1;
+  end
+end
+jKeptYfields_Master=find(jKeptYfields);
+%
+[regression,~,~,~,iKeptSubjects]=...
+                  ParkinsonReed_Wrapper(XU,XUheadings,...
+                  YU(:,jKeptYfields_Master),YUheadings(jKeptYfields_Master),...
+                  CU,CUheadings,targetBin,sourceBin,psig,labelPRRun,...
+                  Ldatasets);
+%
+% Update the full set of inputs and outputs, Xu, YU, CU 
 XU=XU(iKeptSubjects,:);
 YU=YU(iKeptSubjects,:);
 CU=CU(iKeptSubjects,:);
 %
-% 3) Apply the Parkinson-Reed approach
-% -------------------------------------
-% (1. generates a virtual population; 2. build a multiple regression model)
-psig=0.05;      % threshold for significance
+% Loop on slaves...
 %
-[XU_vrt,~,~,...
-    Q,P,YU_mean,B,E,sigQ]=...
-    ParkinsonReed(XU,XUheadings,YU,CU,CUheadings,...
-    targetBin,sourceBin,psig);
-%
-% 4) save PR regression results
-% ------------------------------
-% This stores information about the resulting regression...
-% In future versions:
-%     The names/label/codes for approaches should be formalised
-%     The names/label/codes for this and other databases should be formalised
-%     Names of headings should be formalised as "criteria"
-regression.label=labelPRRun;
-regression.approach='PR_v1.1';
-regression.originalDatabase=cellStrcat(Ldatasets);
-regression.XUheadings=XUheadings;
-regression.YUheadings=YUheadings;
-regression.CUheadings=CUheadings;
-% regression.CUheadingsTarget=CUheadingsTarget;
-regression.bin=targetBin;
-regression.binSource=sourceBin;
-regression.Q=Q;
-regression.P=P;
-regression.YU_mean=YU_mean;
-regression.B=B;
-regression.E=E;
-regression.psig=psig;
-regression.sigQ=sigQ;
-regression.XU=XU_vrt;
+iSlave=0;
+for iGroupMinus1=1:max(groupY.groupNo)-1
+  iGroup=iGroupMinus1+1;       % master group
+  referenceGroup=groupY.referenceCode(groupY.groupNo==iGroup);
+  %
+  iKeptXfields=zeros(size(XUheadings));
+  for i=1:length(XUheadings)
+    ifound= find(strcmp(referenceGroup,XUheadings{i}));
+    if ~isempty(ifound)
+        iKeptXfields(i)=1;
+    end
+  end
+  iKeptXfields_Slave=find(iKeptXfields);
+  %
+  jKeptYfields=zeros(size(YUheadings));
+  for j=1:length(YUheadings)
+    jfound= find(strcmp(referenceGroup,YUheadings{j}));
+    if ~isempty(jfound)
+        jKeptYfields(j)=1;
+    end
+  end
+  jKeptYfields_Slave=find(jKeptYfields);
+  %
+  if ~isempty(jKeptYfields_Slave)
+    iSlave=iSlave+1;
+    XU_Slave=[XU(:,iKeptXfields_Master),XU(:,iKeptXfields_Slave),...
+                                          YU(:,jKeptYfields_Master)];
+    XUheadings_Slave=[XUheadings(iKeptXfields_Master),...
+                                          XUheadings(iKeptXfields_Slave),...
+                                          YUheadings(jKeptYfields_Master)];
+    %
+    
+    
+    
+    disp(['DEBUG/TEST: iGroup:',num2str(iGroup)])
+
+
+    
+    
+    [regression_Slave,~,~,~,iKeptSubjects]=...
+                      ParkinsonReed_Wrapper(XU_Slave,XUheadings_Slave,...
+                      YU(:,jKeptYfields_Slave),YUheadings(jKeptYfields_Slave),...
+                      CU,CUheadings,targetBin,sourceBin,psig,labelPRRun,...
+                      Ldatasets);
+    %
+    regression.Slave{iSlave}.group=iGroup;
+    regression.Slave{iSlave}.regression=regression_Slave;
+  end
+end
 %
 if saveResults
     if ~exist(resultsDir,'dir')
@@ -378,11 +477,3 @@ end
 %
 %
 %
-function combinedStr=cellStrcat(CS)
-%
-%
-combinedStr=CS{1};
-%
-for j=2:length(CS)
-    combinedStr=[combinedStr,',',CS{j}];
-end

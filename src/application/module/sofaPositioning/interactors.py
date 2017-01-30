@@ -147,8 +147,14 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     Qt_PartiallyChecked=1
     Qt_Checked=2
 
+    defaultEnvColor= [1., 1., 1., 1.]
+
     def createGraph(self,node):
         self.rootNode = node
+        self.envNode = None
+
+    def initGraph(self,node):
+        self.updateEnvironment()
 
     def setShowBonesRigids(self, show):
         for bone in sceneCommon.scene.rigids.values():
@@ -212,6 +218,43 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowNormals(self, show):
         self.rootNode.getObject("VisualStyle").displayFlags = "showNormals" if show else "hideNormals"
 
+    def updateEnvironment(self):
+        if not self.envNode is None:
+            self.envNode.detachFromGraph()
+        self.envNode = self.rootNode.createChild("environment")
+        for envName in piper.sofa.project().environment().getListNames():
+            myEnvNode = self.envNode.createChild(envName)
+            myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
+            myEnvNode.createObject("MechanicalObject", name="dofs", src="@loader")
+            mappingNode = myEnvNode.createChild("mapping")
+            mappingNode.createObject("OglModel", name="visual", src="@../loader", color = SofaPython.Tools.listToStr(DisplayQmlInteractor.defaultEnvColor))
+            mappingNode.createObject("IdentityMapping", name="mapping")
+        self.envNode.init()
+
+    def setEnvironmentPosition(self, name, x, y, z):
+        loader = self.envNode.getObject(name+"/loader")
+        if not loader is None:
+            loader.translation = [x,y,z]
+            loader.reinit()
+
+    def setEnvironmentRotation(self, name, rx, ry, rz):
+        loader = self.envNode.getObject(name+"/loader")
+        if not loader is None:
+            loader.rotation = [rx,ry,rz]
+            loader.reinit()
+
+    def setEnvironmentScale(self, name, sx, sy, sz):
+        if sx==0 or sy==0 or sz==0: # it leads to invalid transformation matrix
+            return
+        loader = self.envNode.getObject(name+"/loader")
+        if not loader is None:
+            loader.scale3d = [sx,sy,sz]
+            loader.reinit()
+
+    def setEnvironmentOpacity(self, alpha):
+        for myEnvNode in self.envNode.getChildren():
+            visual = myEnvNode.getObject("mapping/visual")
+            visual.setColor(DisplayQmlInteractor.defaultEnvColor[0], DisplayQmlInteractor.defaultEnvColor[1], DisplayQmlInteractor.defaultEnvColor[2], alpha)
 
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 

@@ -117,8 +117,8 @@ namespace piper {
                             controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
                         std::string nameactor = "controlpoints_" + cur;
                         drawnControlPointsSource.push_back(nameactor);
-                        m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
-                            SPHERE_SIZE, false, false);
+                        m_display.AddGroupOfPoints(controlPointMesh, nameactor, false,
+                            Context::instance().display().POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
                     }
                 }
             }
@@ -146,8 +146,8 @@ namespace piper {
                             controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
                         std::string nameactor = "controlpointstarget_" + cur;
                         drawnControlPointsTarget.push_back(nameactor);
-                        m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
-                            SPHERE_SIZE, false, false);
+                        m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, 
+                            Context::instance().display().POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
                         m_display.SetObjectColor(nameactor, BODYSEC_COLOR_TARGET);
                     }
                 }
@@ -173,8 +173,8 @@ namespace piper {
                         controlPointPoints->InsertNextPoint(cur[0], cur[1], cur[2]);
                     std::string nameactor = "ControlPointsHeightSource";
                     drawnControlPointsHeightSource.push_back(nameactor);
-                    m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
-                        SPHERE_SIZE, false, false);
+                    m_display.AddGroupOfPoints(controlPointMesh, nameactor, false,
+                        Context::instance().display().POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
                     m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTSRC);
                 }
             }
@@ -199,8 +199,8 @@ namespace piper {
                         controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
                     std::string nameactor = "ControlPointsHeightTarget";
                     drawnControlPointsHeightTarget.push_back(nameactor);
-                    m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, "", DISPLAY_MODE::ALL,
-                        SPHERE_SIZE, false, false);
+                    m_display.AddGroupOfPoints(controlPointMesh, nameactor, false,
+                        Context::instance().display().POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
                     m_display.SetObjectColor(nameactor, BODYSEC_COLOR_HEIGHTTRG);
                 }
             }

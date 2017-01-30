@@ -1,9 +1,12 @@
 Change Log     {#pageChangelog}
 ==========
 
-v0.8.0 - xx/201x
+v0.9.0 - 0x/2017
 ----------------
+- [application] Environment can now be visualized and transformed (scale, translation and rotation)
 
+v0.8.0 - 01/2017
+----------------
 - [phys-posi] improve stability of the spine controller and the spine predictor
 - [phys-posi] add control on the user target stiffness
 - [phys-posi] add a clipping plane to inspect the 3D model

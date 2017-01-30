@@ -71,7 +71,15 @@ namespace piper {
         public:
             // ------------- Constructor --------------
             FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid),
-                m_isFEmodel(false), vtk_representation() {}
+                m_isFEmodel(false), vtk_representation() 
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    t_scale[i] = 1;
+                    t_translation[i] = 0;
+                    t_rotation[i] = 0;
+                }
+            }
             // ------------- Copy-constructor --------------
 
             // ------------- Assignment operator --------------
@@ -140,11 +148,24 @@ namespace piper {
             template< typename T>
             void set(std::shared_ptr<T> component, const std::string& key, const IdKey& id) { assert(sizeof(T) == 0); }
             //
-            /** @brief delete a model component of type T and unregistred it if it is necessary
+            /** @brief delete a model component of type T and unregistres it if it is necessary
             *
             */
             template< typename T>
             void deleteComponent(const Id& id) { assert(sizeof(T) == 0); }
+
+            /** @brief delete all model components of type T specified in the provided vector and unregistres them if it is necessary
+            *
+            */
+            template< typename T>
+            void deleteComponents(const std::vector<Id>& id) { assert(sizeof(T) == 0); }
+
+            /** @brief delete all model components of type T and unregistres them if it is necessary
+            *
+            */
+            template< typename T>
+            void deleteAllComponents() { assert(sizeof(T) == 0); }
+
             /** @brief returning the current meshdef type used by FEModel
             *
             */
@@ -155,8 +176,20 @@ namespace piper {
             bool isFEmodel() const { return m_isFEmodel; }
             // ------------- Utilities: Nodes -------------
             std::vector< Id> getListNid() const;
+            
+            /// <summary>
+            /// Deletes all the specified nodes, then resets the VTK representation.
+            /// </summary>
+            /// <param name="vnid">The vector of node IDs to delete.</param>
             void delNode(const std::vector<Id>& vnid);
+            
+            /// <summary>
+            /// Deletes the node. 
+            /// The VTK representation has to be reset after this -> use delNode(const std::vector<Id>& vnid) if you need to delete more nodes at once to reset it only once.
+            /// </summary>
+            /// <param name="nid">The node ID.</param>
             void delNode(const Id nid);
+
             // ------------- Utilities: Node -------------
             /** @brief : returns the number of nodes in the model
             *
@@ -423,6 +456,48 @@ namespace piper {
             /// \return vector of node id
             VId freenodes() const;
 
+            /// <summary>
+            /// Sets the scale transformation for this model. This does not change the coordinate values, only stores the transformation.
+            /// </summary>
+            /// <param name="x">Scaling factor for x-axis.</param>
+            /// <param name="y">Scaling factor for y-axis.</param>
+            /// <param name="z">Scaling factor for z-axis.</param>
+            void setScale(double x, double y, double z);
+
+            /// <summary>
+            /// Sets the translation for this model. This does not change the coordinate values, only stores the transformation.
+            /// </summary>
+            /// <param name="x">Translation distance along x-axis.</param>
+            /// <param name="y">Translation distance along y-axis.</param>
+            /// <param name="z">Translation distance along z-axis.</param>
+            void setTranslation(double x, double y, double z);
+
+            /// <summary>
+            /// Sets the rotation for this model. This does not change the coordinate values, only stores the transformation.
+            /// </summary>
+            /// <param name="x">Rotation around x-axis, in degrees.</param>
+            /// <param name="y">Rotation around y-axis, in degrees.</param>
+            /// <param name="z">Rotation around z-axis, in degrees.</param>
+            void setRotation(double x, double y, double z);
+
+            /// <summary>
+            /// The scale transformation of this model.
+            /// </summary>
+            /// <returns>3 scale factors - for X, Y and Z axis on indices 0, 1, 2 respectively of the returned array.</returns>
+            const Coord &getScale() const;
+
+            /// <summary>
+            /// The translation transformation of this model.
+            /// </summary>
+            /// <returns>3 translation distances - for X, Y and Z axis on indices 0, 1, 2 respectively of the returned array.</returns>
+            const Coord &getTranslation() const;
+
+            /// <summary>
+            /// The rotation transformation of this model.
+            /// </summary>
+            /// <returns>3 rotation angles - around X, Y and Z axis on indices 0, 1, 2 respectively of the returned array. In radians.</returns>
+            const Coord &getRotation() const;
+
 			GroupNodePtr get_GroupNodePtr();
 
 			GroupElements1DPtr get_GroupElements1DPtr();
@@ -437,7 +512,6 @@ namespace piper {
             template<class contT, class T>
             static void setComponent(contT* container, std::shared_ptr<T> component);
 
-        private:
             // ------------- private member --------------
             MeshDefNID m_meshdefnid;
             MeshDefINDEX m_meshdefindex;
@@ -470,6 +544,12 @@ namespace piper {
             Frames m_frames;
             /// container for Model parameter components
             FEModelParameters m_parameters;
+
+
+            // transformations for this model. Index 0 = X-axis, 1 = Y, 2 = Z
+            Coord t_scale;
+            Coord t_translation;
+            Coord t_rotation; // in degrees
 
             /// pointer to ModelWriter and ModelReader
             //ModelWriter* modelwriter;
@@ -622,6 +702,13 @@ namespace piper {
         template< >	HBM_EXPORT void FEModel::deleteComponent<GroupGroups>(const Id& id);
         template< >	HBM_EXPORT void FEModel::deleteComponent<FEModelParameter>(const Id& id);
 
+
+        template< >	HBM_EXPORT void FEModel::deleteComponents<Node>(const std::vector<Id>& id);
+
+        template< >	HBM_EXPORT void FEModel::deleteAllComponents<Element3D>();
+        template< >	HBM_EXPORT void FEModel::deleteAllComponents<Element2D>();
+        template< >	HBM_EXPORT void FEModel::deleteAllComponents<GroupElements3D>();
+        
     }
 }
 

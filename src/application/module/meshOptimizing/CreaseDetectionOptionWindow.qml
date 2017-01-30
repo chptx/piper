@@ -11,8 +11,8 @@ import VtkQuick 1.0
 ModuleToolWindow 
 {
     title: "Crease detection"
-    width : childrenRect.width + 20
-    height : childrenRect.height + 20
+    width : childrenRect.width + widthMargin
+    height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth
 
     ColumnLayout 
