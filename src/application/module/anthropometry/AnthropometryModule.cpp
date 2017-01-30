@@ -294,7 +294,7 @@ using namespace std;
                 }
                 octaveConsoleOutput.close();
             }
-            if (total != NULL && total > 0)
+            if (total > 0)
             {
                 pInfo() << "Total number of subjects concerned: " << total;
             }else
