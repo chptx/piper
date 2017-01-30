@@ -44,7 +44,7 @@ public:
         : m_lengthUnit(units::LengthUnit::defaultUnit())
     {}
 	/*!
-	*  \brief Constructor
+	*  \brief Constructor: For solid element(s), a onverlay of 2D elements over the set of slid elements will be automatically generated and solid elements are deleted (with nodes)
 	*
 	*  Constructor of EnvironmentModel
 	*  \param name: name of the environment

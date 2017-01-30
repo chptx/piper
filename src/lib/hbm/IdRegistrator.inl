@@ -75,6 +75,18 @@ namespace piper {
                 }
             }
         }
+
+
+        template <typename T, typename TT>
+        int IdRegistrator<T, TT>::getMaxIdfromIdFormat(const std::string& key)
+        {
+            typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
+            if (it != m_registered.end() && it->second.size() > 0) 
+            {
+                return (int)std::max_element(it->second.begin(), it->second.end())->second;
+            }
+            return -1;
+        }
         
         template <typename T, typename TT>
 		VId IdRegistrator<T,TT>::getIdfromIdFormat(const std::string& key) {
@@ -99,17 +111,26 @@ namespace piper {
 		}
 
 		template <typename T, typename TT>
-		void IdRegistrator<T,TT>::unregisteredId(const std::vector<Id>& vid) {
-			for (std::vector<Id>::const_iterator it = vid.begin(); it != vid.end(); ++it) {
-				for (typename IdRegistrator<T, TT>::map_kw::iterator itt = m_registered.begin(); itt != m_registered.end(); ++itt) {
-					for (typename IdRegistrator<T, TT>::map_idv::iterator itv = itt->second.begin(); itv != itt->second.end();) {
-						if (itv->second == *it)
-							itt->second.erase(itv++);
-						else
-							++itv;
-					}
-				}
-			}
+		void IdRegistrator<T,TT>::unregisteredId(const std::vector<Id>& vid) 
+        {
+            if (vid.size() > 0)
+            {
+                // create a map of IDs to delete
+                unsigned int size = *(std::max_element(vid.begin(), vid.end())) + 1;
+                bool *toDelete = new bool[size];
+                std::fill(toDelete, toDelete + size, false);
+                for (Id cur : vid)
+                    toDelete[cur] = true;
+                for (typename IdRegistrator<T, TT>::map_kw::iterator itt = m_registered.begin(); itt != m_registered.end(); ++itt) {
+                    for (typename IdRegistrator<T, TT>::map_idv::iterator itv = itt->second.begin(); itv != itt->second.end();) {
+                        if (itv->second < size && toDelete[itv->second]) // first condition is so that the map can be smaller, based only on the max ID of the elements to delete
+                            itv = itt->second.erase(itv);
+                        else
+                            itv++;
+                    }
+                }
+                delete[] toDelete;
+            }
 		}
 
         template <typename T, typename TT>
@@ -319,14 +340,7 @@ namespace piper {
 
 		template <typename T, typename TT>
 		void IdRegistrator<T,TT>::registerId(std::shared_ptr<TT> idcomp, const std::string& key) {
-			VId vid = getIdfromIdFormat(key);
-			IdKey idk;
-			if (vid.size() > 0) {
-				std::sort(vid.begin(), vid.end());
-                idk = IdKey( vid.back() + 1);
-			}
-			else
-                idk = IdKey(0);
+			IdKey idk = IdKey(getMaxIdfromIdFormat(key) + 1);
 			return registerId( idcomp, key, idk);
 		}
 
@@ -334,6 +348,7 @@ namespace piper {
 		template <typename T, typename TT>
         void IdRegistrator<T, TT>::registerId(std::shared_ptr<TT> piper, const std::string& key, const IdKey& id) {
             m_registered[key][id] = piper->getId();
+            m_piperIdToKWMap[piper->getId()] = std::pair<std::string, IdKey>(key, id);
 		}
 
 

@@ -157,13 +157,6 @@ def createSceneAndController(rootNode):
     sceneCommon.addControllableFrameWorld()
     sceneCommon.addSpineReferencePoints()
 
-    # display environment
-    envNode = rootNode.createChild("environment")
-    for envName in piper.sofa.project().environment().getListNames():
-        myEnvNode = envNode.createChild("envName")
-        myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
-        myEnvNode.createObject("OglModel", name="visual", src="@loader")
-
     return rootNode
 
 def bwdInitGraph(node):

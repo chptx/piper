@@ -1,14 +1,16 @@
 function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(...
-                           regression,Xref,Nsamples,averageOnly,mixNonSig)
+               regression,Xref,Xsheadings,Nsamples,averageOnly,mixNonSig)
 %
-% function [Ys,Ysheadings]=sampleRegression_XrefNormal(regression,Xref,Nsamples);
-% function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(regression,Xref,Nsamples);
+% function [Ys,Ysheadings]=sampleRegression_XrefNormal(regression,Xref,...
+%                                   Xsheadings,Nsamples);
+% function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(...
+%                   regression,Xref,Xsheadings,Nsamples);
 %
-% function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(regression,...
-%                                   Xref,Nsamples,averageOnly);
+% function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(...
+%              regression,Xref,Xsheadings,Nsamples,averageOnly);
 %
-% function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(regression,...
-%                                   Xref,Nsamples,averageOnly,mixNonSig);
+% function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(...
+%              regression,Xref,Xsheadings,Nsamples,averageOnly,mixNonSig);
 %
 % Sampling of measurements for sampled random values of predictors,
 %   following regression information.
@@ -47,6 +49,8 @@ function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(...
 %            7) equivalent samples are thus
 %                  Xs=Xs_centred+repmat(Xref_mean,Nsamples,1);
 %
+%        - Xsheadings, labels of the columns of the Xref predictor array.
+%
 %        - averageOnly, optional flag that indicates if the error Es are
 %            forced to be zero or not.  [default:averageOnly=0]
 %        - mixNonSig, optional flag that indicates if the columns of Qs
@@ -65,7 +69,9 @@ function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(...
 %      if strcmp(regression.XUheadings{1},'STATURE') && ...
 %         strcmp(regression.XUheadings{2},'BMI')
 %         Nsamples=100;
-%         [Ys,Ysheadings]=sampleRegression_XrefNormal(regression,regression.XU,Nsamples);
+%         Xsheadings={'STATURE','BMI'};
+%         [Ys,Ysheadings]=sampleRegression_XrefNormal(regression,...
+%                   regression.XU,Xsheadings,Nsamples);
 %      end
 %   end
 %
@@ -77,10 +83,10 @@ function [Ys,Ysheadings,Xs,Qs,Es]=sampleRegression_XrefNormal(...
 %
 % See also: sampleRegression
 %
-if nargin<4
+if nargin<5
     averageOnly=0;
 end
-if nargin<5
+if nargin<6
     mixNonSig=0;
 end
 %
@@ -107,7 +113,8 @@ Xs=Xs_centred+repmat(Xref_mean,Nsamples,1);
 %
 %
 %
-[Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,averageOnly,mixNonSig);
+[Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,Xsheadings,...
+                                  averageOnly,mixNonSig);
 %
 %
 %

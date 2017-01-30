@@ -118,7 +118,7 @@ namespace piper {
             EnvironmentModels& env=Context::instance().project().environment();
 	        std::vector<std::string> list = env.getListNames();
 	        for(std::vector<std::string>::const_iterator it=list.begin(); it!=list.end(); ++it) {
-		        m_mapfile[*it]=env.getEnvironmentModel( *it).file();
+		        m_mapfile[*it]=env.getEnvironmentModel( *it)->file();
 		        //std::cout << env.getEnvironmentModel(*it).name() << std::endl;
 		        if (it->size()>4 && it->size()<6) {
 			        std::string cur=*it;
@@ -144,7 +144,8 @@ namespace piper {
 
         void EnvManager::addEnvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRuleFile, const QString& lengthUnit) {
 	        if (!name.isEmpty() && !envmodelFile.isEmpty()) {
-                Context::instance().addenvModel(name, envmodelFile, formatRuleFile, lengthUnit);
+                Context::instance().addenvModel(name.toStdString(), envmodelFile.toLocalFile().toStdString(),
+                    formatRuleFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString()));
                 // TODO message to log ?
 		        emit defaultNameChanged();
 	        }
@@ -152,12 +153,117 @@ namespace piper {
 
         void EnvManager::delEnvModel(const QString& name) {
 	        if (!name.isEmpty()) {
-                Context::instance().removeEnvModel(name);
+                Context::instance().removeEnvModel(name.toStdString());
 	        }
         }
 
         TableEnvModel* EnvManager::getModel(  )  {	
 	        return m_tablemodel;
         }
+
+        void EnvManager::setScale(const QString& name, double x, double y, double z)
+        {
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                {
+                    model->envmodel().setScale(x, y, z);
+                    emit Context::instance().envScaled(name, x, y, z);
+                }
+            }
+        }
+
+        void EnvManager::setTranslation(const QString& name, double x, double y, double z)
+        {
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                {
+                    model->envmodel().setTranslation(x, y, z);
+                    emit Context::instance().envTranslated(name, x, y, z);
+                }
+            }
+        }
+
+        void EnvManager::setRotation(const QString& name, double x, double y, double z)
+        {
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                {
+                    model->envmodel().setRotation(x, y, z);
+                    emit Context::instance().envRotated(name, x, y, z);
+                }
+            }
+        }
+
+        QVariantList EnvManager::getScale(const QString& name)
+        {
+            QVariantList scale;
+            scale.push_back(1);
+            scale.push_back(1);
+            scale.push_back(1);
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                {
+                    const Coord& sc = model->envmodel().getScale();
+                    scale[0] = sc[0];
+                    scale[1] = sc[1];
+                    scale[2] = sc[2];
+                }
+            }
+            return scale;
+        }
+
+        QVariantList EnvManager::getTranslation(const QString& name)
+        {
+            QVariantList translation;
+            translation.push_back(0);
+            translation.push_back(0);
+            translation.push_back(0);
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                {
+                    const Coord& tr = model->envmodel().getTranslation();
+                    translation[0] = tr[0];
+                    translation[1] = tr[1];
+                    translation[2] = tr[2];
+                }
+            }
+            return translation;
+        }
+
+        QVariantList EnvManager::getRotation(const QString& name)
+        {
+            QVariantList rotation;
+            rotation.push_back(0);
+            rotation.push_back(0);
+            rotation.push_back(0);
+            if (!name.isEmpty())
+            {
+                EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
+                if (model != NULL)
+                {
+                    const Coord& rot = model->envmodel().getRotation();
+                    rotation[0] = rot[0];
+                    rotation[1] = rot[1];
+                    rotation[2] = rot[2];
+                }
+            }
+            return rotation;
+        }
+
+        void EnvManager::envVisible(const QString& name, bool visible)
+        {
+            emit Context::instance().envVisibleChanged(name, visible);
+        }
+
     }
 }
