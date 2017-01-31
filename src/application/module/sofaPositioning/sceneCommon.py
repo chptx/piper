@@ -216,3 +216,6 @@ def addSpineReferencePoints():
         spine.dofs.drawMode = 1
         spine.node.createObject('SubsetMultiMapping', template = "Rigid3,Vec3", name="mapping", input = allInput , output = '@./', indexPairs = allIndexPairs, applyRestPosition=True )
 
+def setupCapsuleCollisions():
+    for c in scene.model.getSurfaceLinksByTags({"capsule"}):
+        scene.collisionContacts[c.id].ignoreInitialPenetratedVertex()

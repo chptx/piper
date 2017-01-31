@@ -156,6 +156,7 @@ def createSceneAndController(rootNode):
     sceneCommon.addControllableFrameBones()
     sceneCommon.addControllableFrameWorld()
     sceneCommon.addSpineReferencePoints()
+    sceneCommon.setupCapsuleCollisions()
 
     return rootNode
 
