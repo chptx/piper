@@ -87,6 +87,8 @@ private:
 
 // a handy macro to register frame
 #define REGISTER_FRAME(name, function) bool register_##name = FrameFactory::instance().registerFrame(#name, function)
+// a handy macro to register several frames having the same name
+#define REGISTER_FRAME_I(name, i, function) bool register_##name##_##i = FrameFactory::instance().registerFrame(#name, function)
 
 }
 
