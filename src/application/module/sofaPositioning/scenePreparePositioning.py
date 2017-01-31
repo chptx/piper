@@ -47,6 +47,7 @@ def createSceneAndController(rootNode):
         coord = fem.getNode(nodeId).get().flatten()
         coordList.append(coord)
     sceneCommon.scene.param.samplingAdditionalPosition["Articular_capsule_of_right_knee_joint"] = coordList
+    sceneCommon.scene.param.samplingAdditionalPosition["Articular_capsule_of_left_knee_joint"] = coordList
 
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"
