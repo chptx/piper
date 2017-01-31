@@ -207,6 +207,7 @@ class Model(SofaPython.sml.Model):
                     self.surfaceLinks[contact.id]=contact
 
         # attache articular capsules to their bones on closing
+        # attach articular capsules to their bones on closing + collisions
         for capsule in self.getSolidsByTags({"capsule"}):
             if capsule.name == "Articular_capsule_of_right_knee_joint":
                 # capsule attached to bones
@@ -253,6 +254,53 @@ class Model(SofaPython.sml.Model):
                 contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
                 contact.surfaces[1] = SofaPython.sml.Model.Surface()
                 contact.surfaces[1].solid = self.solids["Right_tibia"]
+                contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
+                self.surfaceLinks[contact.id]=contact
+            elif capsule.name == "Articular_capsule_of_left_knee_joint":
+                # capsule attached to bones
+                contact = SofaPython.sml.Model.SurfaceLink()
+                contact.id = capsule.id+"_to_Left_femur"
+                contact.name = contact.id
+                contact.tags.add("attached")
+                contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                contact.surfaces[0].solid = capsule
+                contact.surfaces[0].group = "closing"
+                contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                contact.surfaces[1].solid = self.solids["Left_femur"]
+                self.surfaceLinks[contact.id]=contact
+                contact = SofaPython.sml.Model.SurfaceLink()
+                contact.id = capsule.id+"_to_Left_tibia"
+                contact.name = contact.id
+                contact.tags.add("attached")
+                contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                contact.surfaces[0].solid = capsule
+                contact.surfaces[0].group = "closing"
+                contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                contact.surfaces[1].solid = self.solids["Left_tibia"]
+                self.surfaceLinks[contact.id]=contact
+                # capsule does not penetrate bones
+                contact = SofaPython.sml.Model.SurfaceLink()
+                contact.id = "collision__{0}__{1}".format(capsule.id,"Left_femur")
+                contact.name = contact.id
+                contact.tags.add("collision")
+                contact.tags.add("capsule")
+                contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                contact.surfaces[0].solid = capsule
+                contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
+                contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                contact.surfaces[1].solid = self.solids["Left_femur"]
+                contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
+                self.surfaceLinks[contact.id]=contact
+                contact = SofaPython.sml.Model.SurfaceLink()
+                contact.id = "collision__{0}__{1}".format(capsule.id,"Left_tibia")
+                contact.name = contact.id
+                contact.tags.add("collision")
+                contact.tags.add("capsule")
+                contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                contact.surfaces[0].solid = capsule
+                contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
+                contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                contact.surfaces[1].solid = self.solids["Left_tibia"]
                 contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
                 self.surfaceLinks[contact.id]=contact
 
