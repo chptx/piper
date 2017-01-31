@@ -93,15 +93,15 @@ ModuleToolWindow
                             action: deleteBodySegmentAction
                         }
                     }
-                    rowDelegate: Item {
-                        Rectangle {
-                            anchors {
-                                left: parent.left
-                                right: parent.right
-                                verticalCenter: parent.verticalCenter
-                            }//anchors
-                            height: parent.height
-                            color: styleData.selected ? 'lightblue' : 'white'
+                    itemDelegate: Item {
+//                        Rectangle {
+//                            anchors {
+//                                left: parent.left
+//                                right: parent.right
+//                                verticalCenter: parent.verticalCenter
+//                            }//anchors
+//                            height: parent.height
+//                            color: styleData.selected ? 'lightblue' : 'white'
                             MouseArea {
                                 anchors.fill: parent
                                 acceptedButtons: Qt.RightButton
@@ -116,7 +116,7 @@ ModuleToolWindow
                                     mouse.accepted = false
                                 }//onReleased
                             }//MouseArea
-                        }//Rectangle
+//                        }//Rectangle
                     }//rowDelegate
                 }
             }
