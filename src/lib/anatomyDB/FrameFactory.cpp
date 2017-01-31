@@ -91,7 +91,7 @@ bool FrameFactory::canComputeFrame(std::string const& name, std::string & messag
     return true;
 }
 
-void FrameFactory::computeFrame(std::string const& name, Frame& frame)
+void FrameFactory::computeFrame(std::string const& name, Frame& frame) const
 {
     auto range = m_computeFrame.equal_range(name);
     if (range.first == m_computeFrame.end())
@@ -111,7 +111,7 @@ void FrameFactory::computeFrame(std::string const& name, Frame& frame)
     throw std::runtime_error("Error while computating frame "+name+"\n"+errorMsg);
 }
 
-bool FrameFactory::computeFrameNoThrow(std::string const& name, Frame& frame)
+bool FrameFactory::computeFrameNoThrow(std::string const& name, Frame& frame) const
 {
     try {
         computeFrame(name, frame);

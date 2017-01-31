@@ -83,9 +83,9 @@ public:
     /// Check whether frame \a name can be computed, if not the reson is given in \a message
     bool canComputeFrame(std::string const& name, std::string & message);
     /// compute the frame \a name, store the result in \a frame
-    void computeFrame(std::string const& name, Frame& frame);
+    void computeFrame(std::string const& name, Frame& frame) const;
     /// compute the frame \a name, store the result in \a frame
-    bool computeFrameNoThrow(std::string const& name, Frame& frame);
+    bool computeFrameNoThrow(std::string const& name, Frame& frame) const;
 
     /// \returns the list of required landmarks to compute the \a frame, one list per compute function
     std::vector< std::vector<std::string> > getFrameRequiredLandmarks(std::string const& name);
