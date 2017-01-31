@@ -73,7 +73,7 @@ public:
     bool computeFrameNoThrow(std::string const& name, Frame& frame);
 
 private:
-    typedef std::map<std::string, ComputeFrame> ComputeFrameCont;
+    typedef std::multimap<std::string, ComputeFrame> ComputeFrameCont;
 
     FrameFactory();
     FrameFactory(FrameFactory const&) { }

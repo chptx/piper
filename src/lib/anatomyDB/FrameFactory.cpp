@@ -43,8 +43,6 @@ FrameFactory& FrameFactory::instance()
 
 bool FrameFactory::registerFrame(std::string const& name, ComputeFrame computeFrame)
 {
-    if (m_computeFrame.find(name) != m_computeFrame.end())
-        throw std::runtime_error("Frame already registred "+name);
     m_computeFrame.insert(std::make_pair(name, computeFrame));
     return true;
 }
@@ -62,8 +60,11 @@ bool FrameFactory::isFrameRegistered(std::string const& name)
 std::vector<std::string> FrameFactory::registeredFrameList() const
 {
     std::vector<std::string> list;
-    for (auto const& name_compute: m_computeFrame)
+    for (auto const& name_compute: m_computeFrame) {
+        if (!list.empty() && name_compute.first == list.back())
+            continue;
          list.push_back(name_compute.first);
+    }
     return list;
 }
 
@@ -82,16 +83,22 @@ bool FrameFactory::canComputeFrame(std::string const& name, std::string & messag
 
 void FrameFactory::computeFrame(std::string const& name, Frame& frame)
 {
-    ComputeFrameCont::const_iterator it = m_computeFrame.find(name);
-    if (it == m_computeFrame.end())
+    auto range = m_computeFrame.equal_range(name);
+    if (range.first == m_computeFrame.end())
         throw std::runtime_error("Unknown frame: "+name);
     frame.setIdentity();
-    try {
-        it->second(frame, m_landmark);
+    std::string errorMsg;
+    for (ComputeFrameCont::const_iterator it = range.first; it != range.second; ++it) {
+        try {
+            it->second(frame, m_landmark);
+            return;
+        }
+        catch(std::runtime_error &e) {
+            errorMsg += e.what();
+            errorMsg += "\n";
+        }
     }
-    catch(std::runtime_error &e) {
-        throw std::runtime_error("Error while computating frame "+name+"\n"+e.what());
-    }
+    throw std::runtime_error("Error while computating frame "+name+"\n"+errorMsg);
 }
 
 bool FrameFactory::computeFrameNoThrow(std::string const& name, Frame& frame)

@@ -9,13 +9,19 @@ void Center_of_AB(Frame& frame, LandmarkCont const& landmark)
     frame.translation() = (landmark.get("A")+landmark.get("B"))/2;
 }
 
+void Center_of_AB2(Frame& frame, LandmarkCont const& landmark)
+{
+    frame.translation() << 0,1,2;
+}
+
 TEST(FrameFactory_test, init)
 {
     FrameFactory & ff = FrameFactory::instance();
     ff.registerFrame("Center_of_AB", Center_of_AB);
     ff.landmark().add("A", Vector3(1,0,0));
     ff.landmark().add("B", Vector3(0,1,0));
-    ASSERT_TRUE(FrameFactory::instance().isFrameRegistered("Center_of_AB"));
+    ASSERT_TRUE(ff.isFrameRegistered("Center_of_AB"));
+    EXPECT_GT(ff.registeredFrameList().size(), 0);
 }
 
 TEST(FrameFactory_test, landmark)
@@ -35,8 +41,17 @@ TEST(FrameFactory_test, frame)
     EXPECT_THROW(ff.computeFrame("Center_of_CD", I), std::runtime_error);
 }
 
+TEST(FrameFactory_test, multiframe)
+{
+    FrameFactory & ff = FrameFactory::instance();
+    std::size_t size = ff.registeredFrameList().size();
+    EXPECT_NO_THROW(ff.registerFrame("Center_of_AB", Center_of_AB2));
+    EXPECT_EQ(size, ff.registeredFrameList().size());
+}
+
 TEST(FrameFactory_test, unregister)
 {
     FrameFactory & ff = FrameFactory::instance();
-    EXPECT_TRUE(ff.unregisterFrame("Center_of_AB"));
+    ff.unregisterFrame("Center_of_AB");
+    EXPECT_FALSE(ff.isFrameRegistered("Center_of_AB"));
 }
