@@ -57,6 +57,11 @@ bool FrameFactory::isFrameRegistered(std::string const& name)
     return m_computeFrame.find(name) != m_computeFrame.end();
 }
 
+std::size_t FrameFactory::countFrameRegistered(std::string const& name)
+{
+    return m_computeFrame.count(name);
+}
+
 std::vector<std::string> FrameFactory::registeredFrameList() const
 {
     std::vector<std::string> list;

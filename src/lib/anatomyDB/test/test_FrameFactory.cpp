@@ -18,6 +18,7 @@ TEST(FrameFactory_test, init)
 {
     FrameFactory & ff = FrameFactory::instance();
     ff.registerFrame("Center_of_AB", Center_of_AB);
+    EXPECT_EQ(1, ff.countFrameRegistered("Center_of_AB"));
     ff.landmark().add("A", Vector3(1,0,0));
     ff.landmark().add("B", Vector3(0,1,0));
     ASSERT_TRUE(ff.isFrameRegistered("Center_of_AB"));
@@ -47,6 +48,7 @@ TEST(FrameFactory_test, multiframe)
     std::size_t size = ff.registeredFrameList().size();
     EXPECT_NO_THROW(ff.registerFrame("Center_of_AB", Center_of_AB2));
     EXPECT_EQ(size, ff.registeredFrameList().size());
+    EXPECT_EQ(2, ff.countFrameRegistered("Center_of_AB"));
 }
 
 TEST(FrameFactory_test, unregister)

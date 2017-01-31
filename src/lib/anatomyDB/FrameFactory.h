@@ -63,6 +63,8 @@ public:
     bool unregisterFrame(std::string const& name);
     /// @return true if the frame \a name has been registered
     bool isFrameRegistered(std::string const& name);
+    /// @return the number of function registered to compute frame \a name
+    std::size_t countFrameRegistered(std::string const& name);
     /// @return the list of registered frames name
     std::vector<std::string> registeredFrameList() const;
     /// Check whether frame \a name can be computed, if not the reson is given in \a message
