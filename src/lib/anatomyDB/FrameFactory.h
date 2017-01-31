@@ -36,6 +36,8 @@ public:
 
 /**
  * The FrameFactory handles anatomical frames computation. It uses the singleton and factory design pattern.
+ * For each frame several functions can be registered. When a frame is computed,
+ * the different functions are tried in the order in which they were registered.
  *
  * \todo template over LandmarkCont ? make it possible to use externally defined LandmarkCont ? to decide with usage...
  * \todo add a "namespace" for compute methods name (for instance bibliography source) to prevent name clashes.
