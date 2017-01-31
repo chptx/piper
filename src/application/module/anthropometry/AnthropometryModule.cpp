@@ -255,50 +255,72 @@ using namespace std;
             return result;
         }
 
+        //This function goal is to go through an octave generated output text file in the temp folder, retrieve the desired informations and print them on screen.
         void AnthropometryModule::getNumberOfSubject()
         {
-            int total = 0;
+            //Parameters
+            QString totalPop;
             QStringList result;
+            QList<double> minResults;
+
+            //Path to the output octave file
             QFile octaveConsoleOutput(QString::fromStdString(tempDirectoryPath() + "/consoleReturns/standardOctaveConsoleOutput.dat"));
             bool firstGroup= true;
+            bool error = FALSE;
+            int minValueOfBins = 0;
 
+            //If the octave file is accessible
             if (octaveConsoleOutput.open(QIODevice::ReadOnly))
             {
                 QTextStream in(&octaveConsoleOutput);
+                //Read it
                 while (!in.atEnd())
                 {
-                    QString line = in.readLine();
+                    QString line = in.readLine();   //Line by line
                     if (line.contains("size of bins before upsampling"))
                     {
-                        result = line.split(":");
-                        if (firstGroup == true)
-                        {
-                            QStringList tempSum = result.at(2).split("  ");
-                            for (int e = 0; e < tempSum.length(); e++)
-                                if (tempSum.at(e).toInt() > 0)
-                                    total += tempSum.at(e).toInt();
-                            firstGroup = false;
+                        result = line.split(":").at(2).split(QRegExp("\\s+"), QString::SkipEmptyParts);    //Get bin sizes before upsampling
+                        
+                        if (firstGroup == TRUE)
+                        {                            
+                            for (int e = 0; e < result.length(); e++)
+                            {  
+                                //Write them in totalPop
+                                totalPop.append(result.at(e));
+                                if (e < result.length() - 1)
+                                    totalPop.append(", ");
+                            }
+                            firstGroup = FALSE;
                         }
+                        //For the other lines, get the minimal value of size before upsampling
                         else
                         {
-                            QStringList tempResult = result.at(2).split("  ");
-                            double subTotal = (*std::min_element(tempResult.begin(), tempResult.end())).toDouble();
-                            total += subTotal;
+                            
+                            for (int f = 0; f < result.length(); f++)
+                            {
+                                if (minValueOfBins >result.at(f).toInt() && minValueOfBins >0)
+                                    minValueOfBins = result.at(f).toInt();
+                                else if (minValueOfBins ==0)
+                                    minValueOfBins = result.at(f).toInt();
+                            }
                         }
                     }
                     if (line.contains("The population bins are empty."))
-                    {
-                        total = 0;
-                        break;
-                    }
+                        error = TRUE;
                 }
+                //end of file
                 octaveConsoleOutput.close();
             }
-            if (total > 0)
+            //If no error was thrawn
+            if (error == FALSE)
             {
-                pInfo() << "Total number of subjects concerned: " << total;
-            }else
-                pInfo() << "Script execution failed, because population bins are empty. Please check the criterias.";
+                //Get the minimal value of the minResults list
+                pInfo() << "Initial number of subjects in each bin of the master regression: " << totalPop << "\n";
+                if (minValueOfBins >0)
+                    pInfo() << "The minimal subjects number of all bins from every slave regressions: " << minValueOfBins << "\n";
+            }
+            else
+                pWarning() << "Script execution failed, because population bins are empty. Please check the criterias.";
         }
 
         QString AnthropometryModule::getAbsoluteScriptPath()
