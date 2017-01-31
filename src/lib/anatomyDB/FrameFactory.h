@@ -20,6 +20,8 @@
 
 namespace anatomydb {
 
+class FrameFactory;
+
 /** A simple map container for landmarks, the internal key to index landmarks is obtained from the db, it is the landmark reference name.
  * It is currently the referenceName. Set useNameAsKey to true to bypass this mechanism and only use given names.
  * \todo improve link between the container and the db, add should check that the landmark is known
@@ -27,11 +29,20 @@ namespace anatomydb {
  */
 class ANATOMYDB_EXPORT LandmarkCont : public std::map<std::string, Vector3> {
 public:
+    friend class FrameFactory;
+
     typedef std::map<std::string, Vector3> ContType;
 
     void add(std::string const& name, Vector3 const& coord);
     Vector3 const& get(std::string const& name) const;
     bool contains(std::string const& name) const;
+
+private:
+    /// \{
+    /// attributes dedicated to inspection, mainly used to generate documentation
+    bool m_doInspect;
+    mutable std::vector<std::string> m_inspectList;
+    /// \}
 };
 
 /**
@@ -75,6 +86,9 @@ public:
     void computeFrame(std::string const& name, Frame& frame);
     /// compute the frame \a name, store the result in \a frame
     bool computeFrameNoThrow(std::string const& name, Frame& frame);
+
+    /// \returns the list of required landmarks to compute the \a frame, one list per compute function
+    std::vector< std::vector<std::string> > getFrameRequiredLandmarks(std::string const& name);
 
 private:
     typedef std::multimap<std::string, ComputeFrame> ComputeFrameCont;

@@ -44,6 +44,7 @@ namespace anatomydb {
 
 namespace std {
 %template(VecStr) std::vector<std::string>;
+%template(VecVecStr) std::vector< std::vector<std::string> >;
 //%template(MapStrVec3) std::map< std::string, anatomydb::Vector3 >; // eigen types in container are not wrapped automagically
 }
 
@@ -132,6 +133,8 @@ public:
 
     bool isFrameRegistered(std::string const& name);
     std::vector<std::string> registeredFrameList() const;
+
+    std::vector< std::vector<std::string> > getFrameRequiredLandmarks(std::string const& name);
 };
 %extend FrameFactory {
     anatomydb::Frame computeFrame(std::string const& name)

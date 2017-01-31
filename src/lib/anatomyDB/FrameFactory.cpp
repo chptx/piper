@@ -18,6 +18,11 @@ void LandmarkCont::add(std::string const& name, Vector3 const& coord)
 
 Vector3 const& LandmarkCont::get(std::string const& name) const
 {
+    if (m_doInspect) {
+        static Vector3 v;
+        m_inspectList.push_back(name);
+        return v;
+    }
     std::string refName = name;
     if (exists(name))
         refName = getReferenceName(name);
@@ -115,6 +120,28 @@ bool FrameFactory::computeFrameNoThrow(std::string const& name, Frame& frame)
         return false;
     }
     return true;
+}
+
+std::vector< std::vector<std::string> > FrameFactory::getFrameRequiredLandmarks(std::string const& name)
+{
+    auto range = m_computeFrame.equal_range(name);
+    if (range.first == m_computeFrame.end())
+        throw std::runtime_error("Unknown frame: "+name);
+
+    std::vector< std::vector<std::string> > landmarksList;
+    Frame frame;
+    m_landmark.m_doInspect = true;// setDoInspect(true);
+    for (ComputeFrameCont::const_iterator it = range.first; it != range.second; ++it) {
+        m_landmark.m_inspectList.clear();// clearInspectList();
+        try {
+            it->second(frame, m_landmark);
+        }
+        catch(std::runtime_error &e) { }
+        landmarksList.push_back(m_landmark.m_inspectList);
+    }
+    m_landmark.m_doInspect = false;//m_landmark.setDoInspect(false);
+    return landmarksList;
+
 }
 
 }
