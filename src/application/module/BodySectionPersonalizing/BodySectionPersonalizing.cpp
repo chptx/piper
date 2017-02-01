@@ -408,7 +408,6 @@ namespace piper {
                     AnthropoDimensionType const& type = personalizer.getAnthropoBodyDimension(dim)->getType();
                     double value = personalizer.getAnthropoBodyDimension(dim)->getValue(&Context::instance().project().model());
                     double const& targetvalue = personalizer.getAnthropoBodyDimension(dim)->getTargetValue();
-                    std::cout << "construct for " << dim << " with value " << targetvalue << std::endl;
                     ModelBodySectionSourceTargetItem* tmp = new ModelBodySectionSourceTargetItem(dim, type, refsection, value, targetvalue);
                     items.append(tmp);
                 }
@@ -1314,17 +1313,22 @@ namespace piper {
         		
         void BodySectionPersonalizing::loadTargets() {
             pInfo() << START << "Load anthropometricBodySection targets";
-            std::cout << "Load anthropometricBodySection targets " << Context::instance().project().target().anthropometricBodySection.size() << std::endl;
 			std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
+            // body section target
             for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
-                std::cout << bodysectiondimtarget.name() << std::endl;
                 if (listdim.find(bodysectiondimtarget.name()) == listdim.end())
 					pInfo() << WARNING << "No body dimension defined on HBM for the target " << bodysectiondimtarget.name();
-                else{
+                else
                     m_anthropoModel.getAnthropoBodyDimension(bodysectiondimtarget.name())->setTargetValue(bodysectiondimtarget.value());
-                    std::cout << "add target for " << bodysectiondimtarget.name() << std::endl;
-                }
 			}
+            // body section target
+            for (hbm::AnthropometricLengthTarget const& lengthdimtarget : Context::instance().project().target().anthropometricLength) {
+                if (listdim.find(lengthdimtarget.name()) == listdim.end())
+                    pInfo() << WARNING << "No body dimension defined on HBM for the target " << lengthdimtarget.name();
+                else{
+                    m_anthropoModel.getAnthropoBodyDimension(lengthdimtarget.name())->setTargetValue(lengthdimtarget.value());
+                }
+            }
             // load target height
             if (Context::instance().project().target().height.size() != 0) {
                 m_anthropoModel.setTargetHeight(Context::instance().project().target().height.begin()->value());
