@@ -106,6 +106,9 @@ ANATOMYDB_EXPORT std::vector<std::string> getEntityBibliographyList(std::string 
 /// @return the list of entities to which landmark \a name belongs (partOf relation)
 ANATOMYDB_EXPORT std::vector<std::string> getLandmarkBoneList(std::string const& name);
 
+/// @return the list of entities on which \a name inserts, only entities of class \a className are returned, and each entity ascendants (partOf relation) are returned
+ANATOMYDB_EXPORT std::vector< std::vector<std::string> > getInsertOnList(std::string const& name, std::string const& className);
+
 /** get entities that are subClass of \a className
  * result is output in \a entityList
  */
