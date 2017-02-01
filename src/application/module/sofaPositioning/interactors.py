@@ -683,20 +683,31 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
 
 
     def setPolyline(self, CSFilePath, polylineFilePath):
+        piper.app.logDebug("DEBUG setPolyline 01 {0} {1}".format(CSFilePath, polylineFilePath))
         self.getL5Target(CSFilePath)
+        piper.app.logDebug("DEBUG setPolyline 02")
         TL5target = np.identity(4) # construct transformation matrix
         TL5target[0:3,3] = self.L5Target[0:3]
+        piper.app.logDebug("DEBUG setPolyline 03 {0}".format(self.L5Target[3:]))
         TL5target[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Target[3:])
+        piper.app.logDebug("DEBUG setPolyline 04 {0}".format(TL5target))
         TL5targetInv = la.inv(TL5target)
+        piper.app.logDebug("DEBUG setPolyline 05 {0}".format(TL5targetInv))
         TL5current = np.identity(4) # construct transformation matrix
         TL5current[0:3,3] = self.L5Current[0:3]
+        piper.app.logDebug("DEBUG setPolyline 06 {0}".format(self.L5Current[3:]))
         TL5current[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Current[3:])
+        piper.app.logDebug("DEBUG setPolyline 07 {0}".format(TTL5current))
 
         self.removeController() # workaround a bug in sofa simulation which occurs when the size of the polyline changes
         self.addController()
+
+        piper.app.logDebug("DEBUG setPolyline 08")
+
         polyline = []
         edges = []
         T = TL5current.dot(TL5targetInv) # global transformation to apply
+        piper.app.logDebug("DEBUG setPolyline 09 {0}".format(T))
         coordH = np.empty((4)) # homogeneous coordinate
         coordH[3] = 1
         with open(polylineFilePath, 'r') as polylineFile:
@@ -706,9 +717,11 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                 polyline += coordH[:3].tolist()
                 if i>0:
                     edges += [i-1,i]
+        piper.app.logDebug("DEBUG setPolyline 10")
         self.mapping.initialPoints=""
         self.polyline.model.position = SofaPython.Tools.listToStr(polyline)
         self.mapping.reinit()
+        piper.app.logDebug("DEBUG setPolyline 11")
         self.polyline.topology.edges = SofaPython.Tools.listToStr(edges)
 
     def getL5Target(self, CSFilePath):
