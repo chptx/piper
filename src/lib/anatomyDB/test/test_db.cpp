@@ -288,6 +288,19 @@ TEST(AnatomyDB_test, getLandmarkBoneList) {
 
 }
 
+TEST(AnatomyDB_test, getInsertOnList) {
+    std::vector< std::vector<std::string> > entityList;
+    entityList = anatomydb::getInsertOnList("Articular_capsule_of_right_knee_joint", "Bone");
+    ASSERT_EQ(2, entityList.size());
+    std::vector<std::string> const& femurSide = entityList[0].size()==1 ? entityList[0] : entityList[1];
+    std::vector<std::string> const& tibiaSide = entityList[0].size()==2 ? entityList[0] : entityList[1];
+    ASSERT_EQ(1, femurSide.size());
+    EXPECT_EQ("Right_femur", femurSide[0]);
+    ASSERT_EQ(2, tibiaSide.size());
+    EXPECT_EQ("Right_tibia", tibiaSide[0]);
+    EXPECT_EQ("Skeleton_of_right_leg", tibiaSide[1]);
+}
+
 TEST(AnatomyDB_test, getAnatomicalEntityList) {
     std::vector<std::string> entityList;
     anatomydb::getAnatomicalEntityList(entityList);

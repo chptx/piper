@@ -32,6 +32,13 @@ FOREIGN KEY(entity) REFERENCES entity(id),
 FOREIGN KEY(subClassOf) REFERENCES entity(id),
 PRIMARY KEY(entity, subClassOf)
 );
+CREATE TABLE insertOn (
+entity INTEGER NOT NULL,
+insertOn INTEGER NOT NULL,
+FOREIGN KEY(entity) REFERENCES entity(id),
+FOREIGN KEY(insertOn) REFERENCES entity(id),
+PRIMARY KEY(entity, insertOn)
+);
 
 --CREATE TABLE definedBy (
 --entity TEXT NOT NULL,
@@ -117,6 +124,15 @@ INSERT INTO subClassOf(entity,subClassOf)
 INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM entity_user, entity, entity AS partOf
     WHERE NOT partOf=""
         AND entity_user.name=entity.name AND entity_user.partOf=partOf.name;
+-- insertOn
+INSERT INTO insertOn(entity,insertOn)
+    SELECT entity.id,insertOn.id FROM entity_user, entity, entity AS insertOn
+    WHERE NOT entity_user.insertOn_01=""
+        AND entity_user.name=entity.name AND entity_user.insertOn_01=insertOn.name;
+INSERT INTO insertOn(entity,insertOn)
+    SELECT entity.id,insertOn.id FROM entity_user, entity, entity AS insertOn
+    WHERE NOT entity_user.insertOn_02=""
+        AND entity_user.name=entity.name AND entity_user.insertOn_02=insertOn.name;
 DROP TABLE entity_user;
 
 -- populate database - regions.csv  -- Addition of the anatomical regions
