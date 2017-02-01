@@ -61,15 +61,27 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_frame.md"), 'w') as file:
     file.write("Appendix: List of frames     {#pageAppendixFrame}\n")
     file.write("==========\n")
     
-    file.write("| Frame name | Synonyms |Description | PartOf | Bibliography |\n")
-    file.write("|------------|----------|------------|--------|--------------|\n")
+    file.write("| Frame name | Synonyms |Description | PartOf | Landmarks | Bibliography |\n")
+    file.write("|------------|----------|------------|--------|-----------|--------------|\n")
+    ff = piper.anatomyDB.FrameFactory.instance()
     for frame in frameList:
-        file.write("| {0} | {1} | {2} | {3} | {4} |\n".format(
+        landmarkListStr = ""
+        if ff.isFrameRegistered(frame):
+            landmarkList = ff.getFrameRequiredLandmarks(frame)
+            for l in landmarkList:
+                if len(landmarkListStr)>0:
+                    landmarkListStr+= " **or** "
+                landmarkListStr += "["+", ".join(l)+"]"
+        else:
+            landmarkListStr = "N/A"
+        file.write("| {0} | {1} | {2} | {3} | {4} | {5} |\n".format(
             frame,
             ", ".join(piper.anatomyDB.getSynonymList(frame, True)),
             piper.anatomyDB.getEntityDescription(frame),
             ", ".join(piper.anatomyDB.getPartOfSubClassList(frame,"Bone")),
+            landmarkListStr,
             ", ".join(piper.anatomyDB.getEntityBibliographyList(frame)) ))
+        
 
 
 
