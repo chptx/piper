@@ -697,7 +697,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         TL5current[0:3,3] = self.L5Current[0:3]
         piper.app.logDebug("DEBUG setPolyline 06 {0}".format(self.L5Current[3:]))
         TL5current[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Current[3:])
-        piper.app.logDebug("DEBUG setPolyline 07 {0}".format(TTL5current))
+        piper.app.logDebug("DEBUG setPolyline 07 {0}".format(TL5current))
 
         self.removeController() # workaround a bug in sofa simulation which occurs when the size of the polyline changes
         self.addController()
