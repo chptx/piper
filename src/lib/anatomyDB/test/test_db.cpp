@@ -44,6 +44,7 @@ TEST(AnatomyDB_test, exists) {
     EXPECT_TRUE( anatomydb::exists("Synonym") );
     EXPECT_TRUE( anatomydb::exists("Left_femur") );
     EXPECT_TRUE( anatomydb::exists("C5") );
+    EXPECT_TRUE( anatomydb::exists("Left_anterior_cruciate_ligament") );
     EXPECT_FALSE( anatomydb::exists("blablabla") );
 }
 
@@ -70,6 +71,9 @@ TEST(AnatomyDB_test, isEntitySubClassOf) {
     EXPECT_TRUE( anatomydb::isEntitySubClassOf("Fifth_cervical_vertebra","Bone") );
     EXPECT_TRUE( anatomydb::isEntitySubClassOf("C5","Bone") );
     EXPECT_FALSE( anatomydb::isEntitySubClassOf("Skin","Bone") );
+
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Articular_capsule_of_right_knee_joint","Articular_capsule") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Left_anterior_cruciate_ligament","Ligament") );
 
     EXPECT_TRUE( anatomydb::isEntitySubClassOf("Skin_of_neck","Skin") );
 
@@ -185,8 +189,8 @@ TEST(AnatomyDB_test, getPartOfSubClassList) {
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Fourth_cervical_vertebra")!=partOfList.end() );
     //test with region
     partOfList = anatomydb::getPartOfSubClassList("Right_talus", "Region");
-    EXPECT_EQ(1, partOfList.size());
-    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Right_foot")!=partOfList.end() );
+    ASSERT_EQ(1, partOfList.size());
+    EXPECT_EQ("Right_foot", partOfList[0] );
 }
 
 
@@ -204,6 +208,9 @@ TEST(AnatomyDB_test, getPartOfSubClassListRecursive) {
     std::vector<std::string> refPartOfList = anatomydb::getPartOfSubClassList("Pelvic_skeleton", "Region", true);
     partOfList = anatomydb::getPartOfSubClassList("Left_hip_bone", "Region", true);
     EXPECT_TRUE(refPartOfList == partOfList);
+    partOfList = anatomydb::getPartOfSubClassList("Left_lateral_collateral_ligament", "Region", true);
+    ASSERT_GE(partOfList.size(), 1);
+    EXPECT_EQ("Left_free_lower_limb", partOfList[0] );
 }
 
 TEST(AnatomyDB_test, getSubPartOfList) {

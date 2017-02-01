@@ -83,14 +83,29 @@ INSERT INTO fromBibliography(entity, fromBibliography) SELECT entity.id,(SELECT 
     FROM entity_mycf, entity WHERE entity_mycf.name=entity.name;
 DROP TABLE entity_mycf;
 
+
+
 -- populate database - entity.csv
 .import entity_user.csv entity_user
+-- entity
 INSERT INTO entity(name,description) SELECT name,description FROM entity_user;
-INSERT INTO entity(name) SELECT synonym FROM entity_user
-    WHERE NOT entity_user.synonym="";
+INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
+    FROM entity_user, entity, entity AS bibliography
+    WHERE NOT entity_user.name="" AND NOT entity_user.bibliography_00=""
+        AND entity.name=entity_user.name AND bibliography.name=entity_user.bibliography_00;
+-- synonym_01
+INSERT INTO entity(name) SELECT synonym_01 FROM entity_user
+    WHERE NOT entity_user.name="" AND NOT synonym_01="";
 INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
     FROM entity_user,entity
-    WHERE NOT entity_user.synonym="" AND entity_user.synonym=entity.name;
+    WHERE NOT entity_user.name="" AND NOT synonym_01="" AND synonym_01=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM entity_user, entity, entity AS synonym
+    WHERE NOT synonym_01="" AND entity_user.name=entity.name AND synonym_01=synonym.name;
+INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
+    FROM entity_user, entity, entity AS bibliography
+    WHERE NOT entity_user.name="" AND NOT entity_user.synonym_01="" AND NOT entity_user.bibliography_01=""
+        AND entity.name=entity_user.synonym_01 AND bibliography.name=entity_user.bibliography_01;
+-- subClassOf, partOf
 INSERT INTO subClassOf(entity,subClassOf)
     SELECT entity.id,subClassOf.id FROM entity_user, entity, entity AS subClassOf
     WHERE NOT entity_user.subClassOf_01=""
