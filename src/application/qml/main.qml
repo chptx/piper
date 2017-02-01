@@ -57,14 +57,19 @@ ApplicationWindow {
         // current sofa scene is ready for module \a moduleName
         property string moduleName: ""
 
+        signal reloadNeeded()
+
         function reset() {
             if (moduleName !== currentModuleName) {
                 sofaScene.source = "";
                 sofaModuleLoader.source = "";
             }
             else
-                context.logInfo("You need to reload the module for the parameter change to take effect");
+                reloadNeeded();
             moduleName = "";
+        }
+        onReloadNeeded: {
+            context.logInfo("You need to reload the module for the parameter change to take effect");
         }
     }
     Connections {
