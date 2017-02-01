@@ -225,29 +225,41 @@ ModuleToolWindow {
                     tooltip: "Update the target spine posture"
                     enabled: sourcePosture.currentIndex !== targetPosture.currentIndex
                     onClicked: {
+                        console.log("DEBUG spine update 01");
                         var inputCSFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_CS.dat";
+                        console.log("DEBUG spine update 02");
                         var inputGravityFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_gravity.dat";
+                        console.log("DEBUG spine update 03");
                         if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)
                             && sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
                             // context.octaveProcessPtr(),
+                            console.log("DEBUG spine update 04");
                             spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", false);
+                            console.log("DEBUG spine update 05");
                         }
+                        console.log("DEBUG spine update 06");
                     }
                     Connections {
                         target: spinePredictor
                         onComputeFinished: {
+                            console.log("DEBUG spine onComputeFinished 07");
 //                            var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
                             sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline",
                                                                 context.tempDirectoryPath("PhysPosiInter")+"/CS.dat",
                                                                 context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
+                            console.log("DEBUG spine onComputeFinished 08");
                             distanceItem.updateDistance();
+                            console.log("DEBUG spine onComputeFinished 09");
                             if (null !== pelvicOrientationController) {
+                                console.log("DEBUG spine onComputeFinished 10");
                                 var pelvisRotVec =
                                         sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation",
                                                                             sourcePosture.currentIndex, targetPosture.currentIndex,
                                                                             postureValue.value);
+                                console.log("DEBUG spine onComputeFinished 11");
                                 for (var i=0; i<3; ++i)
                                     pelvicOrientationController.setValue(i+3, pelvisRotVec[i]);
+                                console.log("DEBUG spine onComputeFinished 12");
                                 context.logInfo("Pelvic orientation target updated");
                             }
                         }
