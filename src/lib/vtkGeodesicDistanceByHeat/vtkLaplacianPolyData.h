@@ -11,7 +11,7 @@
 
 /// <summary>
 /// A modification of vtkPolyData that works only with triangle meshes,
-/// but is able to compute and store the Laplace-Beltrami operator for the mesh in form of a sparse matrix using Eigen,
+/// but is able to compute and store the Laplace operator for the mesh in form of a sparse matrix using Eigen,
 /// plus some by-product data relevant for the laplacian computation (cotangent weights of each triangle, edge normals, weighted edge vectors etc.).
 /// </summary>
 /// <author>Tomas Janak</author>
@@ -41,7 +41,7 @@ public:
     void SetMesh(vtkPolyData *mesh);
     
     /// <summary>
-    /// Computes the Laplace-Beltrami operator for this mesh.
+    /// Computes the Laplace operator for this mesh.
     /// This will allways rebuild the current laplacian even if the data (seemingly) did not change.
     /// <seealso cref="GetLaplacian" />
     /// </summary>

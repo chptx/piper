@@ -175,13 +175,15 @@ void vtkLaplacianPolyData::cacheMeshData()
     double p[3][3];
     double e[9], eN[9], N[3], w[3], u[3], v[3];
     vtkPoints *points = GetPoints();
+    vtkIdType cellNpts; //not really used, we know it's 3
+    vtkIdType *curCellPoints;
     for (vtkIdType i = 0; i < nCells; i++)
     {
         // get vertex coordinates 
-        vtkIdList *curCellPoints = GetCell(i)->GetPointIds();
-        int id0 = curCellPoints->GetId(0);
-        int id1 = curCellPoints->GetId(1);
-        int id2 = curCellPoints->GetId(2);
+        GetCellPoints(i, cellNpts, curCellPoints);
+        int id0 = curCellPoints[0];
+        int id1 = curCellPoints[1];
+        int id2 = curCellPoints[2];
         points->GetPoint(id0, p[0]);
         points->GetPoint(id1, p[1]);
         points->GetPoint(id2, p[2]);
@@ -295,8 +297,8 @@ void vtkLaplacianPolyData::cacheMeshData()
                 vtkIdType neiID = cellPoints->GetId(k);
                 if (neiID != i) // if it's not the current vertex -> it is neighbor -> add the contribution
                 {
-                    // oddly, the weigths need to be flipped - the weight at w[indexOfFirtsNeighbor] must be assigned to the other neighbor and vice versa
-                    // in the original code it is this way as well...I don't see why, but it is working like this and not working the other way around
+                    // the weigths need to be flipped - the weight at w[indexOfFirtsNeighbor] must be assigned to the other neighbor and vice versa
+                    // because the weight for neighbor A is the weight at vertex opposite to the edge between A and the current vertex -> the weight at the other neighbor
                     if (nei1 == -1)
                     {
                         nei1 = neiID;

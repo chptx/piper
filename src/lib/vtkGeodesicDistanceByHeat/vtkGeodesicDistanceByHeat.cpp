@@ -169,17 +169,18 @@ Eigen::VectorXd vtkGeodesicDistanceByHeat::solve(Eigen::VectorXd& isSource)
     vtkSmartPointer<vtkDoubleArray> edgeNormals = vtkDoubleArray::SafeDownCast(inputData->GetCellData()->GetArray(vtkLaplacianPolyData::ArrNameEdgeNormals.c_str()));
     vtkSmartPointer<vtkDoubleArray> weightedEdges = vtkDoubleArray::SafeDownCast(inputData->GetCellData()->GetArray(vtkLaplacianPolyData::ArrNameWeightedEdges.c_str()));
 
+    vtkIdType cellNpts; //not really used, we know it's 3
+    vtkIdType *cellPoints;
     // add contribution from each face
     for (vtkIdType i = 0; i < nCells; i++)
     {
         edgeNormals->GetTuple(i, eN);
         weightedEdges->GetTuple(i, e);
-        vtkCell *curCell = inputData->GetCell(i);
-        vtkIdList *cellPoints = curCell->GetPointIds();
+        inputData->GetCellPoints(i, cellNpts, cellPoints);
         // get heat values at three vertices
-        vtkIdType id0 = cellPoints->GetId(0);
-        vtkIdType id1 = cellPoints->GetId(1);
-        vtkIdType id2 = cellPoints->GetId(2);
+        vtkIdType id0 = cellPoints[0];
+        vtkIdType id1 = cellPoints[1];
+        vtkIdType id2 = cellPoints[2];
         u0 = fabs(heat[id0]);
         u1 = fabs(heat[id1]);
         u2 = fabs(heat[id2]);
