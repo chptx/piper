@@ -240,7 +240,6 @@ void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *co
         if (parent != nullptr) {
             AnthropoFrame parenttransf = parent->getTransformationTarget(model);
             m_TargetTransf.translation() = parenttransf * m_sectionentity.translation() - m_sectionentity.translation();
-            std::cout << m_TargetTransf.matrix() << std::endl;
         }
         //coppute component target using scaling
         AnthropoFrame scaling;

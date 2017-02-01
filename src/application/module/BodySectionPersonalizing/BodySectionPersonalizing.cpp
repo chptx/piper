@@ -408,6 +408,7 @@ namespace piper {
                     AnthropoDimensionType const& type = personalizer.getAnthropoBodyDimension(dim)->getType();
                     double value = personalizer.getAnthropoBodyDimension(dim)->getValue(&Context::instance().project().model());
                     double const& targetvalue = personalizer.getAnthropoBodyDimension(dim)->getTargetValue();
+                    std::cout << "construct for " << dim << " with value " << targetvalue << std::endl;
                     ModelBodySectionSourceTargetItem* tmp = new ModelBodySectionSourceTargetItem(dim, type, refsection, value, targetvalue);
                     items.append(tmp);
                 }
@@ -1313,18 +1314,16 @@ namespace piper {
         		
         void BodySectionPersonalizing::loadTargets() {
             pInfo() << START << "Load anthropometricBodySection targets";
+            std::cout << "Load anthropometricBodySection targets " << Context::instance().project().target().anthropometricBodySection.size() << std::endl;
 			std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
-			std::set<std::string> listbodydim, listtarget;
-            for (auto const& cur : listdim)
-            {
-                listbodydim.insert(cur);
-                m_anthropoModel.addTarget(cur, -1); // reset the loaded targets
-            }
             for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
-                if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
+                std::cout << bodysectiondimtarget.name() << std::endl;
+                if (listdim.find(bodysectiondimtarget.name()) == listdim.end())
 					pInfo() << WARNING << "No body dimension defined on HBM for the target " << bodysectiondimtarget.name();
-				else
+                else{
                     m_anthropoModel.getAnthropoBodyDimension(bodysectiondimtarget.name())->setTargetValue(bodysectiondimtarget.value());
+                    std::cout << "add target for " << bodysectiondimtarget.name() << std::endl;
+                }
 			}
             // load target height
             if (Context::instance().project().target().height.size() != 0) {
@@ -1332,7 +1331,10 @@ namespace piper {
                 emit this->targetHeightChanged();
             }
             pInfo() << DONE;
+            emit this->bodySectionSourceTargetChanged();
+            emit this->bodySegmentSourceTargetChanged();
             emit this->anthropoModelChanged();
+
         }
 
         void BodySectionPersonalizing::loadTargetsFromFile(const QUrl& targetFile)
@@ -1363,7 +1365,7 @@ namespace piper {
                         hbm::AnthropometricLengthTarget newtarget = hbm::AnthropometricLengthTarget();
                         newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
                         newtarget.setName(cur);
-                        newtarget.setValue(m_anthropoModel.getAnthropoBodyDimension(cur)->getValue(&Context::instance().project().model()));
+                        newtarget.setValue(m_anthropoModel.getAnthropoBodyDimension(cur)->getTargetValue());
                         target.add(newtarget);
                         count++;
                     }
@@ -1371,7 +1373,7 @@ namespace piper {
                         hbm::AnthropometricBodySectiontarget newtarget = hbm::AnthropometricBodySectiontarget();
                         newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
                         newtarget.setName(cur);
-                        newtarget.setValue(m_anthropoModel.getAnthropoBodyDimension(cur)->getValue(&Context::instance().project().model()));
+                        newtarget.setValue(m_anthropoModel.getAnthropoBodyDimension(cur)->getTargetValue());
                         target.add(newtarget);
                         count++;
                     }
@@ -1391,7 +1393,7 @@ namespace piper {
                 }
             }
 
-            pInfo() << DONE << "saved " << count << " anthropometricBodySection targets";
+            pInfo() << DONE << "saved " << count << " anthropometric targets";
 
         }
 
