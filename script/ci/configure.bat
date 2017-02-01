@@ -1,4 +1,3 @@
-@echo off
 :: configure
 if not exist %WORKSPACE%\build mkdir %WORKSPACE%\build
 cd %WORKSPACE%\build
