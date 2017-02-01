@@ -95,7 +95,7 @@ ApplicationWindow {
                 paramKey = "PhysPosiInter"
             else if ("Deformation" === sofaSceneUpToDate.moduleName)
                 paramKey = "PhysPosiDefo"
-            if (-1 !== key.indexOf(paramKey))
+            if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
                 sofaSceneUpToDate.reset();
         }
     }
