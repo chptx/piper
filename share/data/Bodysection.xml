@@ -18,6 +18,7 @@
             <name>section_1</name>
             <parentPosition>0.69999999999999996</parentPosition>
             <skinRegion>Skin_of_left_free_upper_limb </skinRegion>
+            <centerPosition onParent="true"/>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>

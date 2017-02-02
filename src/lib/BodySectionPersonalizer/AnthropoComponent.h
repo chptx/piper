@@ -392,11 +392,22 @@ namespace piper {
             * \return: local frame at the requested position
             */
             virtual AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position);
-
+            /*!
+            *  \brief check if center of section is on parent
+            *
+            * \return: true if center of section is on parent
+            */
+            bool centerOnParent() const { return m_centerParent; }
+            /*!
+            *  \brief set center of section on parent
+            *
+            * \param truefalse: true to define center of section on parent
+            */
+            void setCenterOnParent(bool const& truefalse);
         private:
             std::set<std::string> m_skinregion;
             //control point
-            bool m_minmaxWidth, m_minmaxDepth, m_center;
+            bool m_minmaxWidth, m_minmaxDepth, m_center, m_centerParent;
             std::vector<double> m_pos_controlpoints;
             //section center and normale
             double m_rotY, m_rotaxis;

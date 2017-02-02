@@ -35,6 +35,7 @@ protected:
         EXPECT_FALSE(mypersonalizer.getAnthropoBodySegment("shoulder_elbow")->hasControlPointViaPoint());
         EXPECT_FALSE(mypersonalizer.getAnthropoBodySegment("forearm_hand")->hasControlPointLandmark());
         EXPECT_TRUE(mypersonalizer.getAnthropoBodySegment("forearm_hand")->hasControlPointViaPoint());
+        EXPECT_TRUE(mypersonalizer.getAnthropoBodySection("section_1")->centerOnParent());
     }
 
     AnthropoModel mypersonalizer;

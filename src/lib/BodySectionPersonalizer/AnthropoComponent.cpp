@@ -322,6 +322,7 @@ AnthropoBodySection::AnthropoBodySection()
     , m_center(false)
     , m_rotY(0.0)
     , m_rotaxis(0.0)
+    , m_centerParent(false)
 {
 }
 
@@ -333,6 +334,11 @@ void AnthropoBodySection::serializeXml(tinyxml2::XMLElement* element) const {
     tinyxml2::XMLElement* xmlSkin = element->GetDocument()->NewElement("skinRegion");
     hbm::serializeValueCont(xmlSkin, m_skinregion);
     element->InsertEndChild(xmlSkin);
+    tinyxml2::XMLElement* xmlcenter = element->GetDocument()->NewElement("centerPosition");
+    xmlcenter->SetAttribute("onParent", m_centerParent);
+    element->InsertEndChild(xmlcenter);
+
+
     // control points
     tinyxml2::XMLElement* xmlCp = element->GetDocument()->NewElement("controlPoint");
     xmlCp->SetAttribute("center", m_center);
@@ -354,6 +360,9 @@ void AnthropoBodySection::parseXml(const tinyxml2::XMLElement* element, Anthropo
     AbstractAnthropoComponentNode::parseXml(element, anthropomodel);
     hbm::parseValueCont(m_skinregion, element->FirstChildElement("skinRegion"));
     //
+    if (element->FirstChildElement("centerPosition") != nullptr)
+        element->FirstChildElement("centerPosition")->QueryBoolAttribute("onParent", &m_centerParent);
+
     if (element->FirstChildElement("orient") != nullptr) {
         std::stringstream elemValue(element->FirstChildElement("orient")->GetText());
         elemValue >> m_rotY;
@@ -589,7 +598,8 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             m_component.col(i)[2] = coord[2];
             //m_component.col(i) = sectionentityInv * m_component.col(i);
         }
-        m_sectionentity.translation() = m_component.rowwise().mean();
+        if (!m_centerParent)
+            m_sectionentity.translation() = m_component.rowwise().mean();
         AnthropoFrame sectionentityInv = m_sectionentity.inverse();
         m_component = sectionentityInv * m_component;
         // order Pt_inter
@@ -706,6 +716,11 @@ double AnthropoBodySection::angulardistance(double const& v1, double const& v2) 
 bool AnthropoBodySection::isDefined() const {
     return (parent != nullptr && m_skinregion.size() > 0 && parent->isDefined());
 
+}
+
+void AnthropoBodySection::setCenterOnParent(bool const& truefalse) {
+    m_centerParent = truefalse;
+    setComputed(false);
 }
 
 #pragma endregion AnthropoBodySection

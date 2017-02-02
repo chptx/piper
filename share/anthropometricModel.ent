@@ -2,7 +2,7 @@
 
 <!ELEMENT anthropoComponent (name,parentPosition?,
        ((viapoint*,controlPointSegment?) |
-        (skinRegion,controlPoint,orient,rotaxis) |
+        (skinRegion,centerPosition?,controlPoint,orient,rotaxis) |
         (type,(componentReference,component+)?))
         )>
         
@@ -26,6 +26,9 @@
 <!ATTLIST controlPoint minmaxDepth CDATA #REQUIRED>
 <!ELEMENT orient (#PCDATA)>
 <!ELEMENT rotaxis (#PCDATA)>
+<!ELEMENT centerPosition EMPTY>
+<!ATTLIST centerPosition onParent (true|false) #REQUIRED>
+
 
 <!-- AnthropoBodyDimension -->
 <!ELEMENT type (#PCDATA)>
