@@ -43,85 +43,89 @@ GroupBox {
         _myAnthropoModelDisplay._myAnthropoModelDisplay(displayPreview.checked, true)
     }
 
-    RowLayout {
+    ColumnLayout {
         anchors.margins : itemMargin
-        GroupBox {
-            title: "Source"
-            ColumnLayout {
-                anchors.margins : itemMargin
-                CheckBox {
-                    id: displaySourceSection
-                    text: qsTr("Body Sections")
-                    Layout.fillWidth: true
-                    checked: true
-                    onClicked: {
-                        refresh()
+        RowLayout {
+            anchors.margins : itemMargin
+            GroupBox {
+                title: "Source"
+                ColumnLayout {
+                    anchors.margins : itemMargin
+                    CheckBox {
+                        id: displaySourceSection
+                        text: qsTr("Body Sections")
+                        Layout.fillWidth: true
+                        checked: true
+                        onClicked: {
+                            refresh()
+                        }
+                    }
+                    CheckBox {
+                        id: displaySourceSegment
+                        text: qsTr("Body Segments")
+                        Layout.fillWidth: true
+                        checked: true
+                        onClicked: {
+                            refresh()
+                        }
+                    }
+                    CheckBox {
+                        id: displaySourceControlPoints
+                        text: qsTr("Control Points")
+                        Layout.fillWidth: true
+                        checked: true
+                        onClicked: {
+                            refresh()
+                        }
                     }
                 }
-                CheckBox {
-                    id: displaySourceSegment
-                    text: qsTr("Body Segments")
-                    Layout.fillWidth: true
-                    checked: true
-                    onClicked: {
-                        refresh()
+            }
+            GroupBox {
+                title: "Target"
+                ColumnLayout {
+                    anchors.margins : itemMargin
+                    CheckBox {
+                        id: displayTargetSection
+                        text: qsTr("Body sections")
+                        Layout.fillWidth: true
+                        checked: false
+                        onClicked: {
+                            refresh()
+                        }
                     }
-                }
-                CheckBox {
-                    id: displaySourceControlPoints
-                    text: qsTr("Control Points")
-                    Layout.fillWidth: true
-                    checked: true
-                    onClicked: {
-                        refresh()
+                    CheckBox {
+                        id: displayTargetSegment
+                        text: qsTr("Body Segments")
+                        Layout.fillWidth: true
+                        checked: false
+                        onClicked: {
+                            refresh()
+                        }
+                    }
+                    CheckBox {
+                        id: displayTargetControlPoints
+                        text: qsTr("Control Points")
+                        Layout.fillWidth: true
+                        checked: false
+                        onClicked: {
+                            refresh()
+                        }
                     }
                 }
             }
         }
-        GroupBox {
-            title: "Target"
-            ColumnLayout {
-                anchors.margins : itemMargin
-                CheckBox {
-                    id: displayTargetSection
-                    text: qsTr("Body sections")
-                    Layout.fillWidth: true
-                    checked: false
-                    onClicked: {
-                        refresh()
-                    }
-                }
-                CheckBox {
-                    id: displayTargetSegment
-                    text: qsTr("Body Segments")
-                    Layout.fillWidth: true
-                    checked: false
-                    onClicked: {
-                        refresh()
-                    }
-                }
-                CheckBox {
-                    id: displayTargetControlPoints
-                    text: qsTr("Control Points")
-                    Layout.fillWidth: true
-                    checked: false
-                    onClicked: {
-                        refresh()
-                    }
-                }
-                CheckBox {
-                    id: displayPreview
-                    Layout.fillWidth: true
-                    checked: false
-                    text: qsTr("Preview")
-//                    tooltip: qsTr("Only Skin entities are deformed. Need at least on target dimension value defined.")
-                    onClicked: {
-                        refresh()
-                    }
+        CheckBox {
+            anchors.horizontalCenter: parent.horizontalCenter
+            //Layout.fillWidth: true
+            id: displayPreview
+            checked: false
+            text: qsTr("Display Preview")
+            //                    tooltip: qsTr("Only Skin entities are deformed. Need at least on target dimension value defined.")
+            onClicked: {
+                refresh()
+            }
+        }
 
-                }
-            }
-        }
     }
 
 }
