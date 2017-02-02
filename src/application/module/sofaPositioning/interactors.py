@@ -589,6 +589,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.contact = None
 
     def addController(self):
+        piper.app.logDebug("DEBUG addController 01")
         if sceneCommon.spine is None:
             piper.app.logError("Human body model has no spine, spine predictor controller cannot be created")
             return False
@@ -596,23 +597,31 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         if not pelvicSkeletonRefName in sceneCommon.scene.rigids:
             piper.app.logError("Human body model has no pelvic skeleton, spine predictor controller cannot be created")
             return False
+        piper.app.logDebug("DEBUG addController 02")
         self.pelvicSkeletonRigid = sceneCommon.scene.rigids[pelvicSkeletonRefName]
+        piper.app.logDebug("DEBUG addController 03")
         self.polyline = ContactMapping.StructuralAPI.ContactObject()
         self.polyline.node = self.pelvicSkeletonRigid.node.createChild("spinePredictorPolyline")
         self.polyline.model = self.polyline.node.createObject("MechanicalObject", template="Vec3", name="dofs")
         self.polyline.topology = self.polyline.node.createObject("MeshTopology", name="topology", position="@dofs.position", drawEdges=True)
         self.mapping = self.polyline.node.createObject("RigidMapping", name="mapping", globalToLocalCoords=True)
         self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
+        piper.app.logDebug("DEBUG addController 04")
         # create the constraint between the vertebra centers and the spline
         self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=5e-3, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=True, isObject2Polyline=True)
         self.contact.closestPoints.drawMode = 1
+        piper.app.logDebug("DEBUG addController 05")
 
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         differenceNode = self.contact.node.getChild("difference")
         differenceNode.removeObject(self.contact.compliance)
+        piper.app.logDebug("DEBUG addController 06")
         self.contact.compliance = differenceNode.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=spineTargetCompliance, errorMin=SofaPython.units.length_from_SI(spineTargetErrorMin))
+        piper.app.logDebug("DEBUG addController 07")
         self.polyline.node.init()
+        piper.app.logDebug("DEBUG addController 08")
         self.contact.node.init()
+        piper.app.logDebug("DEBUG addController 09")
         return True
 
     def removeController(self):
@@ -700,6 +709,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         piper.app.logDebug("DEBUG setPolyline 07 {0}".format(TL5current))
 
         self.removeController() # workaround a bug in sofa simulation which occurs when the size of the polyline changes
+        piper.app.logDebug("DEBUG setPolyline 07.1")
         self.addController()
 
         piper.app.logDebug("DEBUG setPolyline 08")
