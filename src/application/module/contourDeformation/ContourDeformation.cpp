@@ -2530,6 +2530,18 @@ namespace piper {
 				}
 				break;
 			}
+
+			case 7:{
+				// Thorax
+				switch (reposType){
+
+					case 0:{
+						// Flexion
+						break;
+					}
+				}
+			}
+
 			}
 
 
@@ -3107,6 +3119,17 @@ namespace piper {
 
 					}
 					break;
+				}
+
+				case 7:{
+					// Thorax
+					switch (reposType){
+
+						case 0:{
+							// Flexion
+							break;
+						}
+					}
 				}
 
 			}

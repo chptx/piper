@@ -295,7 +295,7 @@ ModuleToolWindow {
                 }
                 ComboBox {
                     id:jointComboBox
-                    model: [ "Knee" , "Ankle" , "Hip" , "Neck" , "Elbow" , "Wrist"  ]
+                    model: [ "Knee" , "Ankle" , "Hip" , "Neck" , "Elbow" , "Wrist", "Thorax"  ]
                     currentIndex: -1
                     onCurrentIndexChanged: {
                         selectReposSide.enabled = true
@@ -304,12 +304,15 @@ ModuleToolWindow {
                         switch(currentText){
                             case "Knee":
                                 typeComboBox.model = [ "Flexion/Extension" ]
+                                selectReposSide.enabled = true
                                 break;
                             case "Ankle":
                                 typeComboBox.model = [ "Flexion/Extension", "Inversion/Aversion" ]
+                                selectReposSide.enabled = true
                                 break;
                             case "Hip":
                                 typeComboBox.model = [ "Flexion/Extension", "Abduction/Adduction","Internal/External Rotation" ]
+                                selectReposSide.enabled = true
                                 break;
                             case "Neck":
                                 typeComboBox.model = [ "Flexion/Extension", "Lateral Rotation", "Lateral Flexion" ]
@@ -317,9 +320,15 @@ ModuleToolWindow {
                                 break;
                             case "Elbow":
                                 typeComboBox.model = [ "Flexion/Extension", "Pronation/Supination" ]
+                                selectReposSide.enabled = true
                                 break;
                             case "Wrist":
                                 typeComboBox.model = [ "Flexion/Extension" ]
+                                selectReposSide.enabled = true
+                                break;
+                            case "Thorax":
+                                typeComboBox.model = [ "Flexion/Extension" ]
+                                selectReposSide.enabled = false
                                 break;
                         }
                     }
@@ -644,6 +653,7 @@ ModuleToolWindow {
         }
 
         GroupBox{
+            visible: false
             id : splineMaker
 
             property var coordinates: [0,0,0]
