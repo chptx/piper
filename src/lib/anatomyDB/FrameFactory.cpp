@@ -136,7 +136,7 @@ std::vector< std::vector<std::string> > FrameFactory::getFrameRequiredLandmarks(
         try {
             it->second(frame, m_landmark);
         }
-        catch(std::runtime_error &e) { }
+        catch(std::runtime_error) { }
         landmarksList.push_back(m_landmark.m_inspectList);
     }
     m_landmark.m_doInspect = false;//m_landmark.setDoInspect(false);

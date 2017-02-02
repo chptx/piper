@@ -48,6 +48,20 @@ ModuleLayout {
         }
     }
 
+    Action {
+        id: reloadModule
+        text: "Reload"
+        tooltip: "Reload the module"
+        iconSource: "qrc:/icon/view-refresh.png"
+        onTriggered: loadSimulation()
+    }
+    Connections {
+        target: sofaSceneUpToDate
+        onReloadNeeded: {
+            reloadModule.enabled=true;
+        }
+    }
+
     EnvironmentUpdater {id: envUpdater}
     Connections {
         target: context
@@ -74,6 +88,7 @@ ModuleLayout {
     }
 
     function initGui() {
+        reloadModule.enabled = false;
         fixedBoneToolWindow.init();
         landmarkToolWindow.init()
         jointToolWindow.init();
@@ -235,6 +250,10 @@ ModuleLayout {
         Button {
             Layout.fillWidth: true
             action: startDeformation
+        }
+        Button {
+            Layout.fillWidth: true
+            action: reloadModule
         }
     }
 
