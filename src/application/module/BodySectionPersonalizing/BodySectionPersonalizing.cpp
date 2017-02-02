@@ -1560,21 +1560,10 @@ namespace piper {
                 pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.");
             }
             HumanBodyModel& hbmref = Context::instance().project().model();
-            Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
-
-
-            // collect source & target control points coord and prepare matrix 
-            VCoord coord_source, coord_target;
-            m_anthropoModel.getControlPoints(coord_source, coord_target);
-            KrigingPiperInterface m_kriging;
-            m_kriging.clearSystemMatrix();
-            m_kriging.setControlPoints(coord_source, coord_target,
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
-            m_kriging.compute();
 
             // copy fem nodes
             m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-            m_kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
+            m_anthropoModel.applyDeformation(hbmref.fem().getNodes(), &m_nodes, Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
 
             pInfo() << DONE;
             emit this->deformed();
@@ -1586,10 +1575,7 @@ namespace piper {
             Context::instance().addNewHistory(QString::fromStdString(historyName));
             Context::instance().display().RemoveNonpersistentActors();
             // copy new nodes coordinates in the current model in history
-            if (m_nodes.size() > 0) {
-                for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
-                    femodel.getNode((*it)->getId()).set((*it)->get());
-            }
+            femodel.getNodes() = m_nodes;
             femodel.updateVTKRepresentation();
             // updaye anthropo height if necessary
             if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE)

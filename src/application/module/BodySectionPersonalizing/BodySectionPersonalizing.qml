@@ -136,13 +136,6 @@ ModuleLayout
                         myAnthropoModelDisplayGUI.refresh()
                 }
             }
-//            Connections {
-//                target: myBodySectionPersonalizing
-//                onPreviewModelChanged: {
-//                    if (visible)
-//                        myAnthropoModelDisplayGUI._myAnthropoModelDisplay.updatePreview()
-//                }
-//            }
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentBodySegmentChanged: {
