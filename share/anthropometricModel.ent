@@ -1,7 +1,7 @@
 <!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree?)>
 
 <!ELEMENT anthropoComponent (name,parentPosition?,
-       ((viapoint*) |
+       ((viapoint*,controlPointSegment?) |
         (skinRegion,controlPoint,orient,rotaxis) |
         (type,(componentReference,component+)?))
         )>
@@ -13,6 +13,10 @@
 
 <!-- AnthropoBodySegment -->
 <!ELEMENT viapoint (#PCDATA)>
+<!ELEMENT controlPointSegment (#PCDATA)>
+<!ATTLIST controlPointSegment viapoint (true|false) #REQUIRED>
+<!ATTLIST controlPointSegment landmark (true|false) #REQUIRED>
+
 
 <!-- AnthropoBodySection -->
 <!ELEMENT skinRegion (#PCDATA)>

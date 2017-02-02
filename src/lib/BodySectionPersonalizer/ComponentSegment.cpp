@@ -11,6 +11,8 @@ using namespace piper::anthropometricmodel;
 
 AnthropoBodySegment::AnthropoBodySegment()
     : AbstractAnthropoComponentNode()
+    , m_cp_viapoint(true)
+    , m_cp_landmark(false)
 {}
 
 void AnthropoBodySegment::serializeXml(tinyxml2::XMLElement* element) const {
@@ -22,6 +24,12 @@ void AnthropoBodySegment::serializeXml(tinyxml2::XMLElement* element) const {
             tinyxml2::XMLElement* xmlseginter = element->GetDocument()->NewElement("viapoint");
             hbm::serializeValueCont(xmlseginter, cur);
             element->InsertEndChild(xmlseginter);
+        }
+        if (m_cp_viapoint != true || m_cp_landmark != false) {
+            tinyxml2::XMLElement* xmlcp = element->GetDocument()->NewElement("controlPointSegment");
+            xmlcp->SetAttribute("viapoint", m_cp_viapoint);
+            xmlcp->SetAttribute("landmark", m_cp_landmark);
+            element->InsertEndChild(xmlcp);
         }
     }
 }
@@ -37,6 +45,11 @@ void AnthropoBodySegment::parseXml(const tinyxml2::XMLElement* element, Anthropo
         m_viapoint.push_back(newinter);
         xmlInterLand = xmlInterLand->NextSiblingElement("viapoint");
     }
+    if (element->FirstChildElement("controlPointSegment") != nullptr) {
+        element->FirstChildElement("controlPointSegment")->QueryBoolAttribute("viapoint", &m_cp_viapoint);
+        element->FirstChildElement("controlPointSegment")->QueryBoolAttribute("landmark", &m_cp_landmark);
+    }
+
     setComputed(false);
 }
 
@@ -175,35 +188,56 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     m_controlpoints.resize(0, 0);
     m_sectionentity.setIdentity();
 
+    int number = 0;
+    if (m_position != -1.0)
+        number++;
+    if (m_cp_viapoint)
+        number += (int)m_viapoint.size();
+    if (m_cp_landmark) {
+        for (auto const& cur : m_viapoint)
+            number += (int)cur.size();
+    }
+    m_controlpoints.resize(3, number);
+
     if (m_position != -1.0)
         m_component.resize(3, m_viapoint.size() + 1);
     else
         m_component.resize(3, m_viapoint.size());
+
     int count = 0;
     if (m_position != -1.0) {
         //std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
         AnthropoFrame local = parent->getPointatPosition(model, m_position);
         m_component.col(count) = local.translation();
+        if (m_cp_viapoint)
+            m_controlpoints.col(count) = local.translation();
         count++;
     }
+    int count_cp = count;
     for (auto const& cur : m_viapoint) {
-        hbm::Coord center;
         Eigen::Matrix3Xd mat;
         mat.resize(3, cur.size());
         if (cur.size() > 0) {
             Eigen::Matrix3Xd::Index n = 0;
             for (auto const& curl : cur) {
                 mat.col(n) = model->metadata().landmark(curl).position(model->fem());
+                if (m_cp_landmark) {
+                    m_controlpoints.col(count_cp) = mat.col(n);
+                    count_cp++;
+                }
                 n++;
             }
-            center = mat.rowwise().sum().array() / cur.size();
-            m_component.col(count) = center;
+            m_component.col(count) = mat.rowwise().sum().array() / cur.size();
+            if (m_cp_viapoint) {
+                m_controlpoints.col(count_cp) = mat.rowwise().sum().array() / cur.size();
+                count_cp++;
+            }
         }
         else
             m_component.col(count) = hbm::Coord(0.0, 0.0, 0.0);
         count++;
     }
-    m_controlpoints = m_component;
+    //m_controlpoints = m_component;
     //std::cout << "doCompute segment 3 " << m_component.size() << std::endl;
     //
     hbm::Coord normalsection = m_component.col(m_component.cols() - 1) - m_component.col(0);
