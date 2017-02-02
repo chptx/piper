@@ -201,33 +201,6 @@ class Model(SofaPython.sml.Model):
                     contact.surfaces[1].solid = skinSolid
                     self.surfaceLinks[contact.id]=contact
 
-        # ligament / bone collisions
-        for ligament in self.getSolidsByTags({"ligament"}):
-            if ligament.name == "Left_lateral_collateral_ligament_femur":
-                contact = SofaPython.sml.Model.SurfaceLink()
-                contact.id = "collision__{0}__{1}".format(capsule.id,"Left_femur")
-                contact.name = contact.id
-                contact.tags.add("collision")
-                contact.surfaces[0] = SofaPython.sml.Model.Surface()
-                contact.surfaces[0].solid = capsule
-                contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
-                contact.surfaces[1] = SofaPython.sml.Model.Surface()
-                contact.surfaces[1].solid = self.solids["Left_femur"]
-                contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
-                self.surfaceLinks[contact.id]=contact
-                contact = SofaPython.sml.Model.SurfaceLink()
-                contact.id = "collision__{0}__{1}".format(capsule.id,"Left_fibula")
-                contact.name = contact.id
-                contact.tags.add("collision")
-                contact.tags.add("ignoreInitialPenetration")
-                contact.surfaces[0] = SofaPython.sml.Model.Surface()
-                contact.surfaces[0].solid = capsule
-                contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
-                contact.surfaces[1] = SofaPython.sml.Model.Surface()
-                contact.surfaces[1].solid = self.solids["Left_fibula"]
-                contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
-                self.surfaceLinks[contact.id]=contact
-
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():
             joint = SofaPython.sml.Model.JointGeneric()
