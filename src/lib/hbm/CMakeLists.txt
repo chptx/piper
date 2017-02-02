@@ -110,6 +110,7 @@ set(SWIG_FILES
     hbm.i
 )
 
+find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent OpenGL Sql REQUIRED) #required by VTK
 find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
