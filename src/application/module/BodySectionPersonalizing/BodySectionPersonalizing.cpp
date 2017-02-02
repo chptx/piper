@@ -613,7 +613,7 @@ namespace piper {
         }
         
         void BodySectionPersonalizing::doInitModuleData() {
-            pInfo() << INFO << "Initialisation of doInitModuleData.";
+            pInfo() << INFO << "Module Initialisation.";
             InitModuleDisplay();
             //pInfo() << INFO << "Initialisation of body section module.";
             // init list hbm landmarks
@@ -656,7 +656,6 @@ namespace piper {
        }
 
         void BodySectionPersonalizing::InitModuleDisplay() {
-            pInfo() << INFO << "Initialisation of InitModuleDisplay.";
             // change opacity of skin entities
             hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
                 for (auto const& cur : entities) {
@@ -668,7 +667,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::doInitpersonalizer() {
-            pInfo() << INFO << "Initialisation of body section personalizer.";
+            pInfo() << INFO << "Anthropometric model Initialisation.";
             m_anthropoModel.setModel(&Context::instance().project().model());
             m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
             emit this->anthropoModelChanged();
