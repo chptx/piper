@@ -179,6 +179,9 @@ ModuleToolWindow {
                             if (sofaScene.ready)
                                 sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setCompliance", 1./value);
                         }
+                        ToolTip {
+                            text: "Spine predictor target stiffness"
+                        }
                     }
                     Item {
                         Layout.fillWidth: true
