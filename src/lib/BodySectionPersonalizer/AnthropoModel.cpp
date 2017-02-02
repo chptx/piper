@@ -14,6 +14,10 @@ AnthropoModel::AnthropoModel(piper::hbm::HumanBodyModel* hbmref)
 
 void AnthropoModel::setModel(piper::hbm::HumanBodyModel* hbmref) {
     m_hbm = hbmref;
+    for (auto& comp : m_components) {
+        comp.second->setTargetComputed(false);
+        comp.second->setComputed(false);
+    }
     //init();
 }
 
