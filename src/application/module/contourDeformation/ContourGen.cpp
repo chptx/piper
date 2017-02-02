@@ -1794,7 +1794,18 @@ namespace piper {
 
      }
 
-
+	 void ContourGen::drawSpline(Eigen::MatrixXd splineMatrix){
+		 std::cout << "\ncalling ComputeBezierCurve ";
+		 ComputeBezierCurve(splineMatrix);
+		 int i = rand() % 1000;
+		 stringstream convert; 
+		 convert << i;
+		 string actor_name = convert.str();
+		 std::cout << "\ncalling ComputeJointSkeleton ";
+		 ComputeJointSkeleton(actor_name);
+		 //Refresh the display
+		 Context::instance().display().Refresh();
+	 }
 
 
 }
