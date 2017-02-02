@@ -204,6 +204,7 @@ namespace piper {
             void setTargetComputed(bool const& truefalse);
 
             //TODO_EJ: add doc
+            void setComputed(bool const& truefalse);
             void setAnthropoBodyDimension(AnthropoBodyDimension* dim);
             void removeAnthropoBodyDimension(std::string const& dimname);
             bool hasParent() { return parent != nullptr; };
@@ -240,7 +241,6 @@ namespace piper {
 
             virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
-            void setComputed(bool const& truefalse);
 
         };
 

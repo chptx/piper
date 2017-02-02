@@ -459,6 +459,7 @@ namespace piper {
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
             connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::InitModuleData);
+            connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::doInitpersonalizer);
 
             //coonect model signals to properties changed signals
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
@@ -1582,7 +1583,6 @@ namespace piper {
                 Context::instance().project().model().metadata().anthropometry().height.setValue(m_anthropoModel.getTargetHeight());
             std::string curmodel = Context::instance().currentModel().toStdString();
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
-            emit Context::instance().modelUpdated();
         }
 
         void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {
@@ -1592,7 +1592,7 @@ namespace piper {
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doSetResultinHistory, historyName.toStdString()),
-                false, false, false, false, false);
+                false, true, true, false, false);
         }
 
         bool BodySectionPersonalizing::isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type) {

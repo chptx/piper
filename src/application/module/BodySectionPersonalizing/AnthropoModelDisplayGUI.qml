@@ -31,6 +31,10 @@ GroupBox {
         _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
         _myAnthropoModelDisplay.displayPreview(displayPreview.checked, true)
     }
+    function refreshPreview() {
+        _myAnthropoModelDisplay.displayPreview(displayPreview.checked, true, true)
+    }
+
     function clear() {
         _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
         _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)

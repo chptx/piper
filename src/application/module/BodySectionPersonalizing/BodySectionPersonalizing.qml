@@ -137,6 +137,20 @@ ModuleLayout
                 }
             }
             Connections {
+                target: context
+                onModelUpdated: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.refreshPreview()
+                }
+            }
+            Connections {
+                target: context
+                onModelChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.refreshPreview()
+                }
+            }
+            Connections {
                 target: myBodySectionPersonalizing
                 onCurrentBodySegmentChanged: {
                     if (visible)
@@ -165,10 +179,10 @@ ModuleLayout
                 }
             }
         }
-        VtkViewerCommonTools
-        {
-            anchors.bottom: parent.bottom
-        }
+//        VtkViewerCommonTools
+//        {
+//            anchors.bottom: parent.bottom
+//        }
         AnthropoModelTree {
             id: anthropoModelTree
         }
