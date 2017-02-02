@@ -259,4 +259,14 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     //std::cout << "doCompute segment 4 " << m_name << std::endl;
 }
 
+void AnthropoBodySegment::setControlPointViaPoint(bool const& truefalse) {
+    m_cp_viapoint = truefalse; 
+    setComputed(false);
+}
+ 
+void AnthropoBodySegment::setControlPointtLandmark(bool const& truefalse) { 
+    m_cp_landmark = truefalse; 
+    setComputed(false);
+}
+
 #pragma endregion AnthropoBodySegment

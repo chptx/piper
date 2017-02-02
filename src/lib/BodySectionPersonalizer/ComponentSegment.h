@@ -124,13 +124,13 @@ namespace piper {
             *
             * \param truefalse: true to define control points at viapoint location
             */
-            void setControlPointViaPoint(bool const& truefalse) { m_cp_viapoint = truefalse; }
+            void setControlPointViaPoint(bool const& truefalse);
             /*!
             *  \brief set control points are defined at landmark location
             *
             * \param truefalse: true to define control points at landmark location
             */
-            void setControlPointtLandmark(bool const& truefalse) { m_cp_landmark = truefalse; }
+            void setControlPointtLandmark(bool const& truefalse);
         private:
             typedef std::set<std::string> listlandmark;
             std::vector<listlandmark> m_viapoint;
