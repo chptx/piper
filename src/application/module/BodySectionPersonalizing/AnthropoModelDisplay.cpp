@@ -407,9 +407,9 @@ namespace piper {
 
         }
 
-        void AnthropoModelDisplay::displayPreview(bool const& visible, bool refreshDisplay) {
+        void AnthropoModelDisplay::displayPreview(bool const& visible, bool refreshDisplay, bool forcereset) {
             if (visible)
-                updatePreview();
+                updatePreview(forcereset);
             else
             {
                 for (auto & cur : m_preview)
@@ -470,9 +470,9 @@ namespace piper {
             }
         }
 
-        void AnthropoModelDisplay::updatePreview() {
+        void AnthropoModelDisplay::updatePreview(bool forcereset) {
             if (m_anthropomodel.isDefined()) {
-                if (!m_previewValid) {
+                if (!m_previewValid || forcereset) {
                     initPreview();
                 }
                 if (m_previewValid) {

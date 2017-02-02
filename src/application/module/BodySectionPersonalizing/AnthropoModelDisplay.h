@@ -59,13 +59,12 @@ namespace piper {
             Q_INVOKABLE void highlightSourceSegment(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void highlightSourceSegmentLandmark(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void highlightSourceSection(QString const& name, bool refreshDisplay);
-            Q_INVOKABLE void displayPreview(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void displayPreview(bool const& visible, bool refreshDisplay, bool forcereset=false);
             //
             //           
             Q_INVOKABLE void highlightDimension(QString const& name, bool const& refreshDisplay);
             Q_INVOKABLE void highlightDimensionComponent(QString const& name, bool const& refreshDisplay);
             //
-            Q_INVOKABLE void updatePreview();
 
             void displaySourceComponent(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = COMPONENT);
             void displaySourceControlPointsComponent(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = COMPONENT_CP);
@@ -92,6 +91,7 @@ namespace piper {
 
 
             void initPreview();
+            void updatePreview(bool forcereset = false);
             void AddGroupOfPoints(hbm::VCoord const& vcoord, std::string const& nameactor);
             void AddGroupOfPoints(Eigen::Matrix3Xd const& vcoord, std::string const& nameactor);
             void clearHighlight();
