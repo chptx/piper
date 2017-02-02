@@ -28,7 +28,8 @@ GroupBox {
         _myAnthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
         _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
         _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true)
+        _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
+        _myAnthropoModelDisplay.displayPreview(displayPreview.checked, true)
     }
     function clear() {
         _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
@@ -39,6 +40,7 @@ GroupBox {
         _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
         _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
         _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true)
+        _myAnthropoModelDisplay._myAnthropoModelDisplay(displayPreview.checked, true)
     }
 
     RowLayout {
@@ -107,7 +109,19 @@ GroupBox {
                         refresh()
                     }
                 }
+                CheckBox {
+                    id: displayPreview
+                    Layout.fillWidth: true
+                    checked: false
+                    text: qsTr("Preview")
+//                    tooltip: qsTr("Only Skin entities are deformed. Need at least on target dimension value defined.")
+                    onClicked: {
+                        refresh()
+                    }
+
+                }
             }
         }
     }
+
 }

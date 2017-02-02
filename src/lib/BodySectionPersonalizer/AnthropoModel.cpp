@@ -478,3 +478,32 @@ void AnthropoModel::defineHeightcontrolPoints() {
         m_controlpointsHeight_target.clear();
     }
 }
+
+void AnthropoModel::getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget) {
+    controlPointsSource.clear();
+    controlPointsTarget.clear();
+    for (auto const& comp : m_components) {
+        if (comp.second->isDefined()) {
+            Eigen::Matrix3Xd const& cursource = comp.second->getComponentControlPoints(m_hbm);
+            for (int n = 0; n < cursource.cols(); n++)
+                controlPointsSource.push_back(hbm::Coord(cursource.col(n)(0), cursource.col(n)(1), cursource.col(n)(2)));
+            Eigen::Matrix3Xd const& curtarget = comp.second->getComponentControlPointsTarget(m_hbm);
+            for (int n = 0; n < curtarget.cols(); n++)
+                controlPointsTarget.push_back(hbm::Coord(curtarget.col(n)(0), curtarget.col(n)(1), curtarget.col(n)(2)));
+        }
+    }
+}
+
+void AnthropoModel::applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget) {
+    initDeformation(nugget);
+    m_kriging.applyDeformation(srcNodes, outputNodes);
+}
+
+void AnthropoModel::initDeformation(double nugget) {
+        hbm::VCoord coord_source, coord_target;
+        getControlPoints(coord_source, coord_target);
+        m_kriging.clearSystemMatrix();
+        m_kriging.setControlPoints(coord_source, coord_target, nugget);
+        m_kriging.compute(true, 0.01);
+}
+

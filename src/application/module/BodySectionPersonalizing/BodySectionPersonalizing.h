@@ -375,7 +375,6 @@ namespace piper {
             Q_INVOKABLE QString getValidControlPointName() const;
 
             // KRIGING
-            Q_INVOKABLE void generatePreview();
             Q_INVOKABLE void krige();
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
 
@@ -494,7 +493,6 @@ private:
             void doInitModuleData();
             void updateModuleGUI();
             void doSaveKrigingControlPoints(std::string const &name);
-            void doGeneratePreview();
             void doKrige();
 
 
@@ -509,6 +507,8 @@ private:
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
  
             static bool isSegmentDimensionType(std::string const& type);
+
+
         };
 
 

@@ -13,6 +13,7 @@
 
 #include "AnthropoComponent.h"
 #include "ComponentSegment.h"
+#include "kriging/KrigingPiperInterface.h"
 
 #include <map>
 
@@ -72,7 +73,7 @@ namespace piper {
             /*!
             *  \brief return true is the anthropometric model is defined
             *
-            * \return true: value of the body dimension
+            * \return true: if at least one dimension
             */
             bool isDefined() { return (m_bodysegment.size() > 0 || m_bodysection.size() > 0); }
             /*!
@@ -138,7 +139,6 @@ namespace piper {
             }
 
             void clear() {};
-            void initTargets() {};
             void updateTargets() {};
             void addTarget(std::string const& targetname, double const& value) {};
             void computeControlPoints() {};           
@@ -148,9 +148,9 @@ namespace piper {
             std::vector<piper::hbm::Coord> const& controlpointsHeight_target() const {
                 return m_controlpointsHeight_target;
             };
-            void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget) {};
-            void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes) {};
-            void initDeformation() {};
+            void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget);
+            void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget=0.0);
+            void initDeformation(double nugget = 0.0);
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             ComponentList m_bodysegment, m_bodysection;
@@ -162,6 +162,7 @@ namespace piper {
             double m_targetHeight;
             std::string m_controlpointset;
             std::vector<piper::hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
+            KrigingPiperInterface m_kriging;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);

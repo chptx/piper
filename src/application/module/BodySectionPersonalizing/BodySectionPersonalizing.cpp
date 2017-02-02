@@ -38,7 +38,6 @@
 #include <vtkPointData.h>
 #include <vtkCutter.h>
 
-#include "kriging/KrigingPiperInterface.h"
 
 
 namespace piper {
@@ -668,10 +667,8 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::doInitpersonalizer() {
-            m_anthropoModel = Context::instance().project().anthropoModel();
             pInfo() << INFO << "Initialisation of body section personalizer.";
             m_anthropoModel.setModel(&Context::instance().project().model());
-            m_anthropoModel.initTargets();
             m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
             emit this->anthropoModelChanged();
             //
@@ -742,7 +739,6 @@ namespace piper {
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
             m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
-            m_anthropoModel.initTargets();
             pInfo() << DONE;
 
             doInitpersonalizer();
@@ -1548,93 +1544,6 @@ namespace piper {
             return QString::fromStdString(m_currentBodydim);
         }
 
-        void BodySectionPersonalizing::generatePreview() {
-            setOperationSignals(false,false);
-            void(*generatePreviewWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
-                = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
-            Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doGeneratePreview),
-                false, false, false, false, false);
-        }
-
-        void BodySectionPersonalizing::doGeneratePreview() {
-            pInfo() << START << "generation of the preview: only skin entity is deformed.";
-
-            FEModel femodel = Context::instance().project().model().fem();
-
-            bool checkIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
-            //look for entity skin(s)
-            std::vector<std::string> listskins;
-            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-            if (entities.size() > 0) {
-                for (auto const& cur : entities) {
-                    if (cur.first.substr(0, 4) == "Skin")
-                        listskins.push_back(cur.first);
-                }
-            }
-            if (listskins.size() == 0) {
-                pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
-                return;
-            }
-
-            // get nodes ids
-            VId skinnodeids;
-            for (auto const& cur : listskins) {
-                VId curskinnodeids = Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem());
-                skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
-            }
-            //get unique node ids
-            SId s(skinnodeids.begin(), skinnodeids.end());
-            skinnodeids.assign(s.begin(), s.end());
-            Nodes nodes_before, nodes_after;
-            // get copy of nodes that define entities skin(s)
-            for (auto const& cur : skinnodeids) {
-                nodes_before.setEntity(std::make_shared<Node>((*femodel.get<Node>(cur))));
-            }
-
-            //// check if VTK rep for entitites has been already generated
-            //if (!Context::instance().display().HasActor(listskins[0]))
-            //    Context::instance().display().s
-
-            // extract VTK mesh entities to display them
-            for (auto const& cur : listskins) {
-                vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
-                curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
-                if (curentity == nullptr)
-                    pWarning() << "Missing mesh display for entity: " << cur << ".";
-                //m_previewmodels[cur] = curentity;
-            }
-
-            // Kriging on skins entities for preview
-            VCoord coord_source, coord_target;
-            m_anthropoModel.getControlPoints(coord_source, coord_target);
-            KrigingPiperInterface m_kriging;
-            m_kriging.clearSystemMatrix();
-            m_kriging.setControlPoints(coord_source, coord_target,
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
-            m_kriging.compute();
-            nodes_after = nodes_before;
-            m_kriging.applyDeformation(nodes_before, &nodes_after);
-            // update m_previewmodels
-            //for (auto & cur : m_previewmodels) {
-            //    vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-            //    bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
-            //    for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-            //    {
-            //        int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-            //        if (nodes_after.getEntity(feNodeId) != nullptr) {
-            //            cur.second->GetPoints()->SetPoint(i, nodes_after.getEntity(feNodeId)->getCoordX(), nodes_after.getEntity(feNodeId)->getCoordY(), nodes_after.getEntity(feNodeId)->getCoordZ());
-            //        }
-            //    }
-            //    // add preview models as non persistent actors
-            //    std::string name("preview_" + cur.first);
-            //    Context::instance().display().AddVtkPointSet(cur.second, name, false, DISPLAY_MODE::ALL, false, true);
-            //    // change coor and opacity
-            //    Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
-            //}
-            Context::instance().display().Refresh();
-            pInfo() << DONE;
-        }
-
         void BodySectionPersonalizing::krige() {
             setOperationSignals(true,true);
             void(*krigeWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
@@ -1714,7 +1623,6 @@ namespace piper {
                 return false;
             return true;
         }
-
     }
 }
 

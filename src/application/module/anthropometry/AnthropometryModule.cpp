@@ -374,7 +374,6 @@ using namespace std;
             else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
             Context::instance().project().anthropoModel().setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
-            Context::instance().project().anthropoModel().initTargets();
             previewDone = false;
             pInfo() << DONE;
         }
@@ -401,7 +400,6 @@ using namespace std;
                 if (Context::instance().hasModel() && Context::instance().project().anthropoModel().isDefined()) {
                     Context::instance().project().anthropoModel().setModel(&Context::instance().project().model());
                     Context::instance().project().anthropoModel().setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
-                    Context::instance().project().anthropoModel().initTargets();
                 }
                 emit this->anthropoModelChanged();
             }

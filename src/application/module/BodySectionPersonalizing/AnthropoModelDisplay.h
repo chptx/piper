@@ -66,7 +66,6 @@ namespace piper {
             Q_INVOKABLE void highlightDimensionComponent(QString const& name, bool const& refreshDisplay);
             //
             Q_INVOKABLE void updatePreview();
-            Q_INVOKABLE void setPreviewValid(bool valid);
 
             void displaySourceComponent(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = COMPONENT);
             void displaySourceControlPointsComponent(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = COMPONENT_CP);
