@@ -3575,6 +3575,23 @@ namespace piper {
 				false, false, false, false, false);
 		}
 
+		void ContourDeformation::ui_drawSpline(double p0x, double p0y, double p0z, double p1x, double p1y, double p1z, double t1x, double t1y, double t1z, double t2x, double t2y, double t2z){
+			std::cout << "ui_drawSpline called ";
+			std::cout << "1";
+			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			std::cout << "2";
+			MatrixXd splineMatrix(4, 3);
+			splineMatrix << p0x, p0y, p0z,
+				p1x, p1y, p1z,
+				t1x, t1y, t1z,
+				t2x, t2y, t2z;
+			std::cout << "3";
+			std::cout << "Calling drawSpline";
+			pskeleton->drawSpline(splineMatrix);
+
+		}
+
+
 	}
 }
 
