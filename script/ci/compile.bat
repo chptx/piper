@@ -1,3 +1,3 @@
 :: build
 cd %WORKSPACE%\build
-nmake
+devenv Piper.sln /Build Release
