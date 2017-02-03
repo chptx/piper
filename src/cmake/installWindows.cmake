@@ -1,9 +1,6 @@
 #
 # cmake script to package the piper application for Windows
 #
-
-
-include(${CMAKE_SOURCE_DIR}/cmake/installWindows.cmake)
 OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PIPER application" ON)
 
 #copying required external dlls as side-by-side for the application in the install package
