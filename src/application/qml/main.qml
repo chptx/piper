@@ -34,7 +34,7 @@ ApplicationWindow {
     }
 
     function updateApplicationWindowTitle() {
-        applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
+        applicationWindow.title = "Piper "+Qt.application.version+" | "+applicationWindow.currentModuleName+" Module";
     }
 
     /*
@@ -60,7 +60,7 @@ ApplicationWindow {
         signal reloadNeeded()
 
         function reset() {
-            if (moduleName !== currentModuleName) {
+            if (moduleName !== applicationWindow.currentModuleName) {
                 sofaScene.source = "";
                 sofaModuleLoader.source = "";
             }
@@ -76,7 +76,7 @@ ApplicationWindow {
         target: sofaScene
         onStatusChanged: {
             if (sofaScene.ready)
-                sofaSceneUpToDate.moduleName = currentModuleName;
+                sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
         }
     }
     Connections {
@@ -1033,7 +1033,7 @@ ApplicationWindow {
         RowLayout {
             width: parent.width
             spacing: 20
-            Label { text: "Module: "+currentModuleName }
+            Label { text: "Module: "+applicationWindow.currentModuleName }
             RowLayout {
                 spacing: 0
                 Label { text: "Project: " }
