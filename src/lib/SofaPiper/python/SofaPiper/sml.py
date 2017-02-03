@@ -31,9 +31,12 @@ class Model(SofaPython.sml.Model):
         self.units["length"] = piper.hbm.unitToStr(hbmModel.metadata().lengthUnit())
         # Get these metadata from the GenericMetadata, if any
         self.articularCapsuleBoneMetadata = dict()
+        self.ligamentAttachMetadata = dict()
         for name, metadata in hbmModel.metadata().genericmetadatas().iteritems() :
-            if "articular_capsule" in name:
+            if "bone_region" in name:
                 self.articularCapsuleBoneMetadata[name] = metadata
+            elif "ligament_attach" in name:
+                self.ligamentAttachMetadata[name] = metadata
         # create solids from piper entities
         self.isSkinMultiEntities = False
         # gather model entities into skin solids
