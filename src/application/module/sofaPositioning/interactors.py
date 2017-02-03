@@ -613,6 +613,8 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=5e-3, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=True, isObject2Polyline=True)
         self.contact.closestPoints.drawMode = 1
         piper.app.logDebug("DEBUG addController 05")
+        self.contact.node.init()
+        piper.app.logDebug("DEBUG addController 051")
 
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         differenceNode = self.contact.node.getChild("difference")
@@ -620,8 +622,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         piper.app.logDebug("DEBUG addController 06")
         self.contact.compliance = differenceNode.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=spineTargetCompliance, errorMin=SofaPython.units.length_from_SI(spineTargetErrorMin))
         piper.app.logDebug("DEBUG addController 08")
-        self.contact.node.init()
-        piper.app.logDebug("DEBUG addController 09")
+        differenceNode.init()
         return True
 
     def removeController(self):
