@@ -607,6 +607,8 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.mapping = self.polyline.node.createObject("RigidMapping", name="mapping", globalToLocalCoords=True)
         self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         piper.app.logDebug("DEBUG addController 04")
+        self.polyline.node.init()
+        piper.app.logDebug("DEBUG addController 041")
         # create the constraint between the vertebra centers and the spline
         self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=5e-3, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=True, isObject2Polyline=True)
         self.contact.closestPoints.drawMode = 1
@@ -617,8 +619,6 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         differenceNode.removeObject(self.contact.compliance)
         piper.app.logDebug("DEBUG addController 06")
         self.contact.compliance = differenceNode.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=spineTargetCompliance, errorMin=SofaPython.units.length_from_SI(spineTargetErrorMin))
-        piper.app.logDebug("DEBUG addController 07")
-        self.polyline.node.init()
         piper.app.logDebug("DEBUG addController 08")
         self.contact.node.init()
         piper.app.logDebug("DEBUG addController 09")
