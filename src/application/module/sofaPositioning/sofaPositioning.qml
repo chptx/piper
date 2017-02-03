@@ -58,7 +58,10 @@ ModuleLayout {
     Connections {
         target: sofaSceneUpToDate
         onReloadNeeded: {
-            reloadModule.enabled=true;
+            if (!reloadModule.enabled) {
+                context.logWarning("You need to reload the module for the changes to take effect");
+                reloadModule.enabled=true;
+            }
         }
     }
 
@@ -124,14 +127,6 @@ ModuleLayout {
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
             }
-        }
-    }
-
-    Connections {
-        target: context
-        onModelChanged: {
-            if ("Positioning" === currentModuleName)
-                loadSimulation();
         }
     }
 

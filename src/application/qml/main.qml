@@ -63,13 +63,10 @@ ApplicationWindow {
             if (moduleName !== applicationWindow.currentModuleName) {
                 sofaScene.source = "";
                 sofaModuleLoader.source = "";
+                moduleName = "";
             }
             else
                 reloadNeeded();
-            moduleName = "";
-        }
-        onReloadNeeded: {
-            context.logInfo("You need to reload the module for the parameter change to take effect");
         }
     }
     Connections {
