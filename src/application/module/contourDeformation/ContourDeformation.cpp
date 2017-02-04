@@ -2949,7 +2949,8 @@ namespace piper {
 							}
 							else{
 
-								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+//								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+								main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 								pInfo() << " Flexion Finished ";
 							}
 							break;

@@ -34,11 +34,11 @@ namespace piper {
 			///
 			/// Returns a matrix of Bezier Control Points
 			///
-			Eigen::MatrixXd Bezier_points;
-			std::cout << "in";
-			std::cout << bezier_mat.inverse() << std::endl;
-			Bezier_points = bezier_mat*ip_pts;
-			std::cout << "out";
+			Eigen::MatrixXd Bezier_points(4,3);
+			std::cout << "in\n";
+			//std::cout << bezier_mat.inverse() << std::endl;
+			Bezier_points = bezier_mat.operator*(ip_pts);
+			std::cout << "out\n";
 			/*
 			Eigen::MatrixXd bezier_mat(3,2);
 			Eigen::MatrixXd Bezier_points(4,3);
@@ -53,7 +53,7 @@ namespace piper {
 				, bezier_mat(1, 0), bezier_mat(1, 1), bezier_mat(1, 2)
 				, spline_info.at(3)[0], spline_info.at(3)[1], spline_info.at(3)[2];
 				*/
-			std::cout << Bezier_points << std::endl;
+			//std::cout << Bezier_points << std::endl;
 			return Bezier_points;
 
 

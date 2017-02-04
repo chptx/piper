@@ -28,8 +28,7 @@
 
 /*
 VtkDisplay requires calling an initialization method. They create a vtkRenderWindow if the rw variable is null, create a default renderer and interactor 
-and interconnects them properly with the rw. The isInitialized variable is then set to true - it can be monitored so that the "user" does not need to explicitly 
-call the initialize methods (which are therefore not public), instead call it when needed inside the vtkDisplay code.
+and interconnects them properly with the rw.
 
 string-map "actors" serves for storing all actors in the scene, they are identified by a name; it is users responsibility to keep those names unique.
 
@@ -134,7 +133,7 @@ namespace piper {
 
 	void VtkDisplay::Refresh(bool resetCam)
 	{
-        if (rw && isInitialized)
+        if (rw)
         {
             if (rw->IsRenderingBlocked())
                 refreshRequested = true;
@@ -151,13 +150,13 @@ namespace piper {
 
     void VtkDisplay::Render()
     {
-        if (rw && isInitialized)
+        if (rw)
             rw->Render();
     }
 
     void VtkDisplay::ResetCamera()
     {
-        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        if (rw && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
         {
             rw->GetDefaultRenderer()->ResetCamera();
             rw->Render();
@@ -167,7 +166,7 @@ namespace piper {
     void VtkDisplay::SetUseParallelProjection(const QVariant &value)
     {
         this->useParallelProjection = value.toBool();
-        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        if (rw && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
         {
             rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection);
             rw->Render();
@@ -226,7 +225,7 @@ namespace piper {
         actor->GetMapper()->Update();
         vtkSmartPointer<vtkPolyData> renderData = vtkPolyData::SafeDownCast(actor->GetMapper()->GetInput());
         vtkDataArray *active = renderData->GetCellData()->GetScalars();
-        vtkSmartPointer<vtkGlyph3DMapper> mapper = this->highlights.CellNormals(renderData);
+        vtkSmartPointer<vtkGlyph3DMapper> mapper = this->highlights.CellNormals(renderData, this->FRAME_LENGTH / 3.0);
         if (active == NULL)
             actor->GetMapper()->SetScalarVisibility(0); // do not color based on the normals
         else // if some scalars were active before creating the normals, set it back as active
@@ -368,7 +367,7 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetActorVisible(std::string name, bool visible)
+    void VtkDisplay::SetActorVisible(std::string const& name, bool visible)
     {
         auto actorIt = actors.find(name);
         if (actorIt != actors.end())
@@ -384,6 +383,9 @@ namespace piper {
             if (rw)
                 rw->scenePickerUpToDate = false;
         }
+    }
+    void VtkDisplay::SetActorVisible(QString name, bool visible) {
+        SetActorVisible(name.toStdString(), visible);
     }
 
     bool VtkDisplay::HasActor(std::string name)
@@ -498,25 +500,26 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetActorScale(std::string name, const double *scaleFactors)
+    void VtkDisplay::SetActorScale(QString name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name);
+        auto actorIter = actors.find(name.toStdString());
         if (actorIter != actors.end())
-            actorIter->second->SetScale(scaleFactors[0], scaleFactors[1], scaleFactors[2]);
+            actorIter->second->SetScale(x, y, z);
     }
 
-    void VtkDisplay::SetActorTranslation(std::string name, const double *distances)
+    void VtkDisplay::SetActorTranslation(QString name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name);
+        auto actorIter = actors.find(name.toStdString());
         if (actorIter != actors.end())
-            actorIter->second->SetPosition(distances[0], distances[1], distances[2]);
+            actorIter->second->SetPosition(x, y, z);
     }
 
-    void VtkDisplay::SetActorRotation(std::string name, const double *angles)
+
+    void VtkDisplay::SetActorRotation(QString name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name);
+        auto actorIter = actors.find(name.toStdString());
         if (actorIter != actors.end())
-            actorIter->second->SetOrientation(angles[0], angles[1], angles[2]);
+            actorIter->second->SetOrientation(x, y, z);
     }
     
 
@@ -528,50 +531,49 @@ namespace piper {
 			// (which is actually a qt-registered name for QVTKFrameBufferObjectItem) component
 			if (frameBuffer)
 			{
-				rw = frameBuffer->GetRenderWindow();
+                rw = frameBuffer->GetRenderWindow();
+                if (rw) // if rw was succesfully created
+                {
+                    vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+                    vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
+
+                    // Qt and VTK use different Y-axis coordinates - make the tranformation
+                    vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
+                    scale->Scale(1, -1, 1);
+
+                    // if some camera was already used before, use it's settings to maintain the position and lookat even when switching modules
+                    if (activeCamera != NULL)
+                        renderer->SetActiveCamera(activeCamera);
+                    else
+                    {
+                        renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
+                        renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
+                        activeCamera = renderer->GetActiveCamera();
+                    }
+
+                    rw->SetDefaultRenderer(renderer);
+                    rw->SetPickingRenderer(pickingRenderer);
+
+                    vtkSmartPointer<vtkMousePickStylePIPER> style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
+                    style->SetPickingType(SELECTION_TARGET::NONE, false, false); // turn off selection by default
+                    style->SetParentDisplay(this);
+                    style->SetDefaultRenderer(renderer);
+
+                    // create a default interactor
+                    vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
+                    iren->Initialize();
+
+                    iren->SetInteractorStyle(style);
+                    rw->SetInteractor(iren);
+
+                    emit useParallelProjectionChanged();
+                }
 			}
 			else
 			{
                 pCritical() << "Rendering target for VtkDisplay not found in the QML definition. Check that the QML files (GUI) are valid.";
                 return;
 			}
-		}
-		if (!isInitialized)
-		{
-			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-            vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
-
-            // Qt and VTK use different Y-axis coordinates - make the tranformation
-            vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
-            scale->Scale(1, -1, 1);
-
-            // if some camera was already used before, use it's settings to maintain the position and lookat even when switching modules
-            if (activeCamera != NULL)
-                renderer->SetActiveCamera(activeCamera);
-            else
-            {
-                renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
-                renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
-                activeCamera = renderer->GetActiveCamera();
-            }
-
-            rw->SetDefaultRenderer(renderer);
-            rw->SetPickingRenderer(pickingRenderer);
-
-            vtkSmartPointer<vtkMousePickStylePIPER> style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
-			style->SetPickingType(SELECTION_TARGET::NONE, false, false); // turn off selection by default
-            style->SetParentDisplay(this);
-			style->SetDefaultRenderer(renderer);
-
-			// create a default interactor
-			vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
-			iren->Initialize();
-
-			iren->SetInteractorStyle(style);
-            rw->SetInteractor(iren);
-
-			isInitialized = true;
-            emit useParallelProjectionChanged();
 		}
 	}
 
@@ -581,7 +583,6 @@ namespace piper {
         frameBuffer = fb;
         // invalidate initialization
         rw = nullptr;
-        isInitialized = false;
         initialize();
     }
     
@@ -624,8 +625,8 @@ namespace piper {
         AddActor(actor, name, persistent, activeIn, isPickable, resetCamera);
 	}
 
-    void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, bool persistent, std::string maskArrayName, DISPLAY_MODE activeIn,
-        double radius, bool isPickable, bool resetCamera, hbm::FEModelVTK *parentContainingLandmarkInfo)
+    void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, bool persistent, double radius, std::string maskArrayName, DISPLAY_MODE activeIn,
+        bool isPickable, bool resetCamera, hbm::FEModelVTK *parentContainingLandmarkInfo)
     {
         if (parentContainingLandmarkInfo)
             model = parentContainingLandmarkInfo->getVTKMesh();
@@ -782,7 +783,7 @@ namespace piper {
         {
             actors[name]->GetProperty()->SetOpacity(alpha);
             actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
-            if (alpha < 1 && (currentDisplayMode & actors[name]->GetDisplayMode()) != 0) // if this object is currently being rendered, turn on transparency handling
+            if (rw && alpha < 1 && (currentDisplayMode & actors[name]->GetDisplayMode()) != 0) // if this object is currently being rendered, turn on transparency handling
                 rw->hasTransparentObjects = true;
         }
     }
@@ -797,7 +798,7 @@ namespace piper {
                 it->second->GetBaseColor()->SetAlpha(value); // store the opacity
             }
         }
-        if (value < 1 && (currentDisplayMode & mode) != 0) // if this display mode is currently active, turn on transparency handling
+        if (rw && value < 1 && (currentDisplayMode & mode) != 0) // if this display mode is currently active, turn on transparency handling
             rw->hasTransparentObjects = true;
     }
 
@@ -1110,7 +1111,7 @@ namespace piper {
                     highlightElementsByScalars(actor, SELECTED_PRIMITIVES);
                 if (selectPoints)
                 {
-                    HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_DEF_RADIUS, true);
+                    HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
                     st->SetSelectionTargetType(target); // this might have been changed due to the shared-points handling above, so reset it
                 }
             }
@@ -1345,7 +1346,7 @@ namespace piper {
                     sel_primitivesRendered->Modified();
                 }
 
-                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_DEF_RADIUS, true);
+                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
             }
         }
         Refresh();
@@ -1449,7 +1450,7 @@ namespace piper {
                     sel_primitivesRendered->Modified();
                 }
 
-                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_DEF_RADIUS, true);
+                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
             }
         }
         Refresh();
@@ -1559,7 +1560,7 @@ namespace piper {
             sel_primitivesRendered->SetValue(pickedPointID, value);
             sel_primitivesRendered->Modified();
 
-            HighlightSelectedPoints(pickedActor->GetName());
+            HighlightSelectedPoints(pickedActor->GetName(), this->POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR);
         }
     }
 
@@ -1606,11 +1607,12 @@ namespace piper {
                             for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
                                 highlightedPoints->SetValue(landmarkPoints->at(i), value); // turn highglights on or off based on whether the landmark is selected or not
                         }
-                        HighlightPoints(pickedActor->GetName(), true, false,  SELECTED_POINT_GROUPS, POINTHIGHLIGHT_DEF_RADIUS, true);
+                        HighlightPoints(pickedActor->GetName(), true, this->POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, false, SELECTED_POINT_GROUPS, true);
                         pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
                         SetActorPointHighlightsColor(pickedActor->GetName(), highlights._p_secondHighlighterColor); // ..and assign a new color to it
                     }
-                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS + 0.1); // highlight the points by rendering slightly bigger spheres around them
+                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR 
+                        + POINTHIGHLIGHT_RADIUS / (5 * POINTHIGHLIGH_SMALL_FACTOR)); // highlight the points by rendering slightly bigger spheres around them
                     rw->Render();
                 }
             }
@@ -1654,7 +1656,7 @@ namespace piper {
             if (parent->GetPointHighlights())
                 HighlightPoints(blankedActor->GetName(), blankedActor->GetIsPersistent(), false);
             if (parent->GetSelectedPointHighlights())
-                HighlightSelectedPoints(blankedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS, true);
+                HighlightSelectedPoints(blankedActor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
             // normals will be computed during add actor, no need to do it explicitly
         }
         st->Reset();
@@ -1955,7 +1957,7 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::HighlightPoints(std::string name, bool persistent, bool refreshScreen, std::string maskArrayName, double radius, bool dummySourceData)
+    void VtkDisplay::HighlightPoints(std::string name, bool persistent, double radius, bool refreshScreen, std::string maskArrayName, bool dummySourceData)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
@@ -1974,8 +1976,8 @@ namespace piper {
                         dummyData->GetPointData()->AddArray(data->GetPointData()->GetArray(maskArrayName.data()));
                         data = dummyData;
                     }
-                    AddGroupOfPoints(data, nameOfSpheres.str(), persistent, maskArrayName,
-                        DISPLAY_MODE::SELECTION_HIGHLIGHTERS, POINTHIGHLIGHT_DEF_RADIUS, true, false);
+                    AddGroupOfPoints(data, nameOfSpheres.str(), persistent, radius, maskArrayName,
+                        DISPLAY_MODE::SELECTION_HIGHLIGHTERS, true, false);
                     SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                     actor->SetPointHighlights(actors[nameOfSpheres.str()]);
                 }
@@ -1994,7 +1996,7 @@ namespace piper {
                 actor->GetMapper()->Update();
                 vtkDataSet * data = actor->GetMapper()->GetInput();
 
-                AddGroupOfPoints(data, nameOfSpheres.str(), persistent, maskArrayName, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, radius, true, false); // add as non-pickable
+                AddGroupOfPoints(data, nameOfSpheres.str(), persistent, radius, maskArrayName, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, true, false); // add as non-pickable
                 SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                 actor->SetPointHighlights(actors[nameOfSpheres.str()]);
             }
@@ -2021,7 +2023,7 @@ namespace piper {
 	{
         auto backup = actors[name]->GetPointHighlights(); // HighlightPoints will write to the PointHighlights property - back it up
         actors[name]->SetPointHighlights(actors[name]->GetSelectedPointHighlights());
-        HighlightPoints(name, true, false, SELECTED_PRIMITIVES, radius);
+        HighlightPoints(name, true, radius, false, SELECTED_PRIMITIVES);
         SetObjectColor(actors[name]->GetPointHighlights()->GetName(), highlights._p_colorOfSelection);
         actors[name]->SetSelectedPointHighlights(actors[name]->GetPointHighlights());
         actors[name]->GetPointHighlights()->SetPickable(false);
@@ -2061,7 +2063,7 @@ namespace piper {
                 nameOfSpheres << name << "_point_" << i;
                 double currPoint[3];
                 data->GetPoint(i, currPoint);
-                vtkSmartPointer<VtkDisplayActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2]);
+                vtkSmartPointer<VtkDisplayActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2], POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR);
                 actor->GetProperty()->SetDiffuseColor(r, g, b); // set the default color
                 AddActor(actor, nameOfSpheres.str(), persistent, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
             }

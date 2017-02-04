@@ -78,9 +78,7 @@ void Project::read(std::string const& projectFile)
     }
 
     // todo: take care of format_rules delivered with piper app
-    std::vector<std::vector<std::string>> v_env = m_env.read(projectFile);
-    for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it)
-        addEnvironment((*it)[0], (*it)[1], (*it)[2], units::LengthUnit::strToUnit((*it)[3]));
+    m_env.read(projectFile);
     m_env.scaleEnvModels(model().metadata().lengthUnit());
 
     //BodyDimDB

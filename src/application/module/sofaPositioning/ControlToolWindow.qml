@@ -149,12 +149,20 @@ ModuleToolWindow {
         }
         Button {
             id: boneCollisionCheck
-//            enabled: boneCollisionSwitch.checked
+            checkable: true
             text: "Check"
-            tooltip: "Check collision"
-            onClicked: {
+            tooltip: "Enable/disable collision check"
+            function callCheck() {
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkBoneCollision");
                 context.importantMessageReceived();
+            }
+            onCheckedChanged: {
+                if (checked) {
+                    callCheck();
+                    sofaScene.stepEnd.connect(callCheck);
+                }
+                else
+                    sofaScene.stepEnd.disconnect(callCheck);
             }
         }
 

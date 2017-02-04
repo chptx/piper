@@ -13,7 +13,7 @@ function regression=runParkinsonReed_ANSUR(ANSURdir,popBinPercentage,saveResults
 % The population is divided in four bins (subgroups) in this example:
 %    Bin 1: Female, White  
 %    Bin 2: Female, Black
-%    Bin 3: Female, Hispanic  
+%    Bin 3: Female, Hispanic
 %    Bin 4: Female, Other
 %  (this is hardcoded in the script as an example of call to parkinsonReed)
 %

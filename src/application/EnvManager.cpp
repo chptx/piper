@@ -169,7 +169,7 @@ namespace piper {
                 if (model != NULL)
                 {
                     model->envmodel().setScale(x, y, z);
-                    Context::instance().transformEnvModel(name.toStdString(), MESH_TRANSFORMATION::SCALING);
+                    emit Context::instance().envScaled(name, x, y, z);
                 }
             }
         }
@@ -182,7 +182,7 @@ namespace piper {
                 if (model != NULL)
                 {
                     model->envmodel().setTranslation(x, y, z);
-                    Context::instance().transformEnvModel(name.toStdString(), MESH_TRANSFORMATION::TRANSLATION);
+                    emit Context::instance().envTranslated(name, x, y, z);
                 }
             }
         }
@@ -195,7 +195,7 @@ namespace piper {
                 if (model != NULL)
                 {
                     model->envmodel().setRotation(x, y, z);
-                    Context::instance().transformEnvModel(name.toStdString(), MESH_TRANSFORMATION::ROTATION);
+                    emit Context::instance().envRotated(name, x, y, z);
                 }
             }
         }
@@ -211,7 +211,7 @@ namespace piper {
                 EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
                 if (model != NULL)
                 {
-                    const double *sc = model->envmodel().getScale();
+                    const Coord& sc = model->envmodel().getScale();
                     scale[0] = sc[0];
                     scale[1] = sc[1];
                     scale[2] = sc[2];
@@ -231,7 +231,7 @@ namespace piper {
                 EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
                 if (model != NULL)
                 {
-                    const double *tr = model->envmodel().getTranslation();
+                    const Coord& tr = model->envmodel().getTranslation();
                     translation[0] = tr[0];
                     translation[1] = tr[1];
                     translation[2] = tr[2];
@@ -251,13 +251,19 @@ namespace piper {
                 EnvironmentModelPtr model = Context::instance().project().environment().getEnvironmentModel(name.toStdString());
                 if (model != NULL)
                 {
-                    const double *rot = model->envmodel().getRotation();
-                    rotation[0] = qRadiansToDegrees(rot[0]);
-                    rotation[1] = qRadiansToDegrees(rot[1]);
-                    rotation[2] = qRadiansToDegrees(rot[2]);
+                    const Coord& rot = model->envmodel().getRotation();
+                    rotation[0] = rot[0];
+                    rotation[1] = rot[1];
+                    rotation[2] = rot[2];
                 }
             }
             return rotation;
         }
+
+        void EnvManager::envVisible(const QString& name, bool visible)
+        {
+            emit Context::instance().envVisibleChanged(name, visible);
+        }
+
     }
 }
