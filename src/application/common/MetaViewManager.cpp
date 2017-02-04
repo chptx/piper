@@ -1161,35 +1161,26 @@ namespace piper {
 				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 					if (it->second.name() == landmark)
 						switch (it->second.type()){
-							case Landmark::Type::POINT:{
-								return(QString::fromStdString("POINT"));
-								break;
-							}
-							case Landmark::Type::BARYCENTER:{
-								return(QString::fromStdString("BARYCENTER"));
-								break;
-							}
-							case Landmark::Type::SPHERE:{
-								return(QString::fromStdString("SPHERE"));
-								break;
-							}
-							case Landmark::Type::IITD_WORKAROUND_GOUPNODE:{
-								return(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
-								break;
-							}
+							case Landmark::Type::POINT:	return(QString::fromStdString("POINT"));
+							case Landmark::Type::BARYCENTER: return(QString::fromStdString("BARYCENTER"));
+							case Landmark::Type::SPHERE: return(QString::fromStdString("SPHERE"));
+							case Landmark::Type::IITD_WORKAROUND_GOUPNODE:	return(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
 						}
 				}
 			}
-			 
+			return(QString::fromStdString(""));
 		}
+			 
+		
 
-
-	
-
-	
-
-	
-
+		QList<double> MetaViewManager::getCoordinatesOfSelectedNode(){
+			QList<double> coordinates;
+			coordinates.append(10);
+			coordinates.append(20);
+			coordinates.append(30);
+			return  coordinates;
+		}
+ 
 
 }
 
