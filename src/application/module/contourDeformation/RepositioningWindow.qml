@@ -578,7 +578,6 @@ ModuleToolWindow {
                                     deformContoursButton.enabled = false
                                     root.functionTag = 3
                                     myContourDeformation.deformContoursBusyIndicator()
-                                    prePros.enabled = true
                                     reposButton.enabled = true
                                     root.enableReposParameters(false)
                                     useTargetSwitch.enabled = false
@@ -671,14 +670,9 @@ ModuleToolWindow {
                             Button{
                                 Layout.fillWidth: true
                                 tooltip: "Node Picker"
-                                checkable: true
                                 iconSource: "qrc:///icon/picker-node.png"
-                                onClicked:
-                                {
-                                    if (checked)
-                                        hintLabel.text = contextVtkDisplay.SetPickingType(0);
-                                    else
-                                        hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                                onClicked:{
+                                    contextVtkDisplay.SetPickingType(0);
                                 }
                             }
                         }
@@ -686,11 +680,13 @@ ModuleToolWindow {
                             text: "Copy coordinates of the selected node"
                             Layout.fillWidth: true
                             onClicked: {
-                                var a = ( Math.random() * 100 ) % 100
-                                var b = ( Math.random() * 100 ) % 100
-                                var c = ( Math.random() * 100 ) % 100
-                                splineMaker.coordinates = [a,b,c]
-                                //splineMaker.coordinates = contextMetaManager.getCoordinatesOfTheSelectedNode()
+//                                var a = ( Math.random() * 100 ) % 100
+//                                var b = ( Math.random() * 100 ) % 100
+//                                var c = ( Math.random() * 100 ) % 100
+//                                splineMaker.coordinates = [a,b,c]
+                                var list = contextMetaManager.getCoordinatesOfSelectedNode()
+                                console.log("Coordinates : "+list)
+                                //splineMaker.coordinates
                             }
                         }
                         Button{
