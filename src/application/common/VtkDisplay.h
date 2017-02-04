@@ -166,11 +166,11 @@ namespace piper {
         /// Uniqueness is not checked here, but the name has to be unique, otherwise it will overwrite other actors.</param>
         /// <param name="persistent">If set to <c>true</c>, this object will persist in the display until explicitly removed through RemoveActor.
         /// If set to <c>false</c>, this object will be removed during the RemoveNonpersistentActors - which is usually bind to some signal.</param>
+        /// <param name="radius">The radius of the sphere by which to represent the points.</param>
         /// <param name="maskArrayName">The name of the scalar pointdata array to use as a mask. It must be a vtkBitArray with a value for each point,
         /// all points with value 0 will not be highlighted. Default empty - all points are highlighted.</param>
         /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
         /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
-        /// <param name="radius">The radius of the sphere by which to represent the points.</param>
         /// <param name="isPickable">If set to <c>true</c>, it will be possible to select this data, otherwise it won't be.
         /// Note that glyphed points are only possible to pick using the FREE_POINTS picking style - it will not be possible to pick this actor using node picker or entity picker!</param>
         /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
@@ -181,8 +181,7 @@ namespace piper {
         /// !!! If you specify this, the "model" parameter will be ignored, instead the return value of getVTKMesh() of this FEModelVTK will be used
         /// - otherwise it does nto make sense !!! 
         /// If you are adding landmarks directly (one points = position of one landmark), do not specify this.</param>
-        void AddGroupOfPoints(vtkDataSet *model, std::string name, bool persistent, std::string maskArrayName = "", DISPLAY_MODE activeIn = DISPLAY_MODE::POINTS,
-            double radius = POINTHIGHLIGHT_DEF_RADIUS, bool isPickable = true, bool resetCamera = true, hbm::FEModelVTK *parentContainingLandmarkInfo = NULL);
+        void AddGroupOfPoints(vtkDataSet *model, std::string name, bool persistent, double radius, std::string maskArrayName = "", DISPLAY_MODE activeIn = DISPLAY_MODE::POINTS, bool isPickable = true, bool resetCamera = true, hbm::FEModelVTK *parentContainingLandmarkInfo = NULL);
 
         /// <summary>
         /// Adds the specified actor to the current display.
@@ -528,17 +527,17 @@ namespace piper {
         /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
         /// <param name="persistent">If set to <c>true</c>, this points will remain highlighted in the display until explicitly turned off by HighlightPointsOff.
         /// If set to <c>false</c>, this object will be removed during the RemoveNonpersistentActors - which is usually bind to some signal.</param>
+        /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
+        /// (i.e. all point highlighters must have the same size).</param>
         /// <param name="refreshScreen">If set to <c>true</c>, the display will be refreshed after adding the actor.</param>
         /// <param name="maskArrayName">The name of the scalar pointdata array to use as a mask. It must be a vtkBitArray with a value for each point,
         /// all points with value 0 will not be highlighted. Default empty - all points are highlighted. The name of the mask array, if present,
         /// will be used to name the actor with the highlighters to differentiate between differently masked point sets.</param>
-        /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
-        /// (i.e. all point highlighters must have the same size).</param>
         /// <param name="dummySourceData">If set to <c>false</c>, the input actor's dataset will be used a input for the newly created actor that represents the point highlighter.
         /// If set to <c>true</c>, a dummy dataset that has the same points as the input actor's points will be created and set as a source for the highlighter actor. This can be useful
         /// if you need to assign some scalar array as active to the highlighters, but don't want to affect the active scalars of the original dataset.
         /// The maskArryaName from the original dataset will be also pointed to by the dummy data set.</param>
-        void HighlightPoints(std::string name, bool persistent, bool refreshScreen = true, std::string maskArrayName = "", double radius = POINTHIGHLIGHT_DEF_RADIUS, bool dummySourceData = false);
+        void HighlightPoints(std::string name, bool persistent, double radius, bool refreshScreen = true, std::string maskArrayName = "", bool dummySourceData = false);
 
         /// <summary>
         /// Turns off highlighting of points for a given actor off (invisible).
@@ -555,7 +554,7 @@ namespace piper {
         /// <param name="blockRefreshing">If set to <c>true</c>, the display will not be refreshed after adding the point highlighters.
         /// This significantly improves performance if you are turning highlighting on for more than one actor,
         /// but do not forget to call Refresh explicitly once you are done, otherwise the point highlighters will not be added to the scene.</param>
-        void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS, bool blockRefreshing = false);
+        void HighlightSelectedPoints(std::string name, double radius, bool blockRefreshing = false);
         
         /// <summary>
         /// Turns off highlighting of points for a given actor off (invisible).
@@ -709,7 +708,8 @@ namespace piper {
         /// <param name="name">The name of the actor.</param>
         /// <param name="visible">If set to <c>true</c>, the actor will be visible.
         /// If set to <c>false</c>, the actor will be invisible even if it is in an active DISPLAY_MODE.</param>
-        void SetActorVisible(std::string name, bool visible = true);
+        void SetActorVisible(std::string const& name, bool visible = true);
+        void SetActorVisible(QString name, bool visible = true);
 
         /// <summary>
         /// Determines whether there is an actor with this name. 
@@ -764,15 +764,17 @@ namespace piper {
         /// </summary>
         /// <param name="name">The name of the actor to update. If it does not exist, nothing happens.</param>
         void UpdateActor(std::string name);
-        
+
         /// <summary>
         /// Scales the specified actor according to the provided scaling factors.
         /// This will not concatenate with previously provided values, but rather overwrite them, 
         /// i.e. you should provide scaling factors relative to the original size.
         /// </summary>
         /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
-        /// <param name="scaleFactors">The scale factors for X, Y, Z axis in this order.</param>
-        void SetActorScale(std::string name, const double *scaleFactors);
+        /// <param name="x">The scale factor of x-axis.</param>
+        /// <param name="y">The scale factor of y-axis.</param>
+        /// <param name="z">The scale factor of z-axis.</param>
+        void SetActorScale(QString name, double x, double y, double z);
 
         /// <summary>
         /// Translates the specified actor by the specified distances from their initial position.
@@ -780,18 +782,23 @@ namespace piper {
         /// i.e. you should provide distances relative to the original position.
         /// </summary>
         /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
-        /// <param name="distances">The distances along X, Y, Z axis in this order.</param>
-        void SetActorTranslation(std::string name, const double *distances);
+        /// <param name="x">The translation distance along x-axis.</param>
+        /// <param name="y">The translation distance along y-axis.</param>
+        /// <param name="z">The translation distance along z-axis.</param>
+        void SetActorTranslation(QString name, double x, double y, double z);
 
         /// <summary>
         /// Rotates the specified actor by the provided angles along its axes.
-        /// This will not concatenate with previously provided values, but rather overwrite them, 
+        /// This will not concatenate with previously provided values, but rather overwrite them,
         /// i.e. you should provide angles relative to the original orientation.
         /// </summary>
         /// <param name="name">The name of the actor. If it does not exist, nothing happens.</param>
-        /// <param name="scaleFactors">The angles in degrees for X, Y, Z axis in this order.</param>
-        void SetActorRotation(std::string name, const double *angles);
+        /// <param name="x">The angle of rotation along x-axis.</param>
+        /// <param name="y">The angle of rotation along y-axis.</param>
+        /// <param name="z">The angle of rotation along z-axis.</param>
+        void SetActorRotation(QString name, double x, double y, double z);
 
+public:
 		/// <summary>
 		/// Returns vtkRenderWindow
 		/// </summary>
@@ -810,6 +817,12 @@ namespace piper {
         std::string OriginalPointIdsArrayName = ORIGINAL_POINT_IDS;
 
         unsigned int _p_defaultColor = 0xFFDDDDDD;
+
+        double POINTHIGHLIGHT_DEF_RADIUS = 0.01; // in metres, can be set from the GUI (TODO - setting it from the GUI)
+        double POINTHIGHLIGHT_RADIUS = POINTHIGHLIGHT_DEF_RADIUS; // POINTHIGHLIGHT_DEF_RADIUS in units of the current model, is converted when model changes
+        double POINTHIGHLIGH_SMALL_FACTOR = 10; // factor by which POINTHIGHLIGHT_RADIUS will be divided for cases where small spheres are more suitable, e.g. for selected points
+        double FRAME_DEF_LENGTH = 0.04; // in metres, can be set from the GUI (TODO - setting it from the GUI)
+        double FRAME_LENGTH = FRAME_DEF_LENGTH; // FRAME_DEF_LENGTH in units of the current model, is converted when model changes
 
 	public slots:
 
@@ -933,7 +946,6 @@ namespace piper {
         /// </summary>
         void UnblockRendering();
 
-
 	signals:
         void frameBufferChanged();
         void optionVisualizeBoxesChanged();
@@ -949,7 +961,6 @@ namespace piper {
 		QVTKFrameBufferObjectItem *frameBuffer;
 		unsigned int currentDisplayMode; // a visualization mode - see DISPLAY_MODE for details
         unsigned int pickableMode; // only actors of these modes will be pickable - see DISPLAY_MODE for details
-		bool isInitialized = false; // tracks whether the render and interactors were initialized
 		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors; // map of all actors registered in the display, mapped by name specified during insertion
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
         // Name appended to the specified axes name for each of its parts.

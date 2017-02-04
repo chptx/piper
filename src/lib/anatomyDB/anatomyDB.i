@@ -44,6 +44,7 @@ namespace anatomydb {
 
 namespace std {
 %template(VecStr) std::vector<std::string>;
+%template(VecVecStr) std::vector< std::vector<std::string> >;
 //%template(MapStrVec3) std::map< std::string, anatomydb::Vector3 >; // eigen types in container are not wrapped automagically
 }
 
@@ -73,6 +74,7 @@ std::vector<std::string> getSynonymList(std::string const& name, bool omitRefere
 std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography);
 std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
+std::vector< std::vector<std::string> > getInsertOnList(std::string const& name, std::string const& className);
 std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
 %nodefaultctor LandmarkCont;
@@ -132,6 +134,8 @@ public:
 
     bool isFrameRegistered(std::string const& name);
     std::vector<std::string> registeredFrameList() const;
+
+    std::vector< std::vector<std::string> > getFrameRequiredLandmarks(std::string const& name);
 };
 %extend FrameFactory {
     anatomydb::Frame computeFrame(std::string const& name)

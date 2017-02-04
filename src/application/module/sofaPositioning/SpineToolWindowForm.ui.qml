@@ -91,6 +91,9 @@ ColumnLayout {
         }
         StiffnessInput {
             id: stiffness
+            ToolTip {
+                text: "Spine target stiffness"
+            }
         }
     }
 

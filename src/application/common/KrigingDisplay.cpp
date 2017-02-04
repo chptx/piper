@@ -68,8 +68,8 @@ namespace piper {
                     std::string name = "cpsource_" + setname;
                     drawnControlPointsSource.push_back(name);
 
-                    m_display->AddGroupOfPoints(controlPointMesh, name, false, "", DISPLAY_MODE::ALL,
-                        SPHERE_SIZE_CP, false, false);
+                    m_display->AddGroupOfPoints(controlPointMesh, name, false, m_display->POINTHIGHLIGHT_RADIUS, "",
+                        DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
                     Context::instance().display().SetObjectColor(name, 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
                     m_display->SetActorVisible(name, true);
                 }
@@ -97,8 +97,8 @@ namespace piper {
                     std::string name = "cptarget_" + setname;
                     drawnControlPointsSource.push_back(name);
 
-                    m_display->AddGroupOfPoints(controlPointMesh, name, false, "", DISPLAY_MODE::ALL,
-                        SPHERE_SIZE_CP, false, false);
+                    m_display->AddGroupOfPoints(controlPointMesh, name, false, m_display->POINTHIGHLIGHT_RADIUS, "",
+                        DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
                     Context::instance().display().SetObjectColor(name, 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
                     m_display->SetActorVisible(name, true);
                     break;

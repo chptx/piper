@@ -18,6 +18,11 @@ void LandmarkCont::add(std::string const& name, Vector3 const& coord)
 
 Vector3 const& LandmarkCont::get(std::string const& name) const
 {
+    if (m_doInspect) {
+        static Vector3 v;
+        m_inspectList.push_back(name);
+        return v;
+    }
     std::string refName = name;
     if (exists(name))
         refName = getReferenceName(name);
@@ -43,8 +48,6 @@ FrameFactory& FrameFactory::instance()
 
 bool FrameFactory::registerFrame(std::string const& name, ComputeFrame computeFrame)
 {
-    if (m_computeFrame.find(name) != m_computeFrame.end())
-        throw std::runtime_error("Frame already registred "+name);
     m_computeFrame.insert(std::make_pair(name, computeFrame));
     return true;
 }
@@ -59,11 +62,19 @@ bool FrameFactory::isFrameRegistered(std::string const& name)
     return m_computeFrame.find(name) != m_computeFrame.end();
 }
 
+std::size_t FrameFactory::countFrameRegistered(std::string const& name)
+{
+    return m_computeFrame.count(name);
+}
+
 std::vector<std::string> FrameFactory::registeredFrameList() const
 {
     std::vector<std::string> list;
-    for (auto const& name_compute: m_computeFrame)
+    for (auto const& name_compute: m_computeFrame) {
+        if (!list.empty() && name_compute.first == list.back())
+            continue;
          list.push_back(name_compute.first);
+    }
     return list;
 }
 
@@ -80,21 +91,27 @@ bool FrameFactory::canComputeFrame(std::string const& name, std::string & messag
     return true;
 }
 
-void FrameFactory::computeFrame(std::string const& name, Frame& frame)
+void FrameFactory::computeFrame(std::string const& name, Frame& frame) const
 {
-    ComputeFrameCont::const_iterator it = m_computeFrame.find(name);
-    if (it == m_computeFrame.end())
+    auto range = m_computeFrame.equal_range(name);
+    if (range.first == m_computeFrame.end())
         throw std::runtime_error("Unknown frame: "+name);
     frame.setIdentity();
-    try {
-        it->second(frame, m_landmark);
+    std::string errorMsg;
+    for (ComputeFrameCont::const_iterator it = range.first; it != range.second; ++it) {
+        try {
+            it->second(frame, m_landmark);
+            return;
+        }
+        catch(std::runtime_error &e) {
+            errorMsg += e.what();
+            errorMsg += "\n";
+        }
     }
-    catch(std::runtime_error &e) {
-        throw std::runtime_error("Error while computating frame "+name+"\n"+e.what());
-    }
+    throw std::runtime_error("Error while computating frame "+name+"\n"+errorMsg);
 }
 
-bool FrameFactory::computeFrameNoThrow(std::string const& name, Frame& frame)
+bool FrameFactory::computeFrameNoThrow(std::string const& name, Frame& frame) const
 {
     try {
         computeFrame(name, frame);
@@ -103,6 +120,28 @@ bool FrameFactory::computeFrameNoThrow(std::string const& name, Frame& frame)
         return false;
     }
     return true;
+}
+
+std::vector< std::vector<std::string> > FrameFactory::getFrameRequiredLandmarks(std::string const& name)
+{
+    auto range = m_computeFrame.equal_range(name);
+    if (range.first == m_computeFrame.end())
+        throw std::runtime_error("Unknown frame: "+name);
+
+    std::vector< std::vector<std::string> > landmarksList;
+    Frame frame;
+    m_landmark.m_doInspect = true;// setDoInspect(true);
+    for (ComputeFrameCont::const_iterator it = range.first; it != range.second; ++it) {
+        m_landmark.m_inspectList.clear();// clearInspectList();
+        try {
+            it->second(frame, m_landmark);
+        }
+        catch(std::runtime_error) { }
+        landmarksList.push_back(m_landmark.m_inspectList);
+    }
+    m_landmark.m_doInspect = false;//m_landmark.setDoInspect(false);
+    return landmarksList;
+
 }
 
 }

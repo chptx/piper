@@ -6,8 +6,6 @@
 #include <QUrl>
 #include <QtCore>
 
-#define SPHERE_SIZE_CP 10
-
 namespace piper {
 namespace kriging {
 

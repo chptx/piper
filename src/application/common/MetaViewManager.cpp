@@ -485,11 +485,12 @@ namespace piper {
                             Context::instance().display().Render();
 						}
                         else{  // Create Frame if it does not exist
-                            Node const& nodeorigin = m_fem.getNode(pFrame->getOriginId());
-                            Node const& nodefirstdir = m_fem.getNode(pFrame->getFirstDirectionId());
-                            Node const& nodeseconddir = m_fem.getNode(pFrame->getPlaneId());
-
-                            Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
+                                Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
+                                Eigen::Isometry3d frame(framequat);
+                                frame.translation() = m_fem.getFrameOrigin(id);
+                                frame.matrix().transposeInPlace();
+                                Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
+                                    name.str(), false);
                             Context::instance().display().Refresh(false);
 						}
 					}
@@ -525,14 +526,14 @@ namespace piper {
                         }
                         else{
                             // Create Frame if it does not exist
-                            const FramePtr pFrame = coordframes.getEntity(id);
-                            if (pFrame->isCompletelyDefined())
+                            if (m_fem.get<Frame>(id)->isCompletelyDefined())
                             {
-                                Node const& nodeorigin = m_fem.getNode(pFrame->getOriginId());
-                                Node const& nodefirstdir = m_fem.getNode(pFrame->getFirstDirectionId());
-                                Node const& nodeseconddir = m_fem.getNode(pFrame->getPlaneId());
-
-                                Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
+                                Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
+                                Eigen::Isometry3d frame(framequat);
+                                frame.translation() = m_fem.getFrameOrigin(id);
+                                frame.matrix().transposeInPlace();
+                                Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
+                                    name.str(), false);
                                 Context::instance().display().Refresh(false);
                             }
                         }
@@ -705,7 +706,8 @@ namespace piper {
 			cout << bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX();
 			auto actor = draw.point(bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(),
                 bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(),
-                bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
+                bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ(),
+                Context::instance().display().POINTHIGHLIGHT_RADIUS);
 			actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
             Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::POINTS);
 		}

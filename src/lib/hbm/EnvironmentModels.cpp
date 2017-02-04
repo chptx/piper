@@ -35,15 +35,15 @@ namespace piper {
 
 		}
 
-        bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit) {
-			std::string nameok = space2underscore( name);
+        EnvironmentModelPtr EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit) {
+            std::string nameok = space2underscore(name);
 			if (!isExistingName( nameok)) {
                 EnvironmentModelPtr env = std::make_shared<EnvironmentModel>(nameok, file, formatrulesFile, lengthUnit);
 				m_models[nameok] = env;
-				return true;
+                return env;
 			}
             else
-                return false;
+                throw std::runtime_error("Environment already exists "+name);
 		}
 
         bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit, units::Length targetlenghtunit) {
@@ -124,22 +124,38 @@ namespace piper {
                 xmlUnit->SetAttribute(units::LengthUnit::type().c_str(), units::LengthUnit::unitToStr(model->lengthUnit()).c_str());
 				elementadd->InsertEndChild(xmlUnit);
 
-				//element->InsertEndChild(elementadd);
+                // transformation
+                if (!model->envmodel().getTranslation().isApprox(Coord::Zero())) {
+                    tinyxml2::XMLElement* xmlTranslation = element->GetDocument()->NewElement("translation");
+                    serializeCoord(xmlTranslation, model->envmodel().getTranslation());
+                    elementadd->InsertEndChild(xmlTranslation);
+                }
+                if (!model->envmodel().getRotation().isApprox(Coord::Zero())) {
+                    tinyxml2::XMLElement* xmlRotation = element->GetDocument()->NewElement("rotation");
+                    serializeCoord(xmlRotation, model->envmodel().getRotation());
+                    elementadd->InsertEndChild(xmlRotation);
+                }
+                if (!model->envmodel().getScale().isApprox(Coord::Ones())) {
+                    tinyxml2::XMLElement* xmlScale = element->GetDocument()->NewElement("scale");
+                    serializeCoord(xmlScale, model->envmodel().getScale());
+                    elementadd->InsertEndChild(xmlScale);
+                }
 			}
 
 		}
 
-		std::vector<std::vector<std::string>> EnvironmentModels::read(const std::string& file) {
-			std::vector<std::vector<std::string>> voutput;
+        void EnvironmentModels::read(const std::string& file) {
 			tinyxml2::XMLDocument model;
 			model.LoadFile(file.c_str());
-			if (model.Error()) {
-				std::cerr << "[FAILED] Load model file: " << file << std::endl;
-				if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
-				if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
-				if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
-				return voutput;
-			}
+            if (model.Error()) {
+                clear();
+                std::stringstream str;
+                str << "Failed to load file: " << file << std::endl;
+                if(model.ErrorName())	    str << model.ErrorName() << std::endl;
+                if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+                if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                throw std::runtime_error(str.str().c_str());
+            }
 
 			clear();
 			tinyxml2::XMLElement* element;
@@ -150,35 +166,37 @@ namespace piper {
 
             element = model.RootElement()->FirstChildElement("EnvironmentModel");
 			while(element!=nullptr) {
-				std::vector<std::string> vtmp;
 				std::string name = element->Attribute("name");
-				vtmp.push_back(name);
 				std::string fileenv = absolutePath(element->FirstChildElement("file")->GetText(), filepath);
-				vtmp.push_back(fileenv);
 				std::string sourceformat = absolutePath(element->FirstChildElement("format_rules")->GetText(), filepath);
-				vtmp.push_back(sourceformat);
                 std::string unit = element->FirstChildElement("units")->Attribute(units::LengthUnit::type().c_str());
-				vtmp.push_back(unit);
-				//addModel(name, fileenv, sourceformat, unit);
-				voutput.push_back(vtmp);
+                EnvironmentModelPtr env = addModel(name, fileenv, sourceformat, units::LengthUnit::strToUnit(unit));
+                tinyxml2::XMLElement* xmlTranslation = element->FirstChildElement("translation");
+                if (nullptr != xmlTranslation) {
+                    Coord t;
+                    parseCoord(t, xmlTranslation);
+                    env->envmodel().setTranslation(t[0],t[1],t[2]);
+                }
+                tinyxml2::XMLElement* xmlRotation = element->FirstChildElement("rotation");
+                if (nullptr != xmlRotation) {
+                    Coord r;
+                    parseCoord(r, xmlRotation);
+                    env->envmodel().setRotation(r[0],r[1],r[2]);
+                }
+                tinyxml2::XMLElement* xmlScale = element->FirstChildElement("scale");
+                if (nullptr != xmlScale) {
+                    Coord s;
+                    parseCoord(s, xmlScale);
+                    env->envmodel().setScale(s[0],s[1],s[2]);
+                }
+
 				element = element->NextSiblingElement("EnvironmentModel");
 			}
-			return voutput;
-		}
-
-        void EnvironmentModels::addModel(const std::vector<std::vector<std::string>>& info, units::Length targetlenghtunit) {
-            for (std::vector<std::vector<std::string>>::const_iterator it = info.begin(); it != info.end(); ++it) {
-                addModel(*it, targetlenghtunit);
-            }
-		}
-
-        void EnvironmentModels::addModel(const std::vector<std::string>& info, units::Length targetlenghtunit) {
-            addModel(info[0], info[1], info[2], units::LengthUnit::strToUnit(info[3]), targetlenghtunit);
 		}
 
         void EnvironmentModels::readandImport(const std::string& file, units::Length targetlenghtunit) {
-			std::vector<std::vector<std::string>> info = read(file);
-			addModel(info, targetlenghtunit);
+            read(file);
+            scaleEnvModels(targetlenghtunit);
 		}
 
         void EnvironmentModels::scaleEnvModels(units::Length targetlenghtunit) {
