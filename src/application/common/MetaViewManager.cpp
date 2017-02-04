@@ -20,6 +20,12 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/check.h"
 
+// for visualization
+#include <vtkFloatArray.h>
+#include <vtkCellArray.h>
+#include <vtkBitArray.h>
+#include <vtkDoubleArray.h>
+
 namespace piper {
 
 	MetaViewManager::MetaViewManager(){}
@@ -1174,10 +1180,33 @@ namespace piper {
 		
 
 		QList<double> MetaViewManager::getCoordinatesOfSelectedNode(){
+			std::cout << "\ngetCoordinatesOfSelectedNode() called ";
 			QList<double> coordinates;
-			coordinates.append(10);
-			coordinates.append(20);
-			coordinates.append(30);
+			auto actors = Context::instance().display().GetDisplayActors();
+			vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
+			vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
+			std::cout << "\tGot the node ids ";
+			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
+			{
+				if (it->second->HasSelectedPoints())
+				{
+					auto sel_primitives = hbm::vtkSelectionTools::ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
+					/*for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+					{*/
+					int i = sel_primitives->GetNumberOfTuples()-1;
+						if (sel_primitives->GetValue(sel_primitives->GetNumberOfTuples()) == IS_PRIMITIVE_SELECTED)
+						{
+							FEModel& m_fem = Context::instance().project().model().fem();
+							auto node = m_fem.get<Node>(nid->GetValue(i));
+							coordinates.append(node->getCoordX());
+							coordinates.append(node->getCoordY());
+							coordinates.append(node->getCoordZ());
+							std::cout << "\n Got the coordinates " << node->getCoordX() << "," << node->getCoordY() << "," << node->getCoordZ();
+						}
+					//}
+				}
+			}
+			
 			return  coordinates;
 		}
  

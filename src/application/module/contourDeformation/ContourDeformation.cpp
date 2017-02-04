@@ -3604,6 +3604,7 @@ namespace piper {
 			std::cout << "ui_drawSpline called ";
 			std::cout << "1";
 			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			pskeleton->Init();
 			std::cout << "2";
 			MatrixXd splineMatrix(4, 3);
 			splineMatrix << p0x, p0y, p0z,
