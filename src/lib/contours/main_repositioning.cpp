@@ -5316,6 +5316,7 @@ namespace piper {
 					//head_arr.push_back(**it);
 					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					//if (minj!=0)
+					if (i!=0)
 						(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))) , vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
 					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					//head.at(i)->final_contour_points.push_back(**it);

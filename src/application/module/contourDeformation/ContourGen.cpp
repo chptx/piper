@@ -1214,94 +1214,188 @@ namespace piper {
                 spline->Evaluate(u,old_p,Du);
                 vtkSmartPointer<vtkPolyData> polydataCopy = vtkSmartPointer<vtkPolyData>::New();
 
-                for (double contour_count = 1; contour_count <= no_of_contours; contour_count++)
-                {
-                    u[0] = contour_count/no_of_contours;
+				if (current_br->name == "Head"){
+					for (double contour_count = 1; contour_count <= no_of_contours; contour_count++)
+					{
+						u[0] = contour_count / no_of_contours;
 
-                    spline->Evaluate(u,curr_p,Du);
+						spline->Evaluate(u, curr_p, Du);
 
-                    //Cut normal
-                    u[0]  = u[0] + 0.01;
-                    spline->Evaluate(u ,curr_p1,Du);
-                    u[0]  = u[0] - 0.01;
-                    spline->Evaluate(u,curr_p2,Du);
+						//Cut normal
+						u[0] = u[0] + 0.01;
+						spline->Evaluate(u, curr_p1, Du);
+						u[0] = u[0] - 0.01;
+						spline->Evaluate(u, curr_p2, Du);
 
-                    Normal[0] = curr_p1[0] - curr_p2[0];
-                    Normal[1] = curr_p1[1] - curr_p2[1];
-                    Normal[2] = curr_p1[2] - curr_p2[2];
+						Normal[0] = curr_p1[0] - curr_p2[0];
+						Normal[1] = curr_p1[1] - curr_p2[1];
+						Normal[2] = curr_p1[2] - curr_p2[2];
 
-                    //for Head only
-                    if(contour_count == no_of_contours && current_br->name == "Head")
-                    {
-                        //Cut location
-                        translate[0] = 10.0*(curr_p[0] - old_p[0]) ;
-                        translate[1] = 10.0*(curr_p[1] - old_p[1]) ;
-                        translate[2] = 10.0*(curr_p[2] - old_p[2]) ;
+						//for Head only
+						if (contour_count == no_of_contours && current_br->name == "Head")
+						{
+							//Cut location
+							translate[0] = 10.0*(curr_p[0] - old_p[0]);
+							translate[1] = 10.0*(curr_p[1] - old_p[1]);
+							translate[2] = 10.0*(curr_p[2] - old_p[2]);
 
-                        ExtendContour(polydataCopy,contour_count,translate,current_br);
-                        break;
-                    }
-
-
-                    // Create a plane to cut
-                    vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
-                    plane->SetOrigin(curr_p);
-                    plane->SetNormal(Normal);
+							ExtendContour(polydataCopy, contour_count, translate, current_br);
+							break;
+						}
 
 
-                    // Create cutter
-                    vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
-
-                    //Set cutting function- Here a plane
-                    cutter->SetCutFunction(plane);
-
-                    //Set Cutter Input data
-                    cutter->SetInputData(inputPolyData);
-
-                    //Set Cutter bounds
-                    cutter->GenerateValues(1, range);
-                    cutter->Update();
-
-                    vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
-                    polyDataOut->DeepCopy(cutter->GetOutput());
+						// Create a plane to cut
+						vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+						plane->SetOrigin(curr_p);
+						plane->SetNormal(Normal);
 
 
-                    // Lets get the cutter points
-                    vtkSmartPointer<vtkPoints> cutter_points =
-                    vtkSmartPointer<vtkPoints>::New();
-                    cutter_points = polyDataOut->GetPoints();
+						// Create cutter
+						vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
+
+						//Set cutting function- Here a plane
+						cutter->SetCutFunction(plane);
+
+						//Set Cutter Input data
+						cutter->SetInputData(inputPolyData);
+
+						//Set Cutter bounds
+						cutter->GenerateValues(1, range);
+						cutter->Update();
+
+						vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
+						polyDataOut->DeepCopy(cutter->GetOutput());
 
 
-                    //Scale circumference elements, as of now 5%.
-                    double scaling_factor = 1.10;
-                    vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
-                    scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
-
-                    //Update the cutter points
-                    polyDataOut->SetPoints(scaled_cutter_points);
-
-                    //Take the copy of data
-                    polydataCopy->DeepCopy(polyDataOut);
-
-                    //Push the contour to skeleton Data structure
-                    cutter_points = polyDataOut->GetPoints();
-
-                    std::stringstream name;
-                    name << current_br->name << "_contourelem" << contour_count;
+						// Lets get the cutter points
+						vtkSmartPointer<vtkPoints> cutter_points =
+							vtkSmartPointer<vtkPoints>::New();
+						cutter_points = polyDataOut->GetPoints();
 
 
-                    Context::instance().display().AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
-                    Context::instance().display().SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
-                    Context::instance().display().SetObjectWidth(name.str(), 3);
+						//Scale circumference elements, as of now 5%.
+						double scaling_factor = 1.10;
+						vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+						scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
 
-                    PushGeneratedContours(cutter_points, current_br, contour_count,name.str());
+						//Update the cutter points
+						polyDataOut->SetPoints(scaled_cutter_points);
 
-                    ContourActors.push_back(name.str());
-                    name.str(std::string());
-                    name.clear();
+						//Take the copy of data
+						polydataCopy->DeepCopy(polyDataOut);
 
-                    memcpy(old_p, curr_p, 3 * sizeof(double));
-                }
+						//Push the contour to skeleton Data structure
+						cutter_points = polyDataOut->GetPoints();
+
+						std::stringstream name;
+						name << current_br->name << "_contourelem" << contour_count;
+
+
+						Context::instance().display().AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
+						Context::instance().display().SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
+						Context::instance().display().SetObjectWidth(name.str(), 3);
+
+						PushGeneratedContours(cutter_points, current_br, contour_count, name.str());
+
+						ContourActors.push_back(name.str());
+						name.str(std::string());
+						name.clear();
+
+						memcpy(old_p, curr_p, 3 * sizeof(double));
+					}
+				}
+				else{
+					for (double contour_count = 0; contour_count <= no_of_contours; contour_count++)
+					{
+						u[0] = contour_count / no_of_contours;
+
+						spline->Evaluate(u, curr_p, Du);
+
+						//Cut normal
+						u[0] = u[0] + 0.01;
+						spline->Evaluate(u, curr_p1, Du);
+						u[0] = u[0] - 0.01;
+						spline->Evaluate(u, curr_p2, Du);
+
+						Normal[0] = curr_p1[0] - curr_p2[0];
+						Normal[1] = curr_p1[1] - curr_p2[1];
+						Normal[2] = curr_p1[2] - curr_p2[2];
+
+						//for Head only
+						if (contour_count == no_of_contours && current_br->name == "Head")
+						{
+							//Cut location
+							translate[0] = 10.0*(curr_p[0] - old_p[0]);
+							translate[1] = 10.0*(curr_p[1] - old_p[1]);
+							translate[2] = 10.0*(curr_p[2] - old_p[2]);
+
+							ExtendContour(polydataCopy, contour_count, translate, current_br);
+							break;
+						}
+
+
+						// Create a plane to cut
+						vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+						plane->SetOrigin(curr_p);
+						plane->SetNormal(Normal);
+
+
+						// Create cutter
+						vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
+
+						//Set cutting function- Here a plane
+						cutter->SetCutFunction(plane);
+
+						//Set Cutter Input data
+						cutter->SetInputData(inputPolyData);
+
+						//Set Cutter bounds
+						cutter->GenerateValues(1, range);
+						cutter->Update();
+
+						vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
+						polyDataOut->DeepCopy(cutter->GetOutput());
+
+
+						// Lets get the cutter points
+						vtkSmartPointer<vtkPoints> cutter_points =
+							vtkSmartPointer<vtkPoints>::New();
+						cutter_points = polyDataOut->GetPoints();
+
+
+						//Scale circumference elements, as of now 5%.
+						double scaling_factor = 1.10;
+						vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+						scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
+
+						//Update the cutter points
+						polyDataOut->SetPoints(scaled_cutter_points);
+
+						//Take the copy of data
+						polydataCopy->DeepCopy(polyDataOut);
+
+						//Push the contour to skeleton Data structure
+						cutter_points = polyDataOut->GetPoints();
+
+						std::stringstream name;
+						name << current_br->name << "_contourelem" << contour_count;
+
+
+						Context::instance().display().AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
+						Context::instance().display().SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
+						Context::instance().display().SetObjectWidth(name.str(), 3);
+
+						PushGeneratedContours(cutter_points, current_br, contour_count, name.str());
+
+						ContourActors.push_back(name.str());
+						name.str(std::string());
+						name.clear();
+
+						memcpy(old_p, curr_p, 3 * sizeof(double));
+					}
+				}
+
+                
             }
             else
             {
