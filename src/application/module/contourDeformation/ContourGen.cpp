@@ -5,6 +5,7 @@
 #define CALF_CONTOUR_COUNT 18
 #define FOOT_CONTOUR_COUNT 20
 #define SKIP_CONTOUR 4
+#define THORAX_CONTOUR_COUNT 16
 using namespace std;
 
 
@@ -675,15 +676,20 @@ namespace piper {
                 std::string BodyRegion;
                 BodyRegion = current_br->skingenericmetadata;
                 pDebug() << BodyRegion ;
-
                 if (current_br->name == "Left_thigh" || current_br->name == "Right_thigh")
                     number_of_contours = THIGH_CONTOUR_COUNT;
                 else if (current_br->name == "Right_leg" || current_br->name == "Left_leg")
                     number_of_contours = CALF_CONTOUR_COUNT;
                 else if (current_br->name == "Right_foot" || current_br->name == "Left_foot")
                     number_of_contours = FOOT_CONTOUR_COUNT;
-                else
+				else if (current_br->name == "thorax"){
+					pDebug() << current_br->name << "  " << THORAX_CONTOUR_COUNT;
+					number_of_contours = THORAX_CONTOUR_COUNT;
+				}
+				else
                     number_of_contours = DEFAULT_CONTOUR_COUNT;
+
+				pDebug() << current_br->name << "name cont:" << number_of_contours;
 
                 if (!BodyRegion.empty())
                 {
@@ -727,7 +733,7 @@ namespace piper {
                                     translate[2] = 0.6*(Proximal[2] - Distal[2]) +  i*((Proximal[2] - Distal[2])/10);
 
                                     contour_no = contour_no + i;
-                                    ExtendContour(polydataCopy,contour_no,translate,current_br,2.0);
+                                    ExtendContour(polydataCopy,contour_no,translate,current_br,3.0);
                                 }
 
                             }
@@ -753,9 +759,15 @@ namespace piper {
 
                             }
 
+							if (current_br->name == "thorax"){
+								pDebug() << "i of cont for thorax" << number_of_contours;
+							}
 
 
                             vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
+
+
+
 
                             // Lets get the cutter points
                             vtkSmartPointer<vtkPoints> cutter_points =
@@ -1169,7 +1181,7 @@ namespace piper {
 
         //TODO: Find necessary contours required for a joint
         double no_of_contours = JOINT_CONTOUR_COUNT;
-		if (current_br->name == "Head")
+		if (current_br->name == "Head" || current_br->name == "thorax")
 			no_of_contours = 16;
 
         pDebug() << current_br->name;
