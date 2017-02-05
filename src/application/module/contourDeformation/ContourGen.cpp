@@ -676,7 +676,6 @@ namespace piper {
                 std::string BodyRegion;
                 BodyRegion = current_br->skingenericmetadata;
                 pDebug() << BodyRegion ;
-
                 if (current_br->name == "Left_thigh" || current_br->name == "Right_thigh")
                     number_of_contours = THIGH_CONTOUR_COUNT;
                 else if (current_br->name == "Right_leg" || current_br->name == "Left_leg")
@@ -685,6 +684,8 @@ namespace piper {
                     number_of_contours = FOOT_CONTOUR_COUNT;
 				else
                     number_of_contours = DEFAULT_CONTOUR_COUNT;
+
+				pDebug() << current_br->name << "name cont:" << number_of_contours;
 
                 if (!BodyRegion.empty())
                 {
@@ -728,7 +729,7 @@ namespace piper {
                                     translate[2] = 0.6*(Proximal[2] - Distal[2]) +  i*((Proximal[2] - Distal[2])/10);
 
                                     contour_no = contour_no + i;
-                                    ExtendContour(polydataCopy,contour_no,translate,current_br,2.0);
+                                    ExtendContour(polydataCopy,contour_no,translate,current_br,3.0);
                                 }
 
                             }
@@ -754,9 +755,15 @@ namespace piper {
 
                             }
 
+							if (current_br->name == "thorax"){
+								pDebug() << "i of cont for thorax" << number_of_contours;
+							}
 
 
                             vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
+
+
+
 
                             // Lets get the cutter points
                             vtkSmartPointer<vtkPoints> cutter_points =
@@ -1229,6 +1236,7 @@ namespace piper {
 							translate[1] = 10.0*(curr_p[1] - old_p[1]);
 							translate[2] = 10.0*(curr_p[2] - old_p[2]);
 
+
 							ExtendContour(polydataCopy, contour_count, translate, current_br);
 							break;
 						}
@@ -1277,6 +1285,7 @@ namespace piper {
 						//Push the contour to skeleton Data structure
 						cutter_points = polyDataOut->GetPoints();
 
+
 						std::stringstream name;
 						name << current_br->name << "_contourelem" << contour_count;
 
@@ -1290,6 +1299,7 @@ namespace piper {
 						ContourActors.push_back(name.str());
 						name.str(std::string());
 						name.clear();
+
 
 						memcpy(old_p, curr_p, 3 * sizeof(double));
 					}
@@ -1385,6 +1395,7 @@ namespace piper {
 						memcpy(old_p, curr_p, 3 * sizeof(double));
 					}
 				}
+
             }
             else
             {
@@ -1889,7 +1900,18 @@ namespace piper {
 
      }
 
-
+	 void ContourGen::drawSpline(Eigen::MatrixXd splineMatrix){
+		 std::cout << "\ncalling ComputeBezierCurve ";
+		 ComputeBezierCurve(splineMatrix);
+		 int i = rand() % 1000;
+		 stringstream convert; 
+		 convert << i;
+		 string actor_name = convert.str();
+		 std::cout << "\ncalling ComputeJointSkeleton ";
+		 ComputeJointSkeleton(actor_name);
+		 //Refresh the display
+		 Context::instance().display().Refresh();
+	 }
 
 
 }

@@ -1103,13 +1103,15 @@ namespace piper {
             m_isFEmodel = true;
 			tinyxml2::XMLDocument model;
 			model.LoadFile(filemetadata.c_str());
-			if (model.Error()) {
-				cerr << "[FAILED] Load model file: " << filemetadata << endl;
-				if(model.ErrorName())    cerr << model.ErrorName() << endl;
-				if(model.GetErrorStr1()) cerr << model.GetErrorStr1() << endl;
-				if(model.GetErrorStr2()) cerr << model.GetErrorStr2() << endl;
-				return;
-			}
+            if (model.Error()) {
+                clear();
+                std::stringstream str;
+                str << "Failed to load file: " << filemetadata << std::endl;
+                if(model.ErrorName())	    str << model.ErrorName() << std::endl;
+                if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+                if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                throw std::runtime_error(str.str().c_str());
+            }
 
 
 			tinyxml2::XMLElement* element;
@@ -1357,17 +1359,17 @@ namespace piper {
             t_rotation[2] = z;
         }
 
-        const double* FEModel::getScale()
+        const Coord &FEModel::getScale() const
         {
             return t_scale;
         }
 
-        const double* FEModel::getTranslation()
+        const Coord &FEModel::getTranslation() const
         {
             return t_translation;
         }
 
-        const double* FEModel::getRotation()
+        const Coord &FEModel::getRotation() const
         {
             return t_rotation;
         }

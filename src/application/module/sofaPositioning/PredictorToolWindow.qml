@@ -176,7 +176,11 @@ ModuleToolWindow {
                     StiffnessInput {
                         id: stiffness
                         onValueChanged: {
-                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setCompliance", 1./value);
+                            if (sofaScene.ready)
+                                sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setCompliance", 1./value);
+                        }
+                        ToolTip {
+                            text: "Spine predictor target stiffness"
                         }
                     }
                     Item {

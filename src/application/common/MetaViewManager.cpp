@@ -20,6 +20,12 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/check.h"
 
+// for visualization
+#include <vtkFloatArray.h>
+#include <vtkCellArray.h>
+#include <vtkBitArray.h>
+#include <vtkDoubleArray.h>
+
 namespace piper {
 
 	MetaViewManager::MetaViewManager(){}
@@ -485,11 +491,12 @@ namespace piper {
                             Context::instance().display().Render();
 						}
                         else{  // Create Frame if it does not exist
-                            Node const& nodeorigin = m_fem.getNode(pFrame->getOriginId());
-                            Node const& nodefirstdir = m_fem.getNode(pFrame->getFirstDirectionId());
-                            Node const& nodeseconddir = m_fem.getNode(pFrame->getPlaneId());
-
-                            Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
+                                Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
+                                Eigen::Isometry3d frame(framequat);
+                                frame.translation() = m_fem.getFrameOrigin(id);
+                                frame.matrix().transposeInPlace();
+                                Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
+                                    name.str(), false);
                             Context::instance().display().Refresh(false);
 						}
 					}
@@ -525,14 +532,14 @@ namespace piper {
                         }
                         else{
                             // Create Frame if it does not exist
-                            const FramePtr pFrame = coordframes.getEntity(id);
-                            if (pFrame->isCompletelyDefined())
+                            if (m_fem.get<Frame>(id)->isCompletelyDefined())
                             {
-                                Node const& nodeorigin = m_fem.getNode(pFrame->getOriginId());
-                                Node const& nodefirstdir = m_fem.getNode(pFrame->getFirstDirectionId());
-                                Node const& nodeseconddir = m_fem.getNode(pFrame->getPlaneId());
-
-                                Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
+                                Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
+                                Eigen::Isometry3d frame(framequat);
+                                frame.translation() = m_fem.getFrameOrigin(id);
+                                frame.matrix().transposeInPlace();
+                                Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
+                                    name.str(), false);
                                 Context::instance().display().Refresh(false);
                             }
                         }
@@ -705,7 +712,8 @@ namespace piper {
 			cout << bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX();
 			auto actor = draw.point(bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(),
                 bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(),
-                bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
+                bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ(),
+                Context::instance().display().POINTHIGHLIGHT_RADIUS);
 			actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
             Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::POINTS);
 		}
@@ -1159,35 +1167,49 @@ namespace piper {
 				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 					if (it->second.name() == landmark)
 						switch (it->second.type()){
-							case Landmark::Type::POINT:{
-								return(QString::fromStdString("POINT"));
-								break;
-							}
-							case Landmark::Type::BARYCENTER:{
-								return(QString::fromStdString("BARYCENTER"));
-								break;
-							}
-							case Landmark::Type::SPHERE:{
-								return(QString::fromStdString("SPHERE"));
-								break;
-							}
-							case Landmark::Type::IITD_WORKAROUND_GOUPNODE:{
-								return(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
-								break;
-							}
+							case Landmark::Type::POINT:	return(QString::fromStdString("POINT"));
+							case Landmark::Type::BARYCENTER: return(QString::fromStdString("BARYCENTER"));
+							case Landmark::Type::SPHERE: return(QString::fromStdString("SPHERE"));
+							case Landmark::Type::IITD_WORKAROUND_GOUPNODE:	return(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
 						}
 				}
 			}
-			 
+			return(QString::fromStdString(""));
 		}
+			 
+		
 
-
-	
-
-	
-
-	
-
+		QList<double> MetaViewManager::getCoordinatesOfSelectedNode(){
+			std::cout << "\ngetCoordinatesOfSelectedNode() called ";
+			QList<double> coordinates;
+			auto actors = Context::instance().display().GetDisplayActors();
+			vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
+			vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
+			std::cout << "\tGot the node ids ";
+			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
+			{
+				if (it->second->HasSelectedPoints())
+				{
+					auto sel_primitives = hbm::vtkSelectionTools::ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
+					/*for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+					{*/
+					int i = sel_primitives->GetNumberOfTuples()-1;
+						if (sel_primitives->GetValue(sel_primitives->GetNumberOfTuples()) == IS_PRIMITIVE_SELECTED)
+						{
+							FEModel& m_fem = Context::instance().project().model().fem();
+							auto node = m_fem.get<Node>(nid->GetValue(i));
+							coordinates.append(node->getCoordX());
+							coordinates.append(node->getCoordY());
+							coordinates.append(node->getCoordZ());
+							std::cout << "\n Got the coordinates " << node->getCoordX() << "," << node->getCoordY() << "," << node->getCoordZ();
+						}
+					//}
+				}
+			}
+			
+			return  coordinates;
+		}
+ 
 
 }
 

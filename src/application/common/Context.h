@@ -37,10 +37,7 @@ namespace piper {
 
     const std::string CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME = "full_mesh_landmark_points";
     const std::string CONTEXT_MODEL_LANDMARKS_BY_POS_NAME = "full_mesh_landmark_positions";
-    const std::string ENV_ACTOR_PREFIX = "env_";
-
-    enum MESH_TRANSFORMATION {SCALING = 1, TRANSLATION = 2, ROTATION = 4, ALL = 0xFFFFFFFF};
-
+    
 /** Context of the application. It makes the glue between the GUI and the application core.
  *
  * \todo move the Context class away from the pipercommon lib when the logging system will not depend on it anymore
@@ -130,19 +127,6 @@ public:
     /// If set to <c>false</c>, restores only to the state before the last blank.</param>
     Q_INVOKABLE void Unblank(bool unblankAll);
     
-    /// <summary>
-    /// Changes the visibility of a specified environment model in the Context's VtkDisplay.
-    /// </summary>
-    /// <param name="name">The name of the environment model.</param>
-    /// <param name="visible">If set to <c>true</c>, the specified model will be visible.</param>
-    Q_INVOKABLE void envVisible(const QString& name, bool visible);
-
-    /// <summary>
-    /// Changes the opacity of a specified environment model in the Context's VtkDisplay.
-    /// </summary>
-    /// <param name="name">The name of the environment model.</param>
-    /// <param name="opacity">1 for fully opaque, 0 for fully transparent.</param>
-    Q_INVOKABLE void setEnvOpacity(const QString& name, QVariant opacity);
 
     /// <summary>
     /// Invokes the method "SetRenderNormals" of the context's VtkDisplay as an asynchronous operation (renders normals of all actors)
@@ -175,13 +159,6 @@ public:
 
     void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatRulesFile, units::Length lengthUnit);
     
-    /// <summary>
-    /// Transforms the visualization of the specified environment model using the transformations set to its internal FEModel.
-    /// </summary>
-    /// <param name="name">The name of the model to transform / update transformation.</param>
-    /// <param name="transformType">Type of the transformation to do. Use bitwise operations to combine them or MESH_TRANSFORMATION::ALL to do all of them.</param>
-    void transformEnvModel(std::string name, MESH_TRANSFORMATION transformType);
-
     
 public slots:
 
@@ -251,7 +228,51 @@ signals:
     */
     void metadataChanged();
     void targetChanged();
+    /** This signal is emitted when the environment objects change.
+     * \sa Context::setOperationSignals
+     */
     void envChanged();
+
+    /// <summary>
+    /// Signal emitted when rotation of the model changes.
+    /// </summary>
+    /// <param name="name">The name of the environment model as specified by the user.</param>
+    /// <param name="x">The current rotation along x-axis in degrees.</param>
+    /// <param name="y">The current rotation along y-axis in degrees.</param>
+    /// <param name="z">The current rotation along z-axis in degrees.</param>
+    void envRotated(QString name, double x, double y, double z);
+
+    /// <summary>
+    /// Signal emitted when translation of the model changes.
+    /// </summary>
+    /// <param name="name">The name of the environment model as specified by the user.</param>
+    /// <param name="x">The current absolute displacement along x-axis.</param>
+    /// <param name="y">The current absolute displacement along y-axis.</param>
+    /// <param name="z">The current absolute displacement along z-axis.</param>
+    void envTranslated(QString name, double x, double y, double z);
+
+    /// <summary>
+    /// Signal emitted when scale of the model changes.
+    /// </summary>
+    /// <param name="name">The name of the environment model as specified by the user.</param>
+    /// <param name="x">The current scale factor of x-axis (compared to the original model).</param>
+    /// <param name="y">The current scale factor of y-axis (compared to the original model).</param>
+    /// <param name="z">The current scale factor of z-axis (compared to the original model).</param>
+    void envScaled(QString name, double x, double y, double z);
+
+    /// <summary>
+    /// Signal emitted when visibility of the model changes.
+    /// </summary>
+    /// <param name="name">The name of the environment model as specified by the user.</param>
+    /// <param name="isVisible">If set to <c>true</c>, the user requests the model to be visible, otherwise it should be made invisible.</param>
+    void envVisibleChanged(QString name, bool isVisible);
+
+    /// <summary>
+    /// Signal emitted when opacity of the environment models changes.
+    /// </summary>
+    /// <param name="currentOpacity">The current opacity requested by the user, 0 = fully transparent, 1 = fully opaque.</param>
+    void envOpacityChanged(double currentOpacity);
+
     /** This signal is emitted when an operation is finished
      * \sa Context::setOperationSignals
      */
@@ -325,6 +346,8 @@ private:
     bool landmarksLoadedInDisplay = false;
 	bool genericMetadatasLoadedInDisplay = false;
     std::list<std::string> loadedModelActors; // list of names of actors related to the current HBM loaded in display
+
+    unsigned int _p_defaultEnviroColor = 0xFFFFFFFF; // default color for visualization of environment models
 
     /// qt assistant process to browse the user guide
     QProcess m_qtAssistantProcess;

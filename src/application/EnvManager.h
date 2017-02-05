@@ -8,8 +8,7 @@
 
 namespace piper {
     namespace envmanager {
-
-
+        
     struct ModelParameterItem {
         ModelParameterItem(QString const& name, QUrl const& file): m_name(name), m_file(file) {}
         QString m_name;
@@ -109,6 +108,13 @@ namespace piper {
         /// <param name="name">The name of the environment model.</param>
         /// <returns>3 rotation angles - around X, Y and Z axis on indices 0, 1, 2 respectively of the returned array. In degrees.</returns>
         Q_INVOKABLE QVariantList getRotation(const QString& name);
+
+        /// <summary>
+        /// Changes the visibility of a specified environment model in the Context's VtkDisplay.
+        /// </summary>
+        /// <param name="name">The name of the environment model.</param>
+        /// <param name="visible">If set to <c>true</c>, the specified model will be visible.</param>
+        Q_INVOKABLE void envVisible(const QString& name, bool visible);
 
     public slots:
 	    void update();

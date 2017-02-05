@@ -2534,6 +2534,103 @@ namespace piper {
 				}
 				break;
 			}
+
+			case 7:{
+				// Thorax
+				switch (reposType){
+
+					case 0:{
+						// Flexion
+						break;
+					}
+					case 1:{
+						// Lateral Flexion
+						break;
+					}
+					case 2:{
+						// Twisting
+						break;
+					}
+				}
+				break;
+			}
+
+			case 8:{
+				// Lumbar
+				switch (reposType){
+
+				case 0:{
+					// Flexion
+					break;
+				}
+				case 1:{
+					// Lateral Flexion
+					break;
+				}
+				case 2:{
+					// Twisting
+					break;
+				}
+				}
+				break;
+			}
+
+			case 9:{
+				// Shoulder
+				switch (reposType){
+
+					case 0:{
+						// Flexion
+						switch(reposSide){
+								case 0:{
+									// Left 
+									break;
+								}
+								case 1: {
+									// Right
+									break;
+								}
+						}
+						break;
+					}
+
+					case 1:{
+						// Lateral Flexion
+
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+
+						break;
+					}
+
+					case 2:{
+						// Twisting
+
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+						break;
+					}
+
+				}
+				break;
+			}
+
 			}
 
 
@@ -2942,7 +3039,8 @@ namespace piper {
 							else{
 
 //								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-								main_repo.Delaunay_thorax_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+//								main_repo.Delaunay_thorax_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 								pInfo() << " Flexion Finished ";
 							}
 							break;
@@ -3109,6 +3207,102 @@ namespace piper {
 							}
 							break;
 						}
+
+					}
+					break;
+				}
+
+				case 7:{
+					// Thorax
+					switch (reposType){
+
+					case 0:{
+						// Flexion
+						break;
+					}
+					case 1:{
+						// Lateral Flexion
+						break;
+					}
+					case 2:{
+						// Twisting
+						break;
+					}
+					}
+					break;
+				}
+
+				case 8:{
+					// Lumbar
+					switch (reposType){
+
+						case 0:{
+							// Flexion
+							break;
+						}
+						case 1:{
+							// Lateral Flexion
+							break;
+						}
+						case 2:{
+							// Twisting
+							break;
+						}
+					}
+					break;
+				}
+
+				case 9:{
+					// Shoulder
+					switch (reposType){
+
+					case 0:{
+						// Flexion
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+						break;
+					}
+
+					case 1:{
+						// Lateral Flexion
+
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+
+						break;
+					}
+
+					case 2:{
+						// Twisting
+
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+						break;
+					}
 
 					}
 					break;
@@ -3579,6 +3773,24 @@ namespace piper {
 				this, &piper::contourdeformation::ContourDeformation::doSetResultinHistory, historyName.toStdString()),
 				false, false, false, false, false);
 		}
+
+		void ContourDeformation::ui_drawSpline(double p0x, double p0y, double p0z, double p1x, double p1y, double p1z, double t1x, double t1y, double t1z, double t2x, double t2y, double t2z){
+			std::cout << "ui_drawSpline called ";
+			std::cout << "1";
+			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			pskeleton->Init();
+			std::cout << "2";
+			MatrixXd splineMatrix(4, 3);
+			splineMatrix << p0x, p0y, p0z,
+				p1x, p1y, p1z,
+				t1x, t1y, t1z,
+				t2x, t2y, t2z;
+			std::cout << "3";
+			std::cout << "Calling drawSpline";
+			pskeleton->drawSpline(splineMatrix);
+
+		}
+
 
 	}
 }
