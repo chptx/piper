@@ -295,7 +295,7 @@ ModuleToolWindow {
                 }
                 ComboBox {
                     id:jointComboBox
-                    model: [ "Knee" , "Ankle" , "Hip" , "Neck" , "Elbow" , "Wrist", "Thorax"  ]
+                    model: [ "Knee" , "Ankle" , "Hip" , "Neck" , "Elbow" , "Wrist", "Thorax", "Lumbar", "Shoulder"  ]
                     currentIndex: -1
                     onCurrentIndexChanged: {
                         selectReposSide.enabled = true
@@ -327,8 +327,16 @@ ModuleToolWindow {
                                 selectReposSide.enabled = true
                                 break;
                             case "Thorax":
-                                typeComboBox.model = [ "Flexion/Extension" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Lateral Flexion", "Twisting" ]
                                 selectReposSide.enabled = false
+                                break;
+                            case "Lumbar":
+                                typeComboBox.model = [ "Flexion/Extension", "Lateral Flexion", "Twisting" ]
+                                selectReposSide.enabled = false
+                                break;
+                            case "Shoulder":
+                                typeComboBox.model = [ "Flexion/Extension", "Abduction/Adduction", "Twisting" ]
+                                selectReposSide.enabled = true
                                 break;
                         }
                     }

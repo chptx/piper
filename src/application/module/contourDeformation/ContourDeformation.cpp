@@ -2540,7 +2540,92 @@ namespace piper {
 						// Flexion
 						break;
 					}
+					case 1:{
+						// Lateral Flexion
+						break;
+					}
+					case 2:{
+						// Twisting
+						break;
+					}
 				}
+				break;
+			}
+
+			case 8:{
+				// Lumbar
+				switch (reposType){
+
+				case 0:{
+					// Flexion
+					break;
+				}
+				case 1:{
+					// Lateral Flexion
+					break;
+				}
+				case 2:{
+					// Twisting
+					break;
+				}
+				}
+				break;
+			}
+
+			case 9:{
+				// Shoulder
+				switch (reposType){
+
+					case 0:{
+						// Flexion
+						switch(reposSide){
+								case 0:{
+									// Left 
+									break;
+								}
+								case 1: {
+									// Right
+									break;
+								}
+						}
+						break;
+					}
+
+					case 1:{
+						// Lateral Flexion
+
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+
+						break;
+					}
+
+					case 2:{
+						// Twisting
+
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+						break;
+					}
+
+				}
+				break;
 			}
 
 			}
@@ -3127,11 +3212,96 @@ namespace piper {
 					// Thorax
 					switch (reposType){
 
+					case 0:{
+						// Flexion
+						break;
+					}
+					case 1:{
+						// Lateral Flexion
+						break;
+					}
+					case 2:{
+						// Twisting
+						break;
+					}
+					}
+					break;
+				}
+
+				case 8:{
+					// Lumbar
+					switch (reposType){
+
 						case 0:{
 							// Flexion
 							break;
 						}
+						case 1:{
+							// Lateral Flexion
+							break;
+						}
+						case 2:{
+							// Twisting
+							break;
+						}
 					}
+					break;
+				}
+
+				case 9:{
+					// Shoulder
+					switch (reposType){
+
+					case 0:{
+						// Flexion
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+						break;
+					}
+
+					case 1:{
+						// Lateral Flexion
+
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+
+						break;
+					}
+
+					case 2:{
+						// Twisting
+
+						switch (reposSide){
+							case 0:{
+								// Left 
+								break;
+							}
+							case 1: {
+								// Right
+								break;
+							}
+						}
+						break;
+					}
+
+					}
+					break;
 				}
 
 			}
