@@ -5115,6 +5115,8 @@ namespace piper {
 			ny = n2->getCoordY();
 			nz = n2->getCoordZ();
 			nn2->setCoord(nx, ny, nz);
+			
+
 			nn0 = repo.perform_rotation(nn0, rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
 				//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
 				//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
