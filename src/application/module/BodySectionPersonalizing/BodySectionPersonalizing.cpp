@@ -433,6 +433,7 @@ namespace piper {
             , m_hbmskinentities(new ListModel())
             , m_hbmcontrolpoints(new ListModel())
             , m_antrhopoTree(new AnthropoTree())
+            , m_antrhopoTreeProxy(new AnthropoTreeProxy())
             , m_modelBodySegment(new ModelTable())
             , m_listBodySegment(new ListModel())
             , m_lislandmarkprox(new ModelTable())
@@ -455,7 +456,11 @@ namespace piper {
             , m_showtargetcontrolpoint(false)
             , visualizationOn(false)
         {
-
+            m_antrhopoTree->update();
+            m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
+            m_antrhopoTreeProxy->setSortRole(AnthropoTree::DisplayRoles::NameRole);
+            m_antrhopoTreeProxy->setDynamicSortFilter(true);
+            m_antrhopoTreeProxy->sort(0);
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
             connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::InitModuleData);
@@ -504,10 +509,6 @@ namespace piper {
 
             
             connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
-
-            Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
-            Context::instance().display().Refresh();
 
             //doInitModuleData();
             //InitModuleDisplay();
@@ -745,9 +746,9 @@ namespace piper {
             updateModuleGUI();
         }
 
-        AnthropoTree* BodySectionPersonalizing::anthropoTree() const {
+        AnthropoTreeProxy* BodySectionPersonalizing::anthropoTree() const {
             m_antrhopoTree->update();
-            return m_antrhopoTree;
+            return m_antrhopoTreeProxy;
         }
 
         ModelTable* BodySectionPersonalizing::modelBodySegment() const {
@@ -861,6 +862,13 @@ namespace piper {
             return QString::fromStdString(m_currentComponent);
         }
 
+        QString BodySectionPersonalizing::currentComponentType() const {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
+                return QString::fromStdString(AnthropoComponentType_str[(unsigned int)m_anthropoModel.getAnthropoComponent(m_currentComponent)->type()]);
+            else
+                return "";
+        }
+
         QString BodySectionPersonalizing::currentBodySection() const {
             return QString::fromStdString(m_currentBodysection);
         }
@@ -883,6 +891,13 @@ namespace piper {
             }
         }
 
+        void BodySectionPersonalizing::setCurrentComponentType(QString const& componenttype) {
+            //if (m_currentComponent != componentname.toStdString()) {
+            //    m_currentComponent = componentname.toStdString();
+            //    emit currentComponentChanged();
+            //}
+        }
+
         void BodySectionPersonalizing::setCurrentBodySegment(QString const& segmentname) {
             if (m_currentBodySegment != segmentname.toStdString()) {
                 m_currentBodySegment = segmentname.toStdString();
@@ -890,21 +905,12 @@ namespace piper {
             }
         }
         
-        bool BodySectionPersonalizing::renameBodySegment(QString const& oldname, QString const& newname) {
+        bool BodySectionPersonalizing::renameComponent(QString const& oldname, QString const& newname) {
             if (oldname != newname && m_anthropoModel.hasAnthropoComponent(oldname.toStdString()) && !m_anthropoModel.hasAnthropoComponent(newname.toStdString())) {
-                m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::SEGMENT, oldname.toStdString(), newname.toStdString());
-                //m_currentBodySegment = newname.toStdString();
-                emit this->modelBodySegmentChanged();
-                return true;
-            }
-            else return false;
-        }
-
-        bool BodySectionPersonalizing::renameBodysection(QString const& oldname, QString const& newname) {
-            if (oldname != newname && m_anthropoModel.hasAnthropoComponent(oldname.toStdString()) && !m_anthropoModel.hasAnthropoComponent(newname.toStdString())) {
-                m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::SECTION, oldname.toStdString(), newname.toStdString());
-                //m_currentBodysection = newname.toStdString();
-                emit this->modelBodysectionChanged();
+                m_anthropoModel.renameAnthropoComponent(m_anthropoModel.getAnthropoComponent(oldname.toStdString())->type(), oldname.toStdString(), newname.toStdString());
+                m_currentComponent = newname.toStdString();
+                std::set<std::string> const& rootcomponent = m_anthropoModel.getRootComponentName();
+                emit this->anthropoModelChanged();
                 return true;
             }
             else return false;
@@ -924,16 +930,17 @@ namespace piper {
             else return false;
         }
 
-
-        void BodySectionPersonalizing::deleteBodySegment(QString const& segmentname) {
-            m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::SEGMENT, segmentname.toStdString());
-            //m_currentBodySegment = "";
-            emit this->modelBodySegmentChanged();
+        void BodySectionPersonalizing::deleteComponent(QString const& compname) {
+            if (m_anthropoModel.hasAnthropoComponent(compname.toStdString())) {
+                m_anthropoModel.deleteAnthropoComponent(m_anthropoModel.getAnthropoComponent(compname.toStdString())->type(), compname.toStdString());
+                emit currentComponentDeleted(); 
+                setCurrentComponent(QString(""));
+                emit anthropoModelChanged();
+            }
         }
-        
-        void BodySectionPersonalizing::deleteBodysection(QString const& sectionname) {
-            m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::SECTION, sectionname.toStdString());
-            emit this->modelBodysectionChanged();
+
+        void BodySectionPersonalizing::deleteComponentAndChild(QString const& sectionname) {
+
         }
 
         void BodySectionPersonalizing::deleteBodydim(QString const& sectionname) {

@@ -44,6 +44,8 @@ namespace piper {
                     return item->data(0);
                 case TypeRole:
                     return item->data(1);
+                case DefinedRole:
+                    return item->data(2);
                 }
             }
             
@@ -130,11 +132,8 @@ namespace piper {
                 delete rootItem;
             QList<QVariant> rootData;
             rootData << "Name" << "Type";
-            //std::cout << "update 0" << std::endl;
             rootItem = new AnthropoTreeItem(rootData, Context::instance().project().anthropoModel());
-            //std::cout << "update 1" << std::endl;
             setupModelData(Context::instance().project().anthropoModel(), rootItem);
-            //std::cout << "update 2" << std::endl;
             this->endResetModel();
         }
 
@@ -149,8 +148,34 @@ namespace piper {
                 QList<QVariant> curdata;
                 curdata << QString::fromStdString(curNode->name());
                 curdata << QString::fromStdString(AnthropoComponentType_str[(unsigned int)curNode->type()]);
+                curdata << curNode->isDefined();
                 parent->appendChild(new AnthropoTreeItem(curdata, anthropopmodel, parent));
             }
+        }
+
+        QModelIndexList AnthropoTree::getAllIndexes() const
+        {
+            return getChildrenIndexes();
+        }
+
+        QModelIndexList AnthropoTree::getChildrenIndexes(const QModelIndex &parent, bool recursive) const
+        {
+            AnthropoTreeItem* current;
+            QModelIndexList indexes;
+
+            if (!parent.isValid())
+                current = this->rootItem;
+            else
+                current = static_cast<AnthropoTreeItem*>(parent.internalPointer());
+
+            int count = current->childCount();
+
+            for (int i = 0; i < count; ++i){
+                indexes.append(index(i, 0, parent));
+                if (recursive)
+                    indexes.append(getChildrenIndexes(index(i, 0, parent), true));
+            }
+            return indexes;
         }
 
     }

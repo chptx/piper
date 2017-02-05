@@ -50,6 +50,12 @@ namespace piper {
             */
             virtual void checkmetadata(piper::hbm::HumanBodyModel const * const model);
             /*!
+            *  \brief get list of landmark names
+            *
+            * \return: vector of set of landmark names
+            */
+            std::vector<std::set<std::string>> const& getLandmarks() const;
+            /*!
             *  \brief get list of proximal landmark names
             *
             * \return: vector of landmark names

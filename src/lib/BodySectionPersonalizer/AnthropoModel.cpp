@@ -415,14 +415,20 @@ void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptyp
     if (comptype != AnthropoComponentType::DIMENSION) {
         if (m_components.find(newname) != m_components.end())
             return;
-        if (m_components.find(oldname) == m_components.end())
-            return;
         if (m_components.find(oldname) != m_components.end()) {
-            m_components[oldname]->setName(newname);
-            m_components[newname] = m_components[oldname];
+            std::cout << "oldname " << getAnthropoComponent(oldname) << std::endl;
+            std::swap(m_components[newname], m_components.find(oldname)->second);
+            std::cout << "newname " << getAnthropoComponent(newname) << std::endl;
+            m_components[newname]->setName(newname);
+            //m_components[newname] = m_components[oldname];
             m_components.erase(oldname);
+            std::cout << "newname " << getAnthropoComponent(newname)->name() << std::endl;
         }
-        if (m_roots.find(oldname) == m_roots.end()) {
+        else return;
+        for (auto const& cur : m_roots)
+            std::cout << "m_roots " << cur << std::endl;
+        if (m_roots.find(oldname) != m_roots.end()) {
+            std::cout << "insert " << getAnthropoComponent(newname)->name() << std::endl;
             m_roots.erase(oldname);
             m_roots.insert(newname);
         }
@@ -432,15 +438,11 @@ void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptyp
     case AnthropoComponentType::SEGMENT: {
         m_bodysegment.erase(oldname);
         m_bodysegment.insert(newname);
-        //erase old one
-        m_bodysegment.erase(oldname);
         break;
     }
     case AnthropoComponentType::SECTION: {
         m_bodysection.erase(oldname);
         m_bodysection.insert(newname);
-        //erase old one
-        m_bodysection.erase(oldname);
         break;
     }
     default: { //AnthropoComponentType::DIMENSION
@@ -449,8 +451,9 @@ void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptyp
         if (m_bodydimension.find(oldname) == m_bodydimension.end())
             break;
         else {
-            m_bodydimension[oldname]->setName(newname);
-            m_bodydimension[newname] = m_bodydimension[oldname];
+            std::swap(m_bodydimension[newname], m_bodydimension.find(oldname)->second);
+            m_bodydimension[newname]->setName(newname);
+            //m_bodydimension[newname] = m_bodydimension[oldname];
             m_bodydimension.erase(oldname);
         }
         break;

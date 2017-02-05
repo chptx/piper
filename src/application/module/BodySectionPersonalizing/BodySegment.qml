@@ -86,12 +86,7 @@ ModuleToolWindow
                         }
                     }
                     Menu { id: contextMenuBodySegment
-                        MenuItem {
-                            action: renameBodySegmentAction
-                        }
-                        MenuItem {
-                            action: deleteBodySegmentAction
-                        }
+
                     }
                     itemDelegate: Item {
 //                        Rectangle {
@@ -195,20 +190,7 @@ ModuleToolWindow
         onTriggered:
             nameBodySegmentDialog.open()
     }
-    Action {
-        id: deleteBodySegmentAction
-        text: qsTr("Delete")
-        onTriggered: {
-            _myBodySectionPersonalizing.deleteBodySegment(window.currentSegment)
-        }
-    }
-    Action {
-        id: renameBodySegmentAction
-        text: qsTr("Rename")
-        onTriggered: {
-            renameBodySegmentDialog.open()
-        }
-    }
+
     Dialog {
         id: nameBodySegmentDialog
         title: qsTr("Name of the new Body Segment")
@@ -244,42 +226,42 @@ ModuleToolWindow
         }
 
     }
-    Dialog {
-        id: renameBodySegmentDialog
-        title: qsTr("New name of the Body Segment")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        width: 500
-        onAccepted: {
-            renameBodySegmentDialog.spy = _myBodySectionPersonalizing.renameBodySegment(_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow), modelrename.text)
-            if (!(spy))
-                _warningDialog.open()
-            else {
-                _myBodySectionPersonalizing.currentBodySegment = modelrename.text
-            }
-        }
-        onVisibleChanged: {
-            if (visible == true) {
-                if (bodySegmentTableView.currentRow > -1)
-                    modelrename.text=_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow)
-                else
-                    modelrename.text=""
-            }
-        }
-        TextField {
-            id: modelrename
-            Layout.fillWidth: true
-            anchors.left: parent.left
-            anchors.right: parent.right
-            focus: true
-        }
-        Component.onCompleted: {
-            if (bodySegmentTableView.currentRow > -1)
-                modelrename.text=_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow)
-            else
-                modelrename.text=""
-        }
-    }
+//    Dialog {
+//        id: renameBodySegmentDialog
+//        title: qsTr("New name of the Body Segment")
+//        standardButtons: StandardButton.Ok | StandardButton.Cancel
+//        property bool spy
+//        width: 500
+//        onAccepted: {
+//            renameBodySegmentDialog.spy = _myBodySectionPersonalizing.renameBodySegment(_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow), modelrename.text)
+//            if (!(spy))
+//                _warningDialog.open()
+//            else {
+//                _myBodySectionPersonalizing.currentBodySegment = modelrename.text
+//            }
+//        }
+//        onVisibleChanged: {
+//            if (visible == true) {
+//                if (bodySegmentTableView.currentRow > -1)
+//                    modelrename.text=_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow)
+//                else
+//                    modelrename.text=""
+//            }
+//        }
+//        TextField {
+//            id: modelrename
+//            Layout.fillWidth: true
+//            anchors.left: parent.left
+//            anchors.right: parent.right
+//            focus: true
+//        }
+//        Component.onCompleted: {
+//            if (bodySegmentTableView.currentRow > -1)
+//                modelrename.text=_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow)
+//            else
+//                modelrename.text=""
+//        }
+//    }
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)

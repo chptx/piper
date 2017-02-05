@@ -21,6 +21,7 @@ GroupBox {
     title: "Display"
 
     function refresh() {
+//        _myAnthropoModelDisplay.clearDisplay()
         _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
         _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
         _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
@@ -36,15 +37,15 @@ GroupBox {
     }
 
     function clear() {
-        _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
-        _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
-        _myAnthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true)
-        _myAnthropoModelDisplay._myAnthropoModelDisplay(displayPreview.checked, true)
+        _myAnthropoModelDisplay.displaySourceSegment(false, false)
+        _myAnthropoModelDisplay.displaySourceSection(false, false)
+        _myAnthropoModelDisplay.displaySourceControlPointsSegment(false, false)
+        _myAnthropoModelDisplay.displaySourceControlPointsSection(false, false)
+        _myAnthropoModelDisplay.displayTargetSegment(false, false)
+        _myAnthropoModelDisplay.displayTargetSection(false, false)
+        _myAnthropoModelDisplay.displayTargetControlPointsSegment(false, false)
+        _myAnthropoModelDisplay.displayTargetControlPointsSection(false, true)
+        _myAnthropoModelDisplay.displayPreview(false, true)
     }
 
     ColumnLayout {

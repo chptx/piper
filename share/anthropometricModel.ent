@@ -14,8 +14,8 @@
 <!-- AnthropoBodySegment -->
 <!ELEMENT viapoint (#PCDATA)>
 <!ELEMENT controlPointSegment (#PCDATA)>
-<!ATTLIST controlPointSegment viapoint (true|false) #REQUIRED>
-<!ATTLIST controlPointSegment landmark (true|false) #REQUIRED>
+<!ATTLIST controlPointSegment viapoint CDATA #REQUIRED>
+<!ATTLIST controlPointSegment landmark CDATA #REQUIRED>
 
 
 <!-- AnthropoBodySection -->
@@ -27,7 +27,7 @@
 <!ELEMENT orient (#PCDATA)>
 <!ELEMENT rotaxis (#PCDATA)>
 <!ELEMENT centerPosition EMPTY>
-<!ATTLIST centerPosition onParent (true|false) #REQUIRED>
+<!ATTLIST centerPosition onParent CDATA #REQUIRED>
 
 
 <!-- AnthropoBodyDimension -->

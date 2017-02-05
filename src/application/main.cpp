@@ -165,14 +165,13 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableSimple*");
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableTarget*");
 
-        qRegisterMetaType<piper::anthropoPersonalizing::AnthropoTree*>("AnthropoTree*");
+        qRegisterMetaType<piper::anthropoPersonalizing::AnthropoTreeProxy*>("AnthropoTreeProxy*");
         qmlRegisterType<piper::anthropoPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelTable*>("ModelTable*");
         qmlRegisterType<piper::anthropometricmodel::AnthropoModelDisplay>("piper.AnthropoModelDisplay", 1, 0, "AnthropoModelDisplay");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelTableCombo*>("ModelTableCombo*");
         qRegisterMetaType<piper::anthropoPersonalizing::ModelAssBodySection*>("ModelAssBodySection*");
         qRegisterMetaType<piper::anthropoPersonalizing::BodyDimensionSourceTargetTable*>("BodyDimensionSourceTargetTable*");
-        //qRegisterMetaType<piper::anthropoPersonalizing::BodyLengthSourceTargetTable*>("BodyLengthSourceTargetTable*");
         qmlRegisterType<piper::anthropoPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");

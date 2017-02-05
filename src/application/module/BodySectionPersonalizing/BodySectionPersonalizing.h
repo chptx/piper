@@ -10,7 +10,6 @@
 #include <QUrl>
 #include <QtCore>
 
-#define SPHERE_SIZE 4
 
 namespace piper {
 
@@ -227,8 +226,9 @@ namespace piper {
                 // list of set of control points defined on hbm
                 Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
 
-                Q_PROPERTY(AnthropoTree* anthropoTree READ anthropoTree NOTIFY anthropoModelChanged)
+                Q_PROPERTY(AnthropoTreeProxy* anthropoTree READ anthropoTree NOTIFY anthropoModelChanged)
                 Q_PROPERTY(QString currentComponent READ currentComponent WRITE setCurrentComponent NOTIFY currentComponentChanged)
+                Q_PROPERTY(QString currentComponentType READ currentComponentType WRITE setCurrentComponentType NOTIFY currentComponentChanged)
 
                 // BODY SEGMENT
                 Q_PROPERTY(ModelTable* modelBodySegment READ modelBodySegment NOTIFY modelBodySegmentChanged)
@@ -296,9 +296,14 @@ namespace piper {
 			Q_INVOKABLE QStringList hbmskinentities() const;
             Q_INVOKABLE QStringList hbmcontrolpoints() const;
 
-            Q_INVOKABLE AnthropoTree* anthropoTree() const;
+            Q_INVOKABLE AnthropoTreeProxy* anthropoTree() const;
             Q_INVOKABLE QString currentComponent() const;
+            Q_INVOKABLE QString currentComponentType() const;
             Q_INVOKABLE void setCurrentComponent(QString const& componentname);
+            Q_INVOKABLE void setCurrentComponentType(QString const& componenttype);
+            Q_INVOKABLE void deleteComponent(QString const& sectionname);
+            Q_INVOKABLE void deleteComponentAndChild(QString const& sectionname);
+            Q_INVOKABLE bool renameComponent(QString const& oldname, QString const& newname);
 
             //BODY SEGMENT
             Q_INVOKABLE ModelTable* modelBodySegment() const;
@@ -307,8 +312,6 @@ namespace piper {
             Q_INVOKABLE ModelTable* lislandmarkprox() const;
             Q_INVOKABLE ModelTable* lislandmarkdist() const;
             Q_INVOKABLE void setCurrentBodySegment(QString const& segmentname);
-            Q_INVOKABLE bool renameBodySegment(QString const& oldname, QString const& newname);
-            Q_INVOKABLE void deleteBodySegment(QString const& segmentname);
             Q_INVOKABLE bool newBodySegment(QString const& segmentname);
             Q_INVOKABLE void setProxLandmark(QString const& nameBodysegment, QString const& nameLand);
             Q_INVOKABLE void removeProxLandBodySegment(QString const& nameBodysegment, QString const& nameLand);
@@ -320,8 +323,6 @@ namespace piper {
 			Q_INVOKABLE QStringList listBodysection();
 			Q_INVOKABLE void setCurrentBodySection(QString const& sectionname);
             Q_INVOKABLE QString currentBodySection() const;
-            Q_INVOKABLE bool renameBodysection(QString const& oldname, QString const& newname);
-			Q_INVOKABLE void deleteBodysection(QString const& sectionname);
 			Q_INVOKABLE bool newBodysection(QString const& sectionname);
             Q_INVOKABLE void setBodySegment(QString const& segmentname);
             Q_INVOKABLE void setOptionCenter(const QVariant &value);
@@ -404,7 +405,7 @@ namespace piper {
             void deformed();
             void anthropoModelChanged();
             void currentComponentChanged();
-
+            void currentComponentDeleted();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmskinentitiesChanged();
@@ -458,6 +459,7 @@ private:
             ListModel* m_hbmcontrolpoints;
 
             AnthropoTree* m_antrhopoTree;
+            AnthropoTreeProxy* m_antrhopoTreeProxy;
             std::string m_currentComponent;
 
             ModelTable* m_modelBodySegment;

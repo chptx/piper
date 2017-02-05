@@ -160,8 +160,16 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentComponentChanged: {
+//                    console.log("onCurrentComponentChanged " + myBodySectionPersonalizing.currentComponent + ".")
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
+                }
+            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onCurrentComponentDeleted: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.deleteComponent(myBodySectionPersonalizing.currentComponent,true)
                 }
             }
             Connections {

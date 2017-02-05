@@ -4,8 +4,8 @@
 #include <QObject>
 
 #include "BodySectionPersonalizer/AnthropoModel.h"
-#include "common/VtkDisplay.h"
 #include "common/VtkDisplayHighlighters.h"
+#include "common/MetaViewManager.h"
 
 const unsigned int ANTHROPO_COLOR_SOURCE_UNSELECTED = 0xFFFFFFFF;
 const unsigned int ANTHROPO_COLOR_SOURCE_SELECTED_1 = 0xFFFF0000;
@@ -26,7 +26,6 @@ const std::string COMPONENT_FRAME = "componentFrame";
 namespace piper {
     namespace anthropometricmodel {
 
-#define SPHERE_SIZE 4
 
         /** This class used to display a anthropometric model
         *
@@ -65,6 +64,7 @@ namespace piper {
             Q_INVOKABLE void highlightDimension(QString const& name, bool const& refreshDisplay);
             Q_INVOKABLE void highlightDimensionComponent(QString const& name, bool const& refreshDisplay);
             //
+            Q_INVOKABLE void deleteComponent(QString const& name, bool const& refreshDisplay);
 
             void displaySourceComponent(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = COMPONENT);
             void displaySourceControlPointsComponent(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame = COMPONENT_CP);
@@ -82,7 +82,7 @@ namespace piper {
         private:
             AnthropoModel& m_anthropomodel;
             VtkDisplay& m_display;
-            std::set<std::string> drawnLandmark;
+            //std::set<std::string> drawnLandmark;
             std::map<std::string, std::vector<std::string>> drawnHightlight;
             std::string highlightLandmark, highlightcomp, highlightDimensionComp;
             std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
@@ -99,6 +99,7 @@ namespace piper {
             void highlightDimensionComponent(std::string const& name, bool const& refreshDisplay);
 
             VtkDisplayHighlighters drawer;
+            QVariantList m_visibleLandmarks;
         };
     }
 }

@@ -87,12 +87,6 @@ ModuleToolWindow
                         }
                     }
                     Menu { id: contextMenuBodySection
-                        MenuItem {
-                            action: renameBodysectionAction
-                        }
-                        MenuItem {
-                            action: deleteBodysectionAction
-                        }
                     }
                     rowDelegate: Item {
                         Rectangle {
@@ -328,20 +322,7 @@ ModuleToolWindow
         onTriggered:
             nameBodySectionDialog.open()
     }
-    Action {
-        id: deleteBodysectionAction
-        text: qsTr("Delete")
-        onTriggered: {
-            _myBodySectionPersonalizing.deleteBodysection(window.currentSection)
-        }
-    }
-    Action {
-        id: renameBodysectionAction
-        text: qsTr("Rename")
-        onTriggered: {
-            renameDialog.open()
-        }
-    }
+
 
 
 
@@ -380,42 +361,42 @@ ModuleToolWindow
         }
 
     }
-    Dialog {
-        id: renameDialog
-        title: qsTr("New name of the Body Section")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        onAccepted: {
-            renameDialog.spy = _myBodySectionPersonalizing.renameBodysection(_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
-            if (!(spy))
-                _warningDialog.open()
-            else {
-                _myBodySectionPersonalizing.currentBodySection = modelrename.text
-            }
-        }
-        onVisibleChanged: {
-            if (visible == true) {
-                if (bodysectionTableView.currentRow > -1)
-                    modelrename.text=_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
-                else
-                    modelrename.text=""
-            }
-        }
-        TextField {
-            id: modelrename
-            Layout.fillWidth: true
-            anchors.left: parent.left
-            anchors.right: parent.right
-            focus: true
-        }
-        Component.onCompleted: {
-            width=500;
-            if (bodysectionTableView.currentRow > -1)
-                modelrename.text=_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
-            else
-                modelrename.text=""
-        }
-    }
+//    Dialog {
+//        id: renameDialog
+//        title: qsTr("New name of the Body Section")
+//        standardButtons: StandardButton.Ok | StandardButton.Cancel
+//        property bool spy
+//        onAccepted: {
+//            renameDialog.spy = _myBodySectionPersonalizing.renameBodysection(_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
+//            if (!(spy))
+//                _warningDialog.open()
+//            else {
+//                _myBodySectionPersonalizing.currentBodySection = modelrename.text
+//            }
+//        }
+//        onVisibleChanged: {
+//            if (visible == true) {
+//                if (bodysectionTableView.currentRow > -1)
+//                    modelrename.text=_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
+//                else
+//                    modelrename.text=""
+//            }
+//        }
+//        TextField {
+//            id: modelrename
+//            Layout.fillWidth: true
+//            anchors.left: parent.left
+//            anchors.right: parent.right
+//            focus: true
+//        }
+//        Component.onCompleted: {
+//            width=500;
+//            if (bodysectionTableView.currentRow > -1)
+//                modelrename.text=_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
+//            else
+//                modelrename.text=""
+//        }
+//    }
 
     Component.onCompleted: {
         adjustWindowSizeToContent();

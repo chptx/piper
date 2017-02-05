@@ -3,6 +3,7 @@
 
 
 #include <QAbstractItemModel>
+#include <qsortfilterproxymodel.h>
 #include <QModelIndex>
 #include <QVariant>
 
@@ -24,7 +25,12 @@ namespace piper {
 
             Q_INVOKABLE QVariantMap get(const QModelIndex &index) const;
             Q_INVOKABLE QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const Q_DECL_OVERRIDE;
+            /// \return indexes of all elements in the model
+            Q_INVOKABLE QModelIndexList getAllIndexes() const;
             Qt::ItemFlags flags(const QModelIndex &index) const Q_DECL_OVERRIDE;
+            /// \return indexes of all children of \a parent if \a recursive is false return only direct children indexes
+            Q_INVOKABLE QModelIndexList getChildrenIndexes(const QModelIndex &parent = QModelIndex(), bool recursive = true) const;
+
             QVariant headerData(int section, Qt::Orientation orientation,
                 int role = Qt::DisplayRole) const Q_DECL_OVERRIDE;
             QModelIndex index(int row, int column,
@@ -35,13 +41,15 @@ namespace piper {
 
             enum DisplayRoles {
                 NameRole = Qt::UserRole + 1,
-                TypeRole
+                TypeRole,
+                DefinedRole
             };
 
             QHash<int, QByteArray> AnthropoTree::roleNames() const {
                 QHash<int, QByteArray> roles;
                 roles[NameRole] = "name";
                 roles[TypeRole] = "type";
+                roles[DefinedRole] = "defined";
                 return roles;
             }
 
@@ -54,9 +62,32 @@ namespace piper {
 
         };
 
+        class AnthropoTreeProxy : public QSortFilterProxyModel {
+            Q_OBJECT
+        public:
+            Q_INVOKABLE QModelIndexList getAllIndexes() {
+                QModelIndexList listindexes;
+                //for (int i = 0; i<this->rowCount(); i++){
+                //    QModelIndex index = this->index(i, 0);
+                //    listindexes.append(index);
+                //}
+                //return listindexes;
+                QModelIndexList model_index = static_cast<AnthropoTree*>(sourceModel())->getAllIndexes();
+                foreach(QModelIndex index, model_index)
+                    listindexes.push_back(mapFromSource(index));
+                return listindexes;
+
+            }
+            Q_INVOKABLE QVariantMap get(const QModelIndex &index) const {
+                return static_cast<AnthropoTree*>(sourceModel())->get(mapToSource(index));
+            }
+
+        };
+
+
     }
 }
 
-Q_DECLARE_METATYPE(piper::anthropoPersonalizing::AnthropoTree*)
+Q_DECLARE_METATYPE(piper::anthropoPersonalizing::AnthropoTreeProxy*)
 
 #endif

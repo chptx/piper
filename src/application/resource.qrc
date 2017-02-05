@@ -104,6 +104,7 @@
         <file>module/metaEditor/EditorJointWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
         <file>module/metaEditor/CompleteContourCLWindow.qml</file>
+        <file>module/BodySectionPersonalizing/AnthropoComponent.qml</file>
         <file>module/BodySectionPersonalizing/AnthropoModelTree.qml</file>
         <file>module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>

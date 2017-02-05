@@ -19,6 +19,10 @@ namespace piper {
             , m_display(Context::instance().display())
             , m_previewValid(false)
         {
+            Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
+            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
+            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
+            Context::instance().display().Refresh();
         }
 
         AnthropoModelDisplay::~AnthropoModelDisplay() {
@@ -293,7 +297,14 @@ namespace piper {
                 highlightSourceSegment(name, refreshDisplay);
             else if (m_anthropomodel.hasAnthropoBodySection(name))
                 highlightSourceSection(name, refreshDisplay);
-            else return;
+            else {
+                if (refreshDisplay) {
+                    clearHighlight();
+                    highlightcomp.clear();
+                    m_display.Refresh();
+                }
+                return;
+            }
         }
 
         void AnthropoModelDisplay::highlightSourceSegment(QString const& name, bool refreshDisplay) {
@@ -317,21 +328,15 @@ namespace piper {
                 if (subcompo) {
                     // highlight target
                     //draw landmark
-                    std::set<std::string> listprox = m_anthropomodel.getAnthropoBodySegment(name)->getProxLandmarks();
-                    std::set<std::string> listdist = m_anthropomodel.getAnthropoBodySegment(name)->getDistLandmarks();
-                    std::vector<std::string> listLand;
-                    listLand.insert(listLand.end(), listprox.begin(), listprox.end());
-                    listLand.insert(listLand.end(), listdist.begin(), listdist.end());
-                    if (listLand.size() > 0) {
-                        for (auto const& cur : listLand) {
-                            hbm::Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
-                            vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
-                            m_display.AddActor(pointActor, COMPONENT_LANDMARK + cur, false, DISPLAY_MODE::ALL, false, false);
-                            m_display.SetObjectColor(COMPONENT_LANDMARK + cur, ANTHROPO_COLOR_SOURCE_SELECTED_1);
-                            drawnLandmark.insert(COMPONENT_LANDMARK + cur);
-                            drawnHightlight[name].push_back(COMPONENT_LANDMARK + cur);
+                    std::vector<std::set<std::string>> const& landmarks = m_anthropomodel.getAnthropoBodySegment(name)->getLandmarks();
+                    QVariantList landvisibility;
+                    for (auto const& curset : landmarks) {
+                        for (auto const& curland : curset) {
+                            m_visibleLandmarks.append(QString::fromStdString(curland));
+                            landvisibility.append(true);
                         }
                     }
+                    Context::instance().metaManager().landmarkDisplayList(m_visibleLandmarks, landvisibility, false);
                 }
             }
             if (refreshDisplay)
@@ -531,6 +536,14 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::clearHighlight() {
+            if (m_visibleLandmarks.size() > 0) {
+                QVariantList landvisibility;
+                for (auto const& curland : m_visibleLandmarks) {
+                    landvisibility.append(false);
+                }
+                Context::instance().metaManager().landmarkDisplayList(m_visibleLandmarks, landvisibility, false);
+                m_visibleLandmarks.clear();
+            }
             if (drawnHightlight.size() > 0) {
                 for (std::map<std::string, std::vector<std::string>>::iterator it = drawnHightlight.begin(); it != drawnHightlight.end(); ++it) {
                     for (auto const& curactor : it->second)
@@ -598,6 +611,18 @@ namespace piper {
                 m_display.Refresh();
         }
 
+        void AnthropoModelDisplay::deleteComponent(QString const& name, bool const& refreshDisplay) {
+
+            //delete all modules actors
+            m_display.RemoveNonpersistentActors();
+            clearHighlight();
+            ////drawnLandmark.clear();
+            //drawnHightlight.clear();
+            //highlightLandmark.clear();
+            //highlightcomp.clear();
+            //highlightDimensionComp.clear();
+
+        }
 
     }
 }

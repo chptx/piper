@@ -128,6 +128,10 @@ std::set<std::string> AnthropoBodySegment::getProxLandmarks() const {
         return std::set<std::string>();
 }
 
+std::vector<std::set<std::string>> const& AnthropoBodySegment::getLandmarks() const {
+    return m_viapoint;
+}
+
 std::set<std::string> AnthropoBodySegment::getDistLandmarks() const {
     if (m_viapoint.size() > 0)
         return m_viapoint.back();
@@ -157,10 +161,10 @@ void AnthropoBodySegment::removeDistLandmarks(std::string const& name) {
 
 bool AnthropoBodySegment::isDefined() const {
     if (m_position != -1.0) {
-        return (m_viapoint.size() > 0 && parent != nullptr);
+        return (m_viapoint.size() >= 1 && parent != nullptr && parent->isDefined());
     }
     else {
-        return (m_viapoint.size() > 0);
+        return (m_viapoint.size() >= 2);
     }
 }
 
