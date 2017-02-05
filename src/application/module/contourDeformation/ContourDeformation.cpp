@@ -2076,14 +2076,11 @@ namespace piper {
 						vector<NodePtr > cstore;  /// contains centroids of vertebrae
 						reposAngle = flexion_angle;
 						
-//adityatemp						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-
-						hbm::ContourCLbr* tempbr = getBodyRegion("thorax");
-						main_repo.ThoraxFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath, tempbr);
-//						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
 						pDebug() << "flexion angle" << flexion_angle;
-//						main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						//main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+//						main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
 
 //						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
@@ -2541,10 +2538,15 @@ namespace piper {
 
 					case 0:{
 						// Flexion
+							   vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+							   vector<NodePtr > cstore;  /// contains centroids of vertebrae
+							   main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+
 						break;
 					}
 					case 1:{
 						// Lateral Flexion
+							   //func
 						break;
 					}
 					case 2:{
@@ -2561,6 +2563,10 @@ namespace piper {
 
 				case 0:{
 					// Flexion
+						   vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+						   vector<NodePtr > cstore;  /// contains centroids of vertebrae
+
+						   main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 					break;
 				}
 				case 1:{
@@ -3038,9 +3044,8 @@ namespace piper {
 							}
 							else{
 
-//								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-//								main_repo.Delaunay_thorax_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-								main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+//								main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 								pInfo() << " Flexion Finished ";
 							}
 							break;
@@ -3218,6 +3223,8 @@ namespace piper {
 
 					case 0:{
 						// Flexion
+							   main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
 						break;
 					}
 					case 1:{
@@ -3238,6 +3245,8 @@ namespace piper {
 
 						case 0:{
 							// Flexion
+								   main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
 							break;
 						}
 						case 1:{
