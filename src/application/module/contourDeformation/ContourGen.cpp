@@ -5,7 +5,7 @@
 #define CALF_CONTOUR_COUNT 18
 #define FOOT_CONTOUR_COUNT 20
 #define SKIP_CONTOUR 4
-#define THORAX_CONTOUR_COUNT 16
+#define THORAX_CONTOUR_COUNT 10
 using namespace std;
 
 
@@ -1181,8 +1181,10 @@ namespace piper {
 
         //TODO: Find necessary contours required for a joint
         double no_of_contours = JOINT_CONTOUR_COUNT;
-		if (current_br->name == "Head" || current_br->name == "thorax")
+		if (current_br->name == "Head")
 			no_of_contours = 16;
+		else if (current_br->name == "thorax")
+			no_of_contours = THORAX_CONTOUR_COUNT;
 
         pDebug() << current_br->name;
 
