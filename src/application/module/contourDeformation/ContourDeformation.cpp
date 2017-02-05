@@ -2080,6 +2080,10 @@ namespace piper {
 
 						hbm::ContourCLbr* tempbr = getBodyRegion("thorax");
 						main_repo.ThoraxFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath, tempbr);
+//						main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+
+						pDebug() << "flexion angle" << flexion_angle;
+//						main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
 
 //						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
