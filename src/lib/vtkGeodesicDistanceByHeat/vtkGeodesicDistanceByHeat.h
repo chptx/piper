@@ -41,6 +41,8 @@
 #include <memory>
 
 
+#define _GEODESIC_CHOSENPOINTS "_geodesic_chosenpoints" // name of the pointdata vtkBitArray that marks for which point to compute the distance
+
 /// <summary>
 /// A vtkPolyData filter that computes the "geodesic distance by heat" for the input mesh's vertices according to:
 /// Geodesics in Heat: A New Approach to Computing Distance Based on Heat Flow
@@ -105,6 +107,22 @@ public:
     /// <seealso cref="SetSourcePoints" />
     vtkSetMacro(ComputeForSource, bool);
     vtkGetMacro(ComputeForSource, bool);
+
+    /// <summary>
+    /// Specifies the mode of the filter. Default is false - computes distance fields for all points.
+    /// In the ComputeOnlySubset mode, distance is computed for each point to each other point,
+    /// but only among the points marked in the _GEODESIC_CHOSENPOINTS pointData array (vtkBitArray, 0 for not marked, 1 for marked).
+    /// IF THIS ARRAY IS NOT PRESENT IN THE INPUT POLYDATA, THIS OPTION WILL BE IGNORED.
+    /// The result is then a nptsXnpts symmetric matrix that in i-th row and j-th column 
+    /// contains the geodesic distance of the point i to the point j, obtainable through GetDistanceMatrix(). *
+    /// In this case, npts is only the number of marked points. All the mesh points are used to compute the heat distribution,
+    /// but the distance is computed only for the marked points.
+    /// </summary>
+    /// <param name="_arg">If set to true, only the marked points will be taken into account when computing distances.
+    /// ComputeForSource must be false, otherwise this option will be ignored.</param>
+    /// <seealso cref="SetComputeForSource" />
+    vtkSetMacro(ComputeOnlySubset, bool);
+    vtkGetMacro(ComputeOnlySubset, bool);
     
     /// <summary>
     /// Gets the distance matrix. Use SetComputeForSource(false) (the default) to turn on computation of this matrix.
@@ -133,6 +151,7 @@ protected:
     virtual int RequestData(vtkInformation *, vtkInformationVector **, vtkInformationVector *);
     
     bool ComputeForSource; // defines the mode of the filter - either compute the distance only for points set through SetSourcePoints, or if false for all pairs of points
+    bool ComputeOnlySubset; // defines the mode of the filter - computes the distances only for points marked in the _GEODESIC_CHOSENPOINTS array
     vtkIdList *SourcePoints;
 
     double TimeStep; // time step to set to override estimation

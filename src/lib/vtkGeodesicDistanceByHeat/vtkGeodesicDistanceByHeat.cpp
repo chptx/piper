@@ -22,6 +22,7 @@ vtkGeodesicDistanceByHeat::vtkGeodesicDistanceByHeat()
     lastUsedBC = nan("");
     matricesBuilt = false;
     ComputeForSource = false;
+    ComputeOnlySubset = false;
     inputData = vtkSmartPointer<vtkLaplacianPolyData>::New();
 }
 
@@ -107,19 +108,48 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
     }
     else // prepare matrix for all the distance fields
     {
-        DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, npts);
-        #pragma omp parallel for
-        for (vtkIdType i = 0; i < npts; i++) // for each node
+        vtkSmartPointer<vtkBitArray> isCtrlPoint = vtkBitArray::SafeDownCast(input->GetPointData()->GetArray(_GEODESIC_CHOSENPOINTS));
+        if (ComputeOnlySubset && isCtrlPoint != NULL) // use only the specified points if that was requested
         {
-            Eigen::VectorXd isSource(npts);
-            isSource.fill(0);
-            isSource[i] = 1; // set that node as source
+            std::vector<vtkIdType> chosenIDs;
+            for (vtkIdType i = 0; i < isCtrlPoint->GetNumberOfTuples(); i++)
+            {
+                if (isCtrlPoint->GetValue(i))
+                    chosenIDs.push_back(i);
+            }
+            npts = chosenIDs.size();
+            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, npts);
 
-            // get the solution
-            Eigen::VectorXd distance = solve(isSource);
-            // 4. write output - fill the solution into the matrix
-            for (vtkIdType j = 0; j < npts; j++)
-                (*DistanceMatrix)(i, j) = distance[j];
+            #pragma omp parallel for
+            for (vtkIdType i = 0; i < npts; i++) // for each node
+            {
+                Eigen::VectorXd isSource(npts);
+                isSource.fill(0);
+                isSource[chosenIDs[i]] = 1; // set that node as source
+
+                // get the solution
+                Eigen::VectorXd distance = solve(isSource);
+                // 4. write output - fill the solution into the matrix
+                for (vtkIdType j = 0; j < npts; j++)
+                    (*DistanceMatrix)(chosenIDs[i], chosenIDs[j]) = distance[chosenIDs[j]];
+            }
+        }
+        else
+        {
+            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, npts);
+            #pragma omp parallel for
+            for (vtkIdType i = 0; i < npts; i++) // for each node
+            {
+                Eigen::VectorXd isSource(npts);
+                isSource.fill(0);
+                isSource[i] = 1; // set that node as source
+
+                // get the solution
+                Eigen::VectorXd distance = solve(isSource);
+                // 4. write output - fill the solution into the matrix
+                for (vtkIdType j = 0; j < npts; j++)
+                    (*DistanceMatrix)(i, j) = distance[j];
+            }
         }
     }
     return 1;
