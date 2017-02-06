@@ -42,7 +42,7 @@ public slots:
     QString getAbsoluteSamplePath();
     QString getAbsoluteScriptPath();
     QString getAbsoluteDatabasePath();
-
+    void getNumberOfSubject();
 signals:
     void testOctaveComputeResultChanged(int result);
     void deformed();

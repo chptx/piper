@@ -228,7 +228,51 @@ signals:
     */
     void metadataChanged();
     void targetChanged();
+    /** This signal is emitted when the environment objects change.
+     * \sa Context::setOperationSignals
+     */
     void envChanged();
+
+    /// <summary>
+    /// Signal emitted when rotation of the model changes.
+    /// </summary>
+    /// <param name="name">The name of the environment model as specified by the user.</param>
+    /// <param name="x">The current rotation along x-axis in degrees.</param>
+    /// <param name="y">The current rotation along y-axis in degrees.</param>
+    /// <param name="z">The current rotation along z-axis in degrees.</param>
+    void envRotated(QString name, double x, double y, double z);
+
+    /// <summary>
+    /// Signal emitted when translation of the model changes.
+    /// </summary>
+    /// <param name="name">The name of the environment model as specified by the user.</param>
+    /// <param name="x">The current absolute displacement along x-axis.</param>
+    /// <param name="y">The current absolute displacement along y-axis.</param>
+    /// <param name="z">The current absolute displacement along z-axis.</param>
+    void envTranslated(QString name, double x, double y, double z);
+
+    /// <summary>
+    /// Signal emitted when scale of the model changes.
+    /// </summary>
+    /// <param name="name">The name of the environment model as specified by the user.</param>
+    /// <param name="x">The current scale factor of x-axis (compared to the original model).</param>
+    /// <param name="y">The current scale factor of y-axis (compared to the original model).</param>
+    /// <param name="z">The current scale factor of z-axis (compared to the original model).</param>
+    void envScaled(QString name, double x, double y, double z);
+
+    /// <summary>
+    /// Signal emitted when visibility of the model changes.
+    /// </summary>
+    /// <param name="name">The name of the environment model as specified by the user.</param>
+    /// <param name="isVisible">If set to <c>true</c>, the user requests the model to be visible, otherwise it should be made invisible.</param>
+    void envVisibleChanged(QString name, bool isVisible);
+
+    /// <summary>
+    /// Signal emitted when opacity of the environment models changes.
+    /// </summary>
+    /// <param name="currentOpacity">The current opacity requested by the user, 0 = fully transparent, 1 = fully opaque.</param>
+    void envOpacityChanged(double currentOpacity);
+
     /** This signal is emitted when an operation is finished
      * \sa Context::setOperationSignals
      */
@@ -302,6 +346,8 @@ private:
     bool landmarksLoadedInDisplay = false;
 	bool genericMetadatasLoadedInDisplay = false;
     std::list<std::string> loadedModelActors; // list of names of actors related to the current HBM loaded in display
+
+    unsigned int _p_defaultEnviroColor = 0xFFFFFFFF; // default color for visualization of environment models
 
     /// qt assistant process to browse the user guide
     QProcess m_qtAssistantProcess;

@@ -142,6 +142,7 @@ using namespace std;
             pInfo() << DONE;
             // input csv generated, now generate the targets
             generateTargetFileFromCsvFile();
+            AnthropometryModule::getNumberOfSubject();
         }
         
         void AnthropometryModule::generateTargetFileFromCsvFile()
@@ -150,7 +151,9 @@ using namespace std;
             pInfo() << START << "Generating target file from " << inputFromUserCsv.absoluteFilePath().toStdString();
             if (inputFromUserCsv.exists())
             {
+                
                 OctaveProcess & op = Context::instance().octaveProcess();
+                //connect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
                 op.setMatlabCompatibleMode(false);
                 op.setScriptPath("/anthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
 
@@ -169,6 +172,7 @@ using namespace std;
                     pCritical() << e.what();
                     return;
                 }
+                //disconnect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
             }
             else{
                 pWarning()  << "The input file was not found, no files generated!";
@@ -249,6 +253,52 @@ using namespace std;
                 result.append(QString::fromStdString(line.toStdString()).simplified());
             }
             return result;
+        }
+
+        void AnthropometryModule::getNumberOfSubject()
+        {
+            int total = 0;
+            QStringList result;
+            QFile octaveConsoleOutput(QString::fromStdString(tempDirectoryPath() + "/consoleReturns/standardOctaveConsoleOutput.dat"));
+            bool firstGroup= true;
+
+            if (octaveConsoleOutput.open(QIODevice::ReadOnly))
+            {
+                QTextStream in(&octaveConsoleOutput);
+                while (!in.atEnd())
+                {
+                    QString line = in.readLine();
+                    if (line.contains("size of bins before upsampling"))
+                    {
+                        result = line.split(":");
+                        if (firstGroup == true)
+                        {
+                            QStringList tempSum = result.at(2).split("  ");
+                            for (int e = 0; e < tempSum.length(); e++)
+                                if (tempSum.at(e).toInt() > 0)
+                                    total += tempSum.at(e).toInt();
+                            firstGroup = false;
+                        }
+                        else
+                        {
+                            QStringList tempResult = result.at(2).split("  ");
+                            double subTotal = (*std::min_element(tempResult.begin(), tempResult.end())).toDouble();
+                            total += subTotal;
+                        }
+                    }
+                    if (line.contains("The population bins are empty."))
+                    {
+                        total = 0;
+                        break;
+                    }
+                }
+                octaveConsoleOutput.close();
+            }
+            if (total > 0)
+            {
+                pInfo() << "Total number of subjects concerned: " << total;
+            }else
+                pInfo() << "Script execution failed, because population bins are empty. Please check the criterias.";
         }
 
         QString AnthropometryModule::getAbsoluteScriptPath()

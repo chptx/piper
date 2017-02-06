@@ -2,48 +2,24 @@ import QtQuick 2.5
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.3
 
-RowLayout {
+TextField {
     id: root
-
-    spacing: 1
 
     /// stiffness value
     property double value
 
-    property alias setButtonVisible : setButton.visible
-
     function setValue(value) {
         root.value = value;
-        valueField.text = value.toExponential();
-        valueField.dirty = false;
+        root.text = value.toExponential();
     }
 
-    TextField {
-        id: valueField
+    implicitWidth: 50
+    readOnly: false
+    validator: DoubleValidator {bottom: 1; top:1e10; notation:DoubleValidator.ScientificNotation}
+    textColor: acceptableInput ? "black" : "red"
 
-        property bool dirty: false
-
-        implicitWidth: 50
-        readOnly: false
-        validator: DoubleValidator {bottom: 1; top:1e10; notation:DoubleValidator.ScientificNotation}
-        textColor: acceptableInput ? "black" : "red"
-
-        onTextChanged: {
-            if (root.setButtonVisible)
-                dirty=true;
-            else if (acceptableInput)
-                root.value = parseFloat(valueField.text);
-        }
+    onTextChanged: {
+        if (acceptableInput)
+            root.value = parseFloat(root.text);
     }
-    Button {
-        id: setButton
-        implicitWidth: 35
-        text: "Set"
-        enabled: valueField.acceptableInput && valueField.dirty
-        onClicked: {
-            root.value = parseFloat(valueField.text);
-            valueField.dirty = false;
-        }
-    }
-
 }

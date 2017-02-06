@@ -415,6 +415,25 @@ std::vector<std::string> getLandmarkBoneList(std::string const& name)
     return entityList;
 }
 
+std::vector< std::vector<std::string> > getInsertOnList(std::string const& name, std::string const& className)
+{
+    std::vector< std::vector<std::string> > entityList;
+    QSqlQuery query;
+    query.prepare("SELECT entity.name FROM entity,insertOn "
+                  "WHERE insertOn.entity=:id AND insertOn.insertOn=entity.id" );
+    query.bindValue(":id", getEntityId(name));
+    query.exec();
+    while (query.next()) {
+        entityList.push_back(std::vector<std::string>());
+        std::string insertOn = query.value(0).toString().toStdString();
+        if (isEntitySubClassOf(insertOn, className) )
+            entityList.back().push_back(insertOn);
+        std::vector<std::string> partOfList = getPartOfSubClassList(insertOn, className, true);
+        std::move(partOfList.begin(), partOfList.end(), std::back_inserter(entityList.back()));
+    }
+    return entityList;
+}
+
 void getSubClassOfList(std::string const& className, std::vector<std::string> &entityList)
 {
     entityList.clear();
