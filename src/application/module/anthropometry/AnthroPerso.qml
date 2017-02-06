@@ -135,7 +135,7 @@ ModuleToolWindow
                                 Button 
                                 {
                                     Layout.column: 2
-                                    tooltip: qsTr("Select database folder")
+                                    tooltip: qsTr("Select regression folder")
                                     iconSource: "qrc:///icon/document-open.png"
                                     onClicked:
                                     {
@@ -1056,11 +1056,12 @@ ModuleToolWindow
         selectFolder: true
         onAccepted: {
 			settings.recentTargetFolder = folder
-            //sampleDirText.text = selectSampleDir.fileUrl
+            sampleDirText.text = selectSampleDir.fileUrl
 		}
 		onVisibleChanged:
 		{
-			 folder = settings.recentTargetFolder
+			if(visible)
+				folder = settings.recentTargetFolder
 		}
 	
     }
@@ -1071,17 +1072,15 @@ ModuleToolWindow
         selectFolder: true
         onAccepted: 
 		{
-			regressDirText.text = selectRegressDirFileDialog.fileUrl
+			settings.recentRegressFolder = folder
+			regressDirText.text = settings.recentRegressFolder
+		}
+		onVisibleChanged:
+		{
+			if(visible)
+				folder = settings.recentRegressFolder
 		}
     }      
-    FileDialog 
-    {
-        id: selectRegressFileFiledialog
-        title: qsTr("Select regression file")
-		nameFilters: [ "Regression files (*.mat)" ]
-        onAccepted: 
-		    selectExistingRegFileTextfield.text = selectRegressFileFiledialog.fileUrl
-    } 
 
     property variant userInputArray: [[]]
 
@@ -1454,7 +1453,7 @@ ModuleToolWindow
 		//Hide directory lines, and set default value
 		showDirectories.checked = false
 		sampleDirText.text = settings.recentTargetFolder
-		regressDirText.text = "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
+		regressDirText.text = settings.recentRegressFolder
 
 		//Reset radio buttons both to uncheck
 		generateNewRegFile.exclusiveGroup =  fakeGroup
@@ -1466,7 +1465,6 @@ ModuleToolWindow
 
 		//Reset database and predictor list
 		anthroDataCombo.currentIndex = 0
-
 
 		generateNewRegFileRow.visible= false
 		selectExistingRegFileRow.visible= false
@@ -1513,5 +1511,6 @@ ModuleToolWindow
         id: settings
         category: "application"
 		property url recentTargetFolder
+		property url recentRegressFolder
     }
 }

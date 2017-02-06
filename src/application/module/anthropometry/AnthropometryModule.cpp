@@ -295,7 +295,6 @@ using namespace std;
                         //For the other lines, get the minimal value of size before upsampling
                         else
                         {
-                            
                             for (int f = 0; f < result.length(); f++)
                             {
                                 if (minValueOfBins >result.at(f).toInt() && minValueOfBins >0)
