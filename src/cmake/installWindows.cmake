@@ -2,6 +2,8 @@
 # cmake script to package the piper application for Windows
 #
 
+include(${CMAKE_SOURCE_DIR}/cmake/installCommon.cmake)
+
 # vtk
 #find_package(VTK 6.2 REQUIRED)
 #include(${VTK_USE_FILE})
