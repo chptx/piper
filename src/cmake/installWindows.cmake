@@ -79,3 +79,10 @@ IF(PIPER_BUNDLEINSTALL)
         fixup_bundle(\"${APPS}\" \"\${INSTALLED_PLUGINGS}\" \"${DIRS}\")
         " COMPONENT Runtime)
 ENDIF()
+
+#
+# application packaging using cpack
+#
+
+set(CPACK_GENERATOR "ZIP")
+include(CPack)
