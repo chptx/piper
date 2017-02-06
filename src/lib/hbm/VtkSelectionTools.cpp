@@ -2,7 +2,6 @@
 
 #include <vtkObjectFactory.h>
 #include <vtkPointData.h>
-#include <vtkCellData.h>
 #include <vtkMath.h>
 #include <vtkPolygon.h>
 #include <vtkExtractSelectedIds.h>
@@ -11,8 +10,6 @@
 #include <vtkCamera.h>
 #include <vtkPlane.h>
 #include <vtkUnstructuredGrid.h>
-#include <vtkPolyData.h>
-#include <vtkBitArray.h>
 #include <vtkRenderer.h>
 #include <vtkSelectionNode.h>
 #include <vtkSelection.h>

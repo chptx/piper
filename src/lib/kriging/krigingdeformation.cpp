@@ -1,4 +1,7 @@
 #include "krigingdeformation.h"
+#include <vtkGeodesicDistanceByHeat/vtkGeodesicDistanceByHeat.h>
+#include <vtkPointData.h>
+
 #include <iostream>
 #include <exception>
 
@@ -11,7 +14,7 @@
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd> destCtrlPt)
     :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_initState(InitState::notInit),_solverState(SolverSystemState::notSolved),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
-    _systemMat(NULL),_solutionMat(NULL)
+    _systemMat(NULL), _solutionMat(NULL), _srcSurface(NULL)
 {
     _ctrlPtWeightArray=std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
     InitCtrlPt();
@@ -19,9 +22,26 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, st
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight)
     :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_ctrlPtWeightArray(ctrlPtWeight),_initState(InitState::notInit),_solverState(SolverSystemState::notSolved),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
-    _systemMat(NULL),_solutionMat(NULL)
+    _systemMat(NULL), _solutionMat(NULL), _srcSurface(NULL)
 {
         InitCtrlPt();
+}
+
+KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
+    std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface)
+:_srcCtrlPt(srcCtrlPt), _destCtrlPt(destCtrlPt), _ctrlPtWeightArray(ctrlPtWeight), _initState(InitState::notInit),
+_solverState(SolverSystemState::notSolved), _kernelType(KernelType::geodesic), _solverType(SolverType::partialPivLU),
+_systemMat(NULL), _solutionMat(NULL), _srcSurface(geodesicSurface)
+{
+    InitCtrlPt();
+}
+
+KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface)
+    :_srcCtrlPt(srcCtrlPt), _destCtrlPt(destCtrlPt), _initState(InitState::notInit),
+    _solverState(SolverSystemState::notSolved), _kernelType(KernelType::geodesic), _solverType(SolverType::partialPivLU),
+    _systemMat(NULL), _solutionMat(NULL), _srcSurface(geodesicSurface)
+{
+    InitCtrlPt();
 }
 
 bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt)
@@ -99,7 +119,8 @@ bool KrigingDeformation::InitSystem()
 
 bool KrigingDeformation::InitCtrlPt()
 {
-    if(_srcCtrlPt->rows() == _destCtrlPt->rows() && _srcCtrlPt->cols() == _destCtrlPt->cols() ){
+    if(_srcCtrlPt->rows() == _destCtrlPt->rows() && _srcCtrlPt->cols() == _destCtrlPt->cols() )
+    {
         _nbCtrlPt = _srcCtrlPt->rows();
         _nbDim = _srcCtrlPt->cols();
         _nbHomogeneousDim = _nbDim + 1;
@@ -108,11 +129,11 @@ bool KrigingDeformation::InitCtrlPt()
         if(_ctrlPtWeightArray->size() != _nbCtrlPt)
             *_ctrlPtWeightArray = ArrayXd::Zero(_nbCtrlPt);
         return true;
-        }
-        else {
-            _initState = InitState::notInit;
-            return false;
-        }
+    }
+    else {
+        _initState = InitState::notInit;
+        return false;
+    }
 }
 
 bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist){
@@ -189,7 +210,8 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
     catch(std::bad_alloc e)
     {
         // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-        throw std::runtime_error("Bad Alloc creating matrices in ");
+        std::string msg("Bad Alloc creating matrices in " + std::string(__func__) + " in " + std::string(__FILE__));
+        throw std::runtime_error(msg.c_str());
     }
 
     unsigned int new_lastIt=0, nbElem=0, lastIt=0;
@@ -256,10 +278,16 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
 
 bool KrigingDeformation::ComputeCorrelationMatrix(){
     bool res=false;
-    switch(_kernelType){
-    case KernelType::euclidian : {
-                      res=ComputeEuclidianDistCorrelationMatrix();
-                        break;}
+    switch(_kernelType)
+    {
+        case KernelType::euclidian : {
+            res = ComputeEuclidianDistCorrelationMatrix();
+            break;
+        }
+        case KernelType::geodesic : {
+            res = ComputeGeodesicDistCorrelationMatrix();
+            break;
+        }
     }
     return res;
 }
@@ -310,6 +338,33 @@ bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas :
         
         _systemMat->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=*_ctrlPtWeightArray; 
        _initState=InitState::correlationInit;
+    }
+    return true;
+}
+
+bool KrigingDeformation::ComputeGeodesicDistCorrelationMatrix()
+{
+    if (_initState<InitState::ctrlPtCleanedInit || _srcSurface == NULL)
+        return false;
+
+    if (_initState == InitState::ctrlPtCleanedInit)
+    {
+        // compute geodesic distance based on the provided surface mesh
+        vtkSmartPointer<vtkGeodesicDistanceByHeat> gdist = vtkSmartPointer<vtkGeodesicDistanceByHeat>::New();
+        gdist->SetComputeForSource(false); // it should be default, but just to be sure
+        gdist->SetInputData(_srcSurface);
+
+        vtkSmartPointer<vtkBitArray> isCtrlPoint = vtkBitArray::SafeDownCast(_srcSurface->GetPointData()->GetArray(_GEODESIC_CHOSENPOINTS));
+        if (isCtrlPoint != NULL) // if some control points are specified, use only those
+            gdist->SetComputeOnlySubset(true);
+        else if (_srcSurface->GetNumberOfPoints() != _nbCtrlPt) // else use all mesh points as control points
+                return false;
+        // compute the distance
+        gdist->Update();
+        _systemMat = gdist->GetDistanceMatrix(); // TODO - test if this works, i.e. if it's really this simple
+        
+        _systemMat->topLeftCorner(_nbCtrlPt, _nbCtrlPt).diagonal() = *_ctrlPtWeightArray; // put nuggets
+        _initState = InitState::correlationInit;
     }
     return true;
 }
@@ -463,6 +518,7 @@ void KrigingDeformation::setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight){
             newWeights->bottomRows(_ctrlPtWeightArray->size()-lastIt) = _ctrlPtWeightArray->bottomRows(_ctrlPtWeightArray->size()-lastIt);
         }
         _ctrlPtWeightArray.reset(newWeights);
+        delete newWeights;
     }
 
     if(_initState>=InitState::correlationInit){

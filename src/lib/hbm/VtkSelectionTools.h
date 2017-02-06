@@ -18,6 +18,7 @@
 #include <vtkDoubleArray.h>
 #include <vtkPolyData.h>
 #include <vtkCellData.h>
+#include <vtkBitArray.h>
 #include <boost/container/vector.hpp>
 #include <vtkOBBTree.h>
 #include <memory>
@@ -30,7 +31,6 @@ typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 #define SELECTED_POINT_GROUPS "selected_groups_of_points" // macro for vtkBitArray pointData that marks points belonging to a group of points that has at least one selected point
 
 class vtkRenderer;
-class vtkBitArray;
 class vtkIntArray;
 
 namespace piper {
