@@ -1,5 +1,5 @@
 #include "hbm/HumanBodyModel.h"
-#include "common/VtkDisplay.h"
+#include "common/KrigingDisplay.h"
 
 #include <QObject>
 #include <QString>
@@ -113,8 +113,6 @@ namespace kriging {
         Kriging();
         ~Kriging();
 
-        QString info() const;
-
         Q_INVOKABLE void generatePreview();
         Q_INVOKABLE void krige();
         Q_INVOKABLE void loadCtrlPtSrc(QUrl filename, QString const& name);
@@ -161,10 +159,6 @@ namespace kriging {
 
 
     public slots:
-        void updateDisplayControlPointsSource();
-        void updateDisplayCurrentControlPointsSource();
-        void updateDisplayTargetPoints();
-        void updateDisplayCurrentTargetPoints();
         void updateTargets();
 
     signals:
@@ -181,6 +175,8 @@ namespace kriging {
         void currentTargetPointsChanged();
 
     private:
+        KrigingPiperInterface m_kriging;
+        kriging::KrigingDisplay m_krigingdisplay;
         piper::hbm::Nodes m_nodes;
         
         ModelTableSimple* model_controlPointsSource;
@@ -193,17 +189,11 @@ namespace kriging {
 
         std::map<std::string, std::string> m_assoSourceTargetPoints;
         
-        boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_previewmodels;
-
-        boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_ControlPointsMesh;
-        boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_TargetPointsMesh;
-        boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_TargetAssoMesh;
-
+        void setUpKrigingSystem();
         void checkControlsourcePoints();
         void checkTargetPoints();
 
         void collectControlPoints(piper::hbm::VCoord& source, piper::hbm::VCoord& target) const;
-        void doGeneratePreview();
         void doKrige();
         void initModuleGUI();
         void doInitModuleData(std::string const& initdate="none");
