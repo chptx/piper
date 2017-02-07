@@ -1,7 +1,24 @@
 #
 # cmake script to package the piper application for Windows
 #
-OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PIPER application" ON)
+
+include(${CMAKE_SOURCE_DIR}/cmake/installCommon.cmake)
+
+# vtk
+#find_package(VTK 6.2 REQUIRED)
+#include(${VTK_USE_FILE})
+#install(DIRECTORY "${VTK_DIR}/bin" DESTINATION .)
+#install(DIRECTORY "${VTK_DIR}/lib" DESTINATION .)
+
+# sofa
+install(DIRECTORY "${SOFA_ROOT}/bin" DESTINATION .)
+install(DIRECTORY "${SOFA_ROOT}/lib" DESTINATION .)
+install(DIRECTORY "${SOFA_ROOT}/etc" DESTINATION .)
+
+# examples
+install(DIRECTORY "${CMAKE_SOURCE_DIR}/../share/example" DESTINATION "${CMAKE_INSTALL_PREFIX}/share/")
+
+option(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PIPER application" ON)
 
 #copying required external dlls as side-by-side for the application in the install package
 IF(PIPER_BUNDLEINSTALL)
@@ -64,3 +81,10 @@ IF(PIPER_BUNDLEINSTALL)
         fixup_bundle(\"${APPS}\" \"\${INSTALLED_PLUGINGS}\" \"${DIRS}\")
         " COMPONENT Runtime)
 ENDIF()
+
+#
+# application packaging using cpack
+#
+
+set(CPACK_GENERATOR "ZIP")
+include(CPack)
