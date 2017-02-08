@@ -11429,6 +11429,11 @@ namespace piper {
 			NodePtr nn1(new Node);
 			NodePtr nn2(new Node);
 			double rot_angle = angle;
+			nn0->setCoord(n0->getCoordX(), n0->getCoordY(), n0->getCoordZ());
+			nn1->setCoord(n1->getCoordX(), n1->getCoordY(), n1->getCoordZ());
+			nn2->setCoord(n2->getCoordX(), n2->getCoordY(), n2->getCoordZ());
+
+
 			nn0 = repo.perform_rotation(nn0, rot_angle, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(2, 0, 0)));
 			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
 			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
