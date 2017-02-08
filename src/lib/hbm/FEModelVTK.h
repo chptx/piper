@@ -204,7 +204,7 @@ namespace piper
             /// <param name="chosenDimension">Only elements of the specified dimension will be appended (1 for lines, 2 for triangles, quads etc., 3 for tetra, hexa etc.).</param>
             /// <return>IDs of selected elements mapped by the entity they belong to. Elements not belonging to any entity are stored under the name "undefined".</return>
             /// <seealso cref="getSelectedElements" />
-            std::map<std::string, hbm::VId> FEModelVTK::getSelectedElementsByEntities(int chosenEleDimension) const;
+            std::map<std::string, hbm::VId> getSelectedElementsByEntities(int chosenEleDimension) const;
 
             /// <summary>
             /// Appends the node IDs of all selected nodes to the provided vector.
