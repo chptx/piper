@@ -961,7 +961,6 @@ public:
 		QVTKFrameBufferObjectItem *frameBuffer;
 		unsigned int currentDisplayMode; // a visualization mode - see DISPLAY_MODE for details
         unsigned int pickableMode; // only actors of these modes will be pickable - see DISPLAY_MODE for details
-		bool isInitialized = false; // tracks whether the render and interactors were initialized
 		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors; // map of all actors registered in the display, mapped by name specified during insertion
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
         // Name appended to the specified axes name for each of its parts.

@@ -26,7 +26,6 @@
 
 #include <qqmlapplicationengine.h>
 
-class vtkGenericOpenGLRenderWindow;
 class QVTKFramebufferObjectRenderer;
 class QVTKInteractorAdapter;
 class vtkInternalOpenGLRenderWindow;

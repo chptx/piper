@@ -34,7 +34,7 @@ ApplicationWindow {
     }
 
     function updateApplicationWindowTitle() {
-        applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
+        applicationWindow.title = "Piper "+Qt.application.version+" | "+applicationWindow.currentModuleName+" Module";
     }
 
     /*
@@ -57,21 +57,23 @@ ApplicationWindow {
         // current sofa scene is ready for module \a moduleName
         property string moduleName: ""
 
+        signal reloadNeeded()
+
         function reset() {
-            if (moduleName !== currentModuleName) {
+            if (moduleName !== applicationWindow.currentModuleName) {
                 sofaScene.source = "";
                 sofaModuleLoader.source = "";
+                moduleName = "";
             }
             else
-                context.logInfo("You need to reload the module for the parameter change to take effect");
-            moduleName = "";
+                reloadNeeded();
         }
     }
     Connections {
         target: sofaScene
         onStatusChanged: {
             if (sofaScene.ready)
-                sofaSceneUpToDate.moduleName = currentModuleName;
+                sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
         }
     }
     Connections {
@@ -90,7 +92,7 @@ ApplicationWindow {
                 paramKey = "PhysPosiInter"
             else if ("Deformation" === sofaSceneUpToDate.moduleName)
                 paramKey = "PhysPosiDefo"
-            if (-1 !== key.indexOf(paramKey))
+            if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
                 sofaSceneUpToDate.reset();
         }
     }
@@ -1027,7 +1029,7 @@ ApplicationWindow {
         RowLayout {
             width: parent.width
             spacing: 20
-            Label { text: "Module: "+currentModuleName }
+            Label { text: "Module: "+applicationWindow.currentModuleName }
             RowLayout {
                 spacing: 0
                 Label { text: "Project: " }

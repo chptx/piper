@@ -3,7 +3,8 @@ Bone,bony entities of the body
 Landmark,anatomical landmark
 Region,regional parts of the body
 Joint,
-Articular_capsule, articular capsule
+Articular_capsule,articular capsule
+Ligament,
 Anatomical_entity,
 Frame,anatomical frame
 Bibliography,
