@@ -480,8 +480,10 @@ namespace piper {
             Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
 
             //store data in a ctrlptset
-            InteractionControlPoint ctrlPt(name);
-            ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+            InteractionControlPointSet ctrlPt;
+            ctrlPt.setName(name);
+            ctrlPt.setControlPointRole(InteractionControlPointSet::ControlPointRole::CONTROLPOINT_SOURCE);
+            InteractionControlPoint def; // points with no association
             auto it = myLoader.getData().begin();
             int i = 0;
             hbm::Coord tempCoord;
@@ -494,7 +496,7 @@ namespace piper {
                 }
                 else if (i >= 2){
                     tempCoord[2] = *it;
-                    ctrlPt.getControlPt3dCont().push_back(tempCoord);
+                    def.getControlPt3dCont().push_back(tempCoord);
                 }
 
                 if (i >= 2)
@@ -503,6 +505,7 @@ namespace piper {
                     ++i;
                 ++it;
             }
+            ctrlPt.addControlPointSubset(def);
             if (hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
                 addControlPointsSource(QString::fromStdString(name));
                 size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name).getNbControlPt();
@@ -613,15 +616,15 @@ namespace piper {
                 return;
             }
             else if (itSecondCtrlPt != ctrlPtCont.end()){ //second control point defined 
-                if ((*itSecondCtrlPt).second.getWeight().size() > 0){ // reset its weight if defined
-                    ctrlPtWeight = &(*itSecondCtrlPt).second.getWeight();
+                if ((*itSecondCtrlPt).second.getControlPointsSubset("").getWeight().size() > 0){ // reset its weight if defined
+                    ctrlPtWeight = &(*itSecondCtrlPt).second.getControlPointsSubset("").getWeight();
                 }
                 else{ //otherwise reset first control points weight
-                    ctrlPtWeight = &(*itFirstCtrlPt).second.getWeight();
+                    ctrlPtWeight = &(*itFirstCtrlPt).second.getControlPointsSubset("").getWeight();
                 }
             }
             else{ //only one first control point defined
-                ctrlPtWeight = &(*itFirstCtrlPt).second.getWeight();
+                ctrlPtWeight = &(*itFirstCtrlPt).second.getControlPointsSubset("").getWeight();
             }
 
             //store data in a ctrlptset
@@ -632,11 +635,7 @@ namespace piper {
                 ++it;
             }
 
-
-
             pInfo() << SUCCESS << "Loaded model and control points.";
-
-
         }
 
         void Kriging::doSetResultinHistory(std::string const& historyName) {

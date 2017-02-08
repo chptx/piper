@@ -113,15 +113,15 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
 	piper::hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
 {
     try{
-        int npts = piperSrcCtrlPt.size();
+        size_t npts = piperSrcCtrlPt.size();
         if(npts !=0 && piperTargetCtrlPt.size()!=0 && npts == piperTargetCtrlPt.size())
         {
             if (surfaceMeshGeodesic
-                && surfaceMeshGeodesic->GetNumberOfPoints() >= piperSrcCtrlPt.size() // necessarry, but not sufficient condition - but relatively easy to test and should get rid of simple errors like empty mesh specified etc.)
+                && (size_t)surfaceMeshGeodesic->GetNumberOfPoints() >= npts // necessarry, but not sufficient condition - but relatively easy to test and should get rid of simple errors like empty mesh specified etc.)
                 && surfaceMeshGeodesic->GetPointData()->HasArray(ORIGINAL_POINT_IDS)) // only continue if the mapping between the FE model and the surface mesh is done, otherwise ignore it)
             {
                 // if all points are the control points, we don't need to bother with the CHOSENPOINTS array, just use all. otherwise create it
-                if (surfaceMeshGeodesic->GetNumberOfPoints() > piperSrcCtrlPt.size())
+                if ((size_t)surfaceMeshGeodesic->GetNumberOfPoints() > npts)
                 {
                     vtkSmartPointer<vtkIntArray> origNodes = vtkIntArray::SafeDownCast(surfaceMeshGeodesic->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
                     // first we have to create an inverted map of the orig nodes to be able to get vtk id by the FE id

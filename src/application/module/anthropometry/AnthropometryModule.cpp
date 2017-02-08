@@ -580,16 +580,12 @@ using namespace std;
 
         double AnthroChildScaling::getModelAge() const {
             //if age metadata is defined, let us it to init target age value
-            if (Context::instance().project().model().metadata().anthropometry().age.isDefined()) {
-                double age = Context::instance().project().model().metadata().anthropometry().age.value();          
-                age = units::convert(age, Context::instance().project().model().metadata().anthropometry().age.unit(), units::Age::month);
-                return age;
-            }
-            else {
-                if (Context::instance().hasModel())
-                    pWarning() << "No age is defined for current human body model.";
-                return 0.0;
-            }
+            AnthropoMetadataAge age = Context::instance().project().model().metadata().anthropometry().age;
+            if (age.isDefined())      
+                return units::convert(age.value(), age.unit(), units::Age::month);
+            if (Context::instance().hasModel())
+                pWarning() << "No age is defined for current human body model.";
+            return 0.0;
         }
 
         QStringList AnthroChildScaling::getListControlpointset() const {
@@ -598,7 +594,7 @@ using namespace std;
             list.append("");
             if (ctrlPtCont.size() > 0) {
                 for (auto const& cur : ctrlPtCont) {
-                        list.append(QString::fromStdString(cur.first));
+                    list.append(QString::fromStdString(cur.first));
                 }
             }
             return list;
@@ -687,7 +683,6 @@ using namespace std;
                 doLoadTargetPoint(outputFilePath.toStdString(), m_setname);
 
                 //
-                m_kriging.clearSystemMatrix();
                 m_kriging.setControlPoints(coord_source, coord_target,
                     Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
                 m_kriging.compute();

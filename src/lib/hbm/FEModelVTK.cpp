@@ -320,12 +320,13 @@ namespace piper {
             {
                 vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
                 vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                hbm::VId entityEl = selEleByEnt[entity.first];
                 for (vtkIdType i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
                 {
                     if (entity.second->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)
                     {
                         int eleID = eid->GetValue(origCells->GetValue(i));
-                        selEleByEnt[entity.first].push_back(eleID);
+                        entityEl.push_back(eleID);
                         allSelEntiEle.push_back(eleID); // store all in one array to later use for set difference with the full mesh elements
                     }
                 }

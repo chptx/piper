@@ -244,6 +244,40 @@ To define an ordered set of control points to be used as source control points i
 </controlPoint> 
 \endcode
 
+Several scaling workflows will benefit from associating subsets of control points to different parts of the model. To do that, use the controlPointSubset tag. The previous example with no change in functionality can also look like this when using subsets:
+\code{.xml}	
+<controlPoint name="control_point_0" role="source">
+	<controlPointSubset>
+		<keyword kw="*NODE">
+			<id>5207268 33002334 33003064</id>
+		</keyword>
+	</controlPointSubset>
+</controlPoint>
+<controlPoint name="control_point_1" role="source">
+	<controlPointSubset>
+		<keyword kw="*NODE">
+			<id>6120127 5106751 5106946 35000357</id>
+		</keyword>
+	</controlPointSubset>
+</controlPoint> 
+\endcode
 
+Main benefit to using subsets is defining their association and also a global weight (nugget). Association is a string of characters, each such string can be used only once - if you assign the same association to multiple subsets within the same set of control points, they will NOT be concatenated - only the last one will be loaded. If association is not specified, the nodes will be assigned as "generic" association - however, note that the limitation about only one distinctive association stands for generic points as way, i.e. there can be only one generic subset. The weight, if specified, is used for each node in that subset. It is also optional, if not specified, individually defined weights will be used. If neither those are specified, the default weight will be used.\n
+For example, which control points from the control point set should be used for scaling skin and which for scaling everything else (generic) can be defined as such:
+
+\code{.xml}	
+<controlPoint name="Scaling_skin_separately" role="source">
+	<controlPointSubset association="skin" weight="-20">
+		<keyword kw="*NODE">
+			<id>5207268 33002334 33003064</id>
+		</keyword>
+	</controlPointSubset>
+	<controlPointSubset weight="-100">
+		<keyword kw="*NODE">
+			<id>1148748 7496414 51745494</id>
+		</keyword>
+	</controlPointSubset>
+</controlPoint>
+\endcode
 
 */

@@ -1474,11 +1474,14 @@ namespace piper {
                 return;
             }
             //
-            InteractionControlPoint ctrlPt(name);
-            ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+            InteractionControlPointSet ctrlPt;
+            ctrlPt.setName(name);
+            ctrlPt.setControlPointRole(InteractionControlPointSet::ControlPointRole::CONTROLPOINT_SOURCE);
+            InteractionControlPoint def; // points with no association
             for (auto const& cur : source) {
-                ctrlPt.getControlPt3dCont().push_back(cur);
+                def.getControlPt3dCont().push_back(cur);
             }
+            ctrlPt.addControlPointSubset(def);
             HumanBodyModel& hbmref = Context::instance().project().model();
             if (!hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
                 pCritical() << "Control Point metedata with name = " << ctrlPt.name() << " already exists.";

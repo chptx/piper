@@ -297,7 +297,7 @@ public:
 %nodefaultdtor Element2D;
 class Element2D : public piper::hbm::Element<piper::hbm::Element2D> { };
 
-class InteractionControlPoint {
+class InteractionControlPointSet {
 public: 
 
  int getControlPointRole();

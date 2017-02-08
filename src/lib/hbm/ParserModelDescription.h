@@ -108,20 +108,40 @@ namespace piper {
                 std::vector<std::vector<IdKey>> vidkey;
             };
 
+            // helper class to store itermediate results of parsing control points
+            class ControlPointSubset
+            {
+            public:
+                ControlPointSubset() {
+                    weight = NAN;// set weight as NAN - a flag that will be interpreted as "no weight specified, using the default weight"
+                    association = ""; // default "generic" association
+                }
+                std::vector<std::string> key;
+                std::vector<std::vector<IdKey>> vidkey;
+                std::string association;
+                VCoord vcoord;
+                double weight;
+            };
+
 			class AssociationControlPoint: public TermDescription {
 			public:
-				AssociationControlPoint(){}
-				bool parseXml( tinyxml2::XMLElement* element);
+				AssociationControlPoint(){}                
+
+                bool parseXml(tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
                 TermDescription* Clone() const {return new AssociationControlPoint(*this);}
 			protected:
+
+                /// <summary>
+                /// Parses the contents of subset of control points - only the actual definition of the list of points from the source files,
+                /// i.e. the content of the XML element, not its attributes.
+                /// </summary>
+                /// <param name="element">The XML element "controlPoint".</param>
+                /// <param name="subset">This will be filled.</param>
+                void parseSubsetContent(tinyxml2::XMLElement* element, ControlPointSubset &subset);
 				std::string _ctrlPtRole;
 				std::string _name;
-                std::vector<std::string> key;
-                std::vector<std::vector<IdKey>> vidkey;
-                VCoord vcoord;
-                //nugget ? TODO
-
+                std::vector<ControlPointSubset> subsets; // the parsed subsets of control points
 			};
 
             /// \todo test it in FEModel_test
