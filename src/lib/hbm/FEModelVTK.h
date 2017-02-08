@@ -188,11 +188,23 @@ namespace piper
 			vtkPolyData *getPolyDataRep(bool rebuild);
             
             /// <summary>
-            /// Appends the element IDs of all selected elements to the provided vector.
+            /// Returns the element IDs of all selected elements.
             /// This will combine selected cells of both the entity meshes and the full model mesh.
             /// </summary>
+            /// <param name="chosenDimension">Only elements of the specified dimension will be appended (1 for lines, 2 for triangles, quads etc., 3 for tetra, hexa etc.).</param>
             /// <return>IDs of selected elements </return>
+			/// <seealso cref="getSelectedElementsByEntities" />
             hbm::VId getSelectedElements(int chosenDimension) const;
+            
+            /// <summary>
+            /// Returns the element IDs of all selected elements.
+            /// This is done by entity, meaning the result is a map containing vectors of IDs for each entity.
+            /// The key to the map is the name of the entity, or the string "undefinedEntity" for elements that don't belong to any entity (basically elements selected on the full mesh).
+            /// </summary>
+            /// <param name="chosenDimension">Only elements of the specified dimension will be appended (1 for lines, 2 for triangles, quads etc., 3 for tetra, hexa etc.).</param>
+            /// <return>IDs of selected elements mapped by the entity they belong to. Elements not belonging to any entity are stored under the name "undefined".</return>
+            /// <seealso cref="getSelectedElements" />
+            std::map<std::string, hbm::VId> FEModelVTK::getSelectedElementsByEntities(int chosenEleDimension) const;
 
             /// <summary>
             /// Appends the node IDs of all selected nodes to the provided vector.
