@@ -1938,24 +1938,19 @@ namespace piper {
 			c1ID.insert(c1ID.end(), c6ID.begin(), c6ID.end());
 			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
 			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
-			c1ID.insert(c1ID.end(), skullID.begin(), skullID.end());
+			
 
 			VId::iterator it;
 			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
 				for (int i = 0; i < c1ID.size(); i++){
 					if (*it == c1ID.at(i)){
 						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
+						i--;
 					}
 				}
 			}
 
-			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
-				for (int i = 0; i < c3ID.size(); i++){
-					if (*it == c3ID.at(i)){
-						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
-					}
-				}
-			}
+
 
 			std::vector<NodePtr> fleshnodesvec;
 			for (auto it = fleshheadneck.begin(); it != fleshheadneck.end(); it++)
@@ -11712,18 +11707,28 @@ namespace piper {
 			NodePtr nn1(new Node);
 			NodePtr nn2(new Node);
 			double rot_angle = angle;
-			nn0 = repo.perform_rotation(nn0, rot_angle, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(0, 2, 0)));
+			nn0->setCoord(n0->getCoordX(), n0->getCoordY(), n0->getCoordZ());
+			nn1->setCoord(n1->getCoordX(), n1->getCoordY(), n1->getCoordZ());
+			nn2->setCoord(n2->getCoordX(), n2->getCoordY(), n2->getCoordZ());
+
+			nn0 = repo.perform_rotation(nn0, -rot_angle, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(0, 2, 0)));
 			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
 			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
-			nn1 = repo.perform_rotation(nn1, rot_angle * 2 / 3, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(0, 2, 0)));
+			nn1 = repo.perform_rotation(nn1, -rot_angle * 2 / 3, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(0, 2, 0)));
 			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
 			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
-			nn2 = repo.perform_rotation(nn2, rot_angle / 3, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(0, 2, 0)));
+			nn2 = repo.perform_rotation(nn2, -rot_angle / 3, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(0, 2, 0)));
 
+			std::cout << "t1 " << vectors(cent(t1)).a[0] << "  " << vectors(cent(t1)).a[1] << "  " << vectors(cent(t1)).a[2] << "  \n";
+			std::cout << "nn0 " << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "  \n";
+			std::cout << "nn1 " << nn1->getCoordX() << "  " << nn1->getCoordY() << "  " << nn1->getCoordZ() << "  \n";
+			std::cout << "nn2 " << nn2->getCoordX() << "  " << nn2->getCoordY() << "  " << nn2->getCoordZ() << "  \n";
+			//std::cout << "nn0 " << nn3->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "  \n";
 			for (int i = all_nodes->size() - 1; i >= 0; i--)
 			for (int j = 0; j < all_nodes->at(i).size(); j++)
 				all_bones_initial.push_back(*(all_nodes->at(i)[j]));
 		//		std::cout << "sizes " << all_nodes->at(i).size() << std::endl;
+			std::map<int, bool> visited;
 			for (int i = all_nodes->size() - 1; i >= 0; i--)
 			{
 
@@ -11738,6 +11743,7 @@ namespace piper {
 				minDis->setCoord(maxi, maxi, maxi);
 				vectors minDisV = vectors(maxi, maxi, maxi);
 
+				
 				while (t_val <= 1)
 				{
 
@@ -11765,7 +11771,6 @@ namespace piper {
 
 				}
 				
-				std::cout << "i " << i << "    " << maxi << std::endl;
 				//std::cout << "n1" << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "\n";
 				t_val = maxi;
 				double tx = pow(t_val, 3)*nn0->getCoordX() +
@@ -11782,6 +11787,7 @@ namespace piper {
 					pow(1 - t_val, 3)*n3->getCoordZ();
 				NodePtr newPt(new Node);
 				newPt->setCoord(tx, ty, tz);
+				std::cout << "i " << i << "    " << tx<<"   "<< ty<<"   "<< tz << std::endl;
 
 				std::cout << "Rotation amnt " << t_val << "  "<<rot_angle<<std::endl;
 				//testnode << "new point: " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
@@ -11789,13 +11795,28 @@ namespace piper {
 				for (int j = 0; j < all_nodes->at(i).size(); j++)
 				{
 					
+					std::pair<std::map<int, bool>::iterator, bool> ret;
+					//visited.insert(std::pair<int, bool>(all_nodes->at(i)[j]->getId(), true));
+					//mymap.insert(std::pair<char, int>('z', 200));
+
+					if (visited.find(all_nodes->at(i)[j]->getId()) == visited.end())
+					{
+						visited.insert(std::pair<int, bool>(all_nodes->at(i)[j]->getId(), true));
+					}
+					else{
+						std::cout << "element already rotated\n";
+						continue;
+						//std::cout << " with a value of " << ret.first->second << '\n';
+					}
+
+
 					t_val = maxi;
 					NodePtr sx(new Node);
 					sx->setCoord(all_nodes->at(i)[j]->getCoordX() - minDisV.a[0], all_nodes->at(i)[j]->getCoordY() - minDisV.a[1], all_nodes->at(i)[j]->getCoordZ() - minDisV.a[2]);
 
 					//testnode << "sx first: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
 					//cout << "sx first: " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
-					sx = repo.perform_rotation(sx, (t_val)*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(0, 2, 0)));
+					sx = repo.perform_rotation(sx, (t_val)*rot_angle, vectors(0, 0, 0), vectors(0, 0, 0).operator+(vectors(0, 2, 0)));
 					
 					//testnode << "sx second: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
 					//cout << "sx second: "<<t_val<<"   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
@@ -11812,12 +11833,21 @@ namespace piper {
 				}
 
 			}
+
+			std::ofstream out("cervical.k");
+			double anum = 1;
+			out << "*NODE";
+			for (int i = all_nodes->size() - 1; i >= 0; i--)
+			for (int j = 0; j < all_nodes->at(i).size(); j++)
+				out << endl << setw(8) << anum++ << setw(16) << all_nodes->at(i)[j]->getCoordX() << setw(16) << all_nodes->at(i)[j]->getCoordY() << setw(16) << all_nodes->at(i)[j]->getCoordZ();
+			out << std::endl << "*END";
+
 			for (int i = all_nodes->size() - 1; i >= 0; i--)
 			for (int j = 0; j < all_nodes->at(i).size(); j++)
 				all_bones_final.push_back(*(all_nodes->at(i)[j]));
 			angle = -rot_angle;
 			/*****************ContourCL MOVEMENT*******************/
-
+			
 			std::vector<hbm::Contour*> head;
 			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 			for (size_t i = 0; i<head.size(); i++)
@@ -11844,7 +11874,7 @@ namespace piper {
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					neck.at(i)->initial_contour_points.push_back(**it);
-				}
+				} //hth
 				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
 
@@ -11857,10 +11887,10 @@ namespace piper {
 			head.insert(head.end(), neck.begin(), neck.end());
 
 
-
+			
 			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
 			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
-
+			
 		}
 
 		//#define MODELWIDGET
