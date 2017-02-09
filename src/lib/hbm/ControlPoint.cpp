@@ -316,9 +316,9 @@ namespace piper {
         if (element && element->Attribute("role")){
             setControlPointRole(element->Attribute("role"));
         }
-        const char* name = element->Attribute("name");
+        tinyxml2::XMLElement* name = element->FirstChildElement("name");
         if (name)
-            m_name = std::string(name);
+            m_name = name->GetText();
         // parse the subsets
         tinyxml2::XMLElement* subsetElement = element->FirstChildElement("controlPointSubset");
         if (subsetElement)
@@ -343,7 +343,12 @@ namespace piper {
         if (getControlPointRoleString(role)){
             element->SetAttribute("role", role.c_str());
         }
-        element->SetAttribute("name", m_name.c_str());
+        if (!m_name.empty())
+        {
+            tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
+            xmlName->SetText(m_name.c_str());
+            element->InsertEndChild(xmlName);
+        }
         // serialize the subsets
         for (auto const& subset: setsByAssociation)
         {
