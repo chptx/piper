@@ -207,7 +207,7 @@ namespace piper {
             , m_currentControlPointSource("")
             , model_targetPoints(new ModelTableTarget())
             , m_currentTargetPoints("")
-            , m_kriging(KrigingPiperInterface())
+            , m_kriging()
         {
             
             connect(&Context::instance(), &Context::modelUpdated, this, &Kriging::updateDisplay);
