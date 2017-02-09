@@ -34,9 +34,6 @@ def writeLsDyna(fem, nodeIds, elem2DIds, LsDynaPath):
         LsDyna.write("*ELEMENT_SHELL\n")
         for entityName in elem2DIds:
             entityArrayIndex = entityArrayIndex+1
-            if entityName == "undefinedEntity":
-                print len(elem2DIds[entityName])
-                print entityName
             for elemId in elem2DIds[entityName]:
                 elem = fem.getElement2D(elemId)
                 ids = elem.get()
@@ -62,8 +59,8 @@ def writeLsDyna(fem, nodeIds, elem2DIds, LsDynaPath):
             LsDyna.write("$#     PID     SECID       MID     EOSID      HGID      GRAV    ADPOPT      TMID\n")
             LsDyna.write("{:>10}{:>10}{:>10}{:>10}{:>10}{:>10}{:>10}{:>10}\n".format(entityIndex, 0, 0, 0, 0, 0, 0, 0))
             entityIndex = entityIndex+1
-        LsDyna.write("*END\n")
 
+        LsDyna.write("*END\n")
 
 model = piper.app.Context.instance().project().model()
 
