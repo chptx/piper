@@ -766,7 +766,13 @@ namespace piper {
                     if (curset.name() == cur.first)
                         curvcoord_target = curset.value();
                 }
-                size_t nb = std::min(curvcoord_target.size(), curvcoord_target.size());
+                size_t nb = std::min(curvcoord_target.size(), curvcoord_source.size());
+                if (curvcoord_target.size() < curvcoord_source.size())
+                    pWarning() << "the number of target points is inferior to the number of source points when " << cur.first
+                    << " is associated with source control point " << cur.second << ". Only the first " << nb << " points are considered.";
+                else if (curvcoord_target.size() > curvcoord_source.size())
+                    pWarning() << "the number of source points is inferior to the number of target points when " << cur.first
+                    << " is associated with source control point " << cur.second << ". Only the first " << nb << " points are considered.";
                 for (size_t n = 0; n < nb; n++) {
                     sourcecoord.push_back(curvcoord_source[n]);
                     targetcoord.push_back(curvcoord_target[n]);
