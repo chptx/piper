@@ -141,8 +141,10 @@ Nose_length = interp1(x_age,Nose_Length,Age);
 ID = nodes(:,1); %Node number ID
 
 %New_ID = 26000001:26000291;
-% new id to have points on the skin matching nodes. Philippe Beillas
-New_ID= [ 26000001 26000002 26000003 26000004 26000005 26000006 26000007 26000008 26000009 26000010,...
+%new id to have points on the skin matching nodes. Philippe Beillas
+% must match the order of id
+% new control points must be added at the end (changing the order will not work)
+New_ID = [26000001 26000002 26000003 26000004 26000005 26000006 26000007 26000008 26000009 26000010,...
 26000011 26000012 26000013 26000014 26000015 26000016 26000017 26000018 26000019 26000020,...
 26000021 26000022 26000023 26000024 26000025 26000026 26000027 26000028 26000029 26000030,...
 26000031 26000032 26000033 26000034 26000035 26000036 35006287 35006322 30006774 35006281,...
@@ -176,11 +178,18 @@ New_ID= [ 26000001 26000002 26000003 26000004 26000005 26000006 26000007 2600000
 id = [23:58,60:67,71:87,92:132,134:196,198:216,301001:301083,301088:301111];
 
 for h = 1:length(id)
+% find position of id in source files; will be used to reorder
+  posIDfw(h)=find(ID==New_ID(h));
+  posIDrv(h)=find(ID(h)==New_ID);  
   nodes(find(ID==New_ID(h)),1) =  id(h);
 end
 
+%reordered nodes to match the order of id (will reverse at the end)
+nodes=nodes(posIDfw,:);
+
 ID = id;
 
+% bug? this assumes that the control points are in the same order between 23 and 58...
 Lower_Body_ID = [find(ID==23):find(ID==58),find(ID==60):find(ID==67),...
     find(ID==71):find(ID==87),find(ID==92):find(ID==196),find(ID==198):find(ID==202)];
 %Lower_Body_ID = ID;
@@ -954,5 +963,7 @@ for z = 1:size(Head_Neck_Nodes,2)
   nodes(find(ID==Head_Neck_Nodes(z)),2:4) = nodes(find(ID==Head_Neck_Nodes(z)),2:4)+Translation_Age;
 end      
 
+%reorders nodes to match order of original input
+nodes=nodes(posIDrv,:);
 
 endfunction
