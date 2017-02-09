@@ -2,7 +2,6 @@
 
 <!ELEMENT target (name,units?,value*,
        ((bone) |
-        (landmarkSource,landmarkTarget) |
         (landmark) |
         (joint) |
         (frameSource,frameTarget) |
@@ -10,7 +9,7 @@
         (posture?))
         )>
 
-<!ATTLIST target type (AnthropometricLength|FixedBone|Landmark|Joint|FrameToFrame|ScalingParameter|AnthropometricBodySection|Age|Weight|Height|ControlPoint) #REQUIRED>
+<!ATTLIST target type (FixedBone|Landmark|Joint|FrameToFrame|ScalingParameter|AnthropometricDimension|Age|Weight|Height|ControlPoint) #REQUIRED>
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>
@@ -26,10 +25,6 @@
 <!-- target type FixedBone -->
 <!ELEMENT bone (#PCDATA)>
 
-<!-- target type AnthropometricLength -->
-<!ELEMENT landmarkSource (#PCDATA)>
-<!ELEMENT landmarkTarget (#PCDATA)>
-
 <!-- target type Landmark -->
 <!ELEMENT landmark (#PCDATA)>
 
@@ -40,7 +35,7 @@
 <!ELEMENT frameTarget (#PCDATA)>
 
 
-<!-- target type AnthropometricBodySection -->
+<!-- target type AnthropometricDimension -->
 <!ELEMENT posture (#PCDATA)>
 <!ATTLIST posture type CDATA #REQUIRED>
 
