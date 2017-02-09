@@ -266,7 +266,7 @@ using namespace std;
             //Path to the output octave file
             QFile octaveConsoleOutput(QString::fromStdString(tempDirectoryPath() + "/consoleReturns/standardOctaveConsoleOutput.dat"));
             bool firstGroup= true;
-            bool error = FALSE;
+            bool error = false;
             int minValueOfBins = 0;
 
             //If the octave file is accessible
@@ -281,7 +281,7 @@ using namespace std;
                     {
                         result = line.split(":").at(2).split(QRegExp("\\s+"), QString::SkipEmptyParts);    //Get bin sizes before upsampling
                         
-                        if (firstGroup == TRUE)
+                        if (firstGroup == true)
                         {                            
                             for (int e = 0; e < result.length(); e++)
                             {  
@@ -290,7 +290,7 @@ using namespace std;
                                 if (e < result.length() - 1)
                                     totalPop.append(", ");
                             }
-                            firstGroup = FALSE;
+                            firstGroup = false;
                         }
                         //For the other lines, get the minimal value of size before upsampling
                         else
@@ -305,13 +305,13 @@ using namespace std;
                         }
                     }
                     if (line.contains("The population bins are empty."))
-                        error = TRUE;
+                        error = true;
                 }
                 //end of file
                 octaveConsoleOutput.close();
             }
             //If no error was thrawn
-            if (error == FALSE)
+            if (error == false)
             {
                 //Get the minimal value of the minResults list
                 pInfo() << "Initial number of subjects in each bin of the master regression: " << totalPop << "\n";
