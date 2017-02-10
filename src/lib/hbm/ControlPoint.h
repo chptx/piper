@@ -148,7 +148,12 @@ namespace piper {
 
             void serializeXml(tinyxml2::XMLElement* element) const;
             void parseXml(tinyxml2::XMLElement* element);
-
+            
+            /// For iterating through the collection of control point subsets
+            std::map<std::string, InteractionControlPoint>::iterator begin() { return setsByAssociation.begin(); }
+            std::map<std::string, InteractionControlPoint>::const_iterator begin() const { return setsByAssociation.begin(); }
+            std::map<std::string, InteractionControlPoint>::iterator end() { return setsByAssociation.end(); }
+            std::map<std::string, InteractionControlPoint>::const_iterator end() const { return setsByAssociation.end(); }
 
             /// <summary>
             /// Gets the total number of control points in this set across all subsets (associations).

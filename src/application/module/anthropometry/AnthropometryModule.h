@@ -97,8 +97,9 @@ public:
 private:
     KrigingPiperInterface m_kriging;
     kriging::KrigingDisplay m_krigingdisplay;
-    VCoord coord_source, coord_target;
-    VId id_source;
+    VCoord coord_source, coord_target_skin, coord_target_inner;
+    double m_skinNugget = 0, m_innerNugget = 0;
+    VId id_source_skin, id_source_inner;
     std::string m_setname;
     std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
     Nodes preview_source, preview_target, hbm_nodes;

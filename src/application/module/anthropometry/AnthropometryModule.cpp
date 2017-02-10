@@ -3,27 +3,15 @@
 #include "hbm/Metadata.h"
 #include "kriging/CtrlPtLoader.h"
 
-
-
-#include <QStringList>
-#include <QString>
-#include <QFile>
-#include <QTextStream>
-#include <QList>
+#include <QtConcurrent/QtConcurrent>
 
 #include <common/helper.h>
-#include <common/logging.h>
 #include <common/Context.h>
 #include <common/OctaveProcess.h>
-#include <QtConcurrent/QtConcurrent>
-#include  <common/ChildScaling.h>
+#include <common/ChildScaling.h>
 #include "common/XMLValidationProcess.h"
 
-#include <iostream>
-#include <string>
-#include <iostream>
 #include <fstream>
-#include <stdio.h>
 #include <sstream>
 using namespace std;
 
@@ -502,7 +490,7 @@ using namespace std;
                     metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
                 metadata.anthropometry().age.setValue(target.age.begin()->value());
             }
-            //lokk for height target
+            //look for height target
             if (target.height.size() == 1) {
                 if (metadata.anthropometry().height.isDefined())
                     metadata.anthropometry().height.convertToUnit(metadata.lengthUnit());
@@ -568,8 +556,10 @@ using namespace std;
             hbm_nodes.clear();
             m_kriging.clearSystemMatrix();
             coord_source.clear();
-            coord_target.clear();
-            id_source.clear();
+            coord_target_inner.clear();
+            coord_target_skin.clear();
+            id_source_skin.clear();
+            id_source_inner.clear();
             m_setname = "";
             previewDone = false;
             m_krigingdisplay.setPreviewValid(false);
@@ -655,9 +645,18 @@ using namespace std;
                     fileCP.remove();
                 ofstream myfile;
                 myfile.open(controlpointfilepath.toStdString());
-                if (id_source.size() > 0) {
-                    for (size_t n = 0; n < id_source.size(); n++) {
-                        myfile << id_source[n] << " " << coord_source[n][0] << " " << coord_source[n][1] << " " << coord_source[n][2] << std::endl;
+
+                Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
+                // for each source control point subset, load the target created by the script 
+                for (auto &subset : ctrlPtCont[m_setname]) // do it in the order the subsets are stored in the container to be able to reproduce it when reading back the result
+                {
+                    VId *id_source = &id_source_inner;
+                    if (subset.second.getAssociation() == "skin")
+                        id_source = &id_source_skin;
+                    if (id_source->size() > 0) {
+                        for (size_t n = 0; n < id_source->size(); n++) {
+                            myfile << (*id_source)[n] << " " << coord_source[n][0] << " " << coord_source[n][1] << " " << coord_source[n][2] << std::endl;
+                        }
                     }
                 }
                 myfile.close();
@@ -682,12 +681,21 @@ using namespace std;
 
                 doLoadTargetPoint(outputFilePath.toStdString(), m_setname);
 
-                //
-                m_kriging.setControlPoints(coord_source, coord_target,
-                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
-                m_kriging.compute();
+                if (coord_target_skin.empty())
+                {
+                    m_kriging.setControlPoints(coord_source, coord_target_inner, m_innerNugget);
+                    m_kriging.compute();
+                }
+                else // setup skin kriging for the preview
+                {
+                    vtkSmartPointer<vtkPolyData> skin = Context::instance().project().model().fem().getFEModelVTK()->getSkin(false, 
+                        Context::instance().project().model().metadata().entities(), Context::instance().project().model().fem());
+
+                    m_kriging.setControlPoints(Context::instance().project().model().fem(), id_source_skin, coord_target_skin, m_skinNugget, skin);
+                    m_kriging.compute();
+                }
                 //m_krigingdisplay.updatePreview();
-                pInfo() << SUCCESS << "Initialize Kriging System done.";
+                pInfo() << SUCCESS << "Initializing Kriging System for preview.";
 
                 //apply kriging
                 previewDone = true;
@@ -714,67 +722,116 @@ using namespace std;
             auto it = myLoader.getData().begin();
             int i = 0;
             hbm::Coord tempCoord;
-            coord_target.clear();
-            while (it != myLoader.getData().end()){
-                if (i == 0){
-                    tempCoord[0] = *it;
+            coord_target_skin.clear();
+            coord_target_inner.clear();
+            // for each source control point subset, load the target created by the script 
+            // this is all based on the assumption that the target is in the same order as the source was provided
+            for (auto &subset : ctrlPtCont[m_setname])
+            {
+                VCoord *target = &coord_target_inner;
+                if (subset.second.getAssociation() == "skin")
+                {
+                    if (isnan(subset.second.getGlobalWeight()))
+                        m_skinNugget = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET);
+                    else
+                        m_skinNugget = subset.second.getGlobalWeight();
+                    target = &coord_target_skin;
                 }
-                else if (i == 1){
-                    tempCoord[1] = *it;
-                }
-                else if (i >= 2){
-                    tempCoord[2] = *it;
-                    coord_target.push_back(tempCoord);
-                }
-
-                if (i >= 2)
-                    i = 0;
                 else
-                    ++i;
-                ++it;
-            }
-            // define target
-            std::list<hbm::ControlPoint>& ControlPointTarget = Context::instance().project().target().controlPoint;
-            for (auto it = ControlPointTarget.begin(); it != ControlPointTarget.end(); it++) {
-                if (it->name() == name) {
-                    ControlPointTarget.erase(it);
-                    break;
+                {
+                    if (isnan(subset.second.getGlobalWeight()))
+                        m_innerNugget = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET);
+                    else
+                        m_innerNugget = subset.second.getGlobalWeight();
+                }
+                for (size_t i = 0; i < subset.second.getNbControlPt(); i++) // read the amount of control points that was in the source
+                {
+                    for (int j = 0; j < 3; j++, it++)
+                        tempCoord[j] = *it;
+
+                    target->push_back(tempCoord);
                 }
             }
-            ControlPoint addtarget;
-            addtarget.setName(name);
-            addtarget.setValue(coord_target);
-            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
-            ControlPointTarget.push_back(addtarget);
-            pInfo() << SUCCESS << "loaded target points: " << name << " with " << coord_target.size() << " points.";
+
+            if (!coord_target_skin.empty()) // if the control points are in different subsets, set them as two distinctive targets
+            {
+                // define target
+                std::list<hbm::ControlPoint>& ControlPointTarget = Context::instance().project().target().controlPoint;
+                for (auto it = ControlPointTarget.begin(); it != ControlPointTarget.end();) {
+                    if (it->name() == name + "_skin" || it->name() == name + "_inner") {
+                        it = ControlPointTarget.erase(it);
+                    }
+                    else
+                        it++;
+                }
+                ControlPoint addtargetSkin;
+                addtargetSkin.setName(name + "_skin");
+                addtargetSkin.setValue(coord_target_skin);
+                addtargetSkin.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                ControlPointTarget.push_back(addtargetSkin);
+
+                ControlPoint addtargetInner;
+                addtargetInner.setName(name + "_inner");
+                addtargetInner.setValue(coord_target_inner);
+                addtargetInner.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                ControlPointTarget.push_back(addtargetInner);
+                pInfo() << SUCCESS << "loaded target points: " << name << " with " << coord_target_skin.size() << " points on the skin and "
+                    << coord_target_inner.size() << " other points.";
+            }
+            else
+            {
+                // define target
+                std::list<hbm::ControlPoint>& ControlPointTarget = Context::instance().project().target().controlPoint;
+                for (auto it = ControlPointTarget.begin(); it != ControlPointTarget.end(); it++) {
+                    if (it->name() == name) {
+                        ControlPointTarget.erase(it);
+                        break;
+                    }
+                }
+                ControlPoint addtarget;
+                addtarget.setName(name);
+                addtarget.setValue(coord_target_inner);
+                addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                ControlPointTarget.push_back(addtarget);
+                pInfo() << SUCCESS << "loaded target points: " << name << " with " << coord_target_inner.size() << " points.";
+            }
 
         }
 
         void AnthroChildScaling::setListControlpointset(QString const& setname) {
-            if (m_setname != setname.toStdString() && setname.size() >0) {
+            if (m_setname != setname.toStdString() && setname.size() > 0) {
                 previewDone = false;
                 m_setname = setname.toStdString();
-                id_source.clear();
+                id_source_skin.clear();
+                id_source_inner.clear();
                 coord_source.clear();
-                coord_target.clear();
+                coord_target_inner.clear();
+                coord_target_skin.clear();
                 piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
-                VId vid = hbm.metadata().interactionControlPoint(m_setname).getGroupNodeId();
-                if (vid.size() > 0) {
-                    for (auto const& id : vid) {
-                        Coord const& coord = hbm.fem().getNode(id).get();
-                        std::string key;
-                        IdKey idfe;
-                        hbm.fem().getInfoId<Node>(id, key, idfe);
-                        id_source.push_back(idfe.id);
-                        coord_source.push_back(hbm.fem().getNode(id).get());
+                InteractionControlPointSet ctrlPointSet = hbm.metadata().interactionControlPoints()[m_setname];
+                for (auto &subset : ctrlPointSet)
+                {
+                    VId vid = subset.second.getGroupNodeId();
+                    VId *id_source = &id_source_inner;
+                    if (subset.second.getAssociation() == "skin")
+                        id_source = &id_source_skin;
+                    if (vid.size() > 0) {
+                        for (auto const& id : vid) {
+                            Coord const& coord = hbm.fem().getNode(id).get();
+                            std::string key;
+                            IdKey idfe;
+                            hbm.fem().getInfoId<Node>(id, key, idfe);
+                            id_source->push_back(idfe.id);
+                            coord_source.push_back(hbm.fem().getNode(id).get());
+                        }
                     }
-                }
-                else { //the set of control points has been imported in kriging module
-                    coord_source = hbm.metadata().interactionControlPoint(m_setname).getControlPt3dCont();
-                    int count = 1;
-                    for (auto const& coord : coord_source) {
-                        id_source.push_back(count);
-                        count++;
+                    else { //the set of control points has been imported in kriging module
+                        coord_source = subset.second.getControlPt3dCont();
+                        int count = 1;
+                        for (auto const& coord : coord_source) {
+                            id_source->push_back(count);
+                            count++;
+                        }
                     }
                 }
                 m_krigingdisplay.reset();

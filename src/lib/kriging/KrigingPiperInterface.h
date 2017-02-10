@@ -42,6 +42,12 @@ public :
     void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
         piper::hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
 
+    void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
+        std::vector<Coord> const& piperTargetCtrlPt, double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
+
+    void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
+        std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
+
     /// <summary>
     /// Sets the control points for kriging.
     /// </summary>
@@ -72,6 +78,14 @@ public :
 
 
 private:
+
+    
+    /// <summary>
+    /// Checks if the mesh has necessarry data (original point IDs), then creates array marking which points of the mesh are control points and stores the mesh.
+    /// </summary>
+    /// <param name="surfaceMeshGeodesic">The input geodesic mesh.</param>
+    /// <param name="piperSrcCtrlPt">The IDs of the source control points in the original FE mesh.</param>
+    void preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, piper::hbm::VId const& piperSrcCtrlPt);
 
 std::shared_ptr<MatrixXd> srcCtrlPt ; 
 std::shared_ptr<MatrixXd> destCtrlPt ; 
