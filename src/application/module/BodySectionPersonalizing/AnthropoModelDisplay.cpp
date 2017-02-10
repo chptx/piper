@@ -298,7 +298,7 @@ namespace piper {
             preview_target = hbm::Nodes(preview_source);
             m_anthropomodel.applyDeformation(preview_source, &preview_target);
             for (auto & cur : m_preview) {
-                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
                 bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == hbm::MeshDefType::INDEX;
                 for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
                 {

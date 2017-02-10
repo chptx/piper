@@ -158,6 +158,20 @@ namespace piper
 			/// the builiding process will happen only once (unless you specify rebuild = true).
 			/// </returns>
 			vtkSmartPointer<vtkPolyData> get2DElements(bool rebuild);
+            
+            /// <summary>
+            /// Creates a mesh made of all entities that are marked as skin in the anatomyDB.
+            /// Only 2D elements are used. Unlike the other entity meshes, this does NOT share the points with the m_mesh,
+            /// instead it keeps it's own set of points that are only the points used in this mesh. The "nid" pointData array
+            /// can still be used though to point to the original points of the FE getVTKMesh.
+            /// The ORIG_CELL_ID array can be used to get element IDs in the full mesh, i.e. IDs of cells in the getVTKMesh() instance.
+            /// setMeshAsEntities must be called before calling this in order for this to have any effect.
+            /// </summary>
+			/// <param name="rebuild">If true, the return object will be re-created even if it already exists.</param>
+            /// <param name="entities">The list of entities to be used for anatomyDB querries.</param>
+            /// <param name="fem">The FE model.</param>
+            /// <returns>Skin mesh concatenated from all skin entities.</returns>
+            vtkSmartPointer<vtkPolyData> getSkin(bool rebuild, Metadata::EntityCont const& entities, FEModel& fem);
 			
 			/// <summary>
 			/// Returns a new instance of vtkPolydata containing only 2D elements beloging to the specified entity of the fem model.
@@ -384,6 +398,7 @@ namespace piper
 
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
+            vtkSmartPointer<vtkPolyData> m_skin; // mesh made as a concatenation of all entites that are marked as skin in the anatomyDB
 
             // maps the original FE id of elements to cell ids of the m_mesh cells
             // we have to use actual maps instead of CellData scalar arrays because the FE IDs can be various, maxID can be much higher than number of IDs etc.

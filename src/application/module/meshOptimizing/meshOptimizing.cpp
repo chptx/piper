@@ -876,7 +876,7 @@ namespace piper {
                 // color each element that is below the threshold with one color, rest with other - low quality
                 vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
 
-                vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
+                vtkSmartPointer<vtkIdTypeArray> eid = vtkIdTypeArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
                 vtkSmartPointer<vtkBitArray> sel_prim = hbm::vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
                 hbm::VId vid_ignore;
                 if (!m_option[QUALITY_OPT::evaluatedBone]) {

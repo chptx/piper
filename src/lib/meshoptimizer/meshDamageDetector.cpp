@@ -176,11 +176,11 @@ namespace piper {
                 for (auto it = selectedEntities.begin(); it != selectedEntities.end(); it++) // for each processed entity, update cell and point selection according to the results
                 {
                     // if the mapping to the original mesh exists, mark the selected cells also in the original mesh
-                    vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(it->second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                    vtkSmartPointer<vtkIdTypeArray> origCells = vtkIdTypeArray::SafeDownCast(it->second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                     if (origCells)
                     {
                         vtkSmartPointer<vtkBitArray> origMeshselectionEntity = hbm::vtkSelectionTools::ObtainSelectionArrayCells(m_model->getEntity(it->first), true);
-                        vtkSmartPointer<vtkIntArray> origCellsEntity = vtkIntArray::SafeDownCast(m_model->getEntity(it->first)->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                        vtkSmartPointer<vtkIdTypeArray> origCellsEntity = vtkIdTypeArray::SafeDownCast(m_model->getEntity(it->first)->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                         for (int i = 0; i < it->second->GetNumberOfCells(); i++)
                         {
                             if (detected_cells->GetValue(i + cellGlobalIndex) == IS_PRIMITIVE_SELECTED) // if the cell is selected in the aggregated "deformed" polydata

@@ -1591,7 +1591,7 @@ namespace piper {
             m_kriging.applyDeformation(nodes_before, &nodes_after);
             // update m_previewmodels
             for (auto & cur : m_previewmodels) {
-                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
                 bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
                 for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
                 {
