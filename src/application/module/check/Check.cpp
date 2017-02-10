@@ -430,13 +430,8 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         out << INFO << "Targets : [";
         TargetList const& targetList = Context::instance().project().target();
         //
-        out << "anthropometricLength (" << targetList.anthropometricLength.size() << ") ";
-        for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
-        out << "] [";
-        //
-        out << "anthropometricBodySection (" << targetList.anthropometricBodySection.size() << ") ";
-        for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+        out << "anthropometricDimension (" << targetList.anthropometricDimension.size() << ") ";
+        for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
             out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
         out << "] [";
         //

@@ -1,4 +1,4 @@
-function nodes = ChildScaling_compute(nodes,Source_Age,AnthropometricLength, Age, TargetAnthropometricLength);
+function nodes = ChildScaling_compute(nodes,Source_Age,AnthropometricDimension, Age, TargetAnthropometricDimension);
 
 
 %========== Functions =====================================================
@@ -38,60 +38,60 @@ tt=[0;cumsum(tt)]/sum(tt);
 endfunction
 
 %== GEBOD data ============================================================
-Head_Length_Source = AnthropometricLength.('HEAD_LENGTH');
-Head_Breadth_Source = AnthropometricLength.('HEAD_BREADTH');
-Seated_Height_Source = AnthropometricLength.('SEATED_HEIGHT');
-Head_to_Chin_Height_Source = AnthropometricLength.('HEAD_TO_CHIN_HEIGHT');
-Buttock_Depth_Source = AnthropometricLength.('BUTTOCK_DEPTH');
-Hipp_Breadth_Source = AnthropometricLength.('HIP_BREADTH_STANDING');
-Waist_Depth_Source = AnthropometricLength.('WAIST_DEPTH');
-Waist_Breadth_Source = AnthropometricLength.('WAIST_BREADTH');
-Chest_Depth_Source = AnthropometricLength.('CHEST_DEPTH');
-Chest_Breadth_Source = AnthropometricLength.('CHEST_BREADTH');
-Shoulder_Breadth_Source = AnthropometricLength.('SHOULDER_BREADTH');
-Shoulder_To_Elbow_Length_Source = AnthropometricLength.('SHOULDER_TO_ELBOW_LENGTH');
-Forearm_Hand_Length_Source = AnthropometricLength.('FOREARM-HAND_LENGTH');
-Elbow_Circumference_Source = AnthropometricLength.('ELBOW_CIRCUMFERENCE');
-Biceps_Circumference_Source = AnthropometricLength.('BICEPS_CIRCUMFERENCE');
-Forearm_Circumference_Source = AnthropometricLength.('FOREARM_CIRCUMFERENCE');
-Wrist_Circumference_Source = AnthropometricLength.('WRIST_CIRCUMFERENCE');
-Knee_Heigth_Source = AnthropometricLength.('KNEE_HEIGHT_SEATED');
-Knee_Circumference_Source = AnthropometricLength.('KNEE_CIRCUMFERENCE');
-Thigh_Circumference_Source = AnthropometricLength.('THIGH_CIRCUMFERENCE');
-Upper_Leg_Circumference_Source = AnthropometricLength.('UPPER_LEG_CIRCUMFERENCE');
-Calf_Circumference_Source = AnthropometricLength.('CALF_CIRCUMFERENCE');
-Ankle_Circumference_Source = AnthropometricLength.('ANKLE_CIRCUMFERENCE');
-Foot_Breadth_Source = AnthropometricLength.('FOOT_BREADTH');
-Foot_Length_Source = AnthropometricLength.('FOOT_LENGTH');
-Neck_Circumference_Source = AnthropometricLength.('NECK_CIRCUMFERENCE');
+Head_Length_Source = AnthropometricDimension.('HEAD_LENGTH');
+Head_Breadth_Source = AnthropometricDimension.('HEAD_BREADTH');
+Seated_Height_Source = AnthropometricDimension.('SEATED_HEIGHT');
+Head_to_Chin_Height_Source = AnthropometricDimension.('HEAD_TO_CHIN_HEIGHT');
+Buttock_Depth_Source = AnthropometricDimension.('BUTTOCK_DEPTH');
+Hipp_Breadth_Source = AnthropometricDimension.('HIP_BREADTH_STANDING');
+Waist_Depth_Source = AnthropometricDimension.('WAIST_DEPTH');
+Waist_Breadth_Source = AnthropometricDimension.('WAIST_BREADTH');
+Chest_Depth_Source = AnthropometricDimension.('CHEST_DEPTH');
+Chest_Breadth_Source = AnthropometricDimension.('CHEST_BREADTH');
+Shoulder_Breadth_Source = AnthropometricDimension.('SHOULDER_BREADTH');
+Shoulder_To_Elbow_Length_Source = AnthropometricDimension.('SHOULDER_TO_ELBOW_LENGTH');
+Forearm_Hand_Length_Source = AnthropometricDimension.('FOREARM-HAND_LENGTH');
+Elbow_Circumference_Source = AnthropometricDimension.('ELBOW_CIRCUMFERENCE');
+Biceps_Circumference_Source = AnthropometricDimension.('BICEPS_CIRCUMFERENCE');
+Forearm_Circumference_Source = AnthropometricDimension.('FOREARM_CIRCUMFERENCE');
+Wrist_Circumference_Source = AnthropometricDimension.('WRIST_CIRCUMFERENCE');
+Knee_Heigth_Source = AnthropometricDimension.('KNEE_HEIGHT_SEATED');
+Knee_Circumference_Source = AnthropometricDimension.('KNEE_CIRCUMFERENCE');
+Thigh_Circumference_Source = AnthropometricDimension.('THIGH_CIRCUMFERENCE');
+Upper_Leg_Circumference_Source = AnthropometricDimension.('UPPER_LEG_CIRCUMFERENCE');
+Calf_Circumference_Source = AnthropometricDimension.('CALF_CIRCUMFERENCE');
+Ankle_Circumference_Source = AnthropometricDimension.('ANKLE_CIRCUMFERENCE');
+Foot_Breadth_Source = AnthropometricDimension.('FOOT_BREADTH');
+Foot_Length_Source = AnthropometricDimension.('FOOT_LENGTH');
+Neck_Circumference_Source = AnthropometricDimension.('NECK_CIRCUMFERENCE');
 
 %------------------------------
-Head_Length = TargetAnthropometricLength.('HEAD_LENGTH');
-Head_Breadth = TargetAnthropometricLength.('HEAD_BREADTH');
-Seated_Height = TargetAnthropometricLength.('SEATED_HEIGHT');
-Head_to_Chin_Height = TargetAnthropometricLength.('HEAD_TO_CHIN_HEIGHT');
-Buttock_Depth = TargetAnthropometricLength.('BUTTOCK_DEPTH');
-Hipp_Breadth = TargetAnthropometricLength.('HIP_BREADTH_STANDING');
-Waist_Depth = TargetAnthropometricLength.('WAIST_DEPTH');
-Waist_Breadth = TargetAnthropometricLength.('WAIST_BREADTH');
-Chest_Depth = TargetAnthropometricLength.('CHEST_DEPTH');
-Chest_Breadth = TargetAnthropometricLength.('CHEST_BREADTH');
-Shoulder_Breadth = TargetAnthropometricLength.('SHOULDER_BREADTH');
-Shoulder_To_Elbow_Length = TargetAnthropometricLength.('SHOULDER_TO_ELBOW_LENGTH');
-Forearm_Hand_Length = TargetAnthropometricLength.('FOREARM-HAND_LENGTH');
-Elbow_Circumference = TargetAnthropometricLength.('ELBOW_CIRCUMFERENCE');
-Biceps_Circumference = TargetAnthropometricLength.('BICEPS_CIRCUMFERENCE');
-Forearm_Circumference = TargetAnthropometricLength.('FOREARM_CIRCUMFERENCE');
-Wrist_Circumference = TargetAnthropometricLength.('WRIST_CIRCUMFERENCE');
-Knee_Heigth = TargetAnthropometricLength.('KNEE_HEIGHT_SEATED');
-Knee_Circumference = TargetAnthropometricLength.('KNEE_CIRCUMFERENCE');
-Thigh_Circumference = TargetAnthropometricLength.('THIGH_CIRCUMFERENCE');
-Upper_Leg_Circumference = TargetAnthropometricLength.('UPPER_LEG_CIRCUMFERENCE');
-Calf_Circumference = TargetAnthropometricLength.('CALF_CIRCUMFERENCE');
-Ankle_Circumference = TargetAnthropometricLength.('ANKLE_CIRCUMFERENCE');
-Foot_Breadth = TargetAnthropometricLength.('FOOT_BREADTH');
-Foot_Length = TargetAnthropometricLength.('FOOT_LENGTH');
-Neck_Circumference = TargetAnthropometricLength.('NECK_CIRCUMFERENCE');
+Head_Length = TargetAnthropometricDimension.('HEAD_LENGTH');
+Head_Breadth = TargetAnthropometricDimension.('HEAD_BREADTH');
+Seated_Height = TargetAnthropometricDimension.('SEATED_HEIGHT');
+Head_to_Chin_Height = TargetAnthropometricDimension.('HEAD_TO_CHIN_HEIGHT');
+Buttock_Depth = TargetAnthropometricDimension.('BUTTOCK_DEPTH');
+Hipp_Breadth = TargetAnthropometricDimension.('HIP_BREADTH_STANDING');
+Waist_Depth = TargetAnthropometricDimension.('WAIST_DEPTH');
+Waist_Breadth = TargetAnthropometricDimension.('WAIST_BREADTH');
+Chest_Depth = TargetAnthropometricDimension.('CHEST_DEPTH');
+Chest_Breadth = TargetAnthropometricDimension.('CHEST_BREADTH');
+Shoulder_Breadth = TargetAnthropometricDimension.('SHOULDER_BREADTH');
+Shoulder_To_Elbow_Length = TargetAnthropometricDimension.('SHOULDER_TO_ELBOW_LENGTH');
+Forearm_Hand_Length = TargetAnthropometricDimension.('FOREARM-HAND_LENGTH');
+Elbow_Circumference = TargetAnthropometricDimension.('ELBOW_CIRCUMFERENCE');
+Biceps_Circumference = TargetAnthropometricDimension.('BICEPS_CIRCUMFERENCE');
+Forearm_Circumference = TargetAnthropometricDimension.('FOREARM_CIRCUMFERENCE');
+Wrist_Circumference = TargetAnthropometricDimension.('WRIST_CIRCUMFERENCE');
+Knee_Heigth = TargetAnthropometricDimension.('KNEE_HEIGHT_SEATED');
+Knee_Circumference = TargetAnthropometricDimension.('KNEE_CIRCUMFERENCE');
+Thigh_Circumference = TargetAnthropometricDimension.('THIGH_CIRCUMFERENCE');
+Upper_Leg_Circumference = TargetAnthropometricDimension.('UPPER_LEG_CIRCUMFERENCE');
+Calf_Circumference = TargetAnthropometricDimension.('CALF_CIRCUMFERENCE');
+Ankle_Circumference = TargetAnthropometricDimension.('ANKLE_CIRCUMFERENCE');
+Foot_Breadth = TargetAnthropometricDimension.('FOOT_BREADTH');
+Foot_Length = TargetAnthropometricDimension.('FOOT_LENGTH');
+Neck_Circumference = TargetAnthropometricDimension.('NECK_CIRCUMFERENCE');
 
 
 %----------- Head_Circumference -------------------------------------

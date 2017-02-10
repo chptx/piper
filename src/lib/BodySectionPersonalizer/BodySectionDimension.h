@@ -48,7 +48,7 @@ namespace piper {
     /**
     * @brief A target body section.
     *
-    * Defined a target body section, from a source body section defined on current hbm and a AnthropometricBodySectiontarget
+    * Defined a target body section, from a source body section defined on current hbm and a AnthropometricDimensionTarget
     *
     * @author Erwan Jolivet @date 2016
     */

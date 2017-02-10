@@ -57,7 +57,7 @@ private:
     QStringList _subjectsName;
     QStringList _variablesName;
     QStringList _equationsName;
-    std::list<piper::hbm::AnthropometricLengthTarget> _oldTargetList;
+    std::list<piper::hbm::AnthropometricDimensionTarget> _oldTargetList;
 };
 
 }

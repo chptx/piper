@@ -22,14 +22,14 @@ protected:
         EXPECT_EQ(13,targetList.size());
     }
 
-    void checkAnthropometricLengthTarget()
-    {
-        EXPECT_EQ(1, targetList.anthropometricLength.size());
-        AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
-        EXPECT_EQ("Left_femur_length", target.name());
-        EXPECT_EQ(units::Length::m, target.unit());
-        EXPECT_EQ(300., target.value());
-    }
+    //void checkAnthropometricLengthTarget()
+    //{
+    //    EXPECT_EQ(1, targetList.anthropometricDimension.size());
+    //    AnthropometricDimensionTarget const& target = targetList.anthropometricDimension.front();
+    //    EXPECT_EQ("Left_femur_length", target.name());
+    //    EXPECT_EQ(units::Length::m, target.unit());
+    //    EXPECT_EQ(300., target.value());
+    //}
 
     void checkFixedBone()
     {
@@ -103,10 +103,10 @@ protected:
 		EXPECT_EQ(checkvalue, target.value());
 	}
 
-    void checkAnthropometricBodySectiontarget()
+    void checkAnthropometricDimensiontarget()
     {
-        EXPECT_EQ(2, targetList.anthropometricBodySection.size());
-        AnthropometricBodySectiontarget const& target = targetList.anthropometricBodySection.front();
+        EXPECT_EQ(3, targetList.anthropometricDimension.size());
+        AnthropometricDimensionTarget const& target = targetList.anthropometricDimension.front();
         EXPECT_EQ("CHEST_DEPTH", target.name());
         double checkvalue = 276.2486;
         EXPECT_NEAR(checkvalue, target.value(), 1e-4);
@@ -154,9 +154,9 @@ TEST_F(target_test, clear) {
     EXPECT_EQ(0,targetList.size());
 }
 
-TEST_F(target_test, AnthropometricLengthTarget) {
-    checkAnthropometricLengthTarget();
-}
+//TEST_F(target_test, AnthropometricLengthTarget) {
+//    checkAnthropometricLengthTarget();
+//}
 
 TEST_F(target_test, FixedBoneTarget) {
     checkFixedBone();
@@ -179,8 +179,8 @@ TEST_F(target_test, FrameToFrameTarget) {
     checkFrameToFrameTarget();
 }
 
-TEST_F(target_test, AnthropometricBodySectiontarget) {
-    checkAnthropometricBodySectiontarget();
+TEST_F(target_test, AnthropometricDimensionTarget) {
+    checkAnthropometricDimensiontarget();
 }
 
 TEST_F(target_test, ControlPointTarget) {
@@ -201,13 +201,12 @@ TEST_F(target_test, write) {
     targetList.clear();
     targetList.read(tmp.string());
     checkSize();
-    checkAnthropometricLengthTarget();
     checkFixedBone();
     checkLandmarkTarget();
     checkJointTarget();
     checkFrameToFrameTarget();
 	checkScalingParameterTarget();
-    checkAnthropometricBodySectiontarget();
+    checkAnthropometricDimensiontarget();
     checkAgeWeightHeighttarget();
     checkControlPointTarget();
 }
@@ -216,11 +215,11 @@ TEST_F(target_test, convertToUnit) {
     targetList.convertToUnit(units::Length::mm);
     targetList.convertToUnit(units::Mass::g);
     targetList.convertToUnit(units::Age::month);
-    {
-        AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
-        EXPECT_EQ(units::Length::mm, target.unit());
-        EXPECT_DOUBLE_EQ(300000.,target.value());
-    }
+    //{
+    //    AnthropometricLengthTarget const& target = targetList.anthropometricDimension.front();
+    //    EXPECT_EQ(units::Length::mm, target.unit());
+    //    EXPECT_DOUBLE_EQ(300000.,target.value());
+    //}
     {
         LandmarkTarget const& target = targetList.landmark.front();
         EXPECT_EQ(units::Length::mm, target.unit());
@@ -258,7 +257,7 @@ TEST_F(target_test, convertToUnit) {
         EXPECT_TRUE(target.value().find(5)==target.value().end());
     }
     {
-        AnthropometricBodySectiontarget const& target = targetList.anthropometricBodySection.front();
+        AnthropometricDimensionTarget const& target = targetList.anthropometricDimension.front();
         EXPECT_EQ(units::Length::mm, target.unit());
         EXPECT_NEAR(276248.6, target.value(), 1e-4);
     }
