@@ -193,8 +193,14 @@ get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
 # copy octave scripts to the build dir
 file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${PIPER_BUILD_SHARE_DIR}/octave")
 
+# copy python scripts to the build dir
+file(COPY ${PIPER_PYTHON_SCRIPT_PATH} DESTINATION "${PIPER_BUILD_SHARE_DIR}/python")
+
 # install octave scripts
 install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share/octave)
+
+# install python scripts
+install(DIRECTORY ${PIPER_PYTHON_SCRIPT_PATH} DESTINATION share/python)
 
 if(NOT MSVC_IDE)
     # sofa scene: copy to build tree
