@@ -96,7 +96,7 @@ ModuleToolWindow
             Tab {
                 id: tabsegment
                 title: "Segment"
-                active: true
+                active: false
                 onLoaded: {
                     initSegment()
                 }
@@ -107,12 +107,13 @@ ModuleToolWindow
                         tabsegment.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
                     }
                 }
+                sourceComponent:dimensionSegmentComp
             }
             Tab {
                 id: tabsection
                 title: "Sections"
                 anchors.fill: parent
-                active: true
+                active: false
                 onLoaded: {
                     initSection()
                 }
@@ -123,6 +124,8 @@ ModuleToolWindow
                         tabsection.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
                     }
                 }
+                sourceComponent:dimensionSectionComp
+
             }
         }
         Button {
@@ -157,10 +160,6 @@ ModuleToolWindow
     Component.onCompleted: {
         persoSourceNoTargetDialog._myBodySectionPersonalizing = _myBodySectionPersonalizing
         persoSourceNoTargetDialog._myAnthropoModelDisplay = _myAnthropoModelDisplay
-        tabsegment.sourceComponent=dimensionSegmentComp
-        tabsection.sourceComponent=dimensionSectionComp
-        initSegment()
-        initSection()
         adjustWindowSizeToContent();
         height += 240;
         width += 350;

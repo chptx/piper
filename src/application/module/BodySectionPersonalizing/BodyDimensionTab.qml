@@ -218,7 +218,9 @@ Rectangle {
                         }
                     }
                     onSetWeight: {
-                        _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
+                        if (bodydimTableView.currentRow > -1) {
+                            _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
+                        }
                     }
                 }
             }

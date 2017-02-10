@@ -14,7 +14,7 @@ import "../anthropometry"
 
 
 
-ModuleLayout 
+ModuleLayout
 {
     id: root
 
@@ -124,7 +124,7 @@ ModuleLayout
                     toolWindow: krigingdeformation
                     exclusiveGroup: moduletoolsGroup
                 }
-                                
+
             }
         }
         AnthropoModelDisplayGUI {
@@ -260,11 +260,11 @@ ModuleLayout
                 anthropoModelTree._myBodySectionPersonalizing = myBodySectionPersonalizing
                 targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodySegment._warningDialog = warningDialog
-                bodySegment._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
-                bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodySection._warningDialog = warningDialog
+//                bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing
+//                bodySegment._warningDialog = warningDialog
+//                bodySegment._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
+//                bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
+//                bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodyDimension._warningDialog = warningDialog
