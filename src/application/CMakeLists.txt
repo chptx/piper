@@ -1,13 +1,13 @@
 project(piper-app)
 
-find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
+find_package(Qt5 5.6 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Boost COMPONENTS system filesystem thread REQUIRED) # thread added since it is necessary at install time
 include_directories(${Boost_INCLUDE_DIRS})
 link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY_DIR}, according to the doc
 
-find_package(PythonLibs REQUIRED)
+find_package(PythonLibs 2.7 EXACT REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
 
 find_package(VTK REQUIRED)

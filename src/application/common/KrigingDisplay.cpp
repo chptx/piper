@@ -103,18 +103,11 @@ namespace piper {
                         size_t n_target, n_source;
                         n_target = m_TargetPointsMesh["cptarget_" + setname]->GetPoints()->GetNumberOfPoints();
                         n_source = m_ControlPointsMesh["cpsource_" + sourceasso]->GetPoints()->GetNumberOfPoints();
-                        if (n_target < n_source)
-                            pWarning() << "the number of target points is inferior to the number of source points.";
-                        else if (n_source > n_target)
-                            pWarning() << "the number of source points is inferior to the number of target points.";
                         size_t n_points = std::min(n_target, n_source);
-
                         vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
-
                         appendFilter->AddInputData(m_ControlPointsMesh["cpsource_" + sourceasso]);
                         appendFilter->AddInputData(m_TargetPointsMesh["cptarget_" + setname]);
                         appendFilter->Update();
-
                         vtkSmartPointer<vtkUnstructuredGrid> assoMesh = appendFilter->GetOutput();
                         vtkIdType list[8];
                         for (size_t n = 0; n < n_points; n++) {
