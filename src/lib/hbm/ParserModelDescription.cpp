@@ -549,7 +549,7 @@ namespace piper {
                 tinyxml2::XMLElement* subsetElement = element->FirstChildElement("controlPointSubset");
                 if (subsetElement)
                 {
-                    while (element) // for each control point subset
+                    while (subsetElement) // for each control point subset
                     {
                         ControlPointSubset subset;
                         // parse attributes

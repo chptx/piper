@@ -49,7 +49,12 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION CONTROL POINT-->
 <!-- ************************************* -->
-<!ELEMENT controlPoint			(keyword*|coord)>
+<!ELEMENT controlPointSubset			(keyword*|coord)>
+<!ATTLIST controlPointSubset
+		  association			CDATA	        #IMPLIED		
+		  weight				CDATA           #IMPLIED
+>
+<!ELEMENT controlPoint			(keyword*|coord|controlPointSubset*)*>
 <!ATTLIST controlPoint
 		  name					CDATA			#REQUIRED
 		  role					(source|target)	#REQUIRED
