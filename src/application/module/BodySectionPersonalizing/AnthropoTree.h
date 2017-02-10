@@ -45,7 +45,7 @@ namespace piper {
                 DefinedRole
             };
 
-            QHash<int, QByteArray> AnthropoTree::roleNames() const {
+            QHash<int, QByteArray> roleNames() const {
                 QHash<int, QByteArray> roles;
                 roles[NameRole] = "name";
                 roles[TypeRole] = "type";
