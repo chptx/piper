@@ -58,13 +58,12 @@ namespace piper {
             KrigingPiperInterface* m_kriging;
             VtkDisplay* m_display;
             std::vector<std::string> drawnControlPointsSource, drawnControlPointsTarget;
-            std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
             hbm::Nodes preview_source, preview_target;
 
             void deleteModuleActors();
             void initPreview();
             bool m_previewValid = false;
-
+            const std::string previewMeshName = "preview_skin";
         };
     }
 }
