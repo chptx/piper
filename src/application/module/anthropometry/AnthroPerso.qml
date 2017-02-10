@@ -398,6 +398,8 @@ ModuleToolWindow
                                         treeView.onClicked:
                                         {                                        
                                             updateEnabledCreateTargetsButton() 
+											if(sampleInformationRow.visible === true)
+												refreshPredictorList()
                                         }
                                     }
                                 }
@@ -638,7 +640,7 @@ ModuleToolWindow
                                         value: 40
                                         stepSize: 0.5
                                     }
-                                        */
+                                    */
                                 }
                             }
                         }
@@ -1448,6 +1450,13 @@ ModuleToolWindow
 		}
 	}
 	
+	function refreshPredictorList()
+	{
+		var indexBddChoosen = sampleInputTypeCombo.currentIndex
+		sampleInputTypeCombo.currentIndex = 0
+		sampleInputTypeCombo.currentIndex = indexBddChoosen
+	}
+
 	function resetGUI()
 	{
 		//Hide directory lines, and set default value
