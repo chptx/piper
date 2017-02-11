@@ -1315,10 +1315,10 @@ namespace piper {
         }
         		
         void BodySectionPersonalizing::loadTargets() {
-            pInfo() << START << "Load anthropometricBodySection targets";
+            pInfo() << START << "Load anthropometricDimension targets";
 			std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
             // body section target
-            for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
+            for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
                 if (listdim.find(bodysectiondimtarget.name()) == listdim.end())
 					pInfo() << WARNING << "No body dimension defined on HBM for the target " << bodysectiondimtarget.name();
                 else
@@ -1361,10 +1361,10 @@ namespace piper {
 
         void BodySectionPersonalizing::saveTargets() const {
             //shortcut
-            pInfo() << START << "Save anthropometricBodySection targets";
+            pInfo() << START << "Save anthropometricDimension targets";
             hbm::TargetList& target = Context::instance().project().target();
             std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
-            target.anthropometricBodySection.clear(); //workaround until we can manage several targetlists
+            target.anthropometricDimension.clear(); //workaround until we can manage several targetlists
             int count = 0;
             for (auto const& cur : listdim) {
                 if (m_anthropoModel.getAnthropoBodyDimension(cur)->isTargetValueDefined()) {

@@ -68,10 +68,10 @@ TEST(OctaveProcess_test, xml) {
     double value1, value2;
     QString strvalue1, strvalue2, strvalue3, strvalue4;
     QTextStream(&outputFile) >> strvalue1 >> strvalue2 >> value1 >> strvalue3 >> strvalue4 >> value2;
-    EXPECT_EQ("AnthropometricLength", strvalue1);
+    EXPECT_EQ("AnthropometricDimension", strvalue1);
     EXPECT_EQ("ANKLE_CIRCUMFERENCE", strvalue2);
     EXPECT_EQ(189.291, value1);
-    EXPECT_EQ("AnthropometricLength", strvalue3);
+    EXPECT_EQ("AnthropometricDimension", strvalue3);
     EXPECT_EQ("ANKLE_HEIGHT_OUTSIDE", strvalue4);
     EXPECT_EQ(56.4257, value2);
 }

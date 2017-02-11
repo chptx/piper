@@ -464,7 +464,7 @@ using namespace std;
                     listbodydim.insert(cur);
                     m_anthropomodel.addTarget(cur, -1); // reset the loaded targets
                 }
-                for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
+                for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
                     if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
                         pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
                     else
@@ -491,7 +491,7 @@ using namespace std;
 
         void AnthropometryModule::doGeneratePreview() {
             if (!previewDone) {
-                pInfo() << START << "Load anthropometricBodySection targets";
+                pInfo() << START << "Load anthropometricDimension targets";
                 loadTargets();
                 //collect control points and configure kriring matrix system
                 //m_anthropomodel.initDeformation(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
