@@ -489,14 +489,18 @@ void AnthropoModel::defineHeightcontrolPoints() {
 void AnthropoModel::getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget) {
     controlPointsSource.clear();
     controlPointsTarget.clear();
-    for (auto const& comp : m_components) {
-        if (comp.second->isDefined()) {
-            Eigen::Matrix3Xd const& cursource = comp.second->getComponentControlPoints(m_hbm);
-            for (int n = 0; n < cursource.cols(); n++)
-                controlPointsSource.push_back(hbm::Coord(cursource.col(n)(0), cursource.col(n)(1), cursource.col(n)(2)));
-            Eigen::Matrix3Xd const& curtarget = comp.second->getComponentControlPointsTarget(m_hbm);
-            for (int n = 0; n < curtarget.cols(); n++)
-                controlPointsTarget.push_back(hbm::Coord(curtarget.col(n)(0), curtarget.col(n)(1), curtarget.col(n)(2)));
+
+    for (auto const& curdim : m_bodydimension) {
+        std::map<AbstractAnthropoComponentNode*, double> const& components = curdim.second->getAnthropoComponent();
+        for (auto const& curcomp : components) {
+            if (curcomp.first->isDefined()) {
+                Eigen::Matrix3Xd const& cursource = curcomp.first->getComponentControlPoints(m_hbm);
+                for (int n = 0; n < cursource.cols(); n++)
+                    controlPointsSource.push_back(hbm::Coord(cursource.col(n)(0), cursource.col(n)(1), cursource.col(n)(2)));
+                Eigen::Matrix3Xd const& curtarget = curcomp.first->getComponentControlPointsTarget(m_hbm);
+                for (int n = 0; n < curtarget.cols(); n++)
+                    controlPointsTarget.push_back(hbm::Coord(curtarget.col(n)(0), curtarget.col(n)(1), curtarget.col(n)(2)));
+            }
         }
     }
 }
