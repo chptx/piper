@@ -31,10 +31,6 @@ protected:
         EXPECT_TRUE(mypersonalizer.getAnthropoComponent("section_1")->getParent()->name() == "shoulder_elbow");
         EXPECT_TRUE(mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().size() == 1);
         EXPECT_FALSE(mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().find(mypersonalizer.getAnthropoBodySection("section_1")) == mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().end());
-        EXPECT_TRUE(mypersonalizer.getAnthropoBodySegment("shoulder_elbow")->hasControlPointLandmark());
-        EXPECT_FALSE(mypersonalizer.getAnthropoBodySegment("shoulder_elbow")->hasControlPointViaPoint());
-        EXPECT_FALSE(mypersonalizer.getAnthropoBodySegment("forearm_hand")->hasControlPointLandmark());
-        EXPECT_TRUE(mypersonalizer.getAnthropoBodySegment("forearm_hand")->hasControlPointViaPoint());
         EXPECT_TRUE(mypersonalizer.getAnthropoBodySection("section_1")->centerOnParent());
     }
 

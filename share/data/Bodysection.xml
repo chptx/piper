@@ -3,16 +3,14 @@
     <anthropometricModel>
         <anthropoComponent type="SEGMENT">
             <name>shoulder_elbow</name>
-            <viapoint>Tip_Left_acromion</viapoint>
-            <viapoint>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus</viapoint>
-            <controlPointSegment viapoint="false" landmark="true"/>            
+            <viapoint cp_viapoint="false" cp_landmark="true">Tip_Left_acromion</viapoint>
+            <viapoint cp_viapoint="false" cp_landmark="true">Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus</viapoint>
         </anthropoComponent>
         <anthropoComponent type="SEGMENT">
             <name>forearm_hand</name>
-            <viapoint>Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus </viapoint>
-            <viapoint>Styloid_process_of_left_radius Styloid_process_of_left_ulna </viapoint>
-            <viapoint>Hand_DM3_L Hand_DL3_L </viapoint>
-            <controlPointSegment viapoint="true" landmark="false"/>
+            <viapoint cp_viapoint="true" cp_landmark="false">Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus </viapoint>
+            <viapoint cp_viapoint="true" cp_landmark="false">Styloid_process_of_left_radius Styloid_process_of_left_ulna </viapoint>
+            <viapoint cp_viapoint="true" cp_landmark="false">Hand_DM3_L Hand_DL3_L </viapoint>
         </anthropoComponent>
         <anthropoComponent type="SECTION">
             <name>section_1</name>

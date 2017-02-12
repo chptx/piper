@@ -224,7 +224,7 @@ namespace piper {
             AnthropoFrame m_sectionentity, m_TargetTransf;
             double m_position;
 
-            bool m_isComputed, m_isTargetComputed;
+            bool m_cp_onparent, m_isComputed, m_isTargetComputed;
 
             virtual bool const& isComputed() const;
             virtual bool compute(piper::hbm::HumanBodyModel *const model);

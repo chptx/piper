@@ -11,8 +11,6 @@ using namespace piper::anthropometricmodel;
 
 AnthropoBodySegment::AnthropoBodySegment()
     : AbstractAnthropoComponentNode()
-    , m_cp_viapoint(true)
-    , m_cp_landmark(false)
 {}
 
 void AnthropoBodySegment::serializeXml(tinyxml2::XMLElement* element) const {
@@ -20,16 +18,16 @@ void AnthropoBodySegment::serializeXml(tinyxml2::XMLElement* element) const {
     AbstractAnthropoComponentNode::serializeXml(element);
 
     if (m_viapoint.size() > 0) {
+        std::vector<bool>::const_iterator it_viapoint = m_cp_viapoint.begin();
+        std::vector<bool>::const_iterator it_landmark = m_cp_landmark.begin();
         for (auto const& cur : m_viapoint) {
             tinyxml2::XMLElement* xmlseginter = element->GetDocument()->NewElement("viapoint");
             hbm::serializeValueCont(xmlseginter, cur);
+            xmlseginter->SetAttribute("viapoint", *it_viapoint);
+            xmlseginter->SetAttribute("landmark", *it_landmark);
+            it_viapoint++;
+            it_landmark++;
             element->InsertEndChild(xmlseginter);
-        }
-        if (m_cp_viapoint != true || m_cp_landmark != false) {
-            tinyxml2::XMLElement* xmlcp = element->GetDocument()->NewElement("controlPointSegment");
-            xmlcp->SetAttribute("viapoint", m_cp_viapoint);
-            xmlcp->SetAttribute("landmark", m_cp_landmark);
-            element->InsertEndChild(xmlcp);
         }
     }
 }
@@ -39,17 +37,19 @@ void AnthropoBodySegment::parseXml(const tinyxml2::XMLElement* element, Anthropo
     AbstractAnthropoComponentNode::parseXml(element, anthropomodel);
 
     const tinyxml2::XMLElement* xmlInterLand = element->FirstChildElement("viapoint");
+    bool boolvalue;
     while (xmlInterLand != nullptr) {
         listlandmark newinter;
         hbm::parseValueCont(newinter, xmlInterLand);
         m_viapoint.push_back(newinter);
+        boolvalue = true;
+        xmlInterLand->QueryBoolAttribute("cp_viapoint", &boolvalue);
+        m_cp_viapoint.push_back(boolvalue);
+        boolvalue = false;
+        xmlInterLand->QueryBoolAttribute("cp_landmark", &boolvalue);
+        m_cp_landmark.push_back(boolvalue);
         xmlInterLand = xmlInterLand->NextSiblingElement("viapoint");
     }
-    if (element->FirstChildElement("controlPointSegment") != nullptr) {
-        element->FirstChildElement("controlPointSegment")->QueryBoolAttribute("viapoint", &m_cp_viapoint);
-        element->FirstChildElement("controlPointSegment")->QueryBoolAttribute("landmark", &m_cp_landmark);
-    }
-
     setComputed(false);
 }
 
@@ -191,14 +191,16 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     m_component.resize(0, 0);
     m_controlpoints.resize(0, 0);
     m_sectionentity.setIdentity();
-
     int number = 0;
-    if (m_position != -1.0)
+    if (m_position != -1.0 && m_cp_onparent)
         number++;
-    if (m_cp_viapoint)
-        number += (int)m_viapoint.size();
-    if (m_cp_landmark) {
-        for (auto const& cur : m_viapoint)
+
+    std::vector<bool>::const_iterator it_viapoint = m_cp_viapoint.begin();
+    std::vector<bool>::const_iterator it_landmark = m_cp_landmark.begin();
+    for (auto const& cur : m_viapoint) {
+        if (*it_viapoint)
+            number++;
+        if (*it_landmark)
             number += (int)cur.size();
     }
     m_controlpoints.resize(3, number);
@@ -213,11 +215,14 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
         //std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
         AnthropoFrame local = parent->getPointatPosition(model, m_position);
         m_component.col(count) = local.translation();
-        if (m_cp_viapoint)
+        if (m_cp_onparent)
             m_controlpoints.col(count) = local.translation();
         count++;
     }
+
     int count_cp = count;
+    it_viapoint = m_cp_viapoint.begin();
+    it_landmark = m_cp_landmark.begin();
     for (auto const& cur : m_viapoint) {
         Eigen::Matrix3Xd mat;
         mat.resize(3, cur.size());
@@ -225,14 +230,14 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
             Eigen::Matrix3Xd::Index n = 0;
             for (auto const& curl : cur) {
                 mat.col(n) = model->metadata().landmark(curl).position(model->fem());
-                if (m_cp_landmark) {
+                if (*it_landmark) {
                     m_controlpoints.col(count_cp) = mat.col(n);
                     count_cp++;
                 }
                 n++;
             }
             m_component.col(count) = mat.rowwise().sum().array() / cur.size();
-            if (m_cp_viapoint) {
+            if (*it_viapoint) {
                 m_controlpoints.col(count_cp) = mat.rowwise().sum().array() / cur.size();
                 count_cp++;
             }
@@ -240,7 +245,10 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
         else
             m_component.col(count) = hbm::Coord(0.0, 0.0, 0.0);
         count++;
+        it_landmark++;
+        it_viapoint++;
     }
+
     //m_controlpoints = m_component;
     //std::cout << "doCompute segment 3 " << m_component.size() << std::endl;
     //
@@ -261,16 +269,17 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     //std::cout << "doCompute segment 3-3 " << m_name << std::endl;
     setComputed(true);
     //std::cout << "doCompute segment 4 " << m_name << std::endl;
+    std::cout << m_name << " - " << " here 4 " << std::endl;
 }
 
 void AnthropoBodySegment::setControlPointViaPoint(bool const& truefalse) {
-    m_cp_viapoint = truefalse; 
-    setComputed(false);
+    //m_cp_viapoint = truefalse; 
+    //setComputed(false);
 }
  
 void AnthropoBodySegment::setControlPointtLandmark(bool const& truefalse) { 
-    m_cp_landmark = truefalse; 
-    setComputed(false);
+    //m_cp_landmark = truefalse; 
+    //setComputed(false);
 }
 
 #pragma endregion AnthropoBodySegment

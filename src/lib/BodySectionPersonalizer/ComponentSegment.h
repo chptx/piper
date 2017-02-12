@@ -114,18 +114,6 @@ namespace piper {
             */
             AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position);
             /*!
-            *  \brief check if control points are defined at viapoint location
-            *
-            * \return: true if control points are defined at viapoint location
-            */
-            bool hasControlPointViaPoint() const { return m_cp_viapoint; }
-            /*!
-            *  \brief check if control points are defined at landmark location
-            *
-            * \return: true if control points are defined at landmark location
-            */
-            bool hasControlPointLandmark() const { return m_cp_landmark; }
-            /*!
             *  \brief set control points are defined at viapoint location
             *
             * \param truefalse: true to define control points at viapoint location
@@ -140,8 +128,7 @@ namespace piper {
         private:
             typedef std::set<std::string> listlandmark;
             std::vector<listlandmark> m_viapoint;
-            bool m_cp_viapoint, m_cp_landmark;
-
+            std::vector<bool> m_cp_viapoint, m_cp_landmark;
 
             virtual void doCompute(piper::hbm::HumanBodyModel *const model);
 
