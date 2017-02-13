@@ -780,7 +780,7 @@ namespace piper {
     double VtkDisplay::GetObjectOpacity(std::string name) {
         if (actors.find(name) != actors.end()) // if there is such object
         {
-            return actors[name]->GetProperty()->GetOpacity(alpha);
+            return actors[name]->GetProperty()->GetOpacity();
         }
     }
 
