@@ -114,19 +114,16 @@ namespace piper {
                 pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
                 return;
             }
+            preview_source.clear();
             // get copy of nodes that define entities skin(s)
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skin->GetPointData()->GetArray("nid"));
-            bool isMeshDefIndex = Context::instance().project().model().fem().setMeshDef_NID();
-            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+            for (vtkIdType i = 0; i < skin->GetNumberOfPoints(); i++) // for each node in the vtk representation
             {
                 NodePtr n = std::make_shared<Node>();
-                n->setId(i);
-                Coord c = Context::instance().project().model().fem().get<hbm::Node>(nid->GetValue(i))->get();
+                double *c = skin->GetPoint(i);
                 n->setCoord(c[0], c[1], c[2]);
                 preview_source.setEntity(n);
             }
-            if (isMeshDefIndex)
-                Context::instance().project().model().fem().setMeshDef_INDEX();
+            preview_target = hbm::Nodes(preview_source);
             // add preview models as non persistent actors
             m_display->AddVtkPointSet(skin, previewMeshName, false, DISPLAY_MODE::ALL, false, true);
             m_display->SetActorVisible(previewMeshName, false);
@@ -152,16 +149,13 @@ namespace piper {
                     m_kriging->applyDeformation(preview_source, &preview_target);
                     vtkSmartPointer<vtkPolyData> skin = Context::instance().project().model().fem().getFEModelVTK()->getSkin(false,
                         Context::instance().project().model().metadata().entities(), Context::instance().project().model().fem());
-                    vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skin->GetPointData()->GetArray("nid"));
+                    vtkIdType i = 0;
+                    for (NodePtr node : preview_target) // for each node in the vtk representation of skin
+                        skin->GetPoints()->SetPoint(i++, node->getCoordX(), node->getCoordY(), node->getCoordZ());
 
-                    for (vtkIdType i = 0; i < skin->GetNumberOfPoints(); i++) // for each node in the vtk representation of skin
-                    {
-                        NodePtr node = preview_target.getEntity(i);
-                        if (node != nullptr) {
-                            skin->GetPoints()->SetPoint(i, node->getCoordX(), node->getCoordY(), node->getCoordZ());
-                        }
-                    }
                     skin->Modified();
+
+
                     m_display->SetActorVisible(previewMeshName, true);
                     m_previewValid = true;
                     m_display->Render();

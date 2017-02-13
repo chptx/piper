@@ -371,7 +371,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             {
                 out << (subset.first == "" ? "default" : QString(subset.first.c_str())) << ") "
                     << subset.second.getNbControlPt() << " points, ";
-                if (isnan(subset.second.getGlobalWeight()))
+                if (!isnan(subset.second.getGlobalWeight()))
                     out << subset.second.getGlobalWeight() << " is global weight;";
                 else if (subset.second.getWeight().size() > 0)
                     out << " individual weights set; ";

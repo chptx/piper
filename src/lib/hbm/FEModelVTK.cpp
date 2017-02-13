@@ -162,34 +162,23 @@ namespace piper {
                     }
                 }
 
-                m_skin = vtkSmartPointer<vtkPolyData>::New();
-                m_skin->Allocate();
-
-                // get nodes ids
+                // get points that will be used
                 hbm::VId skinnodeids;
-
-                // get elements
-                vtkSmartPointer<vtkIdTypeArray> skinOrigCells = vtkSmartPointer<vtkIdTypeArray>::New(); 
-                skinOrigCells->SetName(ORIGINAL_CELL_IDS);
-                skinOrigCells->SetNumberOfComponents(1);
+                vtkSmartPointer<vtkIdList> cellPoints = vtkSmartPointer<vtkIdList>::New();
                 for (auto const& cur : listskins)
                 {
                     vtkSmartPointer<vtkUnstructuredGrid> entity = m_entitymesh[cur];
-                    vtkSmartPointer<vtkIdTypeArray> origCellIds = vtkIdTypeArray::SafeDownCast(entity->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                     for (vtkIdType i = 0; i < entity->GetNumberOfCells(); i++) // insert the skin entity's cell into the concatenated mesh along with the orig ID
                     {
                         vtkCell *curCell = entity->GetCell(i);
-                        m_skin->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
-                        skinOrigCells->InsertNextValue(origCellIds->GetValue(i));
                         for (vtkIdType j = 0; j < curCell->GetNumberOfPoints(); j++) // write down the orig node IDs used for the cell
                             skinnodeids.push_back(curCell->GetPointId(j));
                     }
                 }
-                m_skin->GetCellData()->AddArray(skinOrigCells);
-                //get unique node ids
+                // a point can be used in multiple entites -> get unique ids of the points
                 hbm::SId s(skinnodeids.begin(), skinnodeids.end());
                 skinnodeids.assign(s.begin(), s.end());
-
+                
                 vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
                 points->Allocate(skinnodeids.size());
                 points->SetNumberOfPoints(skinnodeids.size());
@@ -199,13 +188,40 @@ namespace piper {
                 skinOrigPoints->SetNumberOfValues(points->GetNumberOfPoints());
                 vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
                 int  i = 0;
+                std::map<vtkIdType, vtkIdType> origIdMap;
                 for (Id id : s)
                 {
                     Coord &nodeCoord = fem.get<hbm::Node>(nid->GetValue(id))->get();
                     points->SetPoint(i, nodeCoord[0], nodeCoord[1], nodeCoord[2]);
                     skinOrigPoints->SetValue(i, nid->GetValue(id));
+                    origIdMap[id] = i; // store the new index of the point based on its original index (which is used to defined the tempCells)
                     i++;
                 }
+
+                // all cell points are defined by point IDs to the original mesh - have to re-index them for the new, squeezed points
+                m_skin = vtkSmartPointer<vtkPolyData>::New();
+                m_skin->Allocate();
+                // get elements
+                vtkSmartPointer<vtkIdTypeArray> skinOrigCells = vtkSmartPointer<vtkIdTypeArray>::New();
+                skinOrigCells->SetName(ORIGINAL_CELL_IDS);
+                skinOrigCells->SetNumberOfComponents(1);
+                vtkIdType mappedPoints[10]; // allocated a big enough storage for element points
+                for (auto const& cur : listskins)
+                {
+                    vtkSmartPointer<vtkUnstructuredGrid> entity = m_entitymesh[cur];
+                    vtkSmartPointer<vtkIdTypeArray> origCellIds = vtkIdTypeArray::SafeDownCast(entity->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                    for (vtkIdType i = 0; i < entity->GetNumberOfCells(); i++) // insert the skin entity's cell into the concatenated mesh along with the orig ID
+                    {
+                        vtkCell *curCell = entity->GetCell(i);
+                        vtkSmartPointer<vtkIdList> cellPoints = curCell->GetPointIds();
+                        for (vtkIdType j = 0; j < cellPoints->GetNumberOfIds(); j++)
+                            mappedPoints[j] = origIdMap[cellPoints->GetId(j)]; // map the new point ID based on the original ID the point has in m_mesh
+                        m_skin->InsertNextCell(curCell->GetCellType(), curCell->GetNumberOfPoints(), mappedPoints);
+                        skinOrigCells->InsertNextValue(origCellIds->GetValue(i));
+                    }
+                }
+
+                m_skin->GetCellData()->AddArray(skinOrigCells);
                 m_skin->SetPoints(points);
                 m_skin->GetPointData()->AddArray(skinOrigPoints);
             }
