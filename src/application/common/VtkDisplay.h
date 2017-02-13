@@ -261,6 +261,13 @@ namespace piper {
         }
         
         /// <summary>
+        /// Gets the opacity of the specified object.
+        /// </summary>
+        /// <param name="name">The name of the object.</param>
+        /// <returns>The value of the opacity - 1 totally opaque, 0 transparent.</returns>
+        double GetObjectOpacity(std::string name);
+
+        /// <summary>
         /// Sets the opacity of the specified object, keeping the current color.
         /// </summary>
         /// <param name="name">The name of the object.</param>
