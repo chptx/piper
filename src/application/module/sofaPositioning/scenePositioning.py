@@ -127,7 +127,8 @@ def createSceneAndController(rootNode):
         for solid in sceneCommon.model.solids.values():
             if "bone" in solid.tags :
                 entityNode = sceneCommon.allNodes.createChild(solid.id+"_allNodes")
-                SofaPiper.tools.meshLoader(entityNode, filename=solid.id, name="loader")
+                loaderObject = SofaPiper.tools.meshLoader(entityNode, filename=solid.id, name="loader")
+                loaderObject.envelopOnly = False
                 allNodesMO = entityNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
                 entityNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
                     src=sceneCommon.scene.labelImage.getImagePath(),
