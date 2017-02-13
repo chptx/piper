@@ -158,6 +158,8 @@ def createSceneAndController(rootNode):
     sceneCommon.addControllableFrameWorld()
     sceneCommon.addSpineReferencePoints()
     sceneCommon.setupCollisions()
+    if piper.sofa.project().moduleParameter().getBool("PhysPosi","tibiaPatellaConstraintEnabled") :
+        addTibialTuberosityPatellaDistanceConstraint()
 
     return rootNode
 
@@ -168,6 +170,30 @@ def bwdInitGraph(node):
     ))
     piper.app.logDone("")
     return node
+
+def addTibialTuberosityPatellaDistanceConstraint():
+    for side in ["Left", "Right"]:
+        tuberosityName = side+"_tibial_tuberosity"
+        patellaName = side+"_patella"
+        if tuberosityName in sceneCommon.controllableLandmarks and patellaName in sceneCommon.scene.rigids:
+            piper.app.logDebug("Add {0} tibial tuberosity / patella distance constraint".format(side.lower()))
+
+            patellaCoGNode = sceneCommon.scene.rigids[patellaName].node.createChild("PatellaCoG") # to have Patella CoG
+            patellaCoGNode.createObject("MechanicalObject", template="Vec3", name="dofs")
+            patellaCoGNode.createObject("SubsetMultiMapping", template="Rigid3,Vec3", name="mapping", input="@../", output="@./", indexPairs="0 0")
+
+            tuberosityNode = sceneCommon.controllableLandmarks[tuberosityName].node #shortcut
+            extremitiesNode = patellaCoGNode.createChild("TibialTuberosityPatellaDistance")
+            tuberosityNode.addChild(extremitiesNode)
+            extremitiesNode.createObject("MechanicalObject", template="Vec3", name="dofs")
+            extremitiesNode.createObject("SubsetMultiMapping", template="Vec3,Vec3", name="mapping", input="@"+patellaCoGNode.getPathName()+" @"+tuberosityNode.getPathName(), output = "@./", indexPairs="0 0 1 0")
+            distanceNode = extremitiesNode.createChild("distance")
+            distanceNode.createObject("MechanicalObject", template="Vec1", name="dofs")
+            distanceNode.createObject("EdgeSetTopologyContainer", name="edge", position="@../dofs.position", edges="0 1")
+            distanceNode.createObject("DistanceMapping", name="mapping", applyRestPosition=True)
+            distanceNode.createObject("UniformCompliance", name="compliance", isCompliance=False, compliance=1e-10)
+        else:
+            piper.app.logWarning("Missing {0} tibial tuberosity or patella - skipped distance constraint".format(side.lower()))
 
 class TargetQmlInteractor(Sofa.PythonScriptController) :
 
