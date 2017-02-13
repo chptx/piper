@@ -291,7 +291,7 @@ class Model(SofaPython.sml.Model):
     def addBoneCollision(self):
         # create collision between bones for bones anatomically involved in the same joint
         boneCollisions = list()
-        for joint in piper.anatomyDB.getJointList():
+        for joint in piper.anatomyDB.getSubClassOfFromBibliographyList("Joint", "ISB_JCS"):
             bones = piper.anatomyDB.getSubPartOfList(joint, "Bone")
             if len(bones) != 2:
                 continue
