@@ -16,6 +16,7 @@ Dialog {
         param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
         param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
         param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
+        param_PhysPosi_tibiaPatellaConstraintEnabled.checked = moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled;
         param_PhysPosi_softJointStiffness.text = moduleParameter.PhysPosi_softJointStiffness.toExponential();
         param_PhysPosi_targetDefaultStiffness.setValue(moduleParameter.PhysPosi_targetDefaultStiffness);
         param_PhysPosi_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosi_spineTargetDefaultStiffness);
@@ -99,6 +100,17 @@ Dialog {
                         if (acceptableInput)
                             moduleParameter.PhysPosi_boneCollisionOffset = parseFloat(text);
                     }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Tibia/Patella constraint:"
+                    ToolTip {
+                        text: "Distance constraint between the Patella and the tibial tuberosity"
+                    }
+                }
+                Switch {
+                    id: param_PhysPosi_tibiaPatellaConstraintEnabled
+                    onCheckedChanged: { moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled = checked; }
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
