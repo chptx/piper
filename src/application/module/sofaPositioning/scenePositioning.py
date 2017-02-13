@@ -124,11 +124,12 @@ def createSceneAndController(rootNode):
         # export entities nodes
         # TODO: for bones, use a RigidMapping under each bone Rigid3
         # TODO: avoid computing twice the nodes coordinates (once in model_allNodes and then in each entity)
-        for solid in sceneCommon.model.solids.values():
-            if "bone" in solid.tags :
-                entityNode = sceneCommon.allNodes.createChild(solid.id+"_allNodes")
-                loaderObject = SofaPiper.tools.meshLoader(entityNode, filename=solid.id, name="loader")
-                loaderObject.envelopOnly = False
+        for solid in sceneCommon.model.getSolidsByTags({"bone", "ligament", "skin"}):
+            # piper skin or bone (cartilage) entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
+            for mesh in solid.mesh:
+                piperEntityName = mesh.name
+                entityNode = sceneCommon.allNodes.createChild(piperEntityName+"_allNodes")
+                entityNode.createObject('PiperMeshLoader', name="loader", entityName=piperEntityName)
                 allNodesMO = entityNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
                 entityNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
                     src=sceneCommon.scene.labelImage.getImagePath(),
@@ -136,19 +137,6 @@ def createSceneAndController(rootNode):
                 Flexible.API.insertLinearMapping(entityNode,
                     dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,
                 entityNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
-            elif "skin" in solid.tags:
-                # piper skin entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
-                for mesh in solid.mesh:
-                    piperEntityName = mesh.name
-                    entityNode = sceneCommon.allNodes.createChild(piperEntityName+"_allNodes")
-                    SofaPiper.tools.meshLoader(entityNode, filename=piperEntityName, name="loader")
-                    allNodesMO = entityNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
-                    entityNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
-                        src=sceneCommon.scene.labelImage.getImagePath(),
-                        labels=SofaPython.Tools.listToStr(sceneCommon.scene.entitiesProp.entities[solid.id].allLabels()) )
-                    Flexible.API.insertLinearMapping(entityNode,
-                        dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,
-                    entityNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     sceneCommon.addVisualStyle()
     sceneCommon.setBoneVisualTag()
