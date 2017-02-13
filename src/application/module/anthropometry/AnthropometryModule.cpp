@@ -606,10 +606,11 @@ using namespace std;
         void AnthroChildScaling::generatePreview() {
             if (!previewDone && coord_source.size() > 0)
             {
+                HumanBodyModel& hbmodel = Context::instance().project().model();
                 //check if age model is defined
-                if (!Context::instance().project().model().metadata().anthropometry().age.isDefined())
+                if (!hbmodel.metadata().anthropometry().age.isDefined())
                     pWarning() << "Age of the current human body model is not defined!";
-                double source_age = Context::instance().project().model().metadata().anthropometry().age.value();
+                double source_age = hbmodel.metadata().anthropometry().age.value();
 
                 // creta target age
                 std::list<hbm::AgeTarget>& agetarget = Context::instance().project().target().age;
@@ -618,14 +619,14 @@ using namespace std;
                     ageTarget.setUnit(units::Age::month);
                     ageTarget.setValue(m_targetage);
                     ageTarget.setName("AGE");
-                    ageTarget.convertToUnit(Context::instance().project().model().metadata().ageUnit());
+                    ageTarget.convertToUnit(hbmodel.metadata().ageUnit());
                     agetarget.push_back(ageTarget);
                 }
                 else {
                     agetarget.begin()->setName("AGE");
                     agetarget.begin()->setUnit(units::Age::month);
                     agetarget.begin()->setValue(m_targetage);
-                    agetarget.begin()->convertToUnit(Context::instance().project().model().metadata().ageUnit());
+                    agetarget.begin()->convertToUnit(hbmodel.metadata().ageUnit());
                     ageTarget = *agetarget.begin();
                 }
 
@@ -646,16 +647,20 @@ using namespace std;
                 ofstream myfile;
                 myfile.open(controlpointfilepath.toStdString());
 
-                Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
-                // for each source control point subset, load the target created by the script 
+                Metadata::InteractionControlPointCont & ctrlPtCont = hbmodel.metadata().interactionControlPoints();
+                // for each source control point subset, write the source to file for the script
                 for (auto &subset : ctrlPtCont[m_setname]) // do it in the order the subsets are stored in the container to be able to reproduce it when reading back the result
                 {
+                    std::string key;
+                    IdKey idfe;
                     VId *id_source = &id_source_inner;
                     if (subset.second.getAssociation() == "skin")
                         id_source = &id_source_skin;
                     if (id_source->size() > 0) {
-                        for (size_t n = 0; n < id_source->size(); n++) {
-                            myfile << (*id_source)[n] << " " << coord_source[n][0] << " " << coord_source[n][1] << " " << coord_source[n][2] << std::endl;
+                        for (size_t n = 0; n < id_source->size(); n++) 
+                        {
+                            hbmodel.fem().getInfoId<Node>((*id_source)[n], key, idfe); // get the FE id and write it
+                            myfile << idfe.id << " " << coord_source[n][0] << " " << coord_source[n][1] << " " << coord_source[n][2] << std::endl;
                         }
                     }
                 }
@@ -688,10 +693,8 @@ using namespace std;
                 }
                 else // setup skin kriging for the preview
                 {
-                    vtkSmartPointer<vtkPolyData> skin = Context::instance().project().model().fem().getFEModelVTK()->getSkin(false, 
-                        Context::instance().project().model().metadata().entities(), Context::instance().project().model().fem());
-
-                    m_kriging.setControlPoints(Context::instance().project().model().fem(), id_source_skin, coord_target_skin, m_skinNugget, skin);
+                    vtkSmartPointer<vtkPolyData> skin = hbmodel.fem().getFEModelVTK()->getSkin(false, hbmodel.metadata().entities(), hbmodel.fem());
+                    m_kriging.setControlPoints(hbmodel.fem(), id_source_skin, coord_target_skin, m_skinNugget, skin);
                     m_kriging.compute();
                 }
                 //m_krigingdisplay.updatePreview();
@@ -818,15 +821,13 @@ using namespace std;
                     if (vid.size() > 0) {
                         for (auto const& id : vid) {
                             Coord const& coord = hbm.fem().getNode(id).get();
-                            std::string key;
-                            IdKey idfe;
-                            hbm.fem().getInfoId<Node>(id, key, idfe);
-                            id_source->push_back(idfe.id);
+                            id_source->push_back(id);
                             coord_source.push_back(hbm.fem().getNode(id).get());
                         }
                     }
                     else { //the set of control points has been imported in kriging module
-                        coord_source = subset.second.getControlPt3dCont();
+                        std::vector<Coord> pt = subset.second.getControlPt3dCont();
+                        coord_source.insert(coord_source.begin(), pt.begin(), pt.end());
                         int count = 1;
                         for (auto const& coord : coord_source) {
                             id_source->push_back(count);

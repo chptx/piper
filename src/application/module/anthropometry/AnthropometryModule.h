@@ -99,7 +99,7 @@ private:
     kriging::KrigingDisplay m_krigingdisplay;
     VCoord coord_source, coord_target_skin, coord_target_inner;
     double m_skinNugget = 0, m_innerNugget = 0;
-    VId id_source_skin, id_source_inner;
+    VId id_source_skin, id_source_inner; // stores the piper id fo nodes
     std::string m_setname;
     std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
     Nodes preview_source, preview_target, hbm_nodes;
