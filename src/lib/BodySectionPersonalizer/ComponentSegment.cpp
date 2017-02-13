@@ -23,8 +23,8 @@ void AnthropoBodySegment::serializeXml(tinyxml2::XMLElement* element) const {
         for (auto const& cur : m_viapoint) {
             tinyxml2::XMLElement* xmlseginter = element->GetDocument()->NewElement("viapoint");
             hbm::serializeValueCont(xmlseginter, cur);
-            xmlseginter->SetAttribute("viapoint", *it_viapoint);
-            xmlseginter->SetAttribute("landmark", *it_landmark);
+            xmlseginter->SetAttribute("cp_viapoint", *it_viapoint);
+            xmlseginter->SetAttribute("cp_landmark", *it_landmark);
             it_viapoint++;
             it_landmark++;
             element->InsertEndChild(xmlseginter);
@@ -202,6 +202,8 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
             number++;
         if (*it_landmark)
             number += (int)cur.size();
+        it_viapoint++;
+        it_landmark++;
     }
     m_controlpoints.resize(3, number);
 
