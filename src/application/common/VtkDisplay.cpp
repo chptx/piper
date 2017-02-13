@@ -782,6 +782,7 @@ namespace piper {
         {
             return actors[name]->GetProperty()->GetOpacity();
         }
+        else return -1;
     }
 
     void VtkDisplay::SetObjectOpacity(std::string name, float alpha)

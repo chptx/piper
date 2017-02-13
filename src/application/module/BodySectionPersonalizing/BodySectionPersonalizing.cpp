@@ -463,8 +463,7 @@ namespace piper {
             m_antrhopoTreeProxy->sort(0);
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
-            connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::InitModuleData);
-            connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::doInitpersonalizer);
+            connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::anthropoModelChanged);
 
             //coonect model signals to properties changed signals
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
@@ -510,9 +509,9 @@ namespace piper {
             
             connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
 
-            //doInitModuleData();
-            //InitModuleDisplay();
-		}
+            m_anthropoModel.setModel(&Context::instance().project().model());
+            m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+        }
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
             //clear body segment
@@ -615,7 +614,6 @@ namespace piper {
         
         void BodySectionPersonalizing::doInitModuleData() {
             pInfo() << INFO << "Module Initialisation.";
-            InitModuleDisplay();
             //pInfo() << INFO << "Initialisation of body section module.";
             // init list hbm landmarks
             hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
@@ -653,27 +651,7 @@ namespace piper {
             m_currentBodysection = "";
             // clean model
             //
-            doInitpersonalizer();
        }
-
-        void BodySectionPersonalizing::InitModuleDisplay() {
-            // change opacity of skin entities
-            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-                for (auto const& cur : entities) {
-                    if (cur.first.substr(0, 4) == "Skin")
-                        Context::instance().display().SetObjectOpacity(cur.first, 0.2);
-                }
-            Context::instance().display().Refresh();
-            //
-        }
-
-        void BodySectionPersonalizing::doInitpersonalizer() {
-            pInfo() << INFO << "Anthropometric model Initialisation.";
-            m_anthropoModel.setModel(&Context::instance().project().model());
-            m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
-            emit this->anthropoModelChanged();
-            //
-        }
 
         void BodySectionPersonalizing::importAnthropoModel(QUrl filename){
             if (Context::instance().hasModel()) {
@@ -742,7 +720,6 @@ namespace piper {
             m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
             pInfo() << DONE;
 
-            doInitpersonalizer();
             updateModuleGUI();
         }
 
@@ -1516,7 +1493,6 @@ namespace piper {
             emit this->hbmlandmarksChanged();
             emit this->hbmskinentitiesChanged();
             emit this->hbmcontrolpointsChanged();
-            emit this->anthropoModelChanged();
 
             emit this->modelBodySegmentChanged();
             emit this->modelBodysectionChanged();

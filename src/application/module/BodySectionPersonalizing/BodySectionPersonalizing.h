@@ -380,7 +380,6 @@ namespace piper {
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
 
 
-            void InitModuleDisplay();
             void setOperationSignals(bool moduleData, bool anthropomodel);
             static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
 
@@ -491,7 +490,6 @@ private:
 
             piper::hbm::Nodes hbm_nodes;
 
-            void doInitpersonalizer();
             void doInitModuleData();
             void updateModuleGUI();
             void doSaveKrigingControlPoints(std::string const &name);

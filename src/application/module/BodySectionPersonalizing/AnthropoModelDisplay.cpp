@@ -19,14 +19,32 @@ namespace piper {
             , m_display(Context::instance().display())
             , m_previewValid(false)
         {
-            Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
-            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
-            Context::instance().display().Refresh();
+            m_display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+            m_display.ActivateDisplayMode(DISPLAY_MODE::AXES);
+            m_display.ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
+            m_display.Refresh();
         }
 
         AnthropoModelDisplay::~AnthropoModelDisplay() {
         }
+
+        //void AnthropoModelDisplay::setupDisplay(bool const& refreshDisplay, bool restore) {
+        //    hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
+        //    m_skinopacity.clear();
+        //    for (auto const& cur : entities) {
+        //        if (cur.first.substr(0, 4) == "Skin")  {
+        //            if (!restore) {
+        //                m_skinopacity[cur.first] = m_display.GetObjectOpacity(cur.first);
+        //                m_display.SetObjectOpacity(cur.first, 0.2);
+        //            }
+        //            else {
+        //                m_display.SetObjectOpacity(cur.first, m_skinopacity[cur.first]);
+        //            }
+        //        }
+        //    }
+        //    if (refreshDisplay)
+        //        m_display.Refresh();
+        //}
 
         void AnthropoModelDisplay::displaySourceComponent(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame) {
             displaySourceComponent(name.toStdString(), visible, refreshDisplay, trame);
@@ -516,7 +534,7 @@ namespace piper {
                 controlPointMesh->SetPoints(controlPointPoints);
                 for (auto const& cur : vcoord)
                     controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-                m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, Context::instance().display().POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ALL, false, false);
+                m_display.AddGroupOfPoints(controlPointMesh, nameactor, false, m_display.POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ALL, false, false);
             }
 
         }

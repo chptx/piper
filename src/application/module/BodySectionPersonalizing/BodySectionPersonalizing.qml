@@ -19,6 +19,7 @@ ModuleLayout
     id: root
 
 
+
     content: DefaultVtkViewer {}
     toolbar:ColumnLayout {
         anchors.fill: parent
@@ -145,7 +146,7 @@ ModuleLayout
             }
             Connections {
                 target: context
-                onModelChanged: {
+                onVisDataLoaded: {
                     if (visible)
                         myAnthropoModelDisplayGUI.refreshPreview()
                 }
