@@ -33,10 +33,17 @@ class Model(SofaPython.sml.Model):
         self.articularCapsuleBoneMetadata = dict()
         self.ligamentAttachMetadata = dict()
         for name, metadata in hbmModel.metadata().genericmetadatas().iteritems() :
-            if "bone_region" in name:
-                self.articularCapsuleBoneMetadata[name] = metadata
-            elif "ligament_attach" in name:
-                self.ligamentAttachMetadata[name] = metadata
+            nameList = name.split("__")
+            if len(nameList) != 3:
+                continue
+            if "bone_region" == nameList[0]:
+                if not nameList[1] in self.articularCapsuleBoneMetadata:
+                    self.articularCapsuleBoneMetadata[nameList[1]] = []
+                self.articularCapsuleBoneMetadata[nameList[1]].append(metadata)
+            elif "ligament_attach" == nameList[0]:
+                if not nameList[1] in self.ligamentAttachMetadata:
+                    self.ligamentAttachMetadata[nameList[1]] = []
+                self.ligamentAttachMetadata[nameList[1]].append(metadata)
         # create solids from piper entities
         self.isSkinMultiEntities = False
         # gather model entities into skin solids
@@ -72,20 +79,13 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")
-                    for name,metadata in self.articularCapsuleBoneMetadata.iteritems():
-                        if solid.name in name:
-                            nodeIds = metadata.getNodeIdVec(hbmModel.fem())
-                            nodeIdToIndex = entity.getEnvelopNodesToIndexMap(hbmModel.fem())
-                            group = SofaPython.sml.Model.Mesh.Group()
-                            for id in nodeIds:
-                                if not id in nodeIdToIndex:
-                                    piper.app.logWarning("no node {0} in entity {1} as requested by {2} - ignored".format(id, solid.name, name))
-                                    continue
-                                group.index.append(nodeIdToIndex[id])
+                    if solid.name in self.articularCapsuleBoneMetadata:
+                        for metadata in self.articularCapsuleBoneMetadata[solid.name]:
+                            group = self.getMeshGroupFromGenericMetadata(hbmModel.fem(), entity, metadata)
                             group.tags.add("capsule")
                             group.tags.add("toBePainted")
-                            mesh.group[name] = group
-
+                            mesh.group[metadata.name().split("__")[2]] = group
+                            piper.app.logDebug("group {0} on bone {1}".format(metadata.name(), solid.name))
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Articular_capsule"):
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
@@ -288,6 +288,16 @@ class Model(SofaPython.sml.Model):
 
             self.surfaceLinks[contact.id]=contact
 
+    def getMeshGroupFromGenericMetadata(self, fem, entity, metadata):
+        nodeIds = metadata.getNodeIdVec(fem)
+        nodeIdToIndex = entity.getEnvelopNodesToIndexMap(fem)
+        group = SofaPython.sml.Model.Mesh.Group()
+        for id in nodeIds:
+            if not id in nodeIdToIndex:
+                piper.app.logWarning("No node {0} in entity {1} as requested by {2} - ignored".format(id, entity.name(), metadata.name()))
+                continue
+            group.index.append(nodeIdToIndex[id])
+        return group
     def addBoneCollision(self):
         # create collision between bones for bones anatomically involved in the same joint
         boneCollisions = list()
