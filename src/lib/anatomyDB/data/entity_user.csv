@@ -11,3 +11,6 @@ Left_anterior_cruciate_ligament,,FMA,,,Ligament,Anatomical_entity,Left_knee_join
 Left_lateral_collateral_ligament,,FMA,,,Ligament,Anatomical_entity,Left_knee_joint,Left_femur,Left_fibula
 Left_medial_collateral_ligament,,FMA,,,Ligament,Anatomical_entity,Left_knee_joint,Left_femur,Left_tibia
 Left_posterior_cruciate_ligament,,FMA,,,Ligament,Anatomical_entity,Left_knee_joint,Left_femur,Left_tibia
+Left_patellar_ligament,,,,,,,,,
+Left_medial_meniscus,,FMA,,,Cartilage,Anatomical_entity,Left_knee_joint,Left_tibia,
+Left_lateral_meniscus,,FMA,,,Cartilage,Anatomical_entity,Left_knee_joint,Left_tibia,
