@@ -649,6 +649,7 @@ using namespace std;
 
                 Metadata::InteractionControlPointCont & ctrlPtCont = hbmodel.metadata().interactionControlPoints();
                 // for each source control point subset, write the source to file for the script
+                int c_sIndex = 0; // index for traversin the coord_source array which is a concatenation of all subsets of control points
                 for (auto &subset : ctrlPtCont[m_setname]) // do it in the order the subsets are stored in the container to be able to reproduce it when reading back the result
                 {
                     std::string key;
@@ -657,10 +658,10 @@ using namespace std;
                     if (subset.second.getAssociation() == "skin")
                         id_source = &id_source_skin;
                     if (id_source->size() > 0) {
-                        for (size_t n = 0; n < id_source->size(); n++) 
+                        for (size_t n = 0; n < id_source->size(); n++, c_sIndex++)
                         {
                             hbmodel.fem().getInfoId<Node>((*id_source)[n], key, idfe); // get the FE id and write it
-                            myfile << idfe.id << " " << coord_source[n][0] << " " << coord_source[n][1] << " " << coord_source[n][2] << std::endl;
+                            myfile << idfe.id << " " << coord_source[c_sIndex][0] << " " << coord_source[c_sIndex][1] << " " << coord_source[c_sIndex][2] << std::endl;
                         }
                     }
                 }
@@ -722,7 +723,7 @@ using namespace std;
             Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
 
             //store data in a ctrlptset
-            auto it = myLoader.getData().begin();
+            auto scriptResults = myLoader.getData().begin();
             int i = 0;
             hbm::Coord tempCoord;
             coord_target_skin.clear();
@@ -749,13 +750,12 @@ using namespace std;
                 }
                 for (size_t i = 0; i < subset.second.getNbControlPt(); i++) // read the amount of control points that was in the source
                 {
-                    for (int j = 0; j < 3; j++, it++)
-                        tempCoord[j] = *it;
+                    for (int j = 0; j < 3; j++, scriptResults++)
+                        tempCoord[j] = *scriptResults;
 
                     target->push_back(tempCoord);
                 }
             }
-
             if (!coord_target_skin.empty()) // if the control points are in different subsets, set them as two distinctive targets
             {
                 // define target
@@ -820,7 +820,6 @@ using namespace std;
                         id_source = &id_source_skin;
                     if (vid.size() > 0) {
                         for (auto const& id : vid) {
-                            Coord const& coord = hbm.fem().getNode(id).get();
                             id_source->push_back(id);
                             coord_source.push_back(hbm.fem().getNode(id).get());
                         }
