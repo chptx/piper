@@ -26,9 +26,9 @@ Dialog {
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
 
-        param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
-        param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
-        param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
+//        param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
+//        param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
+//        param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
 
         param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
     }
@@ -214,46 +214,46 @@ Dialog {
             }
         }
 
-        GroupBox {
-            Layout.fillWidth: true
-            title: "Physics based Deformation"
-            GridLayout {
-                columns: 2
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    text: "bone collision:"
-                }
-                Switch {
-                    id: param_PhysPosiDefo_boneCollisionEnabled
-                    onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    text: "voxel size:"
-                }
-                SpinBox {
-                    id: param_PhysPosiDefo_voxelSize
-                    minimumValue: 0
-                    maximumValue: 0.1
-                    decimals: 3
-                    stepSize: 0.001 // 1 mm
-                    suffix: "m"
-                    onValueChanged: { moduleParameter.PhysPosiDefo_voxelSize = value; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    text: "affine density:"
-                }
-                SpinBox {
-                    id: param_PhysPosiDefo_affineDensity
-                    minimumValue: 0
-                    maximumValue: 10000
-                    stepSize: 100
-                    suffix: "/m3"
-                    onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
-                }
-            }
-        }
+//        GroupBox {
+//            Layout.fillWidth: true
+//            title: "Physics based Deformation"
+//            GridLayout {
+//                columns: 2
+//                Label {
+//                    Layout.alignment: Qt.AlignRight
+//                    text: "bone collision:"
+//                }
+//                Switch {
+//                    id: param_PhysPosiDefo_boneCollisionEnabled
+//                    onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
+//                }
+//                Label {
+//                    Layout.alignment: Qt.AlignRight
+//                    text: "voxel size:"
+//                }
+//                SpinBox {
+//                    id: param_PhysPosiDefo_voxelSize
+//                    minimumValue: 0
+//                    maximumValue: 0.1
+//                    decimals: 3
+//                    stepSize: 0.001 // 1 mm
+//                    suffix: "m"
+//                    onValueChanged: { moduleParameter.PhysPosiDefo_voxelSize = value; }
+//                }
+//                Label {
+//                    Layout.alignment: Qt.AlignRight
+//                    text: "affine density:"
+//                }
+//                SpinBox {
+//                    id: param_PhysPosiDefo_affineDensity
+//                    minimumValue: 0
+//                    maximumValue: 10000
+//                    stepSize: 100
+//                    suffix: "/m3"
+//                    onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
+//                }
+//            }
+//        }
 
         GroupBox
         {            

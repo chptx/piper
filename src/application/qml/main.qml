@@ -775,7 +775,7 @@ ApplicationWindow {
             MenuItem { action: krigingAction }
             MenuSeparator { }
             MenuItem { action: physPositioningInteractiveAction }
-            MenuItem { action: physPositioningDeformationAction }
+//            MenuItem { action: physPositioningDeformationAction }
             MenuItem { action: contourDeformationAction }
             MenuSeparator { }
             MenuItem { action: meshoptimizingAction }
@@ -882,11 +882,11 @@ ApplicationWindow {
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
-                    Button {
-                        action: physPositioningDeformationAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
+//                    Button {
+//                        action: physPositioningDeformationAction
+//                        activeFocusOnPress: true
+//                        style: moduleButtonStyle
+//                    }
                     Button {
                         action: contourDeformationAction
                         activeFocusOnPress: true
