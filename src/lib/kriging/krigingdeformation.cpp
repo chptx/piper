@@ -41,6 +41,7 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
     _solverState(SolverSystemState::notSolved), _kernelType(KernelType::geodesic), _solverType(SolverType::partialPivLU),
     _systemMat(NULL), _solutionMat(NULL), _srcSurface(geodesicSurface)
 {
+    _ctrlPtWeightArray = std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
     InitCtrlPt();
 }
 
@@ -173,7 +174,7 @@ bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist){
 	}
 #endif
 
-      if(_kernelType!=KernelType::euclidian)
+     if (_kernelType != KernelType::euclidian || _kernelType == KernelType::geodesic)
         _initState=InitState::ctrlPtVerifInit;
 
      return true;//_identicalCtrlPtId.empty();
@@ -183,7 +184,7 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
     if(_initState<InitState::ctrlPtVerifInit)
         return false;
     if(_identicalCtrlPtId.empty()){
-         if(_kernelType!=KernelType::euclidian)
+        if (_kernelType != KernelType::euclidian || _kernelType == KernelType::geodesic)
             _initState=InitState::ctrlPtCleanedInit;
         return true;
     }
@@ -204,8 +205,8 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
          newCtrlPtSrc->resize(_nbCtrlPt-_identicalCtrlPtId.size(),_nbDim);
          newCtrlPtDest->resize(_nbCtrlPt-_identicalCtrlPtId.size(),_nbDim);
          newWeights->resize(_nbCtrlPt-_identicalCtrlPtId.size());
-          if(_kernelType==KernelType::euclidian)
-            newSystemMat->resize(_nbCtrlPt-_identicalCtrlPtId.size()+_nbHomogeneousDim,_nbCtrlPt-_identicalCtrlPtId.size()+_nbHomogeneousDim);
+         if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic)
+             newSystemMat->resize(_nbCtrlPt - _identicalCtrlPtId.size() + _nbHomogeneousDim, _nbCtrlPt - _identicalCtrlPtId.size() + _nbHomogeneousDim);
     }
     catch(std::bad_alloc e)
     {
@@ -223,7 +224,7 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
             newCtrlPtSrc->middleRows(new_lastIt,nbElem).noalias() = _srcCtrlPt->middleRows(lastIt,nbElem);
             newCtrlPtDest->middleRows(new_lastIt,nbElem).noalias() = _destCtrlPt->middleRows(lastIt,nbElem);
             newWeights->middleRows(new_lastIt,nbElem) = _ctrlPtWeightArray->middleRows(lastIt,nbElem);
-            if(_kernelType==KernelType::euclidian){
+            if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic){
                 newSystemMat->block(new_lastIt,new_lastIt,nbElem,nbElem).noalias() = _systemMat->block(lastIt,lastIt,nbElem,nbElem);
                 for(int i=0;i<lastItVec.size();i++){
                     newSystemMat->block(new_lastItVec[i], new_lastIt ,nbElemVec[i],nbElem).noalias() = _systemMat->block(lastItVec[i],lastIt,nbElemVec[i],nbElem);
@@ -244,11 +245,14 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
         newCtrlPtSrc->bottomRows(_nbCtrlPt-lastIt).noalias()  =_srcCtrlPt->bottomRows(_nbCtrlPt-lastIt);
         newCtrlPtDest->bottomRows(_nbCtrlPt-lastIt).noalias()  = _destCtrlPt->bottomRows(_nbCtrlPt-lastIt);
         newWeights->bottomRows(_nbCtrlPt-lastIt) = _ctrlPtWeightArray->bottomRows(_nbCtrlPt-lastIt);
-        if(_kernelType==KernelType::euclidian){
-            newSystemMat->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias() =_systemMat->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim);
+        if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic){
+            newSystemMat->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias() 
+                =_systemMat->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim);
              for(int i=0;i<lastItVec.size();i++){
-                    newSystemMat->block(new_lastItVec[i], new_lastIt ,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias()  = _systemMat->block(lastItVec[i],lastIt,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim);
-                    newSystemMat->block(new_lastIt,new_lastItVec[i] ,_nbCtrlPt-lastIt+_nbHomogeneousDim,nbElemVec[i]).noalias()  = _systemMat->block(lastIt,lastItVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim,nbElemVec[i]);
+                    newSystemMat->block(new_lastItVec[i], new_lastIt ,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias() 
+                        = _systemMat->block(lastItVec[i],lastIt,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim);
+                    newSystemMat->block(new_lastIt,new_lastItVec[i] ,_nbCtrlPt-lastIt+_nbHomogeneousDim,nbElemVec[i]).noalias() 
+                        = _systemMat->block(lastIt,lastItVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim,nbElemVec[i]);
                 }
         }
     }
@@ -263,13 +267,9 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
     _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
     _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
 
-    if(_kernelType==KernelType::euclidian)
-    {
-         _systemMat->resize(_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim);
+    if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic)
          _systemMat=newSystemMat;
-    }  
- 
-    if(_kernelType!=KernelType::euclidian)
+    else
         _initState=InitState::ctrlPtCleanedInit;
     return true;
 }
@@ -361,8 +361,15 @@ bool KrigingDeformation::ComputeGeodesicDistCorrelationMatrix()
                 return false;
         // compute the distance
         gdist->Update();
-        _systemMat = gdist->GetDistanceMatrix(); // TODO - test if this works, i.e. if it's really this simple
-        
+        std::shared_ptr<Eigen::MatrixXd> geoDis = gdist->GetDistanceMatrix(); // TODO - test if this works, i.e. if it's really this simple
+        // copy the result (the _systemMat also has additional rows and columns - keep them)
+        for (int i = 0; i<_nbCtrlPt; i++){
+            for (int j = i ; j<_nbCtrlPt; j++){
+                double dist = (*geoDis)(i, j);
+                (*_systemMat)(i, j) = dist;
+                (*_systemMat)(j, i) = dist;
+            }
+        }
         _systemMat->topLeftCorner(_nbCtrlPt, _nbCtrlPt).diagonal() = *_ctrlPtWeightArray; // put nuggets
         _initState = InitState::correlationInit;
     }

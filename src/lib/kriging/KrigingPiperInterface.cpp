@@ -286,12 +286,12 @@ void KrigingPiperInterface::preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> 
 {
     if (surfaceMeshGeodesic
         && (size_t)surfaceMeshGeodesic->GetNumberOfPoints() >= piperSrcCtrlPt.size() // necessarry, but not sufficient condition - but relatively easy to test and should get rid of simple errors like empty mesh specified etc.)
-        && surfaceMeshGeodesic->GetPointData()->HasArray(ORIGINAL_POINT_IDS)) // only continue if the mapping between the FE model and the surface mesh is done, otherwise ignore it)
+        && surfaceMeshGeodesic->GetPointData()->HasArray("nid")) // only continue if the mapping between the FE model and the surface mesh is done, otherwise ignore it)
     {
         // if all points are the control points, we don't need to bother with the CHOSENPOINTS array, just use all. otherwise create it
         if ((size_t)surfaceMeshGeodesic->GetNumberOfPoints() > piperSrcCtrlPt.size())
         {
-            vtkSmartPointer<vtkIdTypeArray> origNodes = vtkIdTypeArray::SafeDownCast(surfaceMeshGeodesic->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+            vtkSmartPointer<vtkIdTypeArray> origNodes = vtkIdTypeArray::SafeDownCast(surfaceMeshGeodesic->GetPointData()->GetArray("nid"));
             // first we have to create an inverted map of the orig nodes to be able to get vtk id by the FE id
             std::map<int, vtkIdType> inverseOrigNodes;
             for (vtkIdType i = 0; i < origNodes->GetNumberOfTuples(); i++)
@@ -306,7 +306,6 @@ void KrigingPiperInterface::preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> 
             for (Id id : piperSrcCtrlPt) // mark control points
                 chosenNodes->SetValue(inverseOrigNodes[id], 1);
         }
-
         // store the mesh to later pass it in the compute function
         this->_surfaceGeodesicMesh = surfaceMeshGeodesic;
     }

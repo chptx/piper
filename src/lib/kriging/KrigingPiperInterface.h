@@ -36,8 +36,8 @@ public :
     /// <param name="piperTargetCtrlPt">IDs of the model's points to be used as target control points. Size (and correspondence) must match the piperSrcCtrlPt size.</param>
     /// <param name="piperCtrlPtWeight">For each control point, nugget to assign to it. Size must match piperSrcCtrlPt size.</param>
     /// <param name="surfaceMeshGeodesic">If specified, geodesic distance of control points on this mesh will be used instead of euclidean distance.
-    /// The control points must be points on this mesh. Furthermore, the mesh must contain ORIGINAL_POINT_IDS (macro defined in VtkSelectionTools.h) pointData array
-    /// (vtkIdTypeArray) which for each point of the surfaceMeshGeodesic contains the original ID in the FE model. 
+    /// The control points must be points on this mesh. Furthermore, the mesh must contain "nid" pointData array
+    /// (vtkIdTypeArray) which for each point of the surfaceMeshGeodesic contains the original piper ID in the FE model. 
     /// If this array is not present, euclidean distance will be used - i.e. this surface mesh will be ignored.</param>
     void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
         piper::hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
@@ -56,8 +56,8 @@ public :
     /// <param name="piperTargetCtrlPt">IDs of the model's points to be used as target control points. Size (and correspondence) must match the piperSrcCtrlPt size.</param>
     /// <param name="nuggetForAllPoints">Nugget to assign to all control points.</param>
     /// <param name="surfaceMeshGeodesic">If specified, geodesic distance of control points on this mesh will be used instead of euclidean distance.
-    /// The control points must be points on this mesh. Furthermore, the mesh must contain ORIGINAL_POINT_IDS (macro defined in VtkSelectionTools.h) pointData array
-    /// (vtkIdTypeArray) which for each point of the surfaceMeshGeodesic contains the original ID in the FE model.
+    /// The control points must be points on this mesh. Furthermore, the mesh must contain "nid" pointData array
+    /// (vtkIdTypeArray) which for each point of the surfaceMeshGeodesic contains the original piper ID in the FE model.
     /// If this array is not present, euclidean distance will be used - i.e. this surface mesh will be ignored.</param>
     void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
         piper::hbm::VId const& piperTargetCtrlPt, double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
