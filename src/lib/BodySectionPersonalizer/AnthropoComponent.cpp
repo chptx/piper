@@ -479,7 +479,6 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
                 angle(n) += 360;
             radius(n) = std::sqrt((std::pow(m_component.col(n)(1), 2) + std::pow(m_component.col(n)(0), 2)));
         }
-        std::cout << "getPointatPosition 1 " << m_name << " - " << m_component.cols() << std::endl;
         double weight, weight2;
         int index, index2, index_first, index_second;
         (angle.array() - position).abs().matrix().minCoeff(&index);
@@ -496,14 +495,12 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
             index_first = index - 1;
             index_second = index + 1;
         }
-        std::cout << "getPointatPosition 2 " << m_name << std::endl;
         index2 = (angulardistance(angle(index_first), position) >= 0 && angulardistance(angle(index), position) <= 0) ? index_first : index_second;
         weight = fabs(angulardistance(angle(index2), position) / angulardistance(angle(index), angle(index2)));
         weight2 = fabs(angulardistance(angle(index), position) / angulardistance(angle(index), angle(index2)));
         m_component = m_sectionentity * m_component;
         local = m_sectionentity;
         local.translation() = m_component.col(index) * weight + m_component.col(index2) * weight2;
-        std::cout << "getPointatPosition 3 " << m_name << std::endl;
     }
     return local;
 }
