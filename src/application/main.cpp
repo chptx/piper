@@ -44,6 +44,7 @@
 
 
 #include <QtDebug>
+#include <QLocale>
 #include <QCommandLineParser>
 #include <QtQml>
 #include <QQmlApplicationEngine>
@@ -62,6 +63,9 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
     QCoreApplication::setApplicationVersion(QString("%1.%2.%3").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR).arg(PIPER_VERSION_PATCH));
+
+    // for string/floating point number convertions done with Qt
+    QLocale::setDefault(QLocale::C);
 
     QApplication app(argc, argv);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
