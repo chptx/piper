@@ -1,22 +1,10 @@
 ﻿#include "BodySectionPersonalizing.h"
 
-#include <QDebug>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QFuture>
-#include <QtConcurrent/QtConcurrent>
-
 #include <vtkMath.h>
 
 #include <utility>
 #include <functional>
 
-#include <tinyxml/tinyxml2.h>
-
-#include "common/message.h"
-#include "common/logging.h"
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 

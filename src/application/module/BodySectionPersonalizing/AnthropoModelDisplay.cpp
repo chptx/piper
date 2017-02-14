@@ -2,12 +2,8 @@
 
 #include "hbm/types.h"
 
-#include "common/message.h"
-#include "common/logging.h"
 #include "common/Context.h"
 
-#include <vtkIntArray.h>
-#include <vtkSmartPointer.h>
 #include <vtkPointData.h>
 
 namespace piper {

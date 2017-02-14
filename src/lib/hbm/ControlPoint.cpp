@@ -183,7 +183,7 @@ namespace piper {
             serializeValueCont(xmlWeight, weightCont);
             element->InsertEndChild(xmlWeight);
         }
-        if (globalWeight != NAN)
+        if (!isnan(globalWeight))
             element->SetAttribute("weight",globalWeight);
         if (association != "")
             element->SetAttribute("association", association.c_str());

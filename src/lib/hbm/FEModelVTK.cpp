@@ -3,11 +3,10 @@
 #include "vtkFloatArray.h"
 #include "vtkPoints.h"
 #include "vtkCellType.h"
-#include "vtkIdTypeArray.h"
 #include "vtkCellArray.h"
+#include <vtkLongLongArray.h>
 #include "vtkXMLUnstructuredGridWriter.h"
 #include "vtkXMLUnstructuredGridReader.h"
-#include "vtkCellData.h"
 #include "vtkPointData.h"
 #include "vtkCell.h"
 #include "FEModel.h"
@@ -80,8 +79,25 @@ namespace piper {
                 vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
                 m_mesh->SetPoints(points);
             }
-            //
-
+            // convert all longlong arrays to vtkIdTypeArrays - the XMLReaded uses longlong, but most other vtk classes use vtkIdType
+            // and although those two types are the same, the array types are not easily casted to the other type
+            // if vtkIdType != long long...the file was created using other version of piper (other version of VTK)...all we can do is hope it will work
+#if VTK_ID_TYPE_IMPL == VTK_LONG_LONG
+            for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+            {
+                vtkDataArray *curArray = m_mesh->GetPointData()->GetArray(i);
+                if (curArray->GetDataType() == VTK_LONG_LONG)
+                {
+                    vtkSmartPointer<vtkIdTypeArray> ar = vtkSmartPointer<vtkIdTypeArray>::New();
+                    ar->SetName(curArray->GetName());
+                    ar->SetNumberOfComponents(curArray->GetNumberOfComponents());
+                    ar->SetNumberOfTuples(curArray->GetNumberOfTuples());
+                    for (vtkIdType j = 0; j < curArray->GetNumberOfTuples(); j++)
+                        ar->SetTuple(j, curArray->GetTuple(j));
+                }
+                    
+            }
+#endif
             m_2DElementMesh = NULL;
             m_mesh2Drep = NULL;
             m_skin = NULL;
@@ -182,11 +198,11 @@ namespace piper {
                 vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
                 points->Allocate(skinnodeids.size());
                 points->SetNumberOfPoints(skinnodeids.size());
-                vtkSmartPointer<vtkIdTypeArray> skinOrigPoints = vtkSmartPointer<vtkIdTypeArray>::New();
+                vtkSmartPointer<vtkLongLongArray> skinOrigPoints = vtkSmartPointer<vtkLongLongArray>::New();
                 skinOrigPoints->SetNumberOfComponents(1);
                 skinOrigPoints->SetName("nid");
                 skinOrigPoints->SetNumberOfValues(points->GetNumberOfPoints());
-                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+                vtkSmartPointer<vtkLongLongArray> nid = vtkLongLongArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
                 int  i = 0;
                 std::map<vtkIdType, vtkIdType> origIdMap;
                 for (Id id : s)
@@ -202,14 +218,14 @@ namespace piper {
                 m_skin = vtkSmartPointer<vtkPolyData>::New();
                 m_skin->Allocate();
                 // get elements
-                vtkSmartPointer<vtkIdTypeArray> skinOrigCells = vtkSmartPointer<vtkIdTypeArray>::New();
+                vtkSmartPointer<vtkLongLongArray> skinOrigCells = vtkSmartPointer<vtkLongLongArray>::New();
                 skinOrigCells->SetName(ORIGINAL_CELL_IDS);
                 skinOrigCells->SetNumberOfComponents(1);
                 vtkIdType mappedPoints[10]; // allocated a big enough storage for element points
                 for (auto const& cur : listskins)
                 {
                     vtkSmartPointer<vtkUnstructuredGrid> entity = m_entitymesh[cur];
-                    vtkSmartPointer<vtkIdTypeArray> origCellIds = vtkIdTypeArray::SafeDownCast(entity->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                    vtkSmartPointer<vtkLongLongArray> origCellIds = vtkLongLongArray::SafeDownCast(entity->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                     for (vtkIdType i = 0; i < entity->GetNumberOfCells(); i++) // insert the skin entity's cell into the concatenated mesh along with the orig ID
                     {
                         vtkCell *curCell = entity->GetCell(i);
@@ -240,7 +256,7 @@ namespace piper {
                 for (int i = 0; i < entityMesh->GetPointData()->GetNumberOfArrays(); i++)
                     ret->GetPointData()->AddArray(entityMesh->GetPointData()->GetArray(i));
 
-                vtkSmartPointer<vtkIdTypeArray> origCells = vtkSmartPointer<vtkIdTypeArray>::New();
+                vtkSmartPointer<vtkLongLongArray> origCells = vtkSmartPointer<vtkLongLongArray>::New();
                 origCells->Initialize();
                 origCells->SetName(ORIGINAL_CELL_IDS);
                 ret->GetCellData()->AddArray(origCells);
@@ -250,21 +266,9 @@ namespace piper {
                     vtkDataArray *curArray = entityMesh->GetCellData()->GetArray(i);
                     if (std::string(curArray->GetName()) != ORIGINAL_CELL_IDS)
                     {
-
-                        vtkSmartPointer<vtkDataArray> targetData;
-
-                        if (curArray->GetClassName() == "vtkSignedCharArray")
-                            targetData = vtkSmartPointer<vtkSignedCharArray>::New();
-                        else if (curArray->GetClassName() == "vtkIntArray")
-                            targetData = vtkSmartPointer<vtkIntArray>::New();
-                        else if (curArray->GetClassName() == "vtkIdTypeArray")
-                            targetData = vtkSmartPointer<vtkIdTypeArray>::New();
-                        else if (curArray->GetClassName() == "vtkFloatArray")
-                            targetData = vtkSmartPointer<vtkFloatArray>::New();
-                        else if (curArray->GetClassName() == "vtkBitArray")
-                            targetData = vtkSmartPointer<vtkBitArray>::New();
-                        else
-                            targetData = vtkSmartPointer<vtkDoubleArray>::New(); // most general, should always work
+                        vtkDataArray *temp = vtkDataArray::CreateDataArray(curArray->GetDataType());
+                        vtkSmartPointer<vtkDataArray> targetData = vtkSmartPointer<vtkDataArray>::NewInstance(temp);
+                        temp->Delete();
 
                         targetData->Initialize(); // reset to empty state
                         targetData->SetName(curArray->GetName());
@@ -274,7 +278,7 @@ namespace piper {
                 }
 
                 // copy connectivity - extract only 2D elements from the cell data
-                for (int i = 0; i < entityMesh->GetNumberOfCells(); i++)
+                for (vtkIdType i = 0; i < entityMesh->GetNumberOfCells(); i++)
                 {
                     vtkCell *curCell = entityMesh->GetCell(i);
                     if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
@@ -304,7 +308,7 @@ namespace piper {
                     m_mesh2Drep->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
 
                 // an array to map the cells of the new mesh to cells of the original mesh
-                vtkSmartPointer<vtkIdTypeArray> cell_map = vtkSmartPointer<vtkIdTypeArray>::New();
+                vtkSmartPointer<vtkLongLongArray> cell_map = vtkSmartPointer<vtkLongLongArray>::New();
                 cell_map->SetNumberOfComponents(1);
                 cell_map->Initialize();
 
@@ -335,19 +339,9 @@ namespace piper {
                 for (int i = 0; i < m_mesh->GetCellData()->GetNumberOfArrays(); i++)
                 {
                     vtkSmartPointer<vtkDataArray> curArray = m_mesh->GetCellData()->GetArray(i);
-                    vtkSmartPointer<vtkDataArray> targetData;
-                    if (curArray->GetClassName() == "vtkSignedCharArray")
-                        targetData = vtkSmartPointer<vtkSignedCharArray>::New();
-                    else if (curArray->GetClassName() == "vtkIntArray")
-                        targetData = vtkSmartPointer<vtkIntArray>::New();
-                    else if (curArray->GetClassName() == "vtkIdTypeArray")
-                        targetData = vtkSmartPointer<vtkIdTypeArray>::New();
-                    else if (curArray->GetClassName() == "vtkFloatArray")
-                        targetData = vtkSmartPointer<vtkFloatArray>::New();
-                    else if (curArray->GetClassName() == "vtkBitArray")
-                        targetData = vtkSmartPointer<vtkBitArray>::New();
-                    else
-                        targetData = vtkSmartPointer<vtkDoubleArray>::New(); // most general, should always work
+                    vtkDataArray *temp = vtkDataArray::CreateDataArray(curArray->GetDataType());
+                    vtkSmartPointer<vtkDataArray> targetData = vtkSmartPointer<vtkDataArray>::NewInstance(temp);
+                    temp->Delete();
                     targetData->SetNumberOfComponents(1);
                     targetData->SetNumberOfTuples(cell_map->GetNumberOfTuples());
 
@@ -367,7 +361,7 @@ namespace piper {
         {
             hbm::VId selEle;
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);
-            vtkSmartPointer<vtkIdTypeArray> eid = vtkIdTypeArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
+            vtkSmartPointer<vtkLongLongArray> eid = vtkLongLongArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
             for (vtkIdType i = 0; i < sel_ele->GetNumberOfTuples(); i++)
             {
                 if (m_mesh->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
@@ -376,7 +370,7 @@ namespace piper {
             for (auto entity : m_entitymesh)
             {
                 vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
-                vtkSmartPointer<vtkIdTypeArray> origCells = vtkIdTypeArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                vtkSmartPointer<vtkLongLongArray> origCells = vtkLongLongArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                 for (vtkIdType i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
                 {
                     if (entity.second->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)
@@ -394,7 +388,7 @@ namespace piper {
             hbm::VId selEleFlesh;
             hbm::VId allSelEntiEle;
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);
-            vtkSmartPointer<vtkIdTypeArray> eid = vtkIdTypeArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
+            vtkSmartPointer<vtkLongLongArray> eid = vtkLongLongArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
             for (vtkIdType i = 0; i < sel_ele->GetNumberOfTuples(); i++)
             {
                 if (m_mesh->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
@@ -403,7 +397,7 @@ namespace piper {
             for (auto entity : m_entitymesh)
             {
                 vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
-                vtkSmartPointer<vtkIdTypeArray> origCells = vtkIdTypeArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                vtkSmartPointer<vtkLongLongArray> origCells = vtkLongLongArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                 hbm::VId entityEl = selEleByEnt[entity.first];
                 for (vtkIdType i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
                 {
@@ -428,7 +422,7 @@ namespace piper {
         {
             hbm::VId selNodes;
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+            vtkSmartPointer<vtkLongLongArray> nid = vtkLongLongArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
             for (vtkIdType i = 0; i < sel_ele->GetNumberOfTuples(); i++)
             {
                 if (sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
@@ -441,7 +435,7 @@ namespace piper {
             if (m_mesh->GetPointData()->HasArray("nid"))
             {
                 bool isMeshDefIndex = femodel->getMeshDefType() == MeshDefType::INDEX;
-                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+                vtkSmartPointer<vtkLongLongArray> nid = vtkLongLongArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
                 double coord[3];
                 for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
                 {
@@ -456,7 +450,7 @@ namespace piper {
         {
             bool spy = femodel.setMeshDef_NID(); // the nodes are added based on the "nid" array which contains the FE ids, so the mesh must be in the NID mode
             int nb = m_mesh->GetNumberOfPoints();
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+            vtkSmartPointer<vtkLongLongArray> nid = vtkLongLongArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
             for (vtkIdType i = 0; i < nb; i++) {
                 Id curid = nid->GetValue(i);
                 double coord[3];
@@ -474,7 +468,7 @@ namespace piper {
         {
             bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
             vtkIdType nb = m_mesh->GetNumberOfPoints();
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+            vtkSmartPointer<vtkLongLongArray> nid = vtkLongLongArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
             nb = m_mesh->GetNumberOfCells();
             vtkSmartPointer<vtkIdList> pointids = vtkSmartPointer<vtkIdList>::New();
             ElemDef elemdef;
@@ -513,11 +507,11 @@ namespace piper {
                 vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
                 if (!m_mesh->GetPointData()->HasArray("nid")) // if it does not already have the nid array, create it
                 {
-                    vtkSmartPointer<vtkIdTypeArray> nid_tmp = vtkIdTypeArray::New();
+                    vtkSmartPointer<vtkLongLongArray> nid_tmp = vtkLongLongArray::New();
                     nid_tmp->SetName("nid");
                     m_mesh->GetPointData()->AddArray(nid_tmp);
                 }
-                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+                vtkSmartPointer<vtkLongLongArray> nid = vtkLongLongArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
                 points->SetNumberOfPoints(femodel.getNbNode());
                 nid->SetNumberOfValues(femodel.getNbNode());
                 // insert Points coordinates & nid scalardata
@@ -609,7 +603,7 @@ namespace piper {
                 veid3D.push_back(elem3D.curId(ite));
             }
             // insert eid as celldata
-            vtkSmartPointer<vtkIdTypeArray> eid = vtkSmartPointer<vtkIdTypeArray>::New();
+            vtkSmartPointer<vtkLongLongArray> eid = vtkSmartPointer<vtkLongLongArray>::New();
             eid->SetNumberOfComponents(1);
             eid->SetNumberOfValues(m_mesh->GetNumberOfCells());
             eid->SetName("eid");
@@ -714,7 +708,7 @@ namespace piper {
             vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
             entityMesh->Allocate();
 
-            vtkSmartPointer<vtkIdTypeArray> origCellIds = vtkSmartPointer<vtkIdTypeArray>::New();
+            vtkSmartPointer<vtkLongLongArray> origCellIds = vtkSmartPointer<vtkLongLongArray>::New();
             origCellIds->SetName(ORIGINAL_CELL_IDS);
             origCellIds->Initialize();
             if (m_mapFEIdToVtkId1D.empty() && m_mapFEIdToVtkId2D.empty() && m_mapFEIdToVtkId3D.empty()) // if at least one of them is not empty it means it has been set

@@ -13,9 +13,6 @@
 #include <vtkGeometryFilter.h>
 #include <vtkRendererCollection.h>
 
-#include <iostream>
-#include <fstream>
-#include <sstream>
 #include <utility>
 #include <set>
 #include <tinyxml/tinyxml2.h>
@@ -30,15 +27,12 @@
 #include <vtkSphereSource.h>
 #include <vtkPlaneSource.h>
 
-#include "vtkCellData.h"
-#include "vtkPointData.h"
 #include <boost/container/list.hpp>
 
 #include <utility>
 
 #include <tinyxml/tinyxml2.h>
 
-#include "common/message.h"
 #include "common/logging.h"
 
 #include "anatomyDB/query.h"
@@ -47,16 +41,8 @@
 
 // for visualization
 #include <vtkLookupTable.h>
-#include <vtkCellData.h>
 #include <vtkPointData.h>
-#include <vtkPolyData.h>
-#include "lib/hbm/VtkSelectionTools.h"
-#include <vtkFloatArray.h>
-#include <vtkCellArray.h>
 #include <vtkColorTransferFunction.h>
-#include <vtkBitArray.h>
-#include <vtkDoubleArray.h>
-#include <iostream>
 
 #include <QDebug>
 #include <QString>
@@ -265,9 +251,6 @@ namespace piper {
 			}
 		}
 
-		/// <summary>
-		/// Get the Piper IDs of selected nodes
-		/// </summary>
 		void MetaEditor::getSelectedNodeIDs(QString name, QString type, int create){
 			if (!Context::instance().project().model().empty()) {				
 				VId vId;

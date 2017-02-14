@@ -17,7 +17,6 @@
 #include "vtkFloatArray.h"
 #include "vtkPoints.h"
 #include "vtkCellType.h"
-#include "vtkIdTypeArray.h"
 #include "vtkCellArray.h"
 #include "vtkXMLUnstructuredGridWriter.h"
 #include "vtkXMLUnstructuredGridReader.h"
