@@ -28,6 +28,7 @@ void ModuleParameter::initDefaultMap()
     m_defaultParameter.insert(key("PhysPosiInter", "affineDensity"), (unsigned int)0);
     m_defaultParameter.insert(key("PhysPosiInter", "voxelSize"), (double)8e-3);
     m_defaultParameter.insert(key("PhysPosiInter", "voxelCoarsening"), (unsigned int)2);
+    m_defaultParameter.insert(key("PhysPosiInter", "modelUpdateEnabled"), true);
 
     // Physics based positioning module deformation
     m_defaultParameter.insert(key("PhysPosiDefo", "boneCollisionEnabled"), false);

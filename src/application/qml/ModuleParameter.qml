@@ -26,6 +26,7 @@ Dialog {
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
+        param_PhysPosiInter_modelUpdateEnabled.checked = moduleParameter.PhysPosiInter_modelUpdateEnabled;
 
 //        param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
 //        param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
@@ -220,6 +221,18 @@ Dialog {
                     stepSize: 100
                     suffix: "/m3"
                     onValueChanged: { moduleParameter.PhysPosiInter_affineDensity = value; }
+                }
+
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "HBM nodes update:"
+                }
+                Switch {
+                    id: param_PhysPosiInter_modelUpdateEnabled
+                    onCheckedChanged: { moduleParameter.PhysPosiInter_modelUpdateEnabled = checked; }
+                    ToolTip {
+                        text: "Enable the HBM nodes update functionnality"
+                    }
                 }
             }
         }

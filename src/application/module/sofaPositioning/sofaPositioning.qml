@@ -240,6 +240,7 @@ ModuleLayout {
             Layout.fillHeight: true
         }
         UpdateModel {
+            enabled: moduleParameter.PhysPosiInter_modelUpdateEnabled
             Layout.fillWidth: true
         }
         Button {
