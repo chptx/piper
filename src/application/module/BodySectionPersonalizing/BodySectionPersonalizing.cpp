@@ -452,9 +452,6 @@ namespace piper {
             , m_currentBodySegment("")
             , m_currentBodysection("")
             , m_currentBodydim("")
-            , m_showtarget(false)
-            , m_showtargetcontrolpoint(false)
-            , visualizationOn(false)
         {
             m_antrhopoTree->update();
             m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
@@ -464,6 +461,7 @@ namespace piper {
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
             connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::anthropoModelChanged);
+            connect(this, &BodySectionPersonalizing::anthropoModelCleared, this, &BodySectionPersonalizing::anthropoModelChanged);
 
             //coonect model signals to properties changed signals
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
@@ -578,7 +576,6 @@ namespace piper {
 
         void BodySectionPersonalizing::InitModuleData() {
             if (Context::instance().hasModel()) {
-                visualizationOn = true;
                 m_modelBodySegment->clear();
                 m_modelBodydim->clear();
                 m_modelBodysection->clear();
@@ -591,7 +588,6 @@ namespace piper {
                     false, false, false, false, false);
             }
             else {
-                visualizationOn = false;
                 m_hbmlandmarks->clear();
                 m_hbmskinentities->clear();
                 m_hbmcontrolpoints->clear();
@@ -1071,14 +1067,6 @@ namespace piper {
             else return false;
         }
 
-        bool BodySectionPersonalizing::optionShowTargetControlPoint() const  {
-            return m_showtargetcontrolpoint;
-        }
-
-        bool BodySectionPersonalizing::optionShowTarget() const  {
-            return m_showtarget;
-        }
-
         void BodySectionPersonalizing::setOptionMinMaxDepth(const QVariant &value) {
 			if (value == optionMinMaxDepth())
 				return;
@@ -1361,18 +1349,6 @@ namespace piper {
 
             pInfo() << DONE << "saved " << count << " anthropometric targets";
 
-        }
-
-        void BodySectionPersonalizing::setOptionShowTarget(const QVariant &value) {
-            if (m_showtarget == value.toBool())
-                return;
-            m_showtarget = value.toBool();
-        }
-
-        void BodySectionPersonalizing::setOptionShowTargetControlPoint(const QVariant &value) {
-            if (m_showtargetcontrolpoint == value.toBool())
-                return;
-            m_showtargetcontrolpoint = value.toBool();
         }
 
         void BodySectionPersonalizing::validateXml(std::string const& file) {

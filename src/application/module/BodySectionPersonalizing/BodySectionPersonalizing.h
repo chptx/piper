@@ -262,8 +262,6 @@ namespace piper {
 				//source target
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySegmentSourceTarget READ bodySegmentSourceTarget NOTIFY bodySegmentSourceTargetChanged)
-                Q_PROPERTY(bool optionShowTarget READ optionShowTarget WRITE setOptionShowTarget)
-                Q_PROPERTY(bool optionShowTargetControlPoint READ optionShowTargetControlPoint WRITE setOptionShowTargetControlPoint)
                 
                 /*!
                 *  \brief boolean to indicate if a global scaling of the skeleton is required to reach the target height
@@ -358,8 +356,6 @@ namespace piper {
 
             Q_INVOKABLE BodyDimensionSourceTargetTable* bodySectionSourceTarget();
             Q_INVOKABLE BodyDimensionSourceTargetTable* bodySegmentSourceTarget();
-            Q_INVOKABLE void setOptionShowTarget(const QVariant &value);
-            Q_INVOKABLE void setOptionShowTargetControlPoint(const QVariant &value);
             Q_INVOKABLE void setOptionScaleSkeleton(const QVariant &value);
             Q_INVOKABLE static bool isSegmentDimensionType(QString const& type);
 
@@ -394,8 +390,6 @@ namespace piper {
 			double position() const;
             double anglerotationaxe() const;
             double angletilt() const;
-            bool optionShowTargetControlPoint() const;
-            bool optionShowTarget() const;
             bool optionScaleSkeleton() const;
             QString heightcontrolPoints() const;
             QString targetHeight() const;
@@ -403,6 +397,7 @@ namespace piper {
         signals:
             void deformed();
             void anthropoModelChanged();
+            void anthropoModelCleared();
             void currentComponentChanged();
             void currentComponentDeleted();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
@@ -447,7 +442,6 @@ namespace piper {
             void targetHeightChanged() const;
 
 private:
-            bool visualizationOn;
             anthropometricmodel::AnthropoModel& m_anthropoModel;
             piper::hbm::Nodes m_nodes;
 
