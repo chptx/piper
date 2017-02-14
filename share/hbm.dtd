@@ -42,8 +42,13 @@
 <!ELEMENT landmark (name,node?,groupNode?)>
 <!ATTLIST landmark type (point|sphere|barycenter|iitd_workaround_groupnode) #IMPLIED>
 
-<!ELEMENT controlPoint (name,weight*,((nodeId+)|(point3d+)))>
+<!ELEMENT controlPoint (name,(controlPointSubset*|(weight*,((nodeId+)|(point3d+)))))> <!-- contains any number of subsets or one unnamed "implicit" subset ! -->
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
+<!ELEMENT controlPointSubset			(name,weight*,((nodeId+)|(point3d+)))>
+<!ATTLIST controlPointSubset
+		  association			CDATA	        #IMPLIED		
+		  weight				CDATA           #IMPLIED
+>
 <!ELEMENT weight (#PCDATA)>
 
 <!ELEMENT joint (name,Dof,jointEntity,jointEntity)>
