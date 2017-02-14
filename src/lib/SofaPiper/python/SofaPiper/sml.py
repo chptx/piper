@@ -53,7 +53,10 @@ class Model(SofaPython.sml.Model):
         # gather cartilage entities to try to include them in a relevant bone
         cartilageEntities = []
         for entityName in hbmModel.metadata().entities().keys():
-            if piper.anatomyDB.isEntitySubClassOf(entityName, "Skin") and not piper.anatomyDB.isSynonymOf("Skin", entityName):
+            if not piper.anatomyDB.exists(entityName):
+                piper.app.logDebug("Unknown entity {0} - ignored".format(entityName))
+                continue
+            elif piper.anatomyDB.isEntitySubClassOf(entityName, "Skin") and not piper.anatomyDB.isSynonymOf("Skin", entityName):
                 self.isSkinMultiEntities = True
                 for skinSolid in skinSolidToEntities.iterkeys() :
                     if piper.anatomyDB.isSynonymOf(entityName, skinSolid) or piper.anatomyDB.isEntityPartOf(entityName, skinSolid, True):
@@ -61,9 +64,6 @@ class Model(SofaPython.sml.Model):
                 continue
             elif piper.anatomyDB.isEntitySubClassOf(entityName, "Cartilage"):
                 cartilageEntities.append(entityName)
-                continue
-            if not piper.anatomyDB.exists(entityName) and "Left_patellar_ligament"!=entityName:
-                piper.app.logDebug("Unknown entity {0} - ignored".format(entityName))
                 continue
             entity = hbmModel.metadata().entity(entityName)
             # sml.Mesh
