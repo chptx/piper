@@ -73,6 +73,7 @@ namespace piper {
 
 		void FEModel::delNode(const vector<Id>& vnid) {
 			m_meshdefstate->delNode(this, vnid);
+            vtk_representation.setMesh(*this); // reset VTK representation
 		}
 
 		bool FEModel::setMeshDef_NID() {
@@ -708,6 +709,13 @@ namespace piper {
 			m_registorNode.unregisteredId(id);
 		};
 
+
+        template<>
+        void FEModel::deleteComponents<Node>(const std::vector<Id>& vid) {
+            delNode(vid);
+            m_registorNode.unregisteredId(vid);
+        }
+
 		template< >
 		void FEModel::deleteComponent<Element1D>(const Id& id) {
 			m_elem1D.delEntity(id);
@@ -768,6 +776,24 @@ namespace piper {
 			m_parameters.delEntity(id);
 			m_registorModelparameter.unregisteredId(id);
 		}
+
+        template< >
+        void FEModel::deleteAllComponents<Element2D>() {
+            m_elem2D.clear();
+            m_registorElement2D.clear();
+        }
+
+        template< >
+        void FEModel::deleteAllComponents<Element3D>() {
+            m_elem3D.clear();
+            m_registorElement3D.clear();
+        }
+
+        template< >
+        void FEModel::deleteAllComponents<GroupElements3D>() {
+            m_gelem3d.clear();
+            m_registorGroupE3D.clear();
+        }
 
 		Frame const& FEModel::getFrame(const Id& id) const {
 			return *m_frames.getEntity(id);
@@ -1092,13 +1118,15 @@ namespace piper {
             m_isFEmodel = true;
 			tinyxml2::XMLDocument model;
 			model.LoadFile(filemetadata.c_str());
-			if (model.Error()) {
-				cerr << "[FAILED] Load model file: " << filemetadata << endl;
-				if(model.ErrorName())    cerr << model.ErrorName() << endl;
-				if(model.GetErrorStr1()) cerr << model.GetErrorStr1() << endl;
-				if(model.GetErrorStr2()) cerr << model.GetErrorStr2() << endl;
-				return;
-			}
+            if (model.Error()) {
+                clear();
+                std::stringstream str;
+                str << "Failed to load file: " << filemetadata << std::endl;
+                if(model.ErrorName())	    str << model.ErrorName() << std::endl;
+                if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+                if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                throw std::runtime_error(str.str().c_str());
+            }
 
 
 			tinyxml2::XMLElement* element;
@@ -1323,6 +1351,43 @@ namespace piper {
 			//
 			return freenodevid;
 		}
+
+
+        void FEModel::setScale(double x, double y, double z)
+        {
+            t_scale[0] = x;
+            t_scale[1] = y;
+            t_scale[2] = z;
+        }
+
+        void FEModel::setTranslation(double x, double y, double z)
+        {
+            t_translation[0] = x;
+            t_translation[1] = y;
+            t_translation[2] = z;
+        }
+
+        void FEModel::setRotation(double x, double y, double z)
+        {
+            t_rotation[0] = x;
+            t_rotation[1] = y;
+            t_rotation[2] = z;
+        }
+
+        const Coord &FEModel::getScale() const
+        {
+            return t_scale;
+        }
+
+        const Coord &FEModel::getTranslation() const
+        {
+            return t_translation;
+        }
+
+        const Coord &FEModel::getRotation() const
+        {
+            return t_rotation;
+        }
 
 		void FEModel::updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
             for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {

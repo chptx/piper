@@ -61,7 +61,7 @@ ModuleToolWindow
                 horizontalAlignment: TextInput.AlignLeft
                 Connections {
                     target: context
-                    onMetadataUpdated: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
+                    onMetadataChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
                 }
                 Connections {
                     target: context
@@ -147,7 +147,7 @@ ModuleToolWindow
     }
 
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent();
         setCurrentWindowSizeFixed()
     }
 

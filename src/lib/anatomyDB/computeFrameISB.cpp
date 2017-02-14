@@ -237,30 +237,6 @@ REGISTER_FRAME(Right_carpal_radiocarpal_frame, [](Frame& frame, LandmarkCont con
 
 //}
 
-// based on the available landmarks, choose the lateral landmarks for medio/lateral vertebra axis
-Vector3 const& _VertebraLateralLandmark(LandmarkCont const& l, std::string const& vertebra, Side side)
-{
-    if (l.contains("Lower_articular_facet_of_"+vertebra+"_L")
-            && l.contains("Lower_articular_facet_of_"+vertebra+"_R"))
-            if (side==Side::LEFT)
-                return l.get("Lower_articular_facet_of_"+vertebra+"_L");
-            else
-                return l.get("Lower_articular_facet_of_"+vertebra+"_R");
-    else if (l.contains("Left_point_of_the_inferior_plate_of_"+vertebra)
-                && l.contains("Right_point_of_the_inferior_plate_of_"+vertebra))
-            if (side==Side::LEFT)
-                return l.get("Left_point_of_the_inferior_plate_of_"+vertebra);
-            else
-                return l.get("Right_point_of_the_inferior_plate_of_"+vertebra);
-    else if (l.contains("Left_point_of_the_superior_plate_of_"+vertebra)
-            && l.contains("Right_point_of_the_superior_plate_of_"+vertebra))
-        if (side==Side::LEFT)
-            return l.get("Left_point_of_the_superior_plate_of_"+vertebra);
-        else
-            return l.get("Right_point_of_the_superior_plate_of_"+vertebra);
-    else
-        throw std::runtime_error("No lateral landmarks for vertebra "+vertebra);
-}
 
 // only set the orientation of the frame
 // CLP/CUP center of lower/upper plate
@@ -395,7 +371,12 @@ REGISTER_FRAME(S1_L5_arch_frame, [](Frame& frame, LandmarkCont const& l){_Verteb
  */
 
 // let's be lazy and define a few macros macros
-#define REGISTER_FRAME_VERTEBRA(V) REGISTER_FRAME(V ## _frame, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_"#V), l.get("Center_upper_plate_of_"#V), _VertebraLateralLandmark(l, #V, Side::LEFT), _VertebraLateralLandmark(l, #V, Side::RIGHT) ); })
+// based on the available landmarks, choose the lateral landmarks for medio/lateral vertebra axis
+#define REGISTER_FRAME_VERTEBRA(V) \
+    REGISTER_FRAME_I(V ## _frame, 0, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_"#V), l.get("Center_upper_plate_of_"#V), l.get("Lower_articular_facet_of_"#V"_L"), l.get("Lower_articular_facet_of_"#V"_R") ); }); \
+    REGISTER_FRAME_I(V ## _frame, 1, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_"#V), l.get("Center_upper_plate_of_"#V), l.get("Left_point_of_the_inferior_plate_of_"#V), l.get("Right_point_of_the_inferior_plate_of_"#V) ); }); \
+    REGISTER_FRAME_I(V ## _frame, 2, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_"#V), l.get("Center_upper_plate_of_"#V), l.get("Left_point_of_the_superior_plate_of_"#V), l.get("Right_point_of_the_superior_plate_of_"#V) ); })
+
 
 REGISTER_FRAME(C1_frame, [](Frame& frame, LandmarkCont const& l){_VertebraC1(frame, l.get("Lower_articular_facet_of_C1_L"), l.get("Lower_articular_facet_of_C1_R"), l.get("Posterior_arch_of_C1"), l.get("Tuberosity_of_the_anterior_arch_of_C1")); });
 REGISTER_FRAME_VERTEBRA(C2);

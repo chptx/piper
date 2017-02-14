@@ -187,5 +187,9 @@
         <file>qml/Piper/DefaultVtkViewer.qml</file>
         <file>qml/RunScriptDialog.qml</file>
         <file>qml/ModuleAction.qml</file>
+        <file>qml/Piper/StiffnessInput.qml</file>
+        <file>qml/Piper/ToolTip.qml</file>
+        <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
+        <file>icon/view-refresh.png</file>
     </qresource>
 </RCC>

@@ -10,8 +10,6 @@ ModuleToolWindow
 {
     id: displayConfigurationsWindow
     title: "Display Configurations"
-    minimumHeight : 300
-    minimumWidth : 250
     property int nb: 0;
 
     ColumnLayout
@@ -127,7 +125,7 @@ ModuleToolWindow
                             }
                             Connections {
                                 target: context
-                                onMetadataUpdated:  {
+                                onMetadataChanged:  {
                                     entityTableView.getList()
                                 }
                             }
@@ -275,7 +273,7 @@ ModuleToolWindow
                             }
                             Connections {
                                 target: context
-                                onMetadataUpdated:  {
+                                onMetadataChanged:  {
                                     landmarkTableView.getList()
                                 }
                             }
@@ -464,7 +462,7 @@ ModuleToolWindow
                             }
                             Connections {
                                 target: context
-                                onMetadataUpdated:  {
+                                onMetadataChanged:  {
                                     genericMetadataTableView.getList()
                                 }
                             }
@@ -609,7 +607,7 @@ ModuleToolWindow
                             }
                             Connections {
                                 target: context
-                                onMetadataUpdated:  {
+                                onMetadataChanged:  {
                                     frameTableView.getList()
                                 }
                             }
@@ -618,5 +616,10 @@ ModuleToolWindow
                 }
             }
         }
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
     }
 }

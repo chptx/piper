@@ -92,8 +92,8 @@ namespace piper {
 			void ui_removeFlexionAxesLandmarks(QString, QString);
 			QList<QString> ui_getFlexionAxesLandmarksDesc(QString);
 			
-			QList<double> ui_getJointTangentMagnitude(QString);
-			void ui_setJointTangentMagnitude(QString,int,double);
+			//QList<double> ui_getJointTangentMagnitude(QString);
+			//void ui_setJointTangentMagnitude(QString,int,double);
 
 			QList<QString> ui_getTwistAxesLandmarks(QString);
 			void ui_addTwistAxesLandmark(QString, QString);
@@ -113,6 +113,8 @@ namespace piper {
 			void ui_highlightCLElement(QString name, QString type);
 
 			QString getTypeOfLandmark(QString name);
+
+			QList<double> getCoordinatesOfSelectedNode();
 			
 			
 			
@@ -226,9 +228,6 @@ namespace piper {
 
 			bool getIsModelChanged();
 			void setIsModelChanged(bool val);
-
-			std::vector<std::string> explode(const std::string& str, const char& ch);
-			std::vector<std::string> getLandmarkActorNames(std::string name);
 
 			void displayOriginAxis(bool visible);
 

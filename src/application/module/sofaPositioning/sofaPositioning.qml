@@ -9,7 +9,6 @@ import SofaScene 1.0
 import SofaApplication 1.0
 
 import Piper 1.0
-import piper.QTargetLoader 1.0
 
 ModuleLayout {
 
@@ -49,6 +48,33 @@ ModuleLayout {
         }
     }
 
+    Action {
+        id: reloadModule
+        text: "Reload"
+        tooltip: "Reload the module"
+        iconSource: "qrc:/icon/view-refresh.png"
+        onTriggered: loadSimulation()
+    }
+    Connections {
+        target: sofaSceneUpToDate
+        onReloadNeeded: {
+            if (!reloadModule.enabled) {
+                context.logWarning("You need to reload the module for the changes to take effect");
+                reloadModule.enabled=true;
+            }
+        }
+    }
+
+    EnvironmentUpdater {id: envUpdater}
+    Connections {
+        target: context
+        onEnvChanged: envUpdater.onEnvChanged()
+        onEnvTranslated: envUpdater.onEnvTranslated(name, x, y, z)
+        onEnvRotated: envUpdater.onEnvRotated(name, x, y, z)
+        onEnvScaled: envUpdater.onEnvScaled(name, x, y, z)
+        onEnvOpacityChanged: envUpdater.onEnvOpacityChanged(currentOpacity);
+    }
+
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
@@ -65,11 +91,13 @@ ModuleLayout {
     }
 
     function initGui() {
+        reloadModule.enabled = false;
         fixedBoneToolWindow.init();
         landmarkToolWindow.init()
         jointToolWindow.init();
         frameToolWindow.init();
         spineToolWindow.init();
+        predictorToolWindow.init();
         visualizationToolWindow.init();
         cameraInteractor.trigger();
     }
@@ -102,14 +130,6 @@ ModuleLayout {
         }
     }
 
-    Connections {
-        target: context
-        onModelChanged: {
-            if ("Positioning" === currentModuleName)
-                loadSimulation();
-        }
-    }
-
     // [TL] TODO optimal solution, just send one event, but QML does not find the updatePosition() function !?
     // update manipulator position during simulation
 //    Connections {
@@ -124,6 +144,7 @@ ModuleLayout {
         id: dynamicSplitView
         anchors.fill: parent
         uiId: 2000
+        reloadSavedViews: false
         sourceComponent: Component {
             DynamicContent {
                 defaultContentName: "SofaViewer"
@@ -224,6 +245,10 @@ ModuleLayout {
         Button {
             Layout.fillWidth: true
             action: startDeformation
+        }
+        Button {
+            Layout.fillWidth: true
+            action: reloadModule
         }
     }
 

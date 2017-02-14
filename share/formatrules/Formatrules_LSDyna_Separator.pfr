@@ -19,7 +19,7 @@
         <componentGElement3D>*SET_SOLID_TITLE *SET_SOLID *PART</componentGElement3D>
         <componentGGroup>*SET_PART_LIST_TITLE *SET_PART_LIST *PART</componentGGroup>
         <componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-        <componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
+        <componentModelParameter>*MAT_RIGID_TITLE *MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
         <elementOrdering>
             <penta>1 2 5 4 3 6</penta>
         </elementOrdering>	
@@ -49,7 +49,7 @@
     <rule keyword="*PART"> 
         <nextLine/>
         <parseRule>	
-            <parse format="C" length="0" offset="0" repeat="1" separator="none"><variableAssign name="partname"/></parse>
+            <parse format="C" length="0" offset="0" repeat="1" separator="none"  default="part"><variableAssign name="partname"/></parse>
         </parseRule>
         <nextLine/>
         <parseRule>	
@@ -783,6 +783,28 @@
     </rule>	
 
     <rule keyword="*MAT_ELASTIC_TITLE">
+        <nextLine/>
+        <nextLine/>
+        <parseRule>
+            <parse format="UI" length="0" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+            <parse format="F" length="0" offset="1" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+            <parse format="F" length="0" offset="2" repeat="1" separator="none"><variableAssign name="E"/></parse>
+        </parseRule>
+        <nextLine/>
+        <objectParameter>
+            <setId><variable name="PropId"/></setId>
+            <setValue>
+                <type>YoungModulus</type>
+                <value><variable name="E"/></value>
+            </setValue>
+            <setValue>
+                <type>Density</type>
+                <value><variable name="Rho"/></value>
+            </setValue>		
+        </objectParameter>
+    </rule>	
+
+    <rule keyword="*MAT_RIGID_TITLE">
         <nextLine/>
         <nextLine/>
         <parseRule>

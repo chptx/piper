@@ -10,11 +10,16 @@ shutil.rmtree(genDocDir, ignore_errors=True)
 os.mkdir(genDocDir)
 
 # appendix_anatomyDB_entity.md
-skinList = [entity for entity in piper.anatomyDB.getSubClassOfList("Skin")]
-skinList.sort()
 boneList = [entity for entity in piper.anatomyDB.getSubClassOfList("Bone")]
 boneList.sort()
-entityList = skinList + boneList
+capsuleList = [entity for entity in piper.anatomyDB.getSubClassOfList("Articular_capsule")]
+capsuleList.sort()
+ligamentList = [entity for entity in piper.anatomyDB.getSubClassOfList("Ligament")]
+ligamentList.sort()
+skinList = [entity for entity in piper.anatomyDB.getSubClassOfList("Skin")]
+skinList.sort()
+
+entityList = skinList + boneList + capsuleList + ligamentList
 
 with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
     file.write("Appendix: List of entities     {#pageAppendixEntity}\n")
@@ -31,9 +36,9 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
             entity, 
             ", ".join(piper.anatomyDB.getSynonymList(entity, True)),
             ", ".join(entityClasses),
-            ", ".join( piper.anatomyDB.getPartOfList(entity,"Bone")
-                     + piper.anatomyDB.getPartOfList(entity,"Skin")),
-            ", ".join( piper.anatomyDB.getPartOfList(entity,"Region")) ))
+            ", ".join( piper.anatomyDB.getPartOfSubClassList(entity,"Bone")
+                     + piper.anatomyDB.getPartOfSubClassList(entity,"Skin")),
+            ", ".join( piper.anatomyDB.getPartOfSubClassList(entity,"Region")) ))
 
 # appendix_anatomyDB_landmark.md
 landmarkList = [entity for entity in piper.anatomyDB.getLandmarkList()]
@@ -50,7 +55,7 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_landmark.md"), 'w') as file
             landmark,
             ", ".join(piper.anatomyDB.getSynonymList(landmark, True)),
             piper.anatomyDB.getEntityDescription(landmark),
-            ", ".join(piper.anatomyDB.getPartOfList(landmark,"Bone")),
+            ", ".join(piper.anatomyDB.getPartOfSubClassList(landmark,"Bone")),
             ", ".join(piper.anatomyDB.getEntityBibliographyList(landmark)) ))
 
 # appendix_anatomyDB_frame.md
@@ -61,15 +66,27 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_frame.md"), 'w') as file:
     file.write("Appendix: List of frames     {#pageAppendixFrame}\n")
     file.write("==========\n")
     
-    file.write("| Frame name | Synonyms |Description | PartOf | Bibliography |\n")
-    file.write("|------------|----------|------------|--------|--------------|\n")
+    file.write("| Frame name | Synonyms |Description | PartOf | Landmarks | Bibliography |\n")
+    file.write("|------------|----------|------------|--------|-----------|--------------|\n")
+    ff = piper.anatomyDB.FrameFactory.instance()
     for frame in frameList:
-        file.write("| {0} | {1} | {2} | {3} | {4} |\n".format(
+        landmarkListStr = ""
+        if ff.isFrameRegistered(frame):
+            landmarkList = ff.getFrameRequiredLandmarks(frame)
+            for l in landmarkList:
+                if len(landmarkListStr)>0:
+                    landmarkListStr+= " **or** "
+                landmarkListStr += "["+", ".join(l)+"]"
+        else:
+            landmarkListStr = "N/A"
+        file.write("| {0} | {1} | {2} | {3} | {4} | {5} |\n".format(
             frame,
             ", ".join(piper.anatomyDB.getSynonymList(frame, True)),
             piper.anatomyDB.getEntityDescription(frame),
-            ", ".join(piper.anatomyDB.getPartOfList(frame,"Bone")),
+            ", ".join(piper.anatomyDB.getPartOfSubClassList(frame,"Bone")),
+            landmarkListStr,
             ", ".join(piper.anatomyDB.getEntityBibliographyList(frame)) ))
+        
 
 
 

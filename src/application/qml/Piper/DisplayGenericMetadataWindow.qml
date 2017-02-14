@@ -10,12 +10,8 @@ ModuleToolWindow
 {
     title: "GenericMetadata Display Options"
 
-    minimumHeight : 200
-    minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
-    //When the window is closed make sure to set the display mode back to normal
-    onClosing: contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
     ColumnLayout
     {
         anchors.fill : parent
@@ -104,11 +100,16 @@ ModuleToolWindow
                 onVisDataLoaded : {
                     tableView.getList();
                 }
-                onMetadataUpdated:  {
+                onMetadataChanged:  {
                     tableView.getList()
                 }
             }
         }
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
     }
 
     function invertSelection()

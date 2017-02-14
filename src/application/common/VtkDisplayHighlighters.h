@@ -40,9 +40,7 @@ namespace piper {
 
     typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 
-#define POINTHIGHLIGHT_DEF_RADIUS 1
-
-#define SELECTION_BOX_ACTOR "piper_cur_selection_box"
+    const std::string SELECTION_BOX_ACTOR = "piper_cur_selection_box";
     
 
     /// <summary>
@@ -252,7 +250,7 @@ namespace piper {
             /// <param name="sourceData">The data containing the points on which to render the glyphs. Use the Mask array to get only a subset of points (by default, masking is off).</param>
             /// <param name="radius">The radius of the sphere representing a point.</param>
             /// <returns>The mapper that represents all points of the parent dataset.</returns>
-            vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+            vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius);
             
             /// <summary>
             /// Creates a new mapper for arrow glyphs to represent cell normals of the specified data set.
@@ -260,8 +258,9 @@ namespace piper {
             /// of the sourceData. Normals have their beginning in those centroids.
             /// </summary>
             /// <param name="sourceData">The source data.</param>
+            /// <param name="scale">The scale factor to apply to the arrows representing the normal. With scale == 1, the arrow will be 1 [current unit] long.</param>
             /// <returns>Mapper representing all normals of the parent dataset.</returns>
-            vtkSmartPointer<vtkGlyph3DMapper> CellNormals(vtkSmartPointer<vtkPolyData> sourceData);
+            vtkSmartPointer<vtkGlyph3DMapper> CellNormals(vtkSmartPointer<vtkPolyData> sourceData, double scale);
             
             /// <summary>
             /// Creates a sphere at a specified location as a highlighter for a point. A unique name in the form of "point_x_y_z" is generated
@@ -277,7 +276,7 @@ namespace piper {
             /// <param name="g">The green component of color.</param>
             /// <param name="b">The blue component of color.</param>
             /// <returns>A VtkDisplay actor of the sphere with the selected color, radius and named based on the coordinates.</returns>
-            vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z, double radius = POINTHIGHLIGHT_DEF_RADIUS, float r = 1, float g = 1, float b = 1);
+            vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z, double radius, float r = 1, float g = 1, float b = 1);
 
             vtkSmartPointer<VtkDisplayActor> polyLine(vtkSmartPointer<vtkPoints> points);
             vtkSmartPointer<VtkDisplayActor> polygon(vtkSmartPointer<vtkPoints> picker);
@@ -378,6 +377,7 @@ namespace piper {
             // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
             unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
             unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
+            unsigned int _p_LandmarkColor = 0xFFB2B200;
             bool boxesVisible = true; // all new boxes will be added visible or invisible based on this value
             int selectedBoxID = -1; // currently selected box that will be modified by the methods that work with "Selected box"
     protected:

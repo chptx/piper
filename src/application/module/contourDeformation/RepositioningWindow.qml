@@ -169,20 +169,7 @@ ModuleToolWindow {
                                 }
                             }
                         }
-                        RowLayout{
-                            Label{text:"Contour CL Opacity : "}
-                            SpinBox {
-                                id: contourCLOpacity;
-                                decimals: 2
-                                minimumValue: 0.00
-                                maximumValue: 1.00
-                                stepSize: 0.10
-                                value: 1.00
-                                onValueChanged: {
-                                    myContourDeformation.setCLOpacity(contourCLOpacity.value);
-                                }
-                            }
-                        }
+
                     }
                 }
             }
@@ -267,11 +254,6 @@ ModuleToolWindow {
                             }
                         }
                     }
-
-
-
-
-
             }
         }
 
@@ -313,7 +295,7 @@ ModuleToolWindow {
                 }
                 ComboBox {
                     id:jointComboBox
-                    model: [ "Knee" , "Ankle" , "Hip" , "Neck" , "Elbow" , "Wrist"  ]
+                    model: [ "Knee" , "Ankle" , "Hip" , "Neck" , "Elbow" , "Wrist", "Thorax", "Lumbar", "Shoulder"  ]
                     currentIndex: -1
                     onCurrentIndexChanged: {
                         selectReposSide.enabled = true
@@ -322,12 +304,15 @@ ModuleToolWindow {
                         switch(currentText){
                             case "Knee":
                                 typeComboBox.model = [ "Flexion/Extension" ]
+                                selectReposSide.enabled = true
                                 break;
                             case "Ankle":
                                 typeComboBox.model = [ "Flexion/Extension", "Inversion/Aversion" ]
+                                selectReposSide.enabled = true
                                 break;
                             case "Hip":
                                 typeComboBox.model = [ "Flexion/Extension", "Abduction/Adduction","Internal/External Rotation" ]
+                                selectReposSide.enabled = true
                                 break;
                             case "Neck":
                                 typeComboBox.model = [ "Flexion/Extension", "Lateral Rotation", "Lateral Flexion" ]
@@ -335,9 +320,23 @@ ModuleToolWindow {
                                 break;
                             case "Elbow":
                                 typeComboBox.model = [ "Flexion/Extension", "Pronation/Supination" ]
+                                selectReposSide.enabled = true
                                 break;
                             case "Wrist":
                                 typeComboBox.model = [ "Flexion/Extension" ]
+                                selectReposSide.enabled = true
+                                break;
+                            case "Thorax":
+                                typeComboBox.model = [ "Flexion/Extension", "Lateral Flexion", "Twisting" ]
+                                selectReposSide.enabled = false
+                                break;
+                            case "Lumbar":
+                                typeComboBox.model = [ "Flexion/Extension", "Lateral Flexion", "Twisting" ]
+                                selectReposSide.enabled = false
+                                break;
+                            case "Shoulder":
+                                typeComboBox.model = [ "Flexion/Extension", "Abduction/Adduction", "Twisting" ]
+                                selectReposSide.enabled = true
                                 break;
                         }
                     }
@@ -547,6 +546,7 @@ ModuleToolWindow {
                         Button{
                             id: generateFullBodyContours
                             text: qsTr("Generate contours")
+                            Layout.fillWidth: true
                             property int joint: -1
                             onClicked: {
                                 console.log("jointComboBox.currentIndex = "+jointComboBox.currentIndex)
@@ -581,11 +581,11 @@ ModuleToolWindow {
                                 text: "Deform Contours"
                                 tooltip: "Deform Contours"
                                 enabled: false
+                                Layout.fillWidth: true
                                 onClicked: {
                                     deformContoursButton.enabled = false
                                     root.functionTag = 3
                                     myContourDeformation.deformContoursBusyIndicator()
-                                    prePros.enabled = true
                                     reposButton.enabled = true
                                     root.enableReposParameters(false)
                                     useTargetSwitch.enabled = false
@@ -597,29 +597,9 @@ ModuleToolWindow {
 
 
                     }
-                    RowLayout{
-                        visible: false
-                        CheckBox {text: "Perform Pre-processing"; checked: false;
-                            id:prePros
-                            enabled: false
-                            onCheckedChanged:
-                            {
-                                myContourDeformation.ui_setReposMap(checked)
-                                console.log("pre process check: "+ checked)
-                            }
-                        }
-                        Button{
-                            iconSource:  "qrc:///icon/information-icon.png"
-                            onClicked: {
-                                    messageDialog.text = " Perform pre-processing\nIf pre-processed information is already present, then unchecking this option speeds up repositioning. "
-                                    messageDialog.visible = true
-
-                            }
-                        }
-                    }
-
                     Button {
                         id:reposButton
+                        Layout.fillWidth: true
                         enabled: false
                         text: "Reposition"
                         tooltip: "Reposition"
@@ -656,6 +636,7 @@ ModuleToolWindow {
 
                     Button{
                         id: continueProcessingLandmarkTargets
+                        Layout.fillWidth: true
                         enabled: false
                         visible: false
                         text:"Continue"
@@ -683,6 +664,189 @@ ModuleToolWindow {
             shortcutChar: "H"
         }
 
+        GroupBox{
+            visible: false
+            id : splineMaker
+
+            property var coordinates: [0,0,0]
+
+            RowLayout{
+
+                GroupBox{
+                    ColumnLayout{
+                        Row{
+
+                            Label{
+                                text: "Single node picker : "
+                            }
+
+                            Button{
+                                Layout.fillWidth: true
+                                tooltip: "Node Picker"
+                                iconSource: "qrc:///icon/picker-node.png"
+                                onClicked:{
+                                    contextVtkDisplay.SetPickingType(0);
+                                }
+                            }
+                        }
+                        Button{
+                            text: "Copy coordinates of the selected node"
+                            Layout.fillWidth: true
+                            onClicked: {
+//                                var a = ( Math.random() * 100 ) % 100
+//                                var b = ( Math.random() * 100 ) % 100
+//                                var c = ( Math.random() * 100 ) % 100
+//                                splineMaker.coordinates = [a,b,c]
+                                var list = contextMetaManager.getCoordinatesOfSelectedNode()
+                                console.log("Coordinates : "+list)
+                                //splineMaker.coordinates
+                            }
+                        }
+                        Button{
+                            text: "Draw spline"
+                            Layout.fillWidth: true
+                            onClicked: {
+                                myContourDeformation.ui_drawSpline(p0x.value, p0y.value, p0z.value,p1x.value, p1y.value, p1z.value,t1x.value, t1y.value, t1z.value,t2x.value, t2y.value, t2z.value)
+                            }
+                        }
+                        Button{
+                            text: "Generate contours"
+                            Layout.fillWidth: true
+                            onClicked: {
+                                //
+                            }
+                        }
+                    }
+                }
+
+                ColumnLayout{
+                    RowLayout{
+                        Label{ text:" Tangent magnitude 1 = "}
+                        SpinBox { id : t1mag;  decimals: 2; minimumValue: 0.01; stepSize: 0.1; value: 1 }
+                        Label{ text:" Tangent magnitude 2 = "}
+                        SpinBox { id : t2mag;  decimals: 2; minimumValue: 0.01; stepSize: 0.1; value: 1 }
+                    }
+
+                    RowLayout{
+                        Label{ text:" P0 : "}
+                        RowLayout{
+                            Label{ text:" x = "}
+                            SpinBox { id : p0x; decimals: 0; minimumValue: 0; stepSize: 1; value: 0 }
+                            Label{ text:" y = "}
+                            SpinBox { id : p0y; decimals: 0; minimumValue: 0; stepSize: 1; value: 0 }
+                            Label{ text:" z = "}
+                            SpinBox { id : p0z; decimals: 0; minimumValue: 0; stepSize: 1; value: 0 }
+                            Button{
+                                text : "Paste"
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    p0x.value = splineMaker.coordinates[0]
+                                    p0y.value = splineMaker.coordinates[1]
+                                    p0z.value = splineMaker.coordinates[2]
+                                }
+                            }
+                        }
+                    }
+                    RowLayout{
+                        Label{ text:" P1 : "}
+                        RowLayout{
+                            Label{ text:" x = "}
+                            SpinBox {
+                                id : p1x
+                                decimals: 0; stepSize: 1; value: 0
+
+                            }
+                            Label{ text:" y = "}
+                            SpinBox {
+                                id : p1y
+                                decimals: 0; stepSize: 1; value: 0
+                            }
+                            Label{ text:" z = "}
+                            SpinBox {
+                                id : p1z
+                               decimals: 0; stepSize: 1; value: 0
+
+                            }
+                            Button{
+                                text : "Paste"
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    p1x.value = splineMaker.coordinates[0]
+                                    p1y.value = splineMaker.coordinates[1]
+                                    p1z.value = splineMaker.coordinates[2]
+                                }
+                            }
+                        }
+                    }
+                    RowLayout{
+                        Label{ text:" T1 : "}
+                        RowLayout{
+                            Label{ text:" x = "}
+                            SpinBox {
+                                id : t1x
+                                decimals: 0; stepSize: 1; value: 0
+
+                            }
+                            Label{ text:" y = "}
+                            SpinBox {
+                                id : t1y
+                                decimals: 0; stepSize: 1; value: 0
+
+                            }
+                            Label{ text:" z = "}
+                            SpinBox {
+                                id : t1z
+                                decimals: 0; stepSize: 1; value: 0
+
+                            }
+                            Button{
+                                text : "Paste"
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    t1x.value = splineMaker.coordinates[0]
+                                    t1y.value = splineMaker.coordinates[1]
+                                    t1z.value = splineMaker.coordinates[2]
+                                }
+                            }
+                        }
+                    }
+                    RowLayout{
+                        Label{ text:" T2 : "}
+                        RowLayout{
+                            Label{ text:" x = "}
+                            SpinBox {
+                                id : t2x
+                                decimals: 0; stepSize: 1; value: 0
+
+                            }
+                            Label{ text:" y = "}
+                            SpinBox {
+                                id : t2y
+                                decimals: 0; stepSize: 1; value: 0
+
+                            }
+                            Label{ text:" z = "}
+                            SpinBox {
+                                id : t2z
+                                decimals: 0; minimumValue: 0; stepSize: 1; value: 0
+
+                            }
+                            Button{
+                                text : "Paste"
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    t2x.value = splineMaker.coordinates[0]
+                                    t2y.value = splineMaker.coordinates[1]
+                                    t2z.value = splineMaker.coordinates[2]
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+        }
+
     }
 
     MessageDialog {
@@ -700,7 +864,7 @@ ModuleToolWindow {
 
 
     Component.onCompleted: {
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent()
     }
 
     function generateTextForAngleInfo(joint,type,side,angleComputed,deformAngle,min_angle,max_angle){

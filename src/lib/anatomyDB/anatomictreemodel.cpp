@@ -290,7 +290,7 @@ std::vector<std::string> AnatomicTreeModel::getPartOf(std::string const& element
             if(allAncestors)
                 parents = this->getParentsAmong(element, classes.at(i),this->getDataList());
             else{
-                parents = anatomydb::getPartOfList(element,classes.at(i));
+                parents = anatomydb::getPartOfSubClassList(element,classes.at(i));
             }
             partOf.insert(partOf.end(),parents.begin(),parents.end());
 
@@ -344,7 +344,7 @@ std::string AnatomicTreeModel::getFirstParentInList(std::string element, std::ve
     for(unsigned int i = 0; i < classList.size(); i ++){
         std::string c = classList.at(i);
         if(anatomydb::exists(c)){
-            tempParents = anatomydb::getPartOfList(element,c);              //Get the parents of class c
+            tempParents = anatomydb::getPartOfSubClassList(element,c);              //Get the parents of class c
             directParents.insert(directParents.end(),
                                  tempParents.begin(), tempParents.end());   //add them to all the parents of the element
             for(int j = 0; j < tempParents.size(); j ++){                   //For each of the current parent

@@ -11,8 +11,8 @@ import VtkQuick 1.0
 ModuleToolWindow 
 {
     title: "Crease detection"
-    width : childrenRect.width + 20
-    height : childrenRect.height + 20
+    width : childrenRect.width + widthMargin
+    height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth
 
     ColumnLayout 
@@ -32,7 +32,7 @@ ModuleToolWindow
             myMeshoptimizing: myMeshoptimizingSurfSmooth
             onBaseModelChanged:
             {
-                adjustWindowSizeToContent(20, 20)
+                adjustWindowSizeToContent();
             }
         }
         GroupBox
@@ -147,8 +147,8 @@ ModuleToolWindow
         }
     }
     Component.onCompleted: {
-        myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection")
-        adjustWindowSizeToContent(20,20)
+        myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection");
+        adjustWindowSizeToContent();
         entityBrowser.treeModel.updateEntityList();
         entityBrowser.treeView.selection.selectSingleEntity("Skin");
         Connections

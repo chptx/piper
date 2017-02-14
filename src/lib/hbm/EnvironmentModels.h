@@ -30,7 +30,7 @@ namespace hbm {
 * @author Erwan Jolivet @date 2015
 */
 class HBM_EXPORT EnvironmentModels {
-	typedef std::map<std::string, EnvironmentModel*> MapEnvironmentModel;
+	typedef std::map<std::string, EnvironmentModelPtr> MapEnvironmentModel;
 public:
 
 	/*!
@@ -92,7 +92,7 @@ public:
 	*  \param lengthUnit: unit length of the environment model
 	*
 	*/
-    bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit);
+    EnvironmentModelPtr addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit);
 	/*!
 	*  \brief add of environement model and scale node coordinates to a target length unit
 	*
@@ -109,10 +109,10 @@ public:
 	/*!
 	*  \brief get of environment model identified by its name
 	*
-	*  return reference to an environment model
+	*  return reference to an environment model, NULL if there is no model with such name
 	*
 	*/
-	EnvironmentModel& getEnvironmentModel( std::string const& name) const;
+	EnvironmentModelPtr getEnvironmentModel( std::string const& name) const;
 	/*!
 	*  \brief write environement model
 	*
@@ -134,7 +134,7 @@ public:
 	*  read environement model information
 	*
 	*/
-	std::vector<std::vector<std::string>> read(const std::string& file);
+    void read(const std::string& file);
 	/*!
 	*  \brief read and import environment models from xml file
 	*
@@ -151,9 +151,6 @@ public:
     void scaleEnvModels(units::Length targetlenghtunit);
 private:
 	MapEnvironmentModel m_models;
-
-    void addModel(const std::vector<std::vector<std::string>>& info, units::Length targetlenghtunit);
-    void addModel(const std::vector<std::string>& info, units::Length targetlenghtunit);
 
 };
 

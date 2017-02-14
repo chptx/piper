@@ -34,7 +34,7 @@ ApplicationWindow {
     }
 
     function updateApplicationWindowTitle() {
-        applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
+        applicationWindow.title = "Piper "+Qt.application.version+" | "+applicationWindow.currentModuleName+" Module";
     }
 
     /*
@@ -57,28 +57,30 @@ ApplicationWindow {
         // current sofa scene is ready for module \a moduleName
         property string moduleName: ""
 
+        signal reloadNeeded()
+
         function reset() {
-            if (moduleName !== currentModuleName) {
+            if (moduleName !== applicationWindow.currentModuleName) {
                 sofaScene.source = "";
                 sofaModuleLoader.source = "";
+                moduleName = "";
             }
             else
-                context.logInfo("You need to reload the module for the parameter change to take effect");
-            moduleName = "";
+                reloadNeeded();
         }
     }
     Connections {
         target: sofaScene
         onStatusChanged: {
             if (sofaScene.ready)
-                sofaSceneUpToDate.moduleName = currentModuleName;
+                sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
         }
     }
     Connections {
         target: context
         onModelChanged: sofaSceneUpToDate.reset()
         onModelUpdated: sofaSceneUpToDate.reset()
-        onMetadataUpdated: sofaSceneUpToDate.reset()
+        onMetadataChanged: sofaSceneUpToDate.reset()
     }
     Connections {
         target: moduleParameter
@@ -90,7 +92,7 @@ ApplicationWindow {
                 paramKey = "PhysPosiInter"
             else if ("Deformation" === sofaSceneUpToDate.moduleName)
                 paramKey = "PhysPosiDefo"
-            if (-1 !== key.indexOf(paramKey))
+            if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
                 sofaSceneUpToDate.reset();
         }
     }
@@ -336,7 +338,12 @@ ApplicationWindow {
         enabled: context.hasModel
         text: qsTr("Manage &environment models")
         tooltip: qsTr("Manage finite element environment models")
-        onTriggered: importEnvModelDialog.open()
+        onTriggered: {
+            if (importEnvModelDialog.visible)
+                importEnvModelDialog.hide()
+            else
+                importEnvModelDialog.show()
+        }
     }
     
     Action {
@@ -395,14 +402,6 @@ ApplicationWindow {
         onTriggered: moduleParameterDialog.open()
     }
 
-	Action {
-        id: globalParameterAction
-        text: "Global parameters"
-        tooltip: "Edit global parameters"
-        iconSource: "qrc:///icon/configure.png"
-        onTriggered: globalParameterDialog.open()
-    }
-
     Action {
         id: aboutAction
         text: qsTr("About")
@@ -459,7 +458,7 @@ ApplicationWindow {
     QtObject {
         id: scripting
         property int maxRecentScripts: 5
-        property int maxRecentScriptStringSize: 20
+        property int maxRecentScriptStringSize: 50
         property string recentScriptsArgsJson: ""
         property var recentScriptsArgs: []
 
@@ -479,7 +478,7 @@ ApplicationWindow {
                 return;
             }
             var scriptArgs = recentScriptsArgs[index];
-            runScript(scriptArgs[0],scriptArgs.slice(1,scriptArgs.length));
+            runScript(scriptArgs[0], (scriptArgs.length>1 ? scriptArgs.slice(1,scriptArgs.length) : []));
         }
 
         function runScript(scriptPath, scriptArgs) {
@@ -722,7 +721,6 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: importenvAction }
             MenuItem { action: moduleParameterAction }
-//			MenuItem { action: globalParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
@@ -1032,7 +1030,7 @@ ApplicationWindow {
         RowLayout {
             width: parent.width
             spacing: 20
-            Label { text: "Module: "+currentModuleName }
+            Label { text: "Module: "+applicationWindow.currentModuleName }
             RowLayout {
                 spacing: 0
                 Label { text: "Project: " }
@@ -1047,7 +1045,7 @@ ApplicationWindow {
             }
             Label { text: "Current Model: "+context.currentModel }
             Item { Layout.fillWidth: true }
-            Label { text: "Memory usage: "+Math.round(context.memoryUsage/1000000)+" MB" }
+            Label { text: "Memory usage: "+ context.memoryUsage + " MB" }
         }
     }
 
@@ -1077,10 +1075,6 @@ ApplicationWindow {
     ModuleParameter {
         id: moduleParameterDialog
     }
-
-//	GlobalParameter {
-//        id: globalParameterDialog
-//    }
 
     FileDialog {
         id: openDialog
@@ -1219,7 +1213,11 @@ ApplicationWindow {
     RunScriptDialog {
         id: runScriptDialog
         onAccepted: {
-            var args = runScriptDialog.scriptArguments.split(" ");
+            var args;
+            if (runScriptDialog.scriptArguments.length > 0)
+                args = runScriptDialog.scriptArguments.split(" ");
+            else
+                args = [];
             scripting.runScript(runScriptDialog.scriptFilePath, args);
         }
     }

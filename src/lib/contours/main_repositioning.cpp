@@ -1930,7 +1930,6 @@ namespace piper {
 			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
 			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
 			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
-			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
 
 			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
 			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
@@ -1939,24 +1938,19 @@ namespace piper {
 			c1ID.insert(c1ID.end(), c6ID.begin(), c6ID.end());
 			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
 			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
-			c1ID.insert(c1ID.end(), skullID.begin(), skullID.end());
+			
 
 			VId::iterator it;
 			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
 				for (int i = 0; i < c1ID.size(); i++){
 					if (*it == c1ID.at(i)){
 						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
+						i--;
 					}
 				}
 			}
 
-			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
-				for (int i = 0; i < c3ID.size(); i++){
-					if (*it == c3ID.at(i)){
-						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
-					}
-				}
-			}
+
 
 			std::vector<NodePtr> fleshnodesvec;
 			for (auto it = fleshheadneck.begin(); it != fleshheadneck.end(); it++)
@@ -1988,6 +1982,96 @@ namespace piper {
 			
 			
 		}
+
+		void MainRepositioning::Delaunay_lumbarmotion(FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+			
+
+
+			VId fleshheadneck;
+			meta_ent.genericmetadata("upperbody").getGMNodesIds(fem, fleshheadneck);
+
+			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID;
+			meta_ent.entity("First_lumbar_vertebra").getEntityNodesIds(fem, L1ID);
+			meta_ent.entity("Second_lumbar_vertebra").getEntityNodesIds(fem, L2ID);
+			meta_ent.entity("Third_lumbar_vertebra").getEntityNodesIds(fem, L3ID);
+			meta_ent.entity("Fourth_lumbar_vertebra").getEntityNodesIds(fem, L4ID);
+			meta_ent.entity("Fifth_lumbar_vertebra").getEntityNodesIds(fem, L5ID);
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, T1ID);
+			meta_ent.entity("Second_thoracic_vertebra").getEntityNodesIds(fem, T2ID);
+			meta_ent.entity("Third_thoracic_vertebra").getEntityNodesIds(fem, T3ID);
+			meta_ent.entity("Fourth_thoracic_vertebra").getEntityNodesIds(fem, T4ID);
+			meta_ent.entity("Fifth_thoracic_vertebra").getEntityNodesIds(fem, T5ID);
+			meta_ent.entity("Sixth_thoracic_vertebra").getEntityNodesIds(fem, T6ID);
+			meta_ent.entity("Seventh_thoracic_vertebra").getEntityNodesIds(fem, T7ID);
+			meta_ent.entity("Eighth_thoracic_vertebra").getEntityNodesIds(fem, T8ID);
+			meta_ent.entity("Ninth_thoracic_vertebra").getEntityNodesIds(fem, T9ID);
+			meta_ent.entity("Tenth_thoracic_vertebra").getEntityNodesIds(fem, T10ID);
+			meta_ent.entity("Eleventh_thoracic_vertebra").getEntityNodesIds(fem, T11ID);
+			meta_ent.entity("Twelfth_thoracic_vertebra").getEntityNodesIds(fem, T12ID);
+
+			L1ID.insert(L1ID.end(), L2ID.begin(), L2ID.end());
+			L1ID.insert(L1ID.end(), L3ID.begin(), L3ID.end());
+			L1ID.insert(L1ID.end(), L4ID.begin(), L4ID.end());
+			L1ID.insert(L1ID.end(), L5ID.begin(), L5ID.end());
+			L1ID.insert(L1ID.end(), T1ID.begin(), T1ID.end());
+			L1ID.insert(L1ID.end(), T2ID.begin(), T2ID.end());
+			L1ID.insert(L1ID.end(), T3ID.begin(), T3ID.end());
+			L1ID.insert(L1ID.end(), T4ID.begin(), T4ID.end());
+			L1ID.insert(L1ID.end(), T5ID.begin(), T5ID.end());
+			L1ID.insert(L1ID.end(), T6ID.begin(), T6ID.end());
+			L1ID.insert(L1ID.end(), T7ID.begin(), T7ID.end());
+			L1ID.insert(L1ID.end(), T8ID.begin(), T8ID.end());
+			L1ID.insert(L1ID.end(), T9ID.begin(), T9ID.end());
+			L1ID.insert(L1ID.end(), T10ID.begin(), T10ID.end());
+			L1ID.insert(L1ID.end(), T11ID.begin(), T11ID.end());
+			L1ID.insert(L1ID.end(), T12ID.begin(), T12ID.end());
+
+			
+			VId::iterator it;
+			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
+				for (int i = 0; i < L1ID.size(); i++){
+					if (*it == L1ID.at(i)){
+						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
+						i--;
+					}
+				}
+			}
+
+
+			std::vector<NodePtr> fleshnodesvec;
+			for (auto it = fleshheadneck.begin(); it != fleshheadneck.end(); it++)
+			{
+				fleshnodesvec.push_back(fem.get<Node>(*it));
+			}
+
+			std::vector<point> vec_point;
+
+			std::string tetgen_in_path = "Neck_Flexion_Extension.node";
+			std::string tetgen_out_path = "Neck_Flexion_Extension_final_run.node";
+
+			if (del_map == true){
+				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, fleshnodesvec);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			}
+			else{
+				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, fleshnodesvec);    	/*!< Do not do the preprocessing */
+
+			}
+
+			for (int i = 0; i < vec_point.size(); i++){
+				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+
+		}
+
 
 		void MainRepositioning::Delaunay_neck_lateral(FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
@@ -2082,7 +2166,6 @@ namespace piper {
 			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
 			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
 			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
-			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
 
 			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
 			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
@@ -4738,6 +4821,3663 @@ namespace piper {
 		}
 
 
+		void MainRepositioning::LumbarMotion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_set, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath)
+		{
+			std::cout << "Lumbar motion starts" << std::endl;
+			// algo: rotate L1-L5 by cubic spline reppositioning and put back T1-T12 as rigid motion, same as L1
+			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID;
+			meta_ent.entity("First_lumbar_vertebra").getEntityNodesIds(fem1, L1ID);
+			meta_ent.entity("Second_lumbar_vertebra").getEntityNodesIds(fem1, L2ID);
+			meta_ent.entity("Third_lumbar_vertebra").getEntityNodesIds(fem1, L3ID);
+			meta_ent.entity("Fourth_lumbar_vertebra").getEntityNodesIds(fem1, L4ID);
+			meta_ent.entity("Fifth_lumbar_vertebra").getEntityNodesIds(fem1, L5ID);
+
+			std::cout << "Lumbar Done" << std::endl;
+
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem1, T1ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Second_thoracic_vertebra").getEntityNodesIds(fem1, T2ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Third_thoracic_vertebra").getEntityNodesIds(fem1, T3ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Fourth_thoracic_vertebra").getEntityNodesIds(fem1, T4ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Fifth_thoracic_vertebra").getEntityNodesIds(fem1, T5ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Sixth_thoracic_vertebra").getEntityNodesIds(fem1, T6ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Seventh_thoracic_vertebra").getEntityNodesIds(fem1, T7ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Eighth_thoracic_vertebra").getEntityNodesIds(fem1, T8ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Ninth_thoracic_vertebra").getEntityNodesIds(fem1, T9ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Tenth_thoracic_vertebra").getEntityNodesIds(fem1, T10ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Eleventh_thoracic_vertebra").getEntityNodesIds(fem1, T11ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Twelfth_thoracic_vertebra").getEntityNodesIds(fem1, T12ID);
+			std::ofstream ad("ad.k");
+
+			std::cout << "T12 SIZE" << std::endl;
+
+			Coord flexiona, flexionb;
+			flexiona = meta_ent.landmark("Left_point_of_the_inferior_plate_of_L5").position(fem);
+			flexionb = meta_ent.landmark("Right_point_of_the_inferior_plate_of_L5").position(fem);
+
+			vector<Node> initial, finale;
+			vectors flexveca(flexiona[0], flexiona[1], flexiona[2]);
+			vectors flexvecb(flexionb[0], flexionb[1], flexionb[2]);
+
+			
+			vector<NodePtr> L1;
+			vector<NodePtr> L2;
+			vector<NodePtr> L3;
+			vector<NodePtr> L4;
+			vector<NodePtr> L5;
+
+			vector<NodePtr> T1;
+			vector<NodePtr> T2;
+			vector<NodePtr> T3;
+			vector<NodePtr> T4;
+			vector<NodePtr> T5;
+			vector<NodePtr> T6;
+			vector<NodePtr> T7;
+			vector<NodePtr> T8;
+			vector<NodePtr> T9;
+			vector<NodePtr> T10;
+			vector<NodePtr> T11;
+			vector<NodePtr> T12;
+			//vector<vector<NodePtr>> all_set;
+			for (auto it = T1ID.begin(); it != T1ID.end(); it++){
+				T1.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T1);
+			cstore->push_back(cent(T1));
+			for (auto it = T2ID.begin(); it != T2ID.end(); it++){
+				T2.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T2);
+			cstore->push_back(cent(T2));
+			for (auto it = T3ID.begin(); it != T3ID.end(); it++){
+				T3.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T3);
+			cstore->push_back(cent(T3));
+			for (auto it = T4ID.begin(); it != T4ID.end(); it++){
+				T4.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T4);
+			cstore->push_back(cent(T4));
+			for (auto it = T5ID.begin(); it != T5ID.end(); it++){
+				T5.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T5);
+			cstore->push_back(cent(T5));
+			for (auto it = T6ID.begin(); it != T6ID.end(); it++){
+				T6.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T6);
+			cstore->push_back(cent(T6));
+			for (auto it = T7ID.begin(); it != T7ID.end(); it++){
+				T7.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T7);
+			cstore->push_back(cent(T7));
+			for (auto it = T8ID.begin(); it != T8ID.end(); it++){
+				T8.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T8);
+			cstore->push_back(cent(T8));
+			for (auto it = T9ID.begin(); it != T9ID.end(); it++){
+				T9.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T9);
+			cstore->push_back(cent(T9));
+			for (auto it = T10ID.begin(); it != T10ID.end(); it++){
+				T10.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T10);
+			cstore->push_back(cent(T10));
+			for (auto it = T11ID.begin(); it != T11ID.end(); it++){
+				T11.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T11);
+			cstore->push_back(cent(T11));
+			for (auto it = T12ID.begin(); it != T12ID.end(); it++){
+				T12.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T12);
+			cstore->push_back(cent(T12));
+
+			for (auto it = L1ID.begin(); it != L1ID.end(); it++){
+				L1.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L1);
+			cstore->push_back(cent(L1));
+			for (auto it = L2ID.begin(); it != L2ID.end(); it++){
+				L2.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L2);
+			cstore->push_back(cent(L2));
+			for (auto it = L3ID.begin(); it != L3ID.end(); it++){
+				L3.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L3);
+			cstore->push_back(cent(L3));
+			for (auto it = L4ID.begin(); it != L4ID.end(); it++){
+				L4.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L4);
+			cstore->push_back(cent(L4));
+			for (auto it = L5ID.begin(); it != L5ID.end(); it++){
+				L5.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L5);
+			cstore->push_back(cent(L5));
+			
+			for (int i = 0; i < all_set->size(); i++)
+			{
+				std::cout << i << "  " << cent(all_set->at(i))->getCoordX() << "  " << cent(all_set->at(i))->getCoordY() << "  " << cent(all_set->at(i))->getCoordZ() << std::endl;
+			}
+			std::cout << "cstore L5" << cstore->size() << std::endl;
+
+			for (int i = 0; i < all_set->size();i++)
+			for (int j = 0; j < all_set->at(i).size(); j++)
+				initial.push_back(*(all_set->at(i)[j]));
+
+			// loading data points complete
+
+			// beging l1-l5 mapping
+			std::vector<hbm::Coord> T1T4T9T12;
+			T1T4T9T12.resize(4);
+			T1T4T9T12.at(0)[0] = repo.Centroid(T1)[0];
+			T1T4T9T12.at(0)[1] = repo.Centroid(T1)[1];
+			T1T4T9T12.at(0)[2] = repo.Centroid(T1)[2];
+
+			T1T4T9T12.at(1)[0] = repo.Centroid(T4)[0];
+			T1T4T9T12.at(1)[1] = repo.Centroid(T4)[1];
+			T1T4T9T12.at(1)[2] = repo.Centroid(T4)[2];
+
+			
+			T1T4T9T12.at(2)[0] = repo.Centroid(T12)[0];
+			T1T4T9T12.at(2)[1] = repo.Centroid(T12)[1];
+			T1T4T9T12.at(2)[2] = repo.Centroid(T12)[2];
+
+			T1T4T9T12.at(3)[0] = repo.Centroid(L5)[0];
+			T1T4T9T12.at(3)[1] = repo.Centroid(L5)[1];
+			T1T4T9T12.at(3)[2] = repo.Centroid(L5)[2];
+
+			
+			
+			double rot_angle = -50;
+			Eigen::MatrixXd controlPts = repo.getBezierControlPointsnoTangent(T1T4T9T12);
+			std::cout << "CPS " << controlPts(0, 0) << "  " << controlPts(0, 1) << "  " << controlPts(0, 2) << endl;
+			std::cout << "CPS " << controlPts(1, 0) << "  " << controlPts(1, 1) << "  " << controlPts(1, 2) << endl;
+			std::cout << "CPS " << controlPts(2, 0) << "  " << controlPts(2, 1) << "  " << controlPts(2, 2) << endl;
+			std::cout << "CPS " << controlPts(3, 0) << "  " << controlPts(3, 1) << "  " << controlPts(3, 2) << endl;
+
+
+			NodePtr n0(new Node);
+			n0->setCoord(controlPts(0, 0), controlPts(0, 1), controlPts(0, 2));
+
+			NodePtr n1(new Node);
+			n1->setCoord(controlPts(1, 0), controlPts(1, 1), controlPts(1, 2));
+
+			NodePtr n2(new Node);
+			n2->setCoord(controlPts(2, 0), controlPts(2, 1), controlPts(2, 2));
+
+			NodePtr n3(new Node);
+			n3->setCoord(controlPts(3, 0), controlPts(3, 1), controlPts(3, 2));
+
+			NodePtr nT1(new Node);
+			nT1->setCoord(cent(T1)->getCoordX(), cent(T1)->getCoordY(), cent(T1)->getCoordZ());
+			NodePtr nL5(new Node);
+			nL5->setCoord(cent(L5)->getCoordX(), cent(L5)->getCoordY(), cent(L5)->getCoordZ());
+
+			std::cout << "n0" << n0->getCoordX() << "  " << n0->getCoordY() << "  " << n0->getCoordZ() << "\n";
+			std::cout << "ctrl pts" << controlPts << std::endl;
+
+			std::ofstream inicoord("inicoord.k");
+
+			int knum = 0;
+			inicoord << "*NODE";
+			for (int j = 0; j<all_set->size(); j++)
+				{
+				for (int i = 0; i < all_set->at(j).size(); i++){
+					inicoord << endl << setw(8) << knum++ << setw(16) << all_set->at(j).at(i)->getCoordX() << setw(16) << all_set->at(j).at(i)->getCoordY() << setw(16) << all_set->at(j).at(i)->getCoordZ();
+					//inicoord << all_set->at(j)[i]->getId() << endl;
+				}
+				}
+			inicoord << std::endl << "*END";
+			double maxiC = 1e6;
+			std::cout << "Start t val step\n";
+			for (int i = 12; i >=12; i--)
+			{
+
+				double t_val = 0;
+				NodePtr minDis(new Node);
+
+				//NodePtr orgVertb(new Node);
+				//orgVertb->setCoord(cent(all_set[i])->getCoordX(), cent(all_set[i])->getCoordY(), cent(all_set[i])->getCoordZ());
+				
+				minDis->setCoord(maxiC, maxiC, maxiC);
+				vectors minDisV = vectors(minDis);
+
+				while (t_val <= 1)
+				{
+
+					double tx = pow(t_val, 3)*n0->getCoordX() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordX() +
+						pow(1 - t_val, 3)*n3->getCoordX();
+					double ty = pow(t_val, 3)*n0->getCoordY() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordY() +
+						pow(1 - t_val, 3)*n3->getCoordY();
+					double tz = pow(t_val, 3)*n0->getCoordZ() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordZ() +
+						pow(1 - t_val, 3)*n3->getCoordZ();
+					if (abs(minDisV.operator-(vectors(cent(all_set->at(i)))).a[2]) > abs(vectors(tx, ty, tz).operator-(vectors(cent(all_set->at(i)))).a[2]))
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxiC = t_val;
+						
+					}
+					t_val += 0.001;
+
+				}
+			}
+			std::cout << maxiC<<" End t val step\n";
+			NodePtr nn0(new Node);
+			double nx, ny, nz;
+			nx = n0->getCoordX();
+			ny = n0->getCoordY();
+			nz = n0->getCoordZ();
+			nn0->setCoord(nx, ny, nz);
+			NodePtr nn1(new Node);
+			nx = n1->getCoordX();
+			ny = n1->getCoordY();
+			nz = n1->getCoordZ();
+			nn1->setCoord(nx, ny, nz);
+			NodePtr nn2(new Node);
+			nx = n2->getCoordX();
+			ny = n2->getCoordY();
+			nz = n2->getCoordZ();
+			nn2->setCoord(nx, ny, nz);
+			
+
+			nn0 = repo.perform_rotation(nn0, rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+				//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
+				//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn1 = repo.perform_rotation(nn1, rot_angle*2/3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn2 = repo.perform_rotation(nn2, rot_angle/3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+			//	repo.perform_rotation(nn2, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn2, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			std::cout << "Rotation step done\n";
+			std::cout << "Rotated " << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << " \n";
+			std::cout << "Rotated " << nn1->getCoordX() << "  " << nn1->getCoordY() << "  " << nn1->getCoordZ() << " \n";
+			std::cout << "Rotated " << nn2->getCoordX() << "  " << nn2->getCoordY() << "  " << nn2->getCoordZ() << " \n";
+			std::cout << "Rotated " << n3->getCoordX() << "  " << n3->getCoordY() << "  " << n3->getCoordZ() << " \n";
+			std::ofstream testnode("testnode.txt");
+			double last_maxi = 0;
+			for (int i = all_set->size()-1; i >=0 ; i--)
+			{
+				
+				double t_val = 0;
+				NodePtr minDis(new Node);
+
+				//NodePtr orgVertb(new Node);
+				//orgVertb->setCoord(cent(all_set[i])->getCoordX(), cent(all_set[i])->getCoordY(), cent(all_set[i])->getCoordZ());
+				double maxi = 1e6;
+				//if (i <= all_set->size() - 6)
+				//	maxi = last_maxi;
+				minDis->setCoord(maxi, maxi, maxi);
+				vectors minDisV = vectors(maxi,maxi,maxi);
+
+				while (t_val <= 1 )
+				{
+					
+					double tx = pow( t_val, 3)*n0->getCoordX() +
+						3 * pow(t_val, 2)*(1-t_val)*n1->getCoordX() +
+						3 * pow(1-t_val, 2)*t_val*n2->getCoordX() +
+						pow(1-t_val,3)*n3->getCoordX();
+					double ty = pow(t_val, 3)*n0->getCoordY() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordY() +
+						pow(1 - t_val, 3)*n3->getCoordY();
+					double tz = pow(t_val, 3)*n0->getCoordZ() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordZ() +
+						pow(1 - t_val, 3)*n3->getCoordZ();
+					if (abs(minDisV.operator-(vectors(cent(all_set->at(i)))).a[2]) > abs(vectors(tx, ty, tz).operator-(vectors(cent(all_set->at(i)))).a[2]))
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxi = t_val;
+						//std::cout<<"maxi "<<"  "<< maxi<< "\n";
+					}
+					t_val += 0.0001;
+					
+				}
+				if (i==12)
+				  last_maxi = maxi;
+				std::cout << "i " << i << "    "<<maxi<<std::endl;
+				//std::cout << "n1" << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "\n";
+				t_val = maxi;
+				double tx = pow(t_val, 3)*nn0->getCoordX() +
+					3 * pow(t_val, 2)*(1-t_val)*nn1->getCoordX() +
+					3 * pow(1-t_val, 2)*t_val*nn2->getCoordX() +
+					pow(1-t_val,3)*n3->getCoordX();
+				double ty = pow(t_val, 3)*nn0->getCoordY() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordY() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordY() +
+					pow(1 - t_val, 3)*n3->getCoordY();
+				double tz = pow(t_val, 3)*nn0->getCoordZ() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordZ() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordZ() +
+					pow(1 - t_val, 3)*n3->getCoordZ();
+				NodePtr newPt(new Node);
+				newPt->setCoord(tx, ty, tz);
+
+				testnode << "new point: " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				//std::cout << "new point: "<<i<<"   " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				for (int j = 0; j < all_set->at(i).size(); j++)
+				{
+					if (i <= 11)
+					{
+						vectors a1 = vectors(cent(all_set->at(12))).operator-(cstore->at(cstore->size() - 1));
+						vectors a2 = vectors(cstore->at(12)).operator-(cstore->at(cstore->size() - 1));
+						all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j],(-180/3.14159)*std::acos(a1.dot(a2)/(a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+						continue;
+					}
+					t_val = maxi;
+					NodePtr sx(new Node);
+					sx->setCoord(all_set->at(i)[j]->getCoordX() - minDisV.a[0], all_set->at(i)[j]->getCoordY() - minDisV.a[1], all_set->at(i)[j]->getCoordZ() - minDisV.a[2]);
+
+					testnode << "sx first: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx first: " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					sx=repo.perform_rotation(sx, (t_val)*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(0, 2, 0)));
+					//	repo.perform_rotation(sx, t_val*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(0, 2, 0)))->getCoordY(),
+					//	repo.perform_rotation(sx, t_val*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(0, 2, 0)))->getCoordZ()
+					//	);
+
+					testnode << "sx second: " << t_val<<"   "<< sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx second: "<<t_val<<"   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+
+					double ttx = vectors(newPt).a[0] + sx->getCoordX();
+					double tty = vectors(newPt).a[1] + sx->getCoordY();
+					double ttz = vectors(newPt).a[2] + sx->getCoordZ();
+
+					//testnode << "sx second: " << ttx << "  " << tty << "  " << ttz << std::endl;
+					
+					all_set->at(i)[j]->setCoord(ttx, tty, ttz);
+					//testnode << "sx second: " << all_set->at(i)[j]->getCoordX() << "  " << all_set->at(i)[j]->getCoordY() << "  " << all_set->at(i)[j]->getCoordZ() << std::endl;
+
+				}
+
+			}
+
+			std::ofstream outcoord("outcoord.k");
+
+			int anum = 1;
+			outcoord << "*NODE";
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn0->getCoordX() << setw(16) << nn0->getCoordY() << setw(16) << nn0->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn1->getCoordX() << setw(16) << nn1->getCoordY() << setw(16) << nn1->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn2->getCoordX() << setw(16) << nn2->getCoordY() << setw(16) << nn2->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
+			
+			std::ofstream outcoords("outcoords.k");
+			outcoords << "*NODE"; 
+			for (int j = 0; j<all_set->size(); j++)
+			{
+				for (int i = 0; i < all_set->at(j).size(); i++){
+					outcoords << endl << setw(8) << anum++ << setw(16) << all_set->at(j).at(i)->getCoordX() << setw(16) << all_set->at(j).at(i)->getCoordY() << setw(16) << all_set->at(j).at(i)->getCoordZ();
+					//outcoords << all_set->at(j)[i]->getId() << endl;
+				}
+			}
+			outcoords << std::endl << "*END";
+			outcoord << std::endl << "*END";
+			
+			for (int i = 0; i < all_set->size(); i++)
+			for (int j = 0; j < all_set->at(i).size(); j++)
+				finale.push_back(*(all_set->at(i)[j]));
+			std::ofstream out("initial.k");
+				anum = 1;
+			out << "*NODE";
+			out << endl << setw(8) << anum++ << setw(16) << n0->getCoordX() << setw(16) << n0->getCoordY() << setw(16) << n0->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n1->getCoordX() << setw(16) << n1->getCoordY() << setw(16) << n1->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n2->getCoordX() << setw(16) << n2->getCoordY() << setw(16) << n2->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
+			out << std::endl << "*END";
+
+			angle = rot_angle;
+			std::vector<hbm::Contour*> SkinT;
+			SkinT = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << "Skin Size " << SkinT.size() << endl;
+			for (size_t i = 0; i<SkinT.size(); i++)
+			{
+				vector<NodePtr> cur_contour = SkinT.at(i)->contour_points;
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					SkinT.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				//if (i == 0)
+				//	minj = cstore->size() - 1;
+				double gz1 = 1e6;
+				double gz2 = 1e6;
+				gz = abs(vectors(cstore->at(minj)).a[2] - gz);
+				if (minj < cstore->size() - 1)
+					gz1 = abs(vectors(cstore->at(minj + 1)).a[2] - cent(cur_contour)->getCoordZ());
+				if (minj > 0)
+					gz2 = abs(vectors(cstore->at(minj - 1)).a[2] - cent(cur_contour)->getCoordZ());
+				double flatj = 0;
+				flatj = (gz2 < gz1) ? (minj - 1) : (minj + 1);
+				//std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				vectors aa1 = vectors(cstore->at(flatj)).operator-(cstore->at(16));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				vectors aa2 = vectors(cent(all_set->at(flatj))).operator-(cstore->at(16));
+				if (flatj == cstore->size() - 1) aa2 = aa1;
+				//std::cout << gz << "  " << flatj << std::endl;
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos((min(gz1, gz2) / (gz + min(gz1, gz2)))*a1.dot(a2) / ((a1.mod()*a2.mod())) + (min(gz1, gz2) / (gz + flatj))*aa1.dot(aa2) / (aa1.mod()*aa2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					//if (minj!=0)
+					if (i!=0)
+						(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))) , vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					//head.at(i)->final_contour_points.push_back(**it);
+					SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			std::vector<hbm::Contour*> head;
+
+			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			std::cout << "head size" << head.size() << std::endl;
+
+			for (size_t i = 0; i<head.size(); i++)
+			{
+				vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+				
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				//std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					//std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				//std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) 
+				{
+						//head_arr.push_back(**it);
+					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+						(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+						head.at(i)->final_contour_points.push_back(**it); 
+						//SkinT.at(i)->final_contour_points.push_back(**it);
+					
+				}
+			}
+			SkinT.insert(SkinT.end(), head.begin(), head.end());
+
+			std::vector<hbm::Contour*> neck;
+			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			//std::cout << "neck size" << neck.size() << std::endl;
+
+			double for_hands = 0;
+			for (int i = 0; i<neck.size(); i++)
+			{
+				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					neck.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				for_hands = minj;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					neck.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			SkinT.insert(SkinT.end(), neck.begin(), neck.end());
+
+
+
+			std::vector<hbm::Contour*> upperhand1;
+			//std::string name;
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
+			upperhand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
+			for (int i = 0; i<upperhand1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = upperhand1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					upperhand1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), upperhand1.begin(), upperhand1.end());
+			std::vector<hbm::Contour*> elbow1;
+			
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
+			elbow1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			for (int i = 0; i<elbow1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = elbow1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					elbow1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), elbow1.begin(), elbow1.end());
+
+			std::vector<hbm::Contour*> forearm1;
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (int i = 0; i<forearm1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forearm1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forearm1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			SkinT.insert(SkinT.end(), forearm1.begin(), forearm1.end());
+
+			std::vector<hbm::Contour*> forehand1;
+			std::string  names1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+		//	forehand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			std::cout << "wrist " << names1<< std::endl;
+			for (int i = 0; i<forehand1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forehand1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forehand1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+			
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forehand1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forehand1.begin(), forehand1.end());
+
+
+			std::vector<hbm::Contour*> upperhand;
+			std::string name;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
+
+			for (int i = 0; i<upperhand.size(); i++)
+			{
+				vector<NodePtr> cur_contour = upperhand.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					upperhand.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), upperhand.begin(), upperhand.end());
+
+			std::vector<hbm::Contour*> elbow;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
+			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
+			std::cout << name << "elbow\n";
+			for (int i = 0; i<elbow.size(); i++)
+			{
+				vector<NodePtr> cur_contour = elbow.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					elbow.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), elbow.begin(), elbow.end());
+			std::vector<hbm::Contour*> forearm;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (int i = 0; i<forearm.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forearm.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forearm.begin(), forearm.end());
+
+			std::vector<hbm::Contour*> forehand;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << "wrist " << name << std::endl;
+
+			for (int i = 0; i<forehand.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forehand.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forehand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forehand.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forehand.begin(), forehand.end());
+
+//			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
+//			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
+
+
+			
+			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension.k", true, false, SkinT, initial);
+			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension_final_run.k", true, true, SkinT, finale);
+			
+		};
+
+		void MainRepositioning::LumbarTwist(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_set, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath)
+		{
+			std::cout << "Lumbar motion starts" << std::endl;
+			// algo: rotate L1-L5 by cubic spline reppositioning and put back T1-T12 as rigid motion, same as L1
+			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID;
+			meta_ent.entity("First_lumbar_vertebra").getEntityNodesIds(fem1, L1ID);
+			meta_ent.entity("Second_lumbar_vertebra").getEntityNodesIds(fem1, L2ID);
+			meta_ent.entity("Third_lumbar_vertebra").getEntityNodesIds(fem1, L3ID);
+			meta_ent.entity("Fourth_lumbar_vertebra").getEntityNodesIds(fem1, L4ID);
+			meta_ent.entity("Fifth_lumbar_vertebra").getEntityNodesIds(fem1, L5ID);
+
+			std::cout << "Lumbar Done" << std::endl;
+
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem1, T1ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Second_thoracic_vertebra").getEntityNodesIds(fem1, T2ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Third_thoracic_vertebra").getEntityNodesIds(fem1, T3ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Fourth_thoracic_vertebra").getEntityNodesIds(fem1, T4ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Fifth_thoracic_vertebra").getEntityNodesIds(fem1, T5ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Sixth_thoracic_vertebra").getEntityNodesIds(fem1, T6ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Seventh_thoracic_vertebra").getEntityNodesIds(fem1, T7ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Eighth_thoracic_vertebra").getEntityNodesIds(fem1, T8ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Ninth_thoracic_vertebra").getEntityNodesIds(fem1, T9ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Tenth_thoracic_vertebra").getEntityNodesIds(fem1, T10ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Eleventh_thoracic_vertebra").getEntityNodesIds(fem1, T11ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Twelfth_thoracic_vertebra").getEntityNodesIds(fem1, T12ID);
+			std::ofstream ad("ad.k");
+
+			std::cout << "T12 SIZE" << std::endl;
+
+			Coord flexiona, flexionb;
+			flexiona = meta_ent.landmark("Left_point_of_the_inferior_plate_of_L5").position(fem);
+			flexionb = meta_ent.landmark("Right_point_of_the_inferior_plate_of_L5").position(fem);
+
+			vector<Node> initial, finale;
+			vectors flexveca(flexiona[0], flexiona[1], flexiona[2]);
+			vectors flexvecb(flexionb[0], flexionb[1], flexionb[2]);
+
+
+			vector<NodePtr> L1;
+			vector<NodePtr> L2;
+			vector<NodePtr> L3;
+			vector<NodePtr> L4;
+			vector<NodePtr> L5;
+
+			vector<NodePtr> T1;
+			vector<NodePtr> T2;
+			vector<NodePtr> T3;
+			vector<NodePtr> T4;
+			vector<NodePtr> T5;
+			vector<NodePtr> T6;
+			vector<NodePtr> T7;
+			vector<NodePtr> T8;
+			vector<NodePtr> T9;
+			vector<NodePtr> T10;
+			vector<NodePtr> T11;
+			vector<NodePtr> T12;
+			//vector<vector<NodePtr>> all_set;
+			for (auto it = T1ID.begin(); it != T1ID.end(); it++){
+				T1.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T1);
+			cstore->push_back(cent(T1));
+			for (auto it = T2ID.begin(); it != T2ID.end(); it++){
+				T2.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T2);
+			cstore->push_back(cent(T2));
+			for (auto it = T3ID.begin(); it != T3ID.end(); it++){
+				T3.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T3);
+			cstore->push_back(cent(T3));
+			for (auto it = T4ID.begin(); it != T4ID.end(); it++){
+				T4.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T4);
+			cstore->push_back(cent(T4));
+			for (auto it = T5ID.begin(); it != T5ID.end(); it++){
+				T5.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T5);
+			cstore->push_back(cent(T5));
+			for (auto it = T6ID.begin(); it != T6ID.end(); it++){
+				T6.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T6);
+			cstore->push_back(cent(T6));
+			for (auto it = T7ID.begin(); it != T7ID.end(); it++){
+				T7.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T7);
+			cstore->push_back(cent(T7));
+			for (auto it = T8ID.begin(); it != T8ID.end(); it++){
+				T8.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T8);
+			cstore->push_back(cent(T8));
+			for (auto it = T9ID.begin(); it != T9ID.end(); it++){
+				T9.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T9);
+			cstore->push_back(cent(T9));
+			for (auto it = T10ID.begin(); it != T10ID.end(); it++){
+				T10.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T10);
+			cstore->push_back(cent(T10));
+			for (auto it = T11ID.begin(); it != T11ID.end(); it++){
+				T11.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T11);
+			cstore->push_back(cent(T11));
+			for (auto it = T12ID.begin(); it != T12ID.end(); it++){
+				T12.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T12);
+			cstore->push_back(cent(T12));
+
+			for (auto it = L1ID.begin(); it != L1ID.end(); it++){
+				L1.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L1);
+			cstore->push_back(cent(L1));
+			for (auto it = L2ID.begin(); it != L2ID.end(); it++){
+				L2.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L2);
+			cstore->push_back(cent(L2));
+			for (auto it = L3ID.begin(); it != L3ID.end(); it++){
+				L3.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L3);
+			cstore->push_back(cent(L3));
+			for (auto it = L4ID.begin(); it != L4ID.end(); it++){
+				L4.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L4);
+			cstore->push_back(cent(L4));
+			for (auto it = L5ID.begin(); it != L5ID.end(); it++){
+				L5.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L5);
+			cstore->push_back(cent(L5));
+
+			for (int i = 0; i < all_set->size(); i++)
+			{
+				std::cout << i << "  " << cent(all_set->at(i))->getCoordX() << "  " << cent(all_set->at(i))->getCoordY() << "  " << cent(all_set->at(i))->getCoordZ() << std::endl;
+			}
+			std::cout << "cstore L5" << cstore->size() << std::endl;
+
+			for (int i = 0; i < all_set->size(); i++)
+			for (int j = 0; j < all_set->at(i).size(); j++)
+				initial.push_back(*(all_set->at(i)[j]));
+
+			// loading data points complete
+
+			// beging l1-l5 mapping
+			std::vector<hbm::Coord> T1T4T9T12;
+			T1T4T9T12.resize(4);
+			T1T4T9T12.at(0)[0] = repo.Centroid(T1)[0];
+			T1T4T9T12.at(0)[1] = repo.Centroid(T1)[1];
+			T1T4T9T12.at(0)[2] = repo.Centroid(T1)[2];
+
+			T1T4T9T12.at(1)[0] = repo.Centroid(T4)[0];
+			T1T4T9T12.at(1)[1] = repo.Centroid(T4)[1];
+			T1T4T9T12.at(1)[2] = repo.Centroid(T4)[2];
+
+
+			T1T4T9T12.at(2)[0] = repo.Centroid(T12)[0];
+			T1T4T9T12.at(2)[1] = repo.Centroid(T12)[1];
+			T1T4T9T12.at(2)[2] = repo.Centroid(T12)[2];
+
+			T1T4T9T12.at(3)[0] = repo.Centroid(L5)[0];
+			T1T4T9T12.at(3)[1] = repo.Centroid(L5)[1];
+			T1T4T9T12.at(3)[2] = repo.Centroid(L5)[2];
+
+
+
+			double rot_angle = -18;
+			Eigen::MatrixXd controlPts = repo.getBezierControlPointsnoTangent(T1T4T9T12);
+			std::cout << "CPS " << controlPts(0, 0) << "  " << controlPts(0, 1) << "  " << controlPts(0, 2) << endl;
+			std::cout << "CPS " << controlPts(1, 0) << "  " << controlPts(1, 1) << "  " << controlPts(1, 2) << endl;
+			std::cout << "CPS " << controlPts(2, 0) << "  " << controlPts(2, 1) << "  " << controlPts(2, 2) << endl;
+			std::cout << "CPS " << controlPts(3, 0) << "  " << controlPts(3, 1) << "  " << controlPts(3, 2) << endl;
+
+
+			NodePtr n0(new Node);
+			n0->setCoord(controlPts(0, 0), controlPts(0, 1), controlPts(0, 2));
+
+			NodePtr n1(new Node);
+			n1->setCoord(controlPts(1, 0), controlPts(1, 1), controlPts(1, 2));
+
+			NodePtr n2(new Node);
+			n2->setCoord(controlPts(2, 0), controlPts(2, 1), controlPts(2, 2));
+
+			NodePtr n3(new Node);
+			n3->setCoord(controlPts(3, 0), controlPts(3, 1), controlPts(3, 2));
+
+			NodePtr nT1(new Node);
+			nT1->setCoord(cent(T1)->getCoordX(), cent(T1)->getCoordY(), cent(T1)->getCoordZ());
+			NodePtr nL5(new Node);
+			nL5->setCoord(cent(L5)->getCoordX(), cent(L5)->getCoordY(), cent(L5)->getCoordZ());
+
+			std::cout << "n0" << n0->getCoordX() << "  " << n0->getCoordY() << "  " << n0->getCoordZ() << "\n";
+			std::cout << "ctrl pts" << controlPts << std::endl;
+
+			std::ofstream inicoord("inicoord.k");
+
+			int knum = 0;
+			inicoord << "*NODE";
+			for (int j = 0; j<all_set->size(); j++)
+			{
+				for (int i = 0; i < all_set->at(j).size(); i++){
+					inicoord << endl << setw(8) << knum++ << setw(16) << all_set->at(j).at(i)->getCoordX() << setw(16) << all_set->at(j).at(i)->getCoordY() << setw(16) << all_set->at(j).at(i)->getCoordZ();
+					//inicoord << all_set->at(j)[i]->getId() << endl;
+				}
+			}
+			inicoord << std::endl << "*END";
+			double maxiC = 1e6;
+			std::cout << "Start t val step\n";
+			for (int i = 12; i >= 12; i--)
+			{
+
+				double t_val = 0;
+				NodePtr minDis(new Node);
+
+				//NodePtr orgVertb(new Node);
+				//orgVertb->setCoord(cent(all_set[i])->getCoordX(), cent(all_set[i])->getCoordY(), cent(all_set[i])->getCoordZ());
+
+				minDis->setCoord(maxiC, maxiC, maxiC);
+				vectors minDisV = vectors(minDis);
+
+				while (t_val <= 1)
+				{
+
+					double tx = pow(t_val, 3)*n0->getCoordX() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordX() +
+						pow(1 - t_val, 3)*n3->getCoordX();
+					double ty = pow(t_val, 3)*n0->getCoordY() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordY() +
+						pow(1 - t_val, 3)*n3->getCoordY();
+					double tz = pow(t_val, 3)*n0->getCoordZ() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordZ() +
+						pow(1 - t_val, 3)*n3->getCoordZ();
+					if (abs(minDisV.operator-(vectors(cent(all_set->at(i)))).a[2]) > abs(vectors(tx, ty, tz).operator-(vectors(cent(all_set->at(i)))).a[2]))
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxiC = t_val;
+
+					}
+					t_val += 0.001;
+
+				}
+			}
+			std::cout << maxiC << " End t val step\n";
+			NodePtr nn0(new Node);
+			double nx, ny, nz;
+			nx = n0->getCoordX();
+			ny = n0->getCoordY();
+			nz = n0->getCoordZ();
+			nn0->setCoord(nx, ny, nz);
+			NodePtr nn1(new Node);
+			nx = n1->getCoordX();
+			ny = n1->getCoordY();
+			nz = n1->getCoordZ();
+			nn1->setCoord(nx, ny, nz);
+			NodePtr nn2(new Node);
+			nx = n2->getCoordX();
+			ny = n2->getCoordY();
+			nz = n2->getCoordZ();
+			nn2->setCoord(nx, ny, nz);
+
+
+			nn0 = repo.perform_rotation(nn0, rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn1 = repo.perform_rotation(nn1, rot_angle * 2 / 3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn2 = repo.perform_rotation(nn2, rot_angle / 3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+			//	repo.perform_rotation(nn2, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn2, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			std::cout << "Rotation step done\n";
+			std::cout << "Rotated " << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << " \n";
+			std::cout << "Rotated " << nn1->getCoordX() << "  " << nn1->getCoordY() << "  " << nn1->getCoordZ() << " \n";
+			std::cout << "Rotated " << nn2->getCoordX() << "  " << nn2->getCoordY() << "  " << nn2->getCoordZ() << " \n";
+			std::cout << "Rotated " << n3->getCoordX() << "  " << n3->getCoordY() << "  " << n3->getCoordZ() << " \n";
+			std::ofstream testnode("testnode.txt");
+			double last_maxi = 0;
+			vector<double> store_tval;
+			store_tval.resize(all_set->size());
+			for (int i = all_set->size() - 1; i >= 0; i--)
+			{
+
+				double t_val = 0;
+				NodePtr minDis(new Node);
+
+				//NodePtr orgVertb(new Node);
+				//orgVertb->setCoord(cent(all_set[i])->getCoordX(), cent(all_set[i])->getCoordY(), cent(all_set[i])->getCoordZ());
+				double maxi = 1e6;
+				//if (i <= all_set->size() - 6)
+				//	maxi = last_maxi;
+				minDis->setCoord(maxi, maxi, maxi);
+				vectors minDisV = vectors(maxi, maxi, maxi);
+
+				while (t_val <= 1)
+				{
+
+					double tx = pow(t_val, 3)*n0->getCoordX() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordX() +
+						pow(1 - t_val, 3)*n3->getCoordX();
+					double ty = pow(t_val, 3)*n0->getCoordY() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordY() +
+						pow(1 - t_val, 3)*n3->getCoordY();
+					double tz = pow(t_val, 3)*n0->getCoordZ() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordZ() +
+						pow(1 - t_val, 3)*n3->getCoordZ();
+					if (abs(minDisV.operator-(vectors(cent(all_set->at(i)))).a[2]) > abs(vectors(tx, ty, tz).operator-(vectors(cent(all_set->at(i)))).a[2]))
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxi = t_val;
+						//std::cout<<"maxi "<<"  "<< maxi<< "\n";
+					}
+					t_val += 0.0001;
+
+				}
+				if (i == 12)
+					last_maxi = maxi;
+				std::cout << "i " << i << "    " << maxi << std::endl;
+				//std::cout << "n1" << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "\n";
+				t_val = maxi;
+				store_tval[i] = t_val;
+				double tx = pow(t_val, 3)*nn0->getCoordX() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordX() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordX() +
+					pow(1 - t_val, 3)*n3->getCoordX();
+				double ty = pow(t_val, 3)*nn0->getCoordY() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordY() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordY() +
+					pow(1 - t_val, 3)*n3->getCoordY();
+				double tz = pow(t_val, 3)*nn0->getCoordZ() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordZ() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordZ() +
+					pow(1 - t_val, 3)*n3->getCoordZ();
+				NodePtr newPt(new Node);
+				newPt->setCoord(tx, ty, tz);
+
+				testnode << "new point: " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				//std::cout << "new point: "<<i<<"   " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				for (int j = 0; j < all_set->at(i).size(); j++)
+				{
+						vectors a1 = vectors(cent(all_set->at(12))).operator-(cstore->at(cstore->size() - 1));
+						vectors a2 = vectors(cstore->at(12)).operator-(cstore->at(cstore->size() - 1));
+						all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (1-t_val)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0 ,2)));
+				
+					//all_set->at(i)[j]->setCoord(ttx, tty, ttz);
+					//testnode << "sx second: " << all_set->at(i)[j]->getCoordX() << "  " << all_set->at(i)[j]->getCoordY() << "  " << all_set->at(i)[j]->getCoordZ() << std::endl;
+
+				}
+
+			}
+
+			std::ofstream outcoord("outcoord.k");
+
+			int anum = 1;
+			outcoord << "*NODE";
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn0->getCoordX() << setw(16) << nn0->getCoordY() << setw(16) << nn0->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn1->getCoordX() << setw(16) << nn1->getCoordY() << setw(16) << nn1->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn2->getCoordX() << setw(16) << nn2->getCoordY() << setw(16) << nn2->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
+
+			std::ofstream outcoords("outcoords.k");
+			outcoords << "*NODE";
+			for (int j = 0; j<all_set->size(); j++)
+			{
+				for (int i = 0; i < all_set->at(j).size(); i++){
+					outcoords << endl << setw(8) << anum++ << setw(16) << all_set->at(j).at(i)->getCoordX() << setw(16) << all_set->at(j).at(i)->getCoordY() << setw(16) << all_set->at(j).at(i)->getCoordZ();
+					//outcoords << all_set->at(j)[i]->getId() << endl;
+				}
+			}
+			outcoords << std::endl << "*END";
+			outcoord << std::endl << "*END";
+
+			for (int i = 0; i < all_set->size(); i++)
+			for (int j = 0; j < all_set->at(i).size(); j++)
+				finale.push_back(*(all_set->at(i)[j]));
+			std::ofstream out("initial.k");
+			anum = 1;
+			out << "*NODE";
+			out << endl << setw(8) << anum++ << setw(16) << n0->getCoordX() << setw(16) << n0->getCoordY() << setw(16) << n0->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n1->getCoordX() << setw(16) << n1->getCoordY() << setw(16) << n1->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n2->getCoordX() << setw(16) << n2->getCoordY() << setw(16) << n2->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
+			out << std::endl << "*END";
+
+			angle = rot_angle;
+			std::vector<hbm::Contour*> SkinT;
+			SkinT = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << "Skin Size " << SkinT.size() << endl;
+			for (size_t i = 0; i<SkinT.size(); i++)
+			{
+				vector<NodePtr> cur_contour = SkinT.at(i)->contour_points;
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					SkinT.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				//if (i == 0)
+				//	minj = cstore->size() - 1;
+				double gz1 = 1e6;
+				double gz2 = 1e6;
+				gz = abs(vectors(cstore->at(minj)).a[2] - gz);
+				if (minj < cstore->size() - 1)
+					gz1 = abs(vectors(cstore->at(minj + 1)).a[2] - cent(cur_contour)->getCoordZ());
+				if (minj > 0)
+					gz2 = abs(vectors(cstore->at(minj - 1)).a[2] - cent(cur_contour)->getCoordZ());
+				double flatj = 0;
+				flatj = (gz2 < gz1) ? (minj - 1) : (minj + 1);
+				//std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				vectors aa1 = vectors(cstore->at(flatj)).operator-(cstore->at(16));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				vectors aa2 = vectors(cent(all_set->at(flatj))).operator-(cstore->at(16));
+				if (flatj == cstore->size() - 1) aa2 = aa1;
+				//std::cout << gz << "  " << flatj << std::endl;
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos((min(gz1, gz2) / (gz + min(gz1, gz2)))*a1.dot(a2) / ((a1.mod()*a2.mod())) + (min(gz1, gz2) / (gz + flatj))*aa1.dot(aa2) / (aa1.mod()*aa2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					//if (minj!=0)
+					if (i != 0)
+						(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1-store_tval[minj])*rot_angle, vectors(cent(L5)), vectors(cent(T1)));
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					//head.at(i)->final_contour_points.push_back(**it);
+					SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+				std::cout << "t val " << i << "  " << store_tval[minj] << std::endl;
+			}
+
+			std::vector<hbm::Contour*> head;
+
+			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			std::cout << "head size" << head.size() << std::endl;
+
+			for (size_t i = 0; i<head.size(); i++)
+			{
+				vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				//std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					//std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				//std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj]) * rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					head.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), head.begin(), head.end());
+
+			std::vector<hbm::Contour*> neck;
+			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			//std::cout << "neck size" << neck.size() << std::endl;
+
+			double for_hands = 0;
+			for (int i = 0; i<neck.size(); i++)
+			{
+				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					neck.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				for_hands = minj;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj])* rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					neck.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			SkinT.insert(SkinT.end(), neck.begin(), neck.end());
+
+			std::ofstream hello("hello.txt");
+			for (int i = 0; i < store_tval.size(); i++)
+				hello << store_tval[i] << std::endl;
+
+			std::vector<hbm::Contour*> upperhand1;
+			//std::string name;
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
+			upperhand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
+			for (int i = 0; i<upperhand1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = upperhand1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				//std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj])* rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					upperhand1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), upperhand1.begin(), upperhand1.end());
+			std::vector<hbm::Contour*> elbow1;
+
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
+			elbow1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			for (int i = 0; i<elbow1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = elbow1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+				//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj]) * rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+				//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					elbow1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), elbow1.begin(), elbow1.end());
+
+			std::vector<hbm::Contour*> forearm1;
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (int i = 0; i<forearm1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forearm1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+		//		std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+	//			std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+//				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj]) * rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forearm1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			SkinT.insert(SkinT.end(), forearm1.begin(), forearm1.end());
+
+			std::vector<hbm::Contour*> forehand1;
+			std::string  names1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			//	forehand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			std::cout << "wrist " << names1 << std::endl;
+			for (int i = 0; i<forehand1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forehand1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forehand1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+			//	std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+		//		std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+	//			std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj]) * rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forehand1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forehand1.begin(), forehand1.end());
+
+
+			std::vector<hbm::Contour*> upperhand;
+			std::string name;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
+
+			for (int i = 0; i<upperhand.size(); i++)
+			{
+				vector<NodePtr> cur_contour = upperhand.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+		//		std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+			//	std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj])* rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					upperhand.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), upperhand.begin(), upperhand.end());
+
+			std::vector<hbm::Contour*> elbow;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
+			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
+			//std::cout << name << "elbow\n";
+			for (int i = 0; i<elbow.size(); i++)
+			{
+				vector<NodePtr> cur_contour = elbow.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+			//	std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+			//	std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+			//	std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj])* rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					elbow.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), elbow.begin(), elbow.end());
+			std::vector<hbm::Contour*> forearm;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (int i = 0; i<forearm.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+			//	std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+			//	std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+			//	std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+				//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj])* rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+				//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forearm.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forearm.begin(), forearm.end());
+
+			std::vector<hbm::Contour*> forehand;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+//			std::cout << "wrist " << name << std::endl;
+
+			for (int i = 0; i<forehand.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forehand.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forehand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+	//			std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+			//	std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+			//	std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*(1 - store_tval[minj])* rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 0, 2)));
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forehand.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forehand.begin(), forehand.end());
+
+			//			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
+			//			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
+
+
+
+			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension.k", true, false, SkinT, initial);
+			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension_final_run.k", true, true, SkinT, finale);
+
+		};
+
+
+		void MainRepositioning::LumbarLateral(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_set, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath)
+		{
+			std::cout << "Lumbar motion starts" << std::endl;
+			// algo: rotate L1-L5 by cubic spline reppositioning and put back T1-T12 as rigid motion, same as L1
+			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID;
+			meta_ent.entity("First_lumbar_vertebra").getEntityNodesIds(fem1, L1ID);
+			meta_ent.entity("Second_lumbar_vertebra").getEntityNodesIds(fem1, L2ID);
+			meta_ent.entity("Third_lumbar_vertebra").getEntityNodesIds(fem1, L3ID);
+			meta_ent.entity("Fourth_lumbar_vertebra").getEntityNodesIds(fem1, L4ID);
+			meta_ent.entity("Fifth_lumbar_vertebra").getEntityNodesIds(fem1, L5ID);
+
+			std::cout << "Lumbar Done" << std::endl;
+
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem1, T1ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Second_thoracic_vertebra").getEntityNodesIds(fem1, T2ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Third_thoracic_vertebra").getEntityNodesIds(fem1, T3ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Fourth_thoracic_vertebra").getEntityNodesIds(fem1, T4ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Fifth_thoracic_vertebra").getEntityNodesIds(fem1, T5ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Sixth_thoracic_vertebra").getEntityNodesIds(fem1, T6ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Seventh_thoracic_vertebra").getEntityNodesIds(fem1, T7ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Eighth_thoracic_vertebra").getEntityNodesIds(fem1, T8ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Ninth_thoracic_vertebra").getEntityNodesIds(fem1, T9ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Tenth_thoracic_vertebra").getEntityNodesIds(fem1, T10ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Eleventh_thoracic_vertebra").getEntityNodesIds(fem1, T11ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Twelfth_thoracic_vertebra").getEntityNodesIds(fem1, T12ID);
+			std::ofstream ad("ad.k");
+
+			std::cout << "T12 SIZE" << std::endl;
+
+			Coord flexiona, flexionb;
+			flexiona = meta_ent.landmark("Left_point_of_the_inferior_plate_of_L5").position(fem);
+			flexionb = meta_ent.landmark("Right_point_of_the_inferior_plate_of_L5").position(fem);
+
+			vector<Node> initial, finale;
+			vectors flexveca(flexiona[0], flexiona[1], flexiona[2]);
+			vectors flexvecb(flexionb[0], flexionb[1], flexionb[2]);
+
+
+			vector<NodePtr> L1;
+			vector<NodePtr> L2;
+			vector<NodePtr> L3;
+			vector<NodePtr> L4;
+			vector<NodePtr> L5;
+
+			vector<NodePtr> T1;
+			vector<NodePtr> T2;
+			vector<NodePtr> T3;
+			vector<NodePtr> T4;
+			vector<NodePtr> T5;
+			vector<NodePtr> T6;
+			vector<NodePtr> T7;
+			vector<NodePtr> T8;
+			vector<NodePtr> T9;
+			vector<NodePtr> T10;
+			vector<NodePtr> T11;
+			vector<NodePtr> T12;
+			//vector<vector<NodePtr>> all_set;
+			for (auto it = T1ID.begin(); it != T1ID.end(); it++){
+				T1.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T1);
+			cstore->push_back(cent(T1));
+			for (auto it = T2ID.begin(); it != T2ID.end(); it++){
+				T2.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T2);
+			cstore->push_back(cent(T2));
+			for (auto it = T3ID.begin(); it != T3ID.end(); it++){
+				T3.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T3);
+			cstore->push_back(cent(T3));
+			for (auto it = T4ID.begin(); it != T4ID.end(); it++){
+				T4.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T4);
+			cstore->push_back(cent(T4));
+			for (auto it = T5ID.begin(); it != T5ID.end(); it++){
+				T5.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T5);
+			cstore->push_back(cent(T5));
+			for (auto it = T6ID.begin(); it != T6ID.end(); it++){
+				T6.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T6);
+			cstore->push_back(cent(T6));
+			for (auto it = T7ID.begin(); it != T7ID.end(); it++){
+				T7.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T7);
+			cstore->push_back(cent(T7));
+			for (auto it = T8ID.begin(); it != T8ID.end(); it++){
+				T8.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T8);
+			cstore->push_back(cent(T8));
+			for (auto it = T9ID.begin(); it != T9ID.end(); it++){
+				T9.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T9);
+			cstore->push_back(cent(T9));
+			for (auto it = T10ID.begin(); it != T10ID.end(); it++){
+				T10.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T10);
+			cstore->push_back(cent(T10));
+			for (auto it = T11ID.begin(); it != T11ID.end(); it++){
+				T11.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T11);
+			cstore->push_back(cent(T11));
+			for (auto it = T12ID.begin(); it != T12ID.end(); it++){
+				T12.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T12);
+			cstore->push_back(cent(T12));
+
+			for (auto it = L1ID.begin(); it != L1ID.end(); it++){
+				L1.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L1);
+			cstore->push_back(cent(L1));
+			for (auto it = L2ID.begin(); it != L2ID.end(); it++){
+				L2.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L2);
+			cstore->push_back(cent(L2));
+			for (auto it = L3ID.begin(); it != L3ID.end(); it++){
+				L3.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L3);
+			cstore->push_back(cent(L3));
+			for (auto it = L4ID.begin(); it != L4ID.end(); it++){
+				L4.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L4);
+			cstore->push_back(cent(L4));
+			for (auto it = L5ID.begin(); it != L5ID.end(); it++){
+				L5.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L5);
+			cstore->push_back(cent(L5));
+
+			for (int i = 0; i < all_set->size(); i++)
+			{
+				std::cout << i << "  " << cent(all_set->at(i))->getCoordX() << "  " << cent(all_set->at(i))->getCoordY() << "  " << cent(all_set->at(i))->getCoordZ() << std::endl;
+			}
+			std::cout << "cstore L5" << cstore->size() << std::endl;
+
+			for (int i = 0; i < all_set->size(); i++)
+			for (int j = 0; j < all_set->at(i).size(); j++)
+				initial.push_back(*(all_set->at(i)[j]));
+
+			// loading data points complete
+
+			// beging l1-l5 mapping
+			std::vector<hbm::Coord> T1T4T9T12;
+			T1T4T9T12.resize(4);
+			T1T4T9T12.at(0)[0] = repo.Centroid(T1)[0];
+			T1T4T9T12.at(0)[1] = repo.Centroid(T1)[1];
+			T1T4T9T12.at(0)[2] = repo.Centroid(T1)[2];
+
+			T1T4T9T12.at(1)[0] = repo.Centroid(T4)[0];
+			T1T4T9T12.at(1)[1] = repo.Centroid(T4)[1];
+			T1T4T9T12.at(1)[2] = repo.Centroid(T4)[2];
+
+
+			T1T4T9T12.at(2)[0] = repo.Centroid(T12)[0];
+			T1T4T9T12.at(2)[1] = repo.Centroid(T12)[1];
+			T1T4T9T12.at(2)[2] = repo.Centroid(T12)[2];
+
+			T1T4T9T12.at(3)[0] = repo.Centroid(L5)[0];
+			T1T4T9T12.at(3)[1] = repo.Centroid(L5)[1];
+			T1T4T9T12.at(3)[2] = repo.Centroid(L5)[2];
+
+
+
+			double rot_angle = -50;
+			Eigen::MatrixXd controlPts = repo.getBezierControlPointsnoTangent(T1T4T9T12);
+			std::cout << "CPS " << controlPts(0, 0) << "  " << controlPts(0, 1) << "  " << controlPts(0, 2) << endl;
+			std::cout << "CPS " << controlPts(1, 0) << "  " << controlPts(1, 1) << "  " << controlPts(1, 2) << endl;
+			std::cout << "CPS " << controlPts(2, 0) << "  " << controlPts(2, 1) << "  " << controlPts(2, 2) << endl;
+			std::cout << "CPS " << controlPts(3, 0) << "  " << controlPts(3, 1) << "  " << controlPts(3, 2) << endl;
+
+
+			NodePtr n0(new Node);
+			n0->setCoord(controlPts(0, 0), controlPts(0, 1), controlPts(0, 2));
+
+			NodePtr n1(new Node);
+			n1->setCoord(controlPts(1, 0), controlPts(1, 1), controlPts(1, 2));
+
+			NodePtr n2(new Node);
+			n2->setCoord(controlPts(2, 0), controlPts(2, 1), controlPts(2, 2));
+
+			NodePtr n3(new Node);
+			n3->setCoord(controlPts(3, 0), controlPts(3, 1), controlPts(3, 2));
+
+			NodePtr nT1(new Node);
+			nT1->setCoord(cent(T1)->getCoordX(), cent(T1)->getCoordY(), cent(T1)->getCoordZ());
+			NodePtr nL5(new Node);
+			nL5->setCoord(cent(L5)->getCoordX(), cent(L5)->getCoordY(), cent(L5)->getCoordZ());
+
+			std::cout << "n0" << n0->getCoordX() << "  " << n0->getCoordY() << "  " << n0->getCoordZ() << "\n";
+			std::cout << "ctrl pts" << controlPts << std::endl;
+
+			std::ofstream inicoord("inicoord.k");
+
+			int knum = 0;
+			inicoord << "*NODE";
+			for (int j = 0; j<all_set->size(); j++)
+			{
+				for (int i = 0; i < all_set->at(j).size(); i++){
+					inicoord << endl << setw(8) << knum++ << setw(16) << all_set->at(j).at(i)->getCoordX() << setw(16) << all_set->at(j).at(i)->getCoordY() << setw(16) << all_set->at(j).at(i)->getCoordZ();
+					//inicoord << all_set->at(j)[i]->getId() << endl;
+				}
+			}
+			inicoord << std::endl << "*END";
+			double maxiC = 1e6;
+			std::cout << "Start t val step\n";
+			for (int i = 12; i >= 12; i--)
+			{
+
+				double t_val = 0;
+				NodePtr minDis(new Node);
+
+				//NodePtr orgVertb(new Node);
+				//orgVertb->setCoord(cent(all_set[i])->getCoordX(), cent(all_set[i])->getCoordY(), cent(all_set[i])->getCoordZ());
+
+				minDis->setCoord(maxiC, maxiC, maxiC);
+				vectors minDisV = vectors(minDis);
+
+				while (t_val <= 1)
+				{
+
+					double tx = pow(t_val, 3)*n0->getCoordX() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordX() +
+						pow(1 - t_val, 3)*n3->getCoordX();
+					double ty = pow(t_val, 3)*n0->getCoordY() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordY() +
+						pow(1 - t_val, 3)*n3->getCoordY();
+					double tz = pow(t_val, 3)*n0->getCoordZ() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordZ() +
+						pow(1 - t_val, 3)*n3->getCoordZ();
+					if (abs(minDisV.operator-(vectors(cent(all_set->at(i)))).a[2]) > abs(vectors(tx, ty, tz).operator-(vectors(cent(all_set->at(i)))).a[2]))
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxiC = t_val;
+
+					}
+					t_val += 0.001;
+
+				}
+			}
+			std::cout << maxiC << " End t val step\n";
+			NodePtr nn0(new Node);
+			double nx, ny, nz;
+			nx = n0->getCoordX();
+			ny = n0->getCoordY();
+			nz = n0->getCoordZ();
+			nn0->setCoord(nx, ny, nz);
+			NodePtr nn1(new Node);
+			nx = n1->getCoordX();
+			ny = n1->getCoordY();
+			nz = n1->getCoordZ();
+			nn1->setCoord(nx, ny, nz);
+			NodePtr nn2(new Node);
+			nx = n2->getCoordX();
+			ny = n2->getCoordY();
+			nz = n2->getCoordZ();
+			nn2->setCoord(nx, ny, nz);
+
+
+			nn0 = repo.perform_rotation(nn0, rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0 , 0)));
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn1 = repo.perform_rotation(nn1, rot_angle * 2 / 3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors( 2, 0, 0)));
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn2 = repo.perform_rotation(nn2, rot_angle / 3, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0, 0)));
+			//	repo.perform_rotation(nn2, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn2, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			std::cout << "Rotation step done\n";
+			std::cout << "Rotated " << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << " \n";
+			std::cout << "Rotated " << nn1->getCoordX() << "  " << nn1->getCoordY() << "  " << nn1->getCoordZ() << " \n";
+			std::cout << "Rotated " << nn2->getCoordX() << "  " << nn2->getCoordY() << "  " << nn2->getCoordZ() << " \n";
+			std::cout << "Rotated " << n3->getCoordX() << "  " << n3->getCoordY() << "  " << n3->getCoordZ() << " \n";
+			std::ofstream testnode("testnode.txt");
+			double last_maxi = 0;
+			for (int i = all_set->size() - 1; i >= 0; i--)
+			{
+
+				double t_val = 0;
+				NodePtr minDis(new Node);
+
+				//NodePtr orgVertb(new Node);
+				//orgVertb->setCoord(cent(all_set[i])->getCoordX(), cent(all_set[i])->getCoordY(), cent(all_set[i])->getCoordZ());
+				double maxi = 1e6;
+				//if (i <= all_set->size() - 6)
+				//	maxi = last_maxi;
+				minDis->setCoord(maxi, maxi, maxi);
+				vectors minDisV = vectors(maxi, maxi, maxi);
+
+				while (t_val <= 1)
+				{
+
+					double tx = pow(t_val, 3)*n0->getCoordX() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordX() +
+						pow(1 - t_val, 3)*n3->getCoordX();
+					double ty = pow(t_val, 3)*n0->getCoordY() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordY() +
+						pow(1 - t_val, 3)*n3->getCoordY();
+					double tz = pow(t_val, 3)*n0->getCoordZ() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordZ() +
+						pow(1 - t_val, 3)*n3->getCoordZ();
+					if (abs(minDisV.operator-(vectors(cent(all_set->at(i)))).a[2]) > abs(vectors(tx, ty, tz).operator-(vectors(cent(all_set->at(i)))).a[2]))
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxi = t_val;
+						//std::cout<<"maxi "<<"  "<< maxi<< "\n";
+					}
+					t_val += 0.0001;
+
+				}
+				if (i == 12)
+					last_maxi = maxi;
+				std::cout << "i " << i << "    " << maxi << std::endl;
+				//std::cout << "n1" << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "\n";
+				t_val = maxi;
+				double tx = pow(t_val, 3)*nn0->getCoordX() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordX() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordX() +
+					pow(1 - t_val, 3)*n3->getCoordX();
+				double ty = pow(t_val, 3)*nn0->getCoordY() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordY() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordY() +
+					pow(1 - t_val, 3)*n3->getCoordY();
+				double tz = pow(t_val, 3)*nn0->getCoordZ() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordZ() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordZ() +
+					pow(1 - t_val, 3)*n3->getCoordZ();
+				NodePtr newPt(new Node);
+				newPt->setCoord(tx, ty, tz);
+
+				testnode << "new point: " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				//std::cout << "new point: "<<i<<"   " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				for (int j = 0; j < all_set->at(i).size(); j++)
+				{
+					if (i <= 11)
+					{
+						vectors a1 = vectors(cent(all_set->at(12))).operator-(cstore->at(cstore->size() - 1));
+						vectors a2 = vectors(cstore->at(12)).operator-(cstore->at(cstore->size() - 1));
+						all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0, 0)));
+						continue;
+					}
+					t_val = maxi;
+					NodePtr sx(new Node);
+					sx->setCoord(all_set->at(i)[j]->getCoordX() - minDisV.a[0], all_set->at(i)[j]->getCoordY() - minDisV.a[1], all_set->at(i)[j]->getCoordZ() - minDisV.a[2]);
+
+					testnode << "sx first: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx first: " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					sx = repo.perform_rotation(sx, (t_val)*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(2, 0, 0)));
+					//	repo.perform_rotation(sx, t_val*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(0, 2, 0)))->getCoordY(),
+					//	repo.perform_rotation(sx, t_val*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(0, 2, 0)))->getCoordZ()
+					//	);
+
+					testnode << "sx second: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx second: "<<t_val<<"   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+
+					double ttx = vectors(newPt).a[0] + sx->getCoordX();
+					double tty = vectors(newPt).a[1] + sx->getCoordY();
+					double ttz = vectors(newPt).a[2] + sx->getCoordZ();
+
+					//testnode << "sx second: " << ttx << "  " << tty << "  " << ttz << std::endl;
+
+					all_set->at(i)[j]->setCoord(ttx, tty, ttz);
+					//testnode << "sx second: " << all_set->at(i)[j]->getCoordX() << "  " << all_set->at(i)[j]->getCoordY() << "  " << all_set->at(i)[j]->getCoordZ() << std::endl;
+
+				}
+
+			}
+
+			std::ofstream outcoord("outcoord.k");
+
+			int anum = 1;
+			outcoord << "*NODE";
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn0->getCoordX() << setw(16) << nn0->getCoordY() << setw(16) << nn0->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn1->getCoordX() << setw(16) << nn1->getCoordY() << setw(16) << nn1->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn2->getCoordX() << setw(16) << nn2->getCoordY() << setw(16) << nn2->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
+
+			std::ofstream outcoords("outcoords.k");
+			outcoords << "*NODE";
+			for (int j = 0; j<all_set->size(); j++)
+			{
+				for (int i = 0; i < all_set->at(j).size(); i++){
+					outcoords << endl << setw(8) << anum++ << setw(16) << all_set->at(j).at(i)->getCoordX() << setw(16) << all_set->at(j).at(i)->getCoordY() << setw(16) << all_set->at(j).at(i)->getCoordZ();
+					//outcoords << all_set->at(j)[i]->getId() << endl;
+				}
+			}
+			outcoords << std::endl << "*END";
+			outcoord << std::endl << "*END";
+
+			for (int i = 0; i < all_set->size(); i++)
+			for (int j = 0; j < all_set->at(i).size(); j++)
+				finale.push_back(*(all_set->at(i)[j]));
+			std::ofstream out("initial.k");
+			anum = 1;
+			out << "*NODE";
+			out << endl << setw(8) << anum++ << setw(16) << n0->getCoordX() << setw(16) << n0->getCoordY() << setw(16) << n0->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n1->getCoordX() << setw(16) << n1->getCoordY() << setw(16) << n1->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n2->getCoordX() << setw(16) << n2->getCoordY() << setw(16) << n2->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
+			out << std::endl << "*END";
+
+			angle = rot_angle;
+			std::vector<hbm::Contour*> SkinT;
+			SkinT = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << "Skin Size " << SkinT.size() << endl;
+			for (size_t i = 0; i<SkinT.size(); i++)
+			{
+				vector<NodePtr> cur_contour = SkinT.at(i)->contour_points;
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					SkinT.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				//if (i == 0)
+				//	minj = cstore->size() - 1;
+				double gz1 = 1e6;
+				double gz2 = 1e6;
+				gz = abs(vectors(cstore->at(minj)).a[2] - gz);
+				if (minj < cstore->size() - 1)
+					gz1 = abs(vectors(cstore->at(minj + 1)).a[2] - cent(cur_contour)->getCoordZ());
+				if (minj > 0)
+					gz2 = abs(vectors(cstore->at(minj - 1)).a[2] - cent(cur_contour)->getCoordZ());
+				double flatj = 0;
+				flatj = (gz2 < gz1) ? (minj - 1) : (minj + 1);
+				//std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				vectors aa1 = vectors(cstore->at(flatj)).operator-(cstore->at(16));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				vectors aa2 = vectors(cent(all_set->at(flatj))).operator-(cstore->at(16));
+				if (flatj == cstore->size() - 1) aa2 = aa1;
+				//std::cout << gz << "  " << flatj << std::endl;
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos((min(gz1, gz2) / (gz + min(gz1, gz2)))*a1.dot(a2) / ((a1.mod()*a2.mod())) + (min(gz1, gz2) / (gz + flatj))*aa1.dot(aa2) / (aa1.mod()*aa2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					//if (minj!=0)
+					if (i != 0)
+						(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0, 0)));
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					//head.at(i)->final_contour_points.push_back(**it);
+					SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			std::vector<hbm::Contour*> head;
+
+			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			std::cout << "head size" << head.size() << std::endl;
+
+			for (size_t i = 0; i<head.size(); i++)
+			{
+				vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				//std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					//std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				//std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0, 0)));
+					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					head.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), head.begin(), head.end());
+
+			std::vector<hbm::Contour*> neck;
+			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			//std::cout << "neck size" << neck.size() << std::endl;
+
+			double for_hands = 0;
+			for (int i = 0; i<neck.size(); i++)
+			{
+				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					neck.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				for_hands = minj;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					neck.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			SkinT.insert(SkinT.end(), neck.begin(), neck.end());
+
+
+
+			std::vector<hbm::Contour*> upperhand1;
+			//std::string name;
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
+			upperhand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
+			for (int i = 0; i<upperhand1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = upperhand1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors( 2, 0, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					upperhand1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), upperhand1.begin(), upperhand1.end());
+			std::vector<hbm::Contour*> elbow1;
+
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
+			elbow1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			for (int i = 0; i<elbow1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = elbow1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors( 2, 0, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					elbow1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), elbow1.begin(), elbow1.end());
+
+			std::vector<hbm::Contour*> forearm1;
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (int i = 0; i<forearm1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forearm1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forearm1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			SkinT.insert(SkinT.end(), forearm1.begin(), forearm1.end());
+
+			std::vector<hbm::Contour*> forehand1;
+			std::string  names1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			//	forehand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			std::cout << "wrist " << names1 << std::endl;
+			for (int i = 0; i<forehand1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forehand1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forehand1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forehand1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forehand1.begin(), forehand1.end());
+
+
+			std::vector<hbm::Contour*> upperhand;
+			std::string name;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
+
+			for (int i = 0; i<upperhand.size(); i++)
+			{
+				vector<NodePtr> cur_contour = upperhand.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					upperhand.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), upperhand.begin(), upperhand.end());
+
+			std::vector<hbm::Contour*> elbow;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
+			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
+			std::cout << name << "elbow\n";
+			for (int i = 0; i<elbow.size(); i++)
+			{
+				vector<NodePtr> cur_contour = elbow.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors( 2, 0, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					elbow.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), elbow.begin(), elbow.end());
+			std::vector<hbm::Contour*> forearm;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (int i = 0; i<forearm.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors( 2, 0, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forearm.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forearm.begin(), forearm.end());
+
+			std::vector<hbm::Contour*> forehand;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << "wrist " << name << std::endl;
+
+			for (int i = 0; i<forehand.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forehand.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forehand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(2, 0, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forehand.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forehand.begin(), forehand.end());
+
+			//			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
+			//			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
+
+
+
+			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension.k", true, false, SkinT, initial);
+			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension_final_run.k", true, true, SkinT, finale);
+
+		};
+
+
+		void MainRepositioning::ThoraxMotion(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_set, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath)
+		{
+			std::cout << "Lumbar motion starts" << std::endl;
+			// algo: rotate L1-L5 by cubic spline reppositioning and put back T1-T12 as rigid motion, same as L1
+			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID;
+			meta_ent.entity("First_lumbar_vertebra").getEntityNodesIds(fem1, L1ID);
+			meta_ent.entity("Second_lumbar_vertebra").getEntityNodesIds(fem1, L2ID);
+			meta_ent.entity("Third_lumbar_vertebra").getEntityNodesIds(fem1, L3ID);
+			meta_ent.entity("Fourth_lumbar_vertebra").getEntityNodesIds(fem1, L4ID);
+			meta_ent.entity("Fifth_lumbar_vertebra").getEntityNodesIds(fem1, L5ID);
+
+			std::cout << "Lumbar Done" << std::endl;
+
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem1, T1ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Second_thoracic_vertebra").getEntityNodesIds(fem1, T2ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Third_thoracic_vertebra").getEntityNodesIds(fem1, T3ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Fourth_thoracic_vertebra").getEntityNodesIds(fem1, T4ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Fifth_thoracic_vertebra").getEntityNodesIds(fem1, T5ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Sixth_thoracic_vertebra").getEntityNodesIds(fem1, T6ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Seventh_thoracic_vertebra").getEntityNodesIds(fem1, T7ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Eighth_thoracic_vertebra").getEntityNodesIds(fem1, T8ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Ninth_thoracic_vertebra").getEntityNodesIds(fem1, T9ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Tenth_thoracic_vertebra").getEntityNodesIds(fem1, T10ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Eleventh_thoracic_vertebra").getEntityNodesIds(fem1, T11ID);
+			std::cout << "T12 SIZE" << std::endl;
+			meta_ent.entity("Twelfth_thoracic_vertebra").getEntityNodesIds(fem1, T12ID);
+			std::ofstream ad("ad.k");
+
+			std::cout << "T12 SIZE" << std::endl;
+
+			Coord flexiona, flexionb;
+			flexiona = meta_ent.landmark("Left_point_of_the_inferior_plate_of_L5").position(fem);
+			flexionb = meta_ent.landmark("Right_point_of_the_inferior_plate_of_L5").position(fem);
+
+			vector<Node> initial, finale;
+			vectors flexveca(flexiona[0], flexiona[1], flexiona[2]);
+			vectors flexvecb(flexionb[0], flexionb[1], flexionb[2]);
+
+
+			vector<NodePtr> L1;
+			vector<NodePtr> L2;
+			vector<NodePtr> L3;
+			vector<NodePtr> L4;
+			vector<NodePtr> L5;
+
+			vector<NodePtr> T1;
+			vector<NodePtr> T2;
+			vector<NodePtr> T3;
+			vector<NodePtr> T4;
+			vector<NodePtr> T5;
+			vector<NodePtr> T6;
+			vector<NodePtr> T7;
+			vector<NodePtr> T8;
+			vector<NodePtr> T9;
+			vector<NodePtr> T10;
+			vector<NodePtr> T11;
+			vector<NodePtr> T12;
+			//vector<vector<NodePtr>> all_set;
+			for (auto it = T1ID.begin(); it != T1ID.end(); it++){
+				T1.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T1);
+			cstore->push_back(cent(T1));
+			for (auto it = T2ID.begin(); it != T2ID.end(); it++){
+				T2.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T2);
+			cstore->push_back(cent(T2));
+			for (auto it = T3ID.begin(); it != T3ID.end(); it++){
+				T3.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T3);
+			cstore->push_back(cent(T3));
+			for (auto it = T4ID.begin(); it != T4ID.end(); it++){
+				T4.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T4);
+			cstore->push_back(cent(T4));
+			for (auto it = T5ID.begin(); it != T5ID.end(); it++){
+				T5.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T5);
+			cstore->push_back(cent(T5));
+			for (auto it = T6ID.begin(); it != T6ID.end(); it++){
+				T6.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T6);
+			cstore->push_back(cent(T6));
+			for (auto it = T7ID.begin(); it != T7ID.end(); it++){
+				T7.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T7);
+			cstore->push_back(cent(T7));
+			for (auto it = T8ID.begin(); it != T8ID.end(); it++){
+				T8.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T8);
+			cstore->push_back(cent(T8));
+			for (auto it = T9ID.begin(); it != T9ID.end(); it++){
+				T9.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T9);
+			cstore->push_back(cent(T9));
+			for (auto it = T10ID.begin(); it != T10ID.end(); it++){
+				T10.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T10);
+			cstore->push_back(cent(T10));
+			for (auto it = T11ID.begin(); it != T11ID.end(); it++){
+				T11.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T11);
+			cstore->push_back(cent(T11));
+			for (auto it = T12ID.begin(); it != T12ID.end(); it++){
+				T12.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(T12);
+			cstore->push_back(cent(T12));
+
+			for (auto it = L1ID.begin(); it != L1ID.end(); it++){
+				L1.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L1);
+			cstore->push_back(cent(L1));
+			for (auto it = L2ID.begin(); it != L2ID.end(); it++){
+				L2.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L2);
+			cstore->push_back(cent(L2));
+			for (auto it = L3ID.begin(); it != L3ID.end(); it++){
+				L3.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L3);
+			cstore->push_back(cent(L3));
+			for (auto it = L4ID.begin(); it != L4ID.end(); it++){
+				L4.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L4);
+			cstore->push_back(cent(L4));
+			for (auto it = L5ID.begin(); it != L5ID.end(); it++){
+				L5.push_back(fem1.get<Node>(*it));
+			}
+			all_set->push_back(L5);
+			cstore->push_back(cent(L5));
+
+			for (int i = 0; i < all_set->size(); i++)
+			{
+				std::cout << i << "  " << cent(all_set->at(i))->getCoordX() << "  " << cent(all_set->at(i))->getCoordY() << "  " << cent(all_set->at(i))->getCoordZ() << std::endl;
+			}
+			std::cout << "cstore T12" << cstore->size() << std::endl;
+
+			for (int i = 0; i < all_set->size(); i++)
+			for (int j = 0; j < all_set->at(i).size(); j++)
+				initial.push_back(*(all_set->at(i)[j]));
+
+			// loading data points complete
+
+			// beging l1-l5 mapping
+			std::vector<hbm::Coord> T1T4T9T12;
+			T1T4T9T12.resize(4);
+			T1T4T9T12.at(0)[0] = repo.Centroid(T1)[0];
+			T1T4T9T12.at(0)[1] = repo.Centroid(T1)[1];
+			T1T4T9T12.at(0)[2] = repo.Centroid(T1)[2];
+
+			T1T4T9T12.at(1)[0] = repo.Centroid(T4)[0];
+			T1T4T9T12.at(1)[1] = repo.Centroid(T4)[1];
+			T1T4T9T12.at(1)[2] = repo.Centroid(T4)[2];
+
+
+			T1T4T9T12.at(2)[0] = repo.Centroid(T9)[0];
+			T1T4T9T12.at(2)[1] = repo.Centroid(T9)[1];
+			T1T4T9T12.at(2)[2] = repo.Centroid(T9)[2];
+
+			T1T4T9T12.at(3)[0] = repo.Centroid(T12)[0];
+			T1T4T9T12.at(3)[1] = repo.Centroid(T12)[1];
+			T1T4T9T12.at(3)[2] = repo.Centroid(T12)[2];
+
+
+
+			double rot_angle = -15;
+			Eigen::MatrixXd controlPts = repo.getBezierControlPointsnoTangent(T1T4T9T12);
+			std::cout << "CPS " << controlPts(0, 0) << "  " << controlPts(0, 1) << "  " << controlPts(0, 2) << endl;
+			std::cout << "CPS " << controlPts(1, 0) << "  " << controlPts(1, 1) << "  " << controlPts(1, 2) << endl;
+			std::cout << "CPS " << controlPts(2, 0) << "  " << controlPts(2, 1) << "  " << controlPts(2, 2) << endl;
+			std::cout << "CPS " << controlPts(3, 0) << "  " << controlPts(3, 1) << "  " << controlPts(3, 2) << endl;
+
+
+			NodePtr n0(new Node);
+			n0->setCoord(controlPts(0, 0), controlPts(0, 1), controlPts(0, 2));
+
+			NodePtr n1(new Node);
+			n1->setCoord(controlPts(1, 0), controlPts(1, 1), controlPts(1, 2));
+
+			NodePtr n2(new Node);
+			n2->setCoord(controlPts(2, 0), controlPts(2, 1), controlPts(2, 2));
+
+			NodePtr n3(new Node);
+			n3->setCoord(controlPts(3, 0), controlPts(3, 1), controlPts(3, 2));
+
+			NodePtr nT1(new Node);
+			nT1->setCoord(cent(T1)->getCoordX(), cent(T1)->getCoordY(), cent(T1)->getCoordZ());
+			NodePtr nL5(new Node);
+			nL5->setCoord(cent(L5)->getCoordX(), cent(L5)->getCoordY(), cent(L5)->getCoordZ());
+
+			std::cout << "n0" << n0->getCoordX() << "  " << n0->getCoordY() << "  " << n0->getCoordZ() << "\n";
+			std::cout << "ctrl pts" << controlPts << std::endl;
+
+			std::ofstream inicoord("inicoord.k");
+
+			int knum = 0;
+			inicoord << "*NODE";
+			for (int j = 0; j<all_set->size(); j++)
+			{
+				for (int i = 0; i < all_set->at(j).size(); i++){
+					inicoord << endl << setw(8) << knum++ << setw(16) << all_set->at(j).at(i)->getCoordX() << setw(16) << all_set->at(j).at(i)->getCoordY() << setw(16) << all_set->at(j).at(i)->getCoordZ();
+					//inicoord << all_set->at(j)[i]->getId() << endl;
+				}
+			}
+			inicoord << std::endl << "*END";
+			double maxiC = 1e6;
+			std::cout << "Start t val step\n";
+			
+			NodePtr nn0(new Node);
+			double nx, ny, nz;
+			nx = n0->getCoordX();
+			ny = n0->getCoordY();
+			nz = n0->getCoordZ();
+			nn0->setCoord(nx, ny, nz);
+			NodePtr nn1(new Node);
+			nx = n1->getCoordX();
+			ny = n1->getCoordY();
+			nz = n1->getCoordZ();
+			nn1->setCoord(nx, ny, nz);
+			NodePtr nn2(new Node);
+			nx = n2->getCoordX();
+			ny = n2->getCoordY();
+			nz = n2->getCoordZ();
+			nn2->setCoord(nx, ny, nz);
+			nn0 = repo.perform_rotation(nn0, rot_angle, vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn1 = repo.perform_rotation(nn1, rot_angle * 2 / 3, vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn2 = repo.perform_rotation(nn2, rot_angle / 3, vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+			//	repo.perform_rotation(nn2, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn2, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			std::cout << "Rotation step done\n";
+			std::cout << "Rotated " << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << " \n";
+			std::cout << "Rotated " << nn1->getCoordX() << "  " << nn1->getCoordY() << "  " << nn1->getCoordZ() << " \n";
+			std::cout << "Rotated " << nn2->getCoordX() << "  " << nn2->getCoordY() << "  " << nn2->getCoordZ() << " \n";
+			std::cout << "Rotated " << n3->getCoordX() << "  " << n3->getCoordY() << "  " << n3->getCoordZ() << " \n";
+			std::ofstream testnode("testnode.txt");
+			double last_maxi = 0;
+			for (int i = all_set->size() - 6; i >= 0; i--)
+			{
+
+				double t_val = 0;
+				NodePtr minDis(new Node);
+
+				//NodePtr orgVertb(new Node);
+				//orgVertb->setCoord(cent(all_set[i])->getCoordX(), cent(all_set[i])->getCoordY(), cent(all_set[i])->getCoordZ());
+				double maxi = 1e6;
+				//if (i <= all_set->size() - 6)
+				//	maxi = last_maxi;
+				minDis->setCoord(maxi, maxi, maxi);
+				vectors minDisV = vectors(maxi, maxi, maxi);
+
+				while (t_val <= 1)
+				{
+
+					double tx = pow(t_val, 3)*n0->getCoordX() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordX() +
+						pow(1 - t_val, 3)*n3->getCoordX();
+					double ty = pow(t_val, 3)*n0->getCoordY() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordY() +
+						pow(1 - t_val, 3)*n3->getCoordY();
+					double tz = pow(t_val, 3)*n0->getCoordZ() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordZ() +
+						pow(1 - t_val, 3)*n3->getCoordZ();
+					if (abs(minDisV.operator-(vectors(cent(all_set->at(i)))).a[2]) > abs(vectors(tx, ty, tz).operator-(vectors(cent(all_set->at(i)))).a[2]))
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxi = t_val;
+						//std::cout<<"maxi "<<"  "<< maxi<< "\n";
+					}
+					t_val += 0.0001;
+
+				}
+				
+				std::cout << "i " << i << "    " << maxi << std::endl;
+				//std::cout << "n1" << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "\n";
+				t_val = maxi;
+				double tx = pow(t_val, 3)*nn0->getCoordX() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordX() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordX() +
+					pow(1 - t_val, 3)*n3->getCoordX();
+				double ty = pow(t_val, 3)*nn0->getCoordY() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordY() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordY() +
+					pow(1 - t_val, 3)*n3->getCoordY();
+				double tz = pow(t_val, 3)*nn0->getCoordZ() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordZ() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordZ() +
+					pow(1 - t_val, 3)*n3->getCoordZ();
+				NodePtr newPt(new Node);
+				newPt->setCoord(tx, ty, tz);
+
+				testnode << "new point: " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				//std::cout << "new point: "<<i<<"   " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				for (int j = 0; j < all_set->at(i).size(); j++)
+				{
+					
+					t_val = maxi;
+					NodePtr sx(new Node);
+					sx->setCoord(all_set->at(i)[j]->getCoordX() - minDisV.a[0], all_set->at(i)[j]->getCoordY() - minDisV.a[1], all_set->at(i)[j]->getCoordZ() - minDisV.a[2]);
+
+					testnode << "sx first: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx first: " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					sx = repo.perform_rotation(sx, (t_val)*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(0, 2, 0)));
+					//	repo.perform_rotation(sx, t_val*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(0, 2, 0)))->getCoordY(),
+					//	repo.perform_rotation(sx, t_val*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors(0, 2, 0)))->getCoordZ()
+					//	);
+
+					testnode << "sx second: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx second: "<<t_val<<"   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+
+					double ttx = vectors(newPt).a[0] + sx->getCoordX();
+					double tty = vectors(newPt).a[1] + sx->getCoordY();
+					double ttz = vectors(newPt).a[2] + sx->getCoordZ();
+
+					//testnode << "sx second: " << ttx << "  " << tty << "  " << ttz << std::endl;
+
+					all_set->at(i)[j]->setCoord(ttx, tty, ttz);
+					//testnode << "sx second: " << all_set->at(i)[j]->getCoordX() << "  " << all_set->at(i)[j]->getCoordY() << "  " << all_set->at(i)[j]->getCoordZ() << std::endl;
+
+				}
+
+			}
+
+			std::ofstream outcoord("outcoord.k");
+
+			int anum = 1;
+			outcoord << "*NODE";
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn0->getCoordX() << setw(16) << nn0->getCoordY() << setw(16) << nn0->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn1->getCoordX() << setw(16) << nn1->getCoordY() << setw(16) << nn1->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << nn2->getCoordX() << setw(16) << nn2->getCoordY() << setw(16) << nn2->getCoordZ();
+			outcoord << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
+
+			std::ofstream outcoords("outcoords.k");
+			outcoords << "*NODE";
+			for (int j = 0; j<all_set->size(); j++)
+			{
+				for (int i = 0; i < all_set->at(j).size(); i++){
+					outcoords << endl << setw(8) << anum++ << setw(16) << all_set->at(j).at(i)->getCoordX() << setw(16) << all_set->at(j).at(i)->getCoordY() << setw(16) << all_set->at(j).at(i)->getCoordZ();
+					//outcoords << all_set->at(j)[i]->getId() << endl;
+				}
+			}
+			outcoords << std::endl << "*END";
+			outcoord << std::endl << "*END";
+
+			for (int i = 0; i < all_set->size(); i++)
+			for (int j = 0; j < all_set->at(i).size(); j++)
+				finale.push_back(*(all_set->at(i)[j]));
+			std::ofstream out("initial.k");
+			anum = 1;
+			out << "*NODE";
+			out << endl << setw(8) << anum++ << setw(16) << n0->getCoordX() << setw(16) << n0->getCoordY() << setw(16) << n0->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n1->getCoordX() << setw(16) << n1->getCoordY() << setw(16) << n1->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n2->getCoordX() << setw(16) << n2->getCoordY() << setw(16) << n2->getCoordZ();
+			out << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
+			out << std::endl << "*END";
+
+			angle = rot_angle;
+			std::vector<hbm::Contour*> SkinT;
+			SkinT = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << "Skin Size " << SkinT.size() << endl;
+			for (size_t i = 0; i<SkinT.size(); i++)
+			{
+				vector<NodePtr> cur_contour = SkinT.at(i)->contour_points;
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					SkinT.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				//if (i == 0)
+				//	minj = cstore->size() - 1;
+				double gz1 = 1e6;
+				double gz2 = 1e6;
+				gz = abs(vectors(cstore->at(minj)).a[2] - gz);
+				if (minj < cstore->size() - 1)
+					gz1 = abs(vectors(cstore->at(minj + 1)).a[2] - cent(cur_contour)->getCoordZ());
+				if (minj > 0)
+					gz2 = abs(vectors(cstore->at(minj - 1)).a[2] - cent(cur_contour)->getCoordZ());
+				double flatj = 0;
+				flatj = (gz2 < gz1) ? (minj - 1) : (minj + 1);
+				//std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				vectors aa1 = vectors(cstore->at(flatj)).operator-(cstore->at(12));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				vectors aa2 = vectors(cent(all_set->at(flatj))).operator-(cstore->at(12));
+				if (flatj == cstore->size() - 1) aa2 = aa1;
+				//std::cout << gz << "  " << flatj << std::endl;
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos((min(gz1, gz2) / (gz + min(gz1, gz2)))*a1.dot(a2) / ((a1.mod()*a2.mod())) + (min(gz1, gz2) / (gz + flatj))*aa1.dot(aa2) / (aa1.mod()*aa2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					//if (minj!=0)
+					if (i != 0)
+						(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					//head.at(i)->final_contour_points.push_back(**it);
+					SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			std::vector<hbm::Contour*> head;
+
+			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			std::cout << "head size" << head.size() << std::endl;
+
+			for (size_t i = 0; i<head.size(); i++)
+			{
+				vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				//std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					//std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				//std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				//std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				//std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					head.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), head.begin(), head.end());
+
+			std::vector<hbm::Contour*> neck;
+			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			//std::cout << "neck size" << neck.size() << std::endl;
+
+			double for_hands = 0;
+			for (int i = 0; i<neck.size(); i++)
+			{
+				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					neck.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				double gz = cent(cur_contour)->getCoordZ();
+				std::cout << "     gz " << gz << std::endl;
+				for (int j = 0; j <cstore->size(); j += 1)
+				{
+					std::cout << "     j " << j << std::endl;
+					if (abs(vectors(cstore->at(minj)).a[2] - gz) > abs(vectors(cstore->at(j)).a[2] - gz))
+						minj = j;
+					//all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)));
+
+				}
+				for_hands = minj;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					neck.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			SkinT.insert(SkinT.end(), neck.begin(), neck.end());
+
+
+
+			std::vector<hbm::Contour*> upperhand1;
+			//std::string name;
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
+			upperhand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
+			for (int i = 0; i<upperhand1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = upperhand1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					upperhand1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), upperhand1.begin(), upperhand1.end());
+			std::vector<hbm::Contour*> elbow1;
+
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
+			elbow1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			for (int i = 0; i<elbow1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = elbow1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					elbow1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), elbow1.begin(), elbow1.end());
+
+			std::vector<hbm::Contour*> forearm1;
+			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (int i = 0; i<forearm1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forearm1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forearm1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+
+			SkinT.insert(SkinT.end(), forearm1.begin(), forearm1.end());
+
+			std::vector<hbm::Contour*> forehand1;
+			std::string  names1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			//	forehand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			std::cout << "wrist " << names1 << std::endl;
+			for (int i = 0; i<forehand1.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forehand1.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forehand1.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forehand1.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forehand1.begin(), forehand1.end());
+
+
+			std::vector<hbm::Contour*> upperhand;
+			std::string name;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
+
+			for (int i = 0; i<upperhand.size(); i++)
+			{
+				vector<NodePtr> cur_contour = upperhand.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					upperhand.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), upperhand.begin(), upperhand.end());
+
+			std::vector<hbm::Contour*> elbow;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
+			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
+			std::cout << name << "elbow\n";
+			for (int i = 0; i<elbow.size(); i++)
+			{
+				vector<NodePtr> cur_contour = elbow.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					elbow.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), elbow.begin(), elbow.end());
+			std::vector<hbm::Contour*> forearm;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (int i = 0; i<forearm.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forearm.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forearm.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forearm.begin(), forearm.end());
+
+			std::vector<hbm::Contour*> forehand;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << "wrist " << name << std::endl;
+
+			for (int i = 0; i<forehand.size(); i++)
+			{
+				vector<NodePtr> cur_contour = forehand.at(i)->contour_points;
+
+				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forehand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
+
+				//vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				int minj = 0;
+
+				minj = for_hands;
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(12));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(12));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it)
+				{
+					//head_arr.push_back(**it);
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), vectors(cent(L1)), vectors(cent(L1)).operator+(vectors(0, 2, 0)));
+					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					forehand.at(i)->final_contour_points.push_back(**it);
+					//SkinT.at(i)->final_contour_points.push_back(**it);
+
+				}
+			}
+			SkinT.insert(SkinT.end(), forehand.begin(), forehand.end());
+
+			//			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
+			//			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
+
+
+
+			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension.k", true, false, SkinT, initial);
+			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension_final_run.k", true, true, SkinT, finale);
+
+		};
+
 		void MainRepositioning::repositionContours(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath, std::string joint_name){
 
 			ContourCLj* cur_joint;
@@ -4819,6 +8559,8 @@ namespace piper {
 			std::cout << "P0 " << coorde[0] << ": " << coorde[1] << ": " << coorde[2] << std::endl;
 			std::cout << "P1 " << coordf[0] << ": " << coordf[1] << ": " << coordf[2] << std::endl;
 
+
+
 			tan1 = meta_ent.landmark(spline_info.at(0)).position(fem) - meta_ent.landmark(spline_info.at(2)).position(fem);
 			tan1 = tan1 / 1.5;
 			tan2 = meta_ent.landmark(spline_info.at(3)).position(fem) - meta_ent.landmark(spline_info.at(1)).position(fem);
@@ -4838,6 +8580,9 @@ namespace piper {
 			for (int i = 0; i < spline_coord.size(); i++){
 				kneelsplinecpp << spline_coord.at(i);
 			}
+			kneelsplinecpp << std::endl;
+			kneelsplinecpp << cur_joint->spline_tangent.at(0);
+			kneelsplinecpp << cur_joint->spline_tangent.at(1);
 
 			Eigen::MatrixXd bezier_pts_mat(4, 3);
 			bezier_pts_mat = repo.getBezierControlPoints(spline_coord);  /// bezier control points for given hermite spline (spline in form of two pints and two tangents)
@@ -7557,7 +11302,601 @@ namespace piper {
 			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
 
 		}
+		void MainRepositioning::CervicalVertebraeEntityLateral2(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, std::string tmpPath)
+		{
 
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
+			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
+			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
+			meta_ent.entity("Axis").getEntityNodesIds(fem, c2ID);
+			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
+			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
+			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
+			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
+			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
+
+			vector<NodePtr> skull;
+			vector<NodePtr> c1;
+			vector<NodePtr> c2;
+			vector<NodePtr> c3;
+			vector<NodePtr> c4;
+			vector<NodePtr> c5;
+			vector<NodePtr> c6;
+			vector<NodePtr> c7;
+			vector<NodePtr> t1;
+
+			for (auto it = skullID.begin(); it != skullID.end(); it++){
+				skull.push_back(fem1.get<Node>(*it));
+			}
+			//cstore->push_back(cent(skull));
+			//all_nodes->push_back(skull);
+
+			// we load all the vertebrae
+			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
+			{
+				c1.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c1));
+			all_nodes->push_back(c1);
+
+			for (auto it = c2ID.begin(); it != c2ID.end(); it++)
+			{
+				c2.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c2));
+			all_nodes->push_back(c2);
+
+			for (auto it = c3ID.begin(); it != c3ID.end(); it++)
+			{
+				c3.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c3));
+			all_nodes->push_back(c3);
+
+			for (auto it = c4ID.begin(); it != c4ID.end(); it++)
+			{
+				c4.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c4));
+			all_nodes->push_back(c4);
+
+			for (auto it = c5ID.begin(); it != c5ID.end(); it++)
+			{
+				c5.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c5));
+			all_nodes->push_back(c5);
+
+			for (auto it = c6ID.begin(); it != c6ID.end(); it++)
+			{
+				c6.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c6));
+			all_nodes->push_back(c6);
+
+			for (auto it = c7ID.begin(); it != c7ID.end(); it++)
+			{
+				c7.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c7));
+			all_nodes->push_back(c7);
+
+			for (auto it = t1ID.begin(); it != t1ID.end(); it++)
+			{
+				t1.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(t1));
+			all_nodes->push_back(t1);
+
+			/// storing all nodeids of vertebrae and skull in 
+			std::vector<hbm::Coord> T1T4T9T12;
+			T1T4T9T12.resize(4);
+			T1T4T9T12.at(0)[0] = repo.Centroid(c1)[0];
+			T1T4T9T12.at(0)[1] = repo.Centroid(c1)[1];
+			T1T4T9T12.at(0)[2] = repo.Centroid(c1)[2];
+
+			T1T4T9T12.at(1)[0] = repo.Centroid(c3)[0];
+			T1T4T9T12.at(1)[1] = repo.Centroid(c3)[1];
+			T1T4T9T12.at(1)[2] = repo.Centroid(c3)[2];
+
+
+			T1T4T9T12.at(2)[0] = repo.Centroid(c5)[0];
+			T1T4T9T12.at(2)[1] = repo.Centroid(c5)[1];
+			T1T4T9T12.at(2)[2] = repo.Centroid(c5)[2];
+
+			T1T4T9T12.at(3)[0] = repo.Centroid(c7)[0];
+			T1T4T9T12.at(3)[1] = repo.Centroid(c7)[1];
+			T1T4T9T12.at(3)[2] = repo.Centroid(c7)[2];
+
+			Eigen::MatrixXd controlPts = repo.getBezierControlPointsnoTangent(T1T4T9T12);
+
+			NodePtr n0(new Node);
+			n0->setCoord(controlPts(0, 0), controlPts(0, 1), controlPts(0, 2));
+
+			NodePtr n1(new Node);
+			n1->setCoord(controlPts(1, 0), controlPts(1, 1), controlPts(1, 2));
+
+			NodePtr n2(new Node);
+			n2->setCoord(controlPts(2, 0), controlPts(2, 1), controlPts(2, 2));
+
+			NodePtr n3(new Node);
+			n3->setCoord(controlPts(3, 0), controlPts(3, 1), controlPts(3, 2));
+
+			NodePtr nn0(new Node);
+			NodePtr nn1(new Node);
+			NodePtr nn2(new Node);
+			double rot_angle = angle;
+			nn0->setCoord(n0->getCoordX(), n0->getCoordY(), n0->getCoordZ());
+			nn1->setCoord(n1->getCoordX(), n1->getCoordY(), n1->getCoordZ());
+			nn2->setCoord(n2->getCoordX(), n2->getCoordY(), n2->getCoordZ());
+
+
+			nn0 = repo.perform_rotation(nn0, rot_angle, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(2, 0, 0)));
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn1 = repo.perform_rotation(nn1, rot_angle * 2 / 3, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors( 2,0, 0)));
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn2 = repo.perform_rotation(nn2, rot_angle / 3, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors( 2,0, 0)));
+
+			for (int i = all_nodes->size() - 1; i >= 0; i--)
+			for (int j = 0; j < all_nodes->at(i).size(); j++)
+				all_bones_initial.push_back(*(all_nodes->at(i)[j]));
+			//		std::cout << "sizes " << all_nodes->at(i).size() << std::endl;
+			for (int i = all_nodes->size() - 1; i >= 0; i--)
+			{
+
+				double t_val = 0;
+				NodePtr minDis(new Node);
+
+				//NodePtr orgVertb(new Node);
+				//orgVertb->setCoord(cent(all_set[i])->getCoordX(), cent(all_set[i])->getCoordY(), cent(all_set[i])->getCoordZ());
+				double maxi = 1e6;
+				//if (i <= all_set->size() - 6)
+				//	maxi = last_maxi;
+				minDis->setCoord(maxi, maxi, maxi);
+				vectors minDisV = vectors(maxi, maxi, maxi);
+
+				while (t_val <= 1)
+				{
+
+					double tx = pow(t_val, 3)*n0->getCoordX() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordX() +
+						pow(1 - t_val, 3)*n3->getCoordX();
+					double ty = pow(t_val, 3)*n0->getCoordY() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordY() +
+						pow(1 - t_val, 3)*n3->getCoordY();
+					double tz = pow(t_val, 3)*n0->getCoordZ() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordZ() +
+						pow(1 - t_val, 3)*n3->getCoordZ();
+					if (abs(minDisV.operator-(vectors(cent(all_nodes->at(i)))).a[2]) > abs(vectors(tx, ty, tz).operator-(vectors(cent(all_nodes->at(i)))).a[2]))
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxi = t_val;
+						//std::cout<<"maxi "<<"  "<< maxi<< "\n";
+					}
+					t_val += 0.0001;
+
+				}
+
+				std::cout << "i " << i << "    " << maxi << std::endl;
+				//std::cout << "n1" << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "\n";
+				t_val = maxi;
+				double tx = pow(t_val, 3)*nn0->getCoordX() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordX() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordX() +
+					pow(1 - t_val, 3)*n3->getCoordX();
+				double ty = pow(t_val, 3)*nn0->getCoordY() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordY() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordY() +
+					pow(1 - t_val, 3)*n3->getCoordY();
+				double tz = pow(t_val, 3)*nn0->getCoordZ() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordZ() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordZ() +
+					pow(1 - t_val, 3)*n3->getCoordZ();
+				NodePtr newPt(new Node);
+				newPt->setCoord(tx, ty, tz);
+
+				std::cout << "Rotation amnt " << t_val << "  " << rot_angle << std::endl;
+				//testnode << "new point: " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				//std::cout << "new point: "<<i<<"   " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				for (int j = 0; j < all_nodes->at(i).size(); j++)
+				{
+
+					t_val = maxi;
+					NodePtr sx(new Node);
+					sx->setCoord(all_nodes->at(i)[j]->getCoordX() - minDisV.a[0], all_nodes->at(i)[j]->getCoordY() - minDisV.a[1], all_nodes->at(i)[j]->getCoordZ() - minDisV.a[2]);
+
+					//testnode << "sx first: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx first: " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					sx = repo.perform_rotation(sx, (t_val)*rot_angle, vectors(1, 1, 1), vectors(1, 1, 1).operator+(vectors( 2, 0, 0)));
+
+					//testnode << "sx second: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx second: "<<t_val<<"   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+
+					double ttx = vectors(newPt).a[0] + sx->getCoordX();
+					double tty = vectors(newPt).a[1] + sx->getCoordY();
+					double ttz = vectors(newPt).a[2] + sx->getCoordZ();
+
+					//testnode << "sx second: " << ttx << "  " << tty << "  " << ttz << std::endl;
+
+					all_nodes->at(i)[j]->setCoord(ttx, tty, ttz);
+					//testnode << "sx second: " << all_set->at(i)[j]->getCoordX() << "  " << all_set->at(i)[j]->getCoordY() << "  " << all_set->at(i)[j]->getCoordZ() << std::endl;
+
+				}
+
+			}
+			for (int i = all_nodes->size() - 1; i >= 0; i--)
+			for (int j = 0; j < all_nodes->at(i).size(); j++)
+				all_bones_final.push_back(*(all_nodes->at(i)[j]));
+			angle = -rot_angle;
+			/*****************ContourCL MOVEMENT*******************/
+
+			std::vector<hbm::Contour*> head;
+			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (size_t i = 0; i<head.size(); i++)
+			{
+				vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors( 2, 0, 0)));
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					head.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			std::vector<hbm::Contour*> neck;
+			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			for (int i = 0; i<neck.size(); i++)
+			{
+				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					neck.at(i)->initial_contour_points.push_back(**it);
+				}
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors( 2, 0, 0)));
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					neck.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			head.insert(head.end(), neck.begin(), neck.end());
+
+
+
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
+
+		}
+		void MainRepositioning::CervicalVertebraeEntityFlexion2(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, string tmpPath){
+
+
+
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
+			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
+			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
+			meta_ent.entity("Axis").getEntityNodesIds(fem, c2ID);
+			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
+			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
+			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
+			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
+			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
+
+			vector<NodePtr> skull;
+			vector<NodePtr> c1;
+			vector<NodePtr> c2;
+			vector<NodePtr> c3;
+			vector<NodePtr> c4;
+			vector<NodePtr> c5;
+			vector<NodePtr> c6;
+			vector<NodePtr> c7;
+			vector<NodePtr> t1;
+
+			for (auto it = skullID.begin(); it != skullID.end(); it++){
+				skull.push_back(fem1.get<Node>(*it));
+			}
+			//cstore->push_back(cent(skull));
+			//all_nodes->push_back(skull);
+
+			// we load all the vertebrae
+			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
+			{
+				c1.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c1));
+			all_nodes->push_back(c1);
+
+			for (auto it = c2ID.begin(); it != c2ID.end(); it++)
+			{
+				c2.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c2));
+			all_nodes->push_back(c2);
+
+			for (auto it = c3ID.begin(); it != c3ID.end(); it++)
+			{
+				c3.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c3));
+			all_nodes->push_back(c3);
+
+			for (auto it = c4ID.begin(); it != c4ID.end(); it++)
+			{
+				c4.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c4));
+			all_nodes->push_back(c4);
+
+			for (auto it = c5ID.begin(); it != c5ID.end(); it++)
+			{
+				c5.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c5));
+			all_nodes->push_back(c5);
+
+			for (auto it = c6ID.begin(); it != c6ID.end(); it++)
+			{
+				c6.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c6));
+			all_nodes->push_back(c6);
+
+			for (auto it = c7ID.begin(); it != c7ID.end(); it++)
+			{
+				c7.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c7));
+			all_nodes->push_back(c7);
+
+			for (auto it = t1ID.begin(); it != t1ID.end(); it++)
+			{
+				t1.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(t1));
+			all_nodes->push_back(t1);
+
+			/// storing all nodeids of vertebrae and skull in 
+			std::vector<hbm::Coord> T1T4T9T12;
+			T1T4T9T12.resize(4);
+			T1T4T9T12.at(0)[0] = repo.Centroid(c1)[0];
+			T1T4T9T12.at(0)[1] = repo.Centroid(c1)[1];
+			T1T4T9T12.at(0)[2] = repo.Centroid(c1)[2];
+
+			T1T4T9T12.at(1)[0] = repo.Centroid(c3)[0];
+			T1T4T9T12.at(1)[1] = repo.Centroid(c3)[1];
+			T1T4T9T12.at(1)[2] = repo.Centroid(c3)[2];
+
+
+			T1T4T9T12.at(2)[0] = repo.Centroid(c5)[0];
+			T1T4T9T12.at(2)[1] = repo.Centroid(c5)[1];
+			T1T4T9T12.at(2)[2] = repo.Centroid(c5)[2];
+
+			T1T4T9T12.at(3)[0] = repo.Centroid(c7)[0];
+			T1T4T9T12.at(3)[1] = repo.Centroid(c7)[1];
+			T1T4T9T12.at(3)[2] = repo.Centroid(c7)[2];
+
+			Eigen::MatrixXd controlPts = repo.getBezierControlPointsnoTangent(T1T4T9T12);
+
+			NodePtr n0(new Node);
+			n0->setCoord(controlPts(0, 0), controlPts(0, 1), controlPts(0, 2));
+
+			NodePtr n1(new Node);
+			n1->setCoord(controlPts(1, 0), controlPts(1, 1), controlPts(1, 2));
+
+			NodePtr n2(new Node);
+			n2->setCoord(controlPts(2, 0), controlPts(2, 1), controlPts(2, 2));
+
+			NodePtr n3(new Node);
+			n3->setCoord(controlPts(3, 0), controlPts(3, 1), controlPts(3, 2));
+
+			NodePtr nn0(new Node);
+			NodePtr nn1(new Node);
+			NodePtr nn2(new Node);
+			double rot_angle = angle;
+			nn0->setCoord(n0->getCoordX(), n0->getCoordY(), n0->getCoordZ());
+			nn1->setCoord(n1->getCoordX(), n1->getCoordY(), n1->getCoordZ());
+			nn2->setCoord(n2->getCoordX(), n2->getCoordY(), n2->getCoordZ());
+
+			nn0 = repo.perform_rotation(nn0, -rot_angle, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(0, 2, 0)));
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
+			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn1 = repo.perform_rotation(nn1, -rot_angle * 2 / 3, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(0, 2, 0)));
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordY(),
+			//	repo.perform_rotation(nn1, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
+			nn2 = repo.perform_rotation(nn2, -rot_angle / 3, vectors(cent(t1)), vectors(cent(t1)).operator+(vectors(0, 2, 0)));
+
+			std::cout << "t1 " << vectors(cent(t1)).a[0] << "  " << vectors(cent(t1)).a[1] << "  " << vectors(cent(t1)).a[2] << "  \n";
+			std::cout << "nn0 " << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "  \n";
+			std::cout << "nn1 " << nn1->getCoordX() << "  " << nn1->getCoordY() << "  " << nn1->getCoordZ() << "  \n";
+			std::cout << "nn2 " << nn2->getCoordX() << "  " << nn2->getCoordY() << "  " << nn2->getCoordZ() << "  \n";
+			//std::cout << "nn0 " << nn3->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "  \n";
+			for (int i = all_nodes->size() - 1; i >= 0; i--)
+			for (int j = 0; j < all_nodes->at(i).size(); j++)
+				all_bones_initial.push_back(*(all_nodes->at(i)[j]));
+		//		std::cout << "sizes " << all_nodes->at(i).size() << std::endl;
+			std::map<int, bool> visited;
+			for (int i = all_nodes->size() - 1; i >= 0; i--)
+			{
+
+				double t_val = 0;
+				NodePtr minDis(new Node);
+
+				//NodePtr orgVertb(new Node);
+				//orgVertb->setCoord(cent(all_set[i])->getCoordX(), cent(all_set[i])->getCoordY(), cent(all_set[i])->getCoordZ());
+				double maxi = 1e6;
+				//if (i <= all_set->size() - 6)
+				//	maxi = last_maxi;
+				minDis->setCoord(maxi, maxi, maxi);
+				vectors minDisV = vectors(maxi, maxi, maxi);
+
+				
+				while (t_val <= 1)
+				{
+
+					double tx = pow(t_val, 3)*n0->getCoordX() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordX() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordX() +
+						pow(1 - t_val, 3)*n3->getCoordX();
+					double ty = pow(t_val, 3)*n0->getCoordY() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordY() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordY() +
+						pow(1 - t_val, 3)*n3->getCoordY();
+					double tz = pow(t_val, 3)*n0->getCoordZ() +
+						3 * pow(t_val, 2)*(1 - t_val)*n1->getCoordZ() +
+						3 * pow(1 - t_val, 2)*t_val*n2->getCoordZ() +
+						pow(1 - t_val, 3)*n3->getCoordZ();
+					if (abs(minDisV.operator-(vectors(cent(all_nodes->at(i)))).a[2]) > abs(vectors(tx, ty, tz).operator-(vectors(cent(all_nodes->at(i)))).a[2]))
+					{
+						minDisV.a[0] = tx;
+						minDisV.a[1] = ty;
+						minDisV.a[2] = tz;
+						maxi = t_val;
+						//std::cout<<"maxi "<<"  "<< maxi<< "\n";
+					}
+					t_val += 0.0001;
+
+				}
+				
+				//std::cout << "n1" << nn0->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "\n";
+				t_val = maxi;
+				double tx = pow(t_val, 3)*nn0->getCoordX() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordX() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordX() +
+					pow(1 - t_val, 3)*n3->getCoordX();
+				double ty = pow(t_val, 3)*nn0->getCoordY() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordY() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordY() +
+					pow(1 - t_val, 3)*n3->getCoordY();
+				double tz = pow(t_val, 3)*nn0->getCoordZ() +
+					3 * pow(t_val, 2)*(1 - t_val)*nn1->getCoordZ() +
+					3 * pow(1 - t_val, 2)*t_val*nn2->getCoordZ() +
+					pow(1 - t_val, 3)*n3->getCoordZ();
+				NodePtr newPt(new Node);
+				newPt->setCoord(tx, ty, tz);
+				std::cout << "i " << i << "    " << tx<<"   "<< ty<<"   "<< tz << std::endl;
+
+				std::cout << "Rotation amnt " << t_val << "  "<<rot_angle<<std::endl;
+				//testnode << "new point: " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				//std::cout << "new point: "<<i<<"   " << newPt->getCoordX() << "  " << newPt->getCoordY() << "  " << newPt->getCoordZ() << std::endl;
+				for (int j = 0; j < all_nodes->at(i).size(); j++)
+				{
+					
+					std::pair<std::map<int, bool>::iterator, bool> ret;
+					//visited.insert(std::pair<int, bool>(all_nodes->at(i)[j]->getId(), true));
+					//mymap.insert(std::pair<char, int>('z', 200));
+
+					if (visited.find(all_nodes->at(i)[j]->getId()) == visited.end())
+					{
+						visited.insert(std::pair<int, bool>(all_nodes->at(i)[j]->getId(), true));
+					}
+					else{
+						std::cout << "element already rotated\n";
+						continue;
+						//std::cout << " with a value of " << ret.first->second << '\n';
+					}
+
+
+					t_val = maxi;
+					NodePtr sx(new Node);
+					sx->setCoord(all_nodes->at(i)[j]->getCoordX() - minDisV.a[0], all_nodes->at(i)[j]->getCoordY() - minDisV.a[1], all_nodes->at(i)[j]->getCoordZ() - minDisV.a[2]);
+
+					//testnode << "sx first: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx first: " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					sx = repo.perform_rotation(sx, (t_val)*rot_angle, vectors(0, 0, 0), vectors(0, 0, 0).operator+(vectors(0, 2, 0)));
+					
+					//testnode << "sx second: " << t_val << "   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+					//cout << "sx second: "<<t_val<<"   " << sx->getCoordX() << "  " << sx->getCoordY() << "  " << sx->getCoordZ() << std::endl;
+
+					double ttx = vectors(newPt).a[0] + sx->getCoordX();
+					double tty = vectors(newPt).a[1] + sx->getCoordY();
+					double ttz = vectors(newPt).a[2] + sx->getCoordZ();
+
+					//testnode << "sx second: " << ttx << "  " << tty << "  " << ttz << std::endl;
+
+					all_nodes->at(i)[j]->setCoord(ttx, tty, ttz);
+					//testnode << "sx second: " << all_set->at(i)[j]->getCoordX() << "  " << all_set->at(i)[j]->getCoordY() << "  " << all_set->at(i)[j]->getCoordZ() << std::endl;
+
+				}
+
+			}
+
+			std::ofstream out("cervical.k");
+			double anum = 1;
+			out << "*NODE";
+			for (int i = all_nodes->size() - 1; i >= 0; i--)
+			for (int j = 0; j < all_nodes->at(i).size(); j++)
+				out << endl << setw(8) << anum++ << setw(16) << all_nodes->at(i)[j]->getCoordX() << setw(16) << all_nodes->at(i)[j]->getCoordY() << setw(16) << all_nodes->at(i)[j]->getCoordZ();
+			out << std::endl << "*END";
+
+			for (int i = all_nodes->size() - 1; i >= 0; i--)
+			for (int j = 0; j < all_nodes->at(i).size(); j++)
+				all_bones_final.push_back(*(all_nodes->at(i)[j]));
+			angle = -rot_angle;
+			/*****************ContourCL MOVEMENT*******************/
+			
+			std::vector<hbm::Contour*> head;
+			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (size_t i = 0; i<head.size(); i++)
+			{
+				vector<NodePtr> cur_contour = head.at(i)->contour_points;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					head.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			std::vector<hbm::Contour*> neck;
+			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			for (int i = 0; i<neck.size(); i++)
+			{
+				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					neck.at(i)->initial_contour_points.push_back(**it);
+				} //hth
+				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					neck.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			head.insert(head.end(), neck.begin(), neck.end());
+
+
+			
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension.k", true, false, head, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
+			
+		}
 
 		//#define MODELWIDGET
 		void MainRepositioning::NeckLateralContourCL(double angle, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, FEModel& fem1, Metadata& meta_ent, std::vector<hbm::NodePtr > cstore1, std::vector<std::vector<hbm::NodePtr> > all_nodes1){
@@ -20171,7 +24510,7 @@ namespace piper {
 			std::vector<Node> ini_cstore;
 			for (int i = 0; i < cstore.size(); i++){
 				Node newnode;
-				newnode.setCoord(cstore.at(i)->getCoordX(), cstore.at(i)->getCoordY(), cstore.at(i)->getCoordZ());
+                newnode.set(cstore.at(i)->get());
 				ini_cstore.push_back(newnode);
 			}
 

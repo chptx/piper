@@ -554,6 +554,20 @@ namespace piper {
 #pragma endregion
 				
 
+
+#pragma region Tangent Magnitude
+				element2 = element1->FirstChildElement("tan_mag");
+				double intval;
+				while (element2 != nullptr){
+					element2->QueryDoubleText(&intval);
+					std::cout << intval << std::endl;
+					tempj->spline_tangent.push_back(intval);
+					element2 = element2->NextSiblingElement("tan_mag");
+				}
+
+#pragma endregion
+
+
 				tempj->joint_circum_vec = j_circumferences;
 				tempj->joint_circum_vec_info = j_circumferences_info;
 

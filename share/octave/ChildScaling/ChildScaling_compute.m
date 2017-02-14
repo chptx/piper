@@ -137,14 +137,24 @@ Nose_Length =[2.9 2.9 2.9 3.1 3.3 3.4 3.5 3.7 3.9 4.0 4.2 4.3 4.4 4.6 4.7,...
 
 Nose_length = interp1(x_age,Nose_Length,Age);
 
+%------------------------------------------------------------------------------- 
 ID = nodes(:,1); %Node number ID
+
+New_ID = 26000001:26000291;
+id = [23:58,60:67,71:87,92:132,134:196,198:216,301001:301083,301088:301111];
+
+for h = 1:length(id)
+  nodes(find(ID==New_ID(h)),1) =  id(h);
+end
+
+ID = id;
+
 Lower_Body_ID = [find(ID==23):find(ID==58),find(ID==60):find(ID==67),...
     find(ID==71):find(ID==87),find(ID==92):find(ID==196),find(ID==198):find(ID==202)];
 %Lower_Body_ID = ID;
 node =  nodes(Lower_Body_ID,:);
 node_out = node; 
 node_out(:,2:end) = 0;
-
 
 Offs_torso_T1_1 = nodes(find(ID==301111),[2 4])-nodes(find(ID==84),[2 4]);
 %======== Scaling Upper body (not neck-head) ==============================

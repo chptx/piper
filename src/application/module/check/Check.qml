@@ -75,6 +75,9 @@ ModuleLayout
                 Layout.fillWidth: true
                 placeholderText: "search"
                 onTextChanged: myCheck.highlight(text)
+                ToolTip {
+                    text: "Highlight the searched term in the diagnostic"
+                }
             }
             CheckBox {
                 id: anatomicalFrameOption

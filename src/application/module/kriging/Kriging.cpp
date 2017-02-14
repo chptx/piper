@@ -713,8 +713,8 @@ namespace piper {
 
                         m_ControlPointsMesh[curset.first] = controlPointMesh;
                     }
-                    Context::instance().display().AddGroupOfPoints(m_ControlPointsMesh[curset.first], "source_" + curset.first, false, "", DISPLAY_MODE::ALL,
-                        SPHERE_SIZE_CP, false, false);
+                    Context::instance().display().AddGroupOfPoints(m_ControlPointsMesh[curset.first], "source_" + curset.first,
+                        Context::instance().display().POINTHIGHLIGHT_RADIUS, false, "", DISPLAY_MODE::ALL, false, false);
                     Context::instance().display().SetObjectColor("source_" + curset.first, 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
                 }
             }
@@ -755,8 +755,8 @@ namespace piper {
 
                             m_TargetPointsMesh[curset.name()] = targetPointMesh;
                         }
-                        Context::instance().display().AddGroupOfPoints(m_TargetPointsMesh[curset.name()], "target_" + curset.name(), false, "", DISPLAY_MODE::ALL,
-                            SPHERE_SIZE_CP, false, false);
+                        Context::instance().display().AddGroupOfPoints(m_TargetPointsMesh[curset.name()], "target_" + curset.name(),
+                            false, Context::instance().display().POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ALL, false, false);
                         Context::instance().display().SetObjectColor("target_" + curset.name(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
                     }
                 }
@@ -878,8 +878,7 @@ namespace piper {
             // get nodes ids
             VId skinnodeids;
             for (auto const& cur : listskins) {
-                VId curskinnodeids;
-                Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem(), curskinnodeids);
+                VId curskinnodeids = Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem());
                 skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
             }
             //get unique node ids

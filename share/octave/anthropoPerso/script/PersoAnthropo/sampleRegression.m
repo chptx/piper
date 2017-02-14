@@ -1,12 +1,15 @@
 function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,...
-                                                averageOnly,mixNonSig)
+                                         Xsheadings,averageOnly,mixNonSig)
 %
-% function [Ys,Ysheadings]=sampleRegression(regression,Xs);
-% function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs);
+% function [Ys,Ysheadings]=sampleRegression(regression,Xs,Xsheadings);
+% function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,...
+%                                                            Xsheadings);
 %
-% function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,averageOnly);
+% function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,...
+%                                                Xsheadings,averageOnly);
 %
-% function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,averageOnly,mixNonSig);
+% function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,...
+%                                      Xsheadings,averageOnly,mixNonSig);
 %
 % Sampling of measurements for some values of predictors, following
 %     regression information.  Parkinson&Reed (PR) approach [2010].
@@ -25,7 +28,7 @@ function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,...
 %                    The indices of principal component columns of Q that
 %                    depend significantly on the predictor X up to threshold
 %                    p-values < psig are stored in sigQ:
-%                       sigQ = regression.sigQ                  (3)
+%                       sigQ = regqression.sigQ                  (3)
 %                       psig = regression.psig                  (4)
 %                (note that B(:,end) contains the regression intercept)
 %        Xs, values of the predictors for the desired samples
@@ -64,7 +67,8 @@ function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,...
 %      if strcmp(regression.XUheadings{1},'STATURE') && ...
 %         strcmp(regression.XUheadings{2},'BMI')
 %         Xs=[1600,30;1500,27];
-%         [Ys,Ysheadings]=sampleRegression(regression,Xs);
+%         Xsheadings={'STATURE','BMI'};
+%         [Ys,Ysheadings]=sampleRegression(regression,Xs,Xsheadings);
 %      end
 %   end
 %
@@ -74,12 +78,35 @@ function [Ys,Ysheadings,Qs,Es]=sampleRegression(regression,Xs,...
 % work funded by the PIPER project
 % Summer/Fall 2015
 %
-if nargin<3
+if nargin<4
     averageOnly=0;
 end
-if nargin<4
+if nargin<5
     mixNonSig=0;
 end
+if isfield(regression,'Slave')
+  warning(['Slave regressions are not sampled.  Rather consider using ',...
+              'sampleRegression_Slaves'])
+end
+%
+Xs_sorted=zeros(size(Xs));
+treatedXs=zeros(size(Xsheadings));
+XUheadings=regression.XUheadings;
+for j=1:length(XUheadings)
+  index_Xs=find(strcmp(Xsheadings,XUheadings{j}));
+  if isempty(index_Xs)
+    error('Not all predictor values are specified when sampling the regression')
+  end
+  treatedXs(index_Xs)=1;
+  Xs_Master(:,j)=Xs(:,index_Xs);
+  %
+end
+if sum(~treatedXs)
+  warning('Some specified predictor values are unused in the regression')
+end
+%
+%
+%
 B = regression.B;
 P = regression.P;
 Q = regression.Q;

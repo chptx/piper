@@ -313,14 +313,13 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity1()) << " does not exist";
                     warningOccured=true;
                 }
-                if (hbm::ID_UNDEFINED != it->second.group1()) {
+                else if (hbm::ID_UNDEFINED != it->second.group1()) {
                     if (!model.fem().getGroupNodes().isValidId(it->second.group1())) {
                         out << endl << WARNING << "Group " << it->second.group1() << " does not exist";
                         warningOccured=true;
                     }
                     else {
-                        hbm::VId entityNodeId;
-                        model.metadata().entity(it->second.entity1()).getEntityNodesIds(model.fem(), entityNodeId);
+                        hbm::VId entityNodeId = model.metadata().entity(it->second.entity1()).getEntityNodesIds(model.fem());
     //                    pDebug() << it->second.entity1() << " " << it->second.group1() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group1());
                         for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group1()).get()) {
     //                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
@@ -335,14 +334,13 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity2()) << " does not exist";
                     warningOccured=true;
                 }
-                if (hbm::ID_UNDEFINED != it->second.group2()) {
+                else if (hbm::ID_UNDEFINED != it->second.group2()) {
                     if (!model.fem().getGroupNodes().isValidId(it->second.group2())) {
                         out << endl << WARNING << "Group " << it->second.group2() << " does not exist";
                         warningOccured=true;
                     }
                     else {
-                        hbm::VId entityNodeId;
-                        model.metadata().entity(it->second.entity2()).getEntityNodesIds(model.fem(), entityNodeId);
+                        hbm::VId entityNodeId = model.metadata().entity(it->second.entity2()).getEntityNodesIds(model.fem());
     //                    pDebug() << it->second.entity2() << " " << it->second.group2() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group2());
                         for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group2()).get()) {
     //                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
@@ -409,13 +407,15 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         std::vector<std::string> list_envmodels = environment.getListNames();
         if (list_envmodels.size() > 0) {
             out << INFO << "Environment models: " <<  endl;
-            for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
-                out << QString::fromStdString(environment.getEnvironmentModel( *it).name()) << " "
-                    << QString::fromStdString(environment.getEnvironmentModel( *it).file()) << " " ;
-                FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
+            for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) 
+            {
+                EnvironmentModelPtr model = environment.getEnvironmentModel(*it);
+                out << QString::fromStdString(model->name()) << " "
+                    << QString::fromStdString(model->file()) << " ";
+                FEModel const& env = model->envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(units::LengthUnit::unitToStr(environment.getEnvironmentModel(*it).lengthUnit()))
+                    << " | Unit length: " << QString::fromStdString(units::LengthUnit::unitToStr(model->lengthUnit()))
                     << " )" << endl;
             }
         }

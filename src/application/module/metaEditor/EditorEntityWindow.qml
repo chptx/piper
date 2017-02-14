@@ -148,7 +148,7 @@ ModuleToolWindow
                     }
                     Connections {
                         target: context
-                        onMetadataUpdated:  {
+                        onMetadataChanged:  {
                             tableView.getList()
                         }
                     }
@@ -235,8 +235,6 @@ ModuleToolWindow
                               }
 
                           }
-
-
                           onClicked: {
                               entityByElements.visible = false
                               entitiesByGroup.visible = true
@@ -394,7 +392,7 @@ ModuleToolWindow
                                    if (checked)
                                    {
                                        hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
-                                       adjustWindowSizeToContent(20, 20)
+                                       adjustWindowSizeToContent();
                                    }
                                }
                            }
@@ -406,7 +404,7 @@ ModuleToolWindow
                                Layout.fillWidth: true
                                onContentWidthChanged :
                                {
-                                   adjustWindowSizeToContent(20, 20)
+                                   adjustWindowSizeToContent();
                                }
                            }
                        }

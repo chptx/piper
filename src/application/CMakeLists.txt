@@ -78,6 +78,7 @@ set(QML_FILES
     qml/Piper/DisplayJointWindow.qml
     qml/Piper/DisplayTargetWindow.qml
 	qml/Piper/DisplayConfigurationsWindow.qml
+	qml/Piper/DisplayControlPointWindow.qml
 	qml/Piper/ColorPicker.qml
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/EntityTreeBrowser.qml
@@ -86,6 +87,8 @@ set(QML_FILES
     qml/Piper/DispSettingsGroupBox.qml
     qml/Piper/VtkViewerCommonTools.qml
     qml/Piper/SpinSliderComponent.qml
+    qml/Piper/StiffnessInput.qml
+    qml/Piper/ToolTip.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
@@ -95,9 +98,9 @@ set(QML_FILES
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
-    module/sofaPositioning/FixedBoneToolWindow.qml
     module/sofaPositioning/dof.js
     module/sofaPositioning/DofController.qml
+    module/sofaPositioning/FixedBoneToolWindow.qml
     module/sofaPositioning/JointToolWindow.qml
     module/sofaPositioning/LandmarkToolWindow.qml
     module/sofaPositioning/FrameToolWindow.qml
@@ -110,6 +113,7 @@ set(QML_FILES
     module/sofaPositioning/TargetLoad.qml
     module/sofaPositioning/UpdateModel.qml
     module/sofaPositioning/PredictorToolWindow.qml
+    module/sofaPositioning/EnvironmentUpdater.qml
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
@@ -117,10 +121,10 @@ set(QML_FILES
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
-#	qml/GlobalParameter.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
+	module/BodySectionPersonalizing/ComboTableSpinComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml
@@ -141,7 +145,11 @@ set(QML_FILES
     module/metaEditor/EditorFrameWindow.qml
     module/metaEditor/EditorGenericMetadataWindow.qml
     module/metaEditor/EditorLandmarkWindow.qml
+	module/metaEditor/EditorJointWindow.qml
 	module/metaEditor/ExportMetadataWindow.qml
+	module/metaEditor/ContourCLWindow.qml
+	module/metaEditor/ExportMetadataWindow.qml
+	module/metaEditor/CompleteContourCLWindow.qml
     module/anthropometry/AnthroPerso.qml
     module/anthropometry/AnthroPersoTool.qml
     module/anthropometry/AnthroPersoChild.qml
@@ -175,8 +183,11 @@ qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours BodySectionPersonalizer)
 
-install(TARGETS piper
-    RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
+if(SWIG_FOUND AND PYTHONLIBS_FOUND)
+    add_dependencies(piper _app _hbm _sofa _anatomyDB) # cmake variables ${SWIG_MODULE_hbm_REAL_NAME} shoud be used, but are not defined here
+endif()
+
+install(TARGETS piper RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd" "${CMAKE_SOURCE_DIR}/../share/*.ent")
@@ -236,16 +247,6 @@ if(MSVC_IDE)
             "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
             )
     endforeach(FILES_TOCOPY_i)
-    ADD_CUSTOM_COMMAND(
-        TARGET piper
-        POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/
-        "${CMAKE_SWIG_OUTDIR}/"
-        )
-    if(SWIG_FOUND AND PYTHONLIBS_FOUND)
-        add_dependencies(piper _app _hbm)
-    endif()
 	set(SOFA_SCENES_FULLPATH)
     foreach(sofa_scenes_i ${SOFA_SCENES})
 	    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
@@ -286,7 +287,7 @@ if(WIN32)
             PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/
             PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/
             PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
-
+		
         # Configure the template file
         SET(USER_FILE piper.vcxproj.user)
         SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
@@ -309,64 +310,6 @@ endif()
 
 if(WIN32)
     include(${CMAKE_SOURCE_DIR}/cmake/installWindows.cmake)
-    OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
-
-#copying required external dlls as side-by-side for the application in the install package
-IF(WIN32 AND PIPER_BUNDLEINSTALL)
-    FILE(TO_CMAKE_PATH $ENV{SYSTEMROOT} systemRoot)
-    #install msvc runtime libraries
-    set(CMAKE_INSTALL_OPENMP_LIBRARIES ON)
-    include(InstallRequiredSystemLibraries)
-    #install MSVC12 runtime libraries when not compiling with MSVC12 in case specific lib are linked against these (for instance qt 5.4.0 x64 not compiled from source) 
-    IF(NOT MSVC12 AND EXISTS "$ENV{SYSTEMROOT}/system32/msvcp120.dll")
-        IF(CMAKE_CL_64 AND EXISTS ${systemRoot}/Sysnative/msvcp120.dll) #TODOThomasD : make sure CMAKE_CL_64 is unset when compiling 32 bit target otherwise check sthg like  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-            INSTALL(PROGRAMS ${systemRoot}/Sysnative/msvcp120.dll ${systemRoot}/Sysnative/msvcr120.dll DESTINATION bin COMPONENT Runtime) #needed to avoid File System Redirector WOW64 to redirect to 32bit version of the dlls when run from 32bit cmake app
-        ELSE()
-            INSTALL(PROGRAMS ${systemRoot}/System32/msvcp120.dll ${systemRoot}/System32/msvcr120.dll DESTINATION bin COMPONENT Runtime)
-        ENDIF()
-    endif()
-    
-    SET(APPS "\${CMAKE_INSTALL_PREFIX}/bin/piper.exe")
-    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQuick.2" DESTINATION bin COMPONENT Runtime)
-    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/plugins/platforms" DESTINATION bin COMPONENT Runtime)
-    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQuick" DESTINATION bin COMPONENT Runtime)
-    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/Qt" DESTINATION bin COMPONENT Runtime)
-	INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtGraphicalEffects" DESTINATION bin COMPONENT Runtime)
-    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQml" DESTINATION bin COMPONENT Runtime)
-    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/plugins/sqldrivers" DESTINATION bin COMPONENT Runtime)
-    INSTALL(DIRECTORY "${SOFA_ROOT}/share/sofa/shaders/orderIndependentTransparency" DESTINATION "${CMAKE_INSTALL_PREFIX}/share/sofa/shaders/" COMPONENT Runtime)
-    INSTALL(DIRECTORY "${PYTHON_DIR}" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime)      
-    if (INSTALL_OCTAVE)
-        if (EXISTS ${OCTAVE_ROOT_DIR})
-            INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/bin" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
-            INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/lib/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/lib/" COMPONENT Runtime)
-            INSTALL(DIRECTORY "${OCTAVE_ROOT_DIR}/share/octave" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/" COMPONENT Runtime)
-            INSTALL(PROGRAMS  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/octavePathSetter.exe" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/" COMPONENT Runtime)
-            INSTALL(FILES  "${CMAKE_SOURCE_DIR}/../script/octave_setPath/template_octave_packages" DESTINATION "${CMAKE_INSTALL_PREFIX}/Octave/share/octave/" COMPONENT Runtime)
-        else ()
-            message(WARNING "OCTAVE_ROOT_DIR not found, Octave will not be installed!")
-        endif()
-    ENDIF()
-
-    INSTALL(PROGRAMS "${CMAKE_SOURCE_DIR}/../script/RunPiper_windows.bat" DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT Runtime RENAME "RunPiper.bat")
-	
-	IF(EXISTS ${systemRoot}/System32/python27.dll)
-		INSTALL(PROGRAMS ${systemRoot}/System32/python27.dll DESTINATION bin COMPONENT Runtime)
-	elseif(EXISTS ${systemRoot}/Sysnative/python27.dll)
-		INSTALL(PROGRAMS ${systemRoot}/Sysnative/python27.dll DESTINATION bin COMPONENT Runtime) #needed if python64bit is installed for all users AND to avoid File System Redirector WOW64 to redirect to 32bit path windows/SysWOW64 version of the dlls when run from 32bit cmake app
-	ENDIF()
-	
-    # directories to look for dependencies
-   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${OCTAVE_ROOT_DIR}/bin ${Piper_BINARY_DIR}/bin/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR})
-
-    # looking for dependencies and installing files
-    INSTALL(CODE "
-        file(GLOB_RECURSE INSTALLED_PLUGINGS
-        \"\${CMAKE_INSTALL_PREFIX}/bin/*${CMAKE_SHARED_LIBRARY_SUFFIX}\")
-        include(BundleUtilities)
-        fixup_bundle(\"${APPS}\" \"\${INSTALLED_PLUGINGS}\" \"${DIRS}\")
-        " COMPONENT Runtime)
-ENDIF(WIN32 AND PIPER_BUNDLEINSTALL)
 elseif(UNIX)
     include(${CMAKE_SOURCE_DIR}/cmake/installUnix.cmake)
 endif(WIN32)

@@ -10,8 +10,6 @@ ModuleToolWindow
 {
     title: "Landmarks Display Options"
 
-    minimumHeight : 200
-    minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
 
@@ -168,11 +166,16 @@ ModuleToolWindow
             }
             Connections {
                 target: context
-                onMetadataUpdated:  {
+                onMetadataChanged:  {
                     tableView.getList()
                 }
             }
         }
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeMinimum();
     }
 
     function invertSelection()

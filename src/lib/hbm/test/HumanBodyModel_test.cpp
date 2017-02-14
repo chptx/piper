@@ -310,8 +310,7 @@ TEST(getEntityNodesIds, HumanBodyModel_test) {
     HumanBodyModel hbm;
     hbm.read("model_01.pmd");
     Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
-    VId vid;
-    entity.getEntityNodesIds(hbm.fem(), vid);
+    VId vid = entity.getEntityNodesIds(hbm.fem());
     EXPECT_TRUE(vid.size()==20);
 }
 
@@ -500,8 +499,7 @@ TEST(EntityEnvelop, getInfoId_NodeEntity) {
     hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
 
     Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
-    VId vid;
-    entity.getEntityNodesIds(hbm.fem(), vid);
+    VId vid = entity.getEntityNodesIds(hbm.fem());
 
     std::vector<std::string> key;
     std::vector<IdKey> id;

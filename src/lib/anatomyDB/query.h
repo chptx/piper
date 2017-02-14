@@ -93,8 +93,9 @@ ANATOMYDB_EXPORT bool isEntityPartOf(std::string const& entity, std::string cons
  */
 ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name);
 
-/// @return entities which \a name is part of and are of class \a className
-ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
+/** @return entities which \a name is part of and are of class \a className, when \a recursive is true, all results are in the output list, starting from the "partOf" closest enities.
+ */
+ANATOMYDB_EXPORT std::vector<std::string> getPartOfSubClassList(std::string const& name, std::string const& className, bool recursive=false);
 
 /// @return list of entities sub part of \a name and are of class \a className
 ANATOMYDB_EXPORT std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
@@ -104,6 +105,9 @@ ANATOMYDB_EXPORT std::vector<std::string> getEntityBibliographyList(std::string 
 
 /// @return the list of entities to which landmark \a name belongs (partOf relation)
 ANATOMYDB_EXPORT std::vector<std::string> getLandmarkBoneList(std::string const& name);
+
+/// @return the list of entities on which \a name inserts, only entities of class \a className are returned, and each entity ascendants (partOf relation) are returned
+ANATOMYDB_EXPORT std::vector< std::vector<std::string> > getInsertOnList(std::string const& name, std::string const& className);
 
 /** get entities that are subClass of \a className
  * result is output in \a entityList

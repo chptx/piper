@@ -123,7 +123,7 @@ ModuleToolWindow
             }
             Connections {
                 target: context
-                onMetadataUpdated:  {
+                onMetadataChanged:  {
                     tableView.getList()
                 }
             }

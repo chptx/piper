@@ -4,7 +4,7 @@
 %
 %    [XU_up,YU_up,CU_up,...
 %    Q,P,YU_mean,B,E,sigQ,XUheadings_updated]=...
-%    ParkinsonReed(XU,XUheadings,YU,YUheadings,CU,CUheadings,...
+%    ParkinsonReed(XU,XUheadings,YU,CU,CUheadings,...
 %    targetBin,sourceBin,psig);
 %
 % * A POPULATION is described by BINS, i.e. sub-sets of population 
@@ -18,7 +18,6 @@
 %         - XUheadings, label (data type description) of each column of XU.
 %         - YU, detailed measurements, one row per subject, one column per
 %                    data type.
-%         - YUheadings, label (data type description) of each column of YU.
 %         - CU, criteria, one row per subject, one column per
 %                    data type.
 %         - CUheadings, label (data type description) of each column of CU.

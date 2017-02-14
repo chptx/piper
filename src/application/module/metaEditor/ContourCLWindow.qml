@@ -1240,7 +1240,7 @@ ModuleToolWindow {
                     }
                     Connections {
                         target: context
-                        onMetadataUpdated:  {
+                        onMetadataChanged:  {
                             entityTableView.getList()
                         }
                     }
@@ -1347,7 +1347,7 @@ ModuleToolWindow {
                         {
                             tableView.getList();
                         }
-                        onMetadataUpdated:  {
+                        onMetadataChanged:  {
                             tableView.getList()
                         }
                     }

@@ -11,8 +11,8 @@ import VtkQuick 1.0
 ModuleToolWindow 
 {
     title: "Surface smoothing"
-    width : childrenRect.width + 20
-    height : childrenRect.height + 20
+    width : childrenRect.width + widthMargin
+    height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth
 
     ColumnLayout 
@@ -98,7 +98,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), 0.1)
         noOfIterationsInput.text = qsTr("20")
         myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("numberOfIterations"), 20)
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent();
     }
 
 	Action{

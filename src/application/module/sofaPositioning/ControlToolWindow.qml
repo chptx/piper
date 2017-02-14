@@ -31,8 +31,10 @@ ModuleToolWindow {
         }
     }
 
-
-    Component.onCompleted: setCurrentWindowSizeFixed()
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
+    }
 
     GridLayout {
         columns: 3
@@ -79,7 +81,7 @@ ModuleToolWindow {
             implicitWidth: 80
             Layout.fillWidth: true
             model: timeStepValues
-            currentIndex: 1
+            currentIndex: 2
             onCurrentIndexChanged: {
                 dtSpinBox.value = timeStepValues[currentIndex];
                 dtSpinBox.stepSize = Math.min(model[currentIndex], 0.1);
@@ -147,23 +149,30 @@ ModuleToolWindow {
         }
         Button {
             id: boneCollisionCheck
-//            enabled: boneCollisionSwitch.checked
+            checkable: true
             text: "Check"
-            tooltip: "Check collision"
-            onClicked: {
+            tooltip: "Enable/disable collision check"
+            function callCheck() {
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkBoneCollision");
                 context.importantMessageReceived();
+            }
+            onCheckedChanged: {
+                if (checked) {
+                    callCheck();
+                    sofaScene.stepEnd.connect(callCheck);
+                }
+                else
+                    sofaScene.stepEnd.disconnect(callCheck);
             }
         }
 
         Component.onCompleted: {
+            boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
             if ("Positioning" === currentModuleName) {
-                boneCollisionNbVertex.value = moduleParameter.PhysPosiInter_boneCollisionNbVertex;
                 boneCollisionNbVertex.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
                 boneCollisionCheck.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
             }
             else {
-                boneCollisionNbVertex.value = moduleParameter.PhysPosiDefo_boneCollisionNbVertex;
                 boneCollisionNbVertex.enabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
                 boneCollisionCheck.enabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
             }

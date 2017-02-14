@@ -104,6 +104,12 @@ ModuleToolWindow
         }
     }
 
+    Component.onCompleted: {
+        adjustWindowSizeToContent();
+        height=500;
+        setCurrentWindowSizeMinimum();
+    }
+
     function initialize() {
         if (!isInited)
         {
@@ -119,7 +125,7 @@ ModuleToolWindow
             entityBrowser.treeView.selection.selectAll();
             isInited = true
         }
-        onMetadataUpdated:  {
+        onMetadataChanged:  {
             entityBrowser.treeModel.updateEntityList();
             entityBrowser.treeView.selection.selectAll();
             isInited = true

@@ -283,7 +283,9 @@ namespace piper {
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
-				emit Context::instance().metadataUpdated();				
+				emit Context::instance().metadataChanged();
+
+				new_entities.push_back(name);
 			}
 			else{
 				pInfo() << INFO << QStringLiteral("Empty Entity");
@@ -357,14 +359,7 @@ namespace piper {
 				object.setType(m_type);
                 object.setNodes(vId);
 				if (update != 0){
-					removeLandmarkActors(name);
-				}
-				for (auto i : vId){
-					std::string setname = "L#" + name + "#" + std::to_string(i);
-					auto node = m_fem.get<hbm::Node>(i);
-					vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 2);
-					Context::instance().display().AddActor(pointActor, setname, true, DISPLAY_MODE::LANDMARKS, true, false);
-					Context::instance().display().SetActorVisible(setname, true);
+					//removeLandmarkActors(name);
 				}
 				
 				if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::LANDMARKS))
@@ -374,16 +369,18 @@ namespace piper {
 				Context::instance().display().RemoveNonpersistentActors();
 				Context::instance().display().DeselectAllActors();
                 Context::instance().display().deselectAllPoints();
-                Context::instance().invalidateMetadata(true, false, false);
+                Context::instance().invalidateMetadata(true, false, false);	
+
 				if (update == 0){
+					emit Context::instance().metadataChanged();
 					new_landmarks.push_back(name);
 				}
 			}
 			if (update == 1){
-				updateLandmarkPoints();
+				//updateLandmarkPoints();
 			}
 		}
-
+		/*
 		void MetaEditor::updateLandmarkPoints(){
 			auto updatedActors = Context::instance().display().updatedActors;
 			for (auto it = updatedActors.begin(); it != updatedActors.end(); ++it) {
@@ -402,7 +399,7 @@ namespace piper {
 					auto nd = m_fem.get<Node>(nodeId);
 				}
 			}
-		}
+		}*/
 
 		/// <summary>
 		/// Add newly created Joint to FEM
@@ -444,7 +441,7 @@ namespace piper {
 				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
 			}
 			Context::instance().display().Refresh(false);
-			emit Context::instance().metadataUpdated();
+			emit Context::instance().metadataChanged();
 		}
 
 		/// <summary>
@@ -511,7 +508,8 @@ namespace piper {
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
-				emit Context::instance().metadataUpdated();
+				emit Context::instance().metadataChanged();
+				new_genericmetadatas.push_back(name);
 			}
 			else{
 				pInfo() << INFO << QStringLiteral("Empty GenericMetadata");
@@ -899,7 +897,7 @@ namespace piper {
 						addJoint(child->Attribute("name"), child->Attribute("type"), child->Attribute("entity1"), std::stoi(child->Attribute("entity1frameid")), child->Attribute("entity2"), std::stoi(child->Attribute("entity2frameid")));
 					}
 				}
-                emit Context::instance().metadataUpdated();
+				emit Context::instance().metadataChanged();
 				pInfo() << DONE;
 			}
 		}
@@ -919,9 +917,9 @@ namespace piper {
 			Context::instance().display().SelectElementsByEntities();
 			Context::instance().display().DeselectAllActors();
 		}
-
+		/*
 		void MetaEditor::selectLandmarkActors(bool visible, QString name){
-			std::vector<std::string> landmarks = metaViewManager.getLandmarkActorNames(name.toStdString());
+			//std::vector<std::string> landmarks = metaViewManager.getLandmarkActorNames(name.toStdString());
 			m_actors = Context::instance().display().GetDisplayActors();
 			Context::instance().display().DeselectAllActors();
 			for (auto const& value : landmarks) {				
@@ -932,16 +930,16 @@ namespace piper {
 				}
 			}
 		}
-
+		*/
 #pragma region RemoveMetadata
-
+		/*
 		void MetaEditor::removeLandmarkActors(std::string name){
 			std::vector<std::string> landmarks = metaViewManager.getLandmarkActorNames(name);
 			for (auto const& value : landmarks) {
 				Context::instance().display().RemoveActor(value, true);
 			}
 		}
-
+		*/
 		void MetaEditor::removeEntity(QString name){
 			if (!Context::instance().project().model().empty()) {
 				Metadata& m_meta = Context::instance().project().model().metadata();
@@ -951,7 +949,7 @@ namespace piper {
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
-				emit Context::instance().metadataUpdated();
+				emit Context::instance().metadataChanged();
 			}
 		}
 
@@ -960,11 +958,11 @@ namespace piper {
 				Metadata& m_meta = Context::instance().project().model().metadata();
 				m_meta.removeLandmark(name.toStdString());
 
-				removeLandmarkActors(name.toStdString());		
+				//removeLandmarkActors(name.toStdString());		
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
-				emit Context::instance().metadataUpdated();
+				emit Context::instance().metadataChanged();
 			}
 		}
 
@@ -977,7 +975,7 @@ namespace piper {
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
-				emit Context::instance().metadataUpdated();
+				emit Context::instance().metadataChanged();
 			}
 		}
 
@@ -989,7 +987,7 @@ namespace piper {
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
-				emit Context::instance().metadataUpdated();
+				emit Context::instance().metadataChanged();
 			}
 		}
 

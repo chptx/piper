@@ -111,6 +111,9 @@ class ContourGen {
 		FEModel& m_fem = Context::instance().project().model().fem();
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		MainRepositioning main_repo;
+
+		void drawSpline(Eigen::MatrixXd splineMatrix);
+
 private:
         //Singleton class for contours
         static bool IsCreated;

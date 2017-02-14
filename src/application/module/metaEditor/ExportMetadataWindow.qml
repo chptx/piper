@@ -119,7 +119,7 @@ ModuleToolWindow
                             }
                             Connections {
                                 target: context
-                                onMetadataUpdated:  {
+                                onMetadataChanged:  {
                                     entityTableView.getList()
                                 }
                             }
@@ -233,7 +233,7 @@ ModuleToolWindow
                             }
                             Connections {
                                 target: context
-                                onMetadataUpdated:  {
+                                onMetadataChanged:  {
                                     landmarkTableView.getList()
                                 }
                             }
@@ -351,7 +351,7 @@ ModuleToolWindow
                             }
                             Connections {
                                 target: context
-                                onMetadataUpdated:  {
+                                onMetadataChanged:  {
                                     genericMetadataTableView.getList()
                                 }
                             }
@@ -465,7 +465,7 @@ ModuleToolWindow
                             }
                             Connections {
                                 target: context
-                                onMetadataUpdated:  {
+                                onMetadataChanged:  {
                                     jointTableView.getList()
                                 }
                             }

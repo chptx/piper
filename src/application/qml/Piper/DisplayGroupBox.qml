@@ -8,18 +8,15 @@ GroupBox
     GridLayout
     {
         anchors.centerIn: parent
+        columns: 3
         ModuleToolWindowButton
         {
-            Layout.row: 0
-            Layout.column : 0
             iconSource: "qrc:///icon/display-entity.png"
             tooltip: "Entity Display"
             toolWindow: displayEntityWindow
         }
         ModuleToolWindowButton
         {
-            Layout.row: 0
-            Layout.column : 1
             iconSource: "qrc:///icon/display-landmark.png"
             tooltip: "Landmark Display"
             toolWindow: displayLandmarkWindow
@@ -36,8 +33,6 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 0
-            Layout.column : 2
             iconSource: "qrc:///icon/display-genericmetadata.png"
             tooltip: "GenericMetadata Display"
             toolWindow: displayGenericMetadataWindow
@@ -54,8 +49,6 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 1
-            Layout.column : 0
             iconSource: "qrc:///icon/display-frame.png"
             tooltip: "Frame Display"
             toolWindow: displayFrameWindow
@@ -72,8 +65,6 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 1
-            Layout.column : 1
             iconSource: "qrc:///icon/display-joint.png"
             tooltip: "Joint Display"
             toolWindow: displayJointWindow
@@ -90,8 +81,6 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 1
-            Layout.column : 2
             iconSource: "qrc:///icon/display-contour.png"
             tooltip: "Contour Display"
             toolWindow: displayContourWindow

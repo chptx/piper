@@ -492,7 +492,7 @@ ModuleToolWindow
                     if (checked)
                     {
                         hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
-                        root.adjustWindowSizeToContent(20, 20)
+                        root.adjustWindowSizeToContent();
                     }
                 }
             }
@@ -504,7 +504,7 @@ ModuleToolWindow
                 Layout.fillWidth: true
                 onContentWidthChanged :
                 {
-                    root.adjustWindowSizeToContent(20, 20)
+                    root.adjustWindowSizeToContent();
                 }
             }
         }
@@ -528,7 +528,7 @@ ModuleToolWindow
     }  
     Component.onCompleted:
     {
-        adjustWindowSizeToContent(20, 20)
+        adjustWindowSizeToContent();
     }
 }
 

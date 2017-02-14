@@ -73,7 +73,7 @@ namespace piper
             //void exportQualityfile(std::string const& file) const;
             void clear();
 
-            vtkUnstructuredGrid* getVTKMesh() {
+            vtkSmartPointer<vtkUnstructuredGrid> getVTKMesh() {
                 return m_mesh;
             };
 			

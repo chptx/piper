@@ -83,19 +83,31 @@ if(${PIPER_INSTALL_SYSTEM_DEPENDENCIES})
 #    message("LAPACK: ${LAPACK_LIBRARIES}")
 
     # boost
-    find_package(Boost COMPONENTS system filesystem thread date_time chrono REQUIRED)
+    find_package(Boost COMPONENTS system filesystem thread date_time chrono locale REQUIRED)
     foreach(boost_lib_i ${Boost_LIBRARIES})
         file(GLOB boost_lib_i_files ${boost_lib_i}*)
         install(FILES ${boost_lib_i_files} DESTINATION lib)
     endforeach()
-endif(${PIPER_INSTALL_SYSTEM_DEPENDENCIES})
+
+    # extra libs
+    # TODO this way we get all library versions, whereas only ne is used
+    find_library(EXTRA_LIB_icuuc libicuuc.so)
+    find_library(EXTRA_LIB_icui18n libicui18n.so)
+    find_library(EXTRA_LIB_icudata libicudata.so)
+    set(EXTRA_LIBS ${EXTRA_LIB_icuuc} ${EXTRA_LIB_icui18n} ${EXTRA_LIB_icudata})
+    foreach(lib_i ${EXTRA_LIBS})
+        file(GLOB lib_i_files ${lib_i}*)
+        install(FILES ${lib_i_files} DESTINATION lib)
+    endforeach()
+
+endif()
 
 #
 # application packaging using cpack
 #
 
-SET(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Piper application")
-SET(CPACK_PACKAGE_VENDOR "Piper team")
+SET(CPACK_PACKAGE_DESCRIPTION_SUMMARY "PIPER application")
+SET(CPACK_PACKAGE_VENDOR "PIPER team")
 SET(CPACK_PACKAGE_VERSION_MAJOR ${Piper_VERSION_MAJOR})
 SET(CPACK_PACKAGE_VERSION_MINOR ${Piper_VERSION_MINOR})
 SET(CPACK_PACKAGE_VERSION_PATCH ${Piper_VERSION_PATCH})

@@ -14,11 +14,15 @@
 // %include "std_array.i" // not yet available in swig
 %include "std_set.i"
 %include "std_map.i"
-
+%include "std_vector.i"
 %include "eigen.i"
+
+%nodefaultctor piper::hbm::BaseMetadataGroup;
+
 
 %{
 #include "types.h"
+#include "IdRegistrator.h"
 #include "HumanBodyModel.h"
 #include "Metadata.h"
 #include "FEModel.h"
@@ -34,7 +38,7 @@
 #include "target.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-
+#include <vector>
 %}
 
 %inline %{
@@ -58,6 +62,7 @@ namespace hbm {
 typedef unsigned int Id;
 typedef std::set<Id> SId;
 typedef std::vector<Id> VId;
+typedef VId ElemDef;
 typedef Eigen::Vector3d Coord;
 
 enum  ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
@@ -77,9 +82,11 @@ public:
 %template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
 %template(SId) std::set<piper::hbm::Id>;
 %template(VId) std::vector<piper::hbm::Id>;
+%template(ElemDef) std::vector<piper::hbm::VId>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
+%template(MapIdIdKey) std::map<piper::hbm::Id, piper::hbm::IdKey>;
 %template(InteractionControlPointCont) std::map<std::string, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
 
@@ -104,6 +111,18 @@ namespace hbm {
 
 const piper::hbm::Id ID_UNDEFINED;
 
+%nodefaultctor HistoryManager;
+%nodefaultdtor HistoryManager;
+
+class HistoryManager {
+public:
+    std::vector<std::string> const getHistoryList() const;
+    bool isHistory(std::string const& stringID) const;
+    std::string const& getCurrent() const;
+	void addNewHistory(std::string const& stringID);
+    void setCurrentModel(std::string const& stringID);
+};
+
 %nodefaultctor HumanBodyModel;
 %nodefaultdtor HumanBodyModel;
 
@@ -112,6 +131,7 @@ public:
 
     piper::hbm::Metadata& metadata();
     piper::hbm::FEModel& fem();
+    HistoryManager& history();
     bool empty() const;
 
 };
@@ -136,7 +156,9 @@ public:
 
     std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
     piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
-    
+    piper::hbm::VId getEntityNodesIds(const piper::hbm::FEModel& femodel, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
+    std::vector<piper::hbm::ElemDef> const& getEnvelopElements(piper::hbm::FEModel const& femodel) const;
+
     piper::hbm::VId get_groupElement1D();
     piper::hbm::VId get_groupElement2D();
     piper::hbm::VId get_groupElement3D();
@@ -199,10 +221,18 @@ public:
 
 class Node {
 public:
-    double const& getCoordX() const;
-    double const& getCoordY() const;
-    double const& getCoordZ() const;
     piper::hbm::Coord const& get() const;
+    void set( const Coord& def);
+    void setCoord(double x, double y, double z);
+
+};
+
+%nodefaultctor IdKey;
+%nodefaultdtor IdKey;
+class IdKey {
+public:
+    std::string idstr;
+    int id;
 };
 
 %nodefaultctor FEModel;
@@ -220,7 +250,12 @@ public:
     piper::hbm::Element3D const& getElement3D(const Id& id) const;
     piper::hbm::FEModelVTK *getFEModelVTK();
 
+    template< typename T>
+    std::map<piper::hbm::Id, piper::hbm::IdKey> computePiperIdToIdKeyMap() const;
+
 };
+
+%template(computePiperIdToIdKeyMapNode) piper::hbm::FEModel::computePiperIdToIdKeyMap<piper::hbm::Node>;
 
 %extend FEModel {
     std::vector<double> getFrameOrientationVec( const Id& id) const {
