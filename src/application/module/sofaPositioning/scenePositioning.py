@@ -108,7 +108,7 @@ def createSceneAndController(rootNode):
 #    if not sceneCommon.scene.nodes["dofAffine"] is None:
 #        sceneCommon.scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
 
-    if piper.sofa.project().moduleParameter().getBool("PhysPosiInter","modelUpdateEnabled") :
+    if sceneCommon.currentModule=="PhysPosiDefo" or piper.sofa.project().moduleParameter().getBool("PhysPosiInter","modelUpdateEnabled") :
         skinLabels = sceneCommon.scene.entitiesProp.getSolidLabelsByTag(sceneCommon.model, "skin")
         # all model nodes, to be exported
         allNodesNode = sceneCommon.scene.nodes["dof"].createChild("allNodes")

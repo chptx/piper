@@ -168,7 +168,7 @@ ModuleToolWindow {
 
         Component.onCompleted: {
             boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
-            if ("Positioning" === currentModuleName) {
+            if (physPositioningInteractiveAction.text === currentModuleName) {
                 boneCollisionNbVertex.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
                 boneCollisionCheck.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
             }

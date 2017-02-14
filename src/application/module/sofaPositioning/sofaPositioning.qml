@@ -38,8 +38,8 @@ ModuleLayout {
 
     Action {
         id: startDeformation
-        text: "Deformation"
-        tooltip: "Physics based deformation on the current position"
+        text: "Fine-Position"
+        tooltip: "Physics based fine positioning on the current position"
         iconSource: "qrc:/icon/arrow-right.png"
         onTriggered: {
             sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllBoneTargets");

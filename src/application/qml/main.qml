@@ -88,9 +88,9 @@ ApplicationWindow {
             if (0 === sofaSceneUpToDate.moduleName.length)
                 return;
             var paramKey;
-            if ("Positioning" === sofaSceneUpToDate.moduleName)
+            if (physPositioningInteractiveAction.text === sofaSceneUpToDate.moduleName)
                 paramKey = "PhysPosiInter"
-            else if ("Deformation" === sofaSceneUpToDate.moduleName)
+            else if (physPositioningDeformationAction.text === sofaSceneUpToDate.moduleName)
                 paramKey = "PhysPosiDefo"
             if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
                 sofaSceneUpToDate.reset();
@@ -628,7 +628,7 @@ ApplicationWindow {
         ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
-            text: "Positioning"
+            text: "Pre-Position"
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
@@ -638,8 +638,8 @@ ApplicationWindow {
         ModuleAction {
             id: physPositioningDeformationAction
             checkable: true
-            text: "Deformation"
-            tooltip: qsTr("Physics based Positioning Deformation")
+            text: "Fine-Position"
+            tooltip: qsTr("Physics based Fine Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             moduleSource: "qrc:///module/sofaPositioning/sofaDeforming.qml"
             onTriggered: sofaLoadModule(physPositioningDeformationAction)
@@ -776,7 +776,7 @@ ApplicationWindow {
             MenuItem { action: krigingAction }
             MenuSeparator { }
             MenuItem { action: physPositioningInteractiveAction }
-//            MenuItem { action: physPositioningDeformationAction }
+            MenuItem { action: physPositioningDeformationAction }
             MenuItem { action: contourDeformationAction }
             MenuSeparator { }
             MenuItem { action: meshoptimizingAction }
@@ -883,11 +883,11 @@ ApplicationWindow {
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
-//                    Button {
-//                        action: physPositioningDeformationAction
-//                        activeFocusOnPress: true
-//                        style: moduleButtonStyle
-//                    }
+                    Button {
+                        action: physPositioningDeformationAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
                     Button {
                         action: contourDeformationAction
                         activeFocusOnPress: true
