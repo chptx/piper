@@ -29,7 +29,7 @@ ModuleToolWindow {
     Settings {
         id: settings
         category: "sofaViewer"
-        property double skinOpacity: 0.7
+        property double skinOpacity: 0.3
     }
 
     Component.onDestruction: {
