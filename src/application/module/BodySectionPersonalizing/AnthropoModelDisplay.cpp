@@ -27,24 +27,15 @@ namespace piper {
 
         AnthropoModelDisplay::~AnthropoModelDisplay() {
         }
+        
+        void AnthropoModelDisplay::clearAnthropoModelDisplay(bool refreshDisplay) {
+            m_display.RemoveNonpersistentActors();
+            drawnHightlight.clear();
+            highlightLandmark.clear(); highlightcomp.clear(); highlightDimensionComp.clear();
+            m_preview.clear();
+            m_visibleLandmarks.clear();
+        }
 
-        //void AnthropoModelDisplay::setupDisplay(bool const& refreshDisplay, bool restore) {
-        //    hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-        //    m_skinopacity.clear();
-        //    for (auto const& cur : entities) {
-        //        if (cur.first.substr(0, 4) == "Skin")  {
-        //            if (!restore) {
-        //                m_skinopacity[cur.first] = m_display.GetObjectOpacity(cur.first);
-        //                m_display.SetObjectOpacity(cur.first, 0.2);
-        //            }
-        //            else {
-        //                m_display.SetObjectOpacity(cur.first, m_skinopacity[cur.first]);
-        //            }
-        //        }
-        //    }
-        //    if (refreshDisplay)
-        //        m_display.Refresh();
-        //}
 
         void AnthropoModelDisplay::displaySourceComponent(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame) {
             displaySourceComponent(name.toStdString(), visible, refreshDisplay, trame);

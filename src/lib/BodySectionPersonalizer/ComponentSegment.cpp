@@ -271,7 +271,6 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     //std::cout << "doCompute segment 3-3 " << m_name << std::endl;
     setComputed(true);
     //std::cout << "doCompute segment 4 " << m_name << std::endl;
-    std::cout << m_name << " - " << " here 4 " << std::endl;
 }
 
 void AnthropoBodySegment::setControlPointViaPoint(bool const& truefalse) {

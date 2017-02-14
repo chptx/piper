@@ -138,6 +138,13 @@ ModuleLayout
                 }
             }
             Connections {
+                target: myBodySectionPersonalizing
+                onAnthropoModelCleared: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.clearAnthropoModelDisplay()
+                }
+            }
+            Connections {
                 target: context
                 onModelUpdated: {
                     if (visible)
@@ -188,10 +195,10 @@ ModuleLayout
                 }
             }
         }
-//        VtkViewerCommonTools
-//        {
-//            anchors.bottom: parent.bottom
-//        }
+        VtkViewerCommonTools
+        {
+
+        }
         AnthropoModelTree {
             id: anthropoModelTree
         }
@@ -264,8 +271,8 @@ ModuleLayout
 //                bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing
 //                bodySegment._warningDialog = warningDialog
 //                bodySegment._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
-//                bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
-//                bodySection._warningDialog = warningDialog
+                bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
+                bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodyDimension._warningDialog = warningDialog

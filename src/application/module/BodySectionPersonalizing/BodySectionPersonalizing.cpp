@@ -461,7 +461,6 @@ namespace piper {
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
             connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::anthropoModelChanged);
-            connect(this, &BodySectionPersonalizing::anthropoModelCleared, this, &BodySectionPersonalizing::anthropoModelChanged);
 
             //coonect model signals to properties changed signals
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
@@ -1457,11 +1456,11 @@ namespace piper {
 
         void BodySectionPersonalizing::setOperationSignals( bool moduleData, bool anthropomodel) {
             disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
-            disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelChanged);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelCleared);
             if (moduleData)
                 connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
             if (anthropomodel)
-                connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelChanged);
+                connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelCleared);
         }
 
         void BodySectionPersonalizing::updateModuleGUI() {

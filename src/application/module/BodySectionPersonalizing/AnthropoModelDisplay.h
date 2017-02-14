@@ -38,14 +38,8 @@ namespace piper {
             AnthropoModelDisplay();
             ~AnthropoModelDisplay();
 
-            ///// <summary>
-            ///// Handle skin entities opacity
-            ///// </summary>
-            ///// <param name="refreshDisplay">If set to <c>true</c>, the display will be refreshed .</param>
-            ///// <param name="restore">If set to <c>false</c>, the opacity is set to 0.2 and save current values. If set to <c>true</c>, restore saved opacity value.</param>
-            ///// <returns>The value of the opacity - 1 totally opaque, 0 transparent.</returns>
-            //Q_INVOKABLE void setupDisplay(bool const& refreshDisplay, bool restore = false);
 
+            Q_INVOKABLE void clearAnthropoModelDisplay(bool refreshDisplay);
             // set refreshDisplay to false if you are using more display*** calls in a row for better performance - refresh only on the last call
             Q_INVOKABLE void displaySourceSegment(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displaySourceSection(bool const& visible, bool refreshDisplay);
@@ -94,7 +88,6 @@ namespace piper {
             std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
             bool m_previewValid = false;
             hbm::Nodes preview_source, preview_target;
-            std::map<std::string, double> m_skinopacity;
 
             void initPreview();
             void updatePreview(bool forcereset = false);

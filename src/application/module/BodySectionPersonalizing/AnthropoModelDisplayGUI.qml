@@ -21,7 +21,6 @@ GroupBox {
     title: "Display"
 
     function refresh() {
-//        _myAnthropoModelDisplay.clearDisplay()
         _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
         _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
         _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
@@ -36,16 +35,10 @@ GroupBox {
         _myAnthropoModelDisplay.displayPreview(displayPreview.checked, true, true)
     }
 
-    function clear() {
-        _myAnthropoModelDisplay.displaySourceSegment(false, false)
-        _myAnthropoModelDisplay.displaySourceSection(false, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSegment(false, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSection(false, false)
-        _myAnthropoModelDisplay.displayTargetSegment(false, false)
-        _myAnthropoModelDisplay.displayTargetSection(false, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSegment(false, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSection(false, true)
-        _myAnthropoModelDisplay.displayPreview(false, true)
+    function clearAnthropoModelDisplay() {
+        console.log("clearAnthropoModelDisplay")
+        _myAnthropoModelDisplay.clearAnthropoModelDisplay(false)
+        refresh()
     }
 
     ColumnLayout {
