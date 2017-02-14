@@ -601,7 +601,7 @@ using namespace hbm;
         for (auto it = map->begin(); it != map->end(); it++)
         {
             m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES);
-            m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+            m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
             loadedModelActors.push_back(it->first);
         }
         entitiesLoadedInDisplay = true;
@@ -642,7 +642,7 @@ using namespace hbm;
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
-			m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+			m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
             loadedModelActors.push_back(it->first);
 		}
 		genericMetadatasLoadedInDisplay = true;

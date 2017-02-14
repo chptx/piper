@@ -1,5 +1,6 @@
 :: test
 del %WORKSPACE%\build\test-reports\*.xml
 cd %WORKSPACE%\build
-:: ctest -C %CI_BUILD_TYPE% -V -E piper
-ctest -V -E piper
+if not defined CI_BUILD_TYPE set CI_BUILD_TYPE="Release"
+ctest -C %CI_BUILD_TYPE% -V -E piper
+::ctest -V -E piper

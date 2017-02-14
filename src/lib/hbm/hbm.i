@@ -91,6 +91,7 @@ public:
 %template(InteractionControlPointCont) std::map<std::string, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string, piper::hbm::Landmark>;
 %template(GenericMetadataCont) std::map<std::string, piper::hbm::GenericMetadata>;
+%template(EntityElementsMap) std::map<std::string, piper::hbm::VId>;
 
 // target
 %template(RigidTransformationTargetValueCont) std::map<unsigned int, double>;
@@ -282,8 +283,10 @@ public:
 class FEModelVTK {
 public:
     piper::hbm::VId getSelectedElements(int chosenDimension) const;
+	std::map<std::string, piper::hbm::VId> getSelectedElementsByEntities(int chosenEleDimension) const;
     piper::hbm::VId getSelectedNodes() const;
 };
+
 
 %nodefaultctor Element;
 %nodefaultdtor Element;

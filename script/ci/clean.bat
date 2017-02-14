@@ -1,3 +1,3 @@
 :: clean build
 cd %WORKSPACE%\build
-nmake clean
+devenv Piper.sln /Clean Release 

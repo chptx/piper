@@ -19,9 +19,6 @@
 #include "common/message.h"
 #include "common/VtkMouseInteract.h"
 
-#include <vtkDataObject.h>
-#include <vtkSelection.h>
-
 
 class QVTKFramebufferObjectRenderer : public QQuickFramebufferObject::Renderer
 {

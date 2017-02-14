@@ -19,7 +19,7 @@ protected:
         EXPECT_EQ(36, project.model().fem().getNbNode());
         EXPECT_EQ(1, project.environment().getNumberenvironment());
         EXPECT_TRUE(project.environment().isExistingName("Env_test"));
-        EXPECT_EQ(0, project.target().anthropometricLength.size());
+        EXPECT_EQ(0, project.target().anthropometricDimension.size());
         EXPECT_EQ(1, project.target().frameToFrame.size());
         EXPECT_EQ(2, project.bodysectionpersonalizer().getListBodySection().size());
         EXPECT_EQ(2, project.bodysectionpersonalizer().getListBodySectionDimension().size());

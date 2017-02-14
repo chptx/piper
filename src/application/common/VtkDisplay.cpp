@@ -28,8 +28,7 @@
 
 /*
 VtkDisplay requires calling an initialization method. They create a vtkRenderWindow if the rw variable is null, create a default renderer and interactor 
-and interconnects them properly with the rw. The isInitialized variable is then set to true - it can be monitored so that the "user" does not need to explicitly 
-call the initialize methods (which are therefore not public), instead call it when needed inside the vtkDisplay code.
+and interconnects them properly with the rw.
 
 string-map "actors" serves for storing all actors in the scene, they are identified by a name; it is users responsibility to keep those names unique.
 
@@ -134,7 +133,7 @@ namespace piper {
 
 	void VtkDisplay::Refresh(bool resetCam)
 	{
-        if (rw && isInitialized)
+        if (rw)
         {
             if (rw->IsRenderingBlocked())
                 refreshRequested = true;
@@ -151,13 +150,13 @@ namespace piper {
 
     void VtkDisplay::Render()
     {
-        if (rw && isInitialized)
+        if (rw)
             rw->Render();
     }
 
     void VtkDisplay::ResetCamera()
     {
-        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        if (rw && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
         {
             rw->GetDefaultRenderer()->ResetCamera();
             rw->Render();
@@ -167,7 +166,7 @@ namespace piper {
     void VtkDisplay::SetUseParallelProjection(const QVariant &value)
     {
         this->useParallelProjection = value.toBool();
-        if (rw && isInitialized && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+        if (rw && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
         {
             rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(useParallelProjection);
             rw->Render();
@@ -532,50 +531,49 @@ namespace piper {
 			// (which is actually a qt-registered name for QVTKFrameBufferObjectItem) component
 			if (frameBuffer)
 			{
-				rw = frameBuffer->GetRenderWindow();
+                rw = frameBuffer->GetRenderWindow();
+                if (rw) // if rw was succesfully created
+                {
+                    vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+                    vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
+
+                    // Qt and VTK use different Y-axis coordinates - make the tranformation
+                    vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
+                    scale->Scale(1, -1, 1);
+
+                    // if some camera was already used before, use it's settings to maintain the position and lookat even when switching modules
+                    if (activeCamera != NULL)
+                        renderer->SetActiveCamera(activeCamera);
+                    else
+                    {
+                        renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
+                        renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
+                        activeCamera = renderer->GetActiveCamera();
+                    }
+
+                    rw->SetDefaultRenderer(renderer);
+                    rw->SetPickingRenderer(pickingRenderer);
+
+                    vtkSmartPointer<vtkMousePickStylePIPER> style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
+                    style->SetPickingType(SELECTION_TARGET::NONE, false, false); // turn off selection by default
+                    style->SetParentDisplay(this);
+                    style->SetDefaultRenderer(renderer);
+
+                    // create a default interactor
+                    vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
+                    iren->Initialize();
+
+                    iren->SetInteractorStyle(style);
+                    rw->SetInteractor(iren);
+
+                    emit useParallelProjectionChanged();
+                }
 			}
 			else
 			{
                 pCritical() << "Rendering target for VtkDisplay not found in the QML definition. Check that the QML files (GUI) are valid.";
                 return;
 			}
-		}
-		if (!isInitialized)
-		{
-			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-            vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
-
-            // Qt and VTK use different Y-axis coordinates - make the tranformation
-            vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
-            scale->Scale(1, -1, 1);
-
-            // if some camera was already used before, use it's settings to maintain the position and lookat even when switching modules
-            if (activeCamera != NULL)
-                renderer->SetActiveCamera(activeCamera);
-            else
-            {
-                renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
-                renderer->GetActiveCamera()->SetParallelProjection(useParallelProjection);
-                activeCamera = renderer->GetActiveCamera();
-            }
-
-            rw->SetDefaultRenderer(renderer);
-            rw->SetPickingRenderer(pickingRenderer);
-
-            vtkSmartPointer<vtkMousePickStylePIPER> style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
-			style->SetPickingType(SELECTION_TARGET::NONE, false, false); // turn off selection by default
-            style->SetParentDisplay(this);
-			style->SetDefaultRenderer(renderer);
-
-			// create a default interactor
-			vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
-			iren->Initialize();
-
-			iren->SetInteractorStyle(style);
-            rw->SetInteractor(iren);
-
-			isInitialized = true;
-            emit useParallelProjectionChanged();
 		}
 	}
 
@@ -585,7 +583,6 @@ namespace piper {
         frameBuffer = fb;
         // invalidate initialization
         rw = nullptr;
-        isInitialized = false;
         initialize();
     }
     

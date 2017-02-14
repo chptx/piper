@@ -458,7 +458,7 @@ double BodySectionPersonalizer::getBodySectionValue(std::string const& sectionna
 
 
 //void BodySectionPersonalizer::loadTargets(piper::hbm::TargetList& target) {
-//	for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : target.anthropometricBodySection) {
+//	for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : target.anthropometricDimension) {
 //		if (m_bodydimension.find(bodysectiondimtarget.name) == m_bodydimension.end())
 //			pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name;
 //		std::vector<std::string const> const& listsection = m_bodydimension[bodysectiondimtarget.name].getSectionNames();

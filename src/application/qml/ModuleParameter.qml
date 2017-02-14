@@ -118,7 +118,6 @@ Dialog {
                 }
                 StiffnessInput {
                     id: param_PhysPosi_targetDefaultStiffness
-                    setButtonVisible: false
                     onValueChanged: {
                         moduleParameter.PhysPosi_targetDefaultStiffness = value;
                     }
@@ -129,7 +128,6 @@ Dialog {
                 }
                 StiffnessInput {
                     id: param_PhysPosi_spineTargetDefaultStiffness
-                    setButtonVisible: false
                     onValueChanged: {
                         moduleParameter.PhysPosi_spineTargetDefaultStiffness = value;
                     }

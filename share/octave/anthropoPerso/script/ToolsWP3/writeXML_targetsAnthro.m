@@ -18,7 +18,7 @@ function docNode=writeXML_targetsAnthro(targetfile,u,uheadings,...
 %         <?xml version="1.0" encoding="UTF-8"?>
 %         <piper-target version="0.5">
 %            <targetList>
-%               <target type="AnthropometricSectionDimensions">
+%               <target type="AnthropometricDimension">
 %                  <name>ANSUR_CODE_NAME</name>
 %                  <units length="m" />
 %                  <value>300</value>
@@ -116,10 +116,10 @@ elseif (strcmp(RefCode,'AGE-ANSUR88')&&strcmp(originalDatabase,'ANSUR'))...
 else
 % Default anthropometric type...
 % Note that there was a change in the generic measurement type from
-%    AnthropometricSectionDimensions to AnthropometricBodySection
+%    AnthropometricSectionDimensions to AnthropometricDimension
 % tgt_node=xml_assignAttribute(tgt_node,'type','"AnthropometricSectionDimensions"');
     tgt_node=xml_assignAttribute(tgt_node,'type',...
-                          '"AnthropometricBodySection"');
+                          '"AnthropometricDimension"');
 end
 %
 tgt_node=xml_assignChild(tgt_node,'name',RefCode);

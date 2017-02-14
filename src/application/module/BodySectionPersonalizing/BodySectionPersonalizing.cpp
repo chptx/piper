@@ -1295,7 +1295,7 @@ namespace piper {
 
 		
         void BodySectionPersonalizing::loadTargets() {
-            pInfo() << START << "Load anthropometricBodySection targets";
+            pInfo() << START << "Load anthropometricDimension targets";
 			std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
 			std::set<std::string> listbodydim, listtarget;
             for (auto const& cur : listdim)
@@ -1303,7 +1303,7 @@ namespace piper {
                 listbodydim.insert(cur.first);
                 myBodySectionpersonalizer.addTarget(cur.first, -1); // reset the loaded targets
             }
-            for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
+            for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
                 if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
 					pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
 				else
@@ -1336,14 +1336,14 @@ namespace piper {
 
         void BodySectionPersonalizing::saveTargets() const {
             //shortcut
-            pInfo() << START << "Save anthropometricBodySection targets";
+            pInfo() << START << "Save anthropometricDimension targets";
             hbm::TargetList& target = Context::instance().project().target();
             std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
             int count = 0;
-            target.anthropometricBodySection.clear(); //workaround until we can manage several targetlists
+            target.anthropometricDimension.clear(); //workaround until we can manage several targetlists
             for (auto const& cur : listdim) {
                 if (myBodySectionpersonalizer.getBodyDimension(cur.first).isTargetValueDefined()) {
-                    hbm::AnthropometricBodySectiontarget newtarget = hbm::AnthropometricBodySectiontarget();
+                    hbm::AnthropometricDimensionTarget newtarget = hbm::AnthropometricDimensionTarget();
                     newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
                     newtarget.setName(cur.first);
                     newtarget.setValue(myBodySectionpersonalizer.getBodyDimension(cur.first).getValue());
@@ -1367,7 +1367,7 @@ namespace piper {
                 emit this->targetHeightChanged();
             }
 
-            pInfo() << DONE << "saved " << count << " anthropometricBodySection targets";
+            pInfo() << DONE << "saved " << count << " anthropometricDimension targets";
 
         }
 
