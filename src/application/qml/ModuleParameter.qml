@@ -104,13 +104,13 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     text: "Tibia/Patella constraint:"
-                    ToolTip {
-                        text: "Distance constraint between the Patella and the tibial tuberosity"
-                    }
                 }
                 Switch {
                     id: param_PhysPosi_tibiaPatellaConstraintEnabled
                     onCheckedChanged: { moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled = checked; }
+                    ToolTip {
+                        text: "Enable the distance constraints between the patella and the tibial tuberosity"
+                    }
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
