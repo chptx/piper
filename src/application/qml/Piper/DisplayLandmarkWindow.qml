@@ -13,12 +13,57 @@ ModuleToolWindow
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
 
+    property bool visualizeAsPoints: false;
+
 
 
     ColumnLayout
     {
         anchors.fill : parent
         anchors.centerIn: parent
+
+        GroupBox {
+            title: "Display Type"
+
+            RowLayout {
+                ExclusiveGroup {
+                    id: landmarkDisplayTypeGroup
+                }
+                RadioButton {
+                    text: "Landmark Points"
+                    checked: false
+                    exclusiveGroup: landmarkDisplayTypeGroup
+                    onCheckedChanged: {
+                        if (checked === true) {
+                           visualizeAsPoints = true;
+                        }else{
+                           visualizeAsPoints = false;
+                        }
+
+                        var listNames = [];
+                        var listVisible = [];
+                        for (var i = 0; i < tableView.model.count; i++)
+                        {
+                            listNames.push(tableView.model.get(i).role);
+                            if (tableView.selection.contains(i))
+                            {
+                                listVisible.push(true);
+                            }
+                            else
+                            {
+                                listVisible.push(false);
+                            }
+                        }
+                        contextMetaManager.landmarkDisplayList(listNames, listVisible, visualizeAsPoints);
+                    }
+                }
+                RadioButton {
+                    text: "Landmark Positions"
+                    checked: true
+                    exclusiveGroup: landmarkDisplayTypeGroup
+                }
+            }
+        }
 
         TextField {
             id: searchTextField
@@ -60,6 +105,7 @@ ModuleToolWindow
                 }
             }
         }
+
         ListModel
         {
             id:listModel
@@ -148,7 +194,7 @@ ModuleToolWindow
                         listNames.push(tableView.model.get(i).role);
                         listVisible.push(tableView.selection.contains(i));
                     }
-                    contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
+                    contextMetaManager.landmarkDisplayList(listNames, listVisible, visualizeAsPoints);
                 }
             }
 
@@ -196,7 +242,7 @@ ModuleToolWindow
                 tableView.selection.select(i)
             }
         }
-        contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
+        contextMetaManager.landmarkDisplayList(listNames, listVisible, visualizeAsPoints);
     }
 
     function noneSelection()
@@ -209,7 +255,7 @@ ModuleToolWindow
             listNames.push(tableView.model.get(i).role);
             listVisible.push(false);
         }
-        contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
+        contextMetaManager.landmarkDisplayList(listNames, listVisible, visualizeAsPoints);
     }
 
     function allSelection()
@@ -226,7 +272,7 @@ ModuleToolWindow
                 listVisible.push(true);
             }
         }
-        contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
+        contextMetaManager.landmarkDisplayList(listNames, listVisible, visualizeAsPoints);
     }
 
 }

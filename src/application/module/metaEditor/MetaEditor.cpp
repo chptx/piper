@@ -373,12 +373,14 @@ namespace piper {
 
 				if (update == 0){
 					emit Context::instance().metadataChanged();
+					Context::instance().modelUpdated();
 					new_landmarks.push_back(name);
 				}
 			}
 			if (update == 1){
 				//updateLandmarkPoints();
 			}
+			Context::instance().display().Refresh(false);
 		}
 		/*
 		void MetaEditor::updateLandmarkPoints(){
