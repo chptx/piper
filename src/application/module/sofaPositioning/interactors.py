@@ -91,8 +91,8 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
             sceneCommon.scene.root.getObject("odesolver").stabilization="pre-stabilization"
 
     def setAllNodesActivated(self,activated):
-        if not sceneCommon.allNodes is None:
-            sceneCommon.allNodes.activated = activated
+        for node in sceneCommon.allNodesList:
+            node.activated = activated
 
     def setAutoStop(self, autoStop):
         self.autoStop = autoStop

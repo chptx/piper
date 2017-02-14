@@ -30,7 +30,7 @@ controllableLandmarks = dict() # landmarkName -> Compliant.StructuralAPI.RigidBo
 
 spine = None # to constrain the shape of the spine
 spineReferencePoints=dict() # reference point mapped under vertebra
-allNodes = None # sofa node which contains all nodes from model
+allNodesList = list() # sofa nodes which contains all nodes from model
 
 currentModule = None # PhysPosiInter or PhysPosiDefo
 
@@ -61,8 +61,8 @@ def init(moduleName) :
         model.addBoneCollision()
     global scene
     scene = None
-    global allNodes
-    allNodes = None
+    global allNodesList
+    allNodesList = list()
 
 def findBoneRigid(boneList):
     """ @return the bone rigid which exists in the model

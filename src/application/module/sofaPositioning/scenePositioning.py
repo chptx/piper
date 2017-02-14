@@ -111,9 +111,10 @@ def createSceneAndController(rootNode):
     if piper.sofa.project().moduleParameter().getBool("PhysPosiInter","modelUpdateEnabled") :
         skinLabels = sceneCommon.scene.entitiesProp.getSolidLabelsByTag(sceneCommon.model, "skin")
         # all model nodes, to be exported
-        sceneCommon.allNodes = sceneCommon.scene.nodes["dof"].createChild("allNodes")
+        allNodesNode = sceneCommon.scene.nodes["dof"].createChild("allNodes")
+        sceneCommon.allNodesList.append(allNodesNode)
         # export all nodes mapped on flesh
-        modelNode = sceneCommon.allNodes.createChild("model_allNodes")
+        modelNode = allNodesNode.createChild("model_allNodes")
         modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
         allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=False)
         modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src=sceneCommon.scene.labelImage.getImagePath(), labels=SofaPython.Tools.listToStr(skinLabels))
@@ -122,13 +123,12 @@ def createSceneAndController(rootNode):
         modelNode.createObject("PiperExporter", template="Vec3", name="exporter_model", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
         # export entities nodes
-        # TODO: for bones, use a RigidMapping under each bone Rigid3
         # TODO: avoid computing twice the nodes coordinates (once in model_allNodes and then in each entity)
-        for solid in sceneCommon.model.getSolidsByTags({"bone", "ligament", "skin"}):
-            # piper skin or bone (cartilage) entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
+        for solid in sceneCommon.model.getSolidsByTags({"ligament", "skin"}):
+            # piper entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
             for mesh in solid.mesh:
                 piperEntityName = mesh.name
-                entityNode = sceneCommon.allNodes.createChild(piperEntityName+"_allNodes")
+                entityNode = allNodesNode.createChild(piperEntityName+"_allNodes")
                 entityNode.createObject('PiperMeshLoader', name="loader", entityName=piperEntityName)
                 allNodesMO = entityNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
                 entityNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
@@ -137,6 +137,17 @@ def createSceneAndController(rootNode):
                 Flexible.API.insertLinearMapping(entityNode,
                     dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,
                 entityNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
+        for solid in sceneCommon.model.getSolidsByTags({"bone"}):
+            # piper skin or bone (cartilage) entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
+            rigidNode = sceneCommon.scene.rigids[solid.id].node
+            for mesh in solid.mesh:
+                piperEntityName = mesh.name
+                entityNode = rigidNode.createChild(piperEntityName+"_allNodes")
+                sceneCommon.allNodesList.append(entityNode)
+                entityNode.createObject("PiperMeshLoader", name="loader", entityName=piperEntityName)
+                entityNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
+                entityNode.createObject("RigidMapping", name="mapping", globalToLocalCoords=True, mapForces=False, mapConstraints=False, mapMasses=False)
+                entityNode.createObject("PiperExporter", template="Vec3", name="exporter_"+mesh.name, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     sceneCommon.addVisualStyle()
     sceneCommon.setBoneVisualTag()
