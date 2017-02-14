@@ -369,12 +369,12 @@ namespace piper {
 				Context::instance().display().RemoveNonpersistentActors();
 				Context::instance().display().DeselectAllActors();
                 Context::instance().display().deselectAllPoints();
-                Context::instance().invalidateMetadata(true, false, false);	
+                //Context::instance().invalidateMetadata(true, false, false);	
 
 				if (update == 0){
-					emit Context::instance().metadataChanged();
-					Context::instance().modelUpdated();
+					//emit Context::instance().metadataChanged();
 					new_landmarks.push_back(name);
+					Context::instance().reloadLandmarkDisplay();
 				}
 			}
 			if (update == 1){

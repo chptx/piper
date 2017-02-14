@@ -205,6 +205,7 @@ namespace piper {
 		void showUserGuide();
 
 		void reloadDisplay();
+		void reloadLandmarkDisplay();
 
 		/// <summary>
 		/// Invalidates the specified type of metadata. Next time a metadataUpdate signal is emitted, these will be reloaded,

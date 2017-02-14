@@ -535,6 +535,10 @@ namespace piper {
 		reloadVisualization();
 	}
 
+	void Context::reloadLandmarkDisplay(){
+		loadDataIntoDisplay(false, false, true, false, true);
+	}
+
 #pragma region VtkDisplayManagement
 
 	void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload)

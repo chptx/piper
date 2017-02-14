@@ -674,7 +674,7 @@ namespace piper {
 #pragma region LandmarkHandling
         void FEModelVTK::addLandmark(Landmark const *landmark, FEModel& m_fem)
         {
-
+			cout << landmark->name() << std::endl;
             VId const& LandmarkgroupNodes = landmark->get_groupNode();
             VId const& LandmarkNodes = landmark->node;
             Landmark::Type type = landmark->type();
