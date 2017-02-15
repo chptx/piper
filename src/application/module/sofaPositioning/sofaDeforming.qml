@@ -16,6 +16,16 @@ ModuleLayout {
 
     property bool scenePreparation: true
 
+    EnvironmentUpdater {id: envUpdater}
+    Connections {
+        target: context
+        onEnvChanged: envUpdater.onEnvChanged()
+        onEnvTranslated: envUpdater.onEnvTranslated(name, x, y, z)
+        onEnvRotated: envUpdater.onEnvRotated(name, x, y, z)
+        onEnvScaled: envUpdater.onEnvScaled(name, x, y, z)
+        onEnvOpacityChanged: envUpdater.onEnvOpacityChanged(currentOpacity);
+    }
+
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
@@ -27,6 +37,28 @@ ModuleLayout {
                 sofaScene.reload()
             else
                 sofaScene.source = sceneFile;
+        }
+    }
+
+    function initGui() {
+        reloadModule.enabled = false;
+        visualizationToolWindow.init();
+    }
+
+    Action {
+        id: reloadModule
+        text: "Reload"
+        tooltip: "Reload the module"
+        iconSource: "qrc:/icon/view-refresh.png"
+        onTriggered: loadSimulation()
+    }
+    Connections {
+        target: sofaSceneUpToDate
+        onReloadNeeded: {
+            if (!reloadModule.enabled) {
+                context.logWarning("You need to reload the module for the changes to take effect");
+                reloadModule.enabled=true;
+            }
         }
     }
 
@@ -54,6 +86,7 @@ ModuleLayout {
                 sofaScene.source = "file:scenePositioning.py";
             }
             else {
+                initGui();
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
@@ -63,11 +96,6 @@ ModuleLayout {
                 }
             }
         }
-    }
-
-    Connections {
-        target: context
-        onModelChanged: loadSimulation();
     }
 
     content: DynamicSplitView {
@@ -113,6 +141,10 @@ ModuleLayout {
         }
         UpdateModel {
             Layout.fillWidth: true
+        }
+        Button {
+            Layout.fillWidth: true
+            action: reloadModule
         }
     }
     ControlToolWindow {
