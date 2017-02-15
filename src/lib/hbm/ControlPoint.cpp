@@ -157,11 +157,12 @@ namespace piper {
 
     void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
     {
-        tinyxml2::XMLElement* as = element->FirstChildElement("association");
+        const char* as = element->Attribute("association");
         if (as)
-            association = as->GetText();
-        parseValueCont(weightCont, element->FirstChildElement("weight"));
-        const char* w = element->Attribute("weight");
+            association = std::string(as);
+
+        parseValueCont(weightCont, element->FirstChildElement("weight")); // individual weights are set as element
+        const char* w = element->Attribute("weight"); // global weight is set as attribute
         if (w)
         {
             try {
@@ -327,7 +328,7 @@ namespace piper {
             {
                 InteractionControlPoint subset(subsetElement);
                 addControlPointSubset(subset);
-                subsetElement = element->NextSiblingElement("controlPointSubset");
+                subsetElement = subsetElement->NextSiblingElement("controlPointSubset");
             }
         }
         else // if no subsets are defined, treat the whole content as one subset
