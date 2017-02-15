@@ -16,6 +16,7 @@
 #pragma warning(push, 0)
 #include <sofa/simulation/Simulation.h>
 #pragma warning(pop)
+#include "version.h"
 #include "logging.h"
 #include "Project.h"
 #include "VtkDisplay.h"
@@ -95,6 +96,9 @@ public:
     Q_INVOKABLE QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
     Q_INVOKABLE QString tempDirectoryPath(QString module = "", bool doCreate=false);
+
+    Q_INVOKABLE QString versionDate() {return PIPER_VERSION_DATE;}
+    Q_INVOKABLE QString versionGitHash() {return PIPER_VERSION_GIT_HASH;}
 
     Q_INVOKABLE piper::OctaveProcess* octaveProcessPtr() {return &m_octaveProcess;} // only OctaveProcess* fit the QMetaType system
     OctaveProcess & octaveProcess() {return m_octaveProcess;}

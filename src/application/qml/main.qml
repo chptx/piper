@@ -1225,8 +1225,9 @@ ApplicationWindow {
         id: aboutDialog
         icon: StandardIcon.Information
         title: "About"
-        text: "Piper application\n"
+        text: "PIPER application\n"
               +"version "+Qt.application.version+"\n"
+              +"compiled on: "+context.versionDate()+" - git hash: "+context.versionGitHash()+"\n\n"
 //              +"licence GPL v2 or later \n"
               +"The use of this beta version is restricted by the terms of the NDA that must be signed with the PIPER consortium.\n"
               +"The software will be released under the GPLv2 on April 30, 2017 at the latest."
