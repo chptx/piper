@@ -641,6 +641,7 @@ ApplicationWindow {
             text: "Fine-Position"
             tooltip: qsTr("Physics based Fine Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            shortcut: "Ctrl+Alt+F"
             moduleSource: "qrc:///module/sofaPositioning/sofaDeforming.qml"
             onTriggered: sofaLoadModule(physPositioningDeformationAction)
         }
