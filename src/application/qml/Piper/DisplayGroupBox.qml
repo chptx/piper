@@ -121,24 +121,24 @@ GroupBox
                 }
             }
         }
-        ModuleToolWindowButton
-        {
-            Layout.row: 2
-            Layout.column : 2
-            iconSource: "qrc:///icon/display-config.png"
-            tooltip: "Display Configurations"
-            toolWindow: displayConfigurationsWindow
-            onClicked: {
-                if(checked)
-                {
-                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
-                }
-                else
-                {
-                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
-                }
-            }
-        }
+//        ModuleToolWindowButton
+//        {
+//            Layout.row: 2
+//            Layout.column : 2
+//            iconSource: "qrc:///icon/display-config.png"
+//            tooltip: "Display Configurations"
+//            toolWindow: displayConfigurationsWindow
+//            onClicked: {
+//                if(checked)
+//                {
+//                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+//                }
+//                else
+//                {
+//                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+//                }
+//            }
+//        }
     } 
 
     //DISPLAY OPTIONS

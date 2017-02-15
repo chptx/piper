@@ -39,15 +39,15 @@ ModuleToolWindow {
                 if (type === "POINT") {
                     landmarkType.currentIndex = 2
                     //landmarkType.model = ["POINT", "SPHERE", "BARYCENTER"]
-                    moveLandmark.enabled = true
+                    //moveLandmark.enabled = true
                 } else if (type === "BARYCENTER") {
                     landmarkType.currentIndex = 1
                     //landmarkType.model = ["BARYCENTER", "POINT", "SPHERE"]
-                    moveLandmark.enabled = false
+                    //moveLandmark.enabled = false
                 } else if (type === "SPHERE") {
                     landmarkType.currentIndex = 0
                     //landmarkType.model = ["SPHERE", "POINT", "BARYCENTER"]
-                    moveLandmark.enabled = false
+                    //moveLandmark.enabled = false
                 }
             } else {
                 createLandmarkRadioButton.checked = true
@@ -313,25 +313,23 @@ ModuleToolWindow {
                 }
 
                 if (tableView.selection.contains(index)) {
-                    myMetaEditor.selectLandmarkActors(true,
-                                                      listModel.get(index).role)
+                   // myMetaEditor.selectLandmarkActors(true, listModel.get(index).role)
 
                     updateLandmark.enabled = true
                     removeLandmark.enabled = true
 
-                    if (listModel.get(index).type === "POINT") {
-                        moveLandmark.enabled = true
-                    } else {
-                        moveLandmark.enabled = false
-                    }
+//                    if (listModel.get(index).type === "POINT") {
+//                        moveLandmark.enabled = true
+//                    } else {
+//                        moveLandmark.enabled = false
+//                    }
                     oldIndex = landmarkType.find(listModel.get(index).type)
                     landmarkType.currentIndex = landmarkType.find(
                                 listModel.get(index).type)
                     landmarkName.text = listModel.get(index).role
                     copyLandmarkName.text = listModel.get(index).role
                 } else {
-                    myMetaEditor.selectLandmarkActors(false,
-                                                      listModel.get(index).role)
+                    //myMetaEditor.selectLandmarkActors(false, listModel.get(index).role)
                 }
                 if (copyLandmarkRadioButton.checked === true)
                     landmarkName.text = ""
@@ -405,14 +403,14 @@ ModuleToolWindow {
                         dialogLandmarkChange.open()
                     }
                     if (currentText!="POINT"){
-                        moveLandmark.enabled = false
+                        //moveLandmark.enabled = false
                         boxNodePickerButton.enabled = true
                         rubberbandElementPicker.enabled = true
                         singleElementPicker.enabled = true
                         boxElementPicker.enabled = true
                     }
                     else{
-                        moveLandmark.enabled = true
+                        //moveLandmark.enabled = true
                         boxNodePickerButton.enabled = false
                         rubberbandElementPicker.enabled = false
                         singleElementPicker.enabled = false
@@ -479,12 +477,12 @@ ModuleToolWindow {
                             Layout.row: 0
                             Layout.column: 3
                         }
-                        Label {
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                            text: "Move"
-                            Layout.row: 0
-                            Layout.column: 4
-                        }
+//                        Label {
+//                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+//                            text: "Move"
+//                            Layout.row: 0
+//                            Layout.column: 4
+//                        }
                         Label {
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             text: "Node"
@@ -529,26 +527,26 @@ ModuleToolWindow {
                                                 -1)
                             }
                         }
-                        Button {
-                            id: moveLandmark
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                            Layout.row: 1
-                            Layout.column: 4
-                            iconSource: "qrc:///icon/drag-landmark.png"
-                            tooltip: "Move Landmark"
-                            exclusiveGroup: pickerGroup
-                            checkable: true
-                            enabled: false
-                            onClicked: {
-                                if (checked) {
-                                    pickerButtons.uncheckPickerButtons()
-                                    hintLabel.text = contextVtkDisplay.SetPickingType(9)
-                                    selectingNodesOfSelectedElements.enabled = false
-                                } else
-                                    hintLabel.text = contextVtkDisplay.SetPickingType(
-                                                -1)
-                            }
-                        }
+//                        Button {
+//                            id: moveLandmark
+//                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+//                            Layout.row: 1
+//                            Layout.column: 4
+//                            iconSource: "qrc:///icon/drag-landmark.png"
+//                            tooltip: "Move Landmark"
+//                            exclusiveGroup: pickerGroup
+//                            checkable: true
+//                            enabled: false
+//                            onClicked: {
+//                                if (checked) {
+//                                    pickerButtons.uncheckPickerButtons()
+//                                    hintLabel.text = contextVtkDisplay.SetPickingType(9)
+//                                    selectingNodesOfSelectedElements.enabled = false
+//                                } else
+//                                    hintLabel.text = contextVtkDisplay.SetPickingType(
+//                                                -1)
+//                            }
+//                        }
                         Label {
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                             text: "Element"
