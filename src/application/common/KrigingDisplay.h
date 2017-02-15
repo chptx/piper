@@ -57,6 +57,7 @@ namespace piper {
         private:
             KrigingPiperInterface* m_kriging;
             VtkDisplay* m_display;
+            vtkSmartPointer<vtkPolyData> m_skinPreview;
             std::vector<std::string> drawnControlPointsSource, drawnControlPointsTarget;
             hbm::Nodes preview_source, preview_target;
 

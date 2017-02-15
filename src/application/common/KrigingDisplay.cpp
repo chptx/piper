@@ -120,6 +120,8 @@ namespace piper {
             //look for entity skin(s)
             vtkSmartPointer<vtkPolyData> skin = Context::instance().project().model().fem().getFEModelVTK()->getSkin(false,
                 Context::instance().project().model().metadata().entities(), Context::instance().project().model().fem());
+            m_skinPreview = vtkSmartPointer<vtkPolyData>::New();
+            m_skinPreview->DeepCopy(skin); // make a copy of the skin so that we can freely deform it
             if (skin->GetNumberOfPoints() == 0) {
                 pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
                 return;
@@ -135,7 +137,7 @@ namespace piper {
             }
             preview_target = hbm::Nodes(preview_source);
             // add preview models as non persistent actors
-            m_display->AddVtkPointSet(skin, previewMeshName, false, DISPLAY_MODE::ALL, false, true);
+            m_display->AddVtkPointSet(m_skinPreview, previewMeshName, false, DISPLAY_MODE::ALL, false, true);
             m_display->SetActorVisible(previewMeshName, false);
             // change color and opacity
             m_display->SetObjectColor(previewMeshName, 1, 0, 0, 0.5);
@@ -157,13 +159,11 @@ namespace piper {
                         initPreview();
 
                     m_kriging->applyDeformation(preview_source, &preview_target);
-                    vtkSmartPointer<vtkPolyData> skin = Context::instance().project().model().fem().getFEModelVTK()->getSkin(false,
-                        Context::instance().project().model().metadata().entities(), Context::instance().project().model().fem());
                     vtkIdType i = 0;
                     for (NodePtr node : preview_target) // for each node in the vtk representation of skin
-                        skin->GetPoints()->SetPoint(i++, node->getCoordX(), node->getCoordY(), node->getCoordZ());
+                        m_skinPreview->GetPoints()->SetPoint(i++, node->getCoordX(), node->getCoordY(), node->getCoordZ());
 
-                    skin->Modified();
+                    m_skinPreview->Modified();
 
 
                     m_display->SetActorVisible(previewMeshName, true);
