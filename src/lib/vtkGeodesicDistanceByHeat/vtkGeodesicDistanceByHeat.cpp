@@ -129,9 +129,10 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
 
                 // get the solution
                 Eigen::VectorXd distance = solve(isSource);
+                double sourceEnergy = distance[i]; 
                 // 4. write output - fill the solution into the matrix
                 for (vtkIdType j = 0; j < npts; j++)
-                    (*DistanceMatrix)(chosenIDs[i], chosenIDs[j]) = distance[chosenIDs[j]];
+                    (*DistanceMatrix)(chosenIDs[i], chosenIDs[j]) = abs(distance[chosenIDs[j]] - sourceEnergy);// we want 0 in the source and increasing with distance to source
             }
         }
         else
@@ -146,9 +147,10 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
 
                 // get the solution
                 Eigen::VectorXd distance = solve(isSource);
+                double sourceEnergy = distance[i];
                 // 4. write output - fill the solution into the matrix
                 for (vtkIdType j = 0; j < npts; j++)
-                    (*DistanceMatrix)(i, j) = distance[j];
+                    (*DistanceMatrix)(i, j) = abs(distance[j] - sourceEnergy); // we want 0 in the source and increasing with distance to source
             }
         }
     }
