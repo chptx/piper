@@ -28,9 +28,9 @@ Dialog {
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
         param_PhysPosiInter_modelUpdateEnabled.checked = moduleParameter.PhysPosiInter_modelUpdateEnabled;
 
-//        param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
-//        param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
-//        param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
+        param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
+        param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
+        param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
 
         param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
     }
