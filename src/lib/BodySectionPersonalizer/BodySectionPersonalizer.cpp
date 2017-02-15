@@ -152,7 +152,7 @@ void BodySectionPersonalizer::check() {
     // for each section, check metadata
     for (auto & curdim : m_bodysection)
         curdim.second.checkmetadata(m_hbm);
-    if (!m_hbm->metadata().hasInteractionControlPoint(m_controlpointsid)) {
+    if (m_controlpointsid.size() > 0 && !m_hbm->metadata().hasInteractionControlPoint(m_controlpointsid)) {
         std::stringstream str;
         str << "[FAILED] Definition of Body section: " << std::endl;
         str << "Unknown control point set " << m_controlpointsid << " in hbm metadata." << endl;

@@ -642,9 +642,13 @@ using namespace hbm;
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
-			m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
+            std::string hightlightActorName = m_display.HighlightPoints(it->first, true, m_display.POINTHIGHLIGHT_RADIUS / m_display.POINTHIGHLIGH_SMALL_FACTOR, false);
+            double r=vtkMath::Random(.4, 1.0), g=vtkMath::Random(.4, 1.0), b=vtkMath::Random(.4, 1.0);
+            m_display.SetObjectColor(it->first, r, g, b);
+            m_display.SetObjectColor(hightlightActorName, r, g, b);
             loadedModelActors.push_back(it->first);
 		}
+        m_display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 		genericMetadatasLoadedInDisplay = true;
 		pInfo() << DONE;
 	}

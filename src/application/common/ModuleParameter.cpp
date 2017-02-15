@@ -1,6 +1,7 @@
 #include "ModuleParameter.h"
 
 #include <stdexcept>
+#include <cassert>
 
 namespace piper {
 
@@ -111,7 +112,7 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
         }
 
         if (m_parameter[k].type() == QVariant::List) {
-            QString str(xmlValue->GetText());
+            QString str(QString::fromUtf8(xmlValue->GetText()));
             QVariantList valueList;
             str = str.simplified();
             if (str.size() > 0) {
@@ -121,7 +122,7 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
             }
         }
         else {
-            QVariant value(QByteArray(xmlValue->GetText()));
+            QVariant value(QString::fromUtf8(xmlValue->GetText()));
             set(module, parameter, value);
         }
 
@@ -139,10 +140,14 @@ void ModuleParameter::serializeXml(tinyxml2::XMLElement* parentElement) const
         xmlValue->SetAttribute("module", moduleValue.at(0).toLatin1().data());
         xmlValue->SetAttribute("parameter", moduleValue.at(1).toLatin1().data());
         QVariant val = m_parameter.value(key);
-        if (val.canConvert(QMetaType::QByteArray))
-            xmlValue->SetText(val.toByteArray().constData());
+        if (val.canConvert(QMetaType::QString))
+            xmlValue->SetText(val.toString().toUtf8().data());
         else if (val.canConvert(QMetaType::QStringList)) {
             xmlValue->SetText(val.toStringList().join(' ').toUtf8().data());
+        }
+        else {
+            // should not get here
+            assert(false && "ModuleParameter::serializeXml: invalid parameter value");
         }
 
         xmlParameter->InsertEndChild(xmlValue);

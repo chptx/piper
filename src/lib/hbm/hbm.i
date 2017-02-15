@@ -303,6 +303,12 @@ public:
 %nodefaultdtor Element2D;
 class Element2D : public piper::hbm::Element<piper::hbm::Element2D> { };
 
+%template(ElementElement3D) piper::hbm::Element<piper::hbm::Element3D>;
+
+%nodefaultctor Element3D;
+%nodefaultdtor Element3D;
+class Element3D : public piper::hbm::Element<piper::hbm::Element3D> { };
+
 class InteractionControlPoint {
 public: 
 
