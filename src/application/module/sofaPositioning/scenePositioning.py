@@ -272,7 +272,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.frameTarget = "B_"+name
             dofs = list(bone.dofs.position[0][0:3]) + list(Quat.quatToRotVec(bone.dofs.position[0][3:]))
             dofValue = dict()
-            for index in range(6):
+            for index in range(len(dofs)):
                 dofValue[index]=dofs[index]
             target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
             piper.sofa.project().target().add(target)
