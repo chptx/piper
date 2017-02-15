@@ -357,7 +357,6 @@ ModuleToolWindow
                     {
                         if(jointName.text != ""){
                             myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2FrameCombo.currentIndex).text)
-                            listModel.append({role: jointName.text})
                         }
                     }
                 }

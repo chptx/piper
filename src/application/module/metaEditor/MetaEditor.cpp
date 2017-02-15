@@ -697,6 +697,7 @@ namespace piper {
 				std::ostringstream version;
                 version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
 				xmlPiper->SetAttribute("version", version.str().c_str());
+				xmlPiper->SetAttribute("filetype", "metadata");
 				model.InsertEndChild(xmlPiper);
 				
 				// ------------------------------------------------------------------------------
@@ -766,31 +767,7 @@ namespace piper {
 
 #pragma region ImportMetadata
 		void MetaEditor::openMetadata(std::string const& filePath){
-			if (!Context::instance().project().model().empty()) {
-				pInfo() << START << QStringLiteral("Loading Metadata...");
-
-				FEModel& m_fem = Context::instance().project().model().fem();
-
-				std::map<hbm::Id, IdKey> nIDKey = m_fem.computePiperIdToIdKeyMap<Node>();
-				std::map<hbm::Id, IdKey> e1IDKey = m_fem.computePiperIdToIdKeyMap<Element1D>();
-				std::map<hbm::Id, IdKey> e2IDKey = m_fem.computePiperIdToIdKeyMap<Element2D>();
-				std::map<hbm::Id, IdKey> e3IDKey = m_fem.computePiperIdToIdKeyMap<Element3D>();
-
-				// Reverse maps
-				std::map<IdKey, hbm::Id> nkeyID;
-				std::map<IdKey, hbm::Id> e1keyID;
-				std::map<IdKey, hbm::Id> e2keyID;
-				std::map<IdKey, hbm::Id> e3keyID;
-
-				// Populating reverse maps
-				for (auto i = nIDKey.begin(); i != nIDKey.end(); ++i)
-					nkeyID[i->second] = i->first;
-				for (auto i = e1IDKey.begin(); i != e1IDKey.end(); ++i)
-					e1keyID[i->second] = i->first;
-				for (auto i = e2IDKey.begin(); i != e2IDKey.end(); ++i)
-					e2keyID[i->second] = i->first;
-				for (auto i = e3IDKey.begin(); i != e3IDKey.end(); ++i)
-					e3keyID[i->second] = i->first;
+			if (!Context::instance().project().model().empty()) {				
 				
 				tinyxml2::XMLDocument model;
 				model.LoadFile(filePath.c_str());
@@ -802,105 +779,136 @@ namespace piper {
 					if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
 					throw std::runtime_error(str.str().c_str());
 				}
+
 				tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("piper");
-
-				for (tinyxml2::XMLElement* child = xmlPiper->FirstChildElement(); child != NULL; child = child->NextSiblingElement())
-				{
-					std::string childValue = child->Value();									
-					if (childValue == "entity"){// ENTITIES
-						if (child != nullptr && (new_entities.size() == 0 || std::find(new_entities.begin(), new_entities.end(), child->Attribute("name")) == new_entities.end())){
-							tinyxml2::XMLElement* element;
-							std::string name = child->Attribute("name");
-							VId vid1D, vid2D, vid3D;
-
-							element = child->FirstChildElement("g1D");
-							element = element->FirstChildElement("e");
-							while (element != nullptr) {
-								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								auto ele = m_fem.get<hbm::Element1D>(e1keyID.at(id));
-								vid1D.push_back(ele->getId());
-								element = element->NextSiblingElement("e");
-							}
-
-							element = child->FirstChildElement("g2D");
-							element = element->FirstChildElement("e");
-							while (element != nullptr) {
-								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								auto ele = m_fem.get<hbm::Element2D>(e2keyID.at(id));
-								vid2D.push_back(ele->getId());
-								element = element->NextSiblingElement("e");
-							}
-
-							element = child->FirstChildElement("g3D");
-							element = element->FirstChildElement("e");
-							while (element != nullptr) {
-								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								auto ele = m_fem.get<hbm::Element3D>(e3keyID.at(id));
-								vid3D.push_back(ele->getId());
-								element = element->NextSiblingElement("e");
-							}
-							addEntity(name, vid1D, vid2D, vid3D);
-						}
-					}
-					else if (childValue == "landmark"){// LANDMARKS	
-						if (child != nullptr && (new_landmarks.size() == 0 || std::find(new_landmarks.begin(), new_landmarks.end(), child->Attribute("name")) == new_landmarks.end())){
-							tinyxml2::XMLElement* element;
-							std::string name = child->Attribute("name");
-							std::string type = child->Attribute("type");
-							VId vID;
-							element = child->FirstChildElement("group");
-							element = element->FirstChildElement("n");
-							while (element != nullptr) {
-								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								auto node = m_fem.get<hbm::Node>(nkeyID.at(id));
-								vID.push_back(node->getId());
-								element = element->NextSiblingElement("n");
-							}
-							addLandmark(name, type, vID);
-						}
-					}
-					else if (childValue == "genericMetadata"){// GENERICMETADATA
-						if (child != nullptr && (new_genericmetadatas.size() == 0 || std::find(new_genericmetadatas.begin(), new_genericmetadatas.end(), child->Attribute("name")) == new_genericmetadatas.end())){
-							tinyxml2::XMLElement* element;
-							std::string name = child->Attribute("name");
-							VId vid1D, vid2D, vid3D;
-
-							element = child->FirstChildElement("g1D");
-							element = element->FirstChildElement("e");
-							while (element != nullptr) {
-								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								auto ele = m_fem.get<hbm::Element1D>(e1keyID.at(id));
-								vid1D.push_back(ele->getId());
-								element = element->NextSiblingElement("e");
-							}
-
-							element = child->FirstChildElement("g2D");
-							element = element->FirstChildElement("e");
-							while (element != nullptr) {
-								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								auto ele = m_fem.get<hbm::Element2D>(e2keyID.at(id));
-								vid2D.push_back(ele->getId());
-								element = element->NextSiblingElement("e");
-							}
-
-							element = child->FirstChildElement("g3D");
-							element = element->FirstChildElement("e");
-							while (element != nullptr) {
-								IdKey id = IdKey(std::atof(element->Attribute("id")));
-								auto ele = m_fem.get<hbm::Element3D>(e3keyID.at(id));
-								vid3D.push_back(ele->getId());
-								element = element->NextSiblingElement("e");
-							}
-
-							addGenericMetadata(name, vid1D, vid2D, vid3D);
-						}
-					}
-					else if (childValue == "joint"){// JOINTS
-						addJoint(child->Attribute("name"), child->Attribute("type"), child->Attribute("entity1"), std::stoi(child->Attribute("entity1frameid")), child->Attribute("entity2"), std::stoi(child->Attribute("entity2frameid")));
-					}
+				if (!xmlPiper->Attribute("filetype") && xmlPiper->Attribute("filetype") != "metadata"){
+					pInfo() << WARNING << QStringLiteral("Invalid Metadata File.");
 				}
-				emit Context::instance().metadataChanged();
-				pInfo() << DONE;
+				else{
+					pInfo() << START << QStringLiteral("Loading Metadata...");
+
+					FEModel& m_fem = Context::instance().project().model().fem();
+
+					std::map<hbm::Id, IdKey> nIDKey = m_fem.computePiperIdToIdKeyMap<Node>();
+					std::map<hbm::Id, IdKey> e1IDKey = m_fem.computePiperIdToIdKeyMap<Element1D>();
+					std::map<hbm::Id, IdKey> e2IDKey = m_fem.computePiperIdToIdKeyMap<Element2D>();
+					std::map<hbm::Id, IdKey> e3IDKey = m_fem.computePiperIdToIdKeyMap<Element3D>();
+
+					// Reverse maps
+					std::map<IdKey, hbm::Id> nkeyID;
+					std::map<IdKey, hbm::Id> e1keyID;
+					std::map<IdKey, hbm::Id> e2keyID;
+					std::map<IdKey, hbm::Id> e3keyID;
+
+					// Populating reverse maps
+					for (auto i = nIDKey.begin(); i != nIDKey.end(); ++i)
+						nkeyID[i->second] = i->first;
+					for (auto i = e1IDKey.begin(); i != e1IDKey.end(); ++i)
+						e1keyID[i->second] = i->first;
+					for (auto i = e2IDKey.begin(); i != e2IDKey.end(); ++i)
+						e2keyID[i->second] = i->first;
+					for (auto i = e3IDKey.begin(); i != e3IDKey.end(); ++i)
+						e3keyID[i->second] = i->first;
+
+
+					for (tinyxml2::XMLElement* child = xmlPiper->FirstChildElement(); child != NULL; child = child->NextSiblingElement())
+					{
+						std::string childValue = child->Value();
+						if (childValue == "entity"){// ENTITIES
+							if (child != nullptr && (new_entities.size() == 0 || std::find(new_entities.begin(), new_entities.end(), child->Attribute("name")) == new_entities.end())){
+								tinyxml2::XMLElement* element;
+								std::string name = child->Attribute("name");
+								VId vid1D, vid2D, vid3D;
+
+								element = child->FirstChildElement("g1D");
+								element = element->FirstChildElement("e");
+								while (element != nullptr) {
+									IdKey id = IdKey(std::atof(element->Attribute("id")));
+									auto ele = m_fem.get<hbm::Element1D>(e1keyID.at(id));
+									vid1D.push_back(ele->getId());
+									element = element->NextSiblingElement("e");
+								}
+
+								element = child->FirstChildElement("g2D");
+								element = element->FirstChildElement("e");
+								while (element != nullptr) {
+									IdKey id = IdKey(std::atof(element->Attribute("id")));
+									auto ele = m_fem.get<hbm::Element2D>(e2keyID.at(id));
+									vid2D.push_back(ele->getId());
+									element = element->NextSiblingElement("e");
+								}
+
+								element = child->FirstChildElement("g3D");
+								element = element->FirstChildElement("e");
+								while (element != nullptr) {
+									IdKey id = IdKey(std::atof(element->Attribute("id")));
+									auto ele = m_fem.get<hbm::Element3D>(e3keyID.at(id));
+									vid3D.push_back(ele->getId());
+									element = element->NextSiblingElement("e");
+								}
+								addEntity(name, vid1D, vid2D, vid3D);
+							}
+						}
+						else if (childValue == "landmark"){// LANDMARKS	
+							if (child != nullptr && (new_landmarks.size() == 0 || std::find(new_landmarks.begin(), new_landmarks.end(), child->Attribute("name")) == new_landmarks.end())){
+								tinyxml2::XMLElement* element;
+								std::string name = child->Attribute("name");
+								std::string type = child->Attribute("type");
+								VId vID;
+								element = child->FirstChildElement("group");
+								element = element->FirstChildElement("n");
+								while (element != nullptr) {
+									IdKey id = IdKey(std::atof(element->Attribute("id")));
+									auto node = m_fem.get<hbm::Node>(nkeyID.at(id));
+									vID.push_back(node->getId());
+									element = element->NextSiblingElement("n");
+								}
+								addLandmark(name, type, vID);
+							}
+						}
+						else if (childValue == "genericMetadata"){// GENERICMETADATA
+							if (child != nullptr && (new_genericmetadatas.size() == 0 || std::find(new_genericmetadatas.begin(), new_genericmetadatas.end(), child->Attribute("name")) == new_genericmetadatas.end())){
+								tinyxml2::XMLElement* element;
+								std::string name = child->Attribute("name");
+								VId vid1D, vid2D, vid3D;
+
+								element = child->FirstChildElement("g1D");
+								element = element->FirstChildElement("e");
+								while (element != nullptr) {
+									IdKey id = IdKey(std::atof(element->Attribute("id")));
+									auto ele = m_fem.get<hbm::Element1D>(e1keyID.at(id));
+									vid1D.push_back(ele->getId());
+									element = element->NextSiblingElement("e");
+								}
+
+								element = child->FirstChildElement("g2D");
+								element = element->FirstChildElement("e");
+								while (element != nullptr) {
+									IdKey id = IdKey(std::atof(element->Attribute("id")));
+									auto ele = m_fem.get<hbm::Element2D>(e2keyID.at(id));
+									vid2D.push_back(ele->getId());
+									element = element->NextSiblingElement("e");
+								}
+
+								element = child->FirstChildElement("g3D");
+								element = element->FirstChildElement("e");
+								while (element != nullptr) {
+									IdKey id = IdKey(std::atof(element->Attribute("id")));
+									auto ele = m_fem.get<hbm::Element3D>(e3keyID.at(id));
+									vid3D.push_back(ele->getId());
+									element = element->NextSiblingElement("e");
+								}
+
+								addGenericMetadata(name, vid1D, vid2D, vid3D);
+							}
+						}
+						else if (childValue == "joint"){// JOINTS
+							addJoint(child->Attribute("name"), child->Attribute("type"), child->Attribute("entity1"), std::stoi(child->Attribute("entity1frameid")), child->Attribute("entity2"), std::stoi(child->Attribute("entity2frameid")));
+						}
+					}
+					emit Context::instance().metadataChanged();
+					pInfo() << DONE;
+				}
 			}
 		}
 
