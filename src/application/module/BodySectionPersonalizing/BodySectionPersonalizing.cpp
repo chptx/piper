@@ -460,6 +460,7 @@ namespace piper {
             m_antrhopoTreeProxy->sort(0);
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
+            connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::InitModuleData);
             connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::anthropoModelChanged);
 
             //coonect model signals to properties changed signals
@@ -646,6 +647,7 @@ namespace piper {
             m_currentBodysection = "";
             // clean model
             //
+            m_anthropoModel.resetModel();
        }
 
         void BodySectionPersonalizing::importAnthropoModel(QUrl filename){
@@ -1495,7 +1497,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::krige() {
-            setOperationSignals(true,true);
+            setOperationSignals(false,false);
             void(*krigeWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
             Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doKrige),
@@ -1514,9 +1516,8 @@ namespace piper {
             // copy fem nodes
             m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
             m_anthropoModel.applyDeformation(hbmref.fem().getNodes(), &m_nodes, Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
-
-            pInfo() << DONE;
             emit this->deformed();
+            pInfo() << DONE;
         }
 
         void BodySectionPersonalizing::doSetResultinHistory(std::string const& historyName) {
@@ -1531,17 +1532,18 @@ namespace piper {
             if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE)
                 Context::instance().project().model().metadata().anthropometry().height.setValue(m_anthropoModel.getTargetHeight());
             std::string curmodel = Context::instance().currentModel().toStdString();
+            //Context::instance().project().setCurrentModel(curmodel);
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
         }
 
         void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {
-            setOperationSignals(true,false);
+            setOperationSignals(false,true);
             void(*setResultinHistoryWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void(piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const& >;
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doSetResultinHistory, historyName.toStdString()),
-                false, true, true, false, false);
+                true, false, true, false, false);
         }
 
         bool BodySectionPersonalizing::isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type) {

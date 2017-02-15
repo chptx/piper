@@ -42,7 +42,7 @@ namespace piper {
             AnthropoModel() : m_hbm(nullptr) {};
             AnthropoModel(piper::hbm::HumanBodyModel* hbmref);
             void setModel(piper::hbm::HumanBodyModel* hbmref);
-
+            void resetModel();
             void read(std::string const& file);
             void write(std::string const& file);
             void serialize(tinyxml2::XMLElement* element) const;

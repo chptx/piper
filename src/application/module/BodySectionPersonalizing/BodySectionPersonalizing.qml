@@ -140,6 +140,7 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelCleared: {
+                    console.log("onAnthropoModelCleared")
                     if (visible)
                         myAnthropoModelDisplayGUI.clearAnthropoModelDisplay()
                 }

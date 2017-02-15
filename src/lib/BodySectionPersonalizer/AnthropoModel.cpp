@@ -14,12 +14,16 @@ AnthropoModel::AnthropoModel(piper::hbm::HumanBodyModel* hbmref)
 
 void AnthropoModel::setModel(piper::hbm::HumanBodyModel* hbmref) {
     m_hbm = hbmref;
+    resetModel();
+}
+
+void AnthropoModel::resetModel() {
     for (auto& comp : m_components) {
         comp.second->setTargetComputed(false);
         comp.second->setComputed(false);
     }
-    //init();
 }
+
 
 void AnthropoModel::serialize(tinyxml2::XMLElement* element) const {
     tinyxml2::XMLElement* xmlAnthropoModel = element->GetDocument()->NewElement("anthropometricModel");

@@ -34,6 +34,7 @@ namespace piper {
             highlightLandmark.clear(); highlightcomp.clear(); highlightDimensionComp.clear();
             m_preview.clear();
             m_visibleLandmarks.clear();
+            m_previewValid = false;
         }
 
 
