@@ -122,7 +122,7 @@ ModuleToolWindow {
 
     function init() {
         SofaApplication.addInteractor("Select spline knot", selectSplineCtrlp);
-        form.stiffness.setValue(moduleParameter.PhysPosi_spineTargetDefaultStiffness);
+        form.stiffness.setValue(moduleParameter.PhysPosiInter_spineTargetDefaultStiffness);
     }
 
     function setDefaultVertebraSelection() {

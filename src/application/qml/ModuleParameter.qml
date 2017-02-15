@@ -18,8 +18,6 @@ Dialog {
         param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
         param_PhysPosi_tibiaPatellaConstraintEnabled.checked = moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled;
         param_PhysPosi_softJointStiffness.text = moduleParameter.PhysPosi_softJointStiffness.toExponential();
-        param_PhysPosi_targetDefaultStiffness.setValue(moduleParameter.PhysPosi_targetDefaultStiffness);
-        param_PhysPosi_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosi_spineTargetDefaultStiffness);
         param_PhysPosi_customAffineAtNodes.text = moduleParameter.PhysPosi_customAffineAtNodes.join(' ');
 
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
@@ -27,10 +25,13 @@ Dialog {
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
         param_PhysPosiInter_modelUpdateEnabled.checked = moduleParameter.PhysPosiInter_modelUpdateEnabled;
+        param_PhysPosiInter_targetDefaultStiffness.setValue(moduleParameter.PhysPosiInter_targetDefaultStiffness);
+        param_PhysPosiInter_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosiInter_spineTargetDefaultStiffness);
 
         param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
+        param_PhysPosiDefo_targetDefaultStiffness.setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
 
         param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
     }
@@ -111,26 +112,6 @@ Dialog {
                     onCheckedChanged: { moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled = checked; }
                     ToolTip {
                         text: "Enable the distance constraints between the patella and the tibial tuberosity"
-                    }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    text: "Target stiffness:"
-                }
-                StiffnessInput {
-                    id: param_PhysPosi_targetDefaultStiffness
-                    onValueChanged: {
-                        moduleParameter.PhysPosi_targetDefaultStiffness = value;
-                    }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    text: "Spine target stiffness:"
-                }
-                StiffnessInput {
-                    id: param_PhysPosi_spineTargetDefaultStiffness
-                    onValueChanged: {
-                        moduleParameter.PhysPosi_spineTargetDefaultStiffness = value;
                     }
                 }
                 Label {
@@ -234,6 +215,26 @@ Dialog {
                         text: "Enable the HBM nodes update functionnality"
                     }
                 }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Target stiffness:"
+                }
+                StiffnessInput {
+                    id: param_PhysPosiInter_targetDefaultStiffness
+                    onValueChanged: {
+                        moduleParameter.PhysPosiInter_targetDefaultStiffness = value;
+                    }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Spine target stiffness:"
+                }
+                StiffnessInput {
+                    id: param_PhysPosiInter_spineTargetDefaultStiffness
+                    onValueChanged: {
+                        moduleParameter.PhysPosiInter_spineTargetDefaultStiffness = value;
+                    }
+                }
             }
         }
 
@@ -274,6 +275,16 @@ Dialog {
                     stepSize: 100
                     suffix: "/m3"
                     onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Target stiffness:"
+                }
+                StiffnessInput {
+                    id: param_PhysPosiDefo_targetDefaultStiffness
+                    onValueChanged: {
+                        moduleParameter.PhysPosiDefo_targetDefaultStiffness = value;
+                    }
                 }
             }
         }
