@@ -41,25 +41,12 @@ ModuleLayout {
     }
 
     function initGui() {
-        reloadModule.enabled = false;
         visualizationToolWindow.init();
     }
 
     Action {
         id: reloadModule
-        text: "Reload"
-        tooltip: "Reload the module"
-        iconSource: "qrc:/icon/view-refresh.png"
         onTriggered: loadSimulation()
-    }
-    Connections {
-        target: sofaSceneUpToDate
-        onReloadNeeded: {
-            if (!reloadModule.enabled) {
-                context.logWarning("You need to reload the module for the changes to take effect");
-                reloadModule.enabled=true;
-            }
-        }
     }
 
     Component.onCompleted: {
@@ -94,6 +81,7 @@ ModuleLayout {
                     targetToolWindow.targetLoader.process("Default");
                     physPosiDeformAutoLoadTarget=false;
                 }
+                sofaSceneUpToDate.reloaded();
             }
         }
     }
@@ -142,7 +130,7 @@ ModuleLayout {
         UpdateModel {
             Layout.fillWidth: true
         }
-        Button {
+        ReloadButton {
             Layout.fillWidth: true
             action: reloadModule
         }

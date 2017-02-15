@@ -51,6 +51,7 @@ ApplicationWindow {
         }
     }
     /** Keep track of the up to date sofa scene
+      \todo: move this code in a seperate component and instanciate it only in sofa based modules
       */
     QtObject {
         id: sofaSceneUpToDate
@@ -58,6 +59,7 @@ ApplicationWindow {
         property string moduleName: ""
 
         signal reloadNeeded()
+        signal reloaded()
 
         function reset() {
             if (moduleName !== applicationWindow.currentModuleName) {
@@ -68,12 +70,8 @@ ApplicationWindow {
             else
                 reloadNeeded();
         }
-    }
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (sofaScene.ready)
-                sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
+        onReloaded: {
+            sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
         }
     }
     Connections {

@@ -49,20 +49,8 @@ ModuleLayout {
     }
 
     Action {
-        id: reloadModule
-        text: "Reload"
-        tooltip: "Reload the module"
-        iconSource: "qrc:/icon/view-refresh.png"
+        id: reloadModule        
         onTriggered: loadSimulation()
-    }
-    Connections {
-        target: sofaSceneUpToDate
-        onReloadNeeded: {
-            if (!reloadModule.enabled) {
-                context.logWarning("You need to reload the module for the changes to take effect");
-                reloadModule.enabled=true;
-            }
-        }
     }
 
     EnvironmentUpdater {id: envUpdater}
@@ -91,7 +79,6 @@ ModuleLayout {
     }
 
     function initGui() {
-        reloadModule.enabled = false;
         fixedBoneToolWindow.init();
         landmarkToolWindow.init()
         jointToolWindow.init();
@@ -126,6 +113,7 @@ ModuleLayout {
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
+                sofaSceneUpToDate.reloaded();
             }
         }
     }
@@ -247,7 +235,7 @@ ModuleLayout {
             Layout.fillWidth: true
             action: startDeformation
         }
-        Button {
+        ReloadButton {
             Layout.fillWidth: true
             action: reloadModule
         }
