@@ -2593,6 +2593,22 @@ namespace piper {
 						// Flexion
 						switch(reposSide){
 								case 0:{
+									pInfo() << "Left Shoulder Flexion " << endl;
+									if (!m_meta.hasLandmark("glenohumeral_rotation_c")){
+										pInfo() << ERRORMSG << "Missing glenohumeral_rotation_c lanbdmark" << endl;
+									}
+									else if (!m_meta.hasLandmark("glenohumeral_rotation_flexion")){
+										pInfo() << ERRORMSG << "Missing glenohumeral_rotation_flexion landmark" << endl;
+									}
+									else{
+										double angle = flexion_angle;
+
+										std::cout << "shoulder flexionj starts:" << std::endl;
+										main_repo.shoulderFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+//										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+										enableReposButton = true;
+									}
+
 									// Left 
 									break;
 								}
