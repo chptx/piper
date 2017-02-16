@@ -371,10 +371,10 @@ namespace piper {
                 Context::instance().display().deselectAllPoints();
                 //Context::instance().invalidateMetadata(true, false, false);	
 
-				if (update == 0){
-					//emit Context::instance().metadataChanged();
+				if (update == 0){					
 					new_landmarks.push_back(name);
 					Context::instance().reloadLandmarkDisplay();
+					emit Context::instance().metadataChanged();
 				}
 			}
 			if (update == 1){

@@ -10,8 +10,8 @@ ModuleToolWindow
 {
     id: exportMetadataWindow
     title: "Export Metadata"
-    minimumHeight : 300
-    minimumWidth : 250
+    minimumHeight : 675
+    minimumWidth : 620
     property int nb: 0;
 
     ColumnLayout
@@ -468,6 +468,7 @@ ModuleToolWindow
                                 onMetadataChanged:  {
                                     jointTableView.getList()
                                 }
+
                             }
                             Connections
                             {

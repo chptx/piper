@@ -175,6 +175,7 @@ ModuleToolWindow {
                     }
                 }
                 RadioButton {
+                    visible: false
                     text: "Copy Landmark"
                     id: copyLandmarkRadioButton
                     exclusiveGroup: tabPositionGroup
@@ -376,6 +377,14 @@ ModuleToolWindow {
                 target: context
                 onMetadataChanged: {
                     tableView.getList()
+                }
+            }
+            Connections
+            {
+                target: context
+                onVisDataLoaded:
+                {
+                    tableView.getList();
                 }
             }
             Component.onCompleted: {
@@ -648,9 +657,6 @@ ModuleToolWindow {
                     console.log("Creating landmark : "+landmarkName.text+" Type : "+landmarkType.currentText)
                     myMetaEditor.getSelectedNodeIDsBusyIndicator(
                                 landmarkName.text, landmarkType.currentText, 0)
-                    listModel.append({
-                                         role: landmarkName.text
-                                     })
                 }
             }
             Button {
@@ -700,9 +706,6 @@ ModuleToolWindow {
                 onClicked: {
                     myMetaEditor.getSelectedNodeIDsBusyIndicator(
                                 landmarkName.text, mainWindow.lmrkType, 0)
-                    listModel.append({
-                                         role: landmarkName.text
-                                     })
                 }
             }
         }
