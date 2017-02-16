@@ -6,35 +6,54 @@ import QtQuick.Dialogs 1.2
 
 import Piper 1.0
 
-ModuleToolWindow
-{
-    id:mainWindow
+ModuleToolWindow {
+    id: mainWindow
     title: "Landmark Editor"
 
-    minimumHeight : 350
-    minimumWidth : 260
-    //Component.onCompleted: setCurrentWindowSizeFixed()
-    property int nb: 0;
+    minimumHeight: 460
+    minimumWidth: 375
 
     property var landmarkList: []
-    property string lmrkType : ""
+    property string lmrkType: ""
 
-    property string create : ""
+    property string create: ""
+
+    property int oldIndex: 0
 
     onCreateChanged: {
-        if(create!=""){
+        console.log("Create changed : " + create)
+        var vals = contextMetaManager.getLandmarkList()
+        if (create !== "") {
             landmarkName.text = create
-            var type = contextMetaManager.getTypeOfLandmark(create)
-            if(type == "POINT"){
-                landmarkType.model = [ "point","sphere", "barycentre" ]
-            }else if(type == "BARYCENTER" ){
-                landmarkType.model = [ "barycentre","point","sphere"  ]
-            }else if(type == "SPHERE"){
-                landmarkType.model = [ "sphere","point", "barycentre" ]
+            var found = false
+            for (var i = 0; i < vals.length; i++)
+                if (vals[i] === create) {
+                    found = true
+                    break
+                }
+            console.log("Create found : " + found)
+            if (found == true) {
+                editLandmarkRadioButton.checked = true
+                searchTextField.text = create
+                var type = contextMetaManager.getTypeOfLandmark(create)
+                if (type === "POINT") {
+                    landmarkType.currentIndex = 2
+                    //landmarkType.model = ["POINT", "SPHERE", "BARYCENTER"]
+                    //moveLandmark.enabled = true
+                } else if (type === "BARYCENTER") {
+                    landmarkType.currentIndex = 1
+                    //landmarkType.model = ["BARYCENTER", "POINT", "SPHERE"]
+                    //moveLandmark.enabled = false
+                } else if (type === "SPHERE") {
+                    landmarkType.currentIndex = 0
+                    //landmarkType.model = ["SPHERE", "POINT", "BARYCENTER"]
+                    //moveLandmark.enabled = false
+                }
+            } else {
+                createLandmarkRadioButton.checked = true
             }
         }
     }
-
 
     MessageDialog {
         id: messageDialog
@@ -42,770 +61,653 @@ ModuleToolWindow
         title: "Alert"
         text: " text for message dialog "
         onAccepted: {
-        }
 
+        }
     }
 
-    GroupBox{
-        title: ""
-    GridLayout
-    {
-        width: parent.width
-        Layout.fillHeight: true
-        //anchors.centerIn: parent
-        anchors.leftMargin: 5
+    MessageDialog {
+        id: dialogRemove
+        title: "Remove?"
+        icon: StandardIcon.Question
+        text: "Are sure you want to remove the selected Landmark?"
+        standardButtons: StandardButton.Yes | StandardButton.No
+        visible: false
+        onYes: {
+            for (var i = 0; i < listModel.count; i++) {
+                if (tableView.selection.contains(i)) {
+                    myMetaEditor.removeLandmark(listModel.get(i).role)
+                }
+            }
+            tableView.selection.clear()
+            updateLandmark.enabled = false
+            removeLandmark.enabled = false
+        }
+    }
 
-                    TextField
-                    {
-                        id:landmarkName;
-                        placeholderText: qsTr("Enter Landmark Name")
-                        Layout.row: 0
-                        Layout.column : 0
+    MessageDialog {
+        id: dialogLandmarkChange
+        title: "Change Landmark type?"
+        icon: StandardIcon.Question
+        text: "Are sure you want to change the landmark type?"
+        detailedText: "Changing landmark type would change the contraints involved.\n"
+        standardButtons: StandardButton.Yes | StandardButton.No
+        visible: false
+        onYes: {
+            switch (landmarkType.currentIndex) {
+            case 0:
+                landmarkTypeHint.text = "Select atleast 5 nodes."
+                break
+            case 1:
+                landmarkTypeHint.text = "Select atleast 1 node."
+                break
+            case 2:
+                landmarkTypeHint.text = "Select only 1 node."
+                //breakription.message = "A Centroid of section"
+                break
+            }
+            oldIndex = landmarkType.currentIndex
+        }
+        onNo: {
+            landmarkType.currentIndex = oldIndex
+        }
+    }
 
-                        onTextChanged: {
-                            if(landmarkList.length === 0)
-                                landmarkList = contextMetaManager.getLandmarkList()
-                            else{
-                                var found = false
-                                for(var landmark in landmarkList)
-                                    if(text === landmark){
-                                        found = true
-                                        break
-                                    }
-                                if(found){
-                                    addPointSet.enabled = false
-                                    updateLandmark.enabled = true
-                                }
-                                else{
-                                    updateLandmark.enabled = false
-                                    addPointSet.enabled = true
-                                 }
-                            }
-                        }
+    ColumnLayout {
+        anchors {
+            top: title.bottom
+            left: parent.left
+            right: parent.right
+        }
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+        ListModel {
+            id: listModel
+        }
 
-                    }
-
-//                    ColumnLayout {
-//                        Layout.row: 0
-//                        Layout.column : 0
-//                        RowLayout{
-//                            Label
-//                            {
-//                                text: "Select Database : "
-
-//                            }
-//                            ComboBox {
-//                                width: parent.width
-//                                model: [  "None","Anatomy DB", "Ansur"]
-//                                onCurrentTextChanged:  {
-//                                    switch(currentText){
-//                                        case "Anatomy DB":
-//                                            dbDescription.message = "Use Anatomy DB for seraching a name for a new landmark";
-//                                            landmarkBrowser.database = "AnatomyDB"
-//                                            landmarkBrowser.treeViewTitle = "Anatomy DB Landmarks"
-//                                            landmarkDescription.visible = true
-//                                            landmarkBrowser.treeView.visible = false
-//                                            break;
-
-//                                        case "Ansur":
-//                                            dbDescription.message = "Use Ansur DB for seraching a name for a new landmark";
-//                                            landmarkBrowser.database = "Ansur"
-//                                            landmarkDescription.visible = true
-//                                            landmarkBrowser.treeViewTitle = "Ansur DB Landmarks"
-//                                             landmarkBrowser.treeView.visible = false
-//                                            break;
-
-//                                       case "None":
-//                                            dbDescription.message = "Disable searching";
-//                                            landmarkBrowser.database = "none"
-//                                            landmarkDescription.visible = false
-//                                            landmarkBrowser.treeView.visible = false
-//                                            break;
-
-//                                    }
-//                                }
-//                            }
-
-//                            Button{
-//                                id:dbDescription
-//                                property string message: ""
-//                                iconSource:  "qrc:///icon/information-icon.png"
-//                                onClicked: {
-//                                     messageDialog.text =  dbDescription.message
-//                                     messageDialog.visible = true
-//                                }
-//                            }
-
-//                        }
-//                    }
-
-
-//        ColumnLayout{
-//            Layout.row: 1
-//            Layout.column : 0
-//            RowLayout{
-
-//                visible:true
-//                property bool isInited: false
-
-//                LandmarkTreeBrowser
-//                {
-
-
-//                    id: landmarkBrowser
-//                    visualizeSelected : true
-
-
-//                    function checkIfPresentInHBM(landmark)
-//                    {
-//                        var vals = contextMetaManager.getLandmarkList();
-//                        for(var i =0; i<vals.length; i++)
-//                            if(landmark === vals[i])
-//                                return true;
-//                        return false;
-//                    }
-
-//                 }
-
-//                function initialize() {
-//                    if (!isInited)
-//                    {
-//                        landmarkBrowser.treeModel.updateEntityList();
-//                        //landmarkBrowser.treeView.selection.selectAll();
-//                        isInited = true
-//                    }
-//                }
-
-//                Connections {
-//                    target: context
-//                    onVisDataLoaded: {
-//                        landmarkBrowser.treeModel.updateEntityList();
-//                        //landmarkBrowser.treeView.selection.selectAll();
-//                    }
-//                }
-
-//                Button{
-//                    id:landmarkDescription
-//                    iconSource:  "qrc:///icon/information-icon.png"
-//                    onClicked: {
-//                        if(landmarkBrowser.searchText === "")
-//                            messageDialog.text = "Please select a landmark"
-//                        if( landmarkBrowser.searchText !== ""){
-//                                var found = false
-//                                for(var i=0; i<landmarkBrowser.anatomyDBLandmarks.length; i++)
-//                                    if(landmarkBrowser.searchText === landmarkBrowser.anatomyDBLandmarks[i])
-//                                        found = true
-//                                if(found==true)
-//                                    messageDialog.text = contextMetaManager.getAnatomyDBDescription(landmarkBrowser.searchText)
-//                         }
-//                         messageDialog.visible = true
-//                    }
-//                }
-//            }
-//        }
-
-
-        ColumnLayout{
-//            z:-1
-//            Layout.row: 2
-//            Layout.column : 0
-            Layout.row: 1
-            Layout.column : 0
+        GroupBox {
+            title: "Action"
 
             RowLayout {
-
-                Label
-                {
-                    text: "Select Type : "
+                ExclusiveGroup {
+                    id: tabPositionGroup
                 }
-                ComboBox {
-                    id: landmarkType
-                    width: parent.width
-                    model: [ "sphere", "barycentre", "point"]
-                    currentIndex: -1
-                    onCurrentIndexChanged: {
-                        switch(currentIndex){
-                            case 0:
-                                mainWindow.lmrkType = currentText
-                                typeDescription.message = "A sphere type landmark ";
-                                //pickers.visible = true
-                                centroidOfSectionParameters.visible = false
-                                landmarkTypeHint.text = "Select atleast 5 nodes."
-                                break;
-
-                            case 1:
-                                mainWindow.lmrkType = currentText
-                                typeDescription.message = "A bary centre type landmark ";
-                                //pickers.visible = true
-                                centroidOfSectionParameters.visible = false
-                                landmarkTypeHint.text = "Select atleast 1 node."
-                                break;
-
-                            case 2:
-                                mainWindow.lmrkType = currentText
-                                typeDescription.message = "A point type landmark ";
-                                //pickers.visible = true
-                                centroidOfSectionParameters.visible = false
-                                landmarkTypeHint.text = "Select only 1 node."
-                                break;
-
-                            case 3:
-                                mainWindow.lmrkType = currentText
-                                typeDescription.message = "A centroid of points type landmark ";
-                                //pickers.visible = true
-                                centroidOfSectionParameters.visible = false
-                                break;
-
-                            case 4:
-                                mainWindow.lmrkType = currentText
-                                typeDescription.message = "A Centroid of section";
-                                //pickers.visible = false
-                                centroidOfSectionParameters.visible = true
-                                break;
-
-
+                RadioButton {
+                    text: "Create Landmark"
+                    id: createLandmarkRadioButton
+                    checked: true
+                    exclusiveGroup: tabPositionGroup
+                    onCheckedChanged: {
+                        if (checked === true) {
+                            landmarkName.visible = true
+                            searchTextField.visible = false
+                            tableView.visible = false
+                            typeSelection.visible = true
+                            landmarkTypeHint.visible = true
+                            pickersColumn.visible = true
+                            addLandmark.visible = true
+                            updateLandmark.visible = false
+                            removeLandmark.visible = false
+                            copyLandmark.visible = false
+                            copyLandmarkLabel.visible = false
+                            copyLandmarkName.visible = false
                         }
                     }
                 }
-
-                Button{
-                    visible: false
-                    id:typeDescription
-                    property string message: ""
-                    iconSource:  "qrc:///icon/information-icon.png"
-                    onClicked: {
-                         messageDialog.text =  typeDescription.message
-                         messageDialog.visible = true
+                RadioButton {
+                    text: "Edit Landmark"
+                    id: editLandmarkRadioButton
+                    exclusiveGroup: tabPositionGroup
+                    onCheckedChanged: {
+                        if (checked === true) {
+                            landmarkName.visible = false
+                            searchTextField.visible = true
+                            tableView.visible = true
+                            typeSelection.visible = true
+                            landmarkTypeHint.visible = true
+                            pickersColumn.visible = true
+                            addLandmark.visible = false
+                            updateLandmark.visible = true
+                            removeLandmark.visible = true
+                            copyLandmark.visible = false
+                            copyLandmarkLabel.visible = false
+                            copyLandmarkName.visible = false
+                        }
                     }
                 }
-
-            }
-            RowLayout{
-                Label{
-                    id: landmarkTypeHint;
-                    text: "Load Target File"
-                    font.pixelSize: 10
-                    color: "red"
+                RadioButton {
+                    visible: false
+                    text: "Copy Landmark"
+                    id: copyLandmarkRadioButton
+                    exclusiveGroup: tabPositionGroup
+                    onCheckedChanged: {
+                        if (checked === true) {
+                            landmarkName.text = ""
+                            landmarkName.visible = true
+                            searchTextField.visible = true
+                            tableView.visible = true
+                            typeSelection.visible = false
+                            landmarkTypeHint.visible = false
+                            pickersColumn.visible = false
+                            addLandmark.visible = false
+                            updateLandmark.visible = false
+                            removeLandmark.visible = false
+                            copyLandmark.visible = true
+                            copyLandmarkLabel.visible = true
+                            copyLandmarkName.visible = true
+                        }
+                    }
                 }
             }
         }
 
-            ColumnLayout{
-//                Layout.row: 3
-//                Layout.column : 0
-                Layout.row: 2
-                Layout.column : 0
-
-                ExclusiveGroup{
-                    id : group
-                }
-
-                Column{
-
-                    visible: false
-
-                        Row{
-
-                            Label{
-                                text: "Single node picker : "
-                            }
-
-                            Button{
-                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                Layout.row: 1
-                                Layout.column : 2
-                                tooltip: "Node Picker"
-                                checkable: true
-                                exclusiveGroup: group
-                                iconSource: "qrc:///icon/picker-node.png"
-                                onClicked:
-                                {
-                                    if (checked)
-                                        hintLabel.text = contextVtkDisplay.SetPickingType(0);
-                                    else
-                                        hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                                }
-                            }
-                        }
-
-                        Row{
-
-                            Label{
-                                text: "Box node picker : "
-                            }
-
-                            Button
-                            {
-                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                Layout.row: 3
-                                Layout.column : 2
-                                tooltip: "Box Node Picker"
-                                checkable: true
-                                exclusiveGroup: group
-                                iconSource: "qrc:///icon/box-node.png"
-                                onClicked:
-                                {
-                                    if (checked)
-                                        hintLabel.text = contextVtkDisplay.SetPickingType(7);
-                                     else
-                                        hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                                }
-                            }
-                        }
+        RowLayout {
 
 
-                }
-
-                Label{
-                    id:hintLabel
-                    visible:false
-                }
-
-
-                ColumnLayout{
-                    id: entityByElements
-                    GroupBox{
-                        title: "Pickers"
-                        GridLayout
-                        {
-                            id: pickerButtons
-                            Label
-                            {
-                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                text: "Node"
-                                Layout.row: 0
-                                Layout.column: 1
-
-                            }
-                            Label
-                            {
-                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                text: "Single Pick"
-                                Layout.row: 1
-                                Layout.column: 0
-                            }
-                            Label
-                            {
-                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                text: "Rubber Band"
-                                Layout.row: 2
-                                Layout.column: 0
-                            }
-                            Label
-                            {
-                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                text: "Box"
-                                Layout.row: 3
-                                Layout.column: 0
-                            }
-                            Button
-                            {
-                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                Layout.row: 1
-                                Layout.column : 1
-                                tooltip: "Node Picker"
-                                checkable: true
-                                iconSource: "qrc:///icon/picker-node.png"
-                                onClicked:
-                                {
-                                    if (checked)
-                                    {
-                                        pickerButtons.uncheckPickerButtons();
-                                        checked = true;
-                                        hintLabel.text = contextVtkDisplay.SetPickingType(0);
-                                    }
-                                    else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                                }
-                            }
-                            Button
-                            {
-                                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                Layout.row: 3
-                                Layout.column : 1
-                                tooltip: "Box Node Picker"
-                                checkable: true
-                                iconSource: "qrc:///icon/box-node.png"
-                                onClicked:
-                                {
-                                    if (checked)
-                                    {
-                                        pickerButtons.uncheckPickerButtons();
-                                        checked = true;
-                                        hintLabel.text = contextVtkDisplay.SetPickingType(7);
-                                    }
-                                    else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                                }
-                            }
-                            // uncheck all the buttons in the pickerButtons panel
-                            function uncheckPickerButtons()
-                            {
-                                for (var i = 0; i < pickerButtons.children.length; i++)
-                                {
-                                    if (pickerButtons.children[i].checkable)
-                                        pickerButtons.children[i].checked = false;
-                                }
-                            }
-                        }
-                    }
-                 }
-
-                GroupBox{
-                    id: centroidOfSectionParameters
-                    visible: false
-                    title: "Give parameters for landmark creation "
-                    ColumnLayout{
-
-                            GroupBox{
-                                title: "Step 1 : Entity Selection"
-                                ColumnLayout{
-                                    RowLayout{
-                                        Label{
-                                            text : "Select entity : "
-                                        }
-                                        RowLayout {
-                                               ExclusiveGroup { id: entitySelection }
-                                               RadioButton {
-                                                   text: "from the list"
-                                                   exclusiveGroup: entitySelection
-                                                   onClicked: {
-                                                        entityPickerButton.visible = false
-                                                        entityList.visible = true
-                                                   }
-                                               }
-                                               RadioButton {
-                                                   text: "interactively"
-                                                   checked: true
-                                                   exclusiveGroup: entitySelection
-                                                   onClicked: {
-                                                        entityPickerButton.visible = true
-                                                        entityList.visible = false
-                                                   }
-                                               }
-                                           }
-                                        Button
-                                        {
-                                            id: entityPickerButton
-                                            visible : true
-                                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                            Layout.row: 1
-                                            Layout.column: 1
-                                            iconSource: "qrc:///icon/picker-entity.png"
-                                            tooltip: "Entity Picker"
-                                            checkable: true
-                                            onClicked:
-                                            {
-                                                if (checked)
-                                                {
-                                                    pickerButtons.uncheckPickerButtons();
-                                                    checked = true;
-                                                    hintLabel.text = contextVtkDisplay.SetPickingType(3)
-                                                }
-                                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                                            }
-                                        }
-                                    }
-                                    //
-                                    ColumnLayout{
-                                        visible: false
-                                        id:entityList
-                                        property bool isInited: false
-                                        EntityTreeBrowser
-                                        {
-                                            anchors.fill: parent
-                                            id: landmarkBrowser1
-                                            visualizeSelected : true
-                                            selectMode : SelectionMode.SingleSelection
-                                        }
-
-                                        function initialize() {
-                                            if (!isInited)
-                                            {
-                                                landmarkBrowser1.treeModel.updateEntityList();
-                                                landmarkBrowser1.treeView.selection.selectAll();
-                                                isInited = true
-                                            }
-                                        }
-
-                                        Connections {
-                                            target: context
-                                            onVisDataLoaded: {
-                                                landmarkBrowser1.treeModel.updateEntityList();
-                                                landmarkBrowser1.treeView.selection.selectAll();
-                                            }
-                                        }
-                                    }
-                                }
-                           }
-                           GroupBox{
-                               title: "Step 2 : Origin selection "
-                               RowLayout{
-                                   Label{
-                                       text : "Select a node : "
-                                   }
-                                   Button
-                                   {
-                                       Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                       Layout.row: 1
-                                       Layout.column : 2
-                                       tooltip: "Node Picker"
-                                       checkable: true
-                                       iconSource: "qrc:///icon/picker-node.png"
-                                       onClicked:
-                                       {
-                                           if (checked)
-                                           {
-                                               pickerButtons.uncheckPickerButtons();
-                                               checked = true;
-                                               hintLabel.text = contextVtkDisplay.SetPickingType(0);
-                                           }
-                                           else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                                       }
-                                   }
-                               }
-                           }
-                           GroupBox{
-                               title : "Step 3 : Direction selection "
-
-                               ColumnLayout{
-
-                                   RowLayout{
-                                       Label
-                                       {
-                                           text: " Select direction by : "
-                                       }
-                                       ComboBox {
-                                           width: parent.width
-                                           model: [ " Two landmarks ", " Eigen ", " Axis of a frame "]
-                                           currentIndex: -1
-                                           onCurrentIndexChanged: {
-                                               switch(currentIndex){
-                                                   case 0: {
-                                                       dirFromLandmarks.visible = true;
-                                                       dirFromAxis.visible = false;
-                                                       break;
-                                                   }
-                                                   case 1: {
-                                                       dirFromLandmarks.visible = false;
-                                                       dirFromAxis.visible = false;
-                                                       break;
-                                                   }
-                                                   case 2: {
-                                                       dirFromLandmarks.visible = false
-                                                       dirFromAxis.visible = true
-                                                       break;
-                                                   }
-                                                   default:{
-                                                       dirFromLandmarks.visible = false;
-                                                       dirFromAxis.visible = false;
-                                                   }
-                                               }
-                                           }
-                                       }
-                                   }
-
-                                   GroupBox{
-                                        id:dirFromLandmarks
-                                        visible:false
-                                        title: "Select two landmarks"
-                                        ColumnLayout{
-                                            RowLayout{
-                                                Label
-                                                {
-                                                    text: " Select first landmark : "
-                                                }
-                                                Button
-                                                {
-                                                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                                    Layout.row: 1
-                                                    Layout.column : 4
-                                                    iconSource: "qrc:///icon/picker-landmark.png"
-                                                    tooltip : "Landmark picker"
-                                                    checkable : true
-                                                    onClicked :
-                                                    {
-                                                        if (checked)
-                                                        {
-                                                            pickerButtons.uncheckPickerButtons();
-                                                            checked = true;
-                                                            hintLabel.text = contextVtkDisplay.SetPickingType(4)
-                                                        }
-                                                        else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                                                    }
-                                                }
-                                            }
-                                            RowLayout{
-                                                Label
-                                                {
-                                                    text: " Select second landmark : "
-                                                }
-                                                Button
-                                                {
-                                                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                                    Layout.row: 1
-                                                    Layout.column : 4
-                                                    iconSource: "qrc:///icon/picker-landmark.png"
-                                                    tooltip : "Landmark picker"
-                                                    checkable : true
-                                                    onClicked :
-                                                    {
-                                                        if (checked)
-                                                        {
-                                                            pickerButtons.uncheckPickerButtons();
-                                                            checked = true;
-                                                            hintLabel.text = contextVtkDisplay.SetPickingType(4)
-                                                        }
-                                                        else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                                                    }
-                                                }
-                                            }
-                                        }
-                                   }
-
-                                   GroupBox{
-                                       id:dirFromAxis
-                                       visible:false
-                                       title:"Select an axis of a frame"
-                                       ColumnLayout{
-                                           RowLayout{
-                                                   Label{
-                                                       text: " Select a frame : "
-                                                   }
-                                                   Button
-                                                   {
-                                                       Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                                       Layout.row: 1
-                                                       Layout.column: 5
-                                                       iconSource: "qrc:///icon/picker-entity.png"
-                                                       tooltip: "Frame Picker"
-                                                       checkable: true
-                                                       onClicked:
-                                                       {
-                                                           if (checked)
-                                                           {
-                                                               pickerButtons.uncheckPickerButtons();
-                                                               checked = true;
-                                                               hintLabel.text = contextVtkDisplay.SetPickingType(3) // right now, frame picking is the same as entity picking
-                                                           }
-                                                           else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
-                                                       }
-                                                   }
-                                                   RowLayout {
-                                                          ExclusiveGroup { id: tabPositionGroup }
-                                                          RadioButton {
-                                                              text: "X axis"
-                                                              checked: true
-                                                              exclusiveGroup: tabPositionGroup
-                                                          }
-                                                          RadioButton {
-                                                              text: "Y axis"
-                                                              exclusiveGroup: tabPositionGroup
-                                                          }
-                                                          RadioButton {
-                                                              text: "Z axis"
-                                                              exclusiveGroup: tabPositionGroup
-                                                          }
-                                                  }
-                                           }
-                                       }
-                                   }
-
-                               }
-                          }
-                    }
-                }
-          }
-//        }
-        RowLayout
-        {
-//            Layout.row: 5
-//            Layout.column : 0
-            Layout.row: 4
-            Layout.column : 0
-            Button
-            {
-                id: addPointSet
-                text: "Add"
-                tooltip: "Add"
-                onClicked:
-                {                    
-//                    myMetaEditor.addLandmark(landmarkBrowser.searchText, mainWindow.lmrkType);
-//                    listModel.append({role: landmarkBrowser.searchText});
-                        myMetaEditor.getSelectedNodeIDsBusyIndicator(landmarkName.text, mainWindow.lmrkType, 0);
-                        listModel.append({role: landmarkName.text});
-                }
-            }
-
-           Button{
-                 id: updateLandmark
-                 text: "Update"
-                 tooltip: "Update"
-                 onClicked:{
-                    create = ""
-                 }
-            }
-            Button{
-                id: remove
-                text: "Remove"
-                tooltip: "Remove landmark"
+            Label {
+                id: copyLandmarkLabel
+                text: "Landmark to be copied : "
                 visible: false
-                onClicked:{
+                onVisibleChanged: {
+                    landmarkLabel.visible = copyLandmarkLabel.visible
+                }
+            }
+            TextField {
+                id: copyLandmarkName
+                placeholderText: "Select a landmark from the table"
+                visible: false
+                readOnly: true
+                Layout.fillWidth: true
+            }
+        }
 
-                    for(var i=0; i<listModel.count; i++){
-                        if(listModel.get(i).role == tableView.currentRow.landmark){
-                             listModel.remove(i)
+        RowLayout {
 
-                              //myMetaEditor.removeEntity(tableView.currentRow.landmark);
+            Label {
+                id: landmarkLabel
+                text: "New Landmark name : "
+                visible: false
+            }
+
+            TextField {
+                id: landmarkName
+                placeholderText: qsTr("Enter New Landmark Name")
+                Layout.fillWidth: true
+
+                onTextChanged: {
+
+                    if (landmarkName.text.length <= 0) {
+                        addLandmark.enabled = false
+                        buttonHint.visible = false
+                        pickersColumn.enabled = false
+                        copyLandmark.enabled = false
+                    } else {
+                        pickersColumn.enabled = true
+                        for (var i = 0; i < tableView.model.count; i++) {
+                            if (landmarkName.text.toUpperCase(
+                                        ) === tableView.model.get(
+                                        i).role.toUpperCase()) {
+                                addLandmark.enabled = false
+                                copyLandmark.enabled = false
+                                buttonHint.visible = false
+                                tableView.selection.select(i)
+                                break
+                            } else {
+                                addLandmark.enabled = true
+                                buttonHint.visible = false
+                                if (tableView.selection.count > 0) {
+                                    copyLandmark.enabled = true
+                                }
+
+                            }
                         }
                     }
                 }
             }
         }
-        RowLayout
-        {
-//            Layout.row: 6
-//            Layout.column : 0
-            Layout.row: 5
-            Layout.column : 0
-            ListModel
-            {
-                id:listModel
-            }
 
-            TableView
-            {
-                id: tableView
-                Layout.minimumHeight: 100
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                clip: true
-                focus: false
-                headerVisible:true
-                selectionMode:SelectionMode.MultiSelection
-                model: listModel
-                property variant vals;
-
-                function processClickedItem(index)
-                {
-                    if(tableView.selection.contains(index))
-                    {
-                        contextMetaManager.landmarkDisplay(true, listModel.get(index).role, false);
-                    }
-                    else
-                    {
-                        contextMetaManager.landmarkDisplay(false, listModel.get(index).role, false);
-                    }
-                }
-
-                TableViewColumn
-                {
-                    role: "landmark"
-                    title: "New Landmarks"
-                }
-                onClicked:processClickedItem(row)
+        TextField {
+            id: searchTextField
+            placeholderText: qsTr("Search")
+            Layout.row: 1
+            Layout.column: 0
+            Layout.fillWidth: true
+            visible: false
+            onTextChanged: {
+                tableView.getList(searchTextField.text)
             }
         }
 
+        TableView {
+            id: tableView
+            alternatingRowColors: false
+            Layout.minimumHeight: 100
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            clip: true
+            focus: false
+            headerVisible: true
+            selectionMode: SelectionMode.SingleSelection
+            model: listModel
+            visible: false
 
+            property variant vals
+            property variant types
+
+            onRowCountChanged: {
+                if (tableView.rowCount === 1) {
+                    updateLandmark.enabled = true
+                    removeLandmark.enabled = true
+                } else {
+                    updateLandmark.enabled = false
+                    removeLandmark.enabled = false
+                }
+            }
+
+            function processClickedItem(index) {
+
+                if (tableView.selection.contains(index)) {
+                    contextMetaManager.landmarkDisplay(true, listModel.get(
+                                                           index).role, false)
+                } else {
+                    contextMetaManager.landmarkDisplay(false, listModel.get(
+                                                           index).role, false)
+                }
+
+                if (tableView.selection.contains(index)) {
+                   // myMetaEditor.selectLandmarkActors(true, listModel.get(index).role)
+
+                    updateLandmark.enabled = true
+                    removeLandmark.enabled = true
+
+//                    if (listModel.get(index).type === "POINT") {
+//                        moveLandmark.enabled = true
+//                    } else {
+//                        moveLandmark.enabled = false
+//                    }
+                    oldIndex = landmarkType.find(listModel.get(index).type)
+                    landmarkType.currentIndex = landmarkType.find(
+                                listModel.get(index).type)
+                    landmarkName.text = listModel.get(index).role
+                    copyLandmarkName.text = listModel.get(index).role
+                } else {
+                    //myMetaEditor.selectLandmarkActors(false, listModel.get(index).role)
+                }
+                if (copyLandmarkRadioButton.checked === true)
+                    landmarkName.text = ""
+            }
+
+            TableViewColumn {
+                id: ccRole
+                role: "role"
+                title: "Landmarks"
+                width: 230
+            }
+            TableViewColumn {
+                id: ccType
+                role: "type"
+                title: "Type"
+                width: 80
+            }
+
+            onClicked: processClickedItem(row)
+
+            function getList(query) {
+                listModel.clear()
+                vals = contextMetaManager.getLandmarkList()
+                types = contextMetaManager.getLandmarkTypeList()
+                for (var i = 0; i < vals.length; i++) {
+                    if (!query) {
+                        listModel.append({
+                                             role: vals[i],
+                                             type: types[i]
+                                         })
+                    } else {
+                        if (vals[i].toUpperCase().indexOf(
+                                    searchTextField.text.toUpperCase(
+                                        )) !== -1) {
+                            listModel.append({
+                                                 role: vals[i],
+                                                 type: types[i]
+                                             })
+                        }
+                    }
+                }
+            }
+            Connections {
+                target: context
+                onMetadataChanged: {
+                    tableView.getList()
+                }
+            }
+            Connections
+            {
+                target: context
+                onVisDataLoaded:
+                {
+                    tableView.getList();
+                }
+            }
+            Component.onCompleted: {
+                getList()
+                ccType.width = tableView.width - ccRole.width - 5
+            }
+        }
+
+        RowLayout {
+            id: typeSelection
+            Layout.fillWidth: true
+            Label {
+                text: "Select Type : "
+            }
+            ComboBox {
+                id: landmarkType
+                Layout.fillWidth: true
+                currentIndex: -1
+
+                model: ["SPHERE", "BARYCENTER", "POINT"]
+                onCurrentTextChanged: {
+                     if (editLandmarkRadioButton.checked===true && currentIndex != oldIndex
+                            && landmarkType.currentIndex !== landmarkType.find(
+                                listModel.get(tableView.currentRow).type)) {
+                        dialogLandmarkChange.open()
+                    }
+                    if (currentText!="POINT"){
+                        //moveLandmark.enabled = false
+                        boxNodePickerButton.enabled = true
+                        rubberbandElementPicker.enabled = true
+                        singleElementPicker.enabled = true
+                        boxElementPicker.enabled = true
+                    }
+                    else{
+                        //moveLandmark.enabled = true
+                        boxNodePickerButton.enabled = false
+                        rubberbandElementPicker.enabled = false
+                        singleElementPicker.enabled = false
+                        boxElementPicker.enabled = false
+                    }
+                }
+                onCurrentIndexChanged: {
+                    lmrkType = model[currentIndex]
+                }
+            }
+
+            Button {
+                visible: false
+                id: typeDescription
+                property string message: ""
+                iconSource: "qrc:///icon/information-icon.png"
+                onClicked: {
+                    messageDialog.text = typeDescription.message
+                    messageDialog.visible = true
+                }
+            }
+        }
+        Label {
+            id: landmarkTypeHint
+            text: "Please select nodes to define the landmark"
+            font.pixelSize: 10
+            color: "red"
+        }
+
+        ExclusiveGroup {
+            id: group
+        }
+        Label {
+            id: hintLabel
+            visible: false
+        }
+        GroupBox {
+            title: "Pickers"
+            id: pickersColumn
+            enabled: false
+            ColumnLayout{
+                RowLayout{
+                    Layout.fillWidth: true
+                    GridLayout {
+                        id: pickerButtons
+                        ExclusiveGroup{
+                            id : pickerGroup
+                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Single Pick"
+                            Layout.row: 0
+                            Layout.column: 1
+                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Rubber Band"
+                            Layout.row: 0
+                            Layout.column: 2
+                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Box"
+                            Layout.row: 0
+                            Layout.column: 3
+                        }
+//                        Label {
+//                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+//                            text: "Move"
+//                            Layout.row: 0
+//                            Layout.column: 4
+//                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Node"
+                            Layout.row: 1
+                            Layout.column: 0
+                        }
+                        Button {
+                            id : singleNodePicker
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 1
+                            Layout.column: 1
+                            tooltip: "Node Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/picker-node.png"
+                            exclusiveGroup: pickerGroup
+                            onClicked: {
+                                if (checked) {
+                                    pickerButtons.uncheckPickerButtons()
+                                    selectingNodesOfSelectedElements.enabled = false
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(0)
+                                } else
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(
+                                                -1)
+                            }
+                        }
+                        Button {
+                            id:boxNodePickerButton
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 1
+                            Layout.column: 3
+                            tooltip: "Box Node Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/box-node.png"
+                            exclusiveGroup: pickerGroup
+                            onClicked: {
+                                if (checked) {
+                                    pickerButtons.uncheckPickerButtons()
+                                    selectingNodesOfSelectedElements.enabled = false
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(7)
+                                } else
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(
+                                                -1)
+                            }
+                        }
+//                        Button {
+//                            id: moveLandmark
+//                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+//                            Layout.row: 1
+//                            Layout.column: 4
+//                            iconSource: "qrc:///icon/drag-landmark.png"
+//                            tooltip: "Move Landmark"
+//                            exclusiveGroup: pickerGroup
+//                            checkable: true
+//                            enabled: false
+//                            onClicked: {
+//                                if (checked) {
+//                                    pickerButtons.uncheckPickerButtons()
+//                                    hintLabel.text = contextVtkDisplay.SetPickingType(9)
+//                                    selectingNodesOfSelectedElements.enabled = false
+//                                } else
+//                                    hintLabel.text = contextVtkDisplay.SetPickingType(
+//                                                -1)
+//                            }
+//                        }
+                        Label {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            text: "Element"
+                            Layout.row: 2
+                            Layout.column: 0
+                        }
+                        Button
+                        {
+                            id : singleElementPicker
+                            exclusiveGroup: pickerGroup
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 2
+                            Layout.column : 1
+                            tooltip: "Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/picker-element.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(2);
+                                    selectingNodesOfSelectedElements.enabled = true
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        Button
+                        {
+                            id : rubberbandElementPicker
+                            exclusiveGroup: pickerGroup
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 2
+                            Layout.column : 2
+                            tooltip: "Rubberband Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/rubberband-element.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(5);
+                                    selectingNodesOfSelectedElements.enabled = true
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        Button
+                        {
+                            id : boxElementPicker
+                            exclusiveGroup: pickerGroup
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                            Layout.row: 2
+                            Layout.column : 3
+                            tooltip: "Box Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///icon/box-element.png"
+                            onClicked:
+                            {
+                                selectingNodesOfSelectedElements.enabled = true
+                                if (checked)
+                                {
+                                    hintLabel.text = contextVtkDisplay.SetPickingType(8);
+                                    selInsideBoxButton.enabled = true
+                                    deselInsideBoxButton.enabled = true
+                                }
+                                else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                            }
+                        }
+                        // uncheck all the buttons in the pickerButtons panel
+                        function uncheckPickerButtons() {
+                            for (var i = 0; i < pickerButtons.children.length; i++) {
+                                if (pickerButtons.children[i].checkable)
+                                    pickerButtons.children[i].checked = false
+                            }
+                        }
+                    }
+                }
+                RowLayout{
+                    Layout.fillWidth: true
+                    Button
+                    {
+                        id : selectingNodesOfSelectedElements
+                        enabled: false
+                        text: "    Select nodes of selected elements    "
+                        onClicked: contextVtkDisplay.SelectNodesByElements(false)
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Button {
+                id: addLandmark
+                enabled: false
+                text: "Create"
+                tooltip: "Create the new landmark"
+                onClicked: {
+                    console.log("Creating landmark : "+landmarkName.text+" Type : "+landmarkType.currentText)
+                    myMetaEditor.getSelectedNodeIDsBusyIndicator(
+                                landmarkName.text, landmarkType.currentText, 0)
+                }
+            }
+            Button {
+                id: updateLandmark
+                enabled: false
+                visible: false
+                text: "Update"
+                tooltip: "Update Landmark"
+                onClicked: {
+                    for (var i = 0; i < listModel.count; i++) {
+                        if (tableView.selection.contains(i)) {
+                            myMetaEditor.getSelectedNodeIDsBusyIndicator(
+                                        listModel.get(i).role,
+                                        landmarkType.currentText, 0, 1)
+                            tableView.selection.clear()
+                            updateLandmark.enabled = false
+                            removeLandmark.enabled = false
+                        }
+                    }
+                }
+            }
+            Button {
+                id: removeLandmark
+                enabled: false
+                visible: false
+                text: "Remove"
+                tooltip: "Remove Landmark"
+                onClicked: {
+                    dialogRemove.open()
+                }
+            }
+        }
+        Label {
+            visible: false
+            id: buttonHint
+            text: "Landmark name already exists."
+            font.pixelSize: 10
+            color: "red"
+        }
+        RowLayout {
+            Button {
+                id: copyLandmark
+                enabled: false
+                visible: false
+                text: "Copy"
+                tooltip: "Copy"
+                onClicked: {
+                    myMetaEditor.getSelectedNodeIDsBusyIndicator(
+                                landmarkName.text, mainWindow.lmrkType, 0)
+                }
+            }
+        }
     }
-   }
 }

@@ -87,6 +87,26 @@ GroupBox
         }
         ModuleToolWindowButton
         {
+            Layout.row: 2
+            Layout.column : 0
+            iconSource: "qrc:///icon/display-control-point.png"
+            tooltip: "Control Point Display"
+            toolWindow: displayControlPointWindow
+            onClicked: {
+                if(checked)
+                {
+                    contextMetaManager.setDisplayModeActive(32, true); // turn on point display
+                }
+                else
+                {
+                    contextMetaManager.setDisplayModeActive(32, false); // turn off point display
+                }
+            }
+        }
+        ModuleToolWindowButton
+        {
+            Layout.row: 2
+            Layout.column : 1
             iconSource: "qrc:///icon/display-target.png"
             tooltip: "Target Display"
             toolWindow: displayTargetWindow
@@ -101,12 +121,24 @@ GroupBox
                 }
             }
         }
-        ModuleToolWindowButton
-        {
-            iconSource: "qrc:///icon/display-config.png"
-            tooltip: "Display Configurations"
-            toolWindow: displayConfigurationsWindow
-        }
+//        ModuleToolWindowButton
+//        {
+//            Layout.row: 2
+//            Layout.column : 2
+//            iconSource: "qrc:///icon/display-config.png"
+//            tooltip: "Display Configurations"
+//            toolWindow: displayConfigurationsWindow
+//            onClicked: {
+//                if(checked)
+//                {
+//                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+//                }
+//                else
+//                {
+//                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+//                }
+//            }
+//        }
     } 
 
     //DISPLAY OPTIONS
@@ -133,6 +165,10 @@ GroupBox
     DisplayContourWindow
     {
         id: displayContourWindow
+    }
+    DisplayControlPointWindow
+    {
+        id: displayControlPointWindow
     }
     DisplayTargetWindow
     {

@@ -78,6 +78,7 @@ set(QML_FILES
     qml/Piper/DisplayJointWindow.qml
     qml/Piper/DisplayTargetWindow.qml
 	qml/Piper/DisplayConfigurationsWindow.qml
+	qml/Piper/DisplayControlPointWindow.qml
 	qml/Piper/ColorPicker.qml
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/EntityTreeBrowser.qml
@@ -144,6 +145,11 @@ set(QML_FILES
     module/metaEditor/EditorFrameWindow.qml
     module/metaEditor/EditorGenericMetadataWindow.qml
     module/metaEditor/EditorLandmarkWindow.qml
+	module/metaEditor/EditorJointWindow.qml
+	module/metaEditor/ExportMetadataWindow.qml
+	module/metaEditor/ContourCLWindow.qml
+	module/metaEditor/ExportMetadataWindow.qml
+	module/metaEditor/CompleteContourCLWindow.qml
     module/anthropometry/AnthroPerso.qml
     module/anthropometry/AnthroPersoTool.qml
     module/anthropometry/AnthroPersoChild.qml

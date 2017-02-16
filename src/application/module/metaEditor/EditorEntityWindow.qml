@@ -13,7 +13,7 @@ ModuleToolWindow
     title: "Entity Editor"
     id: entityEditor
 
-    minimumHeight : 350
+    minimumHeight : 450
     minimumWidth : 250
 
     property int nb: 0;
@@ -21,186 +21,236 @@ ModuleToolWindow
     property variant selectedList
     property  variant map
     property variant selectedObject
-    property string newName //: entityBrowser.searchTree.searchText
+    property string newName
 
     property string create: ""
 
-    onCreateChanged: {
-            entityName.text = create
-    }
-
+    onCreateChanged: { entityName.text = create  }
     
-    ListModel{
-        id:anatomyEntityList
-    }
+    ListModel{  id:anatomyEntityList }
 
-//    SplitView {
-//        id : splitView
-//        anchors.fill: parent
-//        orientation: Qt.Horizontal
-
-        GroupBox{
-            title: "Create A New Entity"
-
-            ColumnLayout{
-                width: parent.width
-                Layout.fillHeight: true
+    GroupBox{
 
 
-                TextField
-                {
-                    id:entityName;
-                    placeholderText: qsTr("Entity Name")
-                    Layout.row: 0
-                    Layout.column : 0
+        ColumnLayout{
+
+            width: parent.width
+            Layout.fillHeight: true
+
+
+            GroupBox {
+                title: "Action"
+
+                RowLayout {
+                    ExclusiveGroup {
+                        id: tabPositionGroup
+                    }
+                    RadioButton {
+                        text: "Create Entity"
+                        id: createLandmarkRadioButton
+                        checked: true
+                        exclusiveGroup: tabPositionGroup
+                        onCheckedChanged: {
+                            if (checked === true) {
+                                entityName.visible = true
+                                addElementSet.visible = true
+                                updateEntity.visible = false
+                                removeElementSet.visible = false
+                                table.visible = false
+                                searchTextField.visible = false
+                            }
+                        }
+                    }
+                    RadioButton {
+                        text: "Edit Entity"
+                        id: editLandmarkRadioButton
+                        exclusiveGroup: tabPositionGroup
+                        onCheckedChanged: {
+                            if (checked === true) {
+                                entityName.visible = false
+                                addElementSet.visible = false
+                                updateEntity.visible = true
+                                removeElementSet.visible = true
+                                table.visible = true
+                                searchTextField.visible = true
+                            }
+                        }
+                    }
                 }
+            }
 
 
-//                RowLayout{
-//                    Label
-//                    {
-//                        text: "Select Database : "
-//                    }
-//                    ComboBox {
-//                        width: parent.width
-//                        model: [ "None", "Anatomy DB",  "Ansur"]
-//                        onCurrentTextChanged:  {
-//                            switch(currentText){
-//                                case "Anatomy DB":
-//                                    dbDescription.message = "Use Anatomy DB for seraching a name for a new landmark";
-//                                    entityBrowser.database = "AnatomyDB"
-//                                    entityBrowser.treeViewTitle = "Anatomy DB Entities"
-//                                    entityBrowser.treeView.visible = false
-//                                    break;
+            TextField{
+                id:entityName;
+                placeholderText: qsTr("Entity Name")
+                Layout.row: 0
+                Layout.column : 0
+            }
 
-//                                case "Ansur":
-//                                    dbDescription.message = "Use Ansur DB for seraching a name for a new landmark";
-//                                    entityBrowser.database = "Ansur"
-//                                    entityBrowser.treeViewTitle = "Ansur DB Entities"
-//                                    entityBrowser.treeView.visible = false
-//                                    break;
+            TextField {
+                id: searchTextField
+                placeholderText: qsTr("Search")
+                Layout.row: 1
+                Layout.column: 0
+                Layout.fillWidth: true
+                visible: false
+                onTextChanged: {
+                    tableView.getList(searchTextField.text)
+                }
+            }
 
-//                               case "None":
-//                                    dbDescription.message = "Disable searching";
-//                                    entityBrowser.database = "none"
-//                                    entityBrowser.treeView.visible = false
-//                                    break;
+            RowLayout
+            {
+                id : table
+                visible: false
+                ListModel
+                {
+                    id:listModel
+                }
+                TableView
+                {
+                    id: tableView
+                    alternatingRowColors: false
+                    Layout.minimumHeight: 100
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    clip: true
+                    focus: false
+                    headerVisible: true
+                    selectionMode: SelectionMode.SingleSelection
+                    model: listModel
 
-//                            }
-//                        }
-//                    }
+                    property variant vals;
 
-//                    Button{
-//                        id:dbDescription
-//                        property string message: ""
-//                        iconSource:  "qrc:///icon/information-icon.png"
-//                        onClicked: {
-//                             messageDialog.text =  dbDescription.message
-//                             messageDialog.visible = true
-//                        }
-//                    }
+                    function processClickedItem(index)
+                    {
+                        if(tableView.selection.contains(index))
+                        {
+                            myMetaEditor.selectActor(1, listModel.get(index).role);
+                        }
+                        else
+                        {
+                            myMetaEditor.selectActor(0, listModel.get(index).role);
+                        }
+                    }
+                    function getList(query) {
+                        listModel.clear()
+                        vals = contextMetaManager.getEntityList()
+                        for (var i = 0; i < vals.length; i++) {
+                            if (!query) {
+                                listModel.append({ role: vals[i] })
+                            } else {
+                                if (vals[i].toUpperCase().indexOf(searchTextField.text.toUpperCase()) !== -1) {
+                                    listModel.append({role: vals[i]})
+                                }
+                            }
+                        }
+                    }
+                    Connections {
+                        target: context
+                        onMetadataChanged:  {
+                            tableView.getList()
+                        }
+                    }
+                    Component.onCompleted:
+                    {
+                        getList();
+                    }
 
 
-//                }
-
-
-
-//                             EntityTreeBrowser{
-//                                 id: entityBrowser
-//                                 visualizeSelected:false
-//                                 display:false
-//                             }
-
-
-
-
-
-
+                    TableViewColumn
+                    {
+                        role: "role"
+                        title: "New Entities"
+                    }
+                    onClicked:processClickedItem(row)
+                }
+            }
 
            GroupBox{
                title: "Pickers"
-//               z:-1
-               ColumnLayout{                   
+
+               ColumnLayout{
+
                    RowLayout{
+
                       visible: false
                       ExclusiveGroup { id: radio2 }
-                              RadioButton {
-                                  text: "Select elements interactively"
-                                  checked: true
-                                  exclusiveGroup: radio2
-                                  onClicked: {
-                                      entitiesByGroup.visible = false
-                                      entitySelectionArea.visible = false
-                                      entityByElements.visible = true
+
+                      RadioButton {
+                          text: "Select elements interactively"
+                          checked: true
+                          exclusiveGroup: radio2
+                          onClicked: {
+                              entitiesByGroup.visible = false
+                              entitySelectionArea.visible = false
+                              entityByElements.visible = true
+                          }
+                      }
+
+                      RadioButton {
+                          visible: false
+                          id:addGroupOfEntities
+                          text: "Form a Group of entities"
+                          exclusiveGroup: radio2
+                          property int count
+
+                          function buildTree(){
+                              objModel.clear()
+                              count = 0
+                              var node =  entityEditor.map["Root"]
+                              if (entityEditor.map[node] != null) {
+                                  var mapdata = '';
+                                  for (var prop  in entityEditor.map) {
+                                    mapdata += prop + ' : ' + entityEditor.map[prop]+' No of Children = '+entityEditor.map[prop].length+';\n';
+                                    console.log( mapdata )
+                                    mapdata= ''
+                                  }
+                                  objModel.append({role: qsTr(node), "level": 0, "subNode": [], "childCount": entityEditor.map[node].length, "selected":false, "id":0, "parent_id":0})
+                                  var parentNode = objModel.get(0)
+                                  for(var i=0; i<entityEditor.map[node].length ; i++) {
+                                      console.log(entityEditor.map[node][i])
+                                      addNode( parentNode , qsTr(entityEditor.map[node][i]) , 1, i )
                                   }
                               }
-                              RadioButton {
-                                  visible: false
-                                  id:addGroupOfEntities
-                                  text: "Form a Group of entities"
-                                  exclusiveGroup: radio2
-                                   property int count
+                          }
 
-                                  function buildTree(){
-                                       objModel.clear()
-                                       count = 0
-                                       var node =  entityEditor.map["Root"]
-                                       if (entityEditor.map[node] != null) {
-                                           var mapdata = '';
-                                           for (var prop  in entityEditor.map) {
-                                             mapdata += prop + ' : ' + entityEditor.map[prop]+' No of Children = '+entityEditor.map[prop].length+';\n';
-                                             console.log( mapdata )
-                                             mapdata= ''
-                                           }
-                                           console.log("\n##########################################\n")
-                                           objModel.append({role: qsTr(node), "level": 0, "subNode": [], "childCount": entityEditor.map[node].length, "selected":false, "id":0, "parent_id":0})
-                                           var parentNode = objModel.get(0)
-                                           //console.log(parentNode.role+"\t Level = "+parentNode.level+"\t child count = "+parentNode.childCount)
-                                           var i=0
-                                           for(i; i<entityEditor.map[node].length ; i++) {
-                                               console.log(entityEditor.map[node][i])
-                                               addNode( parentNode , qsTr(entityEditor.map[node][i]) , 1, i )
-                                           }
-                                       }
-                                   }
-
-                                  function addNode( parentNode , node , level , position ){
-                                      //console.log(node)
-                                      var childCount
-                                      //console.log("Leaf Node")
-                                      if(map[node]==null){
-                                          //console.log("Leaf Node")
-                                          childCount = 0
-                                      }
-                                      else
-                                          childCount = map[node].length
-                                      parentNode.subNode.append({role: qsTr(node), "level": level, "subNode": [], "childCount":childCount , "selected":false, "id":++count, "parent_id":parentNode.id})
-                                      var current = parentNode.subNode.get(position)
-                                      //console.log(current.role+"\t Level = "+current.level+"\t child count = "+current.childCount)
-                                      var i=0
-                                      for(i; i<childCount ; i++) {
-                                          //console.log(map[node][i])
-                                          addNode( current , qsTr(map[node][i]) , level+1 ,i )
-                                      }
-
-                                  }
-
-
-                                  onClicked: {
-                                      entityByElements.visible = false
-                                      entitiesByGroup.visible = true
-                                      entitySelectionArea.visible = true
-                                      entityEditor.selectedList= []
-                                      displaySelectedList.text = ""
-                                      entityEditor.map = {"Root":"Entities", "Entities":["Predefined","Group of entities"]}
-                                      entityEditor.map["Predefined"] = contextMetaManager.getEntityList();
-                                      entityEditor.map["Group of entities"] = []
-                                      buildTree()
-                                      adjustWindowSizeToContent();
-                                  }
+                          function addNode( parentNode , node , level , position ){
+                              //console.log(node)
+                              var childCount
+                              //console.log("Leaf Node")
+                              if(map[node]==null){
+                                  //console.log("Leaf Node")
+                                  childCount = 0
                               }
+                              else
+                                  childCount = map[node].length
+                              parentNode.subNode.append({role: qsTr(node), "level": level, "subNode": [], "childCount":childCount , "selected":false, "id":++count, "parent_id":parentNode.id})
+                              var current = parentNode.subNode.get(position)
+                              //console.log(current.role+"\t Level = "+current.level+"\t child count = "+current.childCount)
+                              var i=0
+                              for(i; i<childCount ; i++) {
+                                  //console.log(map[node][i])
+                                  addNode( current , qsTr(map[node][i]) , level+1 ,i )
+                              }
+
+                          }
+                          onClicked: {
+                              entityByElements.visible = false
+                              entitiesByGroup.visible = true
+                              entitySelectionArea.visible = true
+                              entityEditor.selectedList= []
+                              displaySelectedList.text = ""
+                              entityEditor.map = {"Root":"Entities", "Entities":["Predefined","Group of entities"]}
+                              entityEditor.map["Predefined"] = contextMetaManager.getEntityList();
+                              entityEditor.map["Group of entities"] = []
+                              buildTree()
+                              adjustWindowSizeToContent(20, 20)
+                          }
+                      }
 
                    }
+
                    ColumnLayout{
                        id: entityByElements
                        GridLayout
@@ -358,142 +408,14 @@ ModuleToolWindow
                                }
                            }
                        }
-//                       RowLayout{
-//                           Button
-//                           {
-//                               id: addElementSet
-//                               text: "Create entity using selected elements"
-//                               tooltip: "Create Entity"
-//                               onClicked:{
-//                                   if(entityBrowser.searchTree.searchText != ""){
-//                                          myMetaEditor.addEntity(entityBrowser.searchTree.searchText);
-//                                          newEntityList.append({role: entityBrowser.searchTree.searchText});
-//                                   }
-//                               }
-//                           }
-
-
-//                       }
                     }
-                   ColumnLayout{
-                       id: entitiesByGroup
-                       visible: false
-                       Label{
-                           id:groupOfEntitiesLabel
-                           text:"Select the entities on the right to create a new group\nSingle click for multiple selection\nDouble click for single selection"
-                           color: "blue"
-                       }
-                       GroupBox{
-                           id:displaySelectedListBox
-                           title: "Selected entities"
-                           Label{
-                                id: displaySelectedList
-                           }
-
-                       }
-                       RowLayout
-                       {
-                           id:groupButtons
-                           Button
-                           {
-                               id: addGroupOfEntites
-                               text: "Create Group Of Selected Entities"
-                               tooltip: "Add Entity"
-
-                               function deselectAllNodes(current){
-                                   current.selected = false
-
-                                       var i=1
-                                       var child
-                                       var node
-                                       for (i; i <= current.childCount; i++) {
-                                            child = current.subNode.get(i-1)
-                                            node = deselectAllNodes(child)
-                                       }
-
-                                   return null
-                               }
 
 
-
-                               onClicked:
-                               {
-
-                                     if( entityEditor.newName != "" )  {
-                                         entityEditor.map["Group of entities"].push(entityEditor.newName)
-                                         entityEditor.map[entityEditor.newName] = entityEditor.selectedList
-                                         entityEditor.selectedList = []
-                                         addGroupOfEntities.buildTree()
-                                         deselectAllNodes(objModel.get(0))
-                                         displaySelectedList.text = ""
-
-
-                                     }else{
-                                         displaySelectedList.text = "Select a name for the new entity!\n"+displaySelectedList.text
-                                         displaySelectedList.color = "red"
-                                     }
-                               }
-                           }
-
-                           Button
-                           {
-                               id: removeGroupOfElements
-                               text: "Remove selected entity"
-                               tooltip: "Remove selected entity from the parent Group / Remove the group from the list"
-                               onClicked:
-                               {
-                                     var name = entityEditor.selectedNode
-                                     var parent_name = selectNode(entityEditor.selectedObject.parent_id , objModel.get(0)).role
-                                     selectNode(entityEditor.selectedObject.parent_id , objModel.get(0))
-                                     var index = entityEditor.map[parent_name].indexOf(name)
-                                     if(entityEditor.selectedList.length == 1){
-                                         if(parent_name !== "Predefined"){
-                                               if (index > -1)
-                                                   entityEditor.map[parent_name].splice(index, 1)
-                                                   addGroupOfEntities.buildTree()
-                                                   entityEditor.selectedList = []
-                                                   displaySelectedList.text = ""
-                                         }else{
-                                             displaySelectedList.text = "Cannot remove a predefined entity"
-                                             displaySelectedList.color = "red"
-                                         }
-                                     }else{
-                                         displaySelectedList.text = "Select a single entity\nwhich needs to be removed"
-                                         displaySelectedList.color = "red"
-                                     }
-
-
-                               }
-
-                               function selectNode(id,current){
-                                   if (current.id==id){
-                                       current.selected = !current.selected
-                                       return current
-                                   }
-                                   else if (current.childCount == 0)
-                                           return null
-                                   else  {
-                                       var i=1
-                                       var child
-                                       var node
-                                       for (i; i <= current.childCount; i++) {
-                                            child = current.subNode.get(i-1)
-                                            node = selectNode(id,child)
-                                            if (node == null){
-                                                continue
-                                            }
-                                            if (node.id == id ){
-                                                return node
-                                            }
-                                       }
-                                   }
-                                   return null
-                               }
-                           }
-                       }
-                   }
            }           
         }
+
+
+
 
        RowLayout{
            Button
@@ -504,68 +426,42 @@ ModuleToolWindow
                onClicked:{
                    if(entityName.text != ""){
                        myMetaEditor.getSelectedElementIDsBusyIndicator(entityName.text, 0);
-                       newEntityList.append({role: entityName.text});
-
+                       listModel.append({role: entityName.text});
                    }
+               }
+           }
+           Button
+           {
+               id: updateEntity
+               visible: false
+               text: "Update"
+               tooltip: "Update Entity"
+               onClicked:{
+                    for(var i=0; i<listModel.count; i++){
+                       if(tableView.selection.contains(i))
+                       {
+                           myMetaEditor.getSelectedElementIDsBusyIndicator( listModel.get(i).role, 0, 1);
+                       }
+                    }
                }
            }
            Button{
                id: removeElementSet
+               visible: false
                text: "Remove"
                tooltip: "Remove Entity"
-               visible: false
                onClicked:{
-
-                   for(var i=0; i<newEntityList.count; i++){
-                       if(newEntityList.get(i).role == editorListView.currentRow.role){
-                            newEntityList.remove(i)
-                             //myMetaEditor.removeEntity(editorListView.currentRow.role);
+                    for(var i=0; i<listModel.count; i++){
+                       if(tableView.selection.contains(i))
+                       {
+                           myMetaEditor.removeEntity(listModel.get(i).role);
                        }
-                   }
+                    }
                }
            }
        }
 
-        RowLayout
-        {
-            ListModel
-            {
-                id:newEntityList
-            }
 
-            TableView
-            {
-                id: editorListView
-                Layout.minimumHeight: 100
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                clip: true
-                focus: false
-                headerVisible:true
-                selectionMode:SelectionMode.MultiSelection
-                model: newEntityList
-                property variant vals;
-
-                function processClickedItem(index)
-                {
-                    if(editorListView.selection.contains(index))
-                    {
-                        contextMetaManager.entityDisplay(1, newEntityList.get(index).role);
-                    }
-                    else
-                    {
-                        contextMetaManager.entityDisplay(0, newEntityList.get(index).role);
-                    }
-                }
-
-                TableViewColumn
-                {
-                    role: "role"
-                    title: "New Entities"
-                }
-                onClicked:processClickedItem(row)
-            }
-        }
 
     }
     }

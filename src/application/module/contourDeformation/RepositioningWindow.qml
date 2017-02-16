@@ -608,10 +608,15 @@ ModuleToolWindow {
                             if( myContourDeformation.ui_getEnableReposButton() === true){
                                 root.functionTag = 4
                                 myContourDeformation.reposBusyIndicator()
+//                                if(typeComboBox.currentText != "Flexion/Extension" )
+//                                    myContourDeformation.reposBusyIndicator()
+//                                else{
+//                                    console.log("\n Calling ui_repositionContours with "+jointComboBox.currentText+"\t"+typeComboBox.currentText)
+//                                    myContourDeformation.ui_repositionContours()
+//                                }
                             }else{
                                 messageDialog.text = "Please first create the metadata required to do positioning at the selected joint."
                                 messageDialog.visible = true
-
                             }
                             myContourDeformation.ui_setEnableReposButton(false)
                             if(useTargetSwitch.checked === false)

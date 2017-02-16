@@ -104,7 +104,7 @@ namespace piper {
         /// <param name="activateBox">If set to <c>true</c> picking will be done using a box - user draws a rectangle, a box is created from near plane to far
         /// plane of the camera and everything inside it is selected.</param>
         /// <returns>A text with a hint for user on how to use the given picking type.</returns>
-        std::string SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand, bool activateBox);
+        std::string SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand, bool activateBox, bool activeDrag = false);
 		void PickEntity();        
         /// <summary>
         /// Gets the coordinates of the points on the closest surface right beneath the cursor and writes it to the freePointTarget buffer.
@@ -168,6 +168,8 @@ namespace piper {
         /// Redraws the rubber band rectangle based on the current mouse position - must be stored in the RBP_currPosition.
         /// </summary>
         void redrawRubberBandRectangle();
+
+		void movedSelectedActor();
       
         void initRubberBandPicking(int startPosition[2]);
         void endRubberBandPicking();
@@ -178,6 +180,10 @@ namespace piper {
         void endBoxPicking();
         // called during mouse move when box picking is going on
         void updateBoxPick(int pickPos[2]);
+
+		void initActorDragging(int startPosition[2]);
+		void endActorDragging();
+		void updateActorDrag(int startPosition[2]);
 
         void doSelectByBox();
 
@@ -210,6 +216,12 @@ namespace piper {
         bool useRBP = false; // set to true to activate RBP
         bool useBox = false; // set to true to activate box
 
+		// for actor dragging
+		bool useDrag = false; // set to true to activate mouse drag
+		int AD_startPosition[3];
+		int AD_currPosition[3];
+		vtkSmartPointer<VtkDisplayActor>AD_Actor = vtkSmartPointer<VtkDisplayActor>::New();
+
         double freePointTarget[3]; // for free point picking - a buffer to which the next picked point is written
 
 		struct point{
@@ -222,6 +234,8 @@ namespace piper {
 		};
 
 		std::vector<element> activeElements;
+
+		vtkSmartPointer<VtkDisplayActor> actorSelected;
 	};
 
 	class vtkBoxCallback : public vtkCommand
