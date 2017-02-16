@@ -67,8 +67,10 @@ ApplicationWindow {
                 sofaModuleLoader.source = "";
                 moduleName = "";
             }
-            else
+            else {
+                sofaSceneUpToDate.moduleName = "";
                 reloadNeeded();
+            }
         }
         onReloaded: {
             sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
