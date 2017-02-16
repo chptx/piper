@@ -45,6 +45,7 @@ void Metadata::clear()
     m_joints.clear();
     m_contacts.clear();
 	m_hbmparameters.clear();
+    m_genmetadatas.clear();
     m_anthropometry.clear();
 }
 

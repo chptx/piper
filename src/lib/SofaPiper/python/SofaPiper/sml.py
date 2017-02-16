@@ -29,21 +29,41 @@ class Model(SofaPython.sml.Model):
         self.name="piper"
         hbmModel = piper.sofa.project().model()
         self.units["length"] = piper.hbm.unitToStr(hbmModel.metadata().lengthUnit())
+        # Get these metadata from the GenericMetadata, if any
+        self.articularCapsuleBoneMetadata = dict()
+        self.ligamentAttachMetadata = dict()
+        for name, metadata in hbmModel.metadata().genericmetadatas().iteritems() :
+            nameList = name.split("__")
+            if len(nameList) != 3:
+                continue
+            if "bone_region" == nameList[0]:
+                if not nameList[1] in self.articularCapsuleBoneMetadata:
+                    self.articularCapsuleBoneMetadata[nameList[1]] = []
+                self.articularCapsuleBoneMetadata[nameList[1]].append(metadata)
+            elif "ligament_attach" == nameList[0]:
+                if not nameList[1] in self.ligamentAttachMetadata:
+                    self.ligamentAttachMetadata[nameList[1]] = []
+                self.ligamentAttachMetadata[nameList[1]].append(metadata)
         # create solids from piper entities
         self.isSkinMultiEntities = False
         # gather model entities into skin solids
         skinSolidToEntities = {}
         for skinSolid in self.skinSolids :
             skinSolidToEntities[skinSolid] = []
+        # gather cartilage entities to try to include them in a relevant bone
+        cartilageEntities = []
         for entityName in hbmModel.metadata().entities().keys():
-            if piper.anatomyDB.isEntitySubClassOf(entityName, "Skin") and not piper.anatomyDB.isSynonymOf("Skin", entityName):
+            if not piper.anatomyDB.exists(entityName):
+                piper.app.logDebug("Unknown entity {0} - ignored".format(entityName))
+                continue
+            elif piper.anatomyDB.isEntitySubClassOf(entityName, "Skin") and not piper.anatomyDB.isSynonymOf("Skin", entityName):
                 self.isSkinMultiEntities = True
                 for skinSolid in skinSolidToEntities.iterkeys() :
                     if piper.anatomyDB.isSynonymOf(entityName, skinSolid) or piper.anatomyDB.isEntityPartOf(entityName, skinSolid, True):
                         skinSolidToEntities[skinSolid].append(entityName)
                 continue
-            if not piper.anatomyDB.exists(entityName) and not "ligament" in entityName:
-                piper.app.logDebug("Unknown entity {0} - ignored".format(entityName))
+            elif piper.anatomyDB.isEntitySubClassOf(entityName, "Cartilage"):
+                cartilageEntities.append(entityName)
                 continue
             entity = hbmModel.metadata().entity(entityName)
             # sml.Mesh
@@ -64,12 +84,19 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")
+                    if solid.name in self.articularCapsuleBoneMetadata:
+                        for metadata in self.articularCapsuleBoneMetadata[solid.name]:
+                            group = self.getMeshGroupFromGenericMetadata(hbmModel.fem(), entity, metadata)
+                            group.tags.add("capsule")
+                            group.tags.add("toBePainted")
+                            mesh.group[metadata.name().split("__")[2]] = group
+                            piper.app.logDebug("group {0} on bone {1}".format(metadata.name(), solid.name))
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Articular_capsule"):
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
                 else:
-                    solid.tags.add("ligament")
-            elif "ligament" in entityName: # TODO enrich anatomyDB
+                    solid.tags.add("capsule")
+            elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Ligament"):
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in ligament "+entity.name()+" - ignored")
                 else:
@@ -78,11 +105,12 @@ class Model(SofaPython.sml.Model):
                 solid.tags.add("skin")
                 # solid.meshAttributes[mesh.id].collision = False # TODO optimization | modify oglmodel create so that it loads mesh using meshLoader...
             else:
-                piper.app.logWarning("Unknownn entity: "+entity.name()+" - ignored")
+                piper.app.logWarning("Unknown entity: "+entity.name()+" - ignored")
                 continue
             piper.app.logDebug("Add simulated "+solid.name)
             self.solids[solid.id] = solid
-
+        # cartilage entities
+        self.addCartilageToBone(cartilageEntities)
         if self.isSkinMultiEntities:
             for region, piperEntities in skinSolidToEntities.iteritems():
                 if (not len(piperEntities)):
@@ -109,7 +137,7 @@ class Model(SofaPython.sml.Model):
 
         if self.isSkinMultiEntities:
             # attach the inner entities (bones...) to the flesh (the inside of the skin)
-            # smallest region for each skin solid
+            # smallest skin region for each skin solid
             regionToSkin = {}
             for skinSolid in self.skinSolids :
                 regionToSkin[piper.anatomyDB.getPartOfSubClassList(skinSolid, "Region")[0]] = skinSolid
@@ -139,6 +167,7 @@ class Model(SofaPython.sml.Model):
                             contact.tags.add("attached")
                             contact.surfaces[0] = SofaPython.sml.Model.Surface()
                             contact.surfaces[0].solid = solid
+                            contact.surfaces[0].group = "surface"
                             contact.surfaces[1] = SofaPython.sml.Model.Surface()
                             contact.surfaces[1].solid = skinSolid
                             self.surfaceLinks[contact.id]=contact
@@ -159,6 +188,7 @@ class Model(SofaPython.sml.Model):
                         contact.tags.add("attached")
                         contact.surfaces[0] = SofaPython.sml.Model.Surface()
                         contact.surfaces[0].solid = solid
+                        contact.surfaces[0].group = "surface"
                         contact.surfaces[1] = SofaPython.sml.Model.Surface()
                         contact.surfaces[1].solid = skinSolid
                         self.surfaceLinks[contact.id]=contact
@@ -175,6 +205,7 @@ class Model(SofaPython.sml.Model):
                     contact.tags.add("attached")
                     contact.surfaces[0] = SofaPython.sml.Model.Surface()
                     contact.surfaces[0].solid = solid
+                    contact.surfaces[0].group = "surface"
                     contact.surfaces[1] = SofaPython.sml.Model.Surface()
                     contact.surfaces[1].solid = skinSolid
                     self.surfaceLinks[contact.id]=contact
@@ -263,10 +294,41 @@ class Model(SofaPython.sml.Model):
 
             self.surfaceLinks[contact.id]=contact
 
+    def getMeshGroupFromGenericMetadata(self, fem, entity, metadata):
+        nodeIds = metadata.getNodeIdVec(fem)
+        nodeIdToIndex = entity.getEnvelopNodesToIndexMap(fem)
+        group = SofaPython.sml.Model.Mesh.Group()
+        for id in nodeIds:
+            if not id in nodeIdToIndex:
+                piper.app.logWarning("No node {0} in entity {1} as requested by {2} - ignored".format(id, entity.name(), metadata.name()))
+                continue
+            group.index.append(nodeIdToIndex[id])
+        return group
+
+    def addCartilageToBone(self, cartilageEntities):
+        hbmModel = piper.sofa.project().model()
+        for cartilage in cartilageEntities:
+            boneList = piper.anatomyDB.getInsertOnList(cartilage, "Bone")
+            if len(boneList)>1:
+                piper.app.logWarning("{0} inserts on more than one bone, skipped".format(cartilage))
+                continue
+            for boneName in boneList[0]:
+                if boneName in self.solids:
+                    piper.app.logInfo("Add {0} to {1}".format(cartilage, boneName))
+                    bone = self.solids[boneName]
+                    mesh = SofaPython.sml.Model.Mesh()
+                    mesh.format = "piper"
+                    mesh.id = cartilage+"_mesh"
+                    mesh.name = cartilage
+                    mesh.source = cartilage
+                    self.meshes[mesh.id] = mesh
+                    bone.addMesh(mesh)
+                    break
+
     def addBoneCollision(self):
         # create collision between bones for bones anatomically involved in the same joint
         boneCollisions = list()
-        for joint in piper.anatomyDB.getJointList():
+        for joint in piper.anatomyDB.getSubClassOfFromBibliographyList("Joint", "ISB_JCS"):
             bones = piper.anatomyDB.getSubPartOfList(joint, "Bone")
             if len(bones) != 2:
                 continue
@@ -287,22 +349,70 @@ class Model(SofaPython.sml.Model):
                         boneSolid1 = self.solids[bone]
 
             if not boneSolid0 is None and not boneSolid1 is None and not boneSolid0 is boneSolid1:
-                contact = SofaPython.sml.Model.SurfaceLink()
-                contact.id = "collision__{0}__{1}".format(bones[0], bones[1])
-                contact.name = contact.id
-                contact.tags.add("collision")
-                # contact with bone[0]
-                contact.surfaces[0] = SofaPython.sml.Model.Surface()
-                contact.surfaces[0].solid = boneSolid0
-                contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
-                # contact with bone[1]
-                contact.surfaces[1] = SofaPython.sml.Model.Surface()
-                contact.surfaces[1].solid = boneSolid1
-                contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
-                self.surfaceLinks[contact.id]=contact
+                for (i0,mesh0) in enumerate(boneSolid0.mesh):
+                    for (i1,mesh1) in enumerate(boneSolid1.mesh):
+                        contact = SofaPython.sml.Model.SurfaceLink()
+                        contact.id = "collision__{0}_{1}__{2}_{3}".format(bones[0], i0, bones[1], i1)
+                        contact.name = contact.id
+                        contact.tags.add("collision")
+                        contact.tags.add("symmetric")
+                        # contact with bone[0]
+                        contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                        contact.surfaces[0].solid = boneSolid0
+                        contact.surfaces[0].mesh = mesh0
+                        # contact with bone[1]
+                        contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                        contact.surfaces[1].solid = boneSolid1
+                        contact.surfaces[1].mesh = mesh1
+                        self.surfaceLinks[contact.id]=contact
                 boneCollisions.append("{0}/{1} ({2})".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name, joint))
         if len(boneCollisions):
             piper.app.logInfo("{0} bone collisions".format(len(boneCollisions)))
             piper.app.logDebug(', '.join(boneCollisions))
         else :
             piper.app.logInfo("No bone collision")
+
+    def addSoftTissueContact(self, tags, doAttach=True, doCollision=True):
+        # create attached contact and collisions between soft tissues (capsule, ligaments) and bones
+        # attach articular capsules to their bones on closing + collisions
+        for capsule in self.getSolidsByTags(tags):
+            # bones to which the capsule is inserted on
+            insertOnList = piper.anatomyDB.getInsertOnList(capsule.id, "Bone");
+            # find the bones in the model related to this capsule
+            modelBoneList = []
+            for boneList in insertOnList:
+                isModelBoneFound = False
+                for boneName in boneList:
+                    if boneName in self.solids:
+                        modelBoneList.append(self.solids[boneName])
+                        isModelBoneFound = True
+                        break
+                if not isModelBoneFound:
+                    piper.app.logWarning("None of the bone {0} can be found, collision and attachment for {1} are skipped".format(boneList, capsule.name))
+            for bone in modelBoneList:
+                if doAttach:
+                    # attach capsule to bones
+                    contact = SofaPython.sml.Model.SurfaceLink()
+                    contact.id = capsule.id+"_to_"+bone.id
+                    contact.name = contact.id
+                    contact.tags.add("attached")
+                    contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[0].solid = capsule
+                    contact.surfaces[0].group = "closing"
+                    contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[1].solid = bone
+                    self.surfaceLinks[contact.id]=contact
+                if doCollision:
+                    # capsule in collision with bones
+                    contact = SofaPython.sml.Model.SurfaceLink()
+                    contact.id = "collision__{0}__{1}".format(capsule.id, bone.id)
+                    contact.name = contact.id
+                    contact.tags.add("collision")
+                    contact.tags.add("ignoreInitialPenetration")
+                    contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[0].solid = capsule
+                    contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
+                    contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[1].solid = bone
+                    contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
+                    self.surfaceLinks[contact.id]=contact

@@ -1,6 +1,7 @@
 #include "ModuleParameter.h"
 
 #include <stdexcept>
+#include <cassert>
 
 namespace piper {
 
@@ -17,9 +18,8 @@ void ModuleParameter::initDefaultMap()
     m_defaultParameter.insert(key("PhysPosi", "autoStopVelocity"), (double)1e-6);
     m_defaultParameter.insert(key("PhysPosi", "boneCollisionOffset"), (double)0.);
     m_defaultParameter.insert(key("PhysPosi", "boneCollisionNbVertex"), (unsigned int)50);
+    m_defaultParameter.insert(key("PhysPosi","tibiaPatellaConstraintEnabled"), false);
     m_defaultParameter.insert(key("PhysPosi", "softJointStiffness"), (double)1e4);
-    m_defaultParameter.insert(key("PhysPosi", "targetDefaultStiffness"), (double)1e8);
-    m_defaultParameter.insert(key("PhysPosi", "spineTargetDefaultStiffness"), (double)1e3);
     m_defaultParameter.insert(key("PhysPosi", "customAffineAtNodes"), QVariantList());
 
     // Physics based interactive positioning module
@@ -27,11 +27,15 @@ void ModuleParameter::initDefaultMap()
     m_defaultParameter.insert(key("PhysPosiInter", "affineDensity"), (unsigned int)0);
     m_defaultParameter.insert(key("PhysPosiInter", "voxelSize"), (double)8e-3);
     m_defaultParameter.insert(key("PhysPosiInter", "voxelCoarsening"), (unsigned int)2);
+    m_defaultParameter.insert(key("PhysPosiInter", "modelUpdateEnabled"), true);
+    m_defaultParameter.insert(key("PhysPosiInter", "targetDefaultStiffness"), (double)1e8);
+    m_defaultParameter.insert(key("PhysPosiInter", "spineTargetDefaultStiffness"), (double)1e3);
 
     // Physics based positioning module deformation
     m_defaultParameter.insert(key("PhysPosiDefo", "boneCollisionEnabled"), false);
     m_defaultParameter.insert(key("PhysPosiDefo", "affineDensity"), (unsigned int)1000);
     m_defaultParameter.insert(key("PhysPosiDefo", "voxelSize"), (double)5e-3);
+    m_defaultParameter.insert(key("PhysPosiDefo", "targetDefaultStiffness"), (double)1e6);
 
     // Kriging
     m_defaultParameter.insert(key(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET), (double)0);
@@ -109,7 +113,7 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
         }
 
         if (m_parameter[k].type() == QVariant::List) {
-            QString str(xmlValue->GetText());
+            QString str(QString::fromUtf8(xmlValue->GetText()));
             QVariantList valueList;
             str = str.simplified();
             if (str.size() > 0) {
@@ -119,7 +123,7 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
             }
         }
         else {
-            QVariant value(QByteArray(xmlValue->GetText()));
+            QVariant value(QString::fromUtf8(xmlValue->GetText()));
             set(module, parameter, value);
         }
 
@@ -137,10 +141,14 @@ void ModuleParameter::serializeXml(tinyxml2::XMLElement* parentElement) const
         xmlValue->SetAttribute("module", moduleValue.at(0).toLatin1().data());
         xmlValue->SetAttribute("parameter", moduleValue.at(1).toLatin1().data());
         QVariant val = m_parameter.value(key);
-        if (val.canConvert(QMetaType::QByteArray))
-            xmlValue->SetText(val.toByteArray().constData());
+        if (val.canConvert(QMetaType::QString))
+            xmlValue->SetText(val.toString().toUtf8().data());
         else if (val.canConvert(QMetaType::QStringList)) {
             xmlValue->SetText(val.toStringList().join(' ').toUtf8().data());
+        }
+        else {
+            // should not get here
+            assert(false && "ModuleParameter::serializeXml: invalid parameter value");
         }
 
         xmlParameter->InsertEndChild(xmlValue);

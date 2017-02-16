@@ -33,6 +33,7 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setTarget", targetName, i, value[it]);
                         it+=1;
                     }
+                sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setCompliance", targetName, 1./moduleParameter.PhysPosiDefo_targetDefaultStiffness);
                 context.logDebug("Landmark target added: "+targetName);
                 ++nbTargets;
             }
@@ -47,9 +48,11 @@ ModuleToolWindow {
                 var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
                 for (var i=0; i< mask.length; ++i)
                     if (mask[i]===1) {
-                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[it]);
+                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[it]);                        
                         it+=1;
                     }
+                sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setCompliance", jointName, 1./moduleParameter.PhysPosiDefo_targetDefaultStiffness);
+
                 context.logDebug("Joint target added: "+targetName);
                 ++nbTargets;
             }
@@ -66,6 +69,7 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[it]);
                         it+=1;
                     }
+                sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setCompliance", targetName, 1./moduleParameter.PhysPosiDefo_targetDefaultStiffness);
                 context.logDebug("Frame target added: "+targetName);
                 ++nbTargets;
             }

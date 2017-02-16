@@ -29,7 +29,7 @@ ModuleToolWindow {
     Settings {
         id: settings
         category: "sofaViewer"
-        property double skinOpacity: 0.7
+        property double skinOpacity: 0.3
     }
 
     Component.onDestruction: {
@@ -51,6 +51,22 @@ ModuleToolWindow {
                     }
                 }
                 CheckBox {
+                    text: "Capsule"
+                    partiallyCheckedEnabled: true
+                    checkedState: Qt.Checked
+                    onClicked: {
+                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "capsule", checkedState);
+                    }
+                }
+                CheckBox {
+                    text: "Ligament"
+                    partiallyCheckedEnabled: true
+                    checkedState: Qt.Checked
+                    onClicked: {
+                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "ligament", checkedState);
+                    }
+                }
+                CheckBox {
                     text: "Environment"
                     checked: true
                     onClicked: sofaScene.setDataValue("@/environment.activated", checked);
@@ -60,7 +76,7 @@ ModuleToolWindow {
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
                     onClicked: {
-                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checkedState);
+                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "skin", checkedState);
                     }
                 }
                 RowLayout {

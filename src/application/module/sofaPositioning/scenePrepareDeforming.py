@@ -47,7 +47,7 @@ def createSceneAndController(rootNode):
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"
 
-    sceneCommon.scene.param.samplingMethod='global'
+    sceneCommon.scene.param.samplingMethod='local'
 
     sceneCommon.scene.param.exportShapeFunction = True
 
