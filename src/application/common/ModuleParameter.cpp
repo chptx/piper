@@ -35,7 +35,7 @@ void ModuleParameter::initDefaultMap()
     m_defaultParameter.insert(key("PhysPosiDefo", "boneCollisionEnabled"), false);
     m_defaultParameter.insert(key("PhysPosiDefo", "affineDensity"), (unsigned int)1000);
     m_defaultParameter.insert(key("PhysPosiDefo", "voxelSize"), (double)8e-3);
-    m_defaultParameter.insert(key("PhysPosiDefo", "targetDefaultStiffness"), (double)1e6);
+    m_defaultParameter.insert(key("PhysPosiDefo", "targetDefaultStiffness"), (double)1e4);
 
     // Kriging
     m_defaultParameter.insert(key(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET), (double)0);
