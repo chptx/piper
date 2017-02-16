@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <cassert>
 
+#include <QJsonDocument>
+
 namespace piper {
 
 ModuleParameter::ModuleParameter()
@@ -112,15 +114,10 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
             continue;
         }
 
-        if (m_parameter[k].type() == QVariant::List) {
-            QString str(QString::fromUtf8(xmlValue->GetText()));
-            QVariantList valueList;
-            str = str.simplified();
-            if (str.size() > 0) {
-                for(QString s: str.split(' '))
-                    valueList << QVariant(s);
-                set(module, parameter, valueList);
-            }
+        if (m_parameter[k].type() == QVariant::Map || m_parameter[k].type() == QVariant::List) {
+            QJsonDocument json = QJsonDocument::fromJson(QByteArray(xmlValue->GetText()));
+            if (!json.isNull())
+                set(module, parameter, json.toVariant());
         }
         else {
             QVariant value(QString::fromUtf8(xmlValue->GetText()));
@@ -141,11 +138,12 @@ void ModuleParameter::serializeXml(tinyxml2::XMLElement* parentElement) const
         xmlValue->SetAttribute("module", moduleValue.at(0).toLatin1().data());
         xmlValue->SetAttribute("parameter", moduleValue.at(1).toLatin1().data());
         QVariant val = m_parameter.value(key);
-        if (val.canConvert(QMetaType::QString))
-            xmlValue->SetText(val.toString().toUtf8().data());
-        else if (val.canConvert(QMetaType::QStringList)) {
-            xmlValue->SetText(val.toStringList().join(' ').toUtf8().data());
+        if (val.type() == QVariant::Map || val.type() == QVariant::List) {
+            QJsonDocument json = QJsonDocument::fromVariant(val);
+            xmlValue->SetText(json.toJson(QJsonDocument::Compact).constData());
         }
+        else if (val.canConvert(QMetaType::QString))
+            xmlValue->SetText(val.toString().toUtf8().data());
         else {
             // should not get here
             assert(false && "ModuleParameter::serializeXml: invalid parameter value");
