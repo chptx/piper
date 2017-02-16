@@ -82,10 +82,19 @@ private:
     
     /// <summary>
     /// Checks if the mesh has necessarry data (original point IDs), then creates array marking which points of the mesh are control points and stores the mesh.
+    /// The method also reorders the input arrays (source and target control points + weights) according to the order in which they are stored in the mesh.
     /// </summary>
     /// <param name="surfaceMeshGeodesic">The input geodesic mesh.</param>
     /// <param name="piperSrcCtrlPt">The IDs of the source control points in the original FE mesh.</param>
-    void preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, piper::hbm::VId const& piperSrcCtrlPt);
+    /// <param name="piperTargetCtrlPt">IDs of the model's points to be used as target control points. Size (and correspondence) must match the piperSrcCtrlPt size.</param>
+    /// <param name="piperCtrlPtWeight">For each control point, nugget to assign to it. Size must match piperSrcCtrlPt size.</param>
+    /// <param name="reorderedSrcCtrlPt">Upon finishing, this will contain the source control points in the order they are stored in the mesh.</param>
+    /// <param name="reorderedTargetCtrlPt">Upon finishing, this will contain the target control points in the order they are stored in the mesh.</param>
+    /// <param name="reorderedCtrlPtWeight">Upon finishing, this will contain the nuggets for control points in the order they are stored in the mesh.</param>
+    template <typename T>
+    void preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic,
+        piper::hbm::VId const& piperSrcCtrlPt, std::vector<T> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
+        piper::hbm::VId *reorderedSrcCtrlPt, std::vector<T> *reorderedTargetCtrlPt, std::vector<double> *reorderedCtrlPtWeight);
 
 std::shared_ptr<MatrixXd> srcCtrlPt ; 
 std::shared_ptr<MatrixXd> destCtrlPt ; 

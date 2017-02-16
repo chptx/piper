@@ -116,11 +116,16 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
         size_t npts = piperSrcCtrlPt.size();
         if (npts != 0 && piperTargetCtrlPt.size() != 0 && npts == piperTargetCtrlPt.size())
         {
-            preprocessGeodesicMesh(surfaceMeshGeodesic, piperSrcCtrlPt);
-            srcCtrlPt->resize(piperSrcCtrlPt.size(), 3);
-            destCtrlPt->resize(piperTargetCtrlPt.size(), 3);
-            if (piperCtrlPtWeight.size() != 0)
-                ctrlPtWeight->resize(piperCtrlPtWeight.size());
+            piper::hbm::VId reorderedSrcCtrlPt;
+            std::vector<Coord> reorderedTargetCtrlPt;
+            std::vector<double> reorderedCtrlPtWeight;
+            preprocessGeodesicMesh(surfaceMeshGeodesic, piperSrcCtrlPt, piperTargetCtrlPt, piperCtrlPtWeight,
+                &reorderedSrcCtrlPt, &reorderedTargetCtrlPt, &reorderedCtrlPtWeight);
+
+            srcCtrlPt->resize(reorderedSrcCtrlPt.size(), 3);
+            destCtrlPt->resize(reorderedTargetCtrlPt.size(), 3);
+            if (reorderedCtrlPtWeight.size() != 0)
+                ctrlPtWeight->resize(reorderedCtrlPtWeight.size());
 
 #ifdef _OPENMP 
             int max_threads = omp_get_max_threads();
@@ -132,9 +137,9 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
             std::vector<size_t> chunkId;
             chunkSrcCtrlPts.reserve(max_threads);
 
-            size_t chunk_size = piperSrcCtrlPt.size() / max_threads;
+            size_t chunk_size = reorderedSrcCtrlPt.size() / max_threads;
 
-            auto cur_iter_srcCtrlPt = piperSrcCtrlPt.begin();
+            auto cur_iter_srcCtrlPt = reorderedSrcCtrlPt.begin();
             size_t id = 0;
             for (int i = 0; i < max_threads - 1; ++i)
             {
@@ -144,9 +149,8 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
                 chunkId.push_back(id);
                 id += chunk_size;
             }
-            chunkSrcCtrlPts.push_back(std::make_pair(cur_iter_srcCtrlPt, piperSrcCtrlPt.end()));
+            chunkSrcCtrlPts.push_back(std::make_pair(cur_iter_srcCtrlPt, reorderedSrcCtrlPt.end()));
             chunkId.push_back(id);
-
 
             #pragma omp parallel
             {
@@ -162,19 +166,17 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
                     }
                 }
                 #pragma omp for schedule(dynamic)
-                for (int i = 0; i < piperTargetCtrlPt.size(); ++i){
-                    (*destCtrlPt)(i, 0) = piperTargetCtrlPt[i][0];
-                    (*destCtrlPt)(i, 1) = piperTargetCtrlPt[i][1];
-                    (*destCtrlPt)(i, 2) = piperTargetCtrlPt[i][2];
+                for (int i = 0; i < reorderedTargetCtrlPt.size(); ++i){
+                    (*destCtrlPt)(i, 0) = reorderedTargetCtrlPt[i][0];
+                    (*destCtrlPt)(i, 1) = reorderedTargetCtrlPt[i][1];
+                    (*destCtrlPt)(i, 2) = reorderedTargetCtrlPt[i][2];
                 }
                 #pragma omp for schedule(dynamic)
-                for (int i = 0; i < piperCtrlPtWeight.size(); ++i){
-                    (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
+                for (int i = 0; i < reorderedCtrlPtWeight.size(); ++i){
+                    (*ctrlPtWeight)(i) = reorderedCtrlPtWeight[i];
                 }
             }
-
         }
-
     }
     catch (std::bad_alloc e)
     {
@@ -202,11 +204,17 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
         size_t npts = piperSrcCtrlPt.size();
         if(npts !=0 && piperTargetCtrlPt.size()!=0 && npts == piperTargetCtrlPt.size())
         {
-            preprocessGeodesicMesh(surfaceMeshGeodesic, piperSrcCtrlPt);
-            srcCtrlPt->resize(piperSrcCtrlPt.size(),3);
-            destCtrlPt->resize(piperTargetCtrlPt.size(),3);
-            if(piperCtrlPtWeight.size()!=0)
-                ctrlPtWeight->resize(piperCtrlPtWeight.size());
+            piper::hbm::VId reorderedSrcCtrlPt;
+            piper::hbm::VId reorderedTargetCtrlPt;
+            std::vector<double> reorderedCtrlPtWeight;
+            preprocessGeodesicMesh(surfaceMeshGeodesic, piperSrcCtrlPt, piperTargetCtrlPt, piperCtrlPtWeight, 
+                &reorderedSrcCtrlPt, &reorderedTargetCtrlPt, &reorderedCtrlPtWeight);
+  
+            srcCtrlPt->resize(reorderedSrcCtrlPt.size(), 3);
+            destCtrlPt->resize(reorderedTargetCtrlPt.size(), 3);
+
+            if(reorderedCtrlPtWeight.size()!=0)
+                ctrlPtWeight->resize(reorderedCtrlPtWeight.size());
 
 #ifdef _OPENMP 
             int max_threads = omp_get_max_threads();
@@ -220,10 +228,10 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
             chunkSrcCtrlPts.reserve(max_threads); 
             chunkTargetCtrlPts.reserve(max_threads); 
 
-            size_t chunk_size= piperSrcCtrlPt.size() / max_threads;
+            size_t chunk_size = reorderedSrcCtrlPt.size() / max_threads;
 
-            auto cur_iter_srcCtrlPt = piperSrcCtrlPt.begin();
-            auto cur_iter_targetCtrlPt = piperTargetCtrlPt.begin();
+            auto cur_iter_srcCtrlPt = reorderedSrcCtrlPt.begin();
+            auto cur_iter_targetCtrlPt = reorderedTargetCtrlPt.begin();
             size_t id = 0;
             for(int i = 0; i < max_threads - 1; ++i)
             {
@@ -236,8 +244,8 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
                chunkId.push_back(id);
                id+=chunk_size;
             }
-            chunkSrcCtrlPts.push_back(std::make_pair(cur_iter_srcCtrlPt, piperSrcCtrlPt.end()));
-            chunkTargetCtrlPts.push_back(std::make_pair(cur_iter_targetCtrlPt, piperTargetCtrlPt.end()));
+            chunkSrcCtrlPts.push_back(std::make_pair(cur_iter_srcCtrlPt, reorderedSrcCtrlPt.end()));
+            chunkTargetCtrlPts.push_back(std::make_pair(cur_iter_targetCtrlPt, reorderedTargetCtrlPt.end()));
             chunkId.push_back(id);
 
 
@@ -266,8 +274,8 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
                     }
                 }
                 #pragma omp for schedule(dynamic)
-                for(int i = 0; i < piperCtrlPtWeight.size() ; ++i){
-                    (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
+                for (int i = 0; i < reorderedCtrlPtWeight.size(); ++i){
+                    (*ctrlPtWeight)(i) = reorderedCtrlPtWeight[i];
                 }                
             }
 
@@ -282,23 +290,28 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
     
 }
 
-void KrigingPiperInterface::preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, piper::hbm::VId const& piperSrcCtrlPt)
+template <typename T>
+void KrigingPiperInterface::preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic,
+    piper::hbm::VId const& piperSrcCtrlPt, std::vector<T> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
+    piper::hbm::VId *reorderedSrcCtrlPt, std::vector<T> *reorderedTargetCtrlPt, std::vector<double> *reorderedCtrlPtWeight)
 {
+    // first we have to create an inverted map of the orig nodes to be able to get vtk id by the FE id
+    std::map<Id, vtkIdType> inverseOrigNodes;
     if (surfaceMeshGeodesic
         && (size_t)surfaceMeshGeodesic->GetNumberOfPoints() >= piperSrcCtrlPt.size() // necessarry, but not sufficient condition - but relatively easy to test and should get rid of simple errors like empty mesh specified etc.)
         && surfaceMeshGeodesic->GetPointData()->HasArray("nid")) // only continue if the mapping between the FE model and the surface mesh is done, otherwise ignore it)
     {
+        vtkSmartPointer<vtkIdTypeArray> origNodes = vtkIdTypeArray::SafeDownCast(surfaceMeshGeodesic->GetPointData()->GetArray("nid"));
+        vtkSmartPointer<vtkBitArray> chosenNodes = NULL;
         // if all points are the control points, we don't need to bother with the CHOSENPOINTS array, just use all. otherwise create it
         if ((size_t)surfaceMeshGeodesic->GetNumberOfPoints() > piperSrcCtrlPt.size())
         {
-            vtkSmartPointer<vtkIdTypeArray> origNodes = vtkIdTypeArray::SafeDownCast(surfaceMeshGeodesic->GetPointData()->GetArray("nid"));
-            // first we have to create an inverted map of the orig nodes to be able to get vtk id by the FE id
-            std::map<int, vtkIdType> inverseOrigNodes;
+
             for (vtkIdType i = 0; i < origNodes->GetNumberOfTuples(); i++)
                 inverseOrigNodes[origNodes->GetValue(i)] = i;
 
             // now mark nodes chosen as control points
-            vtkSmartPointer<vtkBitArray> chosenNodes = vtkSmartPointer<vtkBitArray>::New();
+            chosenNodes = vtkSmartPointer<vtkBitArray>::New();
             chosenNodes->SetNumberOfValues(surfaceMeshGeodesic->GetNumberOfPoints());
             chosenNodes->SetName(_GEODESIC_CHOSENPOINTS);
             chosenNodes->FillComponent(0, 0); // first unmark all
@@ -308,9 +321,61 @@ void KrigingPiperInterface::preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> 
         }
         // store the mesh to later pass it in the compute function
         this->_surfaceGeodesicMesh = surfaceMeshGeodesic;
+
+        std::map<Id, size_t> srcCtrlMap; // for a given ID, gives its index in piperSrcCtrlPt
+        for (size_t i = 0; i < piperSrcCtrlPt.size(); i++)
+            srcCtrlMap[piperSrcCtrlPt[i]] = i;
+
+        size_t npts = piperSrcCtrlPt.size();
+        reorderedSrcCtrlPt->resize(npts);
+        reorderedTargetCtrlPt->resize(npts);
+        int CPcount = 0;
+        if (piperCtrlPtWeight.size() == npts)
+            reorderedCtrlPtWeight->resize(npts);
+        if (chosenNodes)
+        {
+            for (vtkIdType i = 0; i < chosenNodes->GetNumberOfTuples(); i++)
+            {
+                if (chosenNodes->GetValue(i))
+                {
+                    vtkIdType id = origNodes->GetValue(i);
+                    (*reorderedSrcCtrlPt)[CPcount] = id; // piperSrcCtrlPt[srcCtrlMap[id]], which should equal to "id"
+                    (*reorderedTargetCtrlPt)[CPcount++] = piperTargetCtrlPt[srcCtrlMap[id]];
+                }
+            }
+            if (piperCtrlPtWeight.size() == npts)
+            {
+                CPcount = 0;
+                for (vtkIdType i = 0; i < chosenNodes->GetNumberOfTuples(); i++)
+                {
+                    if (chosenNodes->GetValue(i))
+                        (*reorderedCtrlPtWeight)[CPcount++] = piperCtrlPtWeight[srcCtrlMap[origNodes->GetValue(i)]];
+                }
+            }
+        }
+        else
+        {
+            for (vtkIdType i = 0; i < origNodes->GetNumberOfTuples(); i++)
+            {
+                vtkIdType id = origNodes->GetValue(i);
+                (*reorderedSrcCtrlPt)[CPcount] = id; // piperSrcCtrlPt[srcCtrlMap[id]], which should equal to "id"
+                (*reorderedTargetCtrlPt)[CPcount++] = piperTargetCtrlPt[srcCtrlMap[id]];
+            }
+            if (piperCtrlPtWeight.size() == npts)
+            {
+                CPcount = 0;
+                for (vtkIdType i = 0; i < origNodes->GetNumberOfTuples(); i++)
+                    (*reorderedCtrlPtWeight)[CPcount++] = piperCtrlPtWeight[srcCtrlMap[origNodes->GetValue(i)]];
+            }
+        }
     }
     else
+    {
         this->_surfaceGeodesicMesh = NULL; // make sure to turn off geodesic if the mesh was not specified
+        (*reorderedSrcCtrlPt) = piperSrcCtrlPt;
+        (*reorderedTargetCtrlPt) = piperTargetCtrlPt;
+        (*reorderedCtrlPtWeight) = piperCtrlPtWeight;
+    }
 }
 
 void KrigingPiperInterface::setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight)
@@ -384,8 +449,8 @@ void KrigingPiperInterface::reCompute()
             throw std::runtime_error(msg.c_str());
         }
     }
-    catch(std::exception){
-        throw ;
+    catch(std::exception e){
+        throw e;
     }
 }
 

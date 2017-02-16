@@ -137,14 +137,14 @@ bool KrigingDeformation::InitCtrlPt()
     }
 }
 
-bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist){
-    
-      if(_initState<InitState::systemInit)
+bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist)
+{    
+    if(_initState<InitState::systemInit)
         return false;
 
-      _initState=InitState::ctrlPtCleanedInit; //hack to compute euclidian dist matrix only once and use it both to check duplication and as correlation mat  
-      if(!ComputeEuclidianDistCorrelationMatrix())
-            return false;
+    _initState=InitState::ctrlPtCleanedInit; //hack to compute euclidian dist matrix only once and use it both to check duplication and as correlation mat  
+    if(!ComputeEuclidianDistCorrelationMatrix())
+        return false;
       
     _identicalCtrlPtId.clear();
 
@@ -354,17 +354,16 @@ bool KrigingDeformation::ComputeGeodesicDistCorrelationMatrix()
         gdist->SetComputeForSource(false); // it should be default, but just to be sure
         gdist->SetInputData(_srcSurface);
 
-        vtkSmartPointer<vtkBitArray> isCtrlPoint = vtkBitArray::SafeDownCast(_srcSurface->GetPointData()->GetArray(_GEODESIC_CHOSENPOINTS));
-        if (isCtrlPoint != NULL) // if some control points are specified, use only those
+        if (_srcSurface->GetPointData()->HasArray(_GEODESIC_CHOSENPOINTS)) // if some control points are specified, use only those
             gdist->SetComputeOnlySubset(true);
         else if (_srcSurface->GetNumberOfPoints() != _nbCtrlPt) // else use all mesh points as control points
-                return false;
+            return false;
         // compute the distance
         gdist->Update();
         std::shared_ptr<Eigen::MatrixXd> geoDis = gdist->GetDistanceMatrix(); // TODO - test if this works, i.e. if it's really this simple
         // copy the result (the _systemMat also has additional rows and columns - keep them)
         for (int i = 0; i<_nbCtrlPt; i++){
-            for (int j = i ; j<_nbCtrlPt; j++){
+            for (int j = i+1 ; j<_nbCtrlPt; j++){
                 double dist = (*geoDis)(i, j);
                 (*_systemMat)(i, j) = dist;
                 (*_systemMat)(j, i) = dist;
