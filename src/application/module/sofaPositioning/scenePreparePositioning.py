@@ -38,16 +38,18 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.autoConnectSkin = not sceneCommon.model.isSkinMultiEntities # specific connections are set in the model
 
-    # TODO get customAffineAtNodes on a per entity basis
-    affineNodeIds = piper.sofa.project().moduleParameter().getListUInt("PhysPosi","customAffineAtNodes")
-    piper.app.logDebug("affineNodeIds: {0}".format(affineNodeIds))
-    fem = piper.app.Context.instance().project().model().fem()
-    coordList = []
-    for nodeId in affineNodeIds:
-        coord = fem.getNode(nodeId).get().flatten()
-        coordList.append(coord)
-    sceneCommon.scene.param.samplingAdditionalPosition["Articular_capsule_of_right_knee_joint"] = coordList
-    sceneCommon.scene.param.samplingAdditionalPosition["Articular_capsule_of_left_knee_joint"] = coordList
+    # get SamplingAdditionalPosition from metadata
+    sceneCommon.setSamplingAdditionalPosition()
+
+#    affineNodeIds = piper.sofa.project().moduleParameter().getListUInt("PhysPosi","customAffineAtNodes")
+#    piper.app.logDebug("affineNodeIds: {0}".format(affineNodeIds))
+#    fem = piper.app.Context.instance().project().model().fem()
+#    coordList = []
+#    for nodeId in affineNodeIds:
+#        coord = fem.getNode(nodeId).get().flatten()
+#        coordList.append(coord)
+#    sceneCommon.scene.param.samplingAdditionalPosition["Articular_capsule_of_right_knee_joint"] = coordList
+#    sceneCommon.scene.param.samplingAdditionalPosition["Articular_capsule_of_left_knee_joint"] = coordList
 
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"

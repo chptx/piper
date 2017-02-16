@@ -220,3 +220,15 @@ def addSpineReferencePoints():
 def setupCollisions():
     for c in scene.model.getSurfaceLinksByTags({"ignoreInitialPenetration"}):
         scene.collisionContacts[c.id].ignoreInitialPenetratedVertex()
+
+def setSamplingAdditionalPosition():
+    hbmModel = piper.sofa.project().model()
+    fem = hbmModel.fem()
+    entityExtraFrameMetadata = dict() # entity id -> coordinate list
+    for name, metadata in hbmModel.metadata().genericmetadatas().iteritems() :
+        nameList = name.split("__")
+        if len(nameList) == 2 and "extra_frame" == nameList[0]:
+            coordList = []
+            for nodeId in metadata.getNodeIdVec(fem):
+                coordList.append(fem.getNode(nodeId).get().flatten())
+            scene.param.samplingAdditionalPosition[piper.anatomyDB.getReferenceName(nameList[1])] = coordList
